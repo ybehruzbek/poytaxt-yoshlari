@@ -27,7 +27,8 @@ const CHAT = () => process.env.TG_POST_CHAT?.trim() || `@${CHANNEL}`
 /** Asosiy kanalga yuborilyaptimi (test kanalga emas) — faqat shunda tgId yoziladi */
 const isMainChannel = () => !process.env.TG_POST_CHAT?.trim() || CHAT().replace(/^@/, '') === CHANNEL
 
-export const tgPostEnabled = () => Boolean(TOKEN())
+/** TG_POST=0 — kanalga yuborish butunlay o'chiriladi (favqulodda to'xtatish) */
+export const tgPostEnabled = () => Boolean(TOKEN()) && process.env.TG_POST !== '0'
 
 /** Telegram rasm izohi chegarasi — 1024 belgi */
 const CAPTION_MAX = 1024
@@ -112,11 +113,17 @@ const postLink = (id: number) => (isMainChannel() ? `https://t.me/${CHANNEL}/${i
 
 /** Hozir yuborilayotgan yangiliklar — xodim tugmasi va taymer bir vaqtda ikki marta yubormasin */
 const sending = new Set<number>()
+/** Kanalga ketgan, lekin “yuborildi” belgisi bazaga yozilmay qolgan yangiliklar — qayta yuborilmaydi */
+const sentUnsaved = new Map<number, number>()
+/** Taymer urinishlari (xato bo'lsa) — har yangilik uchun ko'pi bilan 3 marta */
+const attempts = new Map<number, number>()
+const MAX_ATTEMPTS = 3
 
 /** Yangilikni kanalga yuborish (bir marta). Muvaffaqiyatli bo'lsa tgSentAt, tgMessageId (va tgId) yoziladi. */
 export async function sendNewsToChannel(payload: Payload, id: number): Promise<TgResult> {
   if (!tgPostEnabled()) return { ok: false, message: 'Telegram bot ulanmagan (TG_BOT_TOKEN yo‘q)' }
   if (sending.has(id)) return { ok: false, message: 'Yuborilmoqda…' }
+  if (sentUnsaved.has(id)) return { ok: false, message: 'Post kanalga yuborilgan, lekin saytda belgilanmay qoldi — qayta yuborilmaydi' }
   sending.add(id)
   try {
     return await send(payload, id)
@@ -150,14 +157,20 @@ async function send(payload: Payload, id: number): Promise<TgResult> {
         link_preview_options: { url: newsUrl(n.slug ?? ''), prefer_large_media: true },
       })
     }
-    await payload.update({
-      collection: 'news',
-      id,
-      // _status: e'lon qilingan holicha qolsin (yangi versiya qoralama bo'lib qolmasin)
-      data: { _status: 'published', tgSentAt: new Date().toISOString(), tgMessageId: msg.message_id, ...(isMainChannel() ? { tgId: msg.message_id } : {}) },
-      overrideAccess: true,
-      context: { tgPost: true },
-    })
+    // post kanalga ketdi — endi “yuborildi” belgisini yozamiz; bu bosqich xato bersa ham qayta yuborilmaydi
+    try {
+      await payload.update({
+        collection: 'news',
+        id,
+        // _status: e'lon qilingan holicha qolsin (yangi versiya qoralama bo'lib qolmasin)
+        data: { _status: 'published', tgSentAt: new Date().toISOString(), tgMessageId: msg.message_id, ...(isMainChannel() ? { tgId: msg.message_id } : {}) },
+        overrideAccess: true,
+        context: { tgPost: true },
+      })
+    } catch (e) {
+      sentUnsaved.set(id, msg.message_id)
+      payload.logger.error(`[telegram] ${id} kanalga yuborildi (post ${msg.message_id}), lekin belgisi saqlanmadi: ${(e as Error).message}`)
+    }
     return { ok: true, messageId: msg.message_id, url: postLink(msg.message_id) }
   } catch (e) {
     return { ok: false, message: (e as Error).message }
@@ -209,9 +222,16 @@ export async function sendDue(payload: Payload): Promise<number> {
   })
   let n = 0
   for (const d of res.docs) {
+    const k = attempts.get(d.id) ?? 0
+    if (k >= MAX_ATTEMPTS || sentUnsaved.has(d.id)) continue
     const r = await sendNewsToChannel(payload, d.id)
-    if (r.ok) n++
-    else payload.logger.warn(`[telegram] ${d.id} yuborilmadi: ${r.message}`)
+    if (r.ok) {
+      n++
+      attempts.delete(d.id)
+    } else {
+      attempts.set(d.id, k + 1)
+      payload.logger.warn(`[telegram] ${d.id} yuborilmadi (${k + 1}/${MAX_ATTEMPTS}): ${r.message}`)
+    }
   }
   return n
 }
