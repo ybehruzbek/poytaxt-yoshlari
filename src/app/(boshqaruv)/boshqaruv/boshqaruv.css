@@ -3866,3 +3866,332 @@ section.uedit {
     animation: none;
   }
 }
+
+/* =====================================================================
+   TANLOV va SANAVAQT (form/Pickers.tsx): brauzerning <select> va sana
+   oynasi o'rniga — o'zbekcha, panel uslubida.
+   ===================================================================== */
+.pk {
+  position: relative;
+  min-width: 0;
+}
+.pk-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: var(--grey);
+}
+.pk-btn.is-empty .pk-val {
+  color: var(--muted);
+}
+.pk-val {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pk-chev {
+  display: grid;
+  flex: none;
+  color: var(--brown);
+  transition: transform var(--dur) var(--ease);
+}
+.pk.open:not(.pk-date) .pk-chev {
+  transform: rotate(180deg);
+}
+.pk.open .pk-btn {
+  border-color: var(--brown);
+  background: #fff;
+}
+/* asboblar qatoridagi ixcham variant (ro'yxat filtrlari) */
+.toolbar .pk-btn {
+  height: 46px;
+  padding: 0 12px 0 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-weight: 500;
+  color: var(--brown);
+}
+.toolbar .pk {
+  width: 180px;
+}
+.toolbar .pk-pop {
+  min-width: 220px;
+}
+.pk-pop {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  min-width: 100%;
+  padding: 6px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(40, 20, 16, 0.16), 0 0 0 1px var(--line);
+  animation: pk-in var(--dur) var(--ease);
+}
+.pk.up .pk-pop {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+@keyframes pk-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.pk-q {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 2px 6px;
+  padding: 0 12px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--muted);
+}
+.pk-q input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  color: var(--grey);
+}
+.pk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pk-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  line-height: 1.35;
+}
+.pk-list li small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pk-list li.is-act {
+  background: var(--field);
+}
+.pk-list li[aria-selected='true'] {
+  font-weight: 600;
+  color: var(--brown);
+}
+.pk-list li.is-none {
+  color: var(--muted);
+}
+.pk-list li svg {
+  flex: none;
+  color: var(--green);
+}
+.pk-list .pk-none {
+  cursor: default;
+  color: var(--muted);
+}
+
+/* --- kalendar --- */
+.pk-cal {
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  min-width: 0;
+  padding: 14px;
+}
+.pk-cal-main {
+  width: 280px;
+}
+.pk-cal-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.pk-cal-title {
+  flex: 1;
+  text-align: center;
+  font: 700 15px/1 var(--f-head), sans-serif;
+  color: var(--brown);
+}
+.pk-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--brown);
+  cursor: pointer;
+}
+.pk-nav:hover {
+  background: var(--field);
+}
+.pk-nav:not(.is-next) svg {
+  transform: scaleX(-1);
+}
+.pk-nav.is-yr svg + svg {
+  margin-left: -10px;
+}
+.pk-week,
+.pk-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.pk-week span {
+  padding: 6px 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pk-week span:nth-child(n + 6) {
+  color: #d07a5a;
+}
+.pk-days button {
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--grey);
+  cursor: pointer;
+  transition: background var(--dur);
+}
+.pk-days button:hover {
+  background: var(--field);
+}
+.pk-days button.is-out {
+  color: var(--silver);
+}
+.pk-days button.is-today {
+  box-shadow: inset 0 0 0 1.5px var(--yellow);
+  font-weight: 700;
+}
+.pk-days button.is-sel {
+  background: var(--brown);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: none;
+}
+.pk-cal-foot {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.pk-cal-foot button {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--field);
+  font: 600 13px/1 var(--f-body), sans-serif;
+  color: var(--brown);
+  cursor: pointer;
+}
+.pk-cal-foot button:hover {
+  background: var(--field-h);
+}
+.pk-cal-foot .is-clear {
+  background: none;
+  color: var(--muted);
+}
+.pk-cal-foot .is-done {
+  margin-left: auto;
+  background: var(--yellow);
+}
+/* soat va daqiqa ustunlari */
+.pk-time {
+  display: flex;
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+.pk-tcol {
+  display: flex;
+  flex-direction: column;
+  width: 58px;
+}
+.pk-tcol > span {
+  padding: 8px 0 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pk-tcol > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.pk-tcol button {
+  flex: none;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--grey);
+  cursor: pointer;
+}
+.pk-tcol button:hover {
+  background: var(--field);
+}
+.pk-tcol button.is-sel {
+  background: var(--brown);
+  color: #fff;
+  font-weight: 700;
+}
+/* tor joyda (yon panel, telefon) kalendar o'ng chetga tekislanadi; soat pastga tushadi */
+.aside .pk-cal {
+  left: auto;
+  right: 0;
+}
+@media (max-width: 560px) {
+  .pk-cal {
+    flex-direction: column;
+    width: min(320px, calc(100vw - 32px));
+  }
+  .pk-cal-main {
+    width: 100%;
+  }
+  .pk-time {
+    padding: 10px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .pk-tcol {
+    flex: 1;
+  }
+  .pk-tcol > div {
+    height: 150px;
+  }
+}

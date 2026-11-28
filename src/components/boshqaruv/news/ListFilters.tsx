@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState, useTransition } from 'react'
 
+import { Tanlov } from '../form/Pickers'
 import { Icon } from '../Icon'
 
 type Opt = { value: string; t: string }
@@ -36,27 +37,18 @@ export function ListFilters(props: { q: string; turkum: string; tur: string; tar
         <Icon name="search" size={18} />
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Sarlavha bo‘yicha qidirish" aria-label="Qidirish" />
       </label>
-      <select className="select" value={props.turkum} onChange={(e) => push({ turkum: e.target.value })} aria-label="Turkum">
-        <option value="">Barcha turkumlar</option>
-        {props.categories.map((c) => (
-          <option key={c.value} value={c.value}>
-            {c.t}
-          </option>
-        ))}
-      </select>
-      <select className="select" value={props.tur} onChange={(e) => push({ tur: e.target.value })} aria-label="Turi">
-        <option value="">Barcha turlar</option>
-        {props.kinds.map((c) => (
-          <option key={c.value} value={c.value}>
-            {c.t}
-          </option>
-        ))}
-      </select>
-      <select className="select" value={props.tartib} onChange={(e) => push({ tartib: e.target.value })} aria-label="Tartib">
-        <option value="">Yangi avval</option>
-        <option value="eski">Eski avval</option>
-        <option value="tahrir">Oxirgi tahrirlangan</option>
-      </select>
+      <Tanlov value={props.turkum} onChange={(v) => push({ turkum: v })} ariaLabel="Turkum" empty="Barcha turkumlar" options={props.categories.map((c) => ({ v: c.value, t: c.t }))} />
+      <Tanlov value={props.tur} onChange={(v) => push({ tur: v })} ariaLabel="Turi" empty="Barcha turlar" options={props.kinds.map((c) => ({ v: c.value, t: c.t }))} />
+      <Tanlov
+        value={props.tartib}
+        onChange={(v) => push({ tartib: v })}
+        ariaLabel="Tartib"
+        empty="Yangi avval"
+        options={[
+          { v: 'eski', t: 'Eski avval' },
+          { v: 'tahrir', t: 'Oxirgi tahrirlangan' },
+        ]}
+      />
     </>
   )
 }

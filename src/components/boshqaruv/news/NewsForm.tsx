@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import type { MediaItem } from '@/lib/boshqaruv/media-actions'
 import { deleteNews, type NewsInput, saveNews, unpublishNews } from '@/lib/boshqaruv/news-actions'
 
+import { SanaVaqt, Tanlov } from '../form/Pickers'
 import { Icon } from '../Icon'
 import { Editor, hasUnsupported, type RichJson } from './Editor'
 import { MediaPicker } from './MediaPicker'
@@ -32,7 +33,7 @@ type Props = {
 
 const EXCERPT_MAX = 320
 
-/** ISO ↔ <input type="datetime-local"> (brauzer vaqti — xodimlar Toşkentda) */
+/** ISO ↔ “YYYY-MM-DDTHH:mm” (SanaVaqt; brauzer vaqti — xodimlar Toshkentda) */
 const toLocal = (iso: string | null) => {
   if (!iso) return ''
   const d = new Date(iso)
@@ -347,22 +348,20 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
               <label className="lbl" htmlFor="f-date">
                 Sana va vaqt <span className="req">*</span>
               </label>
-              <input id="f-date" className={errors.publishedAt ? 'inp has-err' : 'inp'} type="datetime-local" value={mounted ? toLocal(d.publishedAt) : ''} onChange={(e) => set('publishedAt', fromLocal(e.target.value))} />
+              <SanaVaqt id="f-date" time invalid={!!errors.publishedAt} value={mounted ? toLocal(d.publishedAt) : ''} onChange={(v) => set('publishedAt', fromLocal(v))} />
               {err('publishedAt')}
             </div>
             <div className="f">
               <label className="lbl" htmlFor="f-author">
                 Muallif
               </label>
-              <select id="f-author" className="inp select" value={d.author ?? ''} onChange={(e) => set('author', e.target.value ? Number(e.target.value) : null)}>
-                <option value="">Ko‘rsatilmagan</option>
-                {authors.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                    {a.position ? ` — ${a.position}` : ''}
-                  </option>
-                ))}
-              </select>
+              <Tanlov
+                id="f-author"
+                value={d.author == null ? '' : String(d.author)}
+                onChange={(v) => set('author', v ? Number(v) : null)}
+                empty="Ko‘rsatilmagan"
+                options={authors.map((a) => ({ v: String(a.id), t: a.name, hint: a.position || undefined }))}
+              />
             </div>
             {id && (
               <div className="pub-meta">
@@ -474,7 +473,7 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
                   <label className="lbl" htmlFor="f-edate">
                     Tadbir sanasi
                   </label>
-                  <input id="f-edate" className="inp" type="datetime-local" value={mounted ? toLocal(d.eventDate) : ''} onChange={(e) => set('eventDate', fromLocal(e.target.value) || null)} />
+                  <SanaVaqt id="f-edate" time value={mounted ? toLocal(d.eventDate) : ''} onChange={(v) => set('eventDate', fromLocal(v) || null)} />
                 </div>
                 <div className="f">
                   <label className="lbl" htmlFor="f-eplace">

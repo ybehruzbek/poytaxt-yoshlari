@@ -6,6 +6,7 @@ import type { MediaItem } from '@/lib/boshqaruv/media-actions'
 import type { SField } from '@/lib/boshqaruv/schema-types'
 
 import { Icon } from '../Icon'
+import { SanaVaqt, Tanlov } from './Pickers'
 import { Editor, hasUnsupported, type RichJson } from '../news/Editor'
 
 type Any = Record<string, unknown>
@@ -179,7 +180,7 @@ function FieldInput({ f, value, set, path, ctx, sib }: { f: SField; value: unkno
       return (
         <div className="f">
           <Label f={f} htmlFor={id} />
-          <input id={id} className={cls('inp')} type={f.time ? 'datetime-local' : 'date'} value={toLocal(value, f.time)} onChange={(e) => set(fromLocal(e.target.value, f.time))} />
+          <SanaVaqt id={id} time={!!f.time} invalid={!!err} value={toLocal(value, !!f.time)} onChange={(v) => set(fromLocal(v, !!f.time))} />
           {errEl}
         </div>
       )
@@ -213,14 +214,7 @@ function FieldInput({ f, value, set, path, ctx, sib }: { f: SField; value: unkno
               ))}
             </div>
           ) : (
-            <select id={id} className={cls('inp select')} value={String(value ?? '')} onChange={(e) => set(e.target.value || null)}>
-              <option value="">{f.required ? 'Tanlang…' : 'Ko‘rsatilmagan'}</option>
-              {f.options.map((o) => (
-                <option key={o.v} value={o.v}>
-                  {o.t}
-                </option>
-              ))}
-            </select>
+            <Tanlov id={id} invalid={!!err} value={String(value ?? '')} onChange={(v) => set(v || null)} empty={f.required ? 'Tanlang…' : 'Ko‘rsatilmagan'} options={f.options.map((o) => ({ v: o.v, t: o.t }))} />
           )}
           {errEl}
         </div>
@@ -386,14 +380,7 @@ function FieldInput({ f, value, set, path, ctx, sib }: { f: SField; value: unkno
       return (
         <div className="f">
           <Label f={f} htmlFor={id} />
-          <select id={id} className={cls('inp select')} value={value == null ? '' : String(idOf(value))} onChange={(e) => set(e.target.value ? Number(e.target.value) : null)}>
-            <option value="">{f.required ? 'Tanlang…' : 'Ko‘rsatilmagan'}</option>
-            {opts.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.t}
-              </option>
-            ))}
-          </select>
+          <Tanlov id={id} invalid={!!err} value={value == null ? '' : String(idOf(value))} onChange={(v) => set(v ? Number(v) : null)} empty={f.required ? 'Tanlang…' : 'Ko‘rsatilmagan'} options={opts.map((o) => ({ v: String(o.id), t: o.t }))} />
           {errEl}
         </div>
       )
