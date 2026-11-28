@@ -21,7 +21,8 @@ import { NEWS_CATEGORIES } from '@/collections/News'
 
 import { CHANNEL } from './channel'
 
-const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+// Telegram localhost havolasini qabul qilmaydi — lokal sinovda TG_POST_SITE=https://yoshkent.uz beriladi
+const SITE = (process.env.TG_POST_SITE || process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 const TOKEN = () => process.env.TG_BOT_TOKEN?.trim()
 const CHAT = () => process.env.TG_POST_CHAT?.trim() || `@${CHANNEL}`
 /** Asosiy kanalga yuborilyaptimi (test kanalga emas) — faqat shunda tgId yoziladi */
