@@ -1,6 +1,7 @@
 import * as migration_20261114_182118_boshlangich from './20261114_182118_boshlangich';
 import * as migration_20261128_120000_joriy_alifbo from './20261128_120000_joriy_alifbo';
 import * as migration_20261128_190000_telegram_post from './20261128_190000_telegram_post';
+import * as migration_20261128_220000_havolalar from './20261128_220000_havolalar';
 
 export const migrations = [
   {
@@ -17,5 +18,10 @@ export const migrations = [
     up: migration_20261128_190000_telegram_post.up,
     down: migration_20261128_190000_telegram_post.down,
     name: '20261128_190000_telegram_post'
+  },
+  {
+    up: migration_20261128_220000_havolalar.up,
+    down: migration_20261128_220000_havolalar.down,
+    name: '20261128_220000_havolalar'
   },
 ];

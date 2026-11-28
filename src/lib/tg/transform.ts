@@ -3,6 +3,7 @@
  * sarlavha, lid va xatboşilarga ajratiladi; heşteglar — teglarga, mazmuniga qarab turkum aniqlanadi.
  */
 import { toJoriyAlifbo } from '@/lib/alifbo'
+import { linkifyLexical } from '@/lib/havolalar'
 
 import type { TgPost } from './channel'
 
@@ -271,6 +272,11 @@ export function postToDraft(post: TgPost): Draft | null {
 
 /** Lexical (Payload richText) JSON */
 export function blocksToLexical(blocks: Block[]) {
+  // matndagi manzillar (https://…, @kanal, sayt.uz) — bosiladigan havola
+  return linkifyLexical(plainLexical(blocks)).state
+}
+
+function plainLexical(blocks: Block[]) {
   const base = { format: '' as const, indent: 0, version: 1, direction: 'ltr' as const }
   const text = (t: string) => ({ type: 'text', text: t, format: 0, style: '', mode: 'normal' as const, detail: 0, version: 1 })
   return {
