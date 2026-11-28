@@ -4253,6 +4253,9 @@ section.uedit {
 .tg-prev-link {
   color: #2a7bc0;
 }
+.tg-prev-foot {
+  white-space: pre-line;
+}
 .tg-prev-btn {
   margin: 2px 8px 8px;
   padding: 9px;

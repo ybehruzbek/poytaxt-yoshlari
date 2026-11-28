@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import { sendNewsTelegram, type TgOutcome, updateNewsTelegram } from '@/lib/boshqaruv/news-actions'
+import { footerText } from '@/lib/tg/footer'
 
 /** Telegram kanal holati (lib/boshqaruv/news.ts → formInit().tg) */
 export type TgInit = { enabled: boolean; sentAt: string | null; url: string | null; fromChannel: boolean }
@@ -134,6 +135,7 @@ export function TgCard(p: Props) {
                   <b>{p.title || 'Sarlavha'}</b>
                   {body && <p>{body.length > 220 ? `${body.slice(0, 220)}…` : body}</p>}
                   <p className="tg-prev-link">👉 Batafsil — yoshkent.uz</p>
+                  <p className="tg-prev-foot">{footerText()}</p>
                 </div>
                 <div className="tg-prev-btn">📖 Saytda to‘liq o‘qish</div>
               </div>

@@ -20,6 +20,7 @@ import type { Media, News } from '@/payload-types'
 import { NEWS_CATEGORIES } from '@/collections/News'
 
 import { CHANNEL } from './channel'
+import { footerHtml } from './footer'
 
 // Telegram localhost havolasini qabul qilmaydi — lokal sinovda TG_POST_SITE=https://yoshkent.uz beriladi
 const SITE = (process.env.TG_POST_SITE || process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
@@ -54,14 +55,17 @@ const clip = (s: string, n: number) => {
 }
 
 /** Post matni (HTML): qalin sarlavha, qisqa matn, heshteg, havola. Rasm bo'lsa 1024 belgiga sig'diriladi. */
+/** Telegram hisoblaydigan uzunlik: HTML teglarsiz, &amp; kabi belgilar bitta */
+const visible = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&(amp|lt|gt|quot);/g, '&').length
+
 export function buildCaption(n: Pick<News, 'title' | 'excerpt' | 'tgText' | 'category' | 'slug'>, withPhoto: boolean) {
   const url = newsUrl(n.slug ?? '')
   const tag = hashtag(n.category)
   const head = `<b>${esc(n.title)}</b>`
-  const tail = `${tag ? `\n\n${tag}` : ''}\n\n👉 <a href="${esc(url)}">Batafsil — yoshkent.uz</a>`
+  const tail = `\n\n👉 <a href="${esc(url)}">Batafsil — yoshkent.uz</a>${tag ? `\n\n${tag}` : ''}\n\n${footerHtml()}`
   const body = (n.tgText?.trim() || n.excerpt?.trim() || '').replace(/\n{3,}/g, '\n\n')
-  // HTML teglar va havola uzunligi ham chegaraga kiradi — matn qolgan joyga sig'diriladi
-  const room = (withPhoto ? CAPTION_MAX : MSG_MAX) - head.length - tail.length - 4
+  // Telegram chegarasi ko'rinadigan matnga qo'llanadi (teglar va havolalar hisobga kirmaydi)
+  const room = (withPhoto ? CAPTION_MAX : MSG_MAX) - visible(head) - visible(tail) - 4
   const text = body && room > 40 ? `\n\n${esc(clip(body, room))}` : ''
   return `${head}${text}${tail}`
 }
