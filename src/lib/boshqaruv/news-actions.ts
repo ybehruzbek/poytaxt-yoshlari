@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { sendNewsToChannel, tgPostEnabled, updateChannelPost } from '@/lib/tg/post'
 import { ValidationError } from 'payload'
 
 import type { News } from '@/payload-types'
@@ -26,10 +27,15 @@ export type NewsInput = {
   author: number | null
   tags: string[]
   source: string
+  tgSend: boolean
+  tgText: string
 }
 
+/** Telegram kanalga yuborish natijasi (saqlash bilan birga yoki alohida tugma) */
+export type TgOutcome = { ok: true; url: string | null; sentAt: string } | { ok: false; message: string }
+
 export type SaveResult =
-  | { ok: true; id: number; status: 'draft' | 'published'; updatedAt: string }
+  | { ok: true; id: number; status: 'draft' | 'published'; updatedAt: string; tg?: TgOutcome }
   | { ok: false; message: string; fields?: Record<string, string> }
 
 const LABELS: Record<string, string> = {
@@ -84,6 +90,8 @@ export async function saveNews(id: number | null, input: NewsInput, mode: 'draft
     author: input.author,
     tags: input.tags.map((t) => t.trim()).filter(Boolean),
     source: input.source.trim() || null,
+    tgSend: Boolean(input.tgSend),
+    tgText: (input.tgText ?? '').trim() || null,
     _status: mode === 'publish' ? ('published' as const) : ('draft' as const),
   }
 
@@ -91,9 +99,15 @@ export async function saveNews(id: number | null, input: NewsInput, mode: 'draft
     const doc = id
       ? await payload.update({ collection: 'news', id, data, draft: mode === 'draft', locale: 'uz', user, overrideAccess: false })
       : await payload.create({ collection: 'news', data: data as never, draft: mode === 'draft', locale: 'uz', user, overrideAccess: false })
+    // e'lon qilinganda — kanalga (belgilangan, hali yuborilmagan va sanasi kelgan bo'lsa; kelajakdagisini taymer yuboradi)
+    let tg: TgOutcome | undefined
+    if (mode === 'publish' && doc.tgSend && !doc.tgSentAt && !doc.tgId && new Date(doc.publishedAt ?? 0).getTime() <= Date.now() + 60_000 && tgPostEnabled()) {
+      const r = await sendNewsToChannel(payload, doc.id)
+      tg = r.ok ? { ok: true, url: r.url || null, sentAt: new Date().toISOString() } : { ok: false, message: r.message }
+    }
     revalidatePath('/boshqaruv/yangiliklar')
     revalidatePath('/boshqaruv')
-    return { ok: true, id: doc.id, status: doc._status ?? 'draft', updatedAt: doc.updatedAt }
+    return { ok: true, id: doc.id, status: doc._status ?? 'draft', updatedAt: doc.updatedAt, tg }
   } catch (e) {
     return fromError(e)
   }
@@ -154,4 +168,23 @@ export async function deleteNews(idsIn: number[]): Promise<{ ok: boolean; messag
   revalidatePath('/boshqaruv/yangiliklar')
   revalidatePath('/boshqaruv')
   return { ok: n === ids.length, message: `${n} ta yangilik o‘chirildi` }
+}
+
+/** Kanalga qo'lda yuborish yoki qayta urinish (“Telegram kanal” kartochkasidagi tugma) */
+export async function sendNewsTelegram(id: number): Promise<TgOutcome> {
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  const user = await getUser()
+  if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  const r = await sendNewsToChannel(await getPayloadClient(), id)
+  revalidatePath('/boshqaruv/yangiliklar')
+  return r.ok ? { ok: true, url: r.url || null, sentAt: new Date().toISOString() } : { ok: false, message: r.message }
+}
+
+/** Tahrirdan keyin kanaldagi post matnini yangilash */
+export async function updateNewsTelegram(id: number): Promise<TgOutcome> {
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  const user = await getUser()
+  if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  const r = await updateChannelPost(await getPayloadClient(), id)
+  return r.ok ? { ok: true, url: r.url || null, sentAt: new Date().toISOString() } : { ok: false, message: r.message }
 }

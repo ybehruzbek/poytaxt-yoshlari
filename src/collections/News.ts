@@ -136,6 +136,34 @@ export const News: CollectionConfig = {
       index: true,
       admin: { position: 'sidebar', readOnly: true, description: 'Kanaldan avtomatik olingan yangilik' },
     },
+    // Saytdan Telegram kanalga yuborish (lib/tg/post.ts): qisqa matn + “Saytda o‘qish” tugmasi
+    {
+      name: 'tgSend',
+      label: 'Telegram kanalga ham yuborish',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'tgText',
+      label: 'Telegram uchun qisqa matn',
+      type: 'textarea',
+      maxLength: 900,
+      admin: { position: 'sidebar', description: 'Bo‘sh bo‘lsa — qisqa matn olinadi' },
+      hooks: { beforeChange: [imloMatn] },
+    },
+    {
+      name: 'tgSentAt',
+      label: 'Telegram kanalga yuborilgan vaqt',
+      type: 'date',
+      admin: { position: 'sidebar', readOnly: true },
+    },
+    {
+      name: 'tgMessageId',
+      label: 'Telegram post raqami (saytdan yuborilgan)',
+      type: 'number',
+      admin: { position: 'sidebar', readOnly: true },
+    },
     {
       name: 'source',
       label: 'Manba havolasi (masalan, Telegram post)',

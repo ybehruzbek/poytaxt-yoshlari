@@ -192,6 +192,8 @@ export async function applyCurated(payload: Payload, log: (s: string) => void = 
   for (const [id, d] of Object.entries(curated)) {
     const doc = (await payload.find({ collection: 'news', where: { tgId: { equals: Number(id) } }, limit: 1, overrideAccess: true })).docs[0]
     if (!doc) continue
+    // saytda yozilib kanalga yuborilgan yangilik — kanal matni bilan qayta yozilmaydi
+    if (doc.tgMessageId) continue
     if (d.kind === 'skip') {
       await payload.delete({ collection: 'news', id: doc.id, overrideAccess: true })
       log(`- ${id} saytga mos emas — olib tashlandi`)
@@ -224,6 +226,8 @@ export async function reclassify(payload: Payload, since: string, log: (s: strin
   for (const post of posts) {
     const doc = (await payload.find({ collection: 'news', where: { tgId: { equals: post.id } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
     if (!doc) continue
+    // saytda yozilib kanalga yuborilgan yangilik — kanal matni bilan qayta yozilmaydi
+    if (doc.tgMessageId) continue
     const key = `${doc.title}\n${doc.excerpt}`
     if (seen.has(key)) {
       await payload.delete({ collection: 'news', id: doc.id, overrideAccess: true })
@@ -261,6 +265,8 @@ export async function refreshText(payload: Payload, since: string, log: (s: stri
     if (!d) continue
     const doc = (await payload.find({ collection: 'news', where: { tgId: { equals: post.id } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
     if (!doc) continue
+    // saytda yozilib kanalga yuborilgan yangilik — kanal matni bilan qayta yozilmaydi
+    if (doc.tgMessageId) continue
     await payload.update({
       collection: 'news',
       id: doc.id,

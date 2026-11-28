@@ -4195,3 +4195,87 @@ section.uedit {
     height: 150px;
   }
 }
+
+/* =====================================================================
+   TELEGRAM KANAL kartochkasi (news/TgCard.tsx): kanalga ketadigan qisqa
+   matn, post ko'rinishi va yuborish holati.
+   ===================================================================== */
+.tg-card {
+  display: grid;
+  gap: 14px;
+}
+.tg-card h3 {
+  margin: 0;
+}
+.tg-card .f {
+  margin: 0;
+}
+.tg-warn {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-in);
+  background: #fff4e0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #8a5a12;
+}
+.tg-count {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tg-prev {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #e7ebf0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #1d2433;
+}
+.tg-prev-img {
+  display: grid;
+  place-items: center;
+  height: 92px;
+  background: linear-gradient(135deg, #c9d6e3, #aebfd0);
+  font-size: 12px;
+  color: #51657a;
+}
+.tg-prev-body {
+  margin: 8px 8px 0;
+  padding: 10px 12px;
+  border-radius: 12px 12px 4px 4px;
+  background: #fff;
+}
+.tg-prev-body p {
+  margin: 6px 0 0;
+  white-space: pre-line;
+}
+.tg-prev-link {
+  color: #2a7bc0;
+}
+.tg-prev-btn {
+  margin: 2px 8px 8px;
+  padding: 9px;
+  border-radius: 4px 4px 12px 12px;
+  background: rgba(255, 255, 255, 0.75);
+  text-align: center;
+  font-weight: 600;
+  color: #2a7bc0;
+}
+.tg-done {
+  display: grid;
+  gap: 10px;
+}
+.tg-done p {
+  margin: 0;
+  color: var(--green);
+  font-weight: 600;
+  font-size: 14px;
+}
+.tg-done a {
+  color: var(--brown);
+  text-decoration: underline;
+}
+.btn-tg {
+  justify-self: start;
+}

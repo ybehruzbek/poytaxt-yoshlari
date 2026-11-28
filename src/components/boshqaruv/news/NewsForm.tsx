@@ -5,12 +5,13 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import type { MediaItem } from '@/lib/boshqaruv/media-actions'
-import { deleteNews, type NewsInput, saveNews, unpublishNews } from '@/lib/boshqaruv/news-actions'
+import { deleteNews, type NewsInput, saveNews, type TgOutcome, unpublishNews } from '@/lib/boshqaruv/news-actions'
 
 import { SanaVaqt, Tanlov } from '../form/Pickers'
 import { Icon } from '../Icon'
 import { Editor, hasUnsupported, type RichJson } from './Editor'
 import { MediaPicker } from './MediaPicker'
+import { TgCard, type TgInit } from './TgCard'
 
 export type Opt = { value: string; t: string }
 export type FormInit = {
@@ -20,6 +21,7 @@ export type FormInit = {
   data: NewsInput
   image: MediaItem | null
   gallery: MediaItem[]
+  tg: TgInit
 }
 type Props = {
   init: FormInit
@@ -70,6 +72,7 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
   const [picker, setPicker] = useState<null | 'image' | 'gallery'>(null)
   const [tag, setTag] = useState('')
   const [confirmDel, setConfirmDel] = useState(false)
+  const [tgLast, setTgLast] = useState<TgOutcome | null>(null)
   const editorLocked = hasUnsupported(init.data.content as RichJson)
   // avtomatik saqlaş eng oxirgi qiymatlarni olişi uçun
   const dRef = useRef(d)
@@ -127,7 +130,16 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
       setDirty(false)
       setStatus(r.status)
       setSavedAt(r.updatedAt)
-      if (!auto) say(mode === 'publish' ? (status === 'published' ? 'O‘zgarishlar saytga chiqdi' : 'Yangilik e’lon qilindi') : 'Qoralama saqlandi')
+      if (r.tg) setTgLast(r.tg)
+      if (!auto)
+        say(
+          r.tg && !r.tg.ok
+            ? `Saytga chiqdi, lekin kanalga yuborilmadi: ${r.tg.message}`
+            : mode === 'publish'
+              ? `${status === 'published' ? 'O‘zgarishlar saytga chiqdi' : 'Yangilik e’lon qilindi'}${r.tg?.ok ? ' va kanalga yuborildi' : ''}`
+              : 'Qoralama saqlandi',
+          !!(r.tg && !r.tg.ok),
+        )
       if (!id) {
         setId(r.id)
         router.replace(`/boshqaruv/yangiliklar/${r.id}`)
@@ -403,6 +415,22 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
               </div>
             )}
           </section>
+          <TgCard
+            id={id}
+            status={status}
+            init={init.tg}
+            last={tgLast}
+            send={d.tgSend}
+            text={d.tgText}
+            title={d.title}
+            excerpt={d.excerpt}
+            publishedAt={d.publishedAt}
+            hasImage={!!image}
+            dirty={dirty}
+            onSend={(v) => set('tgSend', v)}
+            onText={(v) => set('tgText', v)}
+            say={say}
+          />
 
           <section className="card">
             <h3>

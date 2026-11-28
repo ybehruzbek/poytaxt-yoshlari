@@ -926,6 +926,13 @@ export interface News {
    * Kanaldan avtomatik olingan yangilik
    */
   tgId?: number | null;
+  tgSend?: boolean | null;
+  /**
+   * Bo‘sh bo‘lsa — qisqa matn olinadi
+   */
+  tgText?: string | null;
+  tgSentAt?: string | null;
+  tgMessageId?: number | null;
   source?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1935,6 +1942,10 @@ export interface NewsSelect<T extends boolean = true> {
   eventDate?: T;
   eventPlace?: T;
   tgId?: T;
+  tgSend?: T;
+  tgText?: T;
+  tgSentAt?: T;
+  tgMessageId?: T;
   source?: T;
   updatedAt?: T;
   createdAt?: T;

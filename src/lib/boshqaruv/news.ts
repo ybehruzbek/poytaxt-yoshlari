@@ -1,4 +1,6 @@
 import 'server-only'
+import { CHANNEL } from '@/lib/tg/channel'
+import { tgPostEnabled } from '@/lib/tg/post'
 
 import type { Where } from 'payload'
 
@@ -96,6 +98,13 @@ export function formInit(doc: Awaited<ReturnType<typeof getNews>>) {
     updatedAt: doc?.updatedAt ?? null,
     image: doc ? mediaItem(doc.image) : null,
     gallery: (doc?.gallery ?? []).map(mediaItem).filter((x): x is NonNullable<typeof x> => !!x),
+    /** Telegram kanal holati (formadagi “Telegram kanal” kartochkasi) */
+    tg: {
+      enabled: tgPostEnabled(),
+      sentAt: doc?.tgSentAt ?? null,
+      url: doc?.tgMessageId && !process.env.TG_POST_CHAT?.trim() ? `https://t.me/${CHANNEL}/${doc.tgMessageId}` : null,
+      fromChannel: Boolean(doc?.tgId && !doc?.tgMessageId),
+    },
     data: {
       title: doc?.title ?? '',
       slug: doc?.slug ?? '',
@@ -113,6 +122,8 @@ export function formInit(doc: Awaited<ReturnType<typeof getNews>>) {
       author: doc ? idOf(doc.author) : null,
       tags: doc?.tags ?? [],
       source: doc?.source ?? '',
+      tgSend: doc ? doc.tgSend === true : true,
+      tgText: doc?.tgText ?? '',
     },
   }
 }

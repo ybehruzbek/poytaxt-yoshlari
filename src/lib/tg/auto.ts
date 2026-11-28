@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 
 import config from '@/payload.config'
 
+import { sendDue } from './post'
 import { expireEvents, syncLatest } from './sync'
 
 let running = false
@@ -32,4 +33,25 @@ export function startTgSync(minutes: number) {
   }
   setTimeout(tick, 60_000) // server işga tuşgaç 1 daqiqadan keyin
   setInterval(tick, minutes * 60_000)
+}
+
+let posting = false
+
+/** Sayt → kanal: sanasi kelgan, hali yuborilmagan yangiliklar har 2 daqiqada tekshiriladi */
+export function startTgPost() {
+  const tick = async () => {
+    if (posting) return
+    posting = true
+    try {
+      const payload = await getPayload({ config })
+      const n = await sendDue(payload)
+      if (n) payload.logger.info(`[telegram] ${n} ta yangilik kanalga yuborildi`)
+    } catch (err) {
+      console.error('[telegram] kanalga yuborishda xato:', (err as Error).message)
+    } finally {
+      posting = false
+    }
+  }
+  setTimeout(tick, 90_000)
+  setInterval(tick, 2 * 60_000)
 }
