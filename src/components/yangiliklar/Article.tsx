@@ -4,12 +4,15 @@
  * almaşib turadigan suratlar (slayder), matn yonida birga suriladigan ulaşiş tugmalari, asl post havolasi,
  * muallif, teglar va baholar; öngda “Sönggi yangiliklar” lentasi; pastda mavzuga oid yangiliklar.
  */
-import { RichText } from '@payloadcms/richtext-lexical/react'
+import { type JSXConvertersFunction, RichText } from '@payloadcms/richtext-lexical/react'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { More } from '@/components/site/MoreBtn'
+import { Svg } from '@/components/site/SocialPhones'
+import { type Card, prepareContent } from '@/lib/havola-korinish'
+import { NET_LABEL, type Net } from '@/lib/socials'
 
 import { BackBtn, Reactions, RateStars, Share, Slider } from './ArticleClient'
 import type { ReactionCounts, RatingStats } from '@/app/(frontend)/actions/rating'
@@ -64,10 +67,58 @@ function Meta({ a }: { a: ArticleData }) {
   )
 }
 
+const CARD_ICON: Record<Card['kind'], ReactNode> = {
+  ariza: <path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" />,
+  bot: <path d="M8 7V4M16 7V4M5 9h14v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM9 13v1M15 13v1M2 13h3M19 13h3" />,
+  video: <path d="M8 5v14l11-7z" />,
+}
+
+/** Matndagi havolalar: ijtimoiy tarmoqlar — tugmalar, ariza/bot/video — kartochka, qolgani — qisqa yozuv */
+const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
+  ...defaultConverters,
+  link: ({ node, nodesToJSX }) => {
+    const f = node.fields as { url: string; newTab?: boolean; pill?: boolean; arrow?: boolean }
+    return (
+      <a href={f.url} className={f.pill ? 'nb-pill' : undefined} target={f.newTab ? '_blank' : undefined} rel={f.newTab ? 'noopener noreferrer' : undefined}>
+        {nodesToJSX({ nodes: node.children })}
+        {(f.pill || f.arrow) && <span aria-hidden="true"> ↗</span>}
+      </a>
+    )
+  },
+  'social-row': ({ node }) => (
+    <div className="nb-social">
+      {(node.items as { net: Net; url: string }[]).map((i) => (
+        <a key={i.url} href={i.url} className={`nb-net nb-${i.net}`} target="_blank" rel="noopener noreferrer">
+          <Svg net={i.net} />
+          {NET_LABEL[i.net]}
+        </a>
+      ))}
+    </div>
+  ),
+  'link-cards': ({ node }) => (
+    <div className="nb-cards">
+      {(node.cards as Card[]).map((c) => (
+        <a key={c.url} href={c.url} className={`nb-card nb-${c.kind}`} target="_blank" rel="noopener noreferrer">
+          <span className="nb-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {CARD_ICON[c.kind]}
+            </svg>
+          </span>
+          <span className="nb-tx">
+            <b>{c.title}</b>
+            <small>{c.sub}</small>
+          </span>
+          <span className="nb-go" aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+  ),
+})
+
 function Body({ a }: { a: ArticleData }) {
   return a.content ? (
     <div className="news-body ar-body">
-      <RichText data={a.content} />
+      <RichText data={prepareContent(a.content)} converters={converters} />
     </div>
   ) : null
 }
