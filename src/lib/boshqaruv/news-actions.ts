@@ -8,6 +8,7 @@ import type { News } from '@/payload-types'
 
 import { getPayloadClient, getUser } from './auth'
 import { ids as toIds, isId } from './guard'
+import { slugifyUz } from '@/lib/slugify'
 
 /** Shakldan keladigan maʼlumot (faqat uz tili; ruşça/inglizça tarjima keyinroq) */
 export type NewsInput = {
@@ -76,7 +77,9 @@ export async function saveNews(id: number | null, input: NewsInput, mode: 'draft
   const data = {
     title: input.title.trim(),
     generateSlug: input.generateSlug,
-    ...(input.generateSlug ? {} : { slug: input.slug.trim() }),
+    // Payload slug'ni beforeChange'da yasaydi, “majburiy” tekshiruvi esa undan oldin ishlaydi —
+    // shuning uchun yangi yangilikda manzil sarlavhadan shu yerda yasaladi (aks holda yaratib bo'lmaydi)
+    ...(input.generateSlug ? (id ? {} : { slug: slugifyUz(input.title.trim()) }) : { slug: input.slug.trim() }),
     category: input.category,
     kind: input.kind,
     publishedAt: input.publishedAt,
