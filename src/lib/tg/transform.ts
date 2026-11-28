@@ -68,7 +68,12 @@ const clip = (s: string, n: number) => {
 }
 
 /** Matnni gaplarga ajratiş (qisqartmalarni buzmasdan oddiy usulda) */
-const sentences = (s: string) => s.match(/[^.!?…]+(?:[.!?…]+|$)/g)?.map((x) => x.trim()).filter(Boolean) ?? [s]
+/** Havola va sayt nomlaridagi nuqta (t.me, yoshlar.gov.uz) gap oxiri emas — bo'lishdan oldin yashiriladi */
+const DOT = '\u0000'
+const sentences = (s: string) => {
+  const safe = s.replace(/https?:\/\/\S+|\b[\w-]+(?:\.[\w-]+)+\/\S*|\b[a-z0-9-]+\.(?:uz|com|org|net|ru|me|io)\b/gi, (m) => m.replace(/\./g, DOT))
+  return (safe.match(/[^.!?…]+(?:[.!?…]+|$)/g)?.map((x) => x.trim()).filter(Boolean) ?? [safe]).map((x) => x.replaceAll(DOT, '.'))
+}
 
 const fix = (s: string) =>
   toJoriyAlifbo(
