@@ -980,7 +980,31 @@ export const OTMS: Otm[] = [
     otm: 'N.I.Pirogov nomidagi Rossiya milliy tadqiqot tibbiyot universitetining Toshkent filiali',
     type: 'xorijiy',
   },
-  { otm: 'Toshkent shahridagi Italiyaning Piza universiteti filiali', type: 'xorijiy' },
+  {
+    otm: 'Toshkent shahridagi Italiyaning Piza universiteti filiali',
+    type: 'xorijiy',
+    leader: {
+      slug: 'xomidov-azizbek',
+
+      name: 'Xomidov Azizbek Sherzod o‘g‘li',
+
+      img: '/img/yetakchilar/86.jpg',
+
+      role: '3-kurs talabasi',
+
+      spec: 'Umumiy geologiya',
+      phone: '',
+      email: '',
+      telegram: '',
+      instagram: '',
+      facebook: '',
+      about: '',
+      elected: '',
+      members: '',
+      reception: '',
+      achievements: [],
+    },
+  },
   {
     otm: 'Rossiya Federatsiyasi Tashqi ishlar vazirligining Moskva davlat xalqaro munosabatlar instituti (MGIMO) Toshkent filiali',
     type: 'xorijiy',
@@ -1924,15 +1948,15 @@ export const OTMS: Otm[] = [
     otm: 'Afrasiab university',
     type: 'nodavlat',
     leader: {
-      slug: 'nusrattillayev-abdurahmon',
+      slug: 'mirsodikov-mirazim',
 
-      name: 'Nusrattillayev Abdurahmon Abduraufovich',
+      name: 'Mirsodikov Mirazim Akmal o‘g‘li',
 
-      img: '/img/yetakchilar/74.jpg',
+      img: '/img/yetakchilar/85.jpg',
 
-      role: '3-kurs talabasi',
+      role: '1-kurs talabasi',
 
-      spec: 'Ingliz tili filologiyasi',
+      spec: 'Yurisprudensiya',
       phone: '',
       email: '',
       telegram: '',
