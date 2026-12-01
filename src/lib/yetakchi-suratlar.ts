@@ -73,26 +73,51 @@ export const YANGI_SURATLAR: [string, string][] = [
 
 const PREFIX = 'ott-yetakchi-'
 
-export async function yetakchiSuratlariniAlmashtir(payload: Payload, req?: Partial<PayloadRequest>) {
+export async function yetakchiSuratlariniAlmashtir(
+  payload: Payload,
+  req?: Partial<PayloadRequest>,
+) {
   let n = 0
-  for (const [num, name] of YANGI_SURATLAR) {
-    const src = path.join(process.cwd(), 'public/img/yetakchilar', `${num}.webp`)
-    if (!fs.existsSync(src)) {
-      payload.logger.warn(`[yetakchi suratlari] fayl topilmadi: ${src}`)
-      continue
+  // har ishga tushishda alohida, tasodifiy nomli vaqtinchalik papka (umumiy /tmp da oldindan ma'lum nom ishlatilmaydi)
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yetakchi-'))
+  try {
+    for (const [num, name] of YANGI_SURATLAR) {
+      const src = path.join(process.cwd(), 'public/img/yetakchilar', `${num}.webp`)
+      if (!fs.existsSync(src)) {
+        payload.logger.warn(`[yetakchi suratlari] fayl topilmadi: ${src}`)
+        continue
+      }
+      const ott = await payload.find({
+        collection: 'otts',
+        where: { 'leader.name': { equals: name } },
+        limit: 1,
+        depth: 1,
+        locale: 'uz',
+        req,
+        overrideAccess: true,
+      })
+      const img = (
+        ott.docs[0] as { leader?: { img?: { id: number; filename?: string } | null } } | undefined
+      )?.leader?.img
+      if (!img || typeof img !== 'object') {
+        payload.logger.warn(`[yetakchi suratlari] yetakchi yoki surati topilmadi: ${name}`)
+        continue
+      }
+      if (img.filename?.startsWith(PREFIX)) continue
+      const tmp = path.join(dir, `${PREFIX}${num}.webp`)
+      fs.copyFileSync(src, tmp, fs.constants.COPYFILE_EXCL)
+      await payload.update({
+        collection: 'media',
+        id: img.id,
+        data: {},
+        filePath: tmp,
+        req,
+        overrideAccess: true,
+      })
+      n++
     }
-    const ott = await payload.find({ collection: 'otts', where: { 'leader.name': { equals: name } }, limit: 1, depth: 1, locale: 'uz', req, overrideAccess: true })
-    const img = (ott.docs[0] as { leader?: { img?: { id: number; filename?: string } | null } } | undefined)?.leader?.img
-    if (!img || typeof img !== 'object') {
-      payload.logger.warn(`[yetakchi suratlari] yetakchi yoki surati topilmadi: ${name}`)
-      continue
-    }
-    if (img.filename?.startsWith(PREFIX)) continue
-    const tmp = path.join(os.tmpdir(), `${PREFIX}${num}.webp`)
-    fs.copyFileSync(src, tmp)
-    await payload.update({ collection: 'media', id: img.id, data: {}, filePath: tmp, req, overrideAccess: true })
-    fs.rmSync(tmp, { force: true })
-    n++
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
   }
   payload.logger.info(`[yetakchi suratlari] ${n} ta surat almashtirildi`)
   return n
