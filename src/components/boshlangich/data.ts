@@ -56,7 +56,7 @@ export const OTMS: Otm[] = [
 
       name: 'Xoltoyeva Shaxlo Shuxrat qizi',
 
-      img: '/img/yetakchilar/10.jpg',
+      img: '/img/yetakchilar/10.webp',
 
       role: '2-kurs magistranti',
 
@@ -81,7 +81,7 @@ export const OTMS: Otm[] = [
 
       name: 'To‘xtayev Ulug‘bek Husniddin o‘g‘li',
 
-      img: '/img/yetakchilar/11.jpg',
+      img: '/img/yetakchilar/11.webp',
 
       role: 'Talabalar turar joyi tarbiyachi-uslubchisi (O‘zbekiston Milliy universiteti 2-kurs magistranti)',
 
@@ -106,7 +106,7 @@ export const OTMS: Otm[] = [
 
       name: 'Nodirov Bexzod Baxodirovich',
 
-      img: '/img/yetakchilar/27.jpg',
+      img: '/img/yetakchilar/27.webp',
 
       role: '3-kurs talabasi',
 
@@ -156,7 +156,7 @@ export const OTMS: Otm[] = [
 
       name: 'Islomova Sevinch Botirjon qizi',
 
-      img: '/img/yetakchilar/22.jpg',
+      img: '/img/yetakchilar/22.webp',
 
       role: '3-kurs talabasi',
 
@@ -181,7 +181,7 @@ export const OTMS: Otm[] = [
 
       name: 'Turajanova Nilufar Elmurod qizi',
 
-      img: '/img/yetakchilar/09.jpg',
+      img: '/img/yetakchilar/09.webp',
 
       role: '2-kurs magistranti',
 
@@ -206,7 +206,7 @@ export const OTMS: Otm[] = [
 
       name: 'Tursunpo‘latov Izzatullo Ibrohimjon o‘g‘li',
 
-      img: '/img/yetakchilar/13.jpg',
+      img: '/img/yetakchilar/13.webp',
 
       role: '2-kurs magistranti',
 
@@ -231,7 +231,7 @@ export const OTMS: Otm[] = [
 
       name: 'Mirsoliyev Jamshidbek Sohibjon o‘g‘li',
 
-      img: '/img/yetakchilar/12.jpg',
+      img: '/img/yetakchilar/12.webp',
 
       role: '1-kurs magistranti',
 
@@ -306,7 +306,7 @@ export const OTMS: Otm[] = [
 
       name: 'Safarov Daler Shuhrat o‘g‘li',
 
-      img: '/img/yetakchilar/01.jpg',
+      img: '/img/yetakchilar/01.webp',
 
       role: '2-kurs magistranti',
 
@@ -356,7 +356,7 @@ export const OTMS: Otm[] = [
 
       name: 'Anarbayeva Gulsara Dilshod qizi',
 
-      img: '/img/yetakchilar/18.jpg',
+      img: '/img/yetakchilar/18.webp',
 
       role: '1-kurs magistranti',
 
@@ -381,7 +381,7 @@ export const OTMS: Otm[] = [
 
       name: 'Mirzaxmedov Shoxruh Anvarovich',
 
-      img: '/img/yetakchilar/03.jpg',
+      img: '/img/yetakchilar/03.webp',
 
       role: 'Yoshlar masalalari va ma’naviy-ma’rifiy ishlar boshqarmasi yetakchi mutaxassisi',
 
@@ -406,7 +406,7 @@ export const OTMS: Otm[] = [
 
       name: 'Qo‘chqarov Urolboy Xolmurod o‘g‘li',
 
-      img: '/img/yetakchilar/14.jpg',
+      img: '/img/yetakchilar/14.webp',
 
       role: 'Ma’naviyat va ma’rifat bo‘limi xodimi',
 
@@ -431,7 +431,7 @@ export const OTMS: Otm[] = [
 
       name: 'Abduraxmanov Abdulaziz Xujamurot o‘g‘li',
 
-      img: '/img/yetakchilar/06.jpg',
+      img: '/img/yetakchilar/06.webp',
 
       role: '2-kurs magistranti',
 
@@ -456,7 +456,7 @@ export const OTMS: Otm[] = [
 
       name: 'Eshbayeva Sevinchbonu Olim qizi',
 
-      img: '/img/yetakchilar/07.jpg',
+      img: '/img/yetakchilar/07.webp',
 
       role: '4-kurs talabasi',
 
@@ -481,7 +481,7 @@ export const OTMS: Otm[] = [
 
       name: 'Sobitov Mirshod Isoqjon o‘g‘li',
 
-      img: '/img/yetakchilar/05.jpg',
+      img: '/img/yetakchilar/05.webp',
 
       role: '4-kurs talabasi',
 
@@ -506,7 +506,7 @@ export const OTMS: Otm[] = [
 
       name: 'Zokirjonov Muhammadzoir Zoxidjon o‘g‘li',
 
-      img: '/img/yetakchilar/20.jpg',
+      img: '/img/yetakchilar/20.webp',
 
       role: '3-kurs talabasi',
 
@@ -531,7 +531,7 @@ export const OTMS: Otm[] = [
 
       name: 'Boboyev Jahongir Mirsodiq o‘g‘li',
 
-      img: '/img/yetakchilar/15.jpg',
+      img: '/img/yetakchilar/15.webp',
 
       role: '2-kurs magistranti',
 
@@ -556,7 +556,7 @@ export const OTMS: Otm[] = [
 
       name: 'Eshmatov Alisher Shavkat o‘g‘li',
 
-      img: '/img/yetakchilar/17.jpg',
+      img: '/img/yetakchilar/17.webp',
 
       role: '1-kurs magistranti',
 
@@ -581,7 +581,7 @@ export const OTMS: Otm[] = [
 
       name: 'Sobirov Umarjon Umid o‘g‘li',
 
-      img: '/img/yetakchilar/23.jpg',
+      img: '/img/yetakchilar/23.webp',
 
       role: 'Tyutor',
 
@@ -631,7 +631,7 @@ export const OTMS: Otm[] = [
 
       name: 'Tursunkulov Elbek Oybek o‘g‘li',
 
-      img: '/img/yetakchilar/02.jpg',
+      img: '/img/yetakchilar/02.webp',
 
       role: '3-kurs talabasi',
 
@@ -656,7 +656,7 @@ export const OTMS: Otm[] = [
 
       name: 'Bo‘riyev Murodjon Ibragim o‘g‘li',
 
-      img: '/img/yetakchilar/08.jpg',
+      img: '/img/yetakchilar/08.webp',
 
       role: 'Yoshlar bilan ishlash, ma’naviyat va ma’rifat bo‘limi uslubchisi',
 
@@ -681,7 +681,7 @@ export const OTMS: Otm[] = [
 
       name: 'Xo‘jamurodov Surxonbek Xusan o‘g‘li',
 
-      img: '/img/yetakchilar/16.jpg',
+      img: '/img/yetakchilar/16.webp',
 
       role: '4-kurs talabasi',
 
@@ -706,7 +706,7 @@ export const OTMS: Otm[] = [
 
       name: 'Muminov Islomjon Nozimjonovich',
 
-      img: '/img/yetakchilar/30.jpg',
+      img: '/img/yetakchilar/30.webp',
 
       role: '3-kurs talabasi',
 
@@ -731,7 +731,7 @@ export const OTMS: Otm[] = [
 
       name: 'Shaymardonov Shahboz Iskandar o‘g‘li',
 
-      img: '/img/yetakchilar/04.jpg',
+      img: '/img/yetakchilar/04.webp',
 
       role: 'Talabalar amaliyoti bo‘limi bosh mutaxassisi',
 
@@ -756,7 +756,7 @@ export const OTMS: Otm[] = [
 
       name: 'Sufyanov Daler Ravshanovich',
 
-      img: '/img/yetakchilar/29.jpg',
+      img: '/img/yetakchilar/29.webp',
 
       role: '3-kurs talabasi',
 
@@ -781,7 +781,7 @@ export const OTMS: Otm[] = [
 
       name: 'Sultonaliyev Xusanboy Sultonali o‘g‘li',
 
-      img: '/img/yetakchilar/26.jpg',
+      img: '/img/yetakchilar/26.webp',
 
       role: '3-kurs talabasi',
 
@@ -808,7 +808,7 @@ export const OTMS: Otm[] = [
 
       name: 'Olimbayev Muhammadaziz G‘ulomjon o‘g‘li',
 
-      img: '/img/yetakchilar/31.jpg',
+      img: '/img/yetakchilar/31.webp',
 
       role: '1-kurs talabasi',
 
@@ -834,7 +834,7 @@ export const OTMS: Otm[] = [
 
       name: 'Mamasoatov Asliddin Xasanovich',
 
-      img: '/img/yetakchilar/32.jpg',
+      img: '/img/yetakchilar/32.webp',
 
       role: 'Monitoring va ichki nazorat sektori bosh mutaxassisi',
 
@@ -859,7 +859,7 @@ export const OTMS: Otm[] = [
 
       name: 'Gordiyenko Anastasiya Aleksandrovna',
 
-      img: '/img/yetakchilar/33.jpg',
+      img: '/img/yetakchilar/33.webp',
 
       role: '3-kurs talabasi',
 
@@ -884,7 +884,7 @@ export const OTMS: Otm[] = [
 
       name: 'Nuraliyeva Malika Nizomjonovna',
 
-      img: '/img/yetakchilar/34.jpg',
+      img: '/img/yetakchilar/34.webp',
 
       role: 'Matbuot kotibi',
 
@@ -934,7 +934,7 @@ export const OTMS: Otm[] = [
 
       name: 'Raximov Doston Doniyor o‘g‘li',
 
-      img: '/img/yetakchilar/36.jpg',
+      img: '/img/yetakchilar/36.webp',
 
       role: '4-kurs talabasi',
 
@@ -988,7 +988,7 @@ export const OTMS: Otm[] = [
 
       name: 'Xomidov Azizbek Sherzod o‘g‘li',
 
-      img: '/img/yetakchilar/86.jpg',
+      img: '/img/yetakchilar/86.webp',
 
       role: '3-kurs talabasi',
 
@@ -1018,7 +1018,7 @@ export const OTMS: Otm[] = [
 
       name: 'Abduvoxidov Abduazim Abdubori o‘g‘li',
 
-      img: '/img/yetakchilar/38.jpg',
+      img: '/img/yetakchilar/38.webp',
 
       role: '4-kurs talabasi',
 
@@ -1043,7 +1043,7 @@ export const OTMS: Otm[] = [
 
       name: 'Dalibayeva Shaxzoda Oralboy qizi',
 
-      img: '/img/yetakchilar/43.jpg',
+      img: '/img/yetakchilar/43.webp',
 
       role: 'Yoshlar bilan ishlash, ma’naviyat va ma’rifat bo‘limi uslubchisi',
 
@@ -1068,7 +1068,7 @@ export const OTMS: Otm[] = [
 
       name: 'Abdisalomova Ra’no Komil qizi',
 
-      img: '/img/yetakchilar/45.jpg',
+      img: '/img/yetakchilar/45.webp',
 
       role: '2-kurs talabasi',
 
@@ -1168,7 +1168,7 @@ export const OTMS: Otm[] = [
 
       name: 'Abdurasulov Javoxirxon Buzruk o‘g‘li',
 
-      img: '/img/yetakchilar/41.jpg',
+      img: '/img/yetakchilar/41.webp',
 
       role: '4-kurs talabasi',
 
@@ -1323,7 +1323,7 @@ export const OTMS: Otm[] = [
 
       name: 'Qayumjonov Faridun Oxunjonovich',
 
-      img: '/img/yetakchilar/64.jpg',
+      img: '/img/yetakchilar/64.webp',
 
       role: '2-kurs talabasi',
 
@@ -1348,7 +1348,7 @@ export const OTMS: Otm[] = [
 
       name: 'Muhammadov Mustafo Ma’rufovich',
 
-      img: '/img/yetakchilar/83.jpg',
+      img: '/img/yetakchilar/83.webp',
 
       role: '2-kurs talabasi',
 
@@ -1373,7 +1373,7 @@ export const OTMS: Otm[] = [
 
       name: 'Kurbanaliyev Sardor Alidjonovich',
 
-      img: '/img/yetakchilar/84.jpg',
+      img: '/img/yetakchilar/84.webp',
 
       role: '3-kurs talabasi',
 
@@ -1424,7 +1424,7 @@ export const OTMS: Otm[] = [
 
       name: 'Halimov Humoyun Shavkatjon o‘g‘li',
 
-      img: '/img/yetakchilar/65.jpg',
+      img: '/img/yetakchilar/65.webp',
 
       role: '1-kurs talabasi',
 
@@ -1449,7 +1449,7 @@ export const OTMS: Otm[] = [
 
       name: 'Ikromov Husan Ali o‘g‘li',
 
-      img: '/img/yetakchilar/76.jpg',
+      img: '/img/yetakchilar/76.webp',
 
       role: '3-kurs talabasi',
 
@@ -1525,7 +1525,7 @@ export const OTMS: Otm[] = [
 
       name: 'Badriddinova Nurixon Badriddin qizi',
 
-      img: '/img/yetakchilar/72.jpg',
+      img: '/img/yetakchilar/72.webp',
 
       role: 'Yoshlar masalalari va ma’naviy-ma’rifiy ishlar bo‘limi mutaxassisi',
 
@@ -1551,7 +1551,7 @@ export const OTMS: Otm[] = [
 
       name: 'Mahmudjonov Muhammad Ali Shuhratjon o‘g‘li',
 
-      img: '/img/yetakchilar/60.jpg',
+      img: '/img/yetakchilar/60.webp',
 
       role: '3-kurs talabasi',
 
@@ -1601,7 +1601,7 @@ export const OTMS: Otm[] = [
 
       name: 'Rasulov Javoxirbek Yaxyobek o‘g‘li',
 
-      img: '/img/yetakchilar/66.jpg',
+      img: '/img/yetakchilar/66.webp',
 
       role: '2-kurs talabasi',
 
@@ -1626,7 +1626,7 @@ export const OTMS: Otm[] = [
 
       name: 'Jamolov Asadbek Jo‘rabek o‘g‘li',
 
-      img: '/img/yetakchilar/78.jpg',
+      img: '/img/yetakchilar/78.webp',
 
       role: '1-kurs magistranti',
 
@@ -1652,7 +1652,7 @@ export const OTMS: Otm[] = [
 
       name: 'Olimjonov Azizbek Oybek o‘g‘li',
 
-      img: '/img/yetakchilar/71.jpg',
+      img: '/img/yetakchilar/71.webp',
 
       role: '1-kurs talabasi',
 
@@ -1702,7 +1702,7 @@ export const OTMS: Otm[] = [
 
       name: 'Jalilov Abdulvosidxon Muhammad o‘g‘li',
 
-      img: '/img/yetakchilar/55.jpg',
+      img: '/img/yetakchilar/55.webp',
 
       role: '3-kurs talabasi',
 
@@ -1727,7 +1727,7 @@ export const OTMS: Otm[] = [
 
       name: 'Meymonova Ruxshona Xudoyberdiyevna',
 
-      img: '/img/yetakchilar/73.jpg',
+      img: '/img/yetakchilar/73.webp',
 
       role: '3-kurs talabasi',
 
@@ -1752,7 +1752,7 @@ export const OTMS: Otm[] = [
 
       name: 'Saidanvarxo‘jayeva Farzona Saydiabror qizi',
 
-      img: '/img/yetakchilar/49.jpg',
+      img: '/img/yetakchilar/49.webp',
 
       role: '3-kurs talabasi',
 
@@ -1777,7 +1777,7 @@ export const OTMS: Otm[] = [
 
       name: 'Xabibullayev Boburmirzo Baxtiyor o‘g‘li',
 
-      img: '/img/yetakchilar/51.jpg',
+      img: '/img/yetakchilar/51.webp',
 
       role: '2-kurs talabasi',
 
@@ -1852,7 +1852,7 @@ export const OTMS: Otm[] = [
 
       name: 'Sultonov Abdurahmon Abduqodirovich',
 
-      img: '/img/yetakchilar/59.jpg',
+      img: '/img/yetakchilar/59.webp',
 
       role: '3-kurs talabasi',
 
@@ -1877,7 +1877,7 @@ export const OTMS: Otm[] = [
 
       name: 'Qilichev Bunyod Ziyodulla o‘g‘li',
 
-      img: '/img/yetakchilar/69.jpg',
+      img: '/img/yetakchilar/69.webp',
 
       role: '3-kurs talabasi',
 
@@ -1902,7 +1902,7 @@ export const OTMS: Otm[] = [
 
       name: 'Obidov Mustafojon Qurbonzoda',
 
-      img: '/img/yetakchilar/52.jpg',
+      img: '/img/yetakchilar/52.webp',
 
       role: '1-kurs talabasi',
 
@@ -1927,7 +1927,7 @@ export const OTMS: Otm[] = [
 
       name: 'Pulatov Shaxzodjon Siyovush o‘g‘li',
 
-      img: '/img/yetakchilar/54.jpg',
+      img: '/img/yetakchilar/54.webp',
 
       role: '4-kurs talabasi',
 
@@ -2002,7 +2002,7 @@ export const OTMS: Otm[] = [
 
       name: 'Maxammadjonov Oyatillo Dilshod o‘g‘li',
 
-      img: '/img/yetakchilar/57.jpg',
+      img: '/img/yetakchilar/57.webp',
 
       role: '1-kurs talabasi',
 
@@ -2052,7 +2052,7 @@ export const OTMS: Otm[] = [
 
       name: 'Ashirbayev Avazbek Asanovich',
 
-      img: '/img/yetakchilar/70.jpg',
+      img: '/img/yetakchilar/70.webp',
 
       role: '2-kurs talabasi',
 
@@ -2077,7 +2077,7 @@ export const OTMS: Otm[] = [
 
       name: 'Mamatov Sherxon Nurali o‘g‘li',
 
-      img: '/img/yetakchilar/58.jpg',
+      img: '/img/yetakchilar/58.webp',
 
       role: '1-kurs talabasi',
 
@@ -2102,7 +2102,7 @@ export const OTMS: Otm[] = [
 
       name: 'Nasirova Asilbegim Jura’tovna',
 
-      img: '/img/yetakchilar/61.jpg',
+      img: '/img/yetakchilar/61.webp',
 
       role: '2-kurs talabasi',
 
@@ -2128,7 +2128,7 @@ export const OTMS: Otm[] = [
 
       name: 'Nosirjonov Muxammadamin Sunnatjon o‘g‘li',
 
-      img: '/img/yetakchilar/67.jpg',
+      img: '/img/yetakchilar/67.webp',
 
       role: '3-kurs talabasi',
 
@@ -2179,7 +2179,7 @@ export const OTMS: Otm[] = [
 
       name: 'Baxodirov Shavkatjon Toxirjon o‘g‘li',
 
-      img: '/img/yetakchilar/77.jpg',
+      img: '/img/yetakchilar/77.webp',
 
       role: '1-kurs talabasi',
 
