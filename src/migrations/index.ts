@@ -3,6 +3,7 @@ import * as migration_20261128_120000_joriy_alifbo from './20261128_120000_joriy
 import * as migration_20261128_190000_telegram_post from './20261128_190000_telegram_post';
 import * as migration_20261128_220000_havolalar from './20261128_220000_havolalar';
 import * as migration_20261201_120000_yetakchi_suratlar from './20261201_120000_yetakchi_suratlar';
+import * as migration_20261203_120000_suratlar_2 from './20261203_120000_suratlar_2';
 
 export const migrations = [
   {
@@ -29,5 +30,10 @@ export const migrations = [
     up: migration_20261201_120000_yetakchi_suratlar.up,
     down: migration_20261201_120000_yetakchi_suratlar.down,
     name: '20261201_120000_yetakchi_suratlar'
+  },
+  {
+    up: migration_20261203_120000_suratlar_2.up,
+    down: migration_20261203_120000_suratlar_2.down,
+    name: '20261203_120000_suratlar_2'
   },
 ];

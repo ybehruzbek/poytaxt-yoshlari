@@ -71,40 +71,99 @@ export const YANGI_SURATLAR: [string, string][] = [
   ['86', 'Xomidov Azizbek Sherzod o‘g‘li'],
 ]
 
-const PREFIX = 'ott-yetakchi-'
+/** Bitta surat: public/ ichidagi fayl, qaysi to'plamdagi kim (F.I.Sh.), media'dagi yangi fayl nomi (kengaytmasiz) */
+export type Surat = { file: string; collection: 'otts' | 'staff'; name: string; out: string }
 
-export async function yetakchiSuratlariniAlmashtir(
+/**
+ * 2026-12-03/04: yana 2 yetakchi va 4 xodim (Telegram orqali kelgan zip'lar) + 59 yetakchining suratlari qayta —
+ * endi qirqilmagan to'liq kadr (qo'l va gavda kesilmaydi; asl 3:4 nisbat saytdagi joyga aynan mos).
+ * Fayl nomi yana yangi (`-t-`) — avvalgi qirqilgan nusxa brauzer keshida qolib ketmasin.
+ */
+export const YANGI_SURATLAR_2: Surat[] = [
+  ...YANGI_SURATLAR.map(([num, name]): Surat => ({
+    file: `img/yetakchilar/${num}.webp`,
+    collection: 'otts',
+    name,
+    out: `ott-yetakchi-t-${num}`,
+  })),
+  {
+    file: 'img/yetakchilar/25.webp',
+    collection: 'otts',
+    name: 'Xakimov Abdufattoh Abdujalil o‘g‘li',
+    out: 'ott-yetakchi-t-25',
+  },
+  {
+    file: 'img/yetakchilar/56.webp',
+    collection: 'otts',
+    name: 'Usmonov Zuxriddin Jaxongirovich',
+    out: 'ott-yetakchi-t-56',
+  },
+  {
+    file: 'img/xodimlar/anvarov.webp',
+    collection: 'staff',
+    name: 'Anvarov Shukurulloxon Maqsudxon o‘g‘li',
+    out: 'kengash-xodim-t-anvarov',
+  },
+  {
+    file: 'img/xodimlar/joraboyev.webp',
+    collection: 'staff',
+    name: 'Jo‘raboyev Mavlonbek Zafarjon o‘g‘li',
+    out: 'kengash-xodim-t-joraboyev',
+  },
+  {
+    file: 'img/xodimlar/ismoilov.webp',
+    collection: 'staff',
+    name: 'Ismoilov Sarvar Umar o‘g‘li',
+    out: 'kengash-xodim-t-ismoilov',
+  },
+  {
+    file: 'img/xodimlar/o-temirov.webp',
+    collection: 'staff',
+    name: 'Temirov Og‘abek Fazliddin o‘g‘li',
+    out: 'kengash-xodim-t-o-temirov',
+  },
+]
+
+type Img = { id: number; filename?: string } | number | null | undefined
+
+/**
+ * F.I.Sh. bo'yicha yetakchi (otts → leader.img) yoki xodim (staff → img) topiladi va uning media'dagi surati
+ * yangi fayl bilan almashtiriladi. Yangi fayl nomi beriladi — brauzer keshidagi eski surat ko'rinib qolmasin.
+ * Allaqachon almashtirilgani (fayl nomi `out` bilan boshlanadi) o'tkazib yuboriladi.
+ */
+export async function suratlarniAlmashtir(
   payload: Payload,
+  items: Surat[],
   req?: Partial<PayloadRequest>,
 ) {
   let n = 0
   // har ishga tushishda alohida, tasodifiy nomli vaqtinchalik papka (umumiy /tmp da oldindan ma'lum nom ishlatilmaydi)
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yetakchi-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'surat-'))
   try {
-    for (const [num, name] of YANGI_SURATLAR) {
-      const src = path.join(process.cwd(), 'public/img/yetakchilar', `${num}.webp`)
+    for (const it of items) {
+      const src = path.join(process.cwd(), 'public', it.file)
       if (!fs.existsSync(src)) {
-        payload.logger.warn(`[yetakchi suratlari] fayl topilmadi: ${src}`)
+        payload.logger.warn(`[suratlar] fayl topilmadi: ${src}`)
         continue
       }
-      const ott = await payload.find({
-        collection: 'otts',
-        where: { 'leader.name': { equals: name } },
+      const field = it.collection === 'otts' ? 'leader.name' : 'name'
+      const found = await payload.find({
+        collection: it.collection,
+        where: { [field]: { equals: it.name } },
         limit: 1,
         depth: 1,
         locale: 'uz',
         req,
         overrideAccess: true,
       })
-      const img = (
-        ott.docs[0] as { leader?: { img?: { id: number; filename?: string } | null } } | undefined
-      )?.leader?.img
+      const doc = found.docs[0] as { img?: Img; leader?: { img?: Img } } | undefined
+      const img = it.collection === 'otts' ? doc?.leader?.img : doc?.img
       if (!img || typeof img !== 'object') {
-        payload.logger.warn(`[yetakchi suratlari] yetakchi yoki surati topilmadi: ${name}`)
+        payload.logger.warn(`[suratlar] kishi yoki surati topilmadi: ${it.name}`)
         continue
       }
-      if (img.filename?.startsWith(PREFIX)) continue
-      const tmp = path.join(dir, `${PREFIX}${num}.webp`)
+      if (img.filename?.startsWith(it.out)) continue
+      const tmp = path.join(dir, `${it.out}.webp`)
       fs.copyFileSync(src, tmp, fs.constants.COPYFILE_EXCL)
       await payload.update({
         collection: 'media',
@@ -119,6 +178,19 @@ export async function yetakchiSuratlariniAlmashtir(
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
-  payload.logger.info(`[yetakchi suratlari] ${n} ta surat almashtirildi`)
+  payload.logger.info(`[suratlar] ${n} ta surat almashtirildi`)
   return n
 }
+
+/** 2026-12-01 dagi 59 ta yetakchi (20261201_120000 migratsiyasi) */
+export const yetakchiSuratlariniAlmashtir = (payload: Payload, req?: Partial<PayloadRequest>) =>
+  suratlarniAlmashtir(
+    payload,
+    YANGI_SURATLAR.map(([num, name]) => ({
+      file: `img/yetakchilar/${num}.webp`,
+      collection: 'otts',
+      name,
+      out: `ott-yetakchi-${num}`,
+    })),
+    req,
+  )
