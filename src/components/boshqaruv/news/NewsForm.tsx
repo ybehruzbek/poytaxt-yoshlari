@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import type { MediaItem } from '@/lib/boshqaruv/media-actions'
 import { deleteNews, type NewsInput, saveNews, type TgOutcome, unpublishNews } from '@/lib/boshqaruv/news-actions'
@@ -11,6 +11,8 @@ import { SanaVaqt, Tanlov } from '../form/Pickers'
 import { Icon } from '../Icon'
 import { Editor, hasUnsupported, type RichJson } from './Editor'
 import { MediaPicker } from './MediaPicker'
+import { PreviewPane } from './PreviewPane'
+import type { PreviewData } from '@/lib/korish'
 import { TgCard, type TgInit } from './TgCard'
 
 export type Opt = { value: string; t: string }
@@ -73,6 +75,8 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
   const [tag, setTag] = useState('')
   const [confirmDel, setConfirmDel] = useState(false)
   const [tgLast, setTgLast] = useState<TgOutcome | null>(null)
+  const [pv, setPv] = useState(false)
+  const closePv = useCallback(() => setPv(false), [])
   const editorLocked = hasUnsupported(init.data.content as RichJson)
   // avtomatik saqlaş eng oxirgi qiymatlarni olişi uçun
   const dRef = useRef(d)
@@ -204,6 +208,25 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
     } else say(r.message, true)
   }
 
+  // “Saytda ko‘rinishi” paneli uchun — shakldagi hozirgi (saqlanmagan bo'lsa ham) holat
+  const pvData = useMemo<PreviewData>(() => {
+    const au = authors.find((a) => a.id === d.author)
+    return {
+      title: d.title,
+      category: d.category,
+      catLabel: categories.find((c) => c.value === d.category)?.t ?? '',
+      publishedAt: d.publishedAt,
+      image: image ? { url: image.url, alt: image.alt } : null,
+      caption: d.imageCaption,
+      excerpt: d.excerpt,
+      content: d.content,
+      gallery: gallery.map((g) => ({ url: g.url, alt: g.alt })),
+      source: d.source,
+      author: au ? { name: au.name, position: au.position } : null,
+      tags: d.tags,
+    }
+  }, [d, image, gallery, authors, categories])
+
   const err = (k: string) => (errors[k] ? <p className="f-err">{errors[k]}</p> : null)
   const siteHref = status === 'published' && d.slug ? `/uz/yangiliklar/${d.slug}` : null
 
@@ -229,10 +252,13 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
           )}
         </span>
         <div className="edit-head__acts">
+          <button type="button" className={pv ? 'btn btn-ghost is-on' : 'btn btn-ghost'} aria-pressed={pv} onClick={() => setPv((v) => !v)}>
+            <Icon name="eye" size={18} />
+            {pv ? 'Ko‘rinishni yopish' : 'Saytda ko‘rinishi'}
+          </button>
           {siteHref && (
             <a className="btn btn-ghost" href={siteHref} target="_blank" rel="noopener noreferrer">
-              <Icon name="eye" size={18} />
-              Saytda ko‘rish
+              Saytdagi sahifa
             </a>
           )}
           {status === 'draft' && (
@@ -592,6 +618,8 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
           }}
         />
       )}
+
+      {pv && <PreviewPane data={pvData} onClose={closePv} />}
 
       {toast && (
         <div className={toast.bad ? 'toast is-bad' : 'toast'} role="status">

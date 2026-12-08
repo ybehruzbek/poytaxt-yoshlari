@@ -4282,3 +4282,113 @@ section.uedit {
 .btn-tg {
   justify-self: start;
 }
+
+/* =====================  “Saytda ko‘rinishi” paneli (yangilik shakli)  ===================== */
+.btn.is-on {
+  background: var(--soft, #fff4e9);
+  border-color: currentColor;
+}
+.pv {
+  --pv-w: min(48vw, 820px);
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: var(--pv-w);
+  display: flex;
+  flex-direction: column;
+  background: #f1ece8;
+  border-left: 1px solid var(--line);
+  box-shadow: -12px 0 32px rgba(83, 40, 34, 0.08);
+}
+/* panel ochiq bo'lsa shakl siqiladi: matn yonma-yon tahrirlanadi, o'ng ustun pastga tushadi */
+body.pv-open .main {
+  margin-right: min(48vw, 820px);
+}
+body.pv-open .edit {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pv-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 8px 18px;
+}
+.pv-bar b {
+  font-size: 15px;
+}
+.pv-dev {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.pv-dev button {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pv-dev button.on {
+  background: var(--navy, #532822);
+  color: #fff;
+}
+.pv-x {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.pv-x:hover {
+  background: #fff;
+}
+.pv-note {
+  margin: 0;
+  padding: 0 18px 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pv-box {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 12px 12px;
+}
+.pv-dev-frame {
+  overflow: hidden;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+.pv-dev-frame.pv-tel {
+  border-radius: 28px;
+  border: 8px solid #1d1d1f;
+}
+.pv-dev-frame iframe {
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+}
+@media (max-width: 1100px) {
+  /* tor ekranda — butun ekranni egallaydi */
+  .pv {
+    --pv-w: 100vw;
+  }
+  body.pv-open .main {
+    margin-right: 0;
+  }
+}

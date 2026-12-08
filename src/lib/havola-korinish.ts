@@ -7,6 +7,7 @@
 
 type N = { type?: string; text?: string; children?: N[]; fields?: { url?: string; [k: string]: unknown }; [k: string]: unknown }
 
+import { linkifyLexical } from '@/lib/havolalar'
 import type { Net } from '@/lib/socials'
 
 export type { Net }
@@ -141,7 +142,8 @@ function labelLink(block: N): N | null {
 }
 
 export function prepareContent<T>(state: T): T {
-  const s = state as unknown as { root?: N }
+  // admin panelda yozilgan oddiy manzillar (https://…, @kanal, sayt.uz) ham sahifada havola bo'lsin
+  const s = linkifyLexical(state).state as unknown as { root?: N }
   if (!s?.root?.children) return state
   const out: N[] = []
   let social: { net: Net; url: string }[] | null = null

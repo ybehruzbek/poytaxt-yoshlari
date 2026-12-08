@@ -10,7 +10,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { More } from '@/components/site/MoreBtn'
-import { Svg } from '@/components/site/SocialPhones'
+import { Svg } from '@/components/site/SocialIcon'
 import { type Card, prepareContent } from '@/lib/havola-korinish'
 import { NET_LABEL, type Net } from '@/lib/socials'
 
