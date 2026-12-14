@@ -130,7 +130,7 @@ export const YANGI_SURATLAR_3: Surat[] = [
     file: 'img/xodimlar/joraboyev-2.webp',
     collection: 'staff',
     name: 'Jo‘raboyev Mavlonbek Zafarjon o‘g‘li',
-    out: 'kengash-xodim-u-joraboyev',
+    out: 'kengash-xodim-v-joraboyev',
   },
 ]
 
