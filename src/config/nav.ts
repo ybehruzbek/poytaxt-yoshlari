@@ -38,6 +38,7 @@ export const NAV: NavGroup[] = [
           { label: 'Harbiy qismlar va muassasalardagi', href: '/biz-haqimizda/boshlangich-tashkilotlar/harbiy' },
         ],
       },
+      { label: 'Yetakchilik maktabi', href: '/biz-haqimizda/yetakchilik-maktabi', desc: 'Yoshlar yetakchiligidan yuksalgan rahbar va olimlar' },
       { label: 'Hamkorlar', href: '/biz-haqimizda/hamkorlar', desc: 'Ittifoqning O‘zbekistondagi va xalqaro hamkorlari' },
     ],
   },
