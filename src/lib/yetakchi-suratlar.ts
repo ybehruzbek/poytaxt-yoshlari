@@ -134,6 +134,16 @@ export const YANGI_SURATLAR_3: Surat[] = [
   },
 ]
 
+/** 2026-12-14: yana bir xodimning yangi surati (bayroqli fon oq rangga almashtirilgan) */
+export const YANGI_SURATLAR_4: Surat[] = [
+  {
+    file: 'img/xodimlar/rashidov.webp',
+    collection: 'staff',
+    name: 'Rashidov Kamoliddin Sayfiddin o‘g‘li',
+    out: 'kengash-xodim-t-rashidov',
+  },
+]
+
 type Img = { id: number; filename?: string } | number | null | undefined
 
 /**
