@@ -57,6 +57,10 @@ export const SAHIFA: Record<string, Matn> = {
     t: 'Harbiy qismlardagi Yoshlar ittifoqi boshlang‘ich tashkilotlari',
     d: 'Toshkent shahridagi harbiy qismlar va muassasalarda faoliyat yuritayotgan O‘zbekiston yoshlar ittifoqi boshlang‘ich tashkilotlari va yoshlar yetakchilari.',
   },
+  '/biz-haqimizda/yetakchilik-maktabi': {
+    t: 'Yetakchilik maktabi: Yoshlar ittifoqida ishlagan rahbar va olimlar',
+    d: 'Toshkent shahrida yoshlar yetakchisi bo‘lgan yoki Yoshlar ittifoqi Kengashlarida ishlagan rahbarlar, olimlar va mutaxassislar: faoliyat yo‘li, ilmiy darajasi va mukofotlari.',
+  },
   '/biz-haqimizda/hamkorlar': {
     t: 'Yoshlar ittifoqining hamkorlari',
     d: 'O‘zbekiston yoshlar ittifoqining hamkorlari: vazirlik va idoralar, davlat korxonalari, nodavlat notijorat tashkilotlar, OAV va xorijiy yoshlar tashkilotlari.',

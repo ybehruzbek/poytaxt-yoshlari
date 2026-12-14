@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
+import { SHAXSLAR } from '@/components/maktab/data'
 import { NAV } from '@/config/nav'
 import { getPress } from '@/lib/cms/axborot'
 import { getOtts } from '@/lib/cms/biz'
@@ -30,6 +31,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // har sahifaning rasmlari ham xaritaga yoziladi — Google Rasmlar va natijadagi kiçik suratlar uçun
   const rasm = new Map<string, string[]>([['', ['/og.jpg']]])
   type Item = [string, string[]]
+  for (const x of SHAXSLAR) {
+    const p = `/biz-haqimizda/yetakchilik-maktabi/${x.slug}`
+    paths.add(p)
+    rasm.set(p, x.img ? [x.img] : [])
+  }
   const ichki = await Promise.allSettled([
     getOtts(L).then((l) =>
       l.filter((o) => o.leader).map((o): Item => [`/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/${o.leader!.slug}`, [o.leader!.img]]),
