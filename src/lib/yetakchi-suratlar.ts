@@ -124,6 +124,16 @@ export const YANGI_SURATLAR_2: Surat[] = [
   },
 ]
 
+/** 2026-12-14: xodimning yangi, retush qilingan surati (yashil fon oq rangga almashtirilgan) */
+export const YANGI_SURATLAR_3: Surat[] = [
+  {
+    file: 'img/xodimlar/joraboyev-2.webp',
+    collection: 'staff',
+    name: 'Jo‘raboyev Mavlonbek Zafarjon o‘g‘li',
+    out: 'kengash-xodim-u-joraboyev',
+  },
+]
+
 type Img = { id: number; filename?: string } | number | null | undefined
 
 /**
