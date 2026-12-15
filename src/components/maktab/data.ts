@@ -761,7 +761,9 @@ export const SHAXSLAR: Shaxs[] = [
         d: 'O‘zbekiston Respublikasi Prezidenti Administratsiyasi huzuridagi Ta’lim sifatini ta’minlash milliy agentligi, hozirgi kunga qadar',
       },
     ],
-    natija: [],
+    natija: [
+      'Ilmiy rahbarligidagi 2 nafar talaba psixologiya bo‘yicha fan olimpiadasida 1-o‘rin va 3-o‘rinni qo‘lga kiritgan (2020-yil).',
+    ],
     ilmiy: [
       {
         yil: '2023',
