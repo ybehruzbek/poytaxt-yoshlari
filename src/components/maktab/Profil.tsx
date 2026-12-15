@@ -59,6 +59,16 @@ export function Profil({ x, crumbs, list, prev, next }: P) {
                       <small>{TUR[q.tur]}</small>
                       <b>{q.t}</b>
                       {q.d && <span>{q.d}</span>}
+                      {q.birga && (
+                        <ul className="ym-birga">
+                          {q.birga.map((b) => (
+                            <li key={b.t}>
+                              {b.t}
+                              {b.yil && <i>{b.yil}</i>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                   </li>
                 ))}
