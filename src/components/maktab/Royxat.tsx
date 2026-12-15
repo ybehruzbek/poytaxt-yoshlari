@@ -7,6 +7,7 @@ import { More } from '@/components/site/MoreBtn'
 
 import { type Shaxs, SOHA, type Soha } from './data'
 import { Portret } from './Portret'
+import { Tarmoqlar } from './Tarmoqlar'
 
 type Filtr = 'all' | 'rais' | Soha
 const mos = (x: Shaxs, f: Filtr) => f === 'all' || (f === 'rais' ? !!x.rais : x.soha === f)
@@ -53,9 +54,12 @@ export function Royxat({ items, base }: { items: Shaxs[]; base: string }) {
 
       <div className="ym-grid">
         {list.map((x) => (
-          <Link key={x.slug} href={`${base}/${x.slug}`} className="ym-card">
+          <article key={x.slug} className="ym-card">
             <Portret soha={x.soha} ayol={x.ayol} img={x.img} name={x.name} />
-            <h2 className="ym-name">{x.name}</h2>
+            <h2 className="ym-name">
+              {/* havola butun kartani qoplaydi (::after), tarmoq ikonkalari uning ustida turadi */}
+              <Link href={`${base}/${x.slug}`}>{x.name}</Link>
+            </h2>
             <ol className="ym-mini">
               <li>
                 <b>{x.bosh?.t ?? `Yoshlar yetakchisi, ${x.davr}`}</b>
@@ -66,10 +70,13 @@ export function Royxat({ items, base }: { items: Shaxs[]; base: string }) {
                 <span>{x.hozirIzoh ?? 'Hozirgi faoliyati'}</span>
               </li>
             </ol>
-            <span className="more-btn">
-              <More />
-            </span>
-          </Link>
+            <div className="ym-past">
+              <Tarmoqlar name={x.name} t={x.tarmoq} />
+              <span className="more-btn" aria-hidden="true">
+                <More />
+              </span>
+            </div>
+          </article>
         ))}
       </div>
       {!list.length && <p className="bt-empty">Qidiruv bo‘yicha natija topilmadi.</p>}

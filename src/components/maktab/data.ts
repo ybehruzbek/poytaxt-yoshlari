@@ -19,6 +19,16 @@ export const TUR: Record<Tur, string> = {
   lavozim: 'Lavozim',
 }
 
+/** Ijtimoiy tarmoqlar, ko'rsatiladigan tartibda */
+export const TARMOQ = {
+  telegram: 'Telegram',
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  linkedin: 'LinkedIn',
+  youtube: 'YouTube',
+}
+export type Tarmoq = keyof typeof TARMOQ
+
 export type Qadam = {
   yil: string
   tur: Tur
@@ -57,6 +67,8 @@ export type Shaxs = {
   mukofot: string[]
   /** ilmiy tadqiqot, malaka oshirish, jamoatchilik faoliyati */
   jamoat: string[]
+  /** faqat kishining o'zi bergan ommaviy sahifalar */
+  tarmoq?: Partial<Record<Tarmoq, string>>
 }
 
 const OYLAR = 'yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr'.split(
@@ -784,6 +796,13 @@ export const SHAXSLAR: Shaxs[] = [
       'Respublika “Yosh olimlar” kengashi a’zosi (2023-yil).',
       'Xalqaro darajadagi psixolog-trener.',
     ],
+    tarmoq: {
+      telegram: 'https://t.me/+3poqhtbpp2FjODky',
+      instagram: 'https://www.instagram.com/ps_nuriddin',
+      facebook: 'https://www.facebook.com/nuriddin.psixolog',
+      linkedin: 'https://www.linkedin.com/in/nuriddin-ubaydullayev-5056a63a6/',
+      youtube: 'https://www.youtube.com/@nuriddinubaydullayev93',
+    },
   },
   {
     slug: 'ochilboyev-azizbek',

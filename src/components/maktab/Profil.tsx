@@ -3,6 +3,7 @@ import { Fragment, type ReactNode } from 'react'
 
 import { holatMatni, type Shaxs, SOHA, TUR } from './data'
 import { Portret } from './Portret'
+import { Tarmoqlar } from './Tarmoqlar'
 
 type P = { x: Shaxs; crumbs: ReactNode; list: string; prev?: Shaxs; next?: Shaxs }
 
@@ -43,6 +44,7 @@ export function Profil({ x, crumbs, list, prev, next }: P) {
                     ),
                 )}
               </dl>
+              <Tarmoqlar name={x.name} t={x.tarmoq} />
             </div>
           </article>
 

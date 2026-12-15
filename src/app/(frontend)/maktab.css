@@ -55,10 +55,11 @@
   border-radius: var(--r-thumb);
   background: var(--bg);
   box-shadow: 0 0 0 1px var(--line);
+  position: relative;
   transition: box-shadow 0.2s;
 }
 .ym-card:hover,
-.ym-card:focus-visible {
+.ym-card:has(.ym-name a:focus-visible) {
   box-shadow: 0 0 0 2px var(--yellow);
 }
 .ym-card .ym-ph {
@@ -71,13 +72,62 @@
   font: 800 20px/1.22 var(--f-head);
   color: var(--navy);
 }
+.ym-name a {
+  color: inherit;
+  outline: none;
+}
+.ym-name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
 .ym-mini,
-.ym-card .more-btn {
+.ym-past {
   grid-column: 1 / -1;
 }
-.ym-card .more-btn {
+.ym-past {
+  display: grid;
+  gap: 16px;
   align-self: end;
-  justify-self: start;
+  justify-items: start;
+}
+.ym-tarmoq {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ym-card .ym-tarmoq {
+  position: relative;
+  z-index: 2;
+}
+.ym-hero .ym-tarmoq {
+  margin-top: 26px;
+}
+.ym-tarmoq a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--navy);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.ym-tarmoq a:hover,
+.ym-tarmoq a:focus-visible {
+  background: var(--navy-bg);
+  color: #fff;
+}
+.ym-tarmoq svg {
+  width: 18px;
+  height: 18px;
 }
 /* ikki nuqtali yo'l: yetakchilik → hozir */
 .ym-mini {
