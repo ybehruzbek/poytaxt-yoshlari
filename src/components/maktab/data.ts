@@ -779,6 +779,7 @@ export const SHAXSLAR: Shaxs[] = [
     ],
     jamoat: [
       'A. S. Pushkin nomidagi Leningrad davlat universitetida (2019-yil), M. Tank nomidagi Belarus davlat pedagogika universitetida (2020-yil) va Malayziya Malaka agentligida (2026-yil) xalqaro malaka oshirish dasturlarida ishtirok etgan.',
+      '20 dan ortiq ilmiy va ommabop ishi mahalliy hamda xalqaro jurnallarda chop etilgan.',
       'Toshkent shahar “Kelajak liderlari” klubi koordinatori (2021-yil).',
       'Respublika “Yosh olimlar” kengashi a’zosi (2023-yil).',
       'Xalqaro darajadagi psixolog-trener.',
