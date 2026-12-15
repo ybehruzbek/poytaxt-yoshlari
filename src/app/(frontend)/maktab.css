@@ -215,12 +215,6 @@
 .ym-q-ittifoq {
   --c: #c98a00;
 }
-.ym-q-ilm {
-  --c: #2f6fb3;
-}
-.ym-q-mukofot {
-  --c: var(--green);
-}
 .ym-yil {
   font: 800 17px/1.45 var(--f-head);
   text-align: right;
@@ -246,6 +240,21 @@
 .ym-side {
   display: grid;
   gap: 20px;
+}
+.ym-side:empty {
+  display: none;
+}
+.ym-cols:has(.ym-side:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ym-holat {
+  margin: -20px 0 40px;
+}
+.ym-mavzu {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--muted);
 }
 .ym-sana a {
   text-decoration: underline;

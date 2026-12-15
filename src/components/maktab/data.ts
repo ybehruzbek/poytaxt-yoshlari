@@ -11,14 +11,12 @@ export const SOHA: Record<Soha, string> = {
   biznes: 'Tadbirkorlik',
 }
 
-/** Yo'l bosqichi turi: yetakchilik / lavozim / ilmiy daraja / mukofot */
-export type Tur = 'yetakchi' | 'ittifoq' | 'lavozim' | 'ilm' | 'mukofot'
+/** Faoliyat yo'lida faqat ishlagan joylari turadi; ilmiy daraja va mukofot o'z bo'limida */
+export type Tur = 'yetakchi' | 'ittifoq' | 'lavozim'
 export const TUR: Record<Tur, string> = {
   yetakchi: 'Yetakchilik',
   ittifoq: 'Yoshlar tashkiloti',
   lavozim: 'Lavozim',
-  ilm: 'Ilmiy daraja',
-  mukofot: 'Mukofot',
 }
 
 export type Qadam = { yil: string; tur: Tur; t: string; d?: string }
@@ -43,12 +41,15 @@ export type Shaxs = {
   yol: Qadam[]
   /** Toshkent shahar Kengashi raisi bo'lgan yillari */
   rais?: string
-  natija: string[]
-  /** natijalar faqat yoshlar tashkilotidagi davrga oid bo'lmasa — bo'lim sarlavhasi */
-  natijaNomi?: string
-  /** surat; mukofot, ilmiy va jamoatchilik faoliyati */
   img?: string
-  qoshimcha?: string[]
+  /** Quyidagi to'rt bo'lim hammada bir xil nom va tartibda chiqadi, bo'shi ko'rsatilmaydi */
+  natija: string[]
+  /** himoya qilingan daraja va berilgan unvonlar (davom etayotgan tadqiqot — `jamoat`da) */
+  ilmiy: { yil: string; t: string; d?: string }[]
+  /** orden va medal → davlat stipendiyasi → ko'krak nishoni → esdalik nishoni → tanlovlar; yetakchilikdan oldingisi yozilmaydi */
+  mukofot: string[]
+  /** ilmiy tadqiqot, malaka oshirish, jamoatchilik faoliyati */
+  jamoat: string[]
 }
 
 const OYLAR = 'yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr'.split(
@@ -87,8 +88,18 @@ export const SHAXSLAR: Shaxs[] = [
         t: 'Avtomobillar texnik ekspluatatsiyasi kafedrasi assistenti',
         d: 'Toshkent avtomobil-yo‘llar instituti',
       },
-      { yil: '2015–2016', tur: 'ittifoq', t: 'Toshkent shahar Kengashi raisining o‘rinbosari' },
-      { yil: '2016–2017', tur: 'ittifoq', t: 'Toshkent shahar Kengashi raisi' },
+      {
+        yil: '2015–2016',
+        tur: 'ittifoq',
+        t: 'Toshkent shahar Kengashi raisining o‘rinbosari',
+        d: '“Kamolot” yoshlar ijtimoiy harakati',
+      },
+      {
+        yil: '2016–2017',
+        tur: 'ittifoq',
+        t: 'Toshkent shahar Kengashi raisi',
+        d: '“Kamolot” yoshlar ijtimoiy harakati',
+      },
       {
         yil: '2017–2018',
         tur: 'ittifoq',
@@ -116,14 +127,8 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2021–2026',
         tur: 'lavozim',
-        t: 'Sergeli tumani hokimining birinchi o‘rinbosari',
-        d: 'Moliya-iqtisodiyot va kambag‘allikni qisqartirish masalalari bo‘yicha',
-      },
-      {
-        yil: '2022',
-        tur: 'ilm',
-        t: 'Iqtisodiyot fanlari bo‘yicha falsafa doktori (PhD) ilmiy darajasi',
-        d: 'Mavzusi: “Yoshlar tashkilotlarini moliyalashtirish mexanizmlarini takomillashtirish”, Toshkent davlat iqtisodiyot universiteti',
+        t: 'Sergeli tumani hokimining moliya-iqtisodiyot va kambag‘allikni qisqartirish masalalari bo‘yicha birinchi o‘rinbosari',
+        d: 'Toshkent shahri',
       },
       {
         yil: '2026',
@@ -132,14 +137,21 @@ export const SHAXSLAR: Shaxs[] = [
         d: '15-oktabrdan hozirgi kunga qadar',
       },
     ],
-    qoshimcha: [
-      '“O‘zbekiston belgisi” ko‘krak nishoni.',
-      '“O‘zbekiston Respublikasi mustaqilligining 30 yilligi” esdalik nishoni.',
-      '“O‘zbekiston Konstitutsiyasining 30 yilligi” esdalik nishoni.',
-      '“O‘zbekiston Respublikasi mustaqilligining 35 yilligi” esdalik nishoni.',
-      'Xalq deputatlari Mirzo Ulug‘bek tumani Kengashi deputati bo‘lgan.',
-    ],
     natija: [],
+    ilmiy: [
+      {
+        yil: '2022',
+        t: 'Iqtisodiyot fanlari bo‘yicha falsafa doktori (PhD) ilmiy darajasi',
+        d: 'Mavzusi: “Yoshlar tashkilotlarini moliyalashtirish mexanizmlarini takomillashtirish”, Toshkent davlat iqtisodiyot universiteti',
+      },
+    ],
+    mukofot: [
+      '“O‘zbekiston belgisi” ko‘krak nishoni.',
+      '“O‘zbekiston Respublikasi mustaqilligining 35 yilligi” esdalik nishoni (2026-yil).',
+      '“O‘zbekiston Konstitutsiyasining 30 yilligi” esdalik nishoni (2022-yil).',
+      '“O‘zbekiston Respublikasi mustaqilligining 30 yilligi” esdalik nishoni (2021-yil).',
+    ],
+    jamoat: ['Xalq deputatlari Mirzo Ulug‘bek tumani Kengashi deputati bo‘lgan.'],
   },
   {
     slug: 'rahimova-durdona',
@@ -211,14 +223,6 @@ export const SHAXSLAR: Shaxs[] = [
         d: 'Toshkent shahar hokimligi, aprel oyidan hozirgi kunga qadar',
       },
     ],
-    qoshimcha: [
-      '“Do‘stlik” ordeni (2021-yil).',
-      '“O‘zbekiston belgisi” ko‘krak nishoni (2025-yil).',
-      '“O‘zbekiston Respublikasi mustaqilligining 35 yilligi” esdalik nishoni (2026-yil).',
-      '“O‘zbekiston Konstitutsiyasining 30 yilligi” esdalik nishoni (2022-yil).',
-      '“O‘zbekiston Respublikasi mustaqilligining 30 yilligi” esdalik nishoni (2021-yil).',
-    ],
-    natijaNomi: 'Faoliyatidagi asosiy natijalar',
     natija: [
       'Poytaxtda “Toshkent bitiruvchi va talaba-yoshlar”, “Milliy Toshkent”, “Toshkent yoshlarni sevadi” va “Biznesga birinchi qadam” loyihalari amalga oshirilgan.',
       '“Toshkent kubogi” uchun “Quvnoqlar va zukkolar” ko‘rik-tanlovi tashkil etilgan.',
@@ -228,6 +232,15 @@ export const SHAXSLAR: Shaxs[] = [
       'Maktabgacha va maktab ta’limi muassasalari qayta xatlovdan o‘tkazilib, ta’mirtalab 20 dan ziyod muassasa investitsiya dasturiga kiritilgan.',
       'Ta’lim muassasalarida sog‘lom ovqatlanishni tashkil etish bo‘yicha Qozon shahri tajribasi o‘rganilib, poytaxtda bosqichma-bosqich joriy etilmoqda.',
     ],
+    ilmiy: [],
+    mukofot: [
+      '“Do‘stlik” ordeni (2021-yil).',
+      '“O‘zbekiston belgisi” ko‘krak nishoni (2025-yil).',
+      '“O‘zbekiston Respublikasi mustaqilligining 35 yilligi” esdalik nishoni (2026-yil).',
+      '“O‘zbekiston Konstitutsiyasining 30 yilligi” esdalik nishoni (2022-yil).',
+      '“O‘zbekiston Respublikasi mustaqilligining 30 yilligi” esdalik nishoni (2021-yil).',
+    ],
+    jamoat: [],
   },
   {
     slug: 'shukurov-elbek',
@@ -249,7 +262,12 @@ export const SHAXSLAR: Shaxs[] = [
     daraja: '',
     yol: [
       { yil: '2005', tur: 'ittifoq', t: 'Yoshlar tashkilotida faoliyatini boshlagan' },
-      { yil: '2013–2015', tur: 'ittifoq', t: 'Toshkent shahar Kengashi raisi' },
+      {
+        yil: '2013–2015',
+        tur: 'ittifoq',
+        t: 'Toshkent shahar Kengashi raisi',
+        d: '“Kamolot” yoshlar ijtimoiy harakati',
+      },
       {
         yil: '2017–2018',
         tur: 'ittifoq',
@@ -259,8 +277,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2018–2020',
         tur: 'lavozim',
-        t: 'Toshkent shahar hokimining o‘rinbosari',
-        d: 'Yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha',
+        t: 'Toshkent shahar hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
       },
       {
         yil: '2020',
@@ -270,13 +287,14 @@ export const SHAXSLAR: Shaxs[] = [
       },
       { yil: '2020–2025', tur: 'lavozim', t: 'Sergeli tumani hokimi', d: 'Toshkent shahri' },
     ],
-    qoshimcha: [
-      '“Sport a’lochisi” ko‘krak nishoni (2025-yil).',
+    natija: [],
+    ilmiy: [],
+    mukofot: ['“Sport a’lochisi” ko‘krak nishoni (2025-yil).'],
+    jamoat: [
       'Davlat fuqarolik xizmati samaradorligini oshirish mavzusida falsafa doktorligi (PhD) tadqiqoti ro‘yxatdan o‘tgan (2023-yil).',
       'Oliy Majlis Qonunchilik palatasi deputati bo‘lgan.',
       'O‘zbekiston Liberal-demokratik partiyasi raisining yoshlar masalalari bo‘yicha o‘rinbosari bo‘lgan.',
     ],
-    natija: [],
   },
   {
     slug: 'abidov-xasanxodja',
@@ -290,33 +308,10 @@ export const SHAXSLAR: Shaxs[] = [
     daraja: 'Tibbiyot fanlari doktori (DSc)',
     yol: [
       {
-        yil: '2017',
-        tur: 'mukofot',
-        t: 'Ibn Sino nomidagi davlat stipendiyasi',
-        d: 'Shu yili “Pediatriya” fani bo‘yicha Respublika olimpiadasi g‘olibi',
-      },
-      {
         yil: '2019–2024',
         tur: 'yetakchi',
         t: 'Boshlang‘ich tashkilot yoshlar yetakchisi',
         d: 'Toshkent pediatriya tibbiyot instituti, rektorning yoshlar masalalari bo‘yicha maslahatchisi',
-      },
-      {
-        yil: '2021',
-        tur: 'mukofot',
-        t: 'O‘zbekiston Respublikasi Prezidentining davlat stipendiyasi',
-      },
-      {
-        yil: '2023',
-        tur: 'ilm',
-        t: 'Tibbiyot fanlari bo‘yicha falsafa doktori (PhD) ilmiy darajasi',
-        d: 'Mavzusi: “Bolalarda atopik dermatitda D vitaminining miqdori va immunologik omillarni o‘rganish asosida kompleks davolashni takomillashtirish”',
-      },
-      {
-        yil: '2026',
-        tur: 'ilm',
-        t: 'Tibbiyot fanlari doktori (DSc) ilmiy darajasi',
-        d: 'Mavzusi: “Bolalarda atopik dermatitning klinik, immunologik va immunogenetik mexanizmlarini o‘rganish asosida kompleks terapiyasini maqbullashtirish”',
       },
       {
         yil: '2026',
@@ -330,12 +325,27 @@ export const SHAXSLAR: Shaxs[] = [
       'Ilmiy rahbarligida talabalar xalqaro fan olimpiadalarida 1 ta oltin, 1 ta kumush va 3 ta bronza medalini qo‘lga kiritgan.',
       'Talabalaridan biri davlat stipendiyasiga sazovor bo‘lgan.',
     ],
-    qoshimcha: [
+    ilmiy: [
+      {
+        yil: '2023',
+        t: 'Tibbiyot fanlari bo‘yicha falsafa doktori (PhD) ilmiy darajasi',
+        d: 'Mavzusi: “Bolalarda atopik dermatitda D vitaminining miqdori va immunologik omillarni o‘rganish asosida kompleks davolashni takomillashtirish”',
+      },
+      {
+        yil: '2026',
+        t: 'Tibbiyot fanlari doktori (DSc) ilmiy darajasi',
+        d: 'Mavzusi: “Bolalarda atopik dermatitning klinik, immunologik va immunogenetik mexanizmlarini o‘rganish asosida kompleks terapiyasini maqbullashtirish”',
+      },
+    ],
+    mukofot: [
+      'O‘zbekiston Respublikasi Prezidentining davlat stipendiyasi (2021-yil).',
+      '“Mehr-saxovat” ko‘krak nishoni (2020-yil).',
+    ],
+    jamoat: [
       'Avstriya va Italiyadagi tibbiyot markazlarida malaka oshirish uchun ikkita xalqaro grant sohibi (2024-yil).',
       'Xalqaro dermatoskopiya assotsiatsiyasi a’zosi (2019-yildan).',
-      'O‘zbekiston vrachlar assotsiatsiyasi stipendiyasi sohibi (2015-yil).',
-      '“Mehr-saxovat” ko‘krak nishoni (2020-yil).',
       'Oliy Majlis Qonunchilik palatasi huzuridagi Yoshlar parlamenti a’zosi (2020-yildan).',
+      '180 dan ortiq ilmiy va ommabop ish hamda 2 ta EHM dasturi muallifi.',
     ],
   },
   {
@@ -362,12 +372,6 @@ export const SHAXSLAR: Shaxs[] = [
         d: 'Toshkent davlat iqtisodiyot universiteti',
       },
       {
-        yil: '2023',
-        tur: 'ilm',
-        t: 'Iqtisodiyot fanlari bo‘yicha falsafa doktori (PhD) ilmiy darajasi',
-        d: 'Mavzusi: “Elektron savdolarni rivojlantirish orqali mamlakat iqtisodiyoti raqobatbardoshligini oshirish istiqbollari”',
-      },
-      {
         yil: '2026',
         tur: 'lavozim',
         t: 'Yoshlar masalalari va ma’naviy-ma’rifiy ishlar departamenti rahbari',
@@ -379,9 +383,20 @@ export const SHAXSLAR: Shaxs[] = [
       'Universitetda 12 ta klub va 6 ta sport turi bo‘yicha terma jamoalar tashkil etilgan.',
       '120 ta tanlov va loyiha o‘tkazilib, ularga 10 000 nafardan ortiq talaba jalb qilingan.',
       'MDH mamlakatlari yosh olimlarining birinchi kongressi bosh tashkilotchisi bo‘lgan.',
+    ],
+    ilmiy: [
+      {
+        yil: '2023',
+        t: 'Iqtisodiyot fanlari bo‘yicha falsafa doktori (PhD) ilmiy darajasi',
+        d: 'Mavzusi: “Elektron savdolarni rivojlantirish orqali mamlakat iqtisodiyoti raqobatbardoshligini oshirish istiqbollari”',
+      },
+    ],
+    mukofot: [
+      '“O‘zbekiston belgisi” ko‘krak nishoni.',
+      '“TDIUning 90 yilligi” ko‘krak nishoni.',
       '“Islohotlar bilimdoni” respublika ko‘rik-tanlovi g‘olibi.',
     ],
-    qoshimcha: ['“O‘zbekiston belgisi” ko‘krak nishoni.', '“TDIUning 90 yilligi” ko‘krak nishoni.'],
+    jamoat: [],
   },
   {
     slug: 'hamidov-abdujalil',
@@ -391,11 +406,9 @@ export const SHAXSLAR: Shaxs[] = [
     soha: 'boshqaruv',
     otm: '',
     davr: '2017–2022',
-    bosh: {
-      t: 'Yoshlar tashkilotida, 2017–2022',
-      d: 'Olmazor tuman mahalliy Kengashi raisi',
-    },
-    hozir: 'Toshkent shahri Olmazor tumani hokimining o‘rinbosari',
+    bosh: { t: 'Yoshlar tashkilotida, 2017–2022', d: 'Olmazor tuman mahalliy Kengashi raisi' },
+    hozir:
+      'Toshkent shahri Olmazor tumani hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
     daraja: '',
     yol: [
       {
@@ -425,11 +438,14 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2026',
         tur: 'lavozim',
-        t: 'Olmazor tumani hokimining o‘rinbosari',
-        d: 'Yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha, aprel oyidan hozirgi kunga qadar',
+        t: 'Olmazor tumani hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
+        d: 'Aprel oyidan hozirgi kunga qadar',
       },
     ],
     natija: [],
+    ilmiy: [],
+    mukofot: [],
+    jamoat: [],
   },
   {
     slug: 'mirzayev-bobur',
@@ -457,8 +473,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '…–2023',
         tur: 'lavozim',
-        t: 'Uchtepa tumani hokimining o‘rinbosari',
-        d: 'Yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha',
+        t: 'Uchtepa tumani hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
       },
       {
         yil: '2023–2025',
@@ -473,6 +488,9 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
+    ilmiy: [],
+    mukofot: [],
+    jamoat: [],
   },
   {
     slug: 'mahkamov-otkir',
@@ -483,17 +501,21 @@ export const SHAXSLAR: Shaxs[] = [
     otm: '',
     davr: '',
     bosh: { t: 'Yoshlar tashkilotida', d: 'Lavozimi va davri aniqlashtirilmoqda' },
-    hozir: 'Toshkent shahri Sergeli tumani hokimining o‘rinbosari',
+    hozir:
+      'Toshkent shahri Sergeli tumani hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
     daraja: '',
     yol: [
       {
         yil: 'Hozirda',
         tur: 'lavozim',
-        t: 'Sergeli tumani hokimining o‘rinbosari',
-        d: 'Yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha, 2020-yildan buyon',
+        t: 'Sergeli tumani hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
+        d: '2020-yildan buyon',
       },
     ],
     natija: [],
+    ilmiy: [],
+    mukofot: [],
+    jamoat: [],
   },
   {
     slug: 'toshov-mels',
@@ -504,7 +526,8 @@ export const SHAXSLAR: Shaxs[] = [
     otm: '',
     davr: '',
     bosh: { t: 'Yoshlar tashkilotida', d: 'Toshkent shahar Kengashi bo‘limi boshlig‘i' },
-    hozir: 'Toshkent shahri Sergeli tumani hokimining o‘rinbosari',
+    hozir:
+      'Toshkent shahri Sergeli tumani hokimining o‘rinbosari, investitsiyalar, sanoat va savdo bo‘limi boshlig‘i',
     daraja: '',
     yol: [
       {
@@ -516,11 +539,14 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: 'Hozirda',
         tur: 'lavozim',
-        t: 'Sergeli tumani hokimining o‘rinbosari',
-        d: 'Investitsiyalar, sanoat va savdo bo‘limi boshlig‘i, 2021-yildan buyon',
+        t: 'Sergeli tumani hokimining o‘rinbosari, investitsiyalar, sanoat va savdo bo‘limi boshlig‘i',
+        d: '2021-yildan buyon',
       },
     ],
     natija: [],
+    ilmiy: [],
+    mukofot: [],
+    jamoat: [],
   },
   {
     slug: 'saidxanov-saidrasul',
@@ -531,7 +557,8 @@ export const SHAXSLAR: Shaxs[] = [
     otm: '',
     davr: '',
     bosh: { t: 'Yoshlar tashkilotida, 2019', d: 'Mirobod tuman mahalliy Kengashi raisi' },
-    hozir: 'Toshkent shahri Mirobod tumani hokimining o‘rinbosari',
+    hozir:
+      'Toshkent shahri Mirobod tumani hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
     daraja: '',
     yol: [
       {
@@ -543,11 +570,13 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: 'Hozirda',
         tur: 'lavozim',
-        t: 'Mirobod tumani hokimining o‘rinbosari',
-        d: 'Yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha',
+        t: 'Mirobod tumani hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
       },
     ],
     natija: [],
+    ilmiy: [],
+    mukofot: [],
+    jamoat: [],
   },
   {
     slug: 'nazirov-abdulaziz',
@@ -583,6 +612,9 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
+    ilmiy: [],
+    mukofot: [],
+    jamoat: [],
   },
   {
     slug: 'axadova-husnora',
@@ -608,12 +640,6 @@ export const SHAXSLAR: Shaxs[] = [
         d: 'O‘zbekiston yoshlar ittifoqi, boshlang‘ich tashkilotlar bilan ishlash yo‘nalishi',
       },
       {
-        yil: '2024',
-        tur: 'mukofot',
-        t: '“O‘zbekiston belgisi” ko‘krak nishoni',
-        d: 'Jamoat tashkilotlari yo‘nalishi bo‘yicha',
-      },
-      {
         yil: '2025',
         tur: 'lavozim',
         t: 'O‘zbekiston bolalar tashkiloti Boshqaruv Kengashi raisining birinchi o‘rinbosari',
@@ -621,6 +647,9 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
+    ilmiy: [],
+    mukofot: ['“O‘zbekiston belgisi” ko‘krak nishoni (2024-yil).'],
+    jamoat: [],
   },
   {
     slug: 'ubaydullayev-nuriddin',
@@ -650,12 +679,6 @@ export const SHAXSLAR: Shaxs[] = [
         d: 'Oriental universiteti, 2023-yil oktabrda qayta saylangan',
       },
       {
-        yil: '2023',
-        tur: 'ilm',
-        t: 'Psixologiya fanlari bo‘yicha falsafa doktori (PhD) ilmiy darajasi',
-        d: 'Mavzusi: “Talabalik davrida o‘zini o‘zi boshqarishning ijtimoiy-psixologik xususiyatlari”, Toshkent davlat pedagogika universiteti',
-      },
-      {
         yil: 'Hozirda',
         tur: 'lavozim',
         t: 'Bosh inspektor',
@@ -663,11 +686,20 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
-    qoshimcha: [
+    ilmiy: [
+      {
+        yil: '2023',
+        t: 'Psixologiya fanlari bo‘yicha falsafa doktori (PhD) ilmiy darajasi',
+        d: 'Mavzusi: “Talabalik davrida o‘zini o‘zi boshqarishning ijtimoiy-psixologik xususiyatlari”, Toshkent davlat pedagogika universiteti',
+      },
+    ],
+    mukofot: [
       '“Shuhrat” medali (2021-yil).',
       '“Oliy ta’lim a’lochisi” ko‘krak nishoni (2023-yil).',
       '“TDPUning 80 yilligi” ko‘krak nishoni (2015-yil).',
       '“Eng yaxshi murabbiy” tanlovi g‘olibi (2020-yil).',
+    ],
+    jamoat: [
       'A. S. Pushkin nomidagi Leningrad davlat universitetida (2019-yil) va M. Tank nomidagi Belarus davlat pedagogika universitetida (2020-yil) malaka oshirgan.',
       'Respublika “Yosh olimlar” kengashi a’zosi bo‘lgan.',
     ],
@@ -736,13 +768,16 @@ export const SHAXSLAR: Shaxs[] = [
       'Iste’dodli o‘quvchilar haqidagi “Yengilmas” motivatsion film loyihasiga asos solgan (2023-yil).',
       '“Volontyorlar forumi”, “Bir nuqtada birlashamiz” va “Poytaxt sardorlari forumi” kabi loyihalarga 30 mingga yaqin yoshni jalb qilgan.',
     ],
-    qoshimcha: [
+    ilmiy: [],
+    mukofot: [
       '“O‘zbekiston belgisi” ko‘krak nishoni (2026-yil).',
       '“O‘zbekiston Respublikasi mustaqilligining 35 yilligi” esdalik nishoni (2026-yil).',
       '“O‘zbekiston Respublikasi mustaqilligining 30 yilligi” esdalik nishoni (2021-yil).',
+      'I Toshkent volontyorlari forumida “Eng yaxshi volontyorlik guruhi rahbari” deb e’tirof etilgan (2024-yil).',
+    ],
+    jamoat: [
       'Oliy Majlis Senati huzuridagi Yoshlar parlamenti raisining o‘rinbosari (2025-yildan).',
       'Oliy Majlis Qonunchilik palatasi huzuridagi Yoshlar parlamentida Fan, ta’lim, madaniyat va sport masalalari qo‘mitasi raisi bo‘lgan (2020–2025-yillar).',
-      'I Toshkent volontyorlari forumida “Eng yaxshi volontyorlik guruhi rahbari” deb e’tirof etilgan (2024-yil).',
       'Shveysariyaning Syurix shahridagi CEMETS xalqaro yozgi institutida malaka oshirgan (2025-yil).',
       'Ishlab chiqarish ta’limi shartnomasining huquqiy asoslari mavzusida falsafa doktorligi (PhD) tadqiqotini olib bormoqda, 10 dan ortiq ilmiy maqola va tezis muallifi.',
       'To‘rtta she’riy to‘plam muallifi.',
@@ -774,11 +809,14 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
-    qoshimcha: [
+    ilmiy: [],
+    mukofot: [
       '“O‘zbekiston belgisi” ko‘krak nishoni (2025-yil).',
       '“Ma’naviyat fidoyisi” ko‘krak nishoni (2024-yil).',
       'Abdulla Qodiriy nomidagi maxsus ko‘krak nishoni.',
       '“Yilning eng faol talabasi” nominatsiyasi g‘olibi.',
+    ],
+    jamoat: [
       'Kimyo sanoati korxonalarining iqtisodiy samaradorligini oshirish mavzusidagi falsafa doktorligi (PhD) dissertatsiyasi himoyaga taqdim etilgan (2026-yil).',
       'Respublika yetakchilar kengashi raisi bo‘lgan.',
     ],
@@ -791,7 +829,8 @@ export const SHAXSLAR: Shaxs[] = [
     soha: 'boshqaruv',
     otm: 'Toshkent davlat sharqshunoslik universiteti',
     davr: '2016-yilgacha',
-    hozir: 'Toshkent shahri Uchtepa tumani hokimining o‘rinbosari',
+    hozir:
+      'Toshkent shahri Uchtepa tumani hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
     malumot: 'Oliy: Toshkent davlat sharqshunoslik universiteti (2016-yil)',
     daraja: '',
     yol: [
@@ -804,8 +843,8 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2016',
         tur: 'ittifoq',
-        t: 'Yoshlar tashkiloti Uchtepa tuman Kengashi raisi',
-        d: 'Iyul oyida saylangan',
+        t: 'Uchtepa tuman Kengashi raisi',
+        d: '“Kamolot” yoshlar ijtimoiy harakati, iyul oyida saylangan',
       },
       {
         yil: 'Keyin',
@@ -828,12 +867,14 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2023',
         tur: 'lavozim',
-        t: 'Uchtepa tumani hokimining o‘rinbosari',
-        d: 'Yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha, noyabr oyidan hozirgi kunga qadar',
+        t: 'Uchtepa tumani hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
+        d: 'Noyabr oyidan hozirgi kunga qadar',
       },
     ],
     natija: [],
-    qoshimcha: ['Xalq deputatlari Uchtepa tumani Kengashi deputati bo‘lgan (2018-yil).'],
+    ilmiy: [],
+    mukofot: [],
+    jamoat: ['Xalq deputatlari Uchtepa tumani Kengashi deputati bo‘lgan (2018-yil).'],
   },
   {
     slug: 'usmonov-farhod',
@@ -848,28 +889,10 @@ export const SHAXSLAR: Shaxs[] = [
     daraja: 'Tibbiyot fanlari doktori (DSc), dotsent',
     yol: [
       {
-        yil: '2018',
-        tur: 'ilm',
-        t: 'Tibbiyot fanlari bo‘yicha falsafa doktori (PhD) ilmiy darajasi',
-        d: 'Mavzusi: “Milliy tish implantati uchun biofaol qoplama yaratish va uning samaradorligini baholash”',
-      },
-      {
-        yil: '2020',
-        tur: 'ilm',
-        t: 'Dotsent',
-        d: 'Fakultet ortopedik stomatologiya kafedrasi, Toshkent davlat stomatologiya instituti',
-      },
-      {
         yil: '2021–2024',
         tur: 'yetakchi',
         t: 'Boshlang‘ich tashkilot yoshlar yetakchisi',
         d: 'Toshkent davlat stomatologiya instituti',
-      },
-      {
-        yil: '2024',
-        tur: 'ilm',
-        t: 'Tibbiyot fanlari doktori (DSc) ilmiy darajasi',
-        d: 'Mavzusi: “Biofaol qoplamaga ega Implant.UZ milliy tish implantatlarini qo‘llashni asoslash”',
       },
       {
         yil: '2024–2025',
@@ -885,7 +908,25 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
-    qoshimcha: [
+    ilmiy: [
+      {
+        yil: '2018',
+        t: 'Tibbiyot fanlari bo‘yicha falsafa doktori (PhD) ilmiy darajasi',
+        d: 'Mavzusi: “Milliy tish implantati uchun biofaol qoplama yaratish va uning samaradorligini baholash”',
+      },
+      {
+        yil: '2020',
+        t: 'Dotsent',
+        d: 'Fakultet ortopedik stomatologiya kafedrasi, Toshkent davlat stomatologiya instituti',
+      },
+      {
+        yil: '2024',
+        t: 'Tibbiyot fanlari doktori (DSc) ilmiy darajasi',
+        d: 'Mavzusi: “Biofaol qoplamaga ega Implant.UZ milliy tish implantatlarini qo‘llashni asoslash”',
+      },
+    ],
+    mukofot: [],
+    jamoat: [
       'Stomatologiya yo‘nalishida falsafa doktorligi (PhD) va fan doktorligi (DSc) izlanuvchilariga ilmiy rahbarlik qiladi.',
       '“Implant.UZ” milliy tish implantati loyihasi ishtirokchisi.',
       'OTTlar yoshlar yetakchilari kengashi a’zosi bo‘lgan (2023-yil).',
@@ -931,12 +972,6 @@ export const SHAXSLAR: Shaxs[] = [
         d: 'Yoshlar ishlari agentligi',
       },
       {
-        yil: '2023',
-        tur: 'ilm',
-        t: 'Pedagogika fanlari bo‘yicha falsafa doktori (PhD) ilmiy darajasi',
-        d: 'Mavzusi: “Bullingning oldini olishda liderlar salohiyatidan foydalanish”, Jizzax davlat pedagogika universiteti',
-      },
-      {
         yil: '2023–2025',
         tur: 'lavozim',
         t: 'Maktabdan tashqari ta’limni tashkil etish boshqarmasi boshlig‘i',
@@ -950,7 +985,15 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
-    qoshimcha: [
+    ilmiy: [
+      {
+        yil: '2023',
+        t: 'Pedagogika fanlari bo‘yicha falsafa doktori (PhD) ilmiy darajasi',
+        d: 'Mavzusi: “Bullingning oldini olishda liderlar salohiyatidan foydalanish”, Jizzax davlat pedagogika universiteti',
+      },
+    ],
+    mukofot: [],
+    jamoat: [
       '2025-yildan o‘quvchilar orasida bullingning oldini olish mavzusida fan doktorligi (DSc) tadqiqotini olib bormoqda.',
     ],
   },
@@ -1012,9 +1055,11 @@ export const SHAXSLAR: Shaxs[] = [
     natija: [
       'Mirzo Ulug‘bek tumanida 691 nafar yoshga mo‘ljallangan Yoshlar markazi qurilishi tashabbuskori bo‘lgan (2017-yil).',
     ],
-    qoshimcha: [
+    ilmiy: [],
+    mukofot: [
       'Kitobxonlikni rivojlantirishdagi samarali faoliyati uchun avtomobil bilan taqdirlangan (2017-yil).',
     ],
+    jamoat: [],
   },
   {
     slug: 'abdullaxanova-muxtarama',
@@ -1054,7 +1099,9 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
-    qoshimcha: [
+    ilmiy: [],
+    mukofot: [],
+    jamoat: [
       'Xitoyning Markaziy Osiyodagi geosiyosiy va geoiqtisodiy jihatlari mavzusida falsafa doktorligi (PhD) tadqiqoti ro‘yxatdan o‘tgan (2024-yil).',
     ],
   },

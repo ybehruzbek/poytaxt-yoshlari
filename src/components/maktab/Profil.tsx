@@ -1,12 +1,12 @@
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
 import { holatMatni, type Shaxs, SOHA, TUR } from './data'
 import { Portret } from './Portret'
 
 type P = { x: Shaxs; crumbs: ReactNode; list: string; prev?: Shaxs; next?: Shaxs }
 
-/** Bitta kishining sahifasi: portret va qisqa ma'lumot, faoliyat yo'li, yetakchilik davri natijalari */
+/** Bitta kishining sahifasi: portret va qisqa ma'lumot, faoliyat yo'li, natijalari, ilmiy darajasi, mukofotlari */
 export function Profil({ x, crumbs, list, prev, next }: P) {
   return (
     <div className="bt ld ym">
@@ -27,7 +27,7 @@ export function Profil({ x, crumbs, list, prev, next }: P) {
                   [
                     ['Tug‘ilgan yili va joyi', x.tugilgan],
                     ['Ma’lumoti', x.malumot],
-                    [x.malumot ? 'Ilmiy darajasi' : 'Ma’lumoti va ilmiy darajasi', x.daraja],
+                    ['Ilmiy darajasi', x.daraja],
                     x.bosh
                       ? ['Yoshlar tashkilotidagi faoliyati', `${x.davr}`]
                       : ['Yetakchilik davri', `${x.davr}, ${x.otm}`],
@@ -66,38 +66,22 @@ export function Profil({ x, crumbs, list, prev, next }: P) {
             </section>
 
             <div className="ym-side">
-              <section className="ld-box">
-                <h2>
-                  {x.natijaNomi ??
-                    (x.bosh
-                      ? 'Yoshlar tashkilotidagi natijalari'
-                      : 'Yetakchilik davridagi natijalari')}
-                </h2>
-                {x.natija.length ? (
-                  <ul className="ld-list">
-                    {x.natija.map((n) => (
-                      <li key={n}>{n}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="empty">{KUTILMOQDA}</p>
-                )}
-              </section>
-              {x.qoshimcha && (
-                <section className="ld-box">
-                  <h2>Mukofotlari, ilmiy va jamoatchilik faoliyati</h2>
-                  <ul className="ld-list">
-                    {x.qoshimcha.map((n) => (
-                      <li key={n}>{n}</li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-              <p className="ym-sana">
-                Ma’lumotlar {holatMatni(x.holat)} holatiga ko‘ra keltirilgan.
-              </p>
+              <Quti nom="Faoliyatidagi asosiy natijalar" bandlar={x.natija} />
+              <Quti
+                nom="Ilmiy daraja va unvonlari"
+                bandlar={x.ilmiy.map((q) => (
+                  <Fragment key={q.t}>
+                    <b>{q.t}</b> ({q.yil}-yil).{q.d && <span className="ym-mavzu">{q.d}</span>}
+                  </Fragment>
+                ))}
+              />
+              <Quti nom="Mukofotlari" bandlar={x.mukofot} />
+              <Quti nom="Ilmiy va jamoatchilik faoliyati" bandlar={x.jamoat} />
             </div>
           </div>
+          <p className="ym-sana ym-holat">
+            Ma’lumotlar {holatMatni(x.holat)} holatiga ko‘ra keltirilgan.
+          </p>
 
           <nav className="ld-nav" aria-label="Boshqa profillar">
             {prev ? (
@@ -132,4 +116,17 @@ export function Profil({ x, crumbs, list, prev, next }: P) {
   )
 }
 
-const KUTILMOQDA = 'Ma’lumot kiritilmoqda'
+/** Yon bo'lim; bandi bo'lmasa chiqmaydi */
+function Quti({ nom, bandlar }: { nom: string; bandlar: ReactNode[] }) {
+  if (!bandlar.length) return null
+  return (
+    <section className="ld-box">
+      <h2>{nom}</h2>
+      <ul className="ld-list">
+        {bandlar.map((b, i) => (
+          <li key={i}>{b}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}
