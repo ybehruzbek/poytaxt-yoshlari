@@ -155,7 +155,8 @@ export const SHAXSLAR: Shaxs[] = [
       t: 'Yoshlar tashkilotida, 2012–2020',
       d: 'Jizzax viloyati Kengashidan Toshkent shahar Kengashigacha',
     },
-    hozir: 'Toshkent shahar hokimining o‘rinbosari',
+    hozir:
+      'Toshkent shahar hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
     tugilgan: '1989-yil, Toshkent shahri',
     malumot:
       'Oliy: Jizzax davlat pedagogika instituti, tarix (2013-yil), Toshkent davlat iqtisodiyot universiteti magistraturasi, iqtisodiyot (2024-yil)',
@@ -194,8 +195,8 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2020–2023',
         tur: 'lavozim',
-        t: 'Toshkent shahar hokimining o‘rinbosari',
-        d: 'Yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha',
+        t: 'Toshkent shahar hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
+        d: 'Toshkent shahar hokimligi',
       },
       {
         yil: '2023–2024',
@@ -206,8 +207,8 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2024',
         tur: 'lavozim',
-        t: 'Toshkent shahar hokimining o‘rinbosari',
-        d: 'Yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha, aprel oyidan hozirgi kunga qadar',
+        t: 'Toshkent shahar hokimining yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha o‘rinbosari',
+        d: 'Toshkent shahar hokimligi, aprel oyidan hozirgi kunga qadar',
       },
     ],
     qoshimcha: ['“Do‘stlik” ordeni (2021-yil).'],
