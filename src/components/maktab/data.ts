@@ -79,7 +79,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2011–2013',
         tur: 'yetakchi',
-        t: 'Boshlang‘ich tashkilot yoshlar yetakchisi',
+        t: 'Yoshlar tashkilotining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Toshkent avtomobil-yo‘llar instituti, magistratura talabasi',
       },
       {
@@ -326,7 +326,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2019–2025',
         tur: 'yetakchi',
-        t: 'Rektorning yoshlar masalalari bo‘yicha maslahatchisi, boshlang‘ich tashkilot yoshlar yetakchisi',
+        t: 'O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi, rektorning yoshlar masalalari bo‘yicha maslahatchisi',
         d: 'Toshkent pediatriya tibbiyot instituti',
       },
       {
@@ -422,7 +422,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2021–2025',
         tur: 'yetakchi',
-        t: 'Boshlang‘ich tashkilot yoshlar yetakchisi',
+        t: 'O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Toshkent davlat iqtisodiyot universiteti',
       },
       {
@@ -515,7 +515,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2009–2015',
         tur: 'yetakchi',
-        t: 'Boshlang‘ich tashkilot yoshlar yetakchisi',
+        t: 'Yoshlar tashkilotining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Toshkent kimyo-texnologiya instituti',
       },
       {
@@ -723,13 +723,13 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: 'Avval',
         tur: 'yetakchi',
-        t: 'Boshlang‘ich tashkilot yoshlar yetakchisi',
+        t: 'Yoshlar tashkilotining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Nizomiy nomidagi Toshkent davlat pedagogika universiteti, davri aniqlashtirilmoqda',
       },
       {
         yil: '2022–…',
         tur: 'yetakchi',
-        t: 'Boshlang‘ich tashkilot yoshlar yetakchisi',
+        t: 'O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Oriental universiteti, 2023-yil oktabrda qayta saylangan',
       },
       {
@@ -776,7 +776,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2019–2023',
         tur: 'yetakchi',
-        t: 'Xodimlar bo‘limi noziri, bir vaqtning o‘zida jamoatchilik asosida yoshlar yetakchisi',
+        t: 'Xodimlar bo‘limi noziri, bir vaqtning o‘zida jamoatchilik asosida O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Toshkent shahridagi Xalqaro Vestminster universiteti akademik litseyi',
       },
       {
@@ -852,7 +852,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2019–2026',
         tur: 'yetakchi',
-        t: 'Boshlang‘ich tashkilot yoshlar yetakchisi',
+        t: 'O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Islom Karimov nomidagi Toshkent davlat texnika universiteti',
       },
       {
@@ -891,7 +891,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '…–2016',
         tur: 'yetakchi',
-        t: 'Boshlang‘ich tashkilot yoshlar yetakchisi',
+        t: 'Yoshlar tashkilotining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Toshkent davlat sharqshunoslik instituti (hozirgi universitet), magistratura talabasi',
       },
       {
@@ -945,7 +945,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2021–2024',
         tur: 'yetakchi',
-        t: 'Boshlang‘ich tashkilot yoshlar yetakchisi',
+        t: 'O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Toshkent davlat stomatologiya instituti',
       },
       {
@@ -1004,7 +1004,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: 'Avval',
         tur: 'yetakchi',
-        t: 'Maktab yoshlar yetakchisi, rus tili fani o‘qituvchisi',
+        t: 'Yoshlar tashkilotining boshlang‘ich tashkiloti yoshlar yetakchisi, rus tili fani o‘qituvchisi',
         d: 'Toshkent shahri Mirobod tumanidagi 31-maktab',
       },
       {
@@ -1067,7 +1067,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: 'Avval',
         tur: 'yetakchi',
-        t: 'Kollej yoshlar yetakchisi',
+        t: 'Yoshlar tashkilotining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Toshkent shahri, kollej nomi va davri aniqlashtirilmoqda',
       },
       {
