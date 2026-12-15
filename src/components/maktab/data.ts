@@ -704,22 +704,22 @@ export const SHAXSLAR: Shaxs[] = [
     slug: 'ubaydullayev-nuriddin',
     holat: '2026-12',
     name: 'Ubaydullayev Nuriddin Toxir o‘g‘li',
-    img: '/img/maktab/ubaydullayev-nuriddin.webp',
+    img: '/img/maktab/ubaydullayev-nuriddin-2.webp',
     soha: 'talim',
-    otm: 'Oriental universiteti',
-    davr: '',
-    bosh: {
-      t: 'Yoshlar yetakchisi',
-      d: 'Nizomiy nomidagi pedagogika universiteti, Oriental universiteti',
-    },
-    hozir: 'Ta’lim sifatini ta’minlash milliy agentligi bosh inspektori',
+    otm: 'Nizomiy nomidagi Toshkent davlat pedagogika universiteti',
+    davr: '2017–2019',
+    hozir:
+      'O‘zbekiston Respublikasi Prezidenti Administratsiyasi huzuridagi Ta’lim sifatini ta’minlash milliy agentligi bosh inspektori',
+    tugilgan: '1993-yil, Toshkent shahri',
+    malumot:
+      'Oliy: Nizomiy nomidagi Toshkent davlat pedagogika universiteti (2017-yil), magistratura (2019-yil), tayanch doktorantura (2022-yil)',
     daraja: 'Psixologiya fanlari bo‘yicha falsafa doktori (PhD)',
     yol: [
       {
-        yil: 'Avval',
+        yil: '2017–2019',
         tur: 'yetakchi',
-        t: 'Yoshlar tashkilotining boshlang‘ich tashkiloti yoshlar yetakchisi',
-        d: 'Nizomiy nomidagi Toshkent davlat pedagogika universiteti, davri aniqlashtirilmoqda',
+        t: 'O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi',
+        d: 'Nizomiy nomidagi Toshkent davlat pedagogika universiteti',
       },
       {
         yil: '2022–…',
