@@ -326,7 +326,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2019–2025',
         tur: 'yetakchi',
-        t: 'O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi, rektorning yoshlar masalalari bo‘yicha maslahatchisi',
+        t: 'Bir vaqtning o‘zida O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi, rektorning yoshlar masalalari bo‘yicha maslahatchisi',
         d: 'Toshkent pediatriya tibbiyot instituti',
       },
       {
@@ -350,14 +350,8 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2025',
         tur: 'lavozim',
-        t: 'Rektorning axborot siyosati masalalari bo‘yicha maslahatchisi, Rektorat tashkiliy xizmati rahbari',
-        d: 'Toshkent davlat tibbiyot universiteti, hozirgi kunga qadar',
-      },
-      {
-        yil: '2025',
-        tur: 'lavozim',
-        t: 'Dermatovenerologiya, bolalar dermatovenerologiyasi kafedrasi o‘rindosh dotsenti',
-        d: 'Toshkent davlat tibbiyot universiteti, hozirgi kunga qadar',
+        t: 'Rektorning axborot siyosati masalalari bo‘yicha maslahatchisi, Rektorat tashkiliy xizmati rahbari, bir vaqtning o‘zida Dermatovenerologiya, bolalar dermatovenerologiyasi kafedrasi o‘rindosh dotsenti',
+        d: 'Toshkent davlat tibbiyot universiteti, iyul oyidan hozirgi kunga qadar',
       },
       {
         yil: '2026',
@@ -422,7 +416,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2021–2025',
         tur: 'yetakchi',
-        t: 'O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi',
+        t: 'Bir vaqtning o‘zida O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Toshkent davlat iqtisodiyot universiteti',
       },
       {
@@ -782,7 +776,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2021–2022',
         tur: 'ittifoq',
-        t: 'Boshlang‘ich tashkilotlar bilan ishlash bo‘limi bosh mutaxassisi',
+        t: 'Bir vaqtning o‘zida boshlang‘ich tashkilotlar bilan ishlash bo‘limi bosh mutaxassisi',
         d: 'O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi',
       },
       {
@@ -945,7 +939,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: '2021–2024',
         tur: 'yetakchi',
-        t: 'O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi',
+        t: 'Fakultet ortopedik stomatologiya kafedrasi dotsenti, bir vaqtning o‘zida O‘zbekiston yoshlar ittifoqining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Toshkent davlat stomatologiya instituti',
       },
       {
@@ -1004,7 +998,7 @@ export const SHAXSLAR: Shaxs[] = [
       {
         yil: 'Avval',
         tur: 'yetakchi',
-        t: 'Yoshlar tashkilotining boshlang‘ich tashkiloti yoshlar yetakchisi, rus tili fani o‘qituvchisi',
+        t: 'Rus tili fani o‘qituvchisi, bir vaqtning o‘zida Yoshlar tashkilotining boshlang‘ich tashkiloti yoshlar yetakchisi',
         d: 'Toshkent shahri Mirobod tumanidagi 31-maktab',
       },
       {
