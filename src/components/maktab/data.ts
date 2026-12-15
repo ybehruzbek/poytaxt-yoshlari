@@ -307,7 +307,7 @@ export const SHAXSLAR: Shaxs[] = [
     slug: 'abidov-xasanxodja',
     holat: '2026-12',
     name: 'Abidov Xasanxodja Alisherovich',
-    img: '/img/maktab/abidov-xasanxodja.webp',
+    img: '/img/maktab/abidov-xasanxodja-2.webp',
     soha: 'ilm',
     otm: 'Toshkent pediatriya tibbiyot instituti',
     davr: '2019–2025',
