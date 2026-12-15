@@ -230,12 +230,6 @@
     margin-top: 10px;
   }
 }
-@media (max-width: 1320px) and (min-width: 1181px) {
-  .mnav-link {
-    padding: 0 10px;
-    font-size: 14px;
-  }
-}
 
 /* =====================================================================
    HOLATLAR: tepada — fonsiz va keng; aylantirganda (.scrolled) yoki menyu
@@ -538,6 +532,29 @@ body:has([data-head-dark]) .site-head:not(.scrolled) .lx-btn {
   /* tungi rejim tugmasi “Maxsus imkoniyatlar” panelida ham bor */
   .head-end .a11y-moon {
     display: none;
+  }
+}
+
+/* 1181–1320px: aylantirilgan kapsula torroq — “A’zo bo‘lish” tugmasi undan chiqib ketmasin */
+@media (min-width: 1181px) and (max-width: 1320px) {
+  .site-head.scrolled .header {
+    padding-left: 20px;
+  }
+  .mnav-link {
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  .head-end .head-cta {
+    padding: 0 18px;
+  }
+}
+/* 1441px dan keng: kapsula eni cheklangan, hamma band va tugma ichida qolsin */
+@media (min-width: 1441px) {
+  .header {
+    gap: 16px;
+  }
+  .mnav-link {
+    padding: 0 12px;
   }
 }
 
