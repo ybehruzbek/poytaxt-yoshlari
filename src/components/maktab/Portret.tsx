@@ -1,22 +1,38 @@
-/* eslint-disable @next/next/no-img-element -- kichik portret, oldindan siqilgan WebP */
+import Image from 'next/image'
+
 import type { Soha } from './data'
 
-/** Portret; surat bo'lmasa — soha rangidagi siluet */
+/**
+ * Portret; surat bo'lmasa — soha rangidagi siluet.
+ * Surat next/image orqali ekrandagi o'lchamiga mos nusxada beriladi: 886 px li faylni brauzerning o'zi
+ * 124 px ga kichraytirsa, oddiy (zich bo'lmagan) monitorlarda chetlari donador ko'rinadi.
+ */
 export function Portret({
   soha,
   ayol,
   img,
   name,
+  katta,
 }: {
   soha: Soha
   ayol?: boolean
   img?: string
   name?: string
+  /** profil sahifasidagi katta portret */
+  katta?: boolean
 }) {
   if (img)
     return (
       <span className={`ym-ph ym-${soha}`}>
-        <img src={img} alt={name ?? ''} />
+        <Image
+          src={img}
+          alt={name ?? ''}
+          width={886}
+          height={1080}
+          quality={90}
+          sizes={katta ? '280px' : '124px'}
+          loading={katta ? 'eager' : 'lazy'}
+        />
       </span>
     )
   return (

@@ -16,7 +16,7 @@ export function Profil({ x, crumbs, list, prev, next }: P) {
       <section className="sec ld-sec">
         <div className="wrap">
           <article className="ym-hero">
-            <Portret soha={x.soha} ayol={x.ayol} img={x.img} name={x.name} />
+            <Portret soha={x.soha} ayol={x.ayol} img={x.img} name={x.name} katta />
             <div>
               <span className="ld-otm">{SOHA[x.soha]}</span>
               <h1 className="ld-name">{x.name}</h1>

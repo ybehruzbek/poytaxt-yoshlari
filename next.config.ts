@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: '11mb' },
   },
   images: {
+    // 124/248 va 280/560 — “Yetakchilik maktabi” portretlarining ekrandagi aniq o'lchami (oddiy va zich ekran)
+    imageSizes: [32, 48, 64, 96, 124, 128, 248, 256, 280, 384, 560],
+    qualities: [75, 90],
     localPatterns: [
       {
         pathname: '/api/media/file/**',
@@ -54,7 +57,9 @@ const nextConfig: NextConfig = {
       {
         // public/ dagi rasmlar: bir kun keşdan olinadi, keyin fonda tekşiriladi (deploy'da yangilangan rasm bir kun içida körinadi)
         source: '/img/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
       },
     ]
   },
