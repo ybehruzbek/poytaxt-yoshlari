@@ -73,27 +73,24 @@ export const SHAXSLAR: Shaxs[] = [
     slug: 'jumaboyev-akmal',
     holat: '2026-12',
     rais: '2016–2017, 2018–2019',
-    name: 'Jumaboyev Akmal Murodovich',
+    name: 'Jumaboyev Akmal Muradovich',
     img: '/img/maktab/jumaboyev-akmal-3.webp',
     soha: 'boshqaruv',
     otm: 'Toshkent avtomobil-yo‘llar instituti',
-    davr: '2011–2013',
+    davr: '2011–2015',
     hozir: 'Toshkent shahri Yakkasaroy tumani hokimi',
     tugilgan: '1987-yil, Toshkent viloyati Parkent tumani',
     malumot: 'Oliy: Toshkent avtomobil-yo‘llar instituti (2011-yil), magistratura (2013-yil)',
     daraja: 'Iqtisodiyot fanlari bo‘yicha falsafa doktori (PhD)',
     yol: [
       {
-        yil: '2011–2013',
+        yil: '2011–2015',
         tur: 'yetakchi',
         t: 'Yoshlar tashkilotining boshlang‘ich tashkiloti yoshlar yetakchisi',
-        d: 'Toshkent avtomobil-yo‘llar instituti, magistratura talabasi',
-      },
-      {
-        yil: '2013–2015',
-        tur: 'lavozim',
-        t: 'Avtomobillar texnik ekspluatatsiyasi kafedrasi assistenti',
         d: 'Toshkent avtomobil-yo‘llar instituti',
+        birga: [
+          { yil: '2013–2015', t: 'Avtomobillar texnik ekspluatatsiyasi kafedrasi assistenti' },
+        ],
       },
       {
         yil: '2015–2016',
