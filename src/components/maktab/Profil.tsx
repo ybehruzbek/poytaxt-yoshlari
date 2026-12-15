@@ -68,9 +68,10 @@ export function Profil({ x, crumbs, list, prev, next }: P) {
             <div className="ym-side">
               <section className="ld-box">
                 <h2>
-                  {x.bosh
-                    ? 'Yoshlar tashkilotidagi natijalari'
-                    : 'Yetakchilik davridagi natijalari'}
+                  {x.natijaNomi ??
+                    (x.bosh
+                      ? 'Yoshlar tashkilotidagi natijalari'
+                      : 'Yetakchilik davridagi natijalari')}
                 </h2>
                 {x.natija.length ? (
                   <ul className="ld-list">

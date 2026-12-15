@@ -44,6 +44,8 @@ export type Shaxs = {
   /** Toshkent shahar Kengashi raisi bo'lgan yillari */
   rais?: string
   natija: string[]
+  /** natijalar faqat yoshlar tashkilotidagi davrga oid bo'lmasa — bo'lim sarlavhasi */
+  natijaNomi?: string
   /** surat; mukofot, ilmiy va jamoatchilik faoliyati */
   img?: string
   qoshimcha?: string[]
@@ -155,22 +157,28 @@ export const SHAXSLAR: Shaxs[] = [
     },
     hozir: 'Toshkent shahar hokimining o‘rinbosari',
     tugilgan: '1989-yil, Toshkent shahri',
-    malumot: 'Oliy: Jizzax davlat pedagogika instituti (2013-yil)',
+    malumot:
+      'Oliy: Jizzax davlat pedagogika instituti, tarix (2013-yil), Toshkent davlat iqtisodiyot universiteti magistraturasi, iqtisodiyot (2024-yil)',
     daraja: '',
     yol: [
       {
         yil: '2012–2013',
         tur: 'ittifoq',
         t: 'Iqtidorli yoshlar va yosh olimlar bilan ishlash bo‘limi mudiri',
-        d: 'Yoshlar tashkiloti Jizzax viloyati Kengashi',
+        d: '“Kamolot” yoshlar ijtimoiy harakati Jizzax viloyati Kengashi',
       },
       {
         yil: '2013–2017',
         tur: 'ittifoq',
         t: '“Kamalak” bolalar tashkiloti bosh mutaxassisi',
-        d: 'Yoshlar tashkiloti Markaziy Kengashi',
+        d: '“Kamolot” yoshlar ijtimoiy harakati Markaziy Kengashi',
       },
-      { yil: '2017–2019', tur: 'ittifoq', t: '“Kamalak” bolalar tashkiloti bo‘lim mudiri' },
+      {
+        yil: '2017–2019',
+        tur: 'ittifoq',
+        t: '“Kamalak” bolalar tashkiloti bo‘limi mudiri',
+        d: 'O‘zbekiston yoshlar ittifoqi Markaziy Kengashi',
+      },
       {
         yil: '2019',
         tur: 'ittifoq',
@@ -189,16 +197,30 @@ export const SHAXSLAR: Shaxs[] = [
         t: 'Toshkent shahar hokimining o‘rinbosari',
         d: 'Yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha',
       },
-      { yil: '2023–2024', tur: 'lavozim', t: 'Yoshlar siyosati va sport vazirining o‘rinbosari' },
+      {
+        yil: '2023–2024',
+        tur: 'lavozim',
+        t: 'Yoshlar siyosati va sport vazirining o‘rinbosari',
+        d: 'O‘zbekiston Respublikasi Yoshlar siyosati va sport vazirligi',
+      },
       {
         yil: '2024',
         tur: 'lavozim',
         t: 'Toshkent shahar hokimining o‘rinbosari',
-        d: 'Aprel oyidan hozirgi kunga qadar',
+        d: 'Yoshlar siyosati, ijtimoiy rivojlantirish va ma’naviy-ma’rifiy ishlar bo‘yicha, aprel oyidan hozirgi kunga qadar',
       },
     ],
     qoshimcha: ['“Do‘stlik” ordeni (2021-yil).'],
-    natija: [],
+    natijaNomi: 'Faoliyatidagi asosiy natijalar',
+    natija: [
+      'Poytaxtda “Toshkent bitiruvchi va talaba-yoshlar”, “Milliy Toshkent”, “Toshkent yoshlarni sevadi” va “Biznesga birinchi qadam” loyihalari amalga oshirilgan.',
+      '“Toshkent kubogi” uchun “Quvnoqlar va zukkolar” ko‘rik-tanlovi tashkil etilgan.',
+      'Yuz minglab yoshlarga zamonaviy kasblar va xorijiy tillarni o‘rganish hamda ish bilan ta’minlanishda ko‘mak ko‘rsatilgan.',
+      'Poytaxt tajribasi sifatida 1000 nafar ishsiz qiz zamonaviy SMM kurslarida o‘qitilgan va daromadli bo‘lishiga ko‘maklashilgan.',
+      'Maktab o‘quvchilari ikkita kasb va bitta tilni o‘rganishi uchun 12 ta tumanda bittadan zamonaviy xona tashkil etilgan.',
+      'Maktabgacha va maktab ta’limi muassasalari qayta xatlovdan o‘tkazilib, ta’mirtalab 20 dan ziyod muassasa investitsiya dasturiga kiritilgan.',
+      'Ta’lim muassasalarida sog‘lom ovqatlanishni tashkil etish bo‘yicha Qozon shahri tajribasi o‘rganilib, poytaxtda bosqichma-bosqich joriy etilmoqda.',
+    ],
   },
   {
     slug: 'shukurov-elbek',
