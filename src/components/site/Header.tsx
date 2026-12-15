@@ -10,6 +10,7 @@ import type { Locale } from '@/i18n/config'
 
 import { A11yPanel } from './A11yPanel'
 import { LangSwitch } from './LangSwitch'
+import { Qidiruv } from './Qidiruv'
 
 const Chevron = ({ dir = 'down' }: { dir?: 'down' | 'right' }) => (
   <svg className={`chev chev-${dir}`} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -191,6 +192,7 @@ export function Header({ locale }: { locale: Locale }) {
           </nav>
 
           <div className="head-end">
+            <Qidiruv locale={locale} />
             <A11yPanel />
             <LangSwitch locale={locale} path={path} />
             <Link href={joinHref} className="btn btn-outline head-cta">
