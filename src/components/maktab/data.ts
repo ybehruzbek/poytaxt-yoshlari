@@ -44,7 +44,6 @@ export type Shaxs = {
   /** Toshkent shahar Kengashi raisi bo'lgan yillari */
   rais?: string
   natija: string[]
-  maslahat: string
   /** surat; mukofot, ilmiy va jamoatchilik faoliyati */
   img?: string
   qoshimcha?: string[]
@@ -139,7 +138,6 @@ export const SHAXSLAR: Shaxs[] = [
       'Xalq deputatlari Mirzo Ulug‘bek tumani Kengashi deputati bo‘lgan.',
     ],
     natija: [],
-    maslahat: '',
   },
   {
     slug: 'rahimova-durdona',
@@ -201,7 +199,6 @@ export const SHAXSLAR: Shaxs[] = [
     ],
     qoshimcha: ['“Do‘stlik” ordeni (2021-yil).'],
     natija: [],
-    maslahat: '',
   },
   {
     slug: 'shukurov-elbek',
@@ -251,7 +248,6 @@ export const SHAXSLAR: Shaxs[] = [
       'O‘zbekiston Liberal-demokratik partiyasi raisining yoshlar masalalari bo‘yicha o‘rinbosari bo‘lgan.',
     ],
     natija: [],
-    maslahat: '',
   },
   {
     slug: 'abidov-xasanxodja',
@@ -312,7 +308,6 @@ export const SHAXSLAR: Shaxs[] = [
       '“Mehr-saxovat” ko‘krak nishoni (2020-yil).',
       'Oliy Majlis Qonunchilik palatasi huzuridagi Yoshlar parlamenti a’zosi (2020-yildan).',
     ],
-    maslahat: '',
   },
   {
     slug: 'boymurodov-shohrux',
@@ -358,7 +353,6 @@ export const SHAXSLAR: Shaxs[] = [
       '“Islohotlar bilimdoni” respublika ko‘rik-tanlovi g‘olibi.',
     ],
     qoshimcha: ['“O‘zbekiston belgisi” ko‘krak nishoni.', '“TDIUning 90 yilligi” ko‘krak nishoni.'],
-    maslahat: '',
   },
   {
     slug: 'hamidov-abdujalil',
@@ -407,7 +401,6 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
-    maslahat: '',
   },
   {
     slug: 'mirzayev-bobur',
@@ -451,7 +444,6 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
-    maslahat: '',
   },
   {
     slug: 'mahkamov-otkir',
@@ -473,7 +465,6 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
-    maslahat: '',
   },
   {
     slug: 'toshov-mels',
@@ -501,7 +492,6 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
-    maslahat: '',
   },
   {
     slug: 'saidxanov-saidrasul',
@@ -529,7 +519,6 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
-    maslahat: '',
   },
   {
     slug: 'nazirov-abdulaziz',
@@ -565,7 +554,6 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
-    maslahat: '',
   },
   {
     slug: 'axadova-husnora',
@@ -604,7 +592,6 @@ export const SHAXSLAR: Shaxs[] = [
       },
     ],
     natija: [],
-    maslahat: '',
   },
   {
     slug: 'ubaydullayev-nuriddin',
@@ -655,7 +642,6 @@ export const SHAXSLAR: Shaxs[] = [
       'A. S. Pushkin nomidagi Leningrad davlat universitetida (2019-yil) va M. Tank nomidagi Belarus davlat pedagogika universitetida (2020-yil) malaka oshirgan.',
       'Respublika “Yosh olimlar” kengashi a’zosi bo‘lgan.',
     ],
-    maslahat: '',
   },
   {
     slug: 'ochilboyev-azizbek',
@@ -732,7 +718,6 @@ export const SHAXSLAR: Shaxs[] = [
       'Ishlab chiqarish ta’limi shartnomasining huquqiy asoslari mavzusida falsafa doktorligi (PhD) tadqiqotini olib bormoqda, 10 dan ortiq ilmiy maqola va tezis muallifi.',
       'To‘rtta she’riy to‘plam muallifi.',
     ],
-    maslahat: '',
   },
   {
     slug: 'suyarov-shahzod',
@@ -768,7 +753,6 @@ export const SHAXSLAR: Shaxs[] = [
       'Kimyo sanoati korxonalarining iqtisodiy samaradorligini oshirish mavzusidagi falsafa doktorligi (PhD) dissertatsiyasi himoyaga taqdim etilgan (2026-yil).',
       'Respublika yetakchilar kengashi raisi bo‘lgan.',
     ],
-    maslahat: '',
   },
   {
     slug: 'rahmonberdiyev-oybek',
@@ -821,7 +805,6 @@ export const SHAXSLAR: Shaxs[] = [
     ],
     natija: [],
     qoshimcha: ['Xalq deputatlari Uchtepa tumani Kengashi deputati bo‘lgan (2018-yil).'],
-    maslahat: '',
   },
   {
     slug: 'usmonov-farhod',
@@ -878,7 +861,6 @@ export const SHAXSLAR: Shaxs[] = [
       '“Implant.UZ” milliy tish implantati loyihasi ishtirokchisi.',
       'OTTlar yoshlar yetakchilari kengashi a’zosi bo‘lgan (2023-yil).',
     ],
-    maslahat: '',
   },
   {
     slug: 'xoldarova-indira',
@@ -942,7 +924,6 @@ export const SHAXSLAR: Shaxs[] = [
     qoshimcha: [
       '2025-yildan o‘quvchilar orasida bullingning oldini olish mavzusida fan doktorligi (DSc) tadqiqotini olib bormoqda.',
     ],
-    maslahat: '',
   },
   {
     slug: 'olimov-sherzod',
@@ -1005,7 +986,6 @@ export const SHAXSLAR: Shaxs[] = [
     qoshimcha: [
       'Kitobxonlikni rivojlantirishdagi samarali faoliyati uchun avtomobil bilan taqdirlangan (2017-yil).',
     ],
-    maslahat: '',
   },
   {
     slug: 'abdullaxanova-muxtarama',
@@ -1048,6 +1028,5 @@ export const SHAXSLAR: Shaxs[] = [
     qoshimcha: [
       'Xitoyning Markaziy Osiyodagi geosiyosiy va geoiqtisodiy jihatlari mavzusida falsafa doktorligi (PhD) tadqiqoti ro‘yxatdan o‘tgan (2024-yil).',
     ],
-    maslahat: '',
   },
 ]

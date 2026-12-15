@@ -6,7 +6,7 @@ import { Portret } from './Portret'
 
 type P = { x: Shaxs; crumbs: ReactNode; list: string; prev?: Shaxs; next?: Shaxs }
 
-/** Bitta kishining sahifasi: portret va qisqa ma'lumot, faoliyat yo'li, yetakchilik davri natijalari, maslahati */
+/** Bitta kishining sahifasi: portret va qisqa ma'lumot, faoliyat yo'li, yetakchilik davri natijalari */
 export function Profil({ x, crumbs, list, prev, next }: P) {
   return (
     <div className="bt ld ym">
@@ -92,10 +92,6 @@ export function Profil({ x, crumbs, list, prev, next }: P) {
                   </ul>
                 </section>
               )}
-              <figure className="ym-soz">
-                <figcaption>Yoshlarga maslahati</figcaption>
-                <blockquote>{x.maslahat ? `“${x.maslahat}”` : KUTILMOQDA}</blockquote>
-              </figure>
               <p className="ym-sana">
                 Ma’lumotlar {holatMatni(x.holat)} holatiga ko‘ra keltirilgan.
               </p>
