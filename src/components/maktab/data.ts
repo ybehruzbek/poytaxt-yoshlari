@@ -214,6 +214,9 @@ export const SHAXSLAR: Shaxs[] = [
     qoshimcha: [
       '“Do‘stlik” ordeni (2021-yil).',
       '“O‘zbekiston belgisi” ko‘krak nishoni (2025-yil).',
+      '“O‘zbekiston Respublikasi mustaqilligining 35 yilligi” esdalik nishoni (2026-yil).',
+      '“O‘zbekiston Konstitutsiyasining 30 yilligi” esdalik nishoni (2022-yil).',
+      '“O‘zbekiston Respublikasi mustaqilligining 30 yilligi” esdalik nishoni (2021-yil).',
     ],
     natijaNomi: 'Faoliyatidagi asosiy natijalar',
     natija: [
