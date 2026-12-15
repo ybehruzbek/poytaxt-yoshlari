@@ -67,7 +67,7 @@ export type Shaxs = {
   mukofot: string[]
   /** ilmiy tadqiqot, malaka oshirish, jamoatchilik faoliyati */
   jamoat: string[]
-  /** faqat kishining o'zi bergan ommaviy sahifalar */
+  /** faqat o'zi bergan yoki tavsifida lavozimi yozilgan ochiq sahifalar (adashlar ko'p — taxminan qo'yilmaydi) */
   tarmoq?: Partial<Record<Tarmoq, string>>
 }
 
@@ -168,6 +168,7 @@ export const SHAXSLAR: Shaxs[] = [
       '“O‘zbekiston Respublikasi mustaqilligining 30 yilligi” esdalik nishoni (2021-yil).',
     ],
     jamoat: ['Xalq deputatlari Mirzo Ulug‘bek tumani Kengashi deputati bo‘lgan.'],
+    tarmoq: { telegram: 'https://t.me/akmal_jumaboyev' },
   },
   {
     slug: 'rahimova-durdona',
@@ -257,6 +258,10 @@ export const SHAXSLAR: Shaxs[] = [
       '“O‘zbekiston Respublikasi mustaqilligining 30 yilligi” esdalik nishoni (2021-yil).',
     ],
     jamoat: [],
+    tarmoq: {
+      telegram: 'https://t.me/durdonarakhimova',
+      instagram: 'https://www.instagram.com/durdonarakhimova/',
+    },
   },
   {
     slug: 'shukurov-elbek',
@@ -311,6 +316,7 @@ export const SHAXSLAR: Shaxs[] = [
       'Oliy Majlis Qonunchilik palatasi deputati bo‘lgan.',
       'O‘zbekiston Liberal-demokratik partiyasi raisining yoshlar masalalari bo‘yicha o‘rinbosari bo‘lgan.',
     ],
+    tarmoq: { facebook: 'https://www.facebook.com/elbekshukurovofficialpage/' },
   },
   {
     slug: 'abidov-xasanxodja',
@@ -405,6 +411,7 @@ export const SHAXSLAR: Shaxs[] = [
       'Oliy Majlis Qonunchilik palatasi huzuridagi Yoshlar parlamenti a’zosi bo‘lgan (2020–2024-yillar).',
       'Xalqaro dermatoskopiya assotsiatsiyasi a’zosi.',
     ],
+    tarmoq: { facebook: 'https://www.facebook.com/kabidov' },
   },
   {
     slug: 'boymurodov-shohrux',
@@ -708,6 +715,11 @@ export const SHAXSLAR: Shaxs[] = [
     ilmiy: [],
     mukofot: ['“O‘zbekiston belgisi” ko‘krak nishoni (2024-yil).'],
     jamoat: [],
+    tarmoq: {
+      telegram: 'https://t.me/Husnora_Axadova',
+      instagram: 'https://www.instagram.com/husnora_akbarovna/',
+      facebook: 'https://www.facebook.com/people/Husnora-Axadova/100054522369029/',
+    },
   },
   {
     slug: 'ubaydullayev-nuriddin',
@@ -883,6 +895,11 @@ export const SHAXSLAR: Shaxs[] = [
       'Ishlab chiqarish ta’limi shartnomasining huquqiy asoslari mavzusida falsafa doktorligi (PhD) tadqiqotini olib bormoqda, 10 dan ortiq ilmiy maqola va tezis muallifi.',
       'To‘rtta she’riy to‘plam muallifi.',
     ],
+    tarmoq: {
+      telegram: 'https://t.me/ochilboyev_uz',
+      instagram: 'https://www.instagram.com/ochilboyev_azizbek/',
+      facebook: 'https://www.facebook.com/azizbek.ochilboyev/',
+    },
   },
   {
     slug: 'suyarov-shahzod',
@@ -921,6 +938,7 @@ export const SHAXSLAR: Shaxs[] = [
       'Kimyo sanoati korxonalarining iqtisodiy samaradorligini oshirish mavzusidagi falsafa doktorligi (PhD) dissertatsiyasi himoyaga taqdim etilgan (2026-yil).',
       'Respublika yetakchilar kengashi raisi bo‘lgan.',
     ],
+    tarmoq: { instagram: 'https://www.instagram.com/suyarovshahzodbek/' },
   },
   {
     slug: 'rahmonberdiyev-oybek',
@@ -1099,6 +1117,7 @@ export const SHAXSLAR: Shaxs[] = [
     jamoat: [
       '2025-yildan o‘quvchilar orasida bullingning oldini olish mavzusida fan doktorligi (DSc) tadqiqotini olib bormoqda.',
     ],
+    tarmoq: { telegram: 'https://t.me/IndiraKholdarova' },
   },
   {
     slug: 'olimov-sherzod',
