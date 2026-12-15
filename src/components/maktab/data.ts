@@ -556,7 +556,7 @@ export const SHAXSLAR: Shaxs[] = [
     slug: 'saidxanov-saidrasul',
     holat: '2026-12',
     name: 'Saidxanov Saidrasul Mansurovich',
-    img: '/img/maktab/saidxanov-saidrasul.webp',
+    img: '/img/maktab/saidxanov-saidrasul-2.webp',
     soha: 'boshqaruv',
     otm: '',
     davr: '',
