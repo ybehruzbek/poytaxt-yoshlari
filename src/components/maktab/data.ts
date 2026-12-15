@@ -621,7 +621,7 @@ export const SHAXSLAR: Shaxs[] = [
     holat: '2026-12',
     name: 'Axadova Husnora Akbar qizi',
     ayol: true,
-    img: '/img/maktab/axadova-husnora.webp',
+    img: '/img/maktab/axadova-husnora-2.webp',
     soha: 'jamoat',
     otm: '',
     davr: '',
