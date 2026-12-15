@@ -46,7 +46,7 @@ export type Shaxs = {
   natija: string[]
   /** himoya qilingan daraja va berilgan unvonlar (davom etayotgan tadqiqot — `jamoat`da) */
   ilmiy: { yil: string; t: string; d?: string }[]
-  /** orden va medal → davlat stipendiyasi → ko'krak nishoni → esdalik nishoni → tanlovlar; yetakchilikdan oldingisi yozilmaydi */
+  /** orden va medal → davlat stipendiyasi → ko'krak nishoni → esdalik nishoni → tanlov va stipendiyalar; talabalik davridagisi ham yoziladi */
   mukofot: string[]
   /** ilmiy tadqiqot, malaka oshirish, jamoatchilik faoliyati */
   jamoat: string[]
@@ -339,7 +339,11 @@ export const SHAXSLAR: Shaxs[] = [
     ],
     mukofot: [
       'O‘zbekiston Respublikasi Prezidentining davlat stipendiyasi (2021-yil).',
+      'Ibn Sino nomidagi davlat stipendiyasi (2017-yil).',
       '“Mehr-saxovat” ko‘krak nishoni (2020-yil).',
+      '“Pediatriya” fani bo‘yicha Respublika olimpiadasi g‘olibi, 1-o‘rin (2017-yil).',
+      'O‘zbekiston vrachlar assotsiatsiyasi stipendiyasi (2015-yil).',
+      'Professor O. T. Oqilov nomidagi stipendiya (2012-yil).',
     ],
     jamoat: [
       'Avstriya va Italiyadagi tibbiyot markazlarida malaka oshirish uchun ikkita xalqaro grant sohibi (2024-yil).',
