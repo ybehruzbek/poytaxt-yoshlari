@@ -71,7 +71,8 @@ export function Profil({ x, crumbs, list, prev, next }: P) {
                 nom="Ilmiy daraja va unvonlari"
                 bandlar={x.ilmiy.map((q) => (
                   <Fragment key={q.t}>
-                    <b>{q.t}</b> ({q.yil}-yil).{q.d && <span className="ym-mavzu">{q.d}</span>}
+                    <b>{q.t}</b>
+                    {q.yil && ` (${q.yil}-yil)`}.{q.d && <span className="ym-mavzu">{q.d}</span>}
                   </Fragment>
                 ))}
               />

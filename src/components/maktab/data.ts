@@ -45,7 +45,7 @@ export type Shaxs = {
   /** Quyidagi to'rt bo'lim hammada bir xil nom va tartibda chiqadi, bo'shi ko'rsatilmaydi */
   natija: string[]
   /** himoya qilingan daraja va berilgan unvonlar (davom etayotgan tadqiqot — `jamoat`da) */
-  ilmiy: { yil: string; t: string; d?: string }[]
+  ilmiy: { yil?: string; t: string; d?: string }[]
   /** orden va medal → davlat stipendiyasi → ko'krak nishoni → esdalik nishoni → tanlov va stipendiyalar; talabalik davridagisi ham yoziladi */
   mukofot: string[]
   /** ilmiy tadqiqot, malaka oshirish, jamoatchilik faoliyati */
@@ -303,21 +303,67 @@ export const SHAXSLAR: Shaxs[] = [
     img: '/img/maktab/abidov-xasanxodja.webp',
     soha: 'ilm',
     otm: 'Toshkent pediatriya tibbiyot instituti',
-    davr: '2019–2024',
-    hozir: 'Toshkent davlat tibbiyot universiteti dotsenti',
-    daraja: 'Tibbiyot fanlari doktori (DSc)',
+    davr: '2019–2025',
+    hozir:
+      'Toshkent davlat tibbiyot universiteti rektorining transformatsiya masalalari bo‘yicha maslahatchisi, Transformatsiya ofisi direktori',
+    tugilgan: '1994-yil, Toshkent shahri',
+    malumot: 'Oliy: Toshkent pediatriya tibbiyot instituti (2018-yil), magistratura (2021-yil)',
+    daraja: 'Tibbiyot fanlari doktori (DSc), dotsent',
     yol: [
+      { yil: '2017–2018', tur: 'lavozim', t: 'Kompaniya vakili', d: '“Nutrimed” MChJ' },
       {
-        yil: '2019–2024',
+        yil: '2018',
+        tur: 'lavozim',
+        t: 'Umumiy amaliyot shifokori',
+        d: '19-sonli oilaviy poliklinika',
+      },
+      {
+        yil: '2018–2025',
+        tur: 'lavozim',
+        t: 'Rektorning axborot siyosati masalalari bo‘yicha maslahatchisi, Matbuot xizmati rahbari',
+        d: 'Toshkent pediatriya tibbiyot instituti',
+      },
+      {
+        yil: '2019–2025',
         tur: 'yetakchi',
-        t: 'Boshlang‘ich tashkilot yoshlar yetakchisi',
-        d: 'Toshkent pediatriya tibbiyot instituti, rektorning yoshlar masalalari bo‘yicha maslahatchisi',
+        t: 'Rektorning yoshlar masalalari bo‘yicha maslahatchisi, boshlang‘ich tashkilot yoshlar yetakchisi',
+        d: 'Toshkent pediatriya tibbiyot instituti',
+      },
+      {
+        yil: '2021–2024',
+        tur: 'lavozim',
+        t: 'Teri-tanosil kasalliklari, bolalar teri-tanosil kasalliklari va OITS kafedrasi o‘rindosh assistenti',
+        d: 'Toshkent pediatriya tibbiyot instituti',
+      },
+      {
+        yil: '2024–2025',
+        tur: 'lavozim',
+        t: 'Teri-tanosil kasalliklari, bolalar teri-tanosil kasalliklari va OITS kafedrasi o‘rindosh dotsenti',
+        d: 'Toshkent pediatriya tibbiyot instituti',
+      },
+      {
+        yil: '2025',
+        tur: 'lavozim',
+        t: 'Registrator ofisi direktori',
+        d: 'Toshkent pediatriya tibbiyot instituti',
+      },
+      {
+        yil: '2025',
+        tur: 'lavozim',
+        t: 'Rektorning axborot siyosati masalalari bo‘yicha maslahatchisi, Rektorat tashkiliy xizmati rahbari',
+        d: 'Toshkent davlat tibbiyot universiteti, hozirgi kunga qadar',
+      },
+      {
+        yil: '2025',
+        tur: 'lavozim',
+        t: 'Dermatovenerologiya, bolalar dermatovenerologiyasi kafedrasi o‘rindosh dotsenti',
+        d: 'Toshkent davlat tibbiyot universiteti, hozirgi kunga qadar',
       },
       {
         yil: '2026',
         tur: 'lavozim',
-        t: 'Dermatovenerologiya, bolalar dermatovenerologiyasi kafedrasi dotsenti',
-        d: 'Toshkent davlat tibbiyot universiteti',
+        t: 'Rektorning transformatsiya masalalari bo‘yicha maslahatchisi, Transformatsiya ofisi direktori',
+        d: 'Toshkent davlat tibbiyot universiteti, 7-oktabrdan hozirgi kunga qadar',
       },
     ],
     natija: [
@@ -336,6 +382,7 @@ export const SHAXSLAR: Shaxs[] = [
         t: 'Tibbiyot fanlari doktori (DSc) ilmiy darajasi',
         d: 'Mavzusi: “Bolalarda atopik dermatitning klinik, immunologik va immunogenetik mexanizmlarini o‘rganish asosida kompleks terapiyasini maqbullashtirish”',
       },
+      { t: 'Dotsent ilmiy unvoni' },
     ],
     mukofot: [
       'O‘zbekiston Respublikasi Prezidentining davlat stipendiyasi (2021-yil).',
@@ -346,10 +393,13 @@ export const SHAXSLAR: Shaxs[] = [
       'Professor O. T. Oqilov nomidagi stipendiya (2012-yil).',
     ],
     jamoat: [
+      '2021-yilda O‘zbekiston Respublikasi Prezidenti huzuridagi Davlat boshqaruvi akademiyasida “Kelajak liderlari”, “Davlat boshqaruvi asoslari”, “Inson resurslarini boshqarish” va “Davlat boshqaruvida zamonaviy texnologiyalar” malaka oshirish kurslarini tamomlagan.',
+      'Dermatologiya yo‘nalishida Ostona tibbiyot universitetida (2021-yil), Italiyaning Santo Stefano reabilitatsiya institutida (2024-yil), Koreyaning Degu Xani universitetida (2025-yil) va masofaviy shaklda Garvard universiteti tibbiyot maktabida (2025-yil) malaka oshirgan.',
+      'Sankt-Peterburg davlat universiteti, Belarus davlat tibbiyot universiteti (2023-yil) va Pekin xalqaro fanlar universitetidagi (2024-yil) oliy ta’lim bo‘yicha xalqaro seminarlar ishtirokchisi.',
       'Avstriya va Italiyadagi tibbiyot markazlarida malaka oshirish uchun ikkita xalqaro grant sohibi (2024-yil).',
-      'Xalqaro dermatoskopiya assotsiatsiyasi a’zosi (2019-yildan).',
-      'Oliy Majlis Qonunchilik palatasi huzuridagi Yoshlar parlamenti a’zosi (2020-yildan).',
-      '180 dan ortiq ilmiy va ommabop ish hamda 2 ta EHM dasturi muallifi.',
+      '180 dan ortiq ilmiy va ommabop ish hamda 2 ta EHM dasturi muallifi, maqolalari “European Journal of Pediatric Dermatology” va “Folia Microbiologica” kabi xalqaro jurnallarda chop etilgan.',
+      'Oliy Majlis Qonunchilik palatasi huzuridagi Yoshlar parlamenti a’zosi bo‘lgan (2020–2024-yillar).',
+      'Xalqaro dermatoskopiya assotsiatsiyasi a’zosi.',
     ],
   },
   {
