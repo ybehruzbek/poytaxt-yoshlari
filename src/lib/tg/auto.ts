@@ -1,38 +1,32 @@
 /**
- * Avtomatik ulaniş: sayt serveri işlayotganda har N daqiqada “Poytaxt yoşlari” kanalining sönggi
- * postlarini tekşiradi va yangilarini saytga yangilik sifatida qöşadi (instrumentation.ts dan işga tuşadi).
+ * Server ichidagi taymerlar (instrumentation.ts dan ishga tushadi). Telegramdan saytga hech narsa olinmaydi.
  */
 import { getPayload } from 'payload'
 
 import config from '@/payload.config'
 
 import { sendDue } from './post'
-import { expireEvents, syncLatest } from './sync'
+import { expireEvents } from './sync'
 
-let running = false
+let expiring = false
 
-export function startTgSync(minutes: number) {
+/** Sanasi o'tgan tadbirlar har 15 daqiqada e'lonlarga o'tkaziladi (faqat sayt bazasi, Telegramga murojaat yo'q) */
+export function startExpireEvents() {
   const tick = async () => {
-    if (running) return
-    running = true
+    if (expiring) return
+    expiring = true
     try {
       const payload = await getPayload({ config })
-      const r = await syncLatest(payload)
-      const expired = await expireEvents(payload)
-      if (expired) payload.logger.info(`[telegram] ${expired} ta o‘tgan tadbir e’lonlarga o‘tkazildi`)
-      if (r.created || expired) {
-        // keş alohida yangilanmaydi: revalidatePath söröv taşqarisida (taymerda) işlamaydi va xato beradi;
-        // sahifalar `revalidate = 60` bilan bir daqiqa içida yangi holatni körsatadi
-        payload.logger.info(`[telegram] ${r.created} ta yangi post saytga qo‘shildi`)
-      }
+      const n = await expireEvents(payload)
+      if (n) payload.logger.info(`[tadbirlar] ${n} ta o‘tgan tadbir e’lonlarga o‘tkazildi`)
     } catch (err) {
-      console.error('[telegram] ulanishda xato:', (err as Error).message)
+      console.error('[tadbirlar] xato:', (err as Error).message)
     } finally {
-      running = false
+      expiring = false
     }
   }
-  setTimeout(tick, 60_000) // server işga tuşgaç 1 daqiqadan keyin
-  setInterval(tick, minutes * 60_000)
+  setTimeout(tick, 60_000)
+  setInterval(tick, 15 * 60_000)
 }
 
 let posting = false

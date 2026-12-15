@@ -7,8 +7,8 @@
  *   TG_POST_CHAT   — qayerga yuboriladi; bo'sh bo'lsa asosiy kanal (@poytaxtyoshlari_yi). Sinov uchun test kanal.
  * Token bo'lmasa funksiyalar xato qaytaradi, yangilik saytda baribir saqlanadi.
  *
- * Takrorlanmaslik: asosiy kanalga yuborilgan postning raqami yangilikning tgId maydoniga ham yoziladi —
- * kanal → sayt sinxronlashi (sync.ts) shu postni saytga ikkinchi marta qo'shmaydi.
+ * Asosiy kanalga yuborilgan postning raqami yangilikning tgId maydoniga ham yoziladi. Kanaldan saytga
+ * hech narsa olinmaydi (2026-12-15 dan).
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'

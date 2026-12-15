@@ -49,7 +49,6 @@ Saytdagi **barcha o‘zbekcha yozuvlar** — sahifa matnlari, tugmalar, xabarlar
 | `pnpm imlo:fix` | Topilganlarini o‘zi to‘g‘rilaydi. Ataylab qoldirilgan qator — izohida `imlo-ok` |
 | `pnpm lint` | Avval `pnpm imlo` ishlaydi |
 | Admin panel | Matn saqlanganda avtomatik joriy alifboga keltiriladi (`src/lib/imlo-hook.ts`) |
-| Telegram sinxronlash | Kanal postlari joriy alifboga keltiriladi (`src/lib/tg/transform.ts`) |
 | `pnpm imlo:db` | Lokal bazani o‘tkazadi; serverda xuddi shuni `20261128_joriy_alifbo` migratsiyasi bajaradi (`src/lib/joriy-baza.ts`) |
 
 Yangi kolleksiya yoki maydon qo‘shilganda: o‘zbekcha matn maydoniga `hooks: { beforeChange: [imloMatn] }` (richText uchun `imloRichText`) qo‘shiladi.
