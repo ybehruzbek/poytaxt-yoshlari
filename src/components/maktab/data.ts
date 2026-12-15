@@ -211,7 +211,10 @@ export const SHAXSLAR: Shaxs[] = [
         d: 'Toshkent shahar hokimligi, aprel oyidan hozirgi kunga qadar',
       },
     ],
-    qoshimcha: ['“Do‘stlik” ordeni (2021-yil).'],
+    qoshimcha: [
+      '“Do‘stlik” ordeni (2021-yil).',
+      '“O‘zbekiston belgisi” ko‘krak nishoni (2025-yil).',
+    ],
     natijaNomi: 'Faoliyatidagi asosiy natijalar',
     natija: [
       'Poytaxtda “Toshkent bitiruvchi va talaba-yoshlar”, “Milliy Toshkent”, “Toshkent yoshlarni sevadi” va “Biznesga birinchi qadam” loyihalari amalga oshirilgan.',
