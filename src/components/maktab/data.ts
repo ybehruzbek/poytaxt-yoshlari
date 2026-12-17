@@ -411,7 +411,12 @@ export const SHAXSLAR: Shaxs[] = [
       'Oliy Majlis Qonunchilik palatasi huzuridagi Yoshlar parlamenti a’zosi bo‘lgan (2020–2024-yillar).',
       'Xalqaro dermatoskopiya assotsiatsiyasi a’zosi.',
     ],
-    tarmoq: { facebook: 'https://www.facebook.com/kabidov' },
+    tarmoq: {
+      telegram: 'https://t.me/khasanabidov',
+      instagram: 'https://www.instagram.com/khasanabidov/',
+      facebook: 'https://www.facebook.com/kabidov',
+      linkedin: 'https://www.linkedin.com/in/khasankhodja-abidov-b252946b/',
+    },
   },
   {
     slug: 'boymurodov-shohrux',
