@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { OTTLAR } from '@/config/ottlar'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
+import { fakultetTogri } from '@/lib/guvohnoma/lavozim'
 import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, vakolatOxiri, yosh } from '@/lib/guvohnoma/muddat'
 import { a4Pdf, kartaPdf } from '@/lib/guvohnoma/pdf'
 import { qrKod } from '@/lib/guvohnoma/qr'
@@ -49,6 +50,13 @@ describe('shaxsiy havola', () => {
   it('yozishmada kalit yashiriladi, boshqa havolalar qoladi', () => {
     expect(kalitYop(`Holat: https://yoshkent.uz/uz/guvohnoma/${'aB3_-xYz'.repeat(4)}#koordinatorlar`)).toBe('Holat: https://yoshkent.uz/uz/guvohnoma/…#koordinatorlar')
     expect(kalitYop('https://yoshkent.uz/uz/boglanish/yetakchi-guvohnomasi')).toBe('https://yoshkent.uz/uz/boglanish/yetakchi-guvohnomasi')
+  })
+})
+
+describe('fakultet nomi', () => {
+  it('oddiy nom o‘tadi, havola va kirill yozuvi o‘tmaydi', () => {
+    for (const x of ['Dasturiy injiniring', 'Xalqaro huquq va qiyosiy huquqshunoslik fakulteti', '2-son davolash ishi', 'Iqtisodiyot (kechki)']) expect(fakultetTogri(x)).toBe(true)
+    for (const x of ['kiring evil.com', 'https://x', '@kanal obuna', 't.me/x', 'Ҳуқуқ', '12', 'a'.repeat(61)]) expect(fakultetTogri(x)).toBe(false)
   })
 })
 

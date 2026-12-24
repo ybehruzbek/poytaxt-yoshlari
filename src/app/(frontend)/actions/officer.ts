@@ -1,10 +1,11 @@
 'use server'
 
+import { sql } from '@payloadcms/db-postgres'
 import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { getPayload } from 'payload'
 
-import { FAKULTET_MAX, GURUHLAR, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { FAKULTET_MAX, fakultetTogri, GURUHLAR, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { amaldagiYetakchi, kengashOttlari, yetakchiKaliti, yonalishlar } from '@/lib/guvohnoma/rahbar'
@@ -16,6 +17,7 @@ import { SITE } from '@/lib/seo'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
+import { drizzle } from '@/lib/tgchat/yozish'
 import config from '@/payload.config'
 
 export type OfficerField = 'post' | 'lastName' | 'firstName' | 'patronymic' | 'phone' | 'email' | 'place' | 'unit' | 'appointedAt' | 'telegram' | 'photo' | 'consent'
@@ -43,7 +45,7 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   if (digits.length < 9 || digits.length > 15) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
   if (!(await kengashOttlari()).includes(place)) errors.place = 'Oliy ta’lim tashkilotini ro‘yxatdan tanlang.'
-  if (post === 'fakultet' && (unit.length < 3 || unit.length > FAKULTET_MAX)) errors.unit = `Fakultet nomini kiriting (${FAKULTET_MAX} belgigacha).`
+  if (post === 'fakultet' && !fakultetTogri(unit)) errors.unit = `Fakultet nomini lotin yozuvida, nuqta va havolasiz kiriting (${FAKULTET_MAX} belgigacha).`
   if (post === 'yonalish' && !(await yonalishlar()).includes(unit)) errors.unit = 'Yo‘nalishingizni tanlang.'
   if (post === 'hududiy' && !GURUHLAR.includes(unit)) errors.unit = 'Hududiy guruhingizni tanlang.'
   if (!sanaTogri(appointedAt)) errors.appointedAt = `${L.sana}ni to‘liq kiriting.`
@@ -111,15 +113,10 @@ export async function koordinatorJavob(token: string, id: number, ha: boolean): 
   try {
     const y = await yetakchiKaliti(token)
     if (!y) return { ok: false, message: 'Bu amal faqat amaldagi yoshlar yetakchisiga ruxsat etilgan.' }
-    const payload = await getPayload({ config })
-    const r = await payload.update({
-      collection: 'officers',
-      where: { and: [{ id: { equals: id } }, { status: { equals: 'tavsiya' } }, { place: { equals: y.place } }, { post: { in: [...YETAKCHI_KORADI] } }] },
-      data: { status: 'yangi', leaderReview: ha ? 'ha' : 'yoq' },
-      depth: 0,
-      overrideAccess: true,
-    })
-    if (!r.docs.length) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
+    // bitta amal: shu payt administrator qaror qilib ulgurgan bo‘lsa, uning qarori o‘zgarmaydi
+    const r = await (await drizzle()).execute(sql`UPDATE "officers" SET "status" = 'yangi', "leader_review" = ${ha ? 'ha' : 'yoq'}::"enum_officers_leader_review", "updated_at" = now()
+      WHERE "id" = ${id} AND "status" = 'tavsiya' AND "place" = ${y.place} AND "post" IN ('fakultet', 'yonalish') AND "cert_no" IS NULL RETURNING "id"`)
+    if (!r.rows.length) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
     return { ok: true, message: ha ? 'Ariza tasdiqlandi va Kengashga yuborildi.' : 'Ariza bo‘yicha rad javobingiz Kengashga yuborildi.' }
   } catch (err) {
     logError('yetakchi-javob', err)

@@ -9,6 +9,7 @@ import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { yangiRaqam } from '@/lib/guvohnoma/raqam'
 import { logError } from '@/lib/log-error'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+import { drizzle } from '@/lib/tgchat/yozish'
 
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
@@ -31,7 +32,7 @@ export async function tasdiqla(id: number, sanaIn: string, muddatIn: string): Pr
   if (!sanaTogri(muddat) || muddat <= bugun) return { ok: false, message: 'Amal qilish muddati bugungi kundan keyin bo‘lishi kerak.' }
   if (muddat > vakolatOxiri(sana)) return { ok: false, message: 'Amal qilish muddati saylangan yoki tayinlangan sanadan boshlab 2,5 yildan oshmaydi.' }
   const payload = await getPayloadClient()
-  const db = (payload.db as unknown as { drizzle: { execute: (q: unknown) => Promise<{ rows: { status: string }[] }> } }).drizzle
+  const db = await drizzle()
   // bitta amal bilan band qilinadi: tugma ikki marta bosilsa ham bitta raqam beriladi
   const band = await db.execute(sql`UPDATE "officers" o SET "status" = 'qabul' FROM (SELECT "id", "status" FROM "officers" WHERE "id" = ${id} FOR UPDATE) e
     WHERE o."id" = e."id" AND e."status" <> 'qabul' AND o."cert_no" IS NULL RETURNING e."status"`)
@@ -60,14 +61,12 @@ export async function radEt(id: number): Promise<R> {
   const user = await getUser()
   if (user?.role !== 'admin') return RUXSAT
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
-  const payload = await getPayloadClient()
-  const r = await payload.update({ collection: 'officers', where: { and: [{ id: { equals: id } }, { status: { in: ['yangi', 'tavsiya'] } }] }, data: { status: 'rad' }, depth: 0, user, overrideAccess: false })
-  const o = r.docs[0]
+  // bitta amal: shu payt guvohnoma berilgan bo‘lsa, ariza rad etilmaydi
+  const r = await (await drizzle()).execute(sql`UPDATE "officers" SET "status" = 'rad', "updated_at" = now() WHERE "id" = ${id} AND "status" IN ('yangi', 'tavsiya') AND "cert_no" IS NULL RETURNING "post", "tg_chat_id"`)
+  const o = r.rows[0] as { post: string; tg_chat_id: number | null } | undefined
   if (!o) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
-  if (typeof o.tgChat === 'number') {
-    const suhbat = o.tgChat
-    after(() => xabarBer(suhbat, `${lavozim(o.post).t} guvohnomasi uchun arizangiz rad etildi. Savolingiz bo‘lsa, shu yerga yozing.`))
-  }
+  const suhbat = o.tg_chat_id
+  if (suhbat) after(() => xabarBer(suhbat, `${lavozim(o.post).t} guvohnomasi uchun arizangiz rad etildi. Savolingiz bo‘lsa, shu yerga yozing.`))
   refresh()
   return { ok: true, message: 'Ariza rad etildi' }
 }
