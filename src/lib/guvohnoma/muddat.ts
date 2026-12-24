@@ -24,5 +24,12 @@ export function amalQilishMuddati(tugilgan: string): string {
   return new Date(Date.UTC(y + 31, o - 1, k) - 86400000).toISOString().slice(0, 10)
 }
 
+/** Ustavga ko‘ra boshlang‘ich tashkilot yetakchisi 2,5 yil muddatga saylanadi: sanadan 30 oy o‘tib, bir kun oldin tugaydi */
+export function vakolatOxiri(sana: string): string {
+  const [y, o, k] = sana.split('-').map(Number)
+  const oxirgiKun = new Date(Date.UTC(y, o - 1 + 31, 0)).getUTCDate() // 31-avgust + 30 oy → 28-fevral
+  return new Date(Date.UTC(y, o - 1 + 30, Math.min(k, oxirgiKun)) - 86400000).toISOString().slice(0, 10)
+}
+
 /** 2006-03-15 → 15.03.2006 */
 export const nuqtali = (s: string | null | undefined) => (s && RE.test(s.slice(0, 10)) ? s.slice(0, 10).split('-').reverse().join('.') : '')

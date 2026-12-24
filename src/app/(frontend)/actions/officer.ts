@@ -1,0 +1,128 @@
+'use server'
+
+import { headers } from 'next/headers'
+import { after } from 'next/server'
+import { getPayload } from 'payload'
+
+import { FAKULTET_MAX, GURUHLAR, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
+import { amaldagiYetakchi, kengashOttlari, yetakchiKaliti, yonalishlar } from '@/lib/guvohnoma/rahbar'
+import { yangiKod, yangiToken } from '@/lib/guvohnoma/raqam'
+import { ISM, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { logError } from '@/lib/log-error'
+import { clientIp, rateLimited } from '@/lib/rate-limit'
+import { SITE } from '@/lib/seo'
+import { botYoqilgan } from '@/lib/tgchat/api'
+import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
+import config from '@/payload.config'
+
+export type OfficerField = 'post' | 'lastName' | 'firstName' | 'patronymic' | 'phone' | 'email' | 'place' | 'unit' | 'appointedAt' | 'telegram' | 'photo' | 'consent'
+export type OfficerState = { ok: boolean; message: string; errors?: Partial<Record<OfficerField, string>>; token?: string }
+
+const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '')
+const BELGILANGAN = 'Iltimos, belgilangan maydonlarni tekshiring.'
+
+/** Yoshlar yetakchisi yoki koordinator guvohnomasiga ariza. Guvohnoma faqat tasdiqlangach beriladi. */
+export async function submitOfficer(fd: FormData): Promise<OfficerState> {
+  if (str(fd.get('website'))) return { ok: true, message: 'Arizangiz qabul qilindi.' }
+
+  const post = str(fd.get('post'))
+  if (!isLavozim(post)) return { ok: false, errors: { post: 'Lavozimingizni tanlang.' }, message: BELGILANGAN }
+  const L = lavozim(post)
+  const [lastName, firstName, patronymic, phone, email, place, unit, appointedAt] = ['lastName', 'firstName', 'patronymic', 'phone', 'email', 'place', 'unit', 'appointedAt'].map((k) => str(fd.get(k)))
+  const photo = fd.get('photo')
+  const bugun = bugunSana()
+  const errors: NonNullable<OfficerState['errors']> = {}
+
+  if (!ISM.test(lastName)) errors.lastName = 'Familiyangizni lotin yozuvida kiriting.'
+  if (!ISM.test(firstName)) errors.firstName = 'Ismingizni lotin yozuvida kiriting.'
+  if (patronymic && !ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
+  const digits = phone.replace(/\D/g, '')
+  if (digits.length < 9 || digits.length > 15) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
+  if (!(await kengashOttlari()).includes(place)) errors.place = 'Oliy ta’lim tashkilotini ro‘yxatdan tanlang.'
+  if (post === 'fakultet' && (unit.length < 3 || unit.length > FAKULTET_MAX)) errors.unit = `Fakultet nomini kiriting (${FAKULTET_MAX} belgigacha).`
+  if (post === 'yonalish' && !(await yonalishlar()).includes(unit)) errors.unit = 'Yo‘nalishingizni tanlang.'
+  if (post === 'hududiy' && !GURUHLAR.includes(unit)) errors.unit = 'Hududiy guruhingizni tanlang.'
+  if (!sanaTogri(appointedAt)) errors.appointedAt = `${L.sana}ni to‘liq kiriting.`
+  else if (appointedAt > bugun) errors.appointedAt = 'Sana bugungi kundan keyin bo‘lishi mumkin emas.'
+  else if (vakolatOxiri(appointedAt) <= bugun) errors.appointedAt = 'Ko‘rsatilgan sanadan boshlab 2,5 yillik vakolat muddati tugagan.'
+  if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang.'
+  else if (photo.size > SURAT_MAX) errors.photo = 'Surat hajmi 8 MB dan oshmasin.'
+  const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
+  if (botYoqilgan() && !tg) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
+  if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
+  if (Object.keys(errors).length) return { ok: false, errors, message: BELGILANGAN }
+
+  if (rateLimited(clientIp(await headers()), 'yetakchi')) return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
+  if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
+  const surat = await navbatda(() => suratTayyorla(photo as File))
+  if (!surat) return { ok: false, errors: { photo: 'JPG, PNG yoki WEBP shaklidagi, tomonlari kamida 300 piksel bo‘lgan boshqa surat yuklang.' }, message: BELGILANGAN }
+  if (tg && !(await tg.ishlat().catch(() => false))) return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: BELGILANGAN }
+
+  const payload = await getPayload({ config })
+  let suratId: number | undefined
+  try {
+    const name = [lastName, firstName, patronymic].filter(Boolean).join(' ')
+    // OTTda amaldagi yetakchi bo‘lmasa, ariza to‘g‘ridan to‘g‘ri Kengashga boradi
+    const yetakchi = YETAKCHI_KORADI.includes(post) ? await amaldagiYetakchi(place) : null
+    const s = await payload.create({ collection: 'membership-photos', data: {}, file: { data: surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: surat.length }, overrideAccess: true })
+    suratId = s.id
+    const token = yangiToken()
+    await payload.create({
+      collection: 'officers',
+      data: {
+        status: yetakchi ? 'tavsiya' : 'yangi',
+        post,
+        name,
+        lastName,
+        firstName,
+        patronymic: patronymic || undefined,
+        phone: `+${digits}`,
+        email,
+        place,
+        unit: post === 'yetakchi' ? undefined : unit,
+        appointedAt,
+        photo: suratId,
+        tgChat: tg?.chat.id,
+        certToken: token,
+        certCode: yangiKod(),
+      },
+      overrideAccess: true,
+    })
+    after(async () => {
+      if (tg) await xabarBer(tg.chat.id, `Arizangiz qabul qilindi: ${L.t.toLowerCase()} guvohnomasi. ${yetakchi ? 'Uni avval oliy ta’lim tashkilotingizning yoshlar yetakchisi, so‘ng Kengash ko‘rib chiqadi.' : 'Uni Kengash ko‘rib chiqadi.'}\n\nAriza holati: ${SITE}/uz/guvohnoma/${token}\n\nHavola shaxsiy, uni boshqalarga bermang.`)
+      if (typeof yetakchi?.tgChat === 'number') await xabarBer(yetakchi.tgChat, `Koordinatorlikka yangi ariza: ${name}. ${L.t}, ${unit}.\n\nKo‘rib chiqish: ${SITE}/uz/guvohnoma/${yetakchi.certToken}#koordinatorlar`)
+    })
+    return { ok: true, token, message: 'Arizangiz qabul qilindi.' }
+  } catch (err) {
+    logError('yetakchi-ariza', err)
+    await tg?.qaytar()
+    if (suratId) await payload.delete({ collection: 'membership-photos', id: suratId, overrideAccess: true }).catch(() => {})
+    return { ok: false, message: 'Arizani saqlab bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
+  }
+}
+
+/** OTT yetakchisi o‘z koordinatorining arizasini tasdiqlaydi yoki rad etadi. Yakuniy qarorni administrator qabul qiladi. */
+export async function koordinatorJavob(token: string, id: number, ha: boolean): Promise<{ ok: boolean; message: string }> {
+  if (typeof token !== 'string' || !Number.isSafeInteger(id) || typeof ha !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  try {
+    const y = await yetakchiKaliti(token)
+    if (!y) return { ok: false, message: 'Bu amal faqat amaldagi yoshlar yetakchisiga ruxsat etilgan.' }
+    const payload = await getPayload({ config })
+    const r = await payload.update({
+      collection: 'officers',
+      where: { and: [{ id: { equals: id } }, { status: { equals: 'tavsiya' } }, { place: { equals: y.place } }, { post: { in: [...YETAKCHI_KORADI] } }] },
+      data: { status: 'yangi', leaderReview: ha ? 'ha' : 'yoq' },
+      depth: 0,
+      overrideAccess: true,
+    })
+    if (!r.docs.length) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
+    return { ok: true, message: ha ? 'Ariza tasdiqlandi va Kengashga yuborildi.' : 'Ariza bo‘yicha rad javobingiz Kengashga yuborildi.' }
+  } catch (err) {
+    logError('yetakchi-javob', err)
+    return { ok: false, message: 'Amalni bajarib bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
+  }
+}

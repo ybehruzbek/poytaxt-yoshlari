@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { Amallar } from '@/components/guvohnoma/Amallar'
+import { RahbarSahifa } from '@/components/guvohnoma/RahbarSahifa'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
 import type { Locale } from '@/i18n/config'
 import { DARAJALAR, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
@@ -12,7 +13,7 @@ import '../../../guvohnoma.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: { absolute: 'A’zolik guvohnomasi' },
+  title: { absolute: 'Guvohnoma' },
   robots: { index: false, follow: false },
   // sahifadan chiqilganda shaxsiy havola boshqa saytlarga uzatilmaydi
   referrer: 'no-referrer',
@@ -21,8 +22,10 @@ export const metadata: Metadata = {
 /** A’zoning shaxsiy sahifasi: guvohnoma, yuklab olish va a’zolik bosqichi. Manzildagi kalitni faqat a’zo biladi. */
 export default async function GuvohnomaRoute(props: { params: Promise<{ locale: Locale; token: string }> }) {
   const { locale, token } = await props.params
-  const m = await tokenBoyicha(token)
-  if (!m) notFound()
+  const h = await tokenBoyicha(token)
+  if (!h) notFound()
+  if (h.tur === 'rahbar') return <RahbarSahifa locale={locale} token={token} m={h.m} />
+  const m = h.m
   const holat = guvohnomaHolati(m, bugunSana())
   const asos = `/api/guvohnoma/${token}`
   const bosqich = Math.max(0, DARAJALAR.findIndex((d) => d.v === m.level))

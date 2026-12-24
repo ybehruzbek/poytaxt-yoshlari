@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 /** Yuklab olish, storiga ulashish va sahifa havolasidan nusxa olish */
-export function Amallar({ asos, raqam }: { asos: string; raqam: string }) {
+export function Amallar({ asos, raqam, storisiz }: { asos: string; raqam: string; storisiz?: boolean }) {
   const [holat, setHolat] = useState<'' | 'tayyor' | 'nusxa' | 'xato'>('')
 
   /** Telefonda ulashish oynasi ochiladi (Instagram, Telegram), kompyuterda rasm yuklab olinadi */
@@ -49,9 +49,11 @@ export function Amallar({ asos, raqam }: { asos: string; raqam: string }) {
         <a className="btn btn-primary" href={`${asos}/guvohnoma-a4.pdf?yuklash`} download>
           A4 varaq uchun PDF
         </a>
-        <button type="button" className="btn btn-ghost" onClick={stori} disabled={holat === 'tayyor'}>
-          {holat === 'tayyor' ? 'Tayyorlanmoqda…' : 'Stori uchun rasm'}
-        </button>
+        {!storisiz && (
+          <button type="button" className="btn btn-ghost" onClick={stori} disabled={holat === 'tayyor'}>
+            {holat === 'tayyor' ? 'Tayyorlanmoqda…' : 'Stori uchun rasm'}
+          </button>
+        )}
         <button type="button" className="btn btn-ghost" onClick={nusxa}>
           {holat === 'nusxa' ? 'Havola nusxalandi' : 'Sahifa havolasidan nusxa olish'}
         </button>
@@ -64,9 +66,7 @@ export function Amallar({ asos, raqam }: { asos: string; raqam: string }) {
       <p>
         Karta uchun PDF bosmaxonada yoki karta printerida, A4 varaq uchun PDF esa oddiy printerda chop etiladi. A4 varaqni 100% o‘lchamda, imkon bo‘lsa qalin qog‘ozda chop eting, belgilar bo‘yicha qirqing va o‘rtasidan buking.
       </p>
-      <p>
-        Stori uchun rasmda tug‘ilgan sanangiz va guvohnoma raqamingiz ko‘rinadi. Uni ijtimoiy tarmoqqa joylashdan oldin shuni inobatga oling.
-      </p>
+      {!storisiz && <p>Stori uchun rasmda tug‘ilgan sanangiz va guvohnoma raqamingiz ko‘rinadi. Uni ijtimoiy tarmoqqa joylashdan oldin shuni inobatga oling.</p>}
       <p>Bu sahifa faqat sizga tegishli. Havolasini saqlab qo‘ying va begonalarga bermang: guvohnomangizni keyinchalik ham shu yerdan yuklab olasiz.</p>
     </div>
   )

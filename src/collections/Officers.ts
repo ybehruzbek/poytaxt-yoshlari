@@ -1,0 +1,100 @@
+import type { Access, CollectionConfig, Field, FieldAccess } from 'payload'
+
+import { murojaatYashirin } from '@/admin/access'
+import { G } from '@/admin/groups'
+import { LAVOZIMLAR } from '@/lib/guvohnoma/lavozim'
+
+const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
+/** Tasdiqlash, muddat va guvohnoma maydonlari faqat administratorda; operator ichki izoh yozadi */
+const admin: FieldAccess = ({ req: { user } }) => user?.role === 'admin'
+const qulf = (f: Field): Field =>
+  'fields' in f ? ({ ...f, fields: f.fields.map(qulf) } as Field) : ({ ...f, access: { update: admin } } as Field)
+
+/**
+ * Yoshlar yetakchisi va koordinatorlarning guvohnoma arizalari. Guvohnoma faqat administrator tasdiqlagach beriladi
+ * (lib/boshqaruv/officer-actions.ts). Fakultet va yo‘nalish koordinatorining arizasini avval OTT yetakchisi ko‘radi.
+ */
+export const Officers: CollectionConfig = {
+  slug: 'officers',
+  labels: { singular: 'Yetakchi yoki koordinator arizasi', plural: 'Yetakchi va koordinatorlar' },
+  admin: {
+    group: G.murojaatlar,
+    hidden: murojaatYashirin,
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'post', 'place', 'status', 'createdAt'],
+    description: 'Tasdiqlash va bekor qilish boshqaruv panelidagi “Yetakchi va koordinatorlar” bo‘limida bajariladi.',
+  },
+  defaultSort: '-createdAt',
+  access: {
+    read: staff,
+    create: () => false, // faqat server action orqali (overrideAccess)
+    update: staff,
+    delete: ({ req: { user } }) => user?.role === 'admin',
+  },
+  fields: [
+    ...(
+      [
+        {
+          name: 'status',
+          label: 'Holati',
+          type: 'select',
+          required: true,
+          defaultValue: 'yangi',
+          admin: { readOnly: true },
+          options: [
+            { label: 'Kengash tasdig‘ini kutmoqda', value: 'yangi' },
+            { label: 'OTT yetakchisi tasdig‘ini kutmoqda', value: 'tavsiya' },
+            { label: 'Guvohnoma berildi', value: 'qabul' },
+            { label: 'Rad etildi', value: 'rad' },
+          ],
+        },
+        {
+          name: 'leaderReview',
+          label: 'OTT yetakchisining javobi',
+          type: 'select',
+          admin: { readOnly: true },
+          options: [
+            { label: 'Tasdiqladi', value: 'ha' },
+            { label: 'Rad etdi', value: 'yoq' },
+          ],
+        },
+        { name: 'post', label: 'Lavozimi', type: 'select', required: true, options: LAVOZIMLAR.map((l) => ({ label: l.t, value: l.v })) },
+        { name: 'name', label: 'Familiya, ism, otasining ismi', type: 'text', required: true },
+        {
+          type: 'row',
+          fields: [
+            { name: 'lastName', label: 'Familiyasi', type: 'text', required: true },
+            { name: 'firstName', label: 'Ismi', type: 'text', required: true },
+            { name: 'patronymic', label: 'Otasining ismi', type: 'text' },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'phone', label: 'Telefon', type: 'text', required: true },
+            { name: 'email', label: 'Elektron pochta', type: 'email' },
+          ],
+        },
+        { name: 'place', label: 'Oliy ta’lim tashkiloti', type: 'text', required: true, index: true },
+        { name: 'unit', label: 'Fakulteti, yo‘nalishi yoki hududiy guruhi', type: 'text' },
+        // “YYYY-MM-DD” satri: vaqt mintaqasi sababli kun siljimasin
+        { name: 'appointedAt', label: 'Saylangan yoki tayinlangan sana', type: 'text', required: true, maxLength: 10 },
+        { name: 'photo', label: 'Surat', type: 'upload', relationTo: 'membership-photos' },
+        { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
+        {
+          type: 'row',
+          fields: [
+            { name: 'certNo', label: 'Guvohnoma raqami', type: 'text', unique: true, admin: { readOnly: true } },
+            { name: 'certIssuedAt', label: 'Berilgan sana', type: 'text', admin: { readOnly: true } },
+            { name: 'certValidUntil', label: 'Amal qilish muddati', type: 'text', admin: { readOnly: true } },
+            { name: 'certRevokedAt', label: 'Bekor qilingan vaqti', type: 'date', admin: { readOnly: true } },
+          ],
+        },
+        { name: 'certToken', type: 'text', unique: true, admin: { hidden: true } },
+        { name: 'certCode', type: 'text', unique: true, admin: { hidden: true } },
+      ] as Field[]
+    ).map(qulf),
+    { name: 'note', label: 'Ichki izoh (faqat xodimlar uchun)', type: 'textarea' },
+  ],
+  timestamps: true,
+}

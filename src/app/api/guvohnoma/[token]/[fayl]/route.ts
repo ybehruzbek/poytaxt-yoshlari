@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 
 const xato = (status: number) => new Response(null, { status, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } })
 
-/** A’zoning guvohnomasi: old.webp, orqa.webp, guvohnoma.pdf, guvohnoma-a4.pdf, stori.jpg. Kalitni faqat a’zo va xodimlar biladi. */
+/** A’zo, yetakchi yoki koordinator guvohnomasi: old.webp, orqa.webp, guvohnoma.pdf, guvohnoma-a4.pdf, stori.jpg. Kalitni faqat a’zo va xodimlar biladi. */
 export async function GET(req: Request, ctx: { params: Promise<{ token: string; fayl: string }> }) {
   const { token, fayl } = await ctx.params
   const f = Object.hasOwn(FAYLLAR, fayl) ? FAYLLAR[fayl] : null
@@ -19,10 +19,11 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
   if (rateLimited(clientIp(req.headers), 'guvohnoma')) return xato(429)
   if (navbatTola()) return xato(503)
   try {
-    const m = await tokenBoyicha(token)
-    if (!m) return xato(404)
+    const h = await tokenBoyicha(token)
+    if (!h?.m.certNo || (f.azo && h.tur !== 'azo')) return xato(404)
+    const m = h.m
     if (guvohnomaHolati(m, bugunSana()) === 'bekor') return xato(410)
-    const b = await navbatda(() => f.chiz(m))
+    const b = await navbatda(() => f.chiz(h))
     const yuklash = new URL(req.url).searchParams.has('yuklash')
     const kengaytma = fayl.slice(fayl.lastIndexOf('.'))
     return new Response(new Uint8Array(b), {

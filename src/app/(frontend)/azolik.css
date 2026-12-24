@@ -410,6 +410,21 @@ fieldset.az-field > legend {
   color: var(--grey);
 }
 
+/* ---------- yetakchi va koordinatorlar ---------- */
+.az-rahbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+.az-rahbar p {
+  max-width: 720px;
+  margin: 12px 0 0;
+  line-height: 1.6;
+  color: var(--grey);
+}
+
 /* ---------- natija ---------- */
 .az-result {
   display: grid;
@@ -473,6 +488,11 @@ fieldset.az-field > legend {
       'b';
     grid-template-rows: auto;
     row-gap: 40px;
+  }
+  .az-grid.is-ikki {
+    grid-template-areas:
+      'a'
+      'f';
   }
   .az-form,
   .az-result {

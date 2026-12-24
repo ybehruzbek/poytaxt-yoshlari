@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { OTTLAR } from '@/config/ottlar'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
-import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, yosh } from '@/lib/guvohnoma/muddat'
+import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, vakolatOxiri, yosh } from '@/lib/guvohnoma/muddat'
 import { a4Pdf, kartaPdf } from '@/lib/guvohnoma/pdf'
 import { qrKod } from '@/lib/guvohnoma/qr'
 
@@ -20,6 +20,11 @@ describe('guvohnoma: sana va muddat', () => {
     expect(amalQilishMuddati('2006-03-15')).toBe('2037-03-14')
     expect(amalQilishMuddati('2008-02-29')).toBe('2039-02-28')
     expect(yosh('2006-03-15', '2037-03-14')).toBe(30)
+  })
+  it('yetakchi vakolati 2,5 yil, oy oxiri to‘g‘ri hisoblanadi', () => {
+    expect(vakolatOxiri('2026-09-15')).toBe('2029-03-14')
+    expect(vakolatOxiri('2026-08-31')).toBe('2029-02-27')
+    expect(vakolatOxiri('2025-08-31')).toBe('2028-02-28')
   })
   it('bugungi sana Toshkent vaqti bo‘yicha', () => {
     expect(bugunSana(new Date('2026-12-31T19:30:00Z'))).toBe('2027-01-01')

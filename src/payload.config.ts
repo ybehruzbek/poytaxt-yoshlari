@@ -16,6 +16,7 @@ import { Media } from './collections/Media'
 import { News } from './collections/News'
 import { AppealFiles, Appeals } from './collections/Appeals'
 import { CertCounters, MembershipPhotos, Memberships } from './collections/Memberships'
+import { Officers } from './collections/Officers'
 import { Volunteers } from './collections/Volunteers'
 import { Authors } from './collections/Authors'
 import { NewsRatings } from './collections/NewsRatings'
@@ -116,6 +117,7 @@ export default buildConfig({
     AppealFiles,
     Memberships,
     MembershipPhotos,
+    Officers,
     CertCounters,
     TgChats,
     TgMessages,

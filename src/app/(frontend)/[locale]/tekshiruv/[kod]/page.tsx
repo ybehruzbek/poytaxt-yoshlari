@@ -6,6 +6,7 @@ import type { Locale } from '@/i18n/config'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { darajaNomi, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
 import { kodBoyicha } from '@/lib/guvohnoma/hujjat'
+import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 
@@ -19,18 +20,26 @@ export const metadata: Metadata = {
 
 /**
  * QR kod ochadigan ochiq sahifa. Eng kam ma’lumot: holat, raqam, familiya va ismning bosh harfi, bosqich, muddat.
- * Tug‘ilgan sana, telefon, surat, o‘qish joyi KO‘RSATILMAYDI.
+ * Tug‘ilgan sana, telefon, surat, a’zoning o‘qish joyi KO‘RSATILMAYDI. Yetakchi va koordinatorda lavozim va OTT
+ * ko‘rsatiladi: guvohnomaning o‘zi shu vakolatni tasdiqlaydi.
  */
 export default async function TekshiruvRoute(props: { params: Promise<{ locale: Locale; kod: string }> }) {
   const { locale, kod } = await props.params
   const cheklov = rateLimited(clientIp(await headers()), 'tekshiruv')
-  const m = cheklov ? null : await kodBoyicha(kod.toUpperCase())
+  const h = cheklov ? null : await kodBoyicha(kod.toUpperCase())
+  const m = h?.m
   const holat = m ? guvohnomaHolati(m, bugunSana()) : null
-  const qator: [string, string][] = m
+  const qator: [string, string][] = h && m
     ? [
         ['Guvohnoma raqami', m.certNo ?? ''],
         ['Egasi', `${toJoriyAlifbo(m.lastName ?? '')} ${[...(m.firstName ?? '')][0]?.toUpperCase() ?? ''}.`],
-        ['A’zolik bosqichi', darajaNomi(m.level)],
+        ...(h.tur === 'azo'
+          ? [['A’zolik bosqichi', darajaNomi(h.m.level)] as [string, string]]
+          : ([
+              ['Lavozimi', lavozim(h.m.post).t],
+              ['Oliy ta’lim tashkiloti', toJoriyAlifbo(h.m.place)],
+              ...(h.m.unit ? [[lavozim(h.m.post).maydon, toJoriyAlifbo(h.m.unit)]] : []),
+            ] as [string, string][])),
         ['Berilgan sana', nuqtali(m.certIssuedAt)],
         ['Amal qilish muddati', nuqtali(m.certValidUntil)],
       ]

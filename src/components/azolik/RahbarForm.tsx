@@ -1,0 +1,153 @@
+'use client'
+
+import { type ReactNode, useEffect, useRef, useState, useTransition } from 'react'
+
+import { type OfficerField, type OfficerState, submitOfficer } from '@/app/(frontend)/actions/officer'
+import { FAKULTET_MAX, GURUHLAR, type Lavozim, LAVOZIMLAR, lavozim } from '@/lib/guvohnoma/lavozim'
+import { NET_ERR, safeCall } from '@/lib/net'
+
+import { TelegramTasdiq } from '../telegram/TelegramTasdiq'
+import { SanaField, SuratField } from './Client'
+
+const YIL = new Date().getFullYear()
+const YILLAR = [YIL, YIL - 1, YIL - 2, YIL - 3]
+
+/** Yoshlar yetakchisi va koordinator guvohnomasiga ariza */
+export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: string[]; yonalishlar: string[]; guvohnomaHref: string }) {
+  const [post, setPost] = useState<Lavozim>('yetakchi')
+  const [state, setState] = useState<OfficerState | null>(null)
+  const [pending, start] = useTransition()
+  const [xatolik, setXatolik] = useState(0)
+  const form = useRef<HTMLFormElement>(null)
+  const err = (f: OfficerField) => state?.errors?.[f]
+  const L = lavozim(post)
+
+  // xato bo‘lsa — birinchi noto‘g‘ri maydonga o‘tiladi
+  useEffect(() => {
+    if (xatolik) form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-xato]')?.focus()
+  }, [xatolik])
+
+  const quti = (name: OfficerField, label: string, ich: ReactNode, majburiy = true) => (
+    <label className="az-field">
+      <span>
+        {label} {majburiy && <i aria-hidden="true">*</i>}
+      </span>
+      {ich}
+      {err(name) && <small className="az-err">{err(name)}</small>}
+    </label>
+  )
+  const matn = (name: OfficerField, label: string, o: { majburiy?: boolean; auto?: string; type?: string; max?: number; ph?: string } = {}) =>
+    quti(name, label, <input name={name} type={o.type ?? 'text'} autoComplete={o.auto} maxLength={o.max ?? 50} placeholder={o.ph} aria-invalid={err(name) ? true : undefined} />, o.majburiy !== false)
+  const tanlov = (name: OfficerField, label: string, l: readonly string[]) =>
+    quti(
+      name,
+      label,
+      <select key={post} name={name} defaultValue="" aria-invalid={err(name) ? true : undefined}>
+        <option value="" disabled>
+          Tanlang
+        </option>
+        {l.map((x) => (
+          <option key={x} value={x}>
+            {x}
+          </option>
+        ))}
+      </select>,
+    )
+
+  if (state?.ok)
+    return (
+      <div className="az-result" role="status">
+        <span className="az-result-ic" aria-hidden="true">
+          ✓
+        </span>
+        <h2>Arizangiz qabul qilindi</h2>
+        {state.token && <p>Ariza sahifangiz ochilmoqda…</p>}
+      </div>
+    )
+
+  return (
+    <form
+      ref={form}
+      className="az-form is-uzun"
+      noValidate
+      onChange={(e) => {
+        const el = e.target as unknown as HTMLInputElement
+        const f = (el.closest<HTMLElement>('[data-maydon]')?.dataset.maydon ?? el.name) as OfficerField
+        if (state?.errors?.[f]) setState({ ...state, errors: { ...state.errors, [f]: undefined } })
+      }}
+      onSubmit={(e) => {
+        e.preventDefault()
+        const fd = new FormData(e.currentTarget)
+        start(async () => {
+          const r = await safeCall(() => submitOfficer(fd), { ok: false, message: NET_ERR })
+          setState(r)
+          if (!r.ok) setXatolik((n) => n + 1)
+          // to‘liq yuklash bilan o‘tiladi: shaxsiy havola statistika hisoblagichiga tushmaydi (CfBeacon)
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- ataylab to‘liq yuklash
+          if (r.ok && r.token) window.location.assign(`${guvohnomaHref}/${r.token}`)
+        })
+      }}
+    >
+      <p className="az-form-title">Guvohnoma uchun ariza</p>
+      {quti(
+        'post',
+        'Lavozimi',
+        <select name="post" value={post} onChange={(e) => setPost(e.target.value as Lavozim)} aria-invalid={err('post') ? true : undefined}>
+          {LAVOZIMLAR.map((l) => (
+            <option key={l.v} value={l.v}>
+              {l.t}
+            </option>
+          ))}
+        </select>,
+      )}
+      {matn('lastName', 'Familiyasi', { auto: 'family-name' })}
+      <div className="az-row">
+        {matn('firstName', 'Ismi', { auto: 'given-name' })}
+        {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', majburiy: false, ph: 'Abdulaziz o‘g‘li' })}
+      </div>
+      {quti(
+        'place',
+        'Oliy ta’lim tashkiloti',
+        <select name="place" defaultValue="" aria-invalid={err('place') ? true : undefined}>
+          <option value="" disabled>
+            Tanlang
+          </option>
+          {ottlar.map((x) => (
+            <option key={x} value={x}>
+              {x}
+            </option>
+          ))}
+        </select>,
+      )}
+      {post === 'fakultet' && matn('unit', L.maydon, { max: FAKULTET_MAX, ph: 'Dasturiy injiniring' })}
+      {post === 'yonalish' && tanlov('unit', L.maydon, yonalishlar)}
+      {post === 'hududiy' && tanlov('unit', L.maydon, GURUHLAR)}
+      <SanaField name="appointedAt" label={L.sana} yillar={YILLAR} err={err('appointedAt')} />
+      <div className="az-row">
+        {matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
+        {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}
+      </div>
+      <TelegramTasdiq majburiy err={err('telegram')} izoh="Botimiz tasdiqlash kodini yuboradi. Ariza natijasi va guvohnomangiz ham Telegramga keladi." />
+      <SuratField majburiy err={err('photo')} />
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" className="az-hp" aria-hidden="true" />
+      <label className="az-check">
+        <input type="checkbox" name="consent" aria-invalid={err('consent') ? true : undefined} />
+        <span>Shaxsiy ma’lumotlarimning lavozimni tasdiqlash va guvohnoma berish maqsadida qayta ishlanishiga roziman.</span>
+      </label>
+      {err('consent') && <small className="az-err">{err('consent')}</small>}
+      {state && !state.ok && (!state.errors || Object.values(state.errors).some(Boolean)) && (
+        <p className="az-msg" role="alert">
+          {state.message}
+        </p>
+      )}
+      <button type="submit" className="btn btn-primary" disabled={pending}>
+        {pending ? 'Yuborilmoqda…' : 'Arizani yuborish'}
+        <span className="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </span>
+      </button>
+    </form>
+  )
+}

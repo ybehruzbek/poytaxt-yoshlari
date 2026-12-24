@@ -13,7 +13,7 @@ const esc = (s: string) =>
 type Line = [string, string | undefined | null]
 
 /** Xatdagi havola yangi boşqaruv panelidagi xabarga oçiladi */
-const PANEL: Record<string, string> = { appeals: 'murojaatlar', memberships: 'azolik', volunteers: 'volontyorlik', 'text-errors': 'matn-xatolari' }
+const PANEL: Record<string, string> = { appeals: 'murojaatlar', memberships: 'azolik', officers: 'yetakchilar', volunteers: 'volontyorlik', 'text-errors': 'matn-xatolari' }
 
 export function notifyOnCreate(opts: {
   subject: (doc: Record<string, unknown>) => string

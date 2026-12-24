@@ -15,19 +15,19 @@ const YEARS = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MAX_YEAR
 const OYLAR = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 const ikki = (n: number) => String(n).padStart(2, '0')
 
-/** Tug‘ilgan sana: kun, oy, yil alohida tanlanadi — telefonda qulay va hamma brauzerda bir xil */
-function SanaField({ err }: { err?: string }) {
+/** Sana: kun, oy, yil alohida tanlanadi — telefonda qulay va hamma brauzerda bir xil */
+export function SanaField({ err, name = 'birthDate', label = 'Tug‘ilgan sanasi', yillar = YEARS }: { err?: string; name?: string; label?: string; yillar?: number[] }) {
   const [k, setK] = useState('')
   const [o, setO] = useState('')
   const [y, setY] = useState('')
   const inv = err ? true : undefined
   return (
-    <fieldset className="az-field az-sana" data-maydon="birthDate">
+    <fieldset className="az-field az-sana" data-maydon={name}>
       <legend>
-        Tug‘ilgan sanasi <i aria-hidden="true">*</i>
+        {label} <i aria-hidden="true">*</i>
       </legend>
       <div>
-        <select aria-label="Kun" value={k} onChange={(e) => setK(e.target.value)} aria-invalid={inv} autoComplete="bday-day">
+        <select aria-label="Kun" value={k} onChange={(e) => setK(e.target.value)} aria-invalid={inv} autoComplete={name === 'birthDate' ? 'bday-day' : undefined}>
           <option value="" disabled>
             Kun
           </option>
@@ -37,7 +37,7 @@ function SanaField({ err }: { err?: string }) {
             </option>
           ))}
         </select>
-        <select aria-label="Oy" value={o} onChange={(e) => setO(e.target.value)} aria-invalid={inv} autoComplete="bday-month">
+        <select aria-label="Oy" value={o} onChange={(e) => setO(e.target.value)} aria-invalid={inv} autoComplete={name === 'birthDate' ? 'bday-month' : undefined}>
           <option value="" disabled>
             Oy
           </option>
@@ -47,32 +47,32 @@ function SanaField({ err }: { err?: string }) {
             </option>
           ))}
         </select>
-        <select aria-label="Yil" value={y} onChange={(e) => setY(e.target.value)} aria-invalid={inv} autoComplete="bday-year">
+        <select aria-label="Yil" value={y} onChange={(e) => setY(e.target.value)} aria-invalid={inv} autoComplete={name === 'birthDate' ? 'bday-year' : undefined}>
           <option value="" disabled>
             Yil
           </option>
-          {YEARS.map((n) => (
+          {yillar.map((n) => (
             <option key={n} value={n}>
               {n}
             </option>
           ))}
         </select>
       </div>
-      <input type="hidden" name="birthDate" value={k && o && y ? `${y}-${o}-${k}` : ''} />
+      <input type="hidden" name={name} value={k && o && y ? `${y}-${o}-${k}` : ''} />
       {err && <small className="az-err">{err}</small>}
     </fieldset>
   )
 }
 
 /** Guvohnoma suratli yoki suratsiz: arizachining o‘zi tanlaydi */
-function SuratField({ err }: { err?: string }) {
+export function SuratField({ err, majburiy }: { err?: string; majburiy?: boolean }) {
   const [suratli, setSuratli] = useState(true)
   const [url, setUrl] = useState<string | null>(null)
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url])
   return (
     <fieldset className="az-field az-surat" data-maydon="photo">
-      <legend>Guvohnoma ko‘rinishi</legend>
-      <div className="az-tanlov">
+      <legend>{majburiy ? <>Surat <i aria-hidden="true">*</i></> : 'Guvohnoma ko‘rinishi'}</legend>
+      {!majburiy && <div className="az-tanlov">
         <label>
           <input type="radio" name="suratli" value="ha" checked={suratli} onChange={() => setSuratli(true)} />
           <span>Suratli</span>
@@ -81,7 +81,7 @@ function SuratField({ err }: { err?: string }) {
           <input type="radio" name="suratli" value="yoq" checked={!suratli} onChange={() => setSuratli(false)} />
           <span>Suratsiz</span>
         </label>
-      </div>
+      </div>}
       {suratli && (
         <>
           <SuratNamuna />

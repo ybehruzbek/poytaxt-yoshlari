@@ -131,6 +131,16 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 - A’zolarning suratlari `private-uploads/azo-suratlari` papkasida, ochiq kirishsiz saqlanadi (`/app/private-uploads` volume’i).
 - Dizayn o‘zgarsa: `scripts/guvohnoma/shablon.ts` (ichida yo‘riqnoma bor).
 
+## Yetakchi va koordinatorlar guvohnomasi
+
+Ariza saytdagi “Yetakchi va koordinatorlar guvohnomasi” sahifasidan keladi (“A’zo bo‘lish” sahifasi oxiridagi havola). Boshqaruv panelida u “Yetakchilar” bo‘limida ko‘rinadi. Guvohnoma faqat administrator tasdiqlagach beriladi.
+
+- Yoshlar yetakchisi va hududiy koordinator: arizani administrator tasdiqlaydi.
+- Fakultet va yo‘nalish koordinatori: arizani avval shu OTTning guvohnomaga ega yoshlar yetakchisi ko‘radi, so‘ng administrator qaror qiladi. OTTda bunday yetakchi bo‘lmasa, ariza to‘g‘ridan to‘g‘ri Kengashga keladi.
+- Tasdiqlashda saylangan (tayinlangan) sana tekshiriladi. Amal qilish muddati shu sanadan boshlab ko‘pi bilan 2,5 yil, uni qisqartirish mumkin.
+- Yetakchi almashsa, avvalgi yetakchining guvohnomasini “Bekor qilish” tugmasi bilan bekor qiling: QR tekshiruvida u darhol “Haqiqiy emas” deb chiqadi.
+- Operator arizalarni ko‘radi va ichki izoh yozadi, lekin tasdiqlay olmaydi.
+
 ## Telegram suhbatlari
 
 Murojaat yuborganlar va a’zolar bilan yozishma: **Kiruvchi xabarlar → Telegram suhbatlari**. Javob odamga bot nomidan boradi, panelda qaysi xodim yozgani ko‘rinadi. Bo‘lim administrator va operatorga ochiq.

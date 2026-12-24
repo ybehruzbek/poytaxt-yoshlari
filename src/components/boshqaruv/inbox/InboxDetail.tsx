@@ -10,6 +10,7 @@ import type { StatusOpt } from '@/lib/boshqaruv/inbox-config'
 
 import { Icon } from '../Icon'
 import { GuvohnomaBlok } from './GuvohnomaBlok'
+import { RahbarBlok } from './RahbarBlok'
 
 /** Matn xatosini atrofidagi matn içida belgilab körsatadi */
 function Highlight({ text, context }: { text: string; context: string }) {
@@ -91,14 +92,14 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
         </div>
       </header>
 
-      <div className="ix__status" role="radiogroup" aria-label="Holati">
+      {!item.rahbar && <div className="ix__status" role="radiogroup" aria-label="Holati">
         {statuses.map((s) => (
           <button key={s.v} type="button" role="radio" aria-checked={status === s.v} className={status === s.v ? `is-act t-${s.tone}` : undefined} disabled={pending} onClick={() => changeStatus(s.v)}>
             {status === s.v && <Icon name="check" size={14} />}
             {s.t}
           </button>
         ))}
-      </div>
+      </div>}
 
       {item.fields.length > 0 && (
         <dl className="ix__fields">
@@ -128,6 +129,8 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
       )}
 
       {item.guvohnoma && <GuvohnomaBlok key={`${item.guvohnoma.daraja}-${item.guvohnoma.bekor}`} id={item.id} g={item.guvohnoma} isAdmin={isAdmin} say={say} copy={copy} />}
+
+      {item.rahbar && <RahbarBlok key={`${item.id}-${item.status}-${item.rahbar.bekor}`} id={item.id} status={item.status} r={item.rahbar} isAdmin={isAdmin} say={say} copy={copy} />}
 
       {item.body && (
         <div className="ix__block">

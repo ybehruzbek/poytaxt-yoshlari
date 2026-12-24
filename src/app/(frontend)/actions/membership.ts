@@ -3,12 +3,12 @@
 import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { getPayload } from 'payload'
-import sharp from 'sharp'
 
 import { FUQAROLIK, type Fuqarolik } from '@/lib/guvohnoma/daraja'
 import { amalQilishMuddati, bugunSana, sanaTogri, yosh } from '@/lib/guvohnoma/muddat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod, yangiRaqam, yangiToken } from '@/lib/guvohnoma/raqam'
+import { ISM, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
 import { botYoqilgan } from '@/lib/tgchat/api'
@@ -26,26 +26,6 @@ export type MemberState = {
 }
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '')
-/** Ism faqat lotin yozuvida (guvohnoma lotin alifbosida): harflar, tutuq belgisi, defis va bo‘sh joy */
-const ISM = /^(?=.*[A-Za-z\u00C0-\u024F])[A-Za-z\u00C0-\u024F'`´‘’ʻʼ -]{2,50}$/
-const SURAT_MAX = 8 * 1024 * 1024
-
-/** Surat 3×4 nisbatga qirqiladi, burilishi to‘g‘rilanadi, EXIF (joylashuv, qurilma) tashlab yuboriladi */
-async function suratTayyorla(f: File): Promise<Buffer | null> {
-  try {
-    const im = sharp(Buffer.from(await f.arrayBuffer()), { limitInputPixels: 50_000_000 })
-    const m = await im.metadata()
-    if (!['jpeg', 'png', 'webp'].includes(m.format ?? '') || Math.min(m.width ?? 0, m.height ?? 0) < 300) return null
-    // juda cho‘zilgan rasm 3×4 suratga yaramaydi va ochilganda kichraymaydi (xotira)
-    if (Math.max(m.width ?? 0, m.height ?? 0) > 3 * Math.min(m.width ?? 0, m.height ?? 0)) return null
-    // oddiy JPEG kichraytirib ochiladi (telefon kamerasi — 50 MP gacha); progressiv yoki 4 kanalli JPEG, PNG va WEBP
-    // xotiraga to‘liq yoyiladi — 16 MP gacha
-    if ((m.format !== 'jpeg' || m.isProgressive || (m.channels ?? 3) > 3) && (m.width ?? 0) * (m.height ?? 0) > 16_000_000) return null
-    return await im.rotate().resize(720, 960, { fit: 'cover' }).flatten({ background: '#fff' }).jpeg({ quality: 93 }).toBuffer()
-  } catch {
-    return null
-  }
-}
 
 /** “A’zo bo‘lish” shaklini qabul qiladi (Ustav, 4.1–4.2-bandlar) va a’zolik guvohnomasini darhol beradi */
 export async function submitMembership(fd: FormData): Promise<MemberState> {

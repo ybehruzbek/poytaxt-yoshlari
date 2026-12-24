@@ -13,7 +13,7 @@ import { toJoriyAlifbo } from './alifbo'
  */
 export type Query = (q: string, params?: unknown[]) => Promise<Record<string, unknown>[]>
 
-const SKIP = /^(appeals|appeal_files|memberships|volunteers|text_errors|users|users_sessions|news_ratings|news_reactions|payload_)/
+const SKIP = /^(appeals|appeal_files|memberships|officers|volunteers|text_errors|users|users_sessions|news_ratings|news_reactions|payload_)/
 const YANGI = '[ÖöĞğŞşÇçʼ]'
 
 const map = (v: unknown): unknown =>

@@ -49,6 +49,7 @@ export const ADMIN_ICONS: Record<string, string> = {
   appeals: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/>',
   'appeal-files': '<path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4L14.5 7"/>',
   memberships: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',
+  officers: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="15.5" cy="11" r="2.2"/><path d="M12 16a3.5 3.5 0 0 1 7 0M6 10h4M6 13.5h3"/>',
   volunteers: '<path d="M12 11.5S7 8.6 7 5.6A2.6 2.6 0 0 1 12 4.3a2.6 2.6 0 0 1 5 1.3c0 3-5 5.9-5 5.9z"/><path d="M3 15.5h3.5l3.5 2h4.5a1.5 1.5 0 0 0 0-3H11M14 14.5l4.5-1.8a1.6 1.6 0 0 1 1.8 2.5L16 19.5H9L5.5 21H3"/>',
   'text-errors': '<path d="M4 7V5h10v2M9 5v14M7 19h4"/><path d="m15 13 6 6M21 13l-6 6"/>',
   // Sozlamalar va tizim

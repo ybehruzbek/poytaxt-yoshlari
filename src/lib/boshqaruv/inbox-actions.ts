@@ -27,7 +27,8 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘ro‘v.' }
   const user = await staff()
   const kind = kindBySlug(slug)
-  if (!user || !kind) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  // yetakchi va koordinatorlar holati faqat tasdiqlash amallari orqali o‘zgaradi (officer-actions.ts)
+  if (!user || !kind || kind.slug === 'officers') return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   const st = kind.statuses.find((s) => s.v === status)
   if (!st) return { ok: false, message: 'Noto‘g‘ri holat.' }
   const payload = await getPayloadClient()
@@ -70,7 +71,7 @@ export async function deleteInboxItem(slug: string, id: number): Promise<R> {
       await payload.delete({ collection: 'appeal-files', id: file, user, overrideAccess: false }).catch(() => null)
     }
     const photo = (doc as { photo?: number | null }).photo
-    if (kind.slug === 'memberships' && typeof photo === 'number') {
+    if ((kind.slug === 'memberships' || kind.slug === 'officers') && typeof photo === 'number') {
       await payload.delete({ collection: 'membership-photos', id: photo, user, overrideAccess: false }).catch(() => null)
     }
     refresh()

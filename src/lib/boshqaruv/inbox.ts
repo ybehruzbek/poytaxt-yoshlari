@@ -3,8 +3,11 @@ import 'server-only'
 import type { Where } from 'payload'
 
 import { type Daraja, darajaNomi, FUQAROLIK, guvohnomaHolati, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
-import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
-import type { Appeal, AppealFile, TgChat, Membership, MembershipPhoto, TextError, Volunteer } from '@/payload-types'
+import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
+import { getOtts } from '@/lib/cms/biz'
+import type { Appeal, AppealFile, TgChat, Membership, MembershipPhoto, Officer, TextError, Volunteer } from '@/payload-types'
 
 import { getPayloadClient } from './auth'
 import { APPEAL_TYPE, type InboxKind, type InboxSlug, type Tone } from './inbox-config'
@@ -27,7 +30,21 @@ export type InboxItem = {
   textError?: { text: string; context: string; comment: string; page: string }
   file?: { name: string; url: string; size: string; mime: string }
   guvohnoma?: Guvohnoma
+  rahbar?: Rahbar
   suhbat?: { id: number; kim: string }
+}
+/** Yetakchi yoki koordinator: tasdiqlash uchun ma’lumot va berilgan guvohnoma */
+export type Rahbar = {
+  raqam: string | null
+  holat: Holat | null
+  bekor: boolean
+  sahifa: string
+  tekshiruv: string
+  surat: string | null
+  sana: string
+  sanaNomi: string
+  muddat: string
+  ogoh: string[]
 }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
 export type Guvohnoma = { raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string; tekshiruv: string; surat: string | null }
@@ -35,6 +52,7 @@ export type Guvohnoma = { raqam: string; daraja: Daraja; holat: Holat; bekor: bo
 const SEARCH: Record<InboxSlug, string[]> = {
   appeals: ['name', 'phone', 'email', 'message'],
   memberships: ['name', 'phone', 'place', 'certNo'],
+  officers: ['name', 'phone', 'place', 'unit', 'certNo'],
   volunteers: ['name', 'phone', 'dirs'],
   'text-errors': ['text', 'page', 'comment'],
 }
@@ -62,6 +80,8 @@ function toRow(slug: InboxSlug, d: Record<string, unknown>): InboxRow {
       return { ...base, title: String(d.name), sub: oneLine(d.message), tag: APPEAL_TYPE[String(d.type)] }
     case 'memberships':
       return { ...base, title: String(d.name), sub: oneLine(d.place) }
+    case 'officers':
+      return { ...base, title: String(d.name), sub: oneLine(`${lavozim(d.post).t}, ${d.place}`) }
     case 'volunteers':
       return { ...base, title: String(d.name), sub: oneLine(d.dirs) }
     default:
@@ -157,6 +177,46 @@ export async function getInboxItem(kind: InboxKind, id: number): Promise<InboxIt
             surat: m.photo && typeof m.photo === 'object' ? ((m.photo as MembershipPhoto).url ?? null) : null,
           }
         : undefined,
+    }
+  }
+  if (kind.slug === 'officers') {
+    const o = d as unknown as Officer
+    const L = lavozim(o.post)
+    const ochiq = o.status === 'yangi' || o.status === 'tavsiya'
+    const yetakchi = ochiq && o.post !== 'hududiy' ? await amaldagiYetakchi(o.place) : null
+    const saytda = ochiq && o.post === 'yetakchi' ? (await getOtts()).find((x) => x.otm === o.place)?.leader?.name : null
+    const ogoh = [
+      ...(o.post === 'yetakchi' && yetakchi ? [`Bu OTTda amaldagi guvohnoma bor: ${yetakchi.name}, ${yetakchi.certNo}. Yetakchi almashgan bo‘lsa, avvalgi guvohnomani bekor qiling.`] : []),
+      ...(o.post === 'yetakchi' && ochiq ? [saytda ? `Saytda ko‘rsatilgan yetakchi: ${saytda}.` : 'Saytda bu OTT uchun yetakchi ko‘rsatilmagan.'] : []),
+      ...(o.status === 'tavsiya' ? ['OTT yetakchisi hali javob bermagan. Zarur bo‘lsa, uning javobini kutmasdan qaror qabul qilish mumkin.'] : []),
+      ...(o.status === 'yangi' && YETAKCHI_KORADI.includes(o.post) && !o.leaderReview ? ['Ariza berilganda bu OTTda guvohnomaga ega yetakchi bo‘lmagan, ariza to‘g‘ridan to‘g‘ri Kengashga kelgan.'] : []),
+    ]
+    return {
+      ...base,
+      title: o.name,
+      note: o.note ?? '',
+      tag: { t: L.t, tone: 'brown' },
+      fields: [
+        ...contact(o),
+        { t: 'Oliy ta’lim tashkiloti', v: o.place },
+        ...(o.unit ? [{ t: L.maydon, v: o.unit }] : []),
+        { t: L.sana, v: nuqtali(o.appointedAt) },
+        ...(o.leaderReview ? [{ t: 'OTT yetakchisining javobi', v: o.leaderReview === 'ha' ? 'Tasdiqladi' : 'Rad etdi' }] : []),
+        ...(o.certNo ? [{ t: 'Amal qilish muddati', v: nuqtali(o.certValidUntil) }] : []),
+      ],
+      suhbat: tgSuhbat(o.tgChat),
+      rahbar: {
+        raqam: o.certNo ?? null,
+        holat: o.certNo ? guvohnomaHolati(o, bugunSana()) : null,
+        bekor: !!o.certRevokedAt,
+        sahifa: `/uz/guvohnoma/${o.certToken}`,
+        tekshiruv: `/uz/tekshiruv/${o.certCode}`,
+        surat: o.photo && typeof o.photo === 'object' ? ((o.photo as MembershipPhoto).url ?? null) : null,
+        sana: o.appointedAt,
+        sanaNomi: L.sana,
+        muddat: vakolatOxiri(o.appointedAt),
+        ogoh,
+      },
     }
   }
   if (kind.slug === 'volunteers') {

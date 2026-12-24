@@ -4,6 +4,7 @@ import sharp from 'sharp'
 
 import { FAYLLAR } from '@/lib/guvohnoma/chizish'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
+import type { Hujjat } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { navbatda } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
@@ -13,15 +14,17 @@ import { db, faylYubor, matnYubor } from './yozish'
 
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 
-/** Guvohnomani a’zoning Telegramiga yuboradi: rasm va shaxsiy havola, ikki xil PDF, stori rasmi. Xato bo‘lsa, ariza buzilmaydi. */
-export async function guvohnomaYubor(id: number, kirish: string): Promise<boolean> {
+/** Guvohnomani egasining Telegramiga yuboradi: rasm va shaxsiy havola, ikki xil PDF, stori rasmi. Xato bo‘lsa, ariza buzilmaydi. */
+export async function guvohnomaYubor(id: number, kirish: string, tur: 'azo' | 'rahbar' = 'azo'): Promise<boolean> {
   if (!botYoqilgan()) return false
   try {
-    const m = await (await db()).findByID({ collection: 'memberships', id, depth: 1, overrideAccess: true })
+    const o = { id, depth: 1, overrideAccess: true } as const
+    const h: Hujjat = tur === 'azo' ? { tur, m: await (await db()).findByID({ collection: 'memberships', ...o }) } : { tur, m: await (await db()).findByID({ collection: 'officers', ...o }) }
+    const m = h.m
     const chat = m.tgChat && typeof m.tgChat === 'object' ? m.tgChat : null
     // bekor qilingan guvohnoma saytdagi kabi botdan ham berilmaydi
     if (!chat || chat.blocked || !m.certNo || guvohnomaHolati(m, bugunSana()) === 'bekor') return false
-    const chiz = (n: string) => navbatda(() => FAYLLAR[n].chiz(m))
+    const chiz = (n: string) => navbatda(() => FAYLLAR[n].chiz(h))
     const rasm = await chiz('old.webp')
     await faylYubor(
       chat,
@@ -30,7 +33,7 @@ export async function guvohnomaYubor(id: number, kirish: string): Promise<boolea
     )
     await faylYubor(chat, { data: await chiz('guvohnoma.pdf'), nom: `guvohnoma-${m.certNo}.pdf`, tur: 'application/pdf' }, 'Karta printeri yoki bosmaxona uchun PDF: 85,6 × 54 mm.')
     await faylYubor(chat, { data: await chiz('guvohnoma-a4.pdf'), nom: `guvohnoma-${m.certNo}-A4.pdf`, tur: 'application/pdf' }, 'Oddiy printer uchun A4 varaq. 100% o‘lchamda chop eting, belgilar bo‘yicha qirqib, o‘rtasidan buking.')
-    await faylYubor(chat, { data: await chiz('stori.jpg'), nom: `stori-${m.certNo}.jpg`, tur: 'image/jpeg' }, 'Stori uchun rasm. Unda tug‘ilgan sanangiz va guvohnoma raqamingiz ko‘rinadi.')
+    if (tur === 'azo') await faylYubor(chat, { data: await chiz('stori.jpg'), nom: `stori-${m.certNo}.jpg`, tur: 'image/jpeg' }, 'Stori uchun rasm. Unda tug‘ilgan sanangiz va guvohnoma raqamingiz ko‘rinadi.')
     return true
   } catch (e) {
     logError('telegram-guvohnoma', e)

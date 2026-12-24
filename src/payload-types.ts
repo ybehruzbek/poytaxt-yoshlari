@@ -97,6 +97,7 @@ export interface Config {
     'appeal-files': AppealFile;
     memberships: Membership;
     'membership-photos': MembershipPhoto;
+    officers: Officer;
     'cert-counters': CertCounter;
     'tg-chats': TgChat;
     'tg-messages': TgMessage;
@@ -149,6 +150,7 @@ export interface Config {
     'appeal-files': AppealFilesSelect<false> | AppealFilesSelect<true>;
     memberships: MembershipsSelect<false> | MembershipsSelect<true>;
     'membership-photos': MembershipPhotosSelect<false> | MembershipPhotosSelect<true>;
+    officers: OfficersSelect<false> | OfficersSelect<true>;
     'cert-counters': CertCountersSelect<false> | CertCountersSelect<true>;
     'tg-chats': TgChatsSelect<false> | TgChatsSelect<true>;
     'tg-messages': TgMessagesSelect<false> | TgMessagesSelect<true>;
@@ -1340,6 +1342,38 @@ export interface MembershipPhoto {
   focalY?: number | null;
 }
 /**
+ * Tasdiqlash va bekor qilish boshqaruv panelidagi “Yetakchi va koordinatorlar” bo‘limida bajariladi.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "officers".
+ */
+export interface Officer {
+  id: number;
+  status: 'yangi' | 'tavsiya' | 'qabul' | 'rad';
+  leaderReview?: ('ha' | 'yoq') | null;
+  post: 'yetakchi' | 'fakultet' | 'yonalish' | 'hududiy';
+  name: string;
+  lastName: string;
+  firstName: string;
+  patronymic?: string | null;
+  phone: string;
+  email?: string | null;
+  place: string;
+  unit?: string | null;
+  appointedAt: string;
+  photo?: (number | null) | MembershipPhoto;
+  tgChat?: (number | null) | TgChat;
+  certNo?: string | null;
+  certIssuedAt?: string | null;
+  certValidUntil?: string | null;
+  certRevokedAt?: string | null;
+  certToken?: string | null;
+  certCode?: string | null;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cert-counters".
  */
@@ -1595,6 +1629,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'membership-photos';
         value: number | MembershipPhoto;
+      } | null)
+    | ({
+        relationTo: 'officers';
+        value: number | Officer;
       } | null)
     | ({
         relationTo: 'cert-counters';
@@ -2380,6 +2418,35 @@ export interface MembershipPhotosSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "officers_select".
+ */
+export interface OfficersSelect<T extends boolean = true> {
+  status?: T;
+  leaderReview?: T;
+  post?: T;
+  name?: T;
+  lastName?: T;
+  firstName?: T;
+  patronymic?: T;
+  phone?: T;
+  email?: T;
+  place?: T;
+  unit?: T;
+  appointedAt?: T;
+  photo?: T;
+  tgChat?: T;
+  certNo?: T;
+  certIssuedAt?: T;
+  certValidUntil?: T;
+  certRevokedAt?: T;
+  certToken?: T;
+  certCode?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

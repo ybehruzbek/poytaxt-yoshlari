@@ -35,7 +35,7 @@ export const Otts: CollectionConfig = {
     hidden: kontentYashirin,
   },
   access: kontent,
-  hooks: { ...yangilash([BT, '/biz-haqimizda', '/boglanish/azo-bolish', '/'], true), beforeChange: [leaderSlug] },
+  hooks: { ...yangilash([BT, '/biz-haqimizda', '/boglanish/azo-bolish', '/boglanish/yetakchi-guvohnomasi', '/'], true), beforeChange: [leaderSlug] },
   fields: [
     qator(
       matn('otm', 'Oliy ta’lim tashkiloti nomi', { majburiy: true, kenglik: '70%' }),

@@ -202,3 +202,48 @@
     gap: 2px;
   }
 }
+
+/* ---------- yetakchi va koordinatorlar ---------- */
+.gv-izoh {
+  max-width: 760px;
+  margin: 8px 0 0;
+  line-height: 1.6;
+  color: var(--grey);
+}
+.gv-koord {
+  max-width: 900px;
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+.gv-koord li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.gv-koord b {
+  display: block;
+  font: 700 18px/1.35 var(--f-body);
+  color: var(--navy);
+}
+.gv-koord span {
+  color: var(--grey);
+}
+.gv-koord .gv-tugma {
+  margin: 0;
+}
+.gv-koord .btn-primary {
+  border: none;
+}
+.gv-xabar {
+  margin: 0 0 14px;
+  font-weight: 600;
+  color: #2c7d55;
+}
+.gv-xabar.is-xato {
+  color: #b4361a;
+}

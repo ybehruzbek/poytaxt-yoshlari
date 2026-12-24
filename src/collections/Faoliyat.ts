@@ -28,7 +28,7 @@ export const Directions: CollectionConfig = {
     hidden: kontentYashirin,
   },
   access: kontent,
-  hooks: yangilash(['/faoliyat', '/'], true),
+  hooks: yangilash(['/faoliyat', '/boglanish/yetakchi-guvohnomasi', '/'], true),
   fields: [
     matn('title', 'Rasmiy nomi', { majburiy: true, namuna: 'Yoshlarning intellektual salohiyatini oshirish' }),
     matn('short', 'Qisqa nomi', { majburiy: true, izoh: 'Saralash tugmalari va kartalarda ko‘rinadi.', namuna: 'Intellektual salohiyat' }),
