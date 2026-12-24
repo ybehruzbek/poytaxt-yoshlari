@@ -2714,6 +2714,32 @@ select.inp {
   font-size: 12.5px;
   color: var(--muted);
 }
+.ix__guv-bosh {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.ix__guv-bosh img {
+  width: 84px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.ix__guv-bosh b {
+  margin-right: 10px;
+  font-size: 18px;
+}
+.ix__guv-bosh p {
+  margin: 8px 0 0;
+}
+.ix__guv-amal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
 .ix__note-acts {
   display: flex;
   justify-content: flex-end;

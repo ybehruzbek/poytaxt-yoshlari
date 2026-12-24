@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 
+import { darajaNomi, isDaraja } from '@/lib/guvohnoma/daraja'
+
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
 import { kindBySlug } from './inbox-config'
@@ -65,9 +67,43 @@ export async function deleteInboxItem(slug: string, id: number): Promise<R> {
     if (kind.slug === 'appeals' && typeof file === 'number') {
       await payload.delete({ collection: 'appeal-files', id: file, user, overrideAccess: false }).catch(() => null)
     }
+    const photo = (doc as { photo?: number | null }).photo
+    if (kind.slug === 'memberships' && typeof photo === 'number') {
+      await payload.delete({ collection: 'membership-photos', id: photo, user, overrideAccess: false }).catch(() => null)
+    }
     refresh()
     return { ok: true, message: 'O‘chirildi' }
   } catch {
     return { ok: false, message: 'O‘chirib bo‘lmadi.' }
+  }
+}
+
+/** A’zolik bosqichi (A’zo → Faol → Tashabbuskor → Peshqadam): guvohnoma shu bosqich rangida chiqadi, raqami o‘zgarmaydi */
+export async function setMemberLevel(id: number, level: string): Promise<R> {
+  if (!isId(id) || !isDaraja(level)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  const user = await staff()
+  if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  const payload = await getPayloadClient()
+  try {
+    await payload.update({ collection: 'memberships', id, data: { level }, user, overrideAccess: false })
+    refresh()
+    return { ok: true, message: `Bosqich: ${darajaNomi(level)}` }
+  } catch {
+    return { ok: false, message: 'Bosqichni o‘zgartirib bo‘lmadi.' }
+  }
+}
+
+/** Guvohnomani bekor qilish yoki tiklash: QR tekshiruvida darhol ko‘rinadi */
+export async function setCertRevoked(id: number, bekor: boolean): Promise<R> {
+  if (!isId(id) || typeof bekor !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  const user = await staff()
+  if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  const payload = await getPayloadClient()
+  try {
+    await payload.update({ collection: 'memberships', id, data: { certRevokedAt: bekor ? new Date().toISOString() : null }, user, overrideAccess: false })
+    refresh()
+    return { ok: true, message: bekor ? 'Guvohnoma bekor qilindi' : 'Guvohnoma tiklandi' }
+  } catch {
+    return { ok: false, message: 'Amalni bajarib bo‘lmadi.' }
   }
 }

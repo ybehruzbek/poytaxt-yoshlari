@@ -2,7 +2,9 @@ import 'server-only'
 
 import type { Where } from 'payload'
 
-import type { Appeal, AppealFile, Membership, TextError, Volunteer } from '@/payload-types'
+import { type Daraja, darajaNomi, FUQAROLIK, guvohnomaHolati, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
+import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
+import type { Appeal, AppealFile, Membership, MembershipPhoto, TextError, Volunteer } from '@/payload-types'
 
 import { getPayloadClient } from './auth'
 import { APPEAL_TYPE, type InboxKind, type InboxSlug, type Tone } from './inbox-config'
@@ -24,11 +26,14 @@ export type InboxItem = {
   body?: { t: string; v: string }
   textError?: { text: string; context: string; comment: string; page: string }
   file?: { name: string; url: string; size: string; mime: string }
+  guvohnoma?: Guvohnoma
 }
+/** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
+export type Guvohnoma = { raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string; tekshiruv: string; surat: string | null }
 
 const SEARCH: Record<InboxSlug, string[]> = {
   appeals: ['name', 'phone', 'email', 'message'],
-  memberships: ['name', 'phone', 'place'],
+  memberships: ['name', 'phone', 'place', 'certNo'],
   volunteers: ['name', 'phone', 'dirs'],
   'text-errors': ['text', 'page', 'comment'],
 }
@@ -129,7 +134,24 @@ export async function getInboxItem(kind: InboxKind, id: number): Promise<InboxIt
       ...base,
       title: m.name,
       note: m.note ?? '',
-      fields: [...contact(m), { t: 'Tug‘ilgan yili', v: String(m.birthYear) }, { t: 'O‘qish yoki ish joyi', v: m.place }],
+      tag: m.certNo ? { t: darajaNomi(m.level), tone: 'brown' } : undefined,
+      fields: [
+        ...contact(m),
+        m.birthDate ? { t: 'Tug‘ilgan sanasi', v: nuqtali(m.birthDate) } : { t: 'Tug‘ilgan yili', v: String(m.birthYear) },
+        ...(m.citizenship ? [{ t: 'Fuqaroligi', v: FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '' }] : []),
+        { t: 'O‘qish yoki ish joyi', v: m.place },
+      ],
+      guvohnoma: m.certNo
+        ? {
+            raqam: m.certNo,
+            daraja: isDaraja(m.level) ? m.level : 'azo',
+            holat: guvohnomaHolati(m, bugunSana()),
+            bekor: !!m.certRevokedAt,
+            sahifa: `/uz/guvohnoma/${m.certToken}`,
+            tekshiruv: `/uz/tekshiruv/${m.certCode}`,
+            surat: m.photo && typeof m.photo === 'object' ? ((m.photo as MembershipPhoto).url ?? null) : null,
+          }
+        : undefined,
     }
   }
   if (kind.slug === 'volunteers') {

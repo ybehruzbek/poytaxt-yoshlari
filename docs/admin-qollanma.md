@@ -112,3 +112,20 @@ Ilova `Dockerfile` orqali yiğiladi (Next.js standalone). Dokploy'da ilova turi 
 5. Ilova qayta işga tuşiriladi (oldindan yiğiş rejimida — qayta yiğiladi): keşdagi sahifalar yangi maʼlumot bilan qayta tayyorlanadi.
 
 **Admin paroli:** maʼlumot bilan birga lokal foydalanuvçilar ham köçadi — serverda birinçi kirişdan keyin administrator parolini darhol almaştiring.
+
+## A’zolik guvohnomasi
+
+Saytdagi “A’zo bo‘lish” shakli yuborilishi bilan a’zoga guvohnoma beriladi: old va orqa tomoni, PDF va stori uchun rasm. Guvohnoma raqami `2026-00001` tartibida avtomatik qo‘yiladi, har yili 1 dan boshlanadi.
+
+Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanlash**.
+
+| Amal | Natija |
+| --- | --- |
+| “Qabul qilindi” holatini tanlash | QR tekshiruvida guvohnoma “Haqiqiy” deb ko‘rinadi |
+| “Rad etildi” holati yoki “Bekor qilish” | QR tekshiruvida “Haqiqiy emas”, guvohnomani yuklab olib bo‘lmaydi |
+| Bosqichni tanlash (A’zo, Faol, Tashabbuskor, Peshqadam) | Guvohnoma yangi bosqich rangida chiqadi, raqami o‘zgarmaydi |
+| “A’zo uchun havola” | A’zo havolasini yo‘qotsa, unga qayta yuboriladi. Havola shaxsiy, boshqalarga berilmaydi |
+| Arizani o‘chirish (administrator) | Ariza bilan birga surat ham o‘chadi, guvohnoma ishlamay qoladi |
+
+- A’zolarning suratlari `private-uploads/azo-suratlari` papkasida, ochiq kirishsiz saqlanadi (`/app/private-uploads` volume’i).
+- Dizayn o‘zgarsa: `scripts/guvohnoma/shablon.ts` (ichida yo‘riqnoma bor).

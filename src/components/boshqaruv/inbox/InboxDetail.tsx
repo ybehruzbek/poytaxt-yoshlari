@@ -9,6 +9,7 @@ import { deleteInboxItem, saveInboxNote, setInboxStatus } from '@/lib/boshqaruv/
 import type { StatusOpt } from '@/lib/boshqaruv/inbox-config'
 
 import { Icon } from '../Icon'
+import { GuvohnomaBlok } from './GuvohnomaBlok'
 
 /** Matn xatosini atrofidagi matn içida belgilab körsatadi */
 function Highlight({ text, context }: { text: string; context: string }) {
@@ -116,6 +117,8 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
           ))}
         </dl>
       )}
+
+      {item.guvohnoma && <GuvohnomaBlok key={`${item.guvohnoma.daraja}-${item.guvohnoma.bekor}`} id={item.id} g={item.guvohnoma} say={say} copy={copy} />}
 
       {item.body && (
         <div className="ix__block">

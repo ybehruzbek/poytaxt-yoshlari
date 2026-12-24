@@ -33,7 +33,7 @@ export const INBOX: InboxKind[] = [
     path: 'azolik',
     t: 'A’zolik arizalari',
     one: 'A’zolik arizasi',
-    searchHint: 'Ism, telefon yoki o‘qish joyi bo‘yicha qidirish',
+    searchHint: 'Ism, telefon, o‘qish joyi yoki guvohnoma raqami bo‘yicha qidirish',
     statuses: [
       { v: 'yangi', t: 'Yangi', tone: 'orange' },
       { v: 'takror', t: 'Takroriy', tone: 'yellow' },
