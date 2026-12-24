@@ -70,7 +70,8 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
     }
     // Telegram ixtiyoriy: murojaat usiz ham qabul qilinadi
     const tgToken = str(fd, 'tgToken')
-    const tgTasdiq = tgToken ? await tasdiqlangan(tgToken).catch(() => null) : null
+    const tgBor = tgToken ? await tasdiqlangan(tgToken).catch(() => null) : null
+    const tgTasdiq = tgBor && (await tgBor.ishlat().catch(() => false)) ? tgBor : null
     const murojaat = await payload.create({
       collection: 'appeals',
       data: {
@@ -86,7 +87,6 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
       overrideAccess: true,
     })
     if (tgTasdiq) {
-      await tgTasdiq.ishlat()
       after(() => xabarBer(tgTasdiq.chat.id, `Murojaatingiz qabul qilindi. Raqami: ${murojaat.id}. Javob shu yerga yuboriladi, qo‘shimcha savolingizni ham shu yerga yozishingiz mumkin.`))
       return { ok: true, message: 'Murojaatingiz qabul qilindi. Javob Telegram orqali beriladi.' }
     }

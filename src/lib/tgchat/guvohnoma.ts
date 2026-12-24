@@ -3,6 +3,8 @@ import 'server-only'
 import sharp from 'sharp'
 
 import { FAYLLAR } from '@/lib/guvohnoma/chizish'
+import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
+import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { navbatda } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
 
@@ -17,7 +19,8 @@ export async function guvohnomaYubor(id: number, kirish: string): Promise<boolea
   try {
     const m = await (await db()).findByID({ collection: 'memberships', id, depth: 1, overrideAccess: true })
     const chat = m.tgChat && typeof m.tgChat === 'object' ? m.tgChat : null
-    if (!chat || chat.blocked || !m.certNo) return false
+    // bekor qilingan guvohnoma saytdagi kabi botdan ham berilmaydi
+    if (!chat || chat.blocked || !m.certNo || guvohnomaHolati(m, bugunSana()) === 'bekor') return false
     const chiz = (n: string) => navbatda(() => FAYLLAR[n].chiz(m))
     const rasm = await chiz('old.webp')
     await faylYubor(

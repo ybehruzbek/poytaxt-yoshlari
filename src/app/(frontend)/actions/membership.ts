@@ -106,6 +106,10 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
     }
   }
 
+  // tasdiq arizadan oldin ishlatib qo‘yiladi: bitta tasdiq bilan ikkita ariza o‘tmaydi
+  if (tgTasdiq && !(await tgTasdiq.ishlat().catch(() => false)))
+    return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+
   let suratId: number | undefined
   try {
     const payload = await getPayload({ config })
@@ -155,12 +159,12 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
     })
     // guvohnoma Telegramga javobdan keyin yuboriladi — odam sahifani kutib qolmaydi
     if (tgTasdiq) {
-      await tgTasdiq.ishlat()
       after(() => guvohnomaYubor(ariza.id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.'))
     }
     return { ok: true, token, message: 'Arizangiz qabul qilindi.' }
   } catch (err) {
     logError('a’zolik', err)
+    await tgTasdiq?.qaytar()
     // ariza saqlanmasa, surat egasiz qolmasin
     if (suratId) {
       const payload = await getPayload({ config })

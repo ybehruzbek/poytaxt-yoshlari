@@ -2,10 +2,12 @@ import 'server-only'
 
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto'
 
+import { sql } from '@payloadcms/db-postgres'
+
 import type { TgChat } from '@/payload-types'
 
 import { botNomi, tg } from './api'
-import { db } from './yozish'
+import { db, drizzle } from './yozish'
 
 /**
  * Telegram hisobini tasdiqlash. Bot birinchi bo‘lib yoza olmaydi, shuning uchun:
@@ -64,19 +66,28 @@ export async function kodTekshir(token: string, kod: string): Promise<TasdiqJavo
   const kim = c?.username ? `@${c.username}` : (c?.name ?? 'Telegram')
   if (l.verifiedAt) return { ok: true, kim }
   if (!c || !l.codeHash || !l.codeAt) return { ok: false, xato: 'Avval botda “Start” tugmasini bosing.' }
-  if ((l.attempts ?? 0) >= URINISH) return { ok: false, xato: 'Urinishlar soni tugadi. Iltimos, qaytadan boshlang.' }
   if (Date.now() - new Date(l.codeAt).getTime() > KOD_MUDDATI) return { ok: false, xato: 'Kodning muddati tugagan. Botda “Start” tugmasini qayta bosing.' }
-  const payload = await db()
-  await payload.update({ collection: 'tg-links', id: l.id, data: { attempts: (l.attempts ?? 0) + 1 }, overrideAccess: true })
+  // urinish kodni solishtirishdan OLDIN va bitta amal bilan sanaladi: bir vaqtda yuborilgan so‘rovlar chegarani chetlab o‘tolmaydi
+  const u = await (await drizzle()).execute(
+    sql`UPDATE "tg_links" SET "attempts" = COALESCE("attempts", 0) + 1 WHERE "id" = ${l.id} AND COALESCE("attempts", 0) < ${URINISH} RETURNING "id"`,
+  )
+  if (!u.rows.length) return { ok: false, xato: 'Urinishlar soni tugadi. Iltimos, qaytadan boshlang.' }
   if (!/^\d{6}$/.test(kod) || !teng(xesh(token, kod), l.codeHash)) return { ok: false, xato: 'Kod noto‘g‘ri. Botdan kelgan 6 xonali kodni kiriting.' }
-  await payload.update({ collection: 'tg-links', id: l.id, data: { verifiedAt: new Date().toISOString() }, overrideAccess: true })
+  await (await db()).update({ collection: 'tg-links', id: l.id, data: { verifiedAt: new Date().toISOString() }, overrideAccess: true })
   return { ok: true, kim }
 }
 
-/** Shakl yuborilganda: tasdiqlangan suhbat. Havola bir marta ishlaydi — `ishlat` uni o‘chiradi. */
-export async function tasdiqlangan(token: string): Promise<{ chat: TgChat; ishlat: () => Promise<unknown> } | null> {
+/**
+ * Shakl yuborilganda: tasdiqlangan suhbat. Havola bir marta ishlaydi: `ishlat` uni bitta amal bilan o‘chiradi va faqat
+ * birinchi so‘rovga `true` qaytaradi. Ariza saqlanmay qolsa, `qaytar` havolani tiklaydi — odam qayta tasdiqlamaydi.
+ */
+export async function tasdiqlangan(token: string): Promise<{ chat: TgChat; ishlat: () => Promise<boolean>; qaytar: () => Promise<unknown> } | null> {
   const l = await topish(token)
   if (!l?.verifiedAt || !l.chat || typeof l.chat !== 'object') return null
-  const { chat, id } = l
-  return { chat, ishlat: async () => (await db()).delete({ collection: 'tg-links', id, overrideAccess: true }).catch(() => null) }
+  const { chat, id, verifiedAt } = l
+  return {
+    chat,
+    ishlat: async () => (await (await drizzle()).execute(sql`DELETE FROM "tg_links" WHERE "id" = ${id} RETURNING "id"`)).rows.length > 0,
+    qaytar: async () => (await db()).create({ collection: 'tg-links', data: { token, chat: chat.id, verifiedAt }, overrideAccess: true }).catch(() => null),
+  }
 }
