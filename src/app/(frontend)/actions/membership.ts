@@ -6,6 +6,7 @@ import sharp from 'sharp'
 
 import { FUQAROLIK, type Fuqarolik } from '@/lib/guvohnoma/daraja'
 import { amalQilishMuddati, bugunSana, sanaTogri, yosh } from '@/lib/guvohnoma/muddat'
+import { navbatda } from '@/lib/guvohnoma/navbat'
 import { yangiKod, yangiRaqam, yangiToken } from '@/lib/guvohnoma/raqam'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
@@ -31,6 +32,8 @@ async function suratTayyorla(f: File): Promise<Buffer | null> {
     const im = sharp(Buffer.from(await f.arrayBuffer()), { limitInputPixels: 50_000_000 })
     const m = await im.metadata()
     if (!['jpeg', 'png', 'webp'].includes(m.format ?? '') || Math.min(m.width ?? 0, m.height ?? 0) < 300) return null
+    // JPEG kichraytirib ochiladi (telefon kamerasi — 50 MP gacha), PNG va WEBP esa xotiraga to‘liq yoyiladi — 16 MP gacha
+    if (m.format !== 'jpeg' && (m.width ?? 0) * (m.height ?? 0) > 16_000_000) return null
     return await im.rotate().resize(600, 800, { fit: 'cover' }).flatten({ background: '#fff' }).jpeg({ quality: 90 }).toBuffer()
   } catch {
     return null
@@ -67,7 +70,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   // yagona shakl: +998901234567 (takror tekshiruvi va saqlash uchun)
   const phoneNorm = `+${digits}`
   if (digits.length < 9 || digits.length > 15) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
-  if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160))
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160)
     errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
   if (place.length < 3 || place.length > 200) errors.place = 'O‘qish yoki ish joyingizni ko‘rsating.'
   if (fd.get('agree') !== 'on') errors.agree = 'Ustav bilan tanishganingizni tasdiqlang.'
@@ -84,9 +87,9 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (rateLimited(clientIp(await headers()), 'membership'))
     return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   if (fd.get('suratli') === 'ha') {
-    surat = await suratTayyorla(photo as File)
+    surat = await navbatda(() => suratTayyorla(photo as File))
     if (!surat) {
-      const photoErr = 'JPG, PNG yoki WEBP shaklidagi, tomonlari kamida 300 piksel bo‘lgan surat yuklang.'
+      const photoErr = 'JPG, PNG yoki WEBP shaklidagi, tomonlari kamida 300 piksel bo‘lgan boshqa surat yuklang.'
       return { ok: false, errors: { photo: photoErr }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
     }
   }
@@ -124,7 +127,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
         birthYear: Number(birthDate.slice(0, 4)),
         citizenship,
         phone: phoneNorm,
-        email: email || undefined,
+        email,
         place,
         photo: suratId,
         level: 'azo',

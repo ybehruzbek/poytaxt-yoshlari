@@ -233,7 +233,7 @@ export function OnlineForm({ otts, ustavHref, guvohnomaHref }: { otts: string[];
       <PlaceField otts={otts} err={err('place')} />
       <div className="az-row">
         {matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
-        {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', majburiy: false, max: 160 })}
+        {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}
       </div>
       <SuratField err={err('photo')} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="az-hp" aria-hidden="true" />

@@ -142,7 +142,7 @@ async function old(m: Membership): Promise<Buffer> {
   )
   return sharp(shablon(tur, darajasi(m)))
     .composite([...(surat ? [{ input: surat, left: Math.round(j.surat.x * Z), top: Math.round(j.surat.y * Z) }] : []), { input: matn }])
-    .png()
+    .png({ compressionLevel: 1 })
     .toBuffer()
 }
 
@@ -164,7 +164,7 @@ async function orqa(m: Membership): Promise<Buffer> {
   )
   return sharp(shablon('orqa', darajasi(m)))
     .composite([{ input: kod, left: Math.round(j.qr.x * Z), top: Math.round(j.qr.y * Z) }, { input: matn }])
-    .png()
+    .png({ compressionLevel: 1 })
     .toBuffer()
 }
 
