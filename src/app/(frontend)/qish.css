@@ -1,0 +1,40 @@
+/* Yangi yil bezagi (components/qish). Muddat ichida <html data-qish> bo‘ladi — lib/inline-scripts.ts → QISH */
+.qish-bezak{position:absolute;top:0;left:0;right:0;height:100svh;z-index:39;overflow:hidden;pointer-events:none;animation:qish-kir .8s ease-out both}
+.qish-qor{position:fixed;inset:0;width:100%;height:100%;z-index:45;pointer-events:none;animation:qish-kir 1.2s ease-out both}
+@keyframes qish-kir{from{opacity:0}}
+
+/* menyu bezak ustida o‘qilishi uchun oq kapsulada turadi */
+html[data-qish] .site-head:not(.scrolled){padding-top:46px}
+html[data-qish] body:not(:has([data-head-dark])) .site-head:not(.scrolled) .header{background:#fff;padding:10px 10px 10px 28px;max-width:1380px;box-shadow:0 14px 36px rgba(83,40,34,.13)}
+html[data-qish] .site-head.scrolled .header{background:#fff}
+
+/* chiroqlar */
+.qish-shoda{position:absolute;top:-2px;left:50%;translate:-50% 0;display:flex;width:2880px;z-index:2}
+.qish-shoda svg{flex:none;overflow:visible}
+.qish-lampa{animation:qish-yon 3s ease-in-out infinite}
+@keyframes qish-yon{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* archa burchaklari: rasm chap-past burchakka chizilgan, tepaga ag‘dariladi */
+.qish-burchak{position:absolute;top:0;width:min(29vw,44svh,440px);min-width:150px;aspect-ratio:1}
+.qish-burchak.chap{left:0}
+.qish-burchak.ong{right:0}
+.qish-shox{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.chap .qish-shox{transform:scaleY(-1)}
+.ong .qish-shox{transform:scale(-1,-1)}
+.qish-shar{position:absolute;max-width:none;transform-origin:50% 0;animation:qish-teb 4.6s ease-in-out infinite}
+@keyframes qish-teb{0%,100%{rotate:-5deg}50%{rotate:5deg}}
+
+/* planshet: matn yuqoriroqda — shox kichrayadi */
+@media (min-width:641px) and (max-width:1200px){.qish-burchak{width:min(24vw,34svh)}}
+@media (max-width:640px){
+  .qish-shoda{scale:.75;transform-origin:50% 0}
+  html[data-qish] .site-head:not(.scrolled){padding-top:34px}
+}
+@media (prefers-reduced-motion:reduce){.qish-bezak,.qish-lampa,.qish-shar{animation:none}}
+@media print{.qish-bezak,.qish-qor{display:none}}
+/* maxsus imkoniyatlar rejimlarida bezak ko‘rsatilmaydi */
+html:is([data-a11y-mode='contrast'],[data-a11y-mode='invert'],[data-a11y-noimg],[data-a11y-read]) :is(.qish-bezak,.qish-qor){display:none}
+/* ichki sahifalar: bezak kichikroq, mazmun kapsuladan pastroqda boshlanadi, qor xira — sarlavha va matn ochiq qoladi */
+html[data-qish] body:not(:has(.hero)) main{padding-top:36px}
+body:not(:has(.hero)) .qish-burchak{width:clamp(120px,15vw,210px);min-width:0}
+body:not(:has(.hero)) .qish-qor{opacity:.55}

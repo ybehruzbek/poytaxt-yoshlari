@@ -31,8 +31,10 @@ import '../theme.css'
 import '../motion.css'
 import '../reveal.css'
 import '../skeleton.css'
+import '../qish.css'
+import { Qish } from '@/components/qish/Qish'
 import { MiqdorProvider } from '@/components/site/MiqdorProvider'
-import { ALIFBO_GATE, IMG_ERR, LITE, LOAD_GATE } from '@/lib/inline-scripts'
+import { ALIFBO_GATE, IMG_ERR, LITE, LOAD_GATE, QISH } from '@/lib/inline-scripts'
 import { getMiqdorlar } from '@/lib/cms/miqdorlar'
 import { getSocials } from '@/lib/socials-server'
 import { organizationLd, SITE_DESC, SITE_NAME, SITE_TITLE } from '@/lib/seo'
@@ -103,6 +105,7 @@ export default async function LocaleLayout(props: {
         <script dangerouslySetInnerHTML={{ __html: LITE }} />
         <script dangerouslySetInnerHTML={{ __html: IMG_ERR }} />
         <script dangerouslySetInnerHTML={{ __html: LOAD_GATE }} />
+        <script dangerouslySetInnerHTML={{ __html: QISH }} />
         {locale === 'uz' && <script dangerouslySetInnerHTML={{ __html: ALIFBO_GATE }} />}
       </head>
       <body>
@@ -117,6 +120,7 @@ export default async function LocaleLayout(props: {
         <Typograf />
         {locale === 'uz' && <Alifbo />}
         <TextErrorReport />
+        <Qish />
         <CfBeacon />
         <JsonLd data={organizationLd(Object.values(socials).filter(Boolean))} />
       </body>

@@ -28,3 +28,10 @@ export const LOAD_GATE = `(function(){if(document.visibilityState!=='hidden')ret
  * Faqat o'zbekcha sahifalarda qo'yiladi. JS ishlamasa yoki xato bo'lsa CSS 1,5 soniyadan keyin baribir ko'rsatadi.
  */
 export const ALIFBO_GATE = `try{if(localStorage.getItem('alifbo')==='yangi'){var d=document.documentElement;d.classList.add('abc-wait');d.setAttribute('data-alifbo','yangi')}}catch(e){}`
+
+/**
+ * Yangi yil bezagi (components/qish): muddat ichida <html data-qish> qo'yiladi. Oxirgi kun — 2027-yil 15-yanvar
+ * (Toshkent vaqti). Admin paneldagi yangilik ko'rinishida (/korish/) bezak chiqmaydi.
+ * Keyingi yil uchun faqat shu ikki sana yangilanadi.
+ */
+export const QISH = `try{var t=Date.now();if(t>=Date.UTC(2026,11,20)&&t<Date.UTC(2027,0,15,19)&&location.pathname.indexOf('/korish/')<0)document.documentElement.setAttribute('data-qish','')}catch(e){}`
