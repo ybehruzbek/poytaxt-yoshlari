@@ -100,14 +100,14 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy }: P) {
         )}
         {berilgan && (
           <>
-            <a className="btn btn-ghost btn-sm" href={r.sahifa} target="_blank" rel="noopener noreferrer">
+            {r.sahifa && <><a className="btn btn-ghost btn-sm" href={r.sahifa} target="_blank" rel="noopener noreferrer">
               <Icon name="ext" size={16} />
               Guvohnomani ochish
             </a>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => copy(`${window.location.origin}${r.sahifa}`)}>
               <Icon name="copy" size={16} />
               Egasi uchun havola
-            </button>
+            </button></>}
             <a className="btn btn-ghost btn-sm" href={r.tekshiruv} target="_blank" rel="noopener noreferrer">
               <Icon name="ext" size={16} />
               Tekshiruv sahifasi

@@ -7,6 +7,7 @@ import { getPayload } from 'payload'
 import type { TgChat, TgMessage } from '@/payload-types'
 
 import { tg, TgXato } from './api'
+import { kalitYop } from './yop'
 
 export const db = () => getPayload({ config })
 export const drizzle = async () => ((await db()).db as unknown as { drizzle: { execute: (q: unknown) => Promise<{ rows: Record<string, unknown>[] }> } }).drizzle
@@ -15,7 +16,8 @@ type Kind = NonNullable<TgMessage['fileKind']>
 type Yozuv = { dir: 'in' | 'out' | 'tizim'; text?: string; fileId?: string; fileName?: string; fileKind?: Kind; by?: string; key?: string }
 
 /** Xabarni suhbatga yozadi; shu xabar allaqachon yozilgan bo‘lsa (Telegram qayta yuborsa) — false */
-export async function yoz(chat: number, x: Yozuv): Promise<boolean> {
+export async function yoz(chat: number, y: Yozuv): Promise<boolean> {
+  const x = y.text ? { ...y, text: kalitYop(y.text) } : y
   const payload = await db()
   if (x.key) {
     const bor = await payload.count({ collection: 'tg-messages', where: { key: { equals: x.key } }, overrideAccess: true })

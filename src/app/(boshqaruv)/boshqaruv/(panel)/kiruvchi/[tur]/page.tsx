@@ -28,7 +28,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
   const sp = await searchParams
   const p = { ...sp, holat: sp.holat ?? 'yangi' }
   const id = Number(sp.id)
-  const [list, item] = await Promise.all([listInbox(kind, p), Number.isInteger(id) && id > 0 ? getInboxItem(kind, id) : null])
+  const [list, item] = await Promise.all([listInbox(kind, p), Number.isInteger(id) && id > 0 ? getInboxItem(kind, id, user.role === 'admin') : null])
 
   const base = `/boshqaruv/kiruvchi/${kind.path}`
   const href = (patch: Partial<SP>) => {

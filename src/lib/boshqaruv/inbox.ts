@@ -38,7 +38,7 @@ export type Rahbar = {
   raqam: string | null
   holat: Holat | null
   bekor: boolean
-  sahifa: string
+  sahifa: string | null // shaxsiy havola faqat administratorga beriladi
   tekshiruv: string
   surat: string | null
   sana: string
@@ -122,7 +122,7 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
 }
 
 /** Bitta xabar — körsatiş uçun tayyor maydonlar bilan */
-export async function getInboxItem(kind: InboxKind, id: number): Promise<InboxItem | null> {
+export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean): Promise<InboxItem | null> {
   const payload = await getPayloadClient()
   let d: Record<string, unknown>
   try {
@@ -209,7 +209,7 @@ export async function getInboxItem(kind: InboxKind, id: number): Promise<InboxIt
         raqam: o.certNo ?? null,
         holat: o.certNo ? guvohnomaHolati(o, bugunSana()) : null,
         bekor: !!o.certRevokedAt,
-        sahifa: `/uz/guvohnoma/${o.certToken}`,
+        sahifa: isAdmin ? `/uz/guvohnoma/${o.certToken}` : null,
         tekshiruv: `/uz/tekshiruv/${o.certCode}`,
         surat: o.photo && typeof o.photo === 'object' ? ((o.photo as MembershipPhoto).url ?? null) : null,
         sana: o.appointedAt,

@@ -8,7 +8,7 @@ const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.rol
 /** Tasdiqlash, muddat va guvohnoma maydonlari faqat administratorda; operator ichki izoh yozadi */
 const admin: FieldAccess = ({ req: { user } }) => user?.role === 'admin'
 const qulf = (f: Field): Field =>
-  'fields' in f ? ({ ...f, fields: f.fields.map(qulf) } as Field) : ({ ...f, access: { update: admin } } as Field)
+  'fields' in f ? ({ ...f, fields: f.fields.map(qulf) } as Field) : ({ ...f, access: { ...('access' in f ? f.access : {}), update: admin } } as Field)
 
 /**
  * Yoshlar yetakchisi va koordinatorlarning guvohnoma arizalari. Guvohnoma faqat administrator tasdiqlagach beriladi
@@ -90,7 +90,8 @@ export const Officers: CollectionConfig = {
             { name: 'certRevokedAt', label: 'Bekor qilingan vaqti', type: 'date', admin: { readOnly: true } },
           ],
         },
-        { name: 'certToken', type: 'text', unique: true, admin: { hidden: true } },
+        // kalit egasi yetakchi nomidan koordinatorlarga javob bera oladi — operatorga ko‘rsatilmaydi
+        { name: 'certToken', type: 'text', unique: true, access: { read: admin }, admin: { hidden: true } },
         { name: 'certCode', type: 'text', unique: true, admin: { hidden: true } },
       ] as Field[]
     ).map(qulf),

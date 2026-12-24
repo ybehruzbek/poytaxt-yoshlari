@@ -5,6 +5,7 @@ import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, vakolatOxiri, yosh } from '@/lib/guvohnoma/muddat'
 import { a4Pdf, kartaPdf } from '@/lib/guvohnoma/pdf'
 import { qrKod } from '@/lib/guvohnoma/qr'
+import { kalitYop } from '@/lib/tgchat/yop'
 
 describe('guvohnoma: sana va muddat', () => {
   it('kalendarda yo‘q sanani rad etadi', () => {
@@ -41,6 +42,13 @@ describe('guvohnoma: holat', () => {
     expect(guvohnomaHolati({ ...m, certRevokedAt: '2026-12-25' }, '2026-12-26')).toBe('bekor')
     expect(guvohnomaHolati(m, '2037-03-14')).toBe('haqiqiy')
     expect(guvohnomaHolati(m, '2037-03-15')).toBe('muddati')
+  })
+})
+
+describe('shaxsiy havola', () => {
+  it('yozishmada kalit yashiriladi, boshqa havolalar qoladi', () => {
+    expect(kalitYop(`Holat: https://yoshkent.uz/uz/guvohnoma/${'aB3_-xYz'.repeat(4)}#koordinatorlar`)).toBe('Holat: https://yoshkent.uz/uz/guvohnoma/…#koordinatorlar')
+    expect(kalitYop('https://yoshkent.uz/uz/boglanish/yetakchi-guvohnomasi')).toBe('https://yoshkent.uz/uz/boglanish/yetakchi-guvohnomasi')
   })
 })
 
