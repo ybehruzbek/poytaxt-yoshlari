@@ -517,7 +517,7 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
                   : d.kind === 'tadbir'
                     ? 'Bosh sahifadagi “Yaqin tadbirlar” blokida ko‘rinadi.'
                     : d.kind === 'tabrik'
-                      ? '“Yangiliklar” sahifasidagi “Tabriklar” bo‘limida ko‘rinadi.'
+                      ? 'Yangiliklar orasida sana bo‘yicha va “Tabriklar” rubrikasida ko‘rinadi.'
                       : 'Oddiy yangilik sifatida ko‘rinadi.'}
               </p>
             </div>

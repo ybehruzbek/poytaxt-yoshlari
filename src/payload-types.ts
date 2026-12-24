@@ -917,7 +917,7 @@ export interface News {
    */
   tags?: string[] | null;
   /**
-   * E’lonlar — “E’lonlar” sahifasida, kelgusi tadbirlar — bosh sahifadagi “Yaqin tadbirlar”da, tabriklar — “Yangiliklar”dagi alohida “Tabriklar” bo‘limida
+   * E’lonlar — “E’lonlar” sahifasida, kelgusi tadbirlar — bosh sahifadagi “Yaqin tadbirlar”da, tabriklar — yangiliklar orasida sana bo‘yicha va “Tabriklar” rubrikasida
    */
   kind: 'yangilik' | 'elon' | 'tadbir' | 'tabrik';
   eventDate?: string | null;

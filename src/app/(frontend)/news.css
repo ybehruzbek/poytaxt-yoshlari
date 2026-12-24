@@ -57,7 +57,6 @@
   flex-direction: column;
 }
 .na-main .im {
-  aspect-ratio: 16 / 9;
   border-radius: var(--r-thumb);
   overflow: hidden;
 }
@@ -352,9 +351,8 @@
   align-items: center;
   padding: 12px 22px 12px 12px;
 }
-/* kanal suratlari yotiq — quti ham yotiq, aks holda suratning ikki çeti kesilib ketadi */
 .na-list .th {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1.4142;
   height: auto;
 }
 .na-list article > div:last-child {
@@ -380,27 +378,9 @@
 }
 
 /* =====================  Almaşiş animatsiyasi  =====================
-   Yangi surat avvalgisining USTIDA xiradan çiqadi (blok heç qaçon böş qolmaydi — miltillamaydi);
-   matn yumşoq almaşadi; yon röyxatga faqat yangi kelgan karta xiradan qöşiladi. */
-.na-main .im > img {
-  position: absolute;
-  inset: 0;
-}
-.na-main .im > img.na-in {
-  animation: c-img 0.6s var(--ease-std) both;
-}
-.na-main .bd {
-  animation: c-txt 0.35s ease both;
-}
+   Slaydlar ustma-ust turadi va xiradan almashadi; yon röyxatga faqat yangi kelgan karta xiradan qöşiladi. */
 .na-list > li {
   animation: c-side var(--dur-reveal) ease both;
-}
-/* faqat opacity — videokarta bajaradi */
-@keyframes c-img {
-  from { opacity: 0; }
-}
-@keyframes c-txt {
-  from { opacity: 0.25; }
 }
 @keyframes c-side {
   from { opacity: 0; transform: scale(0.96); }
@@ -575,29 +555,32 @@
 .ar-sl-stage {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 16 / 9;
+  /* sahna rasmning o‘z shaklida; tik plakat ekrandan baland bo‘lib ketmaydi */
+  --bal: min(84svh, 820px);
+  container-type: size;
+  width: min(100%, calc(var(--bal) * var(--r, 1.4142)));
+  aspect-ratio: var(--r, 1.4142);
+  max-height: var(--bal);
+  margin-inline: auto;
   border-radius: var(--r-card);
-  background: var(--navy-bg);
+}
+/* yotiq va tik rasmlar aralash galereya */
+.ar-sl-stage.aralash {
+  width: 100%;
 }
 .ar-sl-stage img {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  margin: auto;
+  width: min(100cqw, calc(100cqh * var(--r, 1.4142)));
+  height: auto;
+  aspect-ratio: var(--r, 1.4142);
+  border-radius: inherit;
   opacity: 0;
   scale: 1.02;
   transition:
     opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
     scale 6.5s linear;
-}
-/* xiralaştirilgan orqa fon: tik poster yonidagi boşliq töldiriladi */
-.ar-sl-stage .ar-sl-bg {
-  opacity: 1;
-  scale: 1.12;
-  object-fit: cover;
-  filter: blur(26px) saturate(1.1);
-  transition: none;
 }
 .ar-sl-stage img.on {
   opacity: 1;
@@ -1055,16 +1038,9 @@ html[data-theme='dark'] .ar-react-sh {
   text-decoration: none;
 }
 .ar-rel-img {
-  display: block;
-  overflow: hidden;
   border-radius: 22px;
-  background: var(--line);
 }
 .ar-rel-img img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
   transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ar-rel-grid a:hover img {
@@ -1254,4 +1230,113 @@ html[data-theme='dark'] .ar-react-sh {
 }
 .ar-b-sec .pg-crumbs {
   margin-bottom: 14px;
+}
+
+/* =====================  Rasm o‘z shaklida (components/site/Shakl)  =====================
+   Quti hamma kartada bir xil — qatorlar tekis; rasm kesilmaydi: yotiq shablon qutini to‘ldiradi,
+   kvadrat va tik rasm o‘z nisbatida markazda turadi. */
+.shakl {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1.4142;
+  background: var(--card-h);
+}
+.shakl > img {
+  display: block;
+  width: min(100cqw, calc(100cqh * var(--r)));
+  height: auto;
+  aspect-ratio: var(--r);
+  border-radius: 14px;
+}
+
+/* bosh sahifadagi asosiy yangilik */
+.na-main {
+  display: grid;
+  position: relative;
+}
+.na-slayd {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s var(--ease-std), visibility 0s 0.6s;
+}
+.na-slayd.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s var(--ease-std);
+}
+.na-slayd .im > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--r);
+}
+.na-slayd .bd .more-btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+.na-main .na-ctrl {
+  position: absolute;
+  right: 33px;
+  bottom: 29px;
+}
+@media (min-width: 701px) {
+  /* tik plakat: rasm chapda o‘z shaklida, matn yonida */
+  .na-slayd.tik {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .na-slayd.tik .im {
+    flex: none;
+    align-self: center;
+    width: 58%;
+  }
+  .na-slayd.tik h3 {
+    font-size: calc(clamp(20px, 1.75vw, 26px) * var(--h-scale));
+    -webkit-line-clamp: 7;
+    min-height: 0;
+  }
+  .na-slayd.tik p {
+    -webkit-line-clamp: 6;
+    min-height: 0;
+  }
+  .na-slayd.tik .bd {
+    justify-content: center;
+    padding-block: 72px;
+  }
+  .na-slayd.tik .bd .more-btn {
+    margin-top: 0;
+  }
+}
+@media (max-width: 700px) {
+  .na-slayd.tik .im {
+    width: min(100%, 240px);
+    margin-inline: auto;
+  }
+  .na-slayd .bd {
+    padding-bottom: 76px;
+  }
+  .na-main .na-ctrl {
+    left: 0;
+    right: 0;
+    bottom: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .na-slayd,
+  .na-slayd.on {
+    transition: none;
+  }
+}
+@media (max-width: 760px) {
+  .ar-rel-grid .ar-rel-img {
+    aspect-ratio: var(--quti, 1.4142);
+  }
 }

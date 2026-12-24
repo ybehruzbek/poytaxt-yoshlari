@@ -13,6 +13,8 @@ export type NewsCard = {
   dateISO: string
   image: string
   imageAlt: string
+  /** rasm nisbati (eni / bo‘yi) — saytda rasm yuklangan shaklida ko‘rinadi */
+  nisbat: number
 }
 
 const CATEGORY_LABEL: Record<News['category'], string> = {
@@ -64,14 +66,16 @@ export function toNewsCard(doc: News): NewsCard {
     dateISO: doc.publishedAt,
     image: img?.sizes?.hero?.url || img?.url || '', // kesilmagan, 1600 px gaça (kesilgan 800×500 nusxa xira körinadi)
     imageAlt: img?.alt || '',
+    nisbat: nisbatOf(img),
   }
 }
+
+/** rasmning asl nisbati; o‘lchami yozilmagan bo‘lsa — plakat shabloni nisbati */
+export const nisbatOf = (m: Pick<Media, 'width' | 'height'> | null | undefined) =>
+  m?.width && m.height ? Math.round((m.width / m.height) * 10000) / 10000 : 1.4142
 
 /** Bir sahifada nechta yangilik olinadi: 1 ta asosiy + 4 ta yon karta */
 export const NEWS_PAGE_SIZE = 5
 
-/** Faqat yangiliklar (kanaldagi eʼlon va kelgusi tadbirlar alohida bölimlarda körsatiladi) */
-export const NEWS_ONLY = { kind: { equals: 'yangilik' as const } }
-
-/** Yangiliklar sahifasi: yangiliklar va tabriklar (tabriklar alohida rubrikada) */
+/** Yangiliklar va tabriklar — hamma ro‘yxatda sana bo‘yicha birga (eʼlon va kelgusi tadbirlar alohida bo‘limlarda) */
 export const NEWS_AND_GREETINGS = { kind: { in: ['yangilik', 'tabrik'] } }

@@ -1,7 +1,9 @@
 'use client'
 /* eslint-disable @next/next/no-img-element -- rasmlar Payload'dan tayyor ölçamda keladi */
 
-import { useEffect, useState, useSyncExternalStore, useTransition } from 'react'
+import { useEffect, useState, useSyncExternalStore, useTransition, type CSSProperties } from 'react'
+
+import { SHABLON } from '@/components/site/Shakl'
 
 import {
   type ReactionCounts,
@@ -221,7 +223,7 @@ export function RateStars({ newsId, initial }: { newsId: number; initial: Rating
   )
 }
 
-type Slide = { url: string; alt: string }
+type Slide = { url: string; alt: string; nisbat?: number }
 
 /**
  * Maqola suratlari bitta joyda almaşib turadi: 6 soniyada avtomatik (siçqonça ustida yoki fokusda töxtaydi),
@@ -230,8 +232,14 @@ type Slide = { url: string; alt: string }
 export function Slider({ slides, caption }: { slides: Slide[]; caption?: string | null }) {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
+  // nisbati oldindan ma'lum bo'lmagan rasm (admin ko'rinishi) yuklangach o'lchanadi
+  const [olchov, setOlchov] = useState<Record<string, number>>({})
   const n = slides.length
   const go = (k: number) => setI(((k % n) + n) % n)
+  const nisbat = (s: Slide) => s.nisbat ?? olchov[s.url] ?? SHABLON
+  // sahna eng tik rasmga moslanadi; shakllar aralash bo'lsa kengligi to'liq qoladi — almashganda sahifa sakramaydi
+  const eng = Math.min(...slides.map(nisbat))
+  const aralash = Math.max(...slides.map(nisbat)) - eng > 0.12
 
   useEffect(() => {
     if (n < 2 || paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -254,9 +262,7 @@ export function Slider({ slides, caption }: { slides: Slide[]; caption?: string 
         if (e.key === 'ArrowRight') go(i + 1)
       }}
     >
-      <div className="ar-sl-stage">
-        {/* orqa fon — öşa suratning xiralaştirilgan nusxasi: tik poster kesilmay töliq körinadi */}
-        <img className="ar-sl-bg" src={slides[Math.min(i, n - 1)].url} alt="" aria-hidden="true" />
+      <div className={`ar-sl-stage${aralash ? ' aralash' : ''}`} style={{ '--r': eng } as CSSProperties}>
         {slides.map((s, k) => (
           <img
             key={s.url}
@@ -266,6 +272,11 @@ export function Slider({ slides, caption }: { slides: Slide[]; caption?: string 
             aria-hidden={k !== i}
             loading={k === 0 ? 'eager' : 'lazy'}
             decoding="async"
+            style={{ '--r': nisbat(s) } as CSSProperties}
+            onLoad={(e) => {
+              const { naturalWidth: w, naturalHeight: h } = e.currentTarget
+              if (!s.nisbat && w && h) setOlchov((x) => ({ ...x, [s.url]: w / h }))
+            }}
           />
         ))}
         {n > 1 && (

@@ -5,7 +5,7 @@ import { cache } from 'react'
 
 import config from '@payload-config'
 import type { Locale } from '@/i18n/config'
-import { CATEGORY_TONE, NEWS_ONLY, toNewsCard } from '@/lib/news'
+import { CATEGORY_TONE, NEWS_AND_GREETINGS, nisbatOf, toNewsCard } from '@/lib/news'
 import type { Author, Media, News } from '@/payload-types'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
 import { Article, type ArticleData, type MiniNews } from '@/components/yangiliklar/Article'
@@ -86,8 +86,8 @@ export default async function NewsPage(props: Props) {
   const [rating, reactions, same, last] = await Promise.all([
     ratingStats(doc.id),
     reactionCounts(doc.id),
-    payload.find({ ...base, limit: 3, where: { and: [{ _status: { equals: 'published' } }, { category: { equals: doc.category } }, { id: { not_equals: doc.id } }, NEWS_ONLY] } }),
-    payload.find({ ...base, limit: 7, where: { and: [{ _status: { equals: 'published' } }, { id: { not_equals: doc.id } }, NEWS_ONLY] } }),
+    payload.find({ ...base, limit: 3, where: { and: [{ _status: { equals: 'published' } }, { category: { equals: doc.category } }, { id: { not_equals: doc.id } }, NEWS_AND_GREETINGS] } }),
+    payload.find({ ...base, limit: 7, where: { and: [{ _status: { equals: 'published' } }, { id: { not_equals: doc.id } }, NEWS_AND_GREETINGS] } }),
   ])
 
   const a: ArticleData = {
@@ -99,13 +99,14 @@ export default async function NewsPage(props: Props) {
     readMin: Math.max(1, Math.round(total / 180)),
     hero: img?.sizes?.hero?.url || img?.url || card.image,
     heroAlt: img?.alt || card.imageAlt,
+    heroNisbat: card.nisbat,
     caption: doc.imageCaption,
     excerpt: doc.excerpt,
     content: doc.content,
     gallery: (doc.gallery ?? [])
       .map((g) => media(g as News['image']))
       .filter((m): m is Media => !!m)
-      .map((m) => ({ url: m.sizes?.hero?.url || m.url || '', alt: m.alt || '' }))
+      .map((m) => ({ url: m.sizes?.hero?.url || m.url || '', alt: m.alt || '', nisbat: nisbatOf(m) }))
       .filter((g) => g.url),
     source: doc.source,
     url: `/${locale}/yangiliklar/${slug}`,
@@ -124,7 +125,7 @@ export default async function NewsPage(props: Props) {
 
   const mini = (n: News): MiniNews => {
     const c = toNewsCard(n)
-    return { href: `/${locale}/yangiliklar/${c.slug}`, title: c.title, date: toYnItem(c, 0).long, image: c.image, catLabel: c.categoryLabel, tone: CATEGORY_TONE[c.category] }
+    return { href: `/${locale}/yangiliklar/${c.slug}`, title: c.title, date: toYnItem(c, 0).long, image: c.image, nisbat: c.nisbat, catLabel: c.categoryLabel, tone: CATEGORY_TONE[c.category] }
   }
   // turkumda 3 ta bölmasa — sönggilari bilan töldiriladi
   const related = [...same.docs, ...last.docs.filter((n) => !same.docs.some((x) => x.id === n.id))].slice(0, 3).map(mini)

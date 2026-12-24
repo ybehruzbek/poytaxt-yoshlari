@@ -2,11 +2,12 @@
 /* eslint-disable @next/next/no-img-element -- rasmlar Payload'dan tayyor o'lchamda (WebP) keladi */
 
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 
 import type { Locale } from '@/i18n/config'
 import { CATEGORY_TONE, type NewsCard } from '@/lib/news'
 import { More } from './MoreBtn'
+import { Shakl, tikmi } from './Shakl'
 
 /** Asosiy yangilik necha millisekundda almashadi */
 const INTERVAL = 7000
@@ -35,8 +36,7 @@ const Arrow = () => (
  */
 export function NewsRotator({ locale, initial }: { locale: Locale; initial: NewsCard[] }) {
   const items = initial
-  // prev — avvalgi asosiy yangilik: uning surati yangisi ostida turadi, almaşişda blok böş qolmaydi
-  const [{ idx, prev }, setPos] = useState({ idx: 0, prev: -1 })
+  const [idx, setIdx] = useState(0)
   const [playing, setPlaying] = useState(true)
   const [hover, setHover] = useState(false)
   const [reduced, setReduced] = useState(false)
@@ -61,10 +61,7 @@ export function NewsRotator({ locale, initial }: { locale: Locale; initial: News
 
   const go = useCallback(
     (step: number) => {
-      setPos(({ idx: i }) => {
-        const next = i + step
-        return { idx: next < 0 ? items.length - 1 : next, prev: i }
-      })
+      setIdx((i) => (i + step < 0 ? items.length - 1 : i + step))
     },
     [items.length],
   )
@@ -77,8 +74,7 @@ export function NewsRotator({ locale, initial }: { locale: Locale; initial: News
   if (!items.length) return null
   const n = items.length
   const at = (k: number) => items[((k % n) + n) % n]
-  const main = at(idx)
-  const back = prev >= 0 ? at(prev) : null
+  const joriy = idx % n
   // yon ro'yxat: asosiydan keyingi 4 ta (bazada tugasa — boshidan)
   const side = Array.from({ length: Math.min(SIDE, n - 1) }, (_, k) => at(idx + 1 + k))
   const href = (s: NewsCard) => `/${locale}/yangiliklar/${s.slug}`
@@ -94,71 +90,64 @@ export function NewsRotator({ locale, initial }: { locale: Locale; initial: News
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setHover(false)
       }}
     >
-      {/* maqola özi qayta yaratilmaydi: yangi surat eskisining ustida xiradan çiqadi (miltillamaydi) */}
+      {/* hamma slayd bitta katakda ustma-ust: balandlik eng balandiga teng, almashganda sahifa sakramaydi.
+          Rasm yuklangan shaklida: yotiq — matn ostida, tik — matn yonida */}
       <article className="na-main" aria-roledescription="asosiy yangilik">
-        <div className="im">
-          {back && back.image !== main.image && (
-            <img className="cover na-back" src={back.image} alt="" aria-hidden="true" decoding="async" />
-          )}
-          <img
-            key={main.id}
-            className={`cover${back ? ' na-in' : ''}`}
-            src={main.image}
-            alt={main.imageAlt}
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <div className="bd" key={main.id}>
-          <div className="meta">
-            <span className={`chip ${CATEGORY_TONE[main.category]}`}>{main.categoryLabel}</span>
-            <time dateTime={main.dateISO}>{main.date}</time>
-          </div>
-          <h3>{main.title}</h3>
-          <p>{main.excerpt}</p>
-          <div className="na-actions">
-            <Link href={href(main)} className="more-btn">
-              <More />
-            </Link>
-            {n > 1 && (
-              <div className="na-ctrl" role="group" aria-label="Yangiliklarni almashtirish">
-                <button type="button" onClick={() => go(-1)} aria-label="Oldingi yangilik">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M19 12H5M11 6l-6 6 6 6" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPlaying((p) => !p)}
-                  aria-label={playing ? 'To‘xtatish' : 'Davom ettirish'}
-                  aria-pressed={!playing}
-                >
-                  {playing ? (
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <rect x="6" y="5" width="4" height="14" rx="1.5" />
-                      <rect x="14" y="5" width="4" height="14" rx="1.5" />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
-                    </svg>
-                  )}
-                </button>
-                <button type="button" onClick={() => go(1)} aria-label="Keyingi yangilik">
-                  <Arrow />
-                </button>
+        {items.map((s, k) => (
+          <div key={s.id} className={`na-slayd${tikmi(s.nisbat) ? ' tik' : ''}${k === joriy ? ' on' : ''}`} aria-hidden={k !== joriy}>
+            <div className="im">
+              <img src={s.image} alt={s.imageAlt} loading="lazy" decoding="async" style={{ '--r': s.nisbat } as CSSProperties} />
+            </div>
+            <div className="bd">
+              <div className="meta">
+                <span className={`chip ${CATEGORY_TONE[s.category]}`}>{s.categoryLabel}</span>
+                <time dateTime={s.dateISO}>{s.date}</time>
               </div>
-            )}
+              <h3>{s.title}</h3>
+              <p>{s.excerpt}</p>
+              <Link href={href(s)} className="more-btn">
+                <More />
+              </Link>
+            </div>
           </div>
-        </div>
+        ))}
+        {n > 1 && (
+          <div className="na-ctrl" role="group" aria-label="Yangiliklarni almashtirish">
+            <button type="button" onClick={() => go(-1)} aria-label="Oldingi yangilik">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPlaying((p) => !p)}
+              aria-label={playing ? 'To‘xtatish' : 'Davom ettirish'}
+              aria-pressed={!playing}
+            >
+              {playing ? (
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="5" width="4" height="14" rx="1.5" />
+                  <rect x="14" y="5" width="4" height="14" rx="1.5" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+                </svg>
+              )}
+            </button>
+            <button type="button" onClick={() => go(1)} aria-label="Keyingi yangilik">
+              <Arrow />
+            </button>
+          </div>
+        )}
       </article>
 
       <ul className="na-list">
@@ -178,9 +167,7 @@ export function NewsRotator({ locale, initial }: { locale: Locale; initial: News
                   aria-hidden="true"
                 />
               )}
-              <div className="th">
-                <img className="cover" src={s.image} alt={s.imageAlt} loading="lazy" decoding="async" />
-              </div>
+              <Shakl src={s.image} alt={s.imageAlt} nisbat={s.nisbat} className="th" />
               <div>
                 <div className="meta">
                   <span className={`chip ${CATEGORY_TONE[s.category]}`}>{s.categoryLabel}</span>

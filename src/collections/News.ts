@@ -122,7 +122,7 @@ export const News: CollectionConfig = {
             { label: 'Kelgusi tadbir', value: 'tadbir' },
             { label: 'Tabrik', value: 'tabrik' },
           ],
-          admin: { description: 'E’lonlar — “E’lonlar” sahifasida, kelgusi tadbirlar — bosh sahifadagi “Yaqin tadbirlar”da, tabriklar — “Yangiliklar”dagi alohida “Tabriklar” bo‘limida' },
+          admin: { description: 'E’lonlar — “E’lonlar” sahifasida, kelgusi tadbirlar — bosh sahifadagi “Yaqin tadbirlar”da, tabriklar — yangiliklar orasida sana bo‘yicha va “Tabriklar” rubrikasida' },
         },
         { name: 'eventDate', label: 'Tadbir sanasi', type: 'date', index: true, admin: { date: { pickerAppearance: 'dayAndTime' }, condition: (d) => d?.kind === 'tadbir' } },
         { name: 'eventPlace', label: 'Tadbir joyi', type: 'text', admin: { condition: (d) => d?.kind === 'tadbir' }, hooks: { beforeChange: [imloMatn] } },

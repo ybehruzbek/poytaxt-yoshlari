@@ -10,6 +10,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { More } from '@/components/site/MoreBtn'
+import { Shakl } from '@/components/site/Shakl'
 import { Svg } from '@/components/site/SocialIcon'
 import { type Card, prepareContent } from '@/lib/havola-korinish'
 import { NET_LABEL, type Net } from '@/lib/socials'
@@ -29,7 +30,9 @@ export type ArticleData = {
   caption?: string | null
   excerpt?: string | null
   content?: SerializedEditorState | null
-  gallery: { url: string; alt: string }[]
+  /** asosiy rasm nisbati (admin ko‘rinishida noma’lum — rasm yuklangach o‘lchanadi) */
+  heroNisbat?: number
+  gallery: { url: string; alt: string; nisbat?: number }[]
   source?: string | null
   url: string
   id: number
@@ -44,6 +47,7 @@ export type MiniNews = {
   title: string
   date: string
   image: string
+  nisbat: number
   catLabel: string
   tone: string
 }
@@ -217,9 +221,7 @@ function Related({ items, listHref }: { items: MiniNews[]; listHref: string }) {
         {items.map((n) => (
           <li key={n.href}>
             <Link href={n.href}>
-              <span className="ar-rel-img">
-                {n.image && <img src={n.image} alt="" loading="lazy" />}
-              </span>
+              <Shakl src={n.image} alt="" nisbat={n.nisbat} className="ar-rel-img" />
               <span className="ar-rel-meta">
                 <span className={`chip ${n.tone}`}>{n.catLabel}</span>
                 <time>{n.date}</time>
@@ -246,7 +248,7 @@ function ArticleB({ a, crumbs, related, latest, listHref }: P) {
               <h1 className="h2 pg-title ar-title">{a.title}</h1>
               {a.excerpt && <p className="ar-lede">{a.excerpt}</p>}
               <Slider
-                slides={[{ url: a.hero, alt: a.heroAlt }, ...a.gallery]}
+                slides={[{ url: a.hero, alt: a.heroAlt, nisbat: a.heroNisbat }, ...a.gallery]}
                 caption={a.caption}
               />
               <div className="ar-b-body">

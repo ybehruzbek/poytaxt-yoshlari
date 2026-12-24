@@ -3,6 +3,7 @@
 import Link from 'next/link'
 
 import { MoreList } from '@/components/site/MoreToggle'
+import { tikmi } from '@/components/site/Shakl'
 
 import type { YnItem } from './data'
 import { Chip, Day, Img, Read, Rubrics, When, byDay, useRubric } from './YnShared'
@@ -13,7 +14,7 @@ const FEED = 12
 /**
  * Yangiliklar röyxati (tasdiqlangan köriniş):
  *  - tepada rubrikalar (son bilan);
- *  - asosiy yangilik — rasm ustida sarlavha va “Batafsil”;
+ *  - asosiy yangilik — rasm yuklangan shaklida, sarlavha uning ostida (tik rasmda — yonida);
  *  - qolgan barça yangiliklar — bitta 3 ustunli röyxat, har birida “Batafsil”;
  *    dastlab 6 ta, qolgani “Köproq körsatiş” / “Yiğiş” bilan yiğilib-oçiladi;
  *  - öngda “Sönggi yangiliklar”: kunlar böyiça vaqt çizigi (faqat sana).
@@ -32,7 +33,7 @@ export function YnList({ items, L }: { items: YnItem[]; L: string }) {
           {lead && (
             <>
               <h2 className="yn-kicker">{cat === 'all' ? 'Asosiy yangilik' : lead.categoryLabel}</h2>
-              <article className="yn-a3-lead">
+              <article className={`yn-a3-lead${tikmi(lead.nisbat) ? ' tik' : ''}`}>
                 <Link href={href(lead)}>
                   <Img it={lead} />
                   <div className="yn-a3-lead-bd">

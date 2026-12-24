@@ -1,7 +1,7 @@
-/* eslint-disable @next/next/no-img-element -- rasmlar Payload'dan tayyor ölçamda keladi */
 import { useState } from 'react'
 
 import { More } from '@/components/site/MoreBtn'
+import { Shakl } from '@/components/site/Shakl'
 
 import type { YnItem } from './data'
 
@@ -10,13 +10,9 @@ export function Chip({ it }: { it: YnItem }) {
   return <span className={`yn-chip ${it.tone}`}>{it.categoryLabel}</span>
 }
 
-/** Rasm: bölmasa — jigarrang fon */
+/** Rasm o‘z shaklida (kesilmaydi) */
 export function Img({ it, className = '' }: { it: YnItem; className?: string }) {
-  return (
-    <div className={`yn-img ${className}`}>
-      {it.image ? <img src={it.image} alt={it.imageAlt} loading="lazy" decoding="async" /> : null}
-    </div>
-  )
+  return <Shakl src={it.image} alt={it.imageAlt} nisbat={it.nisbat} className={`yn-img ${className}`} />
 }
 
 /** Vaqt yozuvi: “Bugun, 10:00” yoki “5-noyabr, 10:00” */
@@ -42,8 +38,8 @@ export type YnCat = 'all' | YnItem['category']
 /** Turkum böyiça saralaş: tanlangan turkum va saralangan röyxat */
 export function useRubric(items: YnItem[]) {
   const [cat, setCat] = useState<YnCat>('all')
-  // “Barçasi” — faqat yangiliklar; tabriklar faqat öz rubrikasida
-  const list = cat === 'all' ? items.filter((it) => it.category !== 'tabrik') : items.filter((it) => it.category === cat)
+  // “Barchasi” — hammasi sana bo‘yicha (tabriklar ham), eng yangisi birinchi
+  const list = cat === 'all' ? items : items.filter((it) => it.category === cat)
   return { cat, setCat, list }
 }
 
@@ -55,7 +51,7 @@ export function Rubrics({ items, cat, onPick }: { items: YnItem[]; cat: YnCat; o
   return (
     <div className="chips yn-rub" role="group" aria-label="Rubrikalar">
       <button type="button" aria-pressed={cat === 'all'} onClick={() => onPick('all')}>
-        Barchasi <span>{items.filter((it) => it.category !== 'tabrik').length}</span>
+        Barchasi <span>{items.length}</span>
       </button>
       {cats.map(([k, label]) => (
         <button key={k} type="button" aria-pressed={cat === k} onClick={() => onPick(k)}>

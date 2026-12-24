@@ -46,21 +46,13 @@
 .yn-dot.y { background: var(--yellow); }
 
 .yn-img {
-  position: relative;
-  overflow: hidden;
   border-radius: var(--r-thumb);
-  background: var(--navy-bg);
-  aspect-ratio: 16 / 10;
 }
 .yn-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
   transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .yn a:hover .yn-img img {
-  transform: scale(1.04);
+  transform: scale(1.02);
 }
 .yn-empty {
   display: grid;
@@ -165,40 +157,40 @@ html[data-theme='dark'] .yn-cat {
 .yn-a3-day li.y::before { background: var(--yellow); }
 
 /* =====================  A3 — rasm ustida sarlavha  ===================== */
+/* asosiy yangilik: rasm yuklangan shaklida, yozuv rasm ustiga chiqmaydi */
 .yn-a3-lead > a {
-  position: relative;
-  display: block;
+  display: grid;
+  gap: 22px;
+  padding: 14px 14px 26px;
   border-radius: var(--r-card);
-  overflow: hidden;
-  background: var(--navy-bg);
+  background: var(--card);
+  transition: background 0.2s;
+}
+.yn-a3-lead > a:hover {
+  background: var(--card-h);
 }
 .yn-a3-lead .yn-img {
-  aspect-ratio: 16 / 9;
-  border-radius: 0;
-}
-.yn-a3-lead .yn-img::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(20, 10, 8, 0) 30%, rgba(20, 10, 8, 0.82) 100%);
+  border-radius: calc(var(--r-card) - 14px);
 }
 .yn-a3-lead-bd {
-  position: absolute;
-  inset: auto 0 0;
   display: grid;
   gap: 14px;
-  padding: 32px 36px 32px;
-  color: #fff;
-}
-.yn-a3-lead .yn-when {
-  color: rgba(255, 255, 255, 0.85);
+  align-content: center;
+  padding: 0 16px;
 }
 .yn .yn-a3-lead h3 {
-  max-width: 30ch;
-  color: #fff;
   font-weight: 800;
   font-size: calc(clamp(22px, 2.2vw, 34px) * var(--h-scale));
   line-height: 1.18;
+}
+@media (min-width: 761px) {
+  .yn-a3-lead.tik > a {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    padding-bottom: 14px;
+  }
+  .yn .yn-a3-lead.tik h3 {
+    font-size: calc(clamp(20px, 1.9vw, 28px) * var(--h-scale));
+  }
 }
 .yn-a3-second {
   display: grid;
@@ -306,10 +298,10 @@ html[data-theme='dark'] .yn-cat {
     border-radius: var(--r-thumb);
   }
   .yn-a3-lead .yn-img {
-    aspect-ratio: 4 / 5;
+    border-radius: calc(var(--r-thumb) - 14px);
   }
   .yn-a3-lead-bd {
-    padding: 20px;
+    padding: 0 8px;
   }
 
   .yn-a-feed {
@@ -323,5 +315,16 @@ html[data-theme='dark'] .yn-cat {
   }
   .yn a:hover .yn-img img {
     transform: none;
+  }
+}
+
+/* asosiy yangilikda quti ham rasm shaklida */
+.yn-a3-lead .yn-img {
+  aspect-ratio: var(--quti, 1.4142);
+}
+/* telefonda bitta ustun — har rasm to‘liq o‘z shaklida */
+@media (max-width: 760px) {
+  .yn-a3-second .yn-img {
+    aspect-ratio: var(--quti, 1.4142);
   }
 }

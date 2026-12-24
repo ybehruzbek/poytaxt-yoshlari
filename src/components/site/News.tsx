@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 
 import config from '@payload-config'
 import type { Locale } from '@/i18n/config'
-import { NEWS_ONLY, NEWS_PAGE_SIZE, toNewsCard } from '@/lib/news'
+import { NEWS_AND_GREETINGS, NEWS_PAGE_SIZE, toNewsCard } from '@/lib/news'
 import { getBosh } from '@/lib/cms/sahifalar'
 import { NewsRotator } from './NewsRotator'
 
@@ -19,7 +19,7 @@ export async function News({ locale }: { locale: Locale }) {
     limit: NEWS_PAGE_SIZE,
     sort: '-publishedAt',
     depth: 1,
-    where: { and: [{ _status: { equals: 'published' } }, NEWS_ONLY] },
+    where: { and: [{ _status: { equals: 'published' } }, NEWS_AND_GREETINGS] },
   })
   if (!res.totalDocs) return null
   const { heads } = await getBosh(locale)
