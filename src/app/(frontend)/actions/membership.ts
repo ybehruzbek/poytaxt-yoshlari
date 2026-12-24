@@ -41,7 +41,7 @@ async function suratTayyorla(f: File): Promise<Buffer | null> {
     // oddiy JPEG kichraytirib ochiladi (telefon kamerasi — 50 MP gacha); progressiv yoki 4 kanalli JPEG, PNG va WEBP
     // xotiraga to‘liq yoyiladi — 16 MP gacha
     if ((m.format !== 'jpeg' || m.isProgressive || (m.channels ?? 3) > 3) && (m.width ?? 0) * (m.height ?? 0) > 16_000_000) return null
-    return await im.rotate().resize(600, 800, { fit: 'cover' }).flatten({ background: '#fff' }).jpeg({ quality: 90 }).toBuffer()
+    return await im.rotate().resize(720, 960, { fit: 'cover' }).flatten({ background: '#fff' }).jpeg({ quality: 93 }).toBuffer()
   } catch {
     return null
   }

@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 
 const xato = (status: number) => new Response(null, { status, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } })
 
-/** A’zoning guvohnomasi: old.webp, orqa.webp, guvohnoma.pdf, stori.jpg. Kalitni faqat a’zo va xodimlar biladi. */
+/** A’zoning guvohnomasi: old.webp, orqa.webp, guvohnoma.pdf, guvohnoma-a4.pdf, stori.jpg. Kalitni faqat a’zo va xodimlar biladi. */
 export async function GET(req: Request, ctx: { params: Promise<{ token: string; fayl: string }> }) {
   const { token, fayl } = await ctx.params
   const f = Object.hasOwn(FAYLLAR, fayl) ? FAYLLAR[fayl] : null
@@ -30,7 +30,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
         'Content-Type': f.tur,
         'Cache-Control': 'private, no-store',
         'X-Robots-Tag': 'noindex',
-        'Content-Disposition': `${yuklash ? 'attachment' : 'inline'}; filename="${fayl.startsWith('stori') ? 'stori' : 'guvohnoma'}-${m.certNo}${kengaytma}"`,
+        'Content-Disposition': `${yuklash ? 'attachment' : 'inline'}; filename="${fayl.startsWith('stori') ? 'stori' : 'guvohnoma'}-${m.certNo}${fayl.includes('-a4') ? '-A4' : ''}${kengaytma}"`,
       },
     })
   } catch (err) {

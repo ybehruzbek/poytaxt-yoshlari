@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { OTTLAR } from '@/config/ottlar'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, yosh } from '@/lib/guvohnoma/muddat'
-import { rasmlarPdf } from '@/lib/guvohnoma/pdf'
+import { a4Pdf, kartaPdf } from '@/lib/guvohnoma/pdf'
 import { qrKod } from '@/lib/guvohnoma/qr'
 
 describe('guvohnoma: sana va muddat', () => {
@@ -55,10 +55,12 @@ describe('guvohnoma: fayllar', () => {
     expect(() => qrKod('x'.repeat(200))).toThrow()
   })
   it('PDF jadvali obyektlar joyiga to‘g‘ri ko‘rsatadi', () => {
-    const b = rasmlarPdf([1, 2].map(() => ({ jpeg: Buffer.from([0xff, 0xd8, 0xff, 0xd9]), w: 1, h: 1 })), { w: 85.6, h: 54 }, 'A’zolik')
-    const t = b.toString('latin1')
-    const joylar = [...t.matchAll(/^(\d{10}) 00000 n /gm)].map((x) => Number(x[1]))
-    expect(joylar).toHaveLength(9)
-    joylar.forEach((j, i) => expect(t.slice(j).startsWith(`${i + 1} 0 obj`)).toBe(true))
+    const r = { jpeg: Buffer.from([0xff, 0xd8, 0xff, 0xd9]), w: 1, h: 1 }
+    for (const [b, soni] of [[kartaPdf([r, r], 'A’zolik'), 9], [a4Pdf([r, r], 'A’zolik'), 7]] as const) {
+      const t = b.toString('latin1')
+      const joylar = [...t.matchAll(/^(\d{10}) 00000 n /gm)].map((x) => Number(x[1]))
+      expect(joylar).toHaveLength(soni)
+      joylar.forEach((j, i) => expect(t.slice(j).startsWith(`${i + 1} 0 obj`)).toBe(true))
+    }
   })
 })

@@ -12,7 +12,7 @@ import type { Membership } from '@/payload-types'
 
 import { type Daraja, FUQAROLIK, isDaraja } from './daraja'
 import { nuqtali } from './muddat'
-import { rasmlarPdf } from './pdf'
+import { a4Pdf, kartaPdf } from './pdf'
 import { qrKod } from './qr'
 import joy from './shablon/joy.json'
 
@@ -22,7 +22,9 @@ import joy from './shablon/joy.json'
  */
 const W = 856
 const H = 540
-const Z = 2 // shablonlar 2× o‘lchamda
+/** Chizish aniqligi: ekran uchun 2× (508 dpi), chop etish uchun 3× (762 dpi — karta printerlaridan yuqori) */
+const EKRAN = 2
+const BOSMA = 3
 const ASOS = path.join(process.cwd(), 'src/lib/guvohnoma')
 const SURATLAR = path.join(process.cwd(), 'private-uploads/azo-suratlari')
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
@@ -30,7 +32,7 @@ const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').rep
 type Joy = { x: number; y: number; w: number; h: number; fs: number; lh: number }
 const J = joy as unknown as Record<string, Record<string, Joy>>
 
-const shablon = (tur: string, d: Daraja) => path.join(ASOS, 'shablon', `${tur}-${d}.webp`)
+const shablon = (tur: string, d: Daraja, Z = EKRAN) => path.join(ASOS, 'shablon', `${Z === BOSMA ? 'bosma-' : ''}${tur}-${d}.webp`)
 
 let shriftlar: Promise<{ name: string; data: Buffer; weight: 600 | 700; style: 'normal' }[]> | null = null
 const shrift = () =>
@@ -51,7 +53,7 @@ const katta = (s: string) => yangi(s).toUpperCase()
 /** Bir qatorga sig‘diradigan harf o‘lchami (Inter bosh harflarining o‘rtacha kengligi bo‘yicha) */
 const sigdir = (matn: string, fs: number, eni: number) => Math.max(fs * 0.5, Math.min(fs, eni / Math.max(1, [...matn].length * 0.7)))
 
-function Qator({ j, matn, eni, ong, qalin }: { j: Joy; matn: string; eni?: number; ong?: boolean; qalin?: boolean }) {
+function Qator({ Z, j, matn, eni, ong, qalin }: { Z: number; j: Joy; matn: string; eni?: number; ong?: boolean; qalin?: boolean }) {
   const w = eni ?? j.w
   const st: CSSProperties = {
     position: 'absolute',
@@ -71,7 +73,7 @@ function Qator({ j, matn, eni, ong, qalin }: { j: Joy; matn: string; eni?: numbe
 }
 
 /** Matn qatlami: shaffof PNG */
-async function qatlam(ich: ReactElement): Promise<Buffer> {
+async function qatlam(ich: ReactElement, Z: number): Promise<Buffer> {
   const r = new ImageResponse(ich, { width: W * Z, height: H * Z, fonts: await shrift() })
   return Buffer.from(await r.arrayBuffer())
 }
@@ -82,7 +84,7 @@ const Varaq = ({ children }: { children: React.ReactNode }) => (
 
 const darajasi = (m: Membership): Daraja => (isDaraja(m.level) ? m.level : 'azo')
 
-async function suratOqi(m: Membership, j: Joy): Promise<Buffer | null> {
+async function suratOqi(m: Membership, j: Joy, Z: number): Promise<Buffer | null> {
   const id = typeof m.photo === 'object' ? m.photo?.id : m.photo
   if (!id) return null
   const { getPayload } = await import('payload')
@@ -100,9 +102,9 @@ async function suratOqi(m: Membership, j: Joy): Promise<Buffer | null> {
   }
 }
 
-/** Old tomoni, 1712 × 1080 */
-async function old(m: Membership): Promise<Buffer> {
-  const surat = await suratOqi(m, J.suratli.surat)
+/** Old tomoni: 1712 × 1080, chop etish uchun 2568 × 1620 */
+async function old(m: Membership, Z = EKRAN): Promise<Buffer> {
+  const surat = await suratOqi(m, J.suratli.surat, Z)
   const tur = surat ? 'suratli' : 'suratsiz'
   const j = J[tur]
   const eniIsm = surat ? 226 : 400
@@ -112,14 +114,14 @@ async function old(m: Membership): Promise<Buffer> {
   const tfs = n <= 90 ? j.tashkilot.fs : n <= 130 ? 16 : 13.5
   const matn = await qatlam(
     <Varaq>
-      <Qator j={j.familiya} matn={katta(m.lastName ?? '')} eni={eniIsm} qalin={!surat} />
-      <Qator j={j.ism} matn={katta(m.firstName ?? '')} eni={eniIsm} qalin={!surat} />
-      <Qator j={j.ota} matn={katta(m.patronymic || '—')} eni={eniIsm} qalin={!surat} />
-      <Qator j={j.raqam} matn={m.certNo ?? ''} />
-      <Qator j={j.tugilgan} matn={nuqtali(m.birthDate)} />
-      <Qator j={j.fuqarolik} matn={katta(fuq.karta)} eni={surat ? 236 : 214} />
-      <Qator j={j.berilgan} matn={nuqtali(m.certIssuedAt)} ong={!!surat} />
-      <Qator j={j.amal} matn={nuqtali(m.certValidUntil)} ong={!!surat} />
+      <Qator Z={Z} j={j.familiya} matn={katta(m.lastName ?? '')} eni={eniIsm} qalin={!surat} />
+      <Qator Z={Z} j={j.ism} matn={katta(m.firstName ?? '')} eni={eniIsm} qalin={!surat} />
+      <Qator Z={Z} j={j.ota} matn={katta(m.patronymic || '—')} eni={eniIsm} qalin={!surat} />
+      <Qator Z={Z} j={j.raqam} matn={m.certNo ?? ''} />
+      <Qator Z={Z} j={j.tugilgan} matn={nuqtali(m.birthDate)} />
+      <Qator Z={Z} j={j.fuqarolik} matn={katta(fuq.karta)} eni={surat ? 236 : 214} />
+      <Qator Z={Z} j={j.berilgan} matn={nuqtali(m.certIssuedAt)} ong={!!surat} />
+      <Qator Z={Z} j={j.amal} matn={nuqtali(m.certValidUntil)} ong={!!surat} />
       <div
         style={{
           position: 'absolute',
@@ -139,8 +141,9 @@ async function old(m: Membership): Promise<Buffer> {
         {tashkilot}
       </div>
     </Varaq>,
+    Z,
   )
-  return sharp(shablon(tur, darajasi(m)))
+  return sharp(shablon(tur, darajasi(m), Z))
     .composite([...(surat ? [{ input: surat, left: Math.round(j.surat.x * Z), top: Math.round(j.surat.y * Z) }] : []), { input: matn }])
     .png({ compressionLevel: 1 })
     .toBuffer()
@@ -149,8 +152,8 @@ async function old(m: Membership): Promise<Buffer> {
 /** QR koddagi havola: ochiq tekshiruv sahifasi */
 export const tekshiruvHavolasi = (kod: string) => `${SITE}/uz/tekshiruv/${kod}`
 
-/** Orqa tomoni, 1712 × 1080 */
-async function orqa(m: Membership): Promise<Buffer> {
+/** Orqa tomoni */
+async function orqa(m: Membership, Z = EKRAN): Promise<Buffer> {
   const j = J.orqa
   const q = qrKod(tekshiruvHavolasi(m.certCode ?? ''))
   const n = q.length
@@ -159,10 +162,11 @@ async function orqa(m: Membership): Promise<Buffer> {
   const kod = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${tomon}" height="${tomon}" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path fill="#10243a" d="${yol}"/></svg>`)
   const matn = await qatlam(
     <Varaq>
-      <Qator j={j.raqam} matn={m.certNo ?? ''} />
+      <Qator Z={Z} j={j.raqam} matn={m.certNo ?? ''} />
     </Varaq>,
+    Z,
   )
-  return sharp(shablon('orqa', darajasi(m)))
+  return sharp(shablon('orqa', darajasi(m), Z))
     .composite([{ input: kod, left: Math.round(j.qr.x * Z), top: Math.round(j.qr.y * Z) }, { input: matn }])
     .png({ compressionLevel: 1 })
     .toBuffer()
@@ -178,13 +182,14 @@ async function plakat(m: Membership): Promise<Buffer> {
   return sharp(shablon('plakat', darajasi(m))).composite([{ input: karta, left: Math.round(j.x), top: Math.round(j.y) }]).jpeg({ quality: 92, chromaSubsampling: '4:4:4' }).toBuffer()
 }
 
-/** Yuklab olinadigan PDF: 2 sahifa, bank kartasi o‘lchamida */
-async function pdf(m: Membership): Promise<Buffer> {
-  const jpeg = (b: Buffer) => sharp(b).flatten({ background: '#fff' }).jpeg({ quality: 94, chromaSubsampling: '4:4:4' }).toBuffer()
-  const o = await jpeg(await old(m))
-  const r = await jpeg(await orqa(m))
-  return rasmlarPdf([o, r].map((x) => ({ jpeg: x, w: W * Z, h: H * Z })), { w: 85.6, h: 54 }, `A’zolik guvohnomasi ${m.certNo}`)
+/** Chop etish uchun ikkala tomon, 762 dpi */
+async function bosma(m: Membership) {
+  const jpeg = async (b: Buffer) => ({ jpeg: await sharp(b).flatten({ background: '#fff' }).withMetadata({ density: 762 }).jpeg({ quality: 97, chromaSubsampling: '4:4:4' }).toBuffer(), w: W * BOSMA, h: H * BOSMA })
+  const o = await jpeg(await old(m, BOSMA))
+  const r = await jpeg(await orqa(m, BOSMA))
+  return [o, r] as [typeof o, typeof r]
 }
+const sarlavha = (m: Membership) => `A’zolik guvohnomasi ${m.certNo}`
 
 const web = (b: Buffer) => sharp(b).webp({ quality: 88 }).toBuffer()
 
@@ -192,6 +197,7 @@ const web = (b: Buffer) => sharp(b).webp({ quality: 88 }).toBuffer()
 export const FAYLLAR: Record<string, { tur: string; chiz: (m: Membership) => Promise<Buffer> }> = {
   'old.webp': { tur: 'image/webp', chiz: async (m) => web(await old(m)) },
   'orqa.webp': { tur: 'image/webp', chiz: async (m) => web(await orqa(m)) },
-  'guvohnoma.pdf': { tur: 'application/pdf', chiz: pdf },
+  'guvohnoma.pdf': { tur: 'application/pdf', chiz: async (m) => kartaPdf(await bosma(m), sarlavha(m)) },
+  'guvohnoma-a4.pdf': { tur: 'application/pdf', chiz: async (m) => a4Pdf(await bosma(m), sarlavha(m)) },
   'stori.jpg': { tur: 'image/jpeg', chiz: plakat },
 }

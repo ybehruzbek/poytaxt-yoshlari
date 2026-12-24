@@ -3,6 +3,7 @@
  * joylashuvi (joy.json) va saytdagi namunalar. Tasdiqlangan dizayn, 2026-12-24.
  *
  * Dizayn o‘zgarsa:  CHROME=/chrome/yo‘li pnpm exec tsx scripts/guvohnoma/shablon.ts
+ * `bosma-*` — chop etish uchun 3× (762 dpi), qolganlari ekran uchun 2×.
  * Natija: src/lib/guvohnoma/shablon/*.webp + joy.json, public/img/guvohnoma/*.webp
  *
  * O‘zbekcha matn shu yerda joriy alifboda yoziladi, rasmga YANGI alifboda (Ö Ğ Ş Ç) chiqadi;
@@ -150,10 +151,11 @@ async function main() {
   fs.mkdirSync(CHIQ, { recursive: true })
   fs.mkdirSync(NAMUNA, { recursive: true })
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined })
-  const p = await b.newPage({ viewport: { width: 1100, height: 1950 }, deviceScaleFactor: 2 })
+  const ekran = await b.newPage({ viewport: { width: 1100, height: 1950 }, deviceScaleFactor: 2 })
+  const bosma = await b.newPage({ viewport: { width: 1100, height: 1950 }, deviceScaleFactor: 3 })
   const joy: Record<string, Record<string, Joy>> = {}
 
-  async function chiz(tur: string, d: Daraja, cls: string, ich: string, namuna = false) {
+  async function chiz(tur: string, d: Daraja, cls: string, ich: string, namuna = false, p = ekran) {
     await p.setContent(
       `<!DOCTYPE html><html lang="uz"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap"><style>${CSS}</style><div id="x" class="${cls} ${namuna ? '' : 'shablon'}">${ich}${namuna ? '<i class="nam" style="font-style:normal">NAMUNA</i>' : ''}</div></html>`,
       { waitUntil: 'networkidle' },
@@ -169,6 +171,10 @@ async function main() {
     await p.evaluate((v) => (window as unknown as { __n: Text[] }).__n.forEach((n, i) => (n.data = v[i])), matnlar.map(toYangiAlifbo))
     await p.evaluate(() => document.fonts.ready.then(() => null))
     const el = p.locator('#x')
+    if (p === bosma) {
+      await sharp(await el.screenshot({ scale: 'device' })).webp({ quality: 95, effort: 6 }).toFile(path.join(CHIQ, `bosma-${tur}-${d.k}.webp`))
+      return
+    }
     if (!namuna)
       joy[tur] = await el.evaluate((k) => {
         const K = k.getBoundingClientRect()
@@ -189,6 +195,9 @@ async function main() {
     await chiz('suratli', d, 'karta suratli', old(d, true))
     await chiz('suratsiz', d, 'karta suratsiz', old(d, false))
     await chiz('orqa', d, 'karta orqa', orqa(d))
+    await chiz('suratli', d, 'karta suratli', old(d, true), false, bosma)
+    await chiz('suratsiz', d, 'karta suratsiz', old(d, false), false, bosma)
+    await chiz('orqa', d, 'karta orqa', orqa(d), false, bosma)
     await chiz('plakat', d, 'plakat', plakat(d))
     await chiz('namuna', d, 'karta suratli', old(d, true), true)
   }

@@ -115,7 +115,7 @@ Ilova `Dockerfile` orqali yiğiladi (Next.js standalone). Dokploy'da ilova turi 
 
 ## A’zolik guvohnomasi
 
-Saytdagi “A’zo bo‘lish” shakli yuborilishi bilan a’zoga guvohnoma beriladi: old va orqa tomoni, PDF va stori uchun rasm. Guvohnoma raqami `2026-00001` tartibida avtomatik qo‘yiladi, har yili 1 dan boshlanadi. Oddiy a’zolik uchun xodim tasdig‘i talab qilinmaydi: ariza “Qabul qilindi” holatida tushadi va QR tekshiruvida guvohnoma darhol “Haqiqiy” deb ko‘rinadi.
+Saytdagi “A’zo bo‘lish” shakli yuborilishi bilan a’zoga guvohnoma beriladi: old va orqa tomoni, chop etish uchun ikki xil PDF va stori uchun rasm. Guvohnoma raqami `2026-00001` tartibida avtomatik qo‘yiladi, har yili 1 dan boshlanadi. Oddiy a’zolik uchun xodim tasdig‘i talab qilinmaydi: ariza “Qabul qilindi” holatida tushadi va QR tekshiruvida guvohnoma darhol “Haqiqiy” deb ko‘rinadi.
 
 Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanlash**.
 
@@ -126,7 +126,8 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 | “A’zo uchun havola” | A’zo havolasini yo‘qotsa, unga qayta yuboriladi. Havola shaxsiy, boshqalarga berilmaydi |
 | Arizani o‘chirish (administrator) | Ariza bilan birga surat ham o‘chadi, guvohnoma ishlamay qoladi |
 
-- Telegram boti ulangan bo‘lsa, a’zo arizada Telegram hisobini tasdiqlaydi, guvohnoma (rasm, PDF, stori rasmi) unga bot orqali ham boradi.
+- Chop etish: “Karta uchun PDF” bosmaxona va karta printeri uchun (85,6 × 54 mm, 2 sahifa), “A4 varaq uchun PDF” oddiy printer uchun. A4 varaq 100% o‘lchamda chop etiladi, belgilar bo‘yicha qirqiladi va o‘rtasidan bukiladi. Ikkalasining aniqligi 762 dpi.
+- Telegram boti ulangan bo‘lsa, a’zo arizada Telegram hisobini tasdiqlaydi, guvohnoma (rasm, ikki xil PDF, stori rasmi) unga bot orqali ham boradi.
 - A’zolarning suratlari `private-uploads/azo-suratlari` papkasida, ochiq kirishsiz saqlanadi (`/app/private-uploads` volume’i).
 - Dizayn o‘zgarsa: `scripts/guvohnoma/shablon.ts` (ichida yo‘riqnoma bor).
 

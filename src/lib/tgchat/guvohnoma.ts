@@ -13,7 +13,7 @@ import { db, faylYubor, matnYubor } from './yozish'
 
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 
-/** Guvohnomani a’zoning Telegramiga yuboradi: rasm va shaxsiy havola, PDF, stori rasmi. Xato bo‘lsa, ariza buzilmaydi. */
+/** Guvohnomani a’zoning Telegramiga yuboradi: rasm va shaxsiy havola, ikki xil PDF, stori rasmi. Xato bo‘lsa, ariza buzilmaydi. */
 export async function guvohnomaYubor(id: number, kirish: string): Promise<boolean> {
   if (!botYoqilgan()) return false
   try {
@@ -28,7 +28,8 @@ export async function guvohnomaYubor(id: number, kirish: string): Promise<boolea
       { data: await navbatda(() => sharp(rasm).jpeg({ quality: 92 }).toBuffer()), nom: `guvohnoma-${m.certNo}.jpg`, tur: 'image/jpeg', rasm: true },
       `${kirish}\n\nGuvohnoma raqami: ${m.certNo}\nGuvohnoma sahifangiz: ${SITE}/uz/guvohnoma/${m.certToken}\n\nHavola shaxsiy, uni boshqalarga bermang.`,
     )
-    await faylYubor(chat, { data: await chiz('guvohnoma.pdf'), nom: `guvohnoma-${m.certNo}.pdf`, tur: 'application/pdf' }, 'Guvohnoma, chop etish uchun')
+    await faylYubor(chat, { data: await chiz('guvohnoma.pdf'), nom: `guvohnoma-${m.certNo}.pdf`, tur: 'application/pdf' }, 'Karta printeri yoki bosmaxona uchun PDF: 85,6 × 54 mm.')
+    await faylYubor(chat, { data: await chiz('guvohnoma-a4.pdf'), nom: `guvohnoma-${m.certNo}-A4.pdf`, tur: 'application/pdf' }, 'Oddiy printer uchun A4 varaq. 100% o‘lchamda chop eting, belgilar bo‘yicha qirqib, o‘rtasidan buking.')
     await faylYubor(chat, { data: await chiz('stori.jpg'), nom: `stori-${m.certNo}.jpg`, tur: 'image/jpeg' }, 'Stori uchun rasm. Unda tug‘ilgan sanangiz va guvohnoma raqamingiz ko‘rinadi.')
     return true
   } catch (e) {
