@@ -38,9 +38,9 @@ function sweep(b: Bucket, now: number) {
 /**
  * @param scope   funksiya nomi: 'appeal' (murojaatlar: 5 / 60), 'text-error' (matndagi xato: 10 / 120),
  *                'membership' (a’zolik arizalari: 20 / 300 — bir OTT tarmog‘idagi talabalar bitta IP’dan chiqadi), 'rating' (maqola baholari: 20 / 600),
- *                'guvohnoma' (guvohnoma rasmlari: 60 / 1200), 'tekshiruv' (QR tekshiruvi: 60 / 3000)
+ *                'guvohnoma' (guvohnoma rasmlari: 60 / 1200), 'tekshiruv' (QR tekshiruvi: 60 / 3000), 'telegram' (tasdiqlash: 60 / 900)
  */
-export function rateLimited(ip: string, scope: 'appeal' | 'text-error' | 'membership' | 'volunteer' | 'rating' | 'guvohnoma' | 'tekshiruv' = 'appeal'): boolean {
+export function rateLimited(ip: string, scope: 'appeal' | 'text-error' | 'membership' | 'volunteer' | 'rating' | 'guvohnoma' | 'tekshiruv' | 'telegram' = 'appeal'): boolean {
   const b =
     scope === 'appeal'
       ? bucket(scope, 5, 60)
@@ -54,7 +54,9 @@ export function rateLimited(ip: string, scope: 'appeal' | 'text-error' | 'member
             ? bucket(scope, 60, 1200)
             : scope === 'tekshiruv'
               ? bucket(scope, 60, 3000)
-              : bucket(scope, 10, 120)
+              : scope === 'telegram'
+                ? bucket(scope, 60, 900)
+                : bucket(scope, 10, 120)
   const now = Date.now()
 
   // 1) funksiya chegarasi — IP'ga bog'liq emas

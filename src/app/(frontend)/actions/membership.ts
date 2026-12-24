@@ -1,6 +1,7 @@
 'use server'
 
 import { headers } from 'next/headers'
+import { after } from 'next/server'
 import { getPayload } from 'payload'
 import sharp from 'sharp'
 
@@ -10,9 +11,12 @@ import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod, yangiRaqam, yangiToken } from '@/lib/guvohnoma/raqam'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
+import { botYoqilgan } from '@/lib/tgchat/api'
+import { guvohnomaYubor } from '@/lib/tgchat/guvohnoma'
+import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
-export type MemberField = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'citizenship' | 'phone' | 'email' | 'place' | 'photo' | 'agree' | 'consent'
+export type MemberField = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'citizenship' | 'phone' | 'email' | 'place' | 'telegram' | 'photo' | 'agree' | 'consent'
 export type MemberState = {
   ok: boolean
   message: string
@@ -32,6 +36,8 @@ async function suratTayyorla(f: File): Promise<Buffer | null> {
     const im = sharp(Buffer.from(await f.arrayBuffer()), { limitInputPixels: 50_000_000 })
     const m = await im.metadata()
     if (!['jpeg', 'png', 'webp'].includes(m.format ?? '') || Math.min(m.width ?? 0, m.height ?? 0) < 300) return null
+    // juda cho‘zilgan rasm 3×4 suratga yaramaydi va ochilganda kichraymaydi (xotira)
+    if (Math.max(m.width ?? 0, m.height ?? 0) > 3 * Math.min(m.width ?? 0, m.height ?? 0)) return null
     // oddiy JPEG kichraytirib ochiladi (telefon kamerasi — 50 MP gacha); progressiv yoki 4 kanalli JPEG, PNG va WEBP
     // xotiraga to‘liq yoyiladi — 16 MP gacha
     if ((m.format !== 'jpeg' || m.isProgressive || (m.channels ?? 3) > 3) && (m.width ?? 0) * (m.height ?? 0) > 16_000_000) return null
@@ -74,6 +80,9 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160)
     errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
   if (place.length < 3 || place.length > 200) errors.place = 'O‘qish yoki ish joyingizni ko‘rsating.'
+  // bot ulangan bo‘lsa, Telegram tasdig‘i majburiy: guvohnoma darhol berilgani uchun soxta arizalarni cheklaydi
+  const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
+  if (botYoqilgan() && !tgTasdiq) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
   if (fd.get('agree') !== 'on') errors.agree = 'Ustav bilan tanishganingizni tasdiqlang.'
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
 
@@ -118,7 +127,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
       })
       suratId = s.id
     }
-    await payload.create({
+    const ariza = await payload.create({
       collection: 'memberships',
       data: {
         // oddiy a’zolik avtomatik qabul qilinadi; takroriy ariza xodimga belgilab ko‘rsatiladi
@@ -134,6 +143,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
         email,
         place,
         photo: suratId,
+        tgChat: tgTasdiq?.chat.id,
         level: 'azo',
         certNo: await yangiRaqam(payload, Number(bugun.slice(0, 4))),
         certIssuedAt: bugun,
@@ -143,6 +153,11 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
       },
       overrideAccess: true,
     })
+    // guvohnoma Telegramga javobdan keyin yuboriladi — odam sahifani kutib qolmaydi
+    if (tgTasdiq) {
+      await tgTasdiq.ishlat()
+      after(() => guvohnomaYubor(ariza.id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.'))
+    }
     return { ok: true, token, message: 'Arizangiz qabul qilindi.' }
   } catch (err) {
     logError('a’zolik', err)

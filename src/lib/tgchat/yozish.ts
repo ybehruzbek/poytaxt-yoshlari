@@ -1,0 +1,74 @@
+import 'server-only'
+
+import config from '@payload-config'
+import { sql } from '@payloadcms/db-postgres'
+import { getPayload } from 'payload'
+
+import type { TgChat, TgMessage } from '@/payload-types'
+
+import { tg, TgXato } from './api'
+
+export const db = () => getPayload({ config })
+const drizzle = async () => ((await db()).db as unknown as { drizzle: { execute: (q: unknown) => Promise<unknown> } }).drizzle
+
+type Kind = NonNullable<TgMessage['fileKind']>
+type Yozuv = { dir: 'in' | 'out' | 'tizim'; text?: string; fileId?: string; fileName?: string; fileKind?: Kind; by?: string; key?: string }
+
+/** Xabarni suhbatga yozadi; shu xabar allaqachon yozilgan bo‘lsa (Telegram qayta yuborsa) — false */
+export async function yoz(chat: number, x: Yozuv): Promise<boolean> {
+  const payload = await db()
+  if (x.key) {
+    const bor = await payload.count({ collection: 'tg-messages', where: { key: { equals: x.key } }, overrideAccess: true })
+    if (bor.totalDocs) return false
+  }
+  await payload.create({ collection: 'tg-messages', data: { chat, ...x }, overrideAccess: true })
+  if (x.dir === 'tizim') return true
+  const qisqa = (x.text || x.fileName || 'Fayl').replace(/\s+/g, ' ').slice(0, 160)
+  const d = await drizzle()
+  // o‘qilmaganlar soni bitta amal bilan oshiriladi (bir vaqtda kelgan xabarlar yo‘qolmaydi); yangi xabar suhbatni qayta ochadi
+  await d.execute(
+    x.dir === 'in'
+      ? sql`UPDATE "tg_chats" SET "unread" = COALESCE("unread", 0) + 1, "closed" = false, "last_text" = ${qisqa}, "last_at" = now() WHERE "id" = ${chat}`
+      : sql`UPDATE "tg_chats" SET "last_text" = ${qisqa}, "last_at" = now() WHERE "id" = ${chat}`,
+  )
+  return true
+}
+
+type Yuborilgan = { message_id: number; document?: { file_id: string }; photo?: { file_id: string }[] }
+
+async function bloklandi(chat: number, e: unknown) {
+  if (e instanceof TgXato && e.kod === 403) await (await db()).update({ collection: 'tg-chats', id: chat, data: { blocked: true }, overrideAccess: true }).catch(() => null)
+}
+
+/** Matn yuborish. `by` — xodim ismi; bo‘lmasa, botning avtomatik xabari */
+export async function matnYubor(chat: TgChat, text: string, by?: string): Promise<void> {
+  try {
+    const m = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text, link_preview_options: { is_disabled: true } })
+    await yoz(chat.id, { dir: 'out', text, by, key: `${chat.chatId}:${m.message_id}` })
+  } catch (e) {
+    await bloklandi(chat.id, e)
+    throw e
+  }
+}
+
+export async function faylYubor(chat: TgChat, f: { data: Buffer; nom: string; tur: string; rasm?: boolean }, izoh?: string, by?: string): Promise<void> {
+  const fd = new FormData()
+  fd.set('chat_id', chat.chatId)
+  if (izoh) fd.set('caption', izoh.slice(0, 1024))
+  fd.set(f.rasm ? 'photo' : 'document', new Blob([new Uint8Array(f.data)], { type: f.tur }), f.nom)
+  try {
+    const m = await tg<Yuborilgan>(f.rasm ? 'sendPhoto' : 'sendDocument', fd, 60_000)
+    await yoz(chat.id, {
+      dir: 'out',
+      text: izoh,
+      fileId: f.rasm ? m.photo?.at(-1)?.file_id : m.document?.file_id,
+      fileName: f.nom,
+      fileKind: f.rasm ? 'rasm' : 'fayl',
+      by,
+      key: `${chat.chatId}:${m.message_id}`,
+    })
+  } catch (e) {
+    await bloklandi(chat.id, e)
+    throw e
+  }
+}

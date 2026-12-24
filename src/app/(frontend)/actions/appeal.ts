@@ -1,12 +1,15 @@
 'use server'
 
 import { headers } from 'next/headers'
+import { after } from 'next/server'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
 import { APPEAL_FILE_MAX, APPEAL_FILE_TYPES, APPEAL_TYPES } from '@/collections/Appeals'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
+import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 
 export type AppealField = 'type' | 'name' | 'phone' | 'email' | 'message' | 'file'
 export type AppealState = {
@@ -65,7 +68,10 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
       })
       fileId = doc.id as number
     }
-    await payload.create({
+    // Telegram ixtiyoriy: murojaat usiz ham qabul qilinadi
+    const tgToken = str(fd, 'tgToken')
+    const tgTasdiq = tgToken ? await tasdiqlangan(tgToken).catch(() => null) : null
+    const murojaat = await payload.create({
       collection: 'appeals',
       data: {
         type: type as (typeof APPEAL_TYPES)[number]['value'],
@@ -75,9 +81,15 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
         email,
         message,
         ...(fileId ? { file: fileId } : {}),
+        tgChat: tgTasdiq?.chat.id,
       },
       overrideAccess: true,
     })
+    if (tgTasdiq) {
+      await tgTasdiq.ishlat()
+      after(() => xabarBer(tgTasdiq.chat.id, `Murojaatingiz qabul qilindi. Raqami: ${murojaat.id}. Javob shu yerga yuboriladi, qo‘shimcha savolingizni ham shu yerga yozishingiz mumkin.`))
+      return { ok: true, message: 'Murojaatingiz qabul qilindi. Javob Telegram orqali beriladi.' }
+    }
     return { ok: true, message: 'Murojaatingiz qabul qilindi. Javob ko‘rsatilgan telefon yoki elektron pochta orqali beriladi.' }
   } catch (err) {
     logError('murojaat', err)

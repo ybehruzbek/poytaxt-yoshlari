@@ -25,7 +25,7 @@ export type Fuqarolik = (typeof FUQAROLIK)[number]['v']
  */
 export type Holat = 'haqiqiy' | 'muddati' | 'bekor'
 export const HOLAT: Record<Holat, { t: string; d: string }> = {
-  haqiqiy: { t: 'Haqiqiy', d: 'Guvohnoma O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy sayti (yoshkent.uz) orqali berilgan.' },
+  haqiqiy: { t: 'Haqiqiy', d: 'Guvohnoma O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy sayti (yoshkent.uz) orqali berilgan. Egasining shaxsi shaxsni tasdiqlovchi hujjat bilan solishtiriladi.' },
   muddati: { t: 'Muddati tugagan', d: 'Guvohnomaning amal qilish muddati tugagan.' },
   bekor: { t: 'Haqiqiy emas', d: 'Guvohnoma bekor qilingan.' },
 }

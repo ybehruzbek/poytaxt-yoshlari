@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from 'react'
 
 import { type AppealField, type AppealState, submitAppeal } from '@/app/(frontend)/actions/appeal'
+import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 const MAX = 10 * 1024 * 1024
@@ -13,6 +14,7 @@ export function AppealForm() {
   const formRef = useRef<HTMLFormElement>(null)
   const [state, setState] = useState<AppealState | null>(null)
   const [fileName, setFileName] = useState('')
+  const [son, setSon] = useState(0) // yuborilgach, Telegram bloki boshidan ochiladi
   const [pending, start] = useTransition()
   const err = (f: AppealField) => state?.errors?.[f]
 
@@ -37,6 +39,7 @@ export function AppealForm() {
       if (res.ok) {
         form.reset()
         setFileName('')
+        setSon((n) => n + 1)
       }
     })
   }
@@ -106,6 +109,8 @@ export function AppealForm() {
         <textarea name="message" rows={3} required maxLength={4000} placeholder="Murojaat mazmunini bayon qiling" {...field('message')} />
         {errEl('message')}
       </label>
+
+      <TelegramTasdiq key={son} izoh="Ixtiyoriy. Tasdiqlasangiz, javob Telegramingizga keladi." />
 
       <label className={`cb-file${fileName ? ' has' : ''}`}>
         <input

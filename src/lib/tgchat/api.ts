@@ -1,0 +1,60 @@
+import 'server-only'
+
+/**
+ * Yozishmalar boti (Telegram Bot API). Kanalga yangilik yuboradigan botdan (TG_BOT_TOKEN) alohida:
+ *   TG_CHAT_BOT_TOKEN — @BotFather bergan token. Bo‘lmasa, Telegram qismi saytda ko‘rinmaydi, qolgani ishlayveradi.
+ *   TG_API            — faqat lokal sinov uchun soxta server manzili.
+ */
+const TOKEN = () => process.env.TG_CHAT_BOT_TOKEN?.trim() ?? ''
+const API = () => (process.env.NODE_ENV !== 'production' && process.env.TG_API?.trim()) || 'https://api.telegram.org'
+
+export const botYoqilgan = () => /^\d+:[\w-]{20,}$/.test(TOKEN())
+
+export class TgXato extends Error {
+  constructor(
+    public kod: number,
+    matn: string,
+  ) {
+    super(matn)
+    this.name = 'TgXato'
+  }
+}
+
+/** Bot API amali. Xato matnida token bo‘lmaydi. */
+export async function tg<T = unknown>(amal: string, body?: Record<string, unknown> | FormData, kutish = 20_000): Promise<T> {
+  if (!botYoqilgan()) throw new TgXato(0, 'Bot ulanmagan')
+  const form = body instanceof FormData
+  let r: Response
+  try {
+    r = await fetch(`${API()}/bot${TOKEN()}/${amal}`, {
+      method: 'POST',
+      headers: form ? undefined : { 'Content-Type': 'application/json' },
+      body: form ? body : JSON.stringify(body ?? {}),
+      signal: AbortSignal.timeout(kutish),
+      cache: 'no-store',
+    })
+  } catch {
+    throw new TgXato(0, `${amal}: Telegram bilan aloqa yo‘q`)
+  }
+  const j = (await r.json().catch(() => null)) as { ok?: boolean; result?: T; description?: string } | null
+  if (!j?.ok) throw new TgXato(r.status, `${amal}: ${j?.description ?? r.status}`)
+  return j.result as T
+}
+
+/** Odam yuborgan faylni Telegram serveridan oqim sifatida oladi (token brauzerga chiqmaydi) */
+export async function tgFayl(fileId: string): Promise<Response> {
+  const f = await tg<{ file_path?: string }>('getFile', { file_id: fileId })
+  if (!f.file_path || f.file_path.includes('..')) throw new TgXato(404, 'Fayl topilmadi')
+  const r = await fetch(`${API()}/file/bot${TOKEN()}/${f.file_path}`, { signal: AbortSignal.timeout(60_000), cache: 'no-store' })
+  if (!r.ok) throw new TgXato(r.status, 'Fayl olinmadi')
+  return r
+}
+
+let nom: Promise<string> | null = null
+export const botNomi = () =>
+  (nom ??= tg<{ username: string }>('getMe')
+    .then((x) => x.username)
+    .catch((e) => {
+      nom = null
+      throw e
+    }))

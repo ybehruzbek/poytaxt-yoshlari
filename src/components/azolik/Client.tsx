@@ -6,6 +6,7 @@ import { type MemberField, type MemberState, submitMembership } from '@/app/(fro
 import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
 import { NET_ERR, safeCall } from '@/lib/net'
 
+import { TelegramTasdiq } from '../telegram/TelegramTasdiq'
 import { SuratNamuna } from './SuratNamuna'
 
 const MAX_YEAR = new Date().getFullYear() - 14
@@ -186,7 +187,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
   // xato bo‘lsa — birinchi noto‘g‘ri maydonga o‘tiladi
   const [yuborildi, setYuborildi] = useState(0)
   useEffect(() => {
-    if (yuborildi) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    if (yuborildi) form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-xato]')?.focus()
   }, [yuborildi])
 
   const matn = (name: MemberField, label: string, o: { majburiy?: boolean; auto?: string; type?: string; max?: number; ph?: string } = {}) => (
@@ -268,6 +269,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
         {matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
         {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}
       </div>
+      <TelegramTasdiq majburiy err={err('telegram')} izoh="Botimiz tasdiqlash kodini yuboradi. Guvohnomangiz ham Telegramga keladi." />
       <SuratField err={err('photo')} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="az-hp" aria-hidden="true" />
       <label className="az-check">
