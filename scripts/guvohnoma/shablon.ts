@@ -4,6 +4,7 @@
  *
  * Dizayn o‘zgarsa:  CHROME=/chrome/yo‘li pnpm exec tsx scripts/guvohnoma/shablon.ts
  * `bosma-*` — chop etish uchun 3× (762 dpi), qolganlari ekran uchun 2×.
+ * Yetakchi va koordinatorlar guvohnomasi ham shu yerda: rahbar-{lavozim}, rahbarorqa-{lavozim}.
  * Natija: src/lib/guvohnoma/shablon/*.webp + joy.json, public/img/guvohnoma/*.webp
  *
  * O‘zbekcha matn shu yerda joriy alifboda yoziladi, rasmga YANGI alifboda (Ö Ğ Ş Ç) chiqadi;
@@ -27,6 +28,17 @@ const DARAJA: Daraja[] = [
   { k: 'faol', nom: 'FAOL', en: 'ACTIVE MEMBER', c: ['#2b67b5', '#2f7fd0', '#174a96'], matn: '#fff', az: ['faol a’zosi', 'an active member'], men: 'ittifoqining faol a’zosiman', tq: ['#2560ab', '#143d7c'] },
   { k: 'tashabbuskor', nom: 'TASHABBUSKOR', en: 'INITIATOR', c: ['#e8662a', '#ff854b', '#d2521a'], matn: '#fff', az: ['tashabbuskor a’zosi', 'an initiator member'], men: 'ittifoqining tashabbuskor a’zosiman', tq: ['#dd5c22', '#b8430f'] },
   { k: 'peshqadam', nom: 'PESHQADAM', en: 'LEADING MEMBER', c: ['#532822', '#7a4032', '#3d1b16'], matn: '#ffd25a', az: ['peshqadam a’zosi', 'a leading member'], men: 'ittifoqining peshqadam a’zosiman', tq: ['#5a2c25', '#35160f'] },
+]
+
+/* ---------- yetakchi va koordinatorlar ---------- */
+type Lavozim = { k: string; bosh: string; boshEn: string; nom: string; en: string; c: string; maydon: [string, string, string]; gap: [string, string]; chet: string }
+const TILLA = '#c2a15a'
+const KOORD = { bosh: 'Koordinator guvohnomasi', boshEn: 'Coordinator card', chet: 'KOORDINATOR' }
+const LAVOZIM: Lavozim[] = [
+  { k: 'yetakchi', bosh: 'Yoshlar yetakchisi guvohnomasi', boshEn: 'Youth leader card', chet: 'YETAKCHI', nom: 'Yoshlar yetakchisi', en: 'Youth Leader', c: '#14284a', maydon: ['Saylangan sana', 'Elected on', '00.00.0000'], gap: ['Guvohnoma egasi boshlang‘ich tashkilotning yoshlar yetakchisi hisoblanadi.', 'The holder is the youth leader of the primary organisation.'] },
+  { k: 'fakultet', ...KOORD, nom: 'Fakultet koordinatori', en: 'Faculty Coordinator', c: '#17443a', maydon: ['Fakulteti', 'Faculty', 'Dasturiy injiniring'], gap: ['Guvohnoma egasi boshlang‘ich tashkilotning fakultet koordinatori hisoblanadi.', 'The holder is a faculty coordinator of the primary organisation.'] },
+  { k: 'yonalish', ...KOORD, nom: 'Yo‘nalish koordinatori', en: 'Direction Coordinator', c: '#23405f', maydon: ['Yo‘nalishi', 'Direction', 'Volontyorlik va xayriya'], gap: ['Guvohnoma egasi boshlang‘ich tashkilotning yo‘nalish koordinatori hisoblanadi.', 'The holder is a direction coordinator of the primary organisation.'] },
+  { k: 'hududiy', ...KOORD, nom: 'Hududiy koordinator', en: 'Regional Coordinator', c: '#4a2a2a', maydon: ['Hududiy guruhi', 'Regional group', '1-guruh'], gap: ['Guvohnoma egasi oliy ta’lim tashkilotlari hududiy guruhining koordinatori hisoblanadi.', 'The holder coordinates a regional group of universities.'] },
 ]
 
 let nid = 0
@@ -120,8 +132,21 @@ const old = (d: Daraja, suratli: boolean) =>
     : `<div class="fio">${FIO}</div>${TASHKILOT(false)}<div class="sana">${RAQAM()}${TUGILGAN}${FUQAROLIK}${BERILGAN}${AMAL}</div>`)
 
 const gap = (uz: string, en: string) => `<p>${uz}<span lang="en">${en}</span></p>`
+const UMUMIY = `${gap('Guvohnoma shaxsni tasdiqlovchi hujjat o‘rnini bosmaydi va boshqa shaxsga berilmaydi.', 'Not an identity document. Not transferable.')}${gap('Haqiqiyligi QR kod orqali tekshiriladi.', 'Scan the QR code to verify this card.')}${gap('Topib olingan guvohnomani quyidagi manzilga topshirish so‘raladi: Toshkent shahri, Olmazor tumani, Universitet&nbsp;ko‘chasi,&nbsp;4-uy.', 'If found, return to: 4 Universitet Street, Olmazor District, Tashkent.')}<div class="r">${RAQAM()}<div class="f"><small>Telefon / <span lang="en">Phone</span></small><b>+998 71 246-10-70</b></div></div>`
 const orqa = (d: Daraja) =>
-  `${kartaFoni(d, false)}<div class="qb"><div class="qr" data-v="qr"></div></div>${LOGO}<div class="om"><h2 style="color:${d.c[0]}">O‘zbekiston yoshlar ittifoqi</h2><h3 lang="en">Uzbekistan Youth Union</h3>${gap(`Guvohnoma egasi O‘zbekiston yoshlar ittifoqining ${d.az[0]} hisoblanadi.`, `The holder is ${d.az[1]} of the Uzbekistan Youth Union.`)}${gap('Guvohnoma shaxsni tasdiqlovchi hujjat o‘rnini bosmaydi va boshqa shaxsga berilmaydi.', 'Not an identity document. Not transferable.')}${gap('Haqiqiyligi QR kod orqali tekshiriladi.', 'Scan the QR code to verify this card.')}${gap('Topib olingan guvohnomani quyidagi manzilga topshirish so‘raladi: Toshkent shahri, Olmazor tumani, Universitet&nbsp;ko‘chasi,&nbsp;4-uy.', 'If found, return to: 4 Universitet Street, Olmazor District, Tashkent.')}<div class="r">${RAQAM()}<div class="f"><small>Telefon / <span lang="en">Phone</span></small><b>+998 71 246-10-70</b></div></div></div>`
+  `${kartaFoni(d, false)}<div class="qb"><div class="qr" data-v="qr"></div></div>${LOGO}<div class="om"><h2 style="color:${d.c[0]}">O‘zbekiston yoshlar ittifoqi</h2><h3 lang="en">Uzbekistan Youth Union</h3>${gap(`Guvohnoma egasi O‘zbekiston yoshlar ittifoqining ${d.az[0]} hisoblanadi.`, `The holder is ${d.az[1]} of the Uzbekistan Youth Union.`)}${UMUMIY}</div>`
+
+/** Yetakchi va koordinator guvohnomasi: vazmin to‘q rang, tilla chiziq, to‘g‘ri burchaklar */
+const rahbarFon = (d: Lavozim, ich: string) => {
+  const id = `r${nid++}`
+  return svg(856, 540, `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f7f8fa"/><stop offset="1" stop-color="#edf0f4"/></linearGradient></defs><rect width="856" height="540" fill="url(#${id})"/>${naqsh(856, 540, 53.5, '#93a5b8', 0.3)}${ich}${hoshiya(856, 494, 26, [d.c, TILLA, d.c])}`)
+}
+const rahbarOld = (d: Lavozim) => {
+  const id = `s${nid++}`
+  return `${rahbarFon(d, `<rect width="856" height="124" fill="#fff"/><clipPath id="${id}"><path d="M282 0H856V124H282Z"/></clipPath><rect x="282" width="574" height="124" fill="${d.c}"/><g clip-path="url(#${id})"><g transform="translate(282 0)">${naqsh(574, 124, 41.33, '#fff', 0.13)}</g></g><rect y="124" width="856" height="3" fill="${TILLA}"/>`)}${LOGO}<div class="sb"><h1 class="${d.bosh.length > 26 ? 'uzun' : ''}">${d.bosh}</h1><p lang="en">Uzbekistan Youth Union<i></i>${d.boshEn}</p></div><div class="lv" style="color:${d.c}"><b>${d.nom}</b><span lang="en">${d.en}</span></div><div class="surat" data-v="surat">${SOYA}</div><div class="u1">${FIO}</div><div class="u2">${f(d.maydon[0], d.maydon[1], d.maydon[2], 'maydon', 'odd')}${RAQAM()}</div><div class="u3"><div class="f tash9"><small>Boshlang‘ich tashkilot / <span lang="en">Primary organisation</span></small><b data-v="tashkilot">Muhammad al-Xorazmiy nomidagi Toshkent axborot texnologiyalari universiteti</b></div></div><div class="u4">${BERILGAN}</div><div class="u5">${f('Amal qilish muddati', 'Date of expiry', '00.00.0000', 'amal')}</div>`
+}
+const rahbarOrqa = (d: Lavozim) =>
+  `${rahbarFon(d, `<text transform="translate(21 482) rotate(-90)" font-family="Inter" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="${d.c}" opacity=".85">${`${d.chet}  `.repeat(Math.floor(60 / (d.chet.length + 2)))}</text><rect width="856" height="42" fill="${d.c}"/><rect y="42" width="856" height="2.5" fill="${TILLA}"/>`)}<div class="us"><b>${d.nom}</b><span lang="en">${d.en}</span></div><div class="qb"><div class="qr" data-v="qr"></div></div>${LOGO}<div class="om"><h2 style="color:${d.c}">O‘zbekiston yoshlar ittifoqi</h2><h3 lang="en">Uzbekistan Youth Union</h3>${gap(...d.gap)}${gap('Vakolat muddati tugaganda yoki lavozimdan ozod etilganda guvohnoma o‘z kuchini yo‘qotadi.', 'Void when the holder’s term ends or they leave the post.')}${UMUMIY}</div>`
 
 /** Stori plakati: karta o‘rni bo‘sh, unga guvohnomaning old tomoni o‘zgarishsiz qo‘yiladi */
 function plakat(d: Daraja) {
@@ -143,6 +168,11 @@ const CSS = `
 .om{left:356px;right:34px;top:36px;bottom:60px;display:flex;flex-direction:column;gap:9px}.om h2{font:800 25.5px/1.15 Montserrat;letter-spacing:-.4px;text-transform:uppercase;white-space:nowrap}.om h3{font:700 17px/1 Montserrat;color:#1f5fae;text-transform:uppercase;margin:-3px 0 5px}.om p{font-size:17.5px;line-height:22px}.om p span{display:block;font-size:14.5px;line-height:18.5px;color:#4a6075}.om .r{margin-top:auto;display:flex;gap:44px}
 .nam{right:0;bottom:0;background:#10243a;color:#fff;font:700 13px Inter;padding:3px 15px 4px 11px;border-radius:10px 0 0 0}
 .plakat{width:1080px;height:1920px}.plakat .logo{height:134px;left:377px;top:274px}.plakat h2{left:70px;right:70px;top:422px;text-align:center;font:800 64px/1.1 Montserrat;letter-spacing:-1.4px;text-wrap:balance}.pk{left:66px;top:654px;width:948px;height:598px;border-radius:35px;background:#eff8f1;box-shadow:0 2px 4px rgba(0,0,0,.25),0 34px 80px rgba(8,18,36,.42)}.pp{left:0;right:0;top:1330px;text-align:center}.pp p{font:700 44px/1.2 Montserrat}.pp b{display:block;font:800 88px/1.15 Montserrat;letter-spacing:-1.5px;margin-top:10px}
+.rahbar .logo{left:36px;top:20px;height:86px}.sb{left:282px;right:0;top:0;height:124px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px}.sb h1{color:#fff;font-size:29.5px;font-weight:700;letter-spacing:.2px}.sb h1.uzun{font-size:26px;letter-spacing:0}.sb p{font:700 13.6px/1 Montserrat;color:#e3cf9d;text-transform:uppercase;letter-spacing:.9px;display:flex;align-items:center;white-space:nowrap}.sb i{width:4px;height:4px;border-radius:50%;background:#e3cf9d;margin:0 10px}
+.lv{left:40px;top:146px;width:528px;height:36px;display:flex;align-items:baseline;justify-content:space-between;border-bottom:1.5px solid #c2a15a;text-transform:uppercase;white-space:nowrap}.lv b{font:700 23px/1 Montserrat;letter-spacing:.2px}.lv span{font:700 13.6px/1 Montserrat;color:#5a6f83;letter-spacing:.6px}
+.rahbar .surat{left:auto;right:40px;top:153px;width:214px;height:300px;border-radius:2px;outline:1px solid #b9c3ce;border:5px solid #fff}.u1,.u2{top:200px;display:flex;flex-direction:column;gap:6px}.u1,.u3,.u4{left:40px}.u2,.u5{left:322px}.u3{top:351px;width:530px}.u4,.u5{top:433px}.f.odd b{text-transform:none}.f.tash9 b{text-transform:none;white-space:normal;font-size:19px;line-height:24px}
+.us{left:40px;right:40px;top:0;height:42px;display:flex;align-items:center;justify-content:space-between;text-transform:uppercase;white-space:nowrap;color:#fff}.us b{font:800 21px/1 Montserrat}.us span{font:700 15px/1 Montserrat;letter-spacing:.3px;color:#e3cf9d}
+.rahbarorqa .qb{top:62px;width:270px}.rahbarorqa .qr{height:240px}.rahbarorqa .logo{left:73px;top:352px}.rahbarorqa .om{top:54px;bottom:52px;gap:6.5px}.rahbarorqa .om p{font-size:16px;line-height:20px}.rahbarorqa .om p span{font-size:13.6px;line-height:17px}.rahbarorqa .om h2{font-size:24px}.rahbarorqa .om h3{font-size:15px;margin-bottom:3px}
 .shablon b[data-v]{color:transparent}.shablon .surat svg{display:none}.shablon .surat{background:#dde6ee}`
 
 type Joy = { x: number; y: number; w: number; h: number; fs: number; lh: number }
@@ -155,7 +185,7 @@ async function main() {
   const bosma = await b.newPage({ viewport: { width: 1100, height: 1950 }, deviceScaleFactor: 3 })
   const joy: Record<string, Record<string, Joy>> = {}
 
-  async function chiz(tur: string, d: Daraja, cls: string, ich: string, namuna = false, p = ekran) {
+  async function chiz(tur: string, d: { k: string }, cls: string, ich: string, namuna = false, p = ekran) {
     await p.setContent(
       `<!DOCTYPE html><html lang="uz"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap"><style>${CSS}</style><div id="x" class="${cls} ${namuna ? '' : 'shablon'}">${ich}${namuna ? '<i class="nam" style="font-style:normal">NAMUNA</i>' : ''}</div></html>`,
       { waitUntil: 'networkidle' },
@@ -200,6 +230,13 @@ async function main() {
     await chiz('orqa', d, 'karta orqa', orqa(d), false, bosma)
     await chiz('plakat', d, 'plakat', plakat(d))
     await chiz('namuna', d, 'karta suratli', old(d, true), true)
+  }
+  for (const d of LAVOZIM) {
+    for (const p of [ekran, bosma]) {
+      await chiz('rahbar', d, 'karta rahbar', rahbarOld(d), false, p)
+      await chiz('rahbarorqa', d, 'karta rahbarorqa', rahbarOrqa(d), false, p)
+    }
+    await chiz('namuna', d, 'karta rahbar', rahbarOld(d), true)
   }
   fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
   await b.close()
