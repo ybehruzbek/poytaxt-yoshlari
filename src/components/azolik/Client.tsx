@@ -109,42 +109,75 @@ function SuratField({ err }: { err?: string }) {
   )
 }
 
-/** Öqiş / iş joyi tanlovi: OTT röyxati yoki boşqa joy */
-function PlaceField({ otts, err }: { otts: string[]; err?: string }) {
+export type Hudud = { hudud: string; ott: string[] }
+
+/** O‘qish yoki ish joyi: avval hudud, keyin shu hududdagi OTT; OTTda o‘qimaydiganlar nomini o‘zi yozadi */
+function PlaceField({ ottlar, err }: { ottlar: Hudud[]; err?: string }) {
+  const [h, setH] = useState('')
   const [v, setV] = useState('')
+  const royxat = ottlar.find((x) => x.hudud === h)?.ott
+  const inv = err ? true : undefined
+  const ozi = h === 'boshqa' || v === 'boshqa'
   return (
-    <>
+    <div className="az-joy" data-maydon="place">
       <label className="az-field">
         <span>
-          O‘qish yoki ish joyi <i aria-hidden="true">*</i>
+          O‘qish joyi joylashgan hudud <i aria-hidden="true">*</i>
         </span>
-        <select name="place" value={v} onChange={(e) => setV(e.target.value)} required aria-invalid={err ? true : undefined}>
+        <select
+          value={h}
+          onChange={(e) => {
+            setH(e.target.value)
+            setV('')
+          }}
+          required
+          aria-invalid={inv}
+        >
           <option value="" disabled>
             Tanlang
           </option>
-          {otts.map((o) => (
-            <option key={o} value={o}>
-              {o}
+          {ottlar.map((x) => (
+            <option key={x.hudud} value={x.hudud}>
+              {x.hudud}
             </option>
           ))}
           <option value="boshqa">Boshqa ta’lim muassasasi yoki ish joyi</option>
         </select>
       </label>
-      {v === 'boshqa' && (
+      {royxat && (
+        <label className="az-field">
+          <span>
+            Oliy ta’lim tashkiloti <i aria-hidden="true">*</i>
+          </span>
+          <select name="place" value={v} onChange={(e) => setV(e.target.value)} required aria-invalid={inv}>
+            <option value="" disabled>
+              Tanlang
+            </option>
+            {royxat.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+            <option value="boshqa">Ro‘yxatda yo‘q</option>
+          </select>
+        </label>
+      )}
+      {ozi && (
         <label className="az-field">
           <span>
             Ta’lim muassasasi yoki ish joyining nomi <i aria-hidden="true">*</i>
           </span>
-          <input name="placeOther" required maxLength={200} />
+          {h === 'boshqa' && <input type="hidden" name="place" value="boshqa" />}
+          <input name="placeOther" required maxLength={200} aria-invalid={inv} />
         </label>
       )}
       {err && <small className="az-err">{err}</small>}
-    </>
+    </div>
   )
 }
 
 /* ---------------- Onlayn ariza ---------------- */
-export function OnlineForm({ otts, ustavHref, guvohnomaHref }: { otts: string[]; ustavHref: string; guvohnomaHref: string }) {
+export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud[]; ustavHref: string; guvohnomaHref: string }) {
   const [state, setState] = useState<MemberState | null>(null)
   const [pending, start] = useTransition()
   const form = useRef<HTMLFormElement>(null)
@@ -194,7 +227,7 @@ export function OnlineForm({ otts, ustavHref, guvohnomaHref }: { otts: string[];
       // maydon tuzatila boshlashi bilan uning xato yozuvi olib tashlanadi
       onChange={(e) => {
         const el = e.target as unknown as HTMLInputElement
-        const f = (el.closest<HTMLElement>('[data-maydon]')?.dataset.maydon ?? (el.name === 'placeOther' ? 'place' : el.name)) as MemberField
+        const f = (el.closest<HTMLElement>('[data-maydon]')?.dataset.maydon ?? el.name) as MemberField
         if (state?.errors?.[f]) setState({ ...state, errors: { ...state.errors, [f]: undefined } })
       }}
       onSubmit={(e) => {
@@ -230,7 +263,7 @@ export function OnlineForm({ otts, ustavHref, guvohnomaHref }: { otts: string[];
         </select>
         {err('citizenship') && <small className="az-err">{err('citizenship')}</small>}
       </label>
-      <PlaceField otts={otts} err={err('place')} />
+      <PlaceField ottlar={ottlar} err={err('place')} />
       <div className="az-row">
         {matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
         {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}

@@ -245,7 +245,16 @@
   cursor: default;
 }
 
-/* ---------- tug‘ilgan sana va surat ---------- */
+/* ---------- hudud va OTT, tug‘ilgan sana, surat ---------- */
+.az-joy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.az-joy > .az-err {
+  margin-top: -9px;
+}
 fieldset.az-field {
   min-width: 0;
   margin: 0;
