@@ -108,7 +108,7 @@ export const Memberships: CollectionConfig = {
             { name: 'photo', label: 'Surat', type: 'upload', relationTo: 'membership-photos' },
           ],
         },
-        { name: 'level', label: 'A’zolik bosqichi', type: 'select', defaultValue: 'azo', options: DARAJALAR.map((d) => ({ label: d.t, value: d.v })) },
+        { name: 'level', label: 'A’zolik bosqichi', type: 'select', defaultValue: 'azo', access: { update: ({ req: { user } }) => user?.role === 'admin' }, options: DARAJALAR.map((d) => ({ label: d.t, value: d.v })) },
         {
           type: 'row',
           fields: [

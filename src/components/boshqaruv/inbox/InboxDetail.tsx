@@ -118,7 +118,7 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
         </dl>
       )}
 
-      {item.guvohnoma && <GuvohnomaBlok key={`${item.guvohnoma.daraja}-${item.guvohnoma.bekor}`} id={item.id} g={item.guvohnoma} say={say} copy={copy} />}
+      {item.guvohnoma && <GuvohnomaBlok key={`${item.guvohnoma.daraja}-${item.guvohnoma.bekor}`} id={item.id} g={item.guvohnoma} isAdmin={isAdmin} say={say} copy={copy} />}
 
       {item.body && (
         <div className="ix__block">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { OTTLAR } from '@/config/ottlar'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, yosh } from '@/lib/guvohnoma/muddat'
 import { rasmlarPdf } from '@/lib/guvohnoma/pdf'
@@ -27,14 +28,23 @@ describe('guvohnoma: sana va muddat', () => {
 })
 
 describe('guvohnoma: holat', () => {
-  const m = { status: 'yangi', certRevokedAt: null, certValidUntil: '2037-03-14' }
-  it('tasdiq, bekor va muddat', () => {
-    expect(guvohnomaHolati(m, '2026-12-24')).toBe('kutilmoqda')
-    expect(guvohnomaHolati({ ...m, status: 'qabul' }, '2026-12-24')).toBe('tasdiqlangan')
+  const m = { status: 'qabul', certRevokedAt: null, certValidUntil: '2037-03-14' }
+  it('oddiy a’zolik tasdiqsiz haqiqiy; rad, bekor va muddat', () => {
+    expect(guvohnomaHolati(m, '2026-12-24')).toBe('haqiqiy')
+    expect(guvohnomaHolati({ ...m, status: 'takror' }, '2026-12-24')).toBe('haqiqiy')
     expect(guvohnomaHolati({ ...m, status: 'rad' }, '2026-12-24')).toBe('bekor')
-    expect(guvohnomaHolati({ ...m, status: 'qabul', certRevokedAt: '2026-12-25' }, '2026-12-26')).toBe('bekor')
-    expect(guvohnomaHolati({ ...m, status: 'qabul' }, '2037-03-14')).toBe('tasdiqlangan')
-    expect(guvohnomaHolati({ ...m, status: 'qabul' }, '2037-03-15')).toBe('muddati')
+    expect(guvohnomaHolati({ ...m, certRevokedAt: '2026-12-25' }, '2026-12-26')).toBe('bekor')
+    expect(guvohnomaHolati(m, '2037-03-14')).toBe('haqiqiy')
+    expect(guvohnomaHolati(m, '2037-03-15')).toBe('muddati')
+  })
+})
+
+describe('OTTlar ro‘yxati', () => {
+  it('takror yo‘q, nomlar shakldagi chegaradan oshmaydi', () => {
+    const h = OTTLAR.flatMap((x) => x.ott)
+    expect(new Set(h).size).toBe(h.length)
+    expect(OTTLAR).toHaveLength(15)
+    expect(h.every((x) => x.length >= 3 && x.length <= 200)).toBe(true)
   })
 })
 

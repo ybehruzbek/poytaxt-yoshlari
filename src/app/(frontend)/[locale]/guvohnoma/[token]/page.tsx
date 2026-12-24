@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation'
 import { Amallar } from '@/components/guvohnoma/Amallar'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
 import type { Locale } from '@/i18n/config'
-import { getAzolik } from '@/lib/cms/sahifalar'
 import { DARAJALAR, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
@@ -27,7 +26,6 @@ export default async function GuvohnomaRoute(props: { params: Promise<{ locale: 
   const holat = guvohnomaHolati(m, bugunSana())
   const asos = `/api/guvohnoma/${token}`
   const bosqich = Math.max(0, DARAJALAR.findIndex((d) => d.v === m.level))
-  const { AFTER } = await getAzolik(locale)
   return (
     <div className="gv">
       <header className="pg-head">
@@ -61,7 +59,7 @@ export default async function GuvohnomaRoute(props: { params: Promise<{ locale: 
       </section>
       {holat !== 'bekor' && (
         <section className="sec gv-sec">
-          <div className="wrap gv-ikki">
+          <div className="wrap">
             <div>
               <h2 className="h2">A’zolik bosqichingiz</h2>
               <ol className="gv-yol">
@@ -73,16 +71,6 @@ export default async function GuvohnomaRoute(props: { params: Promise<{ locale: 
                 ))}
               </ol>
             </div>
-            {holat === 'kutilmoqda' && AFTER.length > 0 && (
-              <div>
-                <h2 className="h2">Keyingi bosqichlar</h2>
-                <ol className="gv-keyin">
-                  {AFTER.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ol>
-              </div>
-            )}
           </div>
         </section>
       )}

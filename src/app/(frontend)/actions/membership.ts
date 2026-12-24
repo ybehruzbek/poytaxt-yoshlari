@@ -6,7 +6,7 @@ import sharp from 'sharp'
 
 import { FUQAROLIK, type Fuqarolik } from '@/lib/guvohnoma/daraja'
 import { amalQilishMuddati, bugunSana, sanaTogri, yosh } from '@/lib/guvohnoma/muddat'
-import { navbatda } from '@/lib/guvohnoma/navbat'
+import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod, yangiRaqam, yangiToken } from '@/lib/guvohnoma/raqam'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
@@ -32,8 +32,9 @@ async function suratTayyorla(f: File): Promise<Buffer | null> {
     const im = sharp(Buffer.from(await f.arrayBuffer()), { limitInputPixels: 50_000_000 })
     const m = await im.metadata()
     if (!['jpeg', 'png', 'webp'].includes(m.format ?? '') || Math.min(m.width ?? 0, m.height ?? 0) < 300) return null
-    // JPEG kichraytirib ochiladi (telefon kamerasi — 50 MP gacha), PNG va WEBP esa xotiraga to‘liq yoyiladi — 16 MP gacha
-    if (m.format !== 'jpeg' && (m.width ?? 0) * (m.height ?? 0) > 16_000_000) return null
+    // oddiy JPEG kichraytirib ochiladi (telefon kamerasi — 50 MP gacha); progressiv yoki 4 kanalli JPEG, PNG va WEBP
+    // xotiraga to‘liq yoyiladi — 16 MP gacha
+    if ((m.format !== 'jpeg' || m.isProgressive || (m.channels ?? 3) > 3) && (m.width ?? 0) * (m.height ?? 0) > 16_000_000) return null
     return await im.rotate().resize(600, 800, { fit: 'cover' }).flatten({ background: '#fff' }).jpeg({ quality: 90 }).toBuffer()
   } catch {
     return null
@@ -87,6 +88,8 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (rateLimited(clientIp(await headers()), 'membership'))
     return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   if (fd.get('suratli') === 'ha') {
+    // navbatdagi har bir surat xotirada turadi — ko‘payib ketsa, keyinroq yuborish so‘raladi
+    if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
     surat = await navbatda(() => suratTayyorla(photo as File))
     if (!surat) {
       const photoErr = 'JPG, PNG yoki WEBP shaklidagi, tomonlari kamida 300 piksel bo‘lgan boshqa surat yuklang.'
@@ -118,7 +121,8 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
     await payload.create({
       collection: 'memberships',
       data: {
-        status: dup.totalDocs > 0 ? 'takror' : 'yangi',
+        // oddiy a’zolik avtomatik qabul qilinadi; takroriy ariza xodimga belgilab ko‘rsatiladi
+        status: dup.totalDocs > 0 ? 'takror' : 'qabul',
         name: [lastName, firstName, patronymic].filter(Boolean).join(' '),
         lastName,
         firstName,

@@ -19,16 +19,18 @@ export const FUQAROLIK = [
 ] as const
 export type Fuqarolik = (typeof FUQAROLIK)[number]['v']
 
-export type Holat = 'kutilmoqda' | 'tasdiqlangan' | 'muddati' | 'bekor'
+/**
+ * Oddiy a’zolik xodim tasdig‘isiz, ariza yuborilishi bilan haqiqiy hisoblanadi (2026-12-24 qarori).
+ * Keyingi bosqichlarni (Faol, Tashabbuskor, Peshqadam) administrator beradi.
+ */
+export type Holat = 'haqiqiy' | 'muddati' | 'bekor'
 export const HOLAT: Record<Holat, { t: string; d: string }> = {
-  kutilmoqda: { t: 'Tasdiqlanishi kutilmoqda', d: 'Guvohnoma ro‘yxatda mavjud. A’zolik hali tasdiqlanmagan.' },
-  tasdiqlangan: { t: 'Haqiqiy', d: 'Guvohnoma ro‘yxatda mavjud va a’zolik tasdiqlangan.' },
+  haqiqiy: { t: 'Haqiqiy', d: 'Guvohnoma O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy sayti (yoshkent.uz) orqali berilgan.' },
   muddati: { t: 'Muddati tugagan', d: 'Guvohnomaning amal qilish muddati tugagan.' },
   bekor: { t: 'Haqiqiy emas', d: 'Guvohnoma bekor qilingan.' },
 }
 
 export function guvohnomaHolati(m: { status?: string | null; certRevokedAt?: string | null; certValidUntil?: string | null }, bugun: string): Holat {
   if (m.certRevokedAt || m.status === 'rad') return 'bekor'
-  if (m.certValidUntil && m.certValidUntil < bugun) return 'muddati'
-  return m.status === 'qabul' ? 'tasdiqlangan' : 'kutilmoqda'
+  return m.certValidUntil && m.certValidUntil < bugun ? 'muddati' : 'haqiqiy'
 }

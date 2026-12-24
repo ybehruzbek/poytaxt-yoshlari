@@ -78,11 +78,11 @@ export async function deleteInboxItem(slug: string, id: number): Promise<R> {
   }
 }
 
-/** A’zolik bosqichi (A’zo → Faol → Tashabbuskor → Peshqadam): guvohnoma shu bosqich rangida chiqadi, raqami o‘zgarmaydi */
+/** A’zolik bosqichi (A’zo → Faol → Tashabbuskor → Peshqadam): guvohnoma shu bosqich rangida chiqadi, raqami o‘zgarmaydi. Faqat administrator. */
 export async function setMemberLevel(id: number, level: string): Promise<R> {
   if (!isId(id) || !isDaraja(level)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await staff()
-  if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (user?.role !== 'admin') return { ok: false, message: 'A’zolik bosqichini faqat administrator o‘zgartiradi.' }
   const payload = await getPayloadClient()
   try {
     await payload.update({ collection: 'memberships', id, data: { level }, user, overrideAccess: false })
