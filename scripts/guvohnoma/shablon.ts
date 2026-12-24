@@ -1,0 +1,199 @@
+/**
+ * A’zolik guvohnomasi va stori plakati shablonlari: qiymatlarsiz tayyor fon rasmlari, qiymatlarning
+ * joylashuvi (joy.json) va saytdagi namunalar. Tasdiqlangan dizayn, 2026-12-24.
+ *
+ * Dizayn o‘zgarsa:  CHROME=/chrome/yo‘li pnpm exec tsx scripts/guvohnoma/shablon.ts
+ * Natija: src/lib/guvohnoma/shablon/*.webp + joy.json, public/img/guvohnoma/*.webp
+ *
+ * O‘zbekcha matn shu yerda joriy alifboda yoziladi, rasmga YANGI alifboda (Ö Ğ Ş Ç) chiqadi;
+ * [lang=en] qismlar o‘girilmaydi.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+
+import { chromium } from '@playwright/test'
+import sharp from 'sharp'
+
+import { toYangiAlifbo } from '../../src/lib/alifbo'
+
+const ILDIZ = path.resolve(import.meta.dirname, '../..')
+const CHIQ = path.join(ILDIZ, 'src/lib/guvohnoma/shablon')
+const NAMUNA = path.join(ILDIZ, 'public/img/guvohnoma')
+
+type Daraja = { k: string; nom: string; en: string; c: [string, string, string]; matn: string; az: [string, string]; men: string; tq: [string, string] }
+const DARAJA: Daraja[] = [
+  { k: 'azo', nom: 'A’ZO', en: 'MEMBER', c: ['#2f9e3f', '#2a9a9a', '#2b67b5'], matn: '#fff', az: ['a’zosi', 'a member'], men: 'ittifoqi a’zosiman', tq: ['#1f7f38', '#1d5a86'] },
+  { k: 'faol', nom: 'FAOL', en: 'ACTIVE MEMBER', c: ['#2b67b5', '#2f7fd0', '#174a96'], matn: '#fff', az: ['faol a’zosi', 'an active member'], men: 'ittifoqining faol a’zosiman', tq: ['#2560ab', '#143d7c'] },
+  { k: 'tashabbuskor', nom: 'TASHABBUSKOR', en: 'INITIATOR', c: ['#e8662a', '#ff854b', '#d2521a'], matn: '#fff', az: ['tashabbuskor a’zosi', 'an initiator member'], men: 'ittifoqining tashabbuskor a’zosiman', tq: ['#dd5c22', '#b8430f'] },
+  { k: 'peshqadam', nom: 'PESHQADAM', en: 'LEADING MEMBER', c: ['#532822', '#7a4032', '#3d1b16'], matn: '#ffd25a', az: ['peshqadam a’zosi', 'a leading member'], men: 'ittifoqining peshqadam a’zosiman', tq: ['#5a2c25', '#35160f'] },
+]
+
+let nid = 0
+
+/* ---------- milliy naqsh: sakkiz qirrali yulduz va xoch (girih) ---------- */
+const yulduz = (cx: number, cy: number, r: number, m = 1) =>
+  Array.from({ length: 16 }, (_, i) => {
+    const a = (i * Math.PI) / 8
+    const q = r * m * (i % 2 ? 0.7654 : 1)
+    return `${(cx + q * Math.cos(a)).toFixed(2)} ${(cy + q * Math.sin(a)).toFixed(2)}`
+  })
+const shakl = (cx: number, cy: number, r: number, m = 1) => `M${yulduz(cx, cy, r, m).join('L')}Z`
+
+function naqsh(w: number, h: number, qadam: number, rang: string, xira: number, sw = 0.8) {
+  const R = qadam / 2
+  let katta = ''
+  let ichki = ''
+  for (let y = 0; y <= h + R; y += qadam)
+    for (let x = 0; x <= w + R; x += qadam) {
+      katta += shakl(x, y, R)
+      ichki += shakl(x, y, R, 0.5)
+      const t = yulduz(x, y, R)
+      const n = yulduz(x, y, R, 0.5)
+      for (let i = 1; i < 16; i += 2) ichki += `M${n[i]}L${t[i]}`
+      const [X, Y, k] = [x + R, y + R, R * 0.3]
+      ichki += `M${X} ${Y - k}L${X + k} ${Y}L${X} ${Y + k}L${X - k} ${Y}Z`
+    }
+  return `<g fill="none" stroke="${rang}" stroke-width="${sw}" opacity="${xira}"><path d="${katta}"/><path d="${ichki}" opacity=".6"/></g>`
+}
+
+/** Pastki hoshiya: bir qator yulduz koshinlar */
+function hoshiya(w: number, y: number, h: number, c: string[]) {
+  const id = `h${nid++}`
+  const son = Math.round(w / h)
+  const st = w / son
+  const R = st / 2
+  const cy = y + h / 2
+  let a = ''
+  let o = ''
+  let u = ''
+  for (let i = 0; i <= son; i++) {
+    const x = i * st
+    a += shakl(x, cy, R, 0.93)
+    o += shakl(x, cy, R, 0.56)
+    for (const z of [-1, 1]) {
+      const [X, Y] = [x + R, cy + z * (h / 2 - 1)]
+      u += `M${(X - R * 0.3).toFixed(1)} ${Y}L${X.toFixed(1)} ${(Y - z * R * 0.42).toFixed(1)}L${(X + R * 0.3).toFixed(1)} ${Y}Z`
+    }
+  }
+  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="${w}" y1="0" y2="0"><stop stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs><rect y="${y}" width="${w}" height="${h}" fill="#fff" opacity=".85"/><path d="${a}" fill="url(#${id})"/><path d="${o}" fill="#fff"/><path d="${u}" fill="url(#${id})" opacity=".75"/><path d="M0 ${y - 1.5}H${w}M0 ${y + h + 1.5}H${w}" stroke="url(#${id})" stroke-width="1.8"/>`
+}
+
+/* ---------- karta foni ---------- */
+const svg = (w: number, h: number, ich: string) => `<svg class="fon" viewBox="0 0 ${w} ${h}">${ich}</svg>`
+
+function yolak(d: Daraja) {
+  const id = `y${nid++}`
+  return `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${d.c[0]}"/><stop offset="1" stop-color="${d.c[2]}"/></linearGradient><clipPath id="${id}c"><path d="M796 0H856V490H796Z"/></clipPath></defs><g clip-path="url(#${id}c)"><rect x="796" width="60" height="490" fill="url(#${id})"/><g transform="translate(796 0)">${naqsh(60, 492, 30, d.matn, 0.26, 0.7)}</g></g><text transform="translate(834 466) rotate(-90)" font-family="Montserrat" font-size="36" font-weight="800" letter-spacing="1" fill="${d.matn}">${d.nom}</text><text lang="en" transform="translate(833 30) rotate(-90)" text-anchor="end" font-family="Inter" font-size="13.5" font-weight="700" letter-spacing=".6" fill="${d.matn}">${d.en}</text>`
+}
+
+function kartaFoni(d: Daraja, yon: boolean) {
+  const id = `f${nid++}`
+  const mayda = `${d.nom}  `.repeat(Math.ceil(76 / (d.nom.length + 2)))
+  return svg(
+    856,
+    540,
+    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fdfffd"/><stop offset=".55" stop-color="#eff8f1"/><stop offset="1" stop-color="#e4f0fa"/></linearGradient></defs><rect width="856" height="540" fill="url(#${id})"/>${naqsh(856, 540, 53.5, '#5fae78', 0.3)}<text transform="translate(21 482) rotate(-90)" font-family="Inter" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="${d.c[0]}" opacity=".85">${mayda}</text>${yon ? yolak(d) : ''}${hoshiya(856, 490, 34, d.c)}`,
+  )
+}
+
+/* ---------- matnlar ---------- */
+const LOGO = `<img class="logo" src="data:image/png;base64,${fs.readFileSync(path.join(ILDIZ, 'public/img/ittifoq-logo-uz.png')).toString('base64')}">`
+const f = (uz: string, en: string, qiymat: string, v: string, c = '') =>
+  `<div class="f ${c}"><small>${uz} / <span lang="en">${en}</span></small><b data-v="${v}">${qiymat}</b></div>`
+
+const FIO = f('Familiyasi', 'Surname', 'Abdurahmonov', 'familiya') + f('Ismi', 'Given name', 'Muhammadali', 'ism') + f('Otasining ismi', 'Patronymic', 'Abdulaziz o‘g‘li', 'ota')
+const RAQAM = (c = '') => f('Guvohnoma raqami', 'Card No.', '0000-00000', 'raqam', c)
+const TUGILGAN = f('Tug‘ilgan sanasi', 'Date of birth', '15.03.2006', 'tugilgan')
+const FUQAROLIK = f('Fuqaroligi', 'Citizenship', 'O‘zbekiston / UZB', 'fuqarolik')
+const BERILGAN = f('Berilgan sana', 'Date of issue', '24.12.2026', 'berilgan')
+const AMAL = f('Amal qilish muddati', 'Date of expiry', '14.03.2037', 'amal')
+const TASHKILOT = (br: boolean) =>
+  `<div class="f tash"><small>Boshlang‘ich tashkilot / ${br ? '<br>' : ''}<span lang="en">Primary organisation</span></small><b data-v="tashkilot">Muhammad al-Xorazmiy nomidagi Toshkent axborot texnologiyalari universiteti</b></div>`
+const SOYA =
+  '<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="#dde6ee"/><path d="M18 400C20 334 62 312 108 296C124 290 126 280 126 262C104 244 92 214 92 178C92 128 114 98 150 98S208 128 208 178C208 214 196 244 174 262C174 280 176 290 192 296C238 312 280 334 282 400Z" fill="#9fb2c4"/></svg>'
+
+const old = (d: Daraja, suratli: boolean) =>
+  `${kartaFoni(d, true)}${LOGO}<div class="bosh"><h1>A’zolik guvohnomasi</h1><p lang="en">Uzbekistan Youth Union <i>Membership card</i></p></div>` +
+  (suratli
+    ? `<div class="surat" data-v="surat">${SOYA}</div>${RAQAM('no')}<div class="ust">${FIO}${TUGILGAN}${FUQAROLIK}</div>${TASHKILOT(true)}<div class="ong">${BERILGAN}${AMAL}</div>`
+    : `<div class="fio">${FIO}</div>${TASHKILOT(false)}<div class="sana">${RAQAM()}${TUGILGAN}${FUQAROLIK}${BERILGAN}${AMAL}</div>`)
+
+const gap = (uz: string, en: string) => `<p>${uz}<span lang="en">${en}</span></p>`
+const orqa = (d: Daraja) =>
+  `${kartaFoni(d, false)}<div class="qb"><div class="qr" data-v="qr"></div></div>${LOGO}<div class="om"><h2 style="color:${d.c[0]}">O‘zbekiston yoshlar ittifoqi</h2><h3 lang="en">Uzbekistan Youth Union</h3>${gap(`Guvohnoma egasi O‘zbekiston yoshlar ittifoqining ${d.az[0]} hisoblanadi.`, `The holder is ${d.az[1]} of the Uzbekistan Youth Union.`)}${gap('Guvohnoma shaxsni tasdiqlovchi hujjat o‘rnini bosmaydi va boshqa shaxsga berilmaydi.', 'Not an identity document. Not transferable.')}${gap('Haqiqiyligi QR kod orqali tekshiriladi.', 'Scan the QR code to verify this card.')}${gap('Topib olingan guvohnomani quyidagi manzilga topshirish so‘raladi: Toshkent shahri, Olmazor tumani, Universitet&nbsp;ko‘chasi,&nbsp;4-uy.', 'If found, return to: 4 Universitet Street, Olmazor District, Tashkent.')}<div class="r">${RAQAM()}<div class="f"><small>Telefon / <span lang="en">Phone</span></small><b>+998 71 246-10-70</b></div></div></div>`
+
+/** Stori plakati: karta o‘rni bo‘sh, unga guvohnomaning old tomoni o‘zgarishsiz qo‘yiladi */
+function plakat(d: Daraja) {
+  const id = `p${nid++}`
+  return `${svg(1080, 1920, `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${d.tq[0]}"/><stop offset="1" stop-color="${d.tq[1]}"/></linearGradient><clipPath id="${id}b"><rect y="953" width="1080" height="967"/></clipPath><clipPath id="${id}a"><rect width="1080" height="953"/></clipPath></defs><rect width="1080" height="1920" fill="#fbfcfb"/><g clip-path="url(#${id}a)">${naqsh(1080, 953, 90, d.c[0], 0.13, 1.4)}</g><rect y="953" width="1080" height="967" fill="url(#${id})"/><g clip-path="url(#${id}b)">${naqsh(1080, 1920, 90, d.matn, 0.13, 1.4)}</g>${hoshiya(1080, 1752, 72, d.c)}`)}${LOGO}<h2 style="color:${d.tq[0]}">Men O‘zbekiston yoshlar ${d.men}</h2><div class="pk" data-v="karta"></div><div class="pp" style="color:${d.k === 'peshqadam' ? '#ffd25a' : '#fff'}"><p>Siz ham a’zo bo‘ling</p><b lang="en">yoshkent.uz</b></div>`
+}
+
+const CSS = `
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,sans-serif;color:#10243a;-webkit-font-smoothing:antialiased}
+#x{position:relative;overflow:hidden}.fon{position:absolute;inset:0;width:100%;height:100%}#x>*:not(.fon){position:absolute}
+.karta{width:856px;height:540px}.logo{display:block;left:40px;top:26px;height:86px}
+.bosh{left:282px;top:36px}h1{font:800 38.4px/1 Montserrat;letter-spacing:-.6px;text-transform:uppercase;color:#1f7f38;white-space:nowrap}.bosh p{font:700 17.4px/1 Montserrat;color:#1f5fae;text-transform:uppercase;margin-top:9px;white-space:nowrap}.bosh i{font-style:normal;color:#1f7f38;margin-left:8px}
+.f small{display:block;font-size:15.5px;line-height:18px;color:#26384a;white-space:nowrap}.f small span{color:#5a6f83}.f b{display:block;font-size:22.5px;line-height:25px;font-weight:600;letter-spacing:-.1px;text-transform:uppercase;white-space:nowrap}
+.f.tash{text-align:right;right:78px}.f.tash b{text-transform:none;font-size:18.5px;line-height:24px;white-space:normal}
+.surat{left:40px;top:136px;width:214px;height:285px;border-radius:4px;overflow:hidden;outline:1px solid rgba(16,36,58,.28)}.surat svg{display:block;width:100%;height:100%}
+.f.no{left:40px;top:432px}.f.no small{font-size:14.6px}.ust{left:282px;top:134px;display:flex;flex-direction:column;gap:31.6px}.ust .f,.ong .f{height:43px}.ong{right:78px;top:357.8px;text-align:right;display:flex;flex-direction:column;gap:31.6px}.suratli .tash{top:134px;width:262px}
+.fio{left:40px;top:140px;display:flex;flex-direction:column;gap:12px}.fio .f b{font-size:29px;line-height:32px;font-weight:700}.suratsiz .tash{top:140px;width:300px}.sana{left:40px;top:352px;display:grid;grid-template-columns:262px 262px 210px;gap:31px 0}
+.qb{left:40px;top:38px;width:280px;background:#fff;padding:15px;border-radius:4px;outline:1px solid rgba(16,36,58,.28)}.qr{height:250px}.orqa .logo{left:76px;top:352px}
+.om{left:356px;right:34px;top:36px;bottom:60px;display:flex;flex-direction:column;gap:9px}.om h2{font:800 25.5px/1.15 Montserrat;letter-spacing:-.4px;text-transform:uppercase;white-space:nowrap}.om h3{font:700 17px/1 Montserrat;color:#1f5fae;text-transform:uppercase;margin:-3px 0 5px}.om p{font-size:17.5px;line-height:22px}.om p span{display:block;font-size:14.5px;line-height:18.5px;color:#4a6075}.om .r{margin-top:auto;display:flex;gap:44px}
+.nam{right:0;bottom:0;background:#10243a;color:#fff;font:700 13px Inter;padding:3px 15px 4px 11px;border-radius:10px 0 0 0}
+.plakat{width:1080px;height:1920px}.plakat .logo{height:134px;left:377px;top:274px}.plakat h2{left:70px;right:70px;top:422px;text-align:center;font:800 64px/1.1 Montserrat;letter-spacing:-1.4px;text-wrap:balance}.pk{left:66px;top:654px;width:948px;height:598px;border-radius:35px;background:#eff8f1;box-shadow:0 2px 4px rgba(0,0,0,.25),0 34px 80px rgba(8,18,36,.42)}.pp{left:0;right:0;top:1330px;text-align:center}.pp p{font:700 44px/1.2 Montserrat}.pp b{display:block;font:800 88px/1.15 Montserrat;letter-spacing:-1.5px;margin-top:10px}
+.shablon b[data-v]{color:transparent}.shablon .surat svg{display:none}.shablon .surat{background:#dde6ee}`
+
+type Joy = { x: number; y: number; w: number; h: number; fs: number; lh: number }
+
+async function main() {
+  fs.mkdirSync(CHIQ, { recursive: true })
+  fs.mkdirSync(NAMUNA, { recursive: true })
+  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined })
+  const p = await b.newPage({ viewport: { width: 1100, height: 1950 }, deviceScaleFactor: 2 })
+  const joy: Record<string, Record<string, Joy>> = {}
+
+  async function chiz(tur: string, d: Daraja, cls: string, ich: string, namuna = false) {
+    await p.setContent(
+      `<!DOCTYPE html><html lang="uz"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap"><style>${CSS}</style><div id="x" class="${cls} ${namuna ? '' : 'shablon'}">${ich}${namuna ? '<i class="nam" style="font-style:normal">NAMUNA</i>' : ''}</div></html>`,
+      { waitUntil: 'networkidle' },
+    )
+    // o‘zbekcha matn → yangi alifbo
+    const matnlar = await p.evaluate(() => {
+      const w = document.createTreeWalker(document.getElementById('x')!, NodeFilter.SHOW_TEXT)
+      const n: Text[] = []
+      while (w.nextNode()) if (!(w.currentNode as Text).parentElement!.closest('[lang=en]')) n.push(w.currentNode as Text)
+      ;(window as unknown as { __n: Text[] }).__n = n
+      return n.map((x) => x.data)
+    })
+    await p.evaluate((v) => (window as unknown as { __n: Text[] }).__n.forEach((n, i) => (n.data = v[i])), matnlar.map(toYangiAlifbo))
+    await p.evaluate(() => document.fonts.ready.then(() => null))
+    const el = p.locator('#x')
+    if (!namuna)
+      joy[tur] = await el.evaluate((k) => {
+        const K = k.getBoundingClientRect()
+        return Object.fromEntries(
+          [...k.querySelectorAll<HTMLElement>('[data-v]')].map((e) => {
+            const r = e.getBoundingClientRect()
+            const c = getComputedStyle(e)
+            return [e.dataset.v!, { x: Math.round((r.left - K.left) * 10) / 10, y: Math.round((r.top - K.top) * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, fs: parseFloat(c.fontSize), lh: parseFloat(c.lineHeight) || 0 }]
+          }),
+        )
+      })
+    const png = await el.screenshot({ scale: tur === 'plakat' ? 'css' : 'device' })
+    if (namuna) await sharp(png).resize({ width: 1000 }).webp({ quality: 86, effort: 6 }).toFile(path.join(NAMUNA, `${d.k}.webp`))
+    else await sharp(png).webp({ quality: 90, effort: 6 }).toFile(path.join(CHIQ, `${tur}-${d.k}.webp`))
+  }
+
+  for (const d of DARAJA) {
+    await chiz('suratli', d, 'karta suratli', old(d, true))
+    await chiz('suratsiz', d, 'karta suratsiz', old(d, false))
+    await chiz('orqa', d, 'karta orqa', orqa(d))
+    await chiz('plakat', d, 'plakat', plakat(d))
+    await chiz('namuna', d, 'karta suratli', old(d, true), true)
+  }
+  fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+  await b.close()
+}
+
+void main()
