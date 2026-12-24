@@ -2,72 +2,148 @@
 
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
+import sharp from 'sharp'
 
+import { FUQAROLIK, type Fuqarolik } from '@/lib/guvohnoma/daraja'
+import { amalQilishMuddati, bugunSana, sanaTogri, yosh } from '@/lib/guvohnoma/muddat'
+import { yangiKod, yangiRaqam, yangiToken } from '@/lib/guvohnoma/raqam'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
 import config from '@/payload.config'
 
-export type MemberField = 'name' | 'birthYear' | 'phone' | 'email' | 'place' | 'agree'
+export type MemberField = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'citizenship' | 'phone' | 'email' | 'place' | 'photo' | 'agree' | 'consent'
 export type MemberState = {
   ok: boolean
   message: string
   errors?: Partial<Record<MemberField, string>>
-  /** ariza röyxat raqami */
-  no?: string
+  /** a’zoning shaxsiy sahifasi kaliti: /guvohnoma/{token} */
+  token?: string
 }
 
-const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim() : '')
+const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '')
+/** Ism faqat lotin yozuvida (guvohnoma lotin alifbosida): harflar, tutuq belgisi, defis va bo‘sh joy */
+const ISM = /^(?=.*[A-Za-z\u00C0-\u024F])[A-Za-z\u00C0-\u024F'`´‘’ʻʼ -]{2,50}$/
+const SURAT_MAX = 8 * 1024 * 1024
 
-/** “Aʼzo böliş” şaklini qabul qiladi (Ustav, 4.1–4.2-bandlar) */
+/** Surat 3×4 nisbatga qirqiladi, burilishi to‘g‘rilanadi, EXIF (joylashuv, qurilma) tashlab yuboriladi */
+async function suratTayyorla(f: File): Promise<Buffer | null> {
+  try {
+    const im = sharp(Buffer.from(await f.arrayBuffer()), { limitInputPixels: 50_000_000 })
+    const m = await im.metadata()
+    if (!['jpeg', 'png', 'webp'].includes(m.format ?? '') || Math.min(m.width ?? 0, m.height ?? 0) < 300) return null
+    return await im.rotate().resize(600, 800, { fit: 'cover' }).flatten({ background: '#fff' }).jpeg({ quality: 90 }).toBuffer()
+  } catch {
+    return null
+  }
+}
+
+/** “A’zo bo‘lish” shaklini qabul qiladi (Ustav, 4.1–4.2-bandlar) va a’zolik guvohnomasini darhol beradi */
 export async function submitMembership(fd: FormData): Promise<MemberState> {
-  // botlar uçun yaşirin maydon
+  // botlar uchun yashirin maydon
   if (str(fd.get('website'))) return { ok: true, message: 'Arizangiz qabul qilindi.' }
-  const ip = clientIp(await headers())
-  if (rateLimited(ip, 'membership'))
-    return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
 
-  const name = str(fd.get('name'))
+  const lastName = str(fd.get('lastName'))
+  const firstName = str(fd.get('firstName'))
+  const patronymic = str(fd.get('patronymic'))
+  const birthDate = str(fd.get('birthDate'))
+  const citizenship = str(fd.get('citizenship')) as Fuqarolik
   const phone = str(fd.get('phone'))
   const email = str(fd.get('email'))
   const place = str(fd.get('place')) === 'boshqa' ? str(fd.get('placeOther')) : str(fd.get('place'))
-  const yearRaw = str(fd.get('birthYear'))
-  const birthYear = /^\d{4}$/.test(yearRaw) ? Number(yearRaw) : 0
-  const age = new Date().getFullYear() - birthYear
+  const photo = fd.get('photo')
+  const bugun = bugunSana()
 
   const errors: MemberState['errors'] = {}
-  if (name.length < 5 || name.length > 120) errors.name = 'Familiya, ism va otasining ismini to‘liq kiriting.'
-  if (!birthYear || age < 14 || age > 30)
-    errors.birthYear = 'Ittifoqqa 14 yoshga to‘lgan va 30 yoshdan oshmagan shaxslar a’zo bo‘lishi mumkin (Ustavning 4.2-bandi).'
+  if (!ISM.test(lastName)) errors.lastName = 'Familiyangizni lotin yozuvida kiriting.'
+  if (!ISM.test(firstName)) errors.firstName = 'Ismingizni lotin yozuvida kiriting.'
+  if (patronymic && !ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
+  if (!sanaTogri(birthDate)) errors.birthDate = 'Tug‘ilgan sanangizni to‘liq kiriting.'
+  else {
+    const y = yosh(birthDate, bugun)
+    if (y < 14 || y > 30) errors.birthDate = 'Ittifoqqa 14 yoshga to‘lgan va 30 yoshdan oshmagan shaxslar a’zo bo‘lishi mumkin (Ustavning 4.2-bandi).'
+  }
+  if (!FUQAROLIK.some((f) => f.v === citizenship)) errors.citizenship = 'Fuqaroligingizni tanlang.'
   const digits = phone.replace(/\D/g, '')
-  // yagona şakl: +998901234567 (takror tekşiruvi va saqlaş uçun)
+  // yagona shakl: +998901234567 (takror tekshiruvi va saqlash uchun)
   const phoneNorm = `+${digits}`
   if (digits.length < 9 || digits.length > 15) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160))
     errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
   if (place.length < 3 || place.length > 200) errors.place = 'O‘qish yoki ish joyingizni ko‘rsating.'
   if (fd.get('agree') !== 'on') errors.agree = 'Ustav bilan tanishganingizni tasdiqlang.'
+  if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
 
+  let surat: Buffer | null = null
+  if (fd.get('suratli') === 'ha') {
+    if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang yoki suratsiz guvohnomani tanlang.'
+    else if (photo.size > SURAT_MAX) errors.photo = 'Surat hajmi 8 MB dan oshmasin.'
+  }
   if (Object.keys(errors).length) return { ok: false, errors, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
 
+  // faqat to‘g‘ri to‘ldirilgan ariza hisobga olinadi: xatoni tuzatayotgan odam bloklanib qolmasin
+  if (rateLimited(clientIp(await headers()), 'membership'))
+    return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
+  if (fd.get('suratli') === 'ha') {
+    surat = await suratTayyorla(photo as File)
+    if (!surat) {
+      const photoErr = 'JPG, PNG yoki WEBP shaklidagi, tomonlari kamida 300 piksel bo‘lgan surat yuklang.'
+      return { ok: false, errors: { photo: photoErr }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+    }
+  }
+
+  let suratId: number | undefined
   try {
     const payload = await getPayload({ config })
-    // takroriy ariza bloklanmaydi (boşqa odam raqamini band qila olmasin) — xodimlar uçun “Takroriy” belgisi qöyiladi;
-    // foydalanuvçiga javob bir xil (raqam bazada bor-yöqligi oşkor qilinmaydi)
+    // takroriy ariza bloklanmaydi (boshqa odam raqamini band qila olmasin) — xodimlar uchun “Takroriy” belgisi qo‘yiladi;
+    // foydalanuvchiga javob bir xil (raqam bazada bor-yo‘qligi oshkor qilinmaydi)
     const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
     const dup = await payload.count({
       collection: 'memberships',
       where: { and: [{ phone: { equals: phoneNorm } }, { createdAt: { greater_than: since } }] },
       overrideAccess: true,
     })
-    const doc = await payload.create({
+    const token = yangiToken()
+    if (surat) {
+      const s = await payload.create({
+        collection: 'membership-photos',
+        data: {},
+        file: { data: surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: surat.length },
+        overrideAccess: true,
+      })
+      suratId = s.id
+    }
+    await payload.create({
       collection: 'memberships',
-      data: { status: dup.totalDocs > 0 ? 'takror' : 'yangi', name, birthYear, phone: phoneNorm, email: email || undefined, place },
+      data: {
+        status: dup.totalDocs > 0 ? 'takror' : 'yangi',
+        name: [lastName, firstName, patronymic].filter(Boolean).join(' '),
+        lastName,
+        firstName,
+        patronymic: patronymic || undefined,
+        birthDate,
+        birthYear: Number(birthDate.slice(0, 4)),
+        citizenship,
+        phone: phoneNorm,
+        email: email || undefined,
+        place,
+        photo: suratId,
+        level: 'azo',
+        certNo: await yangiRaqam(payload, Number(bugun.slice(0, 4))),
+        certIssuedAt: bugun,
+        certValidUntil: amalQilishMuddati(birthDate),
+        certToken: token,
+        certCode: yangiKod(),
+      },
       overrideAccess: true,
     })
-    const no = `A-${new Date().getFullYear()}-${String(doc.id).padStart(5, '0')}`
-    return { ok: true, no, message: 'Arizangiz qabul qilindi.' }
+    return { ok: true, token, message: 'Arizangiz qabul qilindi.' }
   } catch (err) {
     logError('a’zolik', err)
+    // ariza saqlanmasa, surat egasiz qolmasin
+    if (suratId) {
+      const payload = await getPayload({ config })
+      await payload.delete({ collection: 'membership-photos', id: suratId, overrideAccess: true }).catch(() => {})
+    }
     return { ok: false, message: 'Arizani saqlab bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
   }
 }

@@ -1,7 +1,9 @@
 /** “Aʼzo böliş” sahifasining qismlari: şartlar va tartib (serverda çiziladi) */
+import Image from 'next/image'
 import Link from 'next/link'
 
 import type { getAzolik } from '@/lib/cms/sahifalar'
+import { DARAJALAR } from '@/lib/guvohnoma/daraja'
 
 type AZ = Awaited<ReturnType<typeof getAzolik>>
 
@@ -38,6 +40,23 @@ export function Steps({ L, STEPS }: { L: (h: string) => string; STEPS: AZ['STEPS
               {s.band}-band
             </Link>
           </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** A’zolikning to‘rt bosqichi: guvohnoma namunasi va berilish sharti */
+export function Bosqichlar() {
+  return (
+    <ol className="az-bosq">
+      {DARAJALAR.map((d, i) => (
+        <li key={d.v}>
+          <Image src={`/img/guvohnoma/${d.v}.webp`} alt={`“${d.t}” bosqichi guvohnomasi namunasi`} width={1000} height={631} sizes="(max-width: 760px) 92vw, 560px" />
+          <h3>
+            {i + 1}-bosqich: {d.t}
+          </h3>
+          <p>{d.d}</p>
         </li>
       ))}
     </ol>

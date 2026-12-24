@@ -1,7 +1,7 @@
 /**
  * “Aʼzo böliş” sahifasi (Ustavning IV bobi): çapda aʼzolik şartlari va arizani körib çiqiş tartibi,
- * öngda onlayn ariza şakli. Ariza Kengaşga yuboriladi (admin: “Aʼzolik arizalari”), foydalanuvçiga
- * ariza raqami va keyingi bosqiçlar körsatiladi.
+ * öngda onlayn ariza şakli. Ariza Kengaşga yuboriladi (admin: “Aʼzolik arizalari”), arizachiga esa a’zolik
+ * guvohnomasi darhol beriladi (/guvohnoma/{kalit}). Pastda — a’zolik bosqichlari.
  */
 import type { ReactNode } from 'react'
 
@@ -9,7 +9,7 @@ import { getOtts } from '@/lib/cms/biz'
 import { getAzolik } from '@/lib/cms/sahifalar'
 
 import { OnlineForm } from './Client'
-import { Conditions, Steps } from './Parts'
+import { Bosqichlar, Conditions, Steps } from './Parts'
 
 type P = { L: (h: string) => string; crumbs: ReactNode }
 
@@ -34,12 +34,18 @@ export async function AzolikPage({ L, crumbs }: P) {
             <Conditions L={L} CONDITIONS={A.CONDITIONS} />
           </div>
           <div className="az-f">
-            <OnlineForm otts={await ottNames()} after={A.AFTER} ustavHref={L('/hujjatlar/normativ/ustav')} />
+            <OnlineForm otts={await ottNames()} ustavHref={L('/hujjatlar/normativ/ustav')} guvohnomaHref={L('/guvohnoma')} />
           </div>
           <div className="az-b">
             <h2 className="h2">Arizani ko‘rib chiqish tartibi</h2>
             <Steps L={L} STEPS={A.STEPS} />
           </div>
+        </div>
+      </section>
+      <section className="sec az-sec">
+        <div className="wrap">
+          <h2 className="h2">A’zolik bosqichlari</h2>
+          <Bosqichlar />
         </div>
       </section>
     </div>
