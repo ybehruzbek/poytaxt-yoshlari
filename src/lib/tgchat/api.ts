@@ -1,10 +1,29 @@
 import 'server-only'
 
+import net from 'node:net'
+
 /**
  * Yozishmalar boti (Telegram Bot API). Kanalga yangilik yuboradigan botdan (TG_BOT_TOKEN) alohida:
  *   TG_CHAT_BOT_TOKEN — @BotFather bergan token. Bo‘lmasa, Telegram qismi saytda ko‘rinmaydi, qolgani ishlayveradi.
  *   TG_API            — faqat lokal sinov uchun soxta server manzili.
  */
+// Node har bir manzilga ulanishni 0,25 soniya kutadi; serverdan Telegramgacha ba’zan 1 soniyadan oshadi va xabar yo‘qolardi
+net.setDefaultAutoSelectFamilyAttemptTimeout(5000)
+
+/** Ulanishning o‘zi bo‘lmagan (so‘rov yuborilmagan) xatolar: qayta urinilsa, xabar ikki marta bormaydi */
+const ULANMADI = new Set(['ETIMEDOUT', 'ENETUNREACH', 'EHOSTUNREACH', 'ECONNREFUSED', 'EAI_AGAIN', 'ENOTFOUND', 'UND_ERR_CONNECT_TIMEOUT'])
+export const ulanmadi = (e: unknown) => ULANMADI.has(String((e as { cause?: { code?: string } })?.cause?.code))
+
+async function sorov(url: string, init: () => RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init())
+  } catch (e) {
+    if (!ulanmadi(e)) throw e
+    await new Promise((r) => setTimeout(r, 500))
+    return fetch(url, init())
+  }
+}
+
 const TOKEN = () => process.env.TG_CHAT_BOT_TOKEN?.trim() ?? ''
 const API = () => (process.env.NODE_ENV !== 'production' && process.env.TG_API?.trim()) || 'https://api.telegram.org'
 
@@ -26,13 +45,13 @@ export async function tg<T = unknown>(amal: string, body?: Record<string, unknow
   const form = body instanceof FormData
   let r: Response
   try {
-    r = await fetch(`${API()}/bot${TOKEN()}/${amal}`, {
+    r = await sorov(`${API()}/bot${TOKEN()}/${amal}`, () => ({
       method: 'POST',
       headers: form ? undefined : { 'Content-Type': 'application/json' },
       body: form ? body : JSON.stringify(body ?? {}),
       signal: AbortSignal.timeout(kutish),
       cache: 'no-store',
-    })
+    }))
   } catch {
     throw new TgXato(0, `${amal}: Telegram bilan aloqa yo‘q`)
   }
@@ -45,7 +64,7 @@ export async function tg<T = unknown>(amal: string, body?: Record<string, unknow
 export async function tgFayl(fileId: string): Promise<Response> {
   const f = await tg<{ file_path?: string }>('getFile', { file_id: fileId })
   if (!f.file_path || f.file_path.includes('..')) throw new TgXato(404, 'Fayl topilmadi')
-  const r = await fetch(`${API()}/file/bot${TOKEN()}/${f.file_path}`, { signal: AbortSignal.timeout(60_000), cache: 'no-store' })
+  const r = await sorov(`${API()}/file/bot${TOKEN()}/${f.file_path}`, () => ({ signal: AbortSignal.timeout(60_000), cache: 'no-store' }))
   if (!r.ok) throw new TgXato(r.status, 'Fayl olinmadi')
   return r
 }
