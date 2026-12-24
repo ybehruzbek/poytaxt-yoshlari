@@ -33,7 +33,7 @@ export async function guvohnomaYubor(id: number, kirish: string, tur: 'azo' | 'r
     )
     await faylYubor(chat, { data: await chiz('guvohnoma.pdf'), nom: `guvohnoma-${m.certNo}.pdf`, tur: 'application/pdf' }, 'Karta printeri yoki bosmaxona uchun PDF: 85,6 × 54 mm.')
     await faylYubor(chat, { data: await chiz('guvohnoma-a4.pdf'), nom: `guvohnoma-${m.certNo}-A4.pdf`, tur: 'application/pdf' }, 'Oddiy printer uchun A4 varaq. 100% o‘lchamda chop eting, belgilar bo‘yicha qirqib, o‘rtasidan buking.')
-    if (tur === 'azo') await faylYubor(chat, { data: await chiz('stori.jpg'), nom: `stori-${m.certNo}.jpg`, tur: 'image/jpeg' }, 'Stori uchun rasm. Unda tug‘ilgan sanangiz va guvohnoma raqamingiz ko‘rinadi.')
+    await faylYubor(chat, { data: await chiz('stori.jpg'), nom: `stori-${m.certNo}.jpg`, tur: 'image/jpeg' }, `Stori uchun rasm. Unda ${tur === 'azo' ? 'tug‘ilgan sanangiz va ' : ''}guvohnoma raqamingiz ko‘rinadi.`)
     return true
   } catch (e) {
     logError('telegram-guvohnoma', e)

@@ -51,7 +51,7 @@ export async function RahbarSahifa({ locale, token, m }: { locale: string; token
                     {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
                     <img src={`${asos}/orqa.webp`} width={1712} height={1080} alt="Guvohnomaning orqa tomoni" />
                   </div>
-                  <Amallar asos={asos} raqam={m.certNo ?? ''} storisiz />
+                  <Amallar asos={asos} raqam={m.certNo ?? ''} rahbar />
                 </>
               )}
             </>

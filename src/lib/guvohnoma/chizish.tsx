@@ -210,13 +210,14 @@ async function orqa({ tur, m }: Hujjat, Z = EKRAN): Promise<Buffer> {
 }
 
 /** Stori plakati, 1080 × 1920: guvohnomaning old tomoni o‘zgarishsiz markazda */
-async function plakat(m: Membership): Promise<Buffer> {
-  const j = J.plakat.karta
+async function plakat(h0: Hujjat): Promise<Buffer> {
+  const [tur, nom] = h0.tur === 'azo' ? ['plakat', darajasi(h0.m)] : ['rahbarplakat', h0.m.post]
+  const j = J[tur].karta
   const w = Math.round(j.w)
   const h = Math.round(j.h)
   const burchak = Buffer.from(`<svg width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="35"/></svg>`)
-  const karta = await sharp(await old(m)).resize(w, h, { fit: 'fill' }).composite([{ input: burchak, blend: 'dest-in' }]).png().toBuffer()
-  return sharp(shablon('plakat', darajasi(m))).composite([{ input: karta, left: Math.round(j.x), top: Math.round(j.y) }]).jpeg({ quality: 92, chromaSubsampling: '4:4:4' }).toBuffer()
+  const karta = await sharp(await oldi(h0)).resize(w, h, { fit: 'fill' }).composite([{ input: burchak, blend: 'dest-in' }]).png().toBuffer()
+  return sharp(shablon(tur, nom)).composite([{ input: karta, left: Math.round(j.x), top: Math.round(j.y) }]).jpeg({ quality: 92, chromaSubsampling: '4:4:4' }).toBuffer()
 }
 
 /** Chop etish uchun ikkala tomon, 762 dpi */
@@ -230,18 +231,11 @@ const sarlavha = (h: Hujjat) => `${h.tur === 'azo' ? 'A’zolik guvohnomasi' : l
 
 const web = (b: Buffer) => sharp(b).webp({ quality: 88 }).toBuffer()
 
-/** Fayl nomi → chizuvchi va turi. Nomlar havolada ishlatiladi. Stori plakati hozircha faqat a’zolar uchun. */
-export const FAYLLAR: Record<string, { tur: string; azo?: true; chiz: (h: Hujjat) => Promise<Buffer> }> = {
+/** Fayl nomi → chizuvchi va turi. Nomlar havolada ishlatiladi. */
+export const FAYLLAR: Record<string, { tur: string; chiz: (h: Hujjat) => Promise<Buffer> }> = {
   'old.webp': { tur: 'image/webp', chiz: async (h) => web(await oldi(h)) },
   'orqa.webp': { tur: 'image/webp', chiz: async (h) => web(await orqa(h)) },
   'guvohnoma.pdf': { tur: 'application/pdf', chiz: async (h) => kartaPdf(await bosma(h), sarlavha(h)) },
   'guvohnoma-a4.pdf': { tur: 'application/pdf', chiz: async (h) => a4Pdf(await bosma(h), sarlavha(h)) },
-  'stori.jpg': {
-    tur: 'image/jpeg',
-    azo: true,
-    chiz: (h) => {
-      if (h.tur !== 'azo') throw new Error('Stori plakati faqat a’zolar uchun')
-      return plakat(h.m)
-    },
-  },
+  'stori.jpg': { tur: 'image/jpeg', chiz: plakat },
 }

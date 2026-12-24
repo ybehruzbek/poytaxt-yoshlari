@@ -20,7 +20,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
   if (navbatTola()) return xato(503)
   try {
     const h = await tokenBoyicha(token)
-    if (!h?.m.certNo || (f.azo && h.tur !== 'azo')) return xato(404)
+    if (!h?.m.certNo) return xato(404)
     const m = h.m
     if (guvohnomaHolati(m, bugunSana()) === 'bekor') return xato(410)
     const b = await navbatda(() => f.chiz(h))

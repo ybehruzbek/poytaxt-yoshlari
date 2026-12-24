@@ -4,7 +4,7 @@
  *
  * Dizayn o‘zgarsa:  CHROME=/chrome/yo‘li pnpm exec tsx scripts/guvohnoma/shablon.ts
  * `bosma-*` — chop etish uchun 3× (762 dpi), qolganlari ekran uchun 2×.
- * Yetakchi va koordinatorlar guvohnomasi ham shu yerda: rahbar-{lavozim}, rahbarorqa-{lavozim}.
+ * Yetakchi va koordinatorlar guvohnomasi ham shu yerda: rahbar-{lavozim}, rahbarorqa-{lavozim}, rahbarplakat-{lavozim}.
  * Natija: src/lib/guvohnoma/shablon/*.webp + joy.json, public/img/guvohnoma/*.webp
  *
  * O‘zbekcha matn shu yerda joriy alifboda yoziladi, rasmga YANGI alifboda (Ö Ğ Ş Ç) chiqadi;
@@ -31,14 +31,14 @@ const DARAJA: Daraja[] = [
 ]
 
 /* ---------- yetakchi va koordinatorlar ---------- */
-type Lavozim = { k: string; bosh: string; boshEn: string; nom: string; en: string; c: string; maydon: [string, string, string]; gap: [string, string]; chet: string }
+type Lavozim = { k: string; men: string; bosh: string; boshEn: string; nom: string; en: string; c: string; maydon: [string, string, string]; gap: [string, string]; chet: string }
 const TILLA = '#c2a15a'
 const KOORD = { bosh: 'Koordinator guvohnomasi', boshEn: 'Coordinator card', chet: 'KOORDINATOR' }
 const LAVOZIM: Lavozim[] = [
-  { k: 'yetakchi', bosh: 'Yoshlar yetakchisi guvohnomasi', boshEn: 'Youth leader card', chet: 'YETAKCHI', nom: 'Yoshlar yetakchisi', en: 'Youth Leader', c: '#14284a', maydon: ['Saylangan sana', 'Elected on', '00.00.0000'], gap: ['Guvohnoma egasi boshlang‘ich tashkilotning yoshlar yetakchisi hisoblanadi.', 'The holder is the youth leader of the primary organisation.'] },
-  { k: 'fakultet', ...KOORD, nom: 'Fakultet koordinatori', en: 'Faculty Coordinator', c: '#17443a', maydon: ['Fakulteti', 'Faculty', 'Dasturiy injiniring'], gap: ['Guvohnoma egasi boshlang‘ich tashkilotning fakultet koordinatori hisoblanadi.', 'The holder is a faculty coordinator of the primary organisation.'] },
-  { k: 'yonalish', ...KOORD, nom: 'Yo‘nalish koordinatori', en: 'Direction Coordinator', c: '#23405f', maydon: ['Yo‘nalishi', 'Direction', 'Volontyorlik va xayriya'], gap: ['Guvohnoma egasi boshlang‘ich tashkilotning yo‘nalish koordinatori hisoblanadi.', 'The holder is a direction coordinator of the primary organisation.'] },
-  { k: 'hududiy', ...KOORD, nom: 'Hududiy koordinator', en: 'Regional Coordinator', c: '#4a2a2a', maydon: ['Hududiy guruhi', 'Regional group', '1-guruh'], gap: ['Guvohnoma egasi oliy ta’lim tashkilotlari hududiy guruhining koordinatori hisoblanadi.', 'The holder coordinates a regional group of universities.'] },
+  { k: 'yetakchi', men: 'Men yoshlar<br>yetakchisiman', bosh: 'Yoshlar yetakchisi guvohnomasi', boshEn: 'Youth leader card', chet: 'YETAKCHI', nom: 'Yoshlar yetakchisi', en: 'Youth Leader', c: '#14284a', maydon: ['Saylangan sana', 'Elected on', '00.00.0000'], gap: ['Guvohnoma egasi boshlang‘ich tashkilotning yoshlar yetakchisi hisoblanadi.', 'The holder is the youth leader of the primary organisation.'] },
+  { k: 'fakultet', men: 'Men fakultet<br>koordinatoriman', ...KOORD, nom: 'Fakultet koordinatori', en: 'Faculty Coordinator', c: '#17443a', maydon: ['Fakulteti', 'Faculty', 'Dasturiy injiniring'], gap: ['Guvohnoma egasi boshlang‘ich tashkilotning fakultet koordinatori hisoblanadi.', 'The holder is a faculty coordinator of the primary organisation.'] },
+  { k: 'yonalish', men: 'Men yo‘nalish<br>koordinatoriman', ...KOORD, nom: 'Yo‘nalish koordinatori', en: 'Direction Coordinator', c: '#23405f', maydon: ['Yo‘nalishi', 'Direction', 'Volontyorlik va xayriya'], gap: ['Guvohnoma egasi boshlang‘ich tashkilotning yo‘nalish koordinatori hisoblanadi.', 'The holder is a direction coordinator of the primary organisation.'] },
+  { k: 'hududiy', men: 'Men hududiy<br>koordinatorman', ...KOORD, nom: 'Hududiy koordinator', en: 'Regional Coordinator', c: '#4a2a2a', maydon: ['Hududiy guruhi', 'Regional group', '1-guruh'], gap: ['Guvohnoma egasi oliy ta’lim tashkilotlari hududiy guruhining koordinatori hisoblanadi.', 'The holder coordinates a regional group of universities.'] },
 ]
 
 let nid = 0
@@ -154,6 +154,12 @@ function plakat(d: Daraja) {
   return `${svg(1080, 1920, `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${d.tq[0]}"/><stop offset="1" stop-color="${d.tq[1]}"/></linearGradient><clipPath id="${id}b"><rect y="953" width="1080" height="967"/></clipPath><clipPath id="${id}a"><rect width="1080" height="953"/></clipPath></defs><rect width="1080" height="1920" fill="#fbfcfb"/><g clip-path="url(#${id}a)">${naqsh(1080, 953, 90, d.c[0], 0.13, 1.4)}</g><rect y="953" width="1080" height="967" fill="url(#${id})"/><g clip-path="url(#${id}b)">${naqsh(1080, 1920, 90, d.matn, 0.13, 1.4)}</g>${hoshiya(1080, 1752, 72, d.c)}`)}${LOGO}<h2 style="color:${d.tq[0]}">Men O‘zbekiston yoshlar ${d.men}</h2><div class="pk" data-v="karta"></div><div class="pp" style="color:${d.k === 'peshqadam' ? '#ffd25a' : '#fff'}"><p>Siz ham a’zo bo‘ling</p><b lang="en">yoshkent.uz</b></div>`
 }
 
+/** Yetakchi va koordinatorlar storisi: tepasi och, pasti lavozimning to‘q rangida, tilla chiziq (A variant, 2026-12-24) */
+const rahbarPlakat = (d: Lavozim) => {
+  const id = `q${nid++}`
+  return `${svg(1080, 1920, `<defs><clipPath id="${id}a"><rect width="1080" height="953"/></clipPath><clipPath id="${id}b"><rect y="953" width="1080" height="967"/></clipPath></defs><rect width="1080" height="1920" fill="#fbfbfc"/><g clip-path="url(#${id}a)">${naqsh(1080, 953, 90, '#93a5b8', 0.22, 1.4)}</g><rect y="953" width="1080" height="967" fill="${d.c}"/><g clip-path="url(#${id}b)">${naqsh(1080, 1920, 90, '#fff', 0.1, 1.4)}</g><rect y="950" width="1080" height="6" fill="${TILLA}"/>${hoshiya(1080, 1752, 72, [d.c, TILLA, d.c])}`)}${LOGO}<h2 style="color:${d.c}">${d.men}</h2><div class="pk" data-v="karta"></div><div class="pp"><p>Siz ham a’zo bo‘ling</p><b lang="en">yoshkent.uz</b></div>`
+}
+
 const CSS = `
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,sans-serif;color:#10243a;-webkit-font-smoothing:antialiased}
 #x{position:relative;overflow:hidden}.fon{position:absolute;inset:0;width:100%;height:100%}#x>*:not(.fon){position:absolute}
@@ -173,6 +179,7 @@ const CSS = `
 .rahbar .surat{left:auto;right:40px;top:153px;width:214px;height:300px;border-radius:2px;outline:1px solid #b9c3ce;border:5px solid #fff}.u1,.u2{top:200px;display:flex;flex-direction:column;gap:6px}.u1,.u3,.u4{left:40px}.u2,.u5{left:322px}.u3{top:351px;width:530px}.u4,.u5{top:433px}.f.odd b{text-transform:none}.f.tash9 b{text-transform:none;white-space:normal;font-size:19px;line-height:24px}
 .us{left:40px;right:40px;top:0;height:42px;display:flex;align-items:center;justify-content:space-between;text-transform:uppercase;white-space:nowrap;color:#fff}.us b{font:800 21px/1 Montserrat}.us span{font:700 15px/1 Montserrat;letter-spacing:.3px;color:#e3cf9d}
 .rahbarorqa .qb{top:62px;width:270px}.rahbarorqa .qr{height:240px}.rahbarorqa .logo{left:73px;top:352px}.rahbarorqa .om{top:54px;bottom:52px;gap:6.5px}.rahbarorqa .om p{font-size:16px;line-height:20px}.rahbarorqa .om p span{font-size:13.6px;line-height:17px}.rahbarorqa .om h2{font-size:24px}.rahbarorqa .om h3{font-size:15px;margin-bottom:3px}
+.plakat.rp .logo{height:126px;left:390px;top:262px}.plakat.rp h2{top:424px;font-size:76px;line-height:1.06;letter-spacing:-1.6px}.rp .pp{color:#fff}.rp .pp b{color:#e3cf9d}
 .shablon b[data-v]{color:transparent}.shablon .surat svg{display:none}.shablon .surat{background:#dde6ee}`
 
 type Joy = { x: number; y: number; w: number; h: number; fs: number; lh: number }
@@ -216,7 +223,7 @@ async function main() {
           }),
         )
       })
-    const png = await el.screenshot({ scale: tur === 'plakat' ? 'css' : 'device' })
+    const png = await el.screenshot({ scale: tur.endsWith('plakat') ? 'css' : 'device' })
     if (namuna) await sharp(png).resize({ width: 1000 }).webp({ quality: 86, effort: 6 }).toFile(path.join(NAMUNA, `${d.k}.webp`))
     else await sharp(png).webp({ quality: 90, effort: 6 }).toFile(path.join(CHIQ, `${tur}-${d.k}.webp`))
   }
@@ -236,6 +243,7 @@ async function main() {
       await chiz('rahbar', d, 'karta rahbar', rahbarOld(d), false, p)
       await chiz('rahbarorqa', d, 'karta rahbarorqa', rahbarOrqa(d), false, p)
     }
+    await chiz('rahbarplakat', d, 'plakat rp', rahbarPlakat(d))
     await chiz('namuna', d, 'karta rahbar', rahbarOld(d), true)
   }
   fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
