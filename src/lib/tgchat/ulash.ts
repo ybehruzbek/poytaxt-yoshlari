@@ -12,11 +12,22 @@ const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')
 /** Telegram har so‘rovda shu maxfiy qiymatni yuboradi — begona so‘rovlar rad etiladi */
 export const webhookSiri = () => createHmac('sha256', process.env.PAYLOAD_SECRET ?? '').update('tg-webhook').digest('hex')
 
+/** Botning profili: odam uni ochganda kimniki va nima uchun kerakligi ko‘rinadi */
+async function profil() {
+  await tg('setMyDescription', {
+    description:
+      'O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti.\n\nBu yerda a’zolik arizangiz uchun tasdiqlash kodi va a’zolik guvohnomangizni olasiz, murojaatingizga Kengash xodimlaridan javob olasiz.\n\nRasmiy sayt: yoshkent.uz',
+  })
+  await tg('setMyShortDescription', { short_description: 'Yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti. Sayt: yoshkent.uz' })
+  await tg('setMyCommands', { commands: [{ command: 'start', description: 'Botni ishga tushirish' }] })
+}
+
 /** Serverda webhook o‘rnatiladi; lokalda (https yo‘q) xabarlar so‘rab olinadi */
 export async function botniUla(): Promise<void> {
   const g = globalThis as { __tgChat?: boolean }
   if (!botYoqilgan() || g.__tgChat) return
   g.__tgChat = true
+  void profil().catch((e) => logError('telegram-profil', e))
   const allowed_updates = ['message', 'my_chat_member']
   if (SITE.startsWith('https://')) {
     for (let i = 0; i < 5; i++) {
