@@ -1,9 +1,39 @@
 import type { Access, CollectionConfig } from 'payload'
 import { murojaatYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
+import { DARAJALAR, FUQAROLIK } from '@/lib/guvohnoma/daraja'
 
 /** Aʼzolik arizalarini faqat admin va operator köradi / özgartiradi */
 const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
+
+/**
+ * A’zolikka ariza beruvchilarning 3×4 suratlari — MAXFIY: faqat admin va operator ko‘radi, a’zo o‘z guvohnomasida
+ * (shaxsiy havola orqali) ko‘radi. Saqlashdan oldin qirqiladi va EXIF (joylashuv) tozalanadi: actions/membership.ts.
+ */
+export const MembershipPhotos: CollectionConfig = {
+  slug: 'membership-photos',
+  labels: { singular: 'A’zo surati', plural: 'A’zolar suratlari' },
+  admin: { group: G.murojaatlar, hidden: true },
+  access: {
+    read: staff,
+    create: () => false, // faqat server action orqali (overrideAccess)
+    update: () => false,
+    delete: ({ req: { user } }) => user?.role === 'admin',
+  },
+  fields: [],
+  upload: { staticDir: 'private-uploads/azo-suratlari', mimeTypes: ['image/jpeg'] },
+}
+
+/** Guvohnoma raqamlari hisoblagichi (yil bo‘yicha); faqat lib/guvohnoma/raqam.ts oshiradi */
+export const CertCounters: CollectionConfig = {
+  slug: 'cert-counters',
+  admin: { hidden: true },
+  access: { read: () => false, create: () => false, update: () => false, delete: () => false },
+  fields: [
+    { name: 'year', type: 'number', required: true, unique: true },
+    { name: 'last', type: 'number', required: true },
+  ],
+}
 
 /**
  * Saytdagi “Aʼzo böliş” şakli orqali kelgan aʼzolik arizalari (Ustav, 4.1-band).
@@ -56,6 +86,43 @@ export const Memberships: CollectionConfig = {
     },
     { name: 'place', label: 'O‘qish yoki ish joyi', type: 'text', required: true },
     { name: 'note', label: 'Ichki izoh (faqat xodimlar uchun)', type: 'textarea' },
+    {
+      type: 'collapsible',
+      label: 'Guvohnoma',
+      admin: { description: 'Guvohnoma ariza yuborilganda avtomatik shakllanadi. Bosqich va bekor qilish boshqaruv panelidan o‘zgartiriladi.' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'lastName', label: 'Familiyasi', type: 'text' },
+            { name: 'firstName', label: 'Ismi', type: 'text' },
+            { name: 'patronymic', label: 'Otasining ismi', type: 'text' },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            // “YYYY-MM-DD” satri: vaqt mintaqasi sababli kun siljimasin
+            { name: 'birthDate', label: 'Tug‘ilgan sanasi', type: 'text', maxLength: 10 },
+            { name: 'citizenship', label: 'Fuqaroligi', type: 'select', options: FUQAROLIK.map((f) => ({ label: f.t, value: f.v })) },
+            { name: 'photo', label: 'Surat', type: 'upload', relationTo: 'membership-photos' },
+          ],
+        },
+        { name: 'level', label: 'A’zolik bosqichi', type: 'select', defaultValue: 'azo', options: DARAJALAR.map((d) => ({ label: d.t, value: d.v })) },
+        {
+          type: 'row',
+          fields: [
+            { name: 'certNo', label: 'Guvohnoma raqami', type: 'text', unique: true, admin: { readOnly: true } },
+            { name: 'certIssuedAt', label: 'Berilgan sana', type: 'text', admin: { readOnly: true } },
+            { name: 'certValidUntil', label: 'Amal qilish muddati', type: 'text', admin: { readOnly: true } },
+            { name: 'certRevokedAt', label: 'Bekor qilingan vaqti', type: 'date', admin: { readOnly: true } },
+          ],
+        },
+        // a’zoning shaxsiy sahifasi kaliti va QR koddagi tekshiruv kodi
+        { name: 'certToken', type: 'text', unique: true, admin: { hidden: true } },
+        { name: 'certCode', type: 'text', unique: true, admin: { hidden: true } },
+      ],
+    },
   ],
   timestamps: true,
 }

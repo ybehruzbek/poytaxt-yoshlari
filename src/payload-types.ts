@@ -96,6 +96,8 @@ export interface Config {
     appeals: Appeal;
     'appeal-files': AppealFile;
     memberships: Membership;
+    'membership-photos': MembershipPhoto;
+    'cert-counters': CertCounter;
     volunteers: Volunteer;
     'text-errors': TextError;
     media: Media;
@@ -142,6 +144,8 @@ export interface Config {
     appeals: AppealsSelect<false> | AppealsSelect<true>;
     'appeal-files': AppealFilesSelect<false> | AppealFilesSelect<true>;
     memberships: MembershipsSelect<false> | MembershipsSelect<true>;
+    'membership-photos': MembershipPhotosSelect<false> | MembershipPhotosSelect<true>;
+    'cert-counters': CertCountersSelect<false> | CertCountersSelect<true>;
     volunteers: VolunteersSelect<false> | VolunteersSelect<true>;
     'text-errors': TextErrorsSelect<false> | TextErrorsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -1274,6 +1278,48 @@ export interface Membership {
   email?: string | null;
   place: string;
   note?: string | null;
+  lastName?: string | null;
+  firstName?: string | null;
+  patronymic?: string | null;
+  birthDate?: string | null;
+  citizenship?: ('uz' | 'yoq') | null;
+  photo?: (number | null) | MembershipPhoto;
+  level?: ('azo' | 'faol' | 'tashabbuskor' | 'peshqadam') | null;
+  certNo?: string | null;
+  certIssuedAt?: string | null;
+  certValidUntil?: string | null;
+  certRevokedAt?: string | null;
+  certToken?: string | null;
+  certCode?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "membership-photos".
+ */
+export interface MembershipPhoto {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cert-counters".
+ */
+export interface CertCounter {
+  id: number;
+  year: number;
+  last: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -1476,6 +1522,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'memberships';
         value: number | Membership;
+      } | null)
+    | ({
+        relationTo: 'membership-photos';
+        value: number | MembershipPhoto;
+      } | null)
+    | ({
+        relationTo: 'cert-counters';
+        value: number | CertCounter;
       } | null)
     | ({
         relationTo: 'volunteers';
@@ -2207,6 +2261,46 @@ export interface MembershipsSelect<T extends boolean = true> {
   email?: T;
   place?: T;
   note?: T;
+  lastName?: T;
+  firstName?: T;
+  patronymic?: T;
+  birthDate?: T;
+  citizenship?: T;
+  photo?: T;
+  level?: T;
+  certNo?: T;
+  certIssuedAt?: T;
+  certValidUntil?: T;
+  certRevokedAt?: T;
+  certToken?: T;
+  certCode?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "membership-photos_select".
+ */
+export interface MembershipPhotosSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cert-counters_select".
+ */
+export interface CertCountersSelect<T extends boolean = true> {
+  year?: T;
+  last?: T;
   updatedAt?: T;
   createdAt?: T;
 }

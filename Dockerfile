@@ -63,7 +63,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 # yuklangan rasmlar va murojaat fayllari — Dokploy'da shu papkalarga volume ulanadi
-RUN mkdir -p media/files private-uploads/appeal-files && chown -R nextjs:nodejs media private-uploads .next
+RUN mkdir -p media/files private-uploads/appeal-files private-uploads/azo-suratlari && chown -R nextjs:nodejs media private-uploads .next
 
 USER nextjs
 EXPOSE 3000

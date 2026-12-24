@@ -15,7 +15,7 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { News } from './collections/News'
 import { AppealFiles, Appeals } from './collections/Appeals'
-import { Memberships } from './collections/Memberships'
+import { CertCounters, MembershipPhotos, Memberships } from './collections/Memberships'
 import { Volunteers } from './collections/Volunteers'
 import { Authors } from './collections/Authors'
 import { NewsRatings } from './collections/NewsRatings'
@@ -114,6 +114,8 @@ export default buildConfig({
     Appeals,
     AppealFiles,
     Memberships,
+    MembershipPhotos,
+    CertCounters,
     Volunteers,
     TextErrors,
     Media,
