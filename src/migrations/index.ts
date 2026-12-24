@@ -10,6 +10,7 @@ import * as migration_20261224_150000_takror_yangiliklar from './20261224_150000
 import * as migration_20261224_180000_guvohnoma from './20261224_180000_guvohnoma';
 import * as migration_20261224_190000_telegram_suhbat from './20261224_190000_telegram_suhbat';
 import * as migration_20261224_200000_yetakchi_guvohnoma from './20261224_200000_yetakchi_guvohnoma';
+import * as migration_20261224_210000_azolik_tartibi from './20261224_210000_azolik_tartibi';
 
 export const migrations = [
   {
@@ -71,5 +72,10 @@ export const migrations = [
     up: migration_20261224_200000_yetakchi_guvohnoma.up,
     down: migration_20261224_200000_yetakchi_guvohnoma.down,
     name: '20261224_200000_yetakchi_guvohnoma'
+  },
+  {
+    up: migration_20261224_210000_azolik_tartibi.up,
+    down: migration_20261224_210000_azolik_tartibi.down,
+    name: '20261224_210000_azolik_tartibi'
   },
 ];

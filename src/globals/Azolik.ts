@@ -29,7 +29,7 @@ export const AzolikSahifa: GlobalConfig = {
     },
     {
       name: 'steps',
-      label: 'Arizani ko‘rib chiqish tartibi',
+      label: 'A’zo bo‘lish tartibi',
       type: 'array',
       labels: { singular: 'Bosqich', plural: 'Bosqichlar' },
       fields: [qator(matn('t', 'Bosqich nomi', { majburiy: true, kenglik: '80%' }), band), uzunMatn('d', 'Izoh', { majburiy: true, qator: 2 })],

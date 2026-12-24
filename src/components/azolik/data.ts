@@ -15,23 +15,11 @@ export const CONDITIONS = [
   { k: 'Ustav', t: 'Istak', d: 'Ittifoq maqsadini qo‘llab-quvvatlash istagini bildirish.', band: '4.2' },
 ]
 
-/** Aʼzolikka qabul qiliş tartibi (4.1, 4.4, 4.5-bandlar) */
+/** A’zo bo‘lish tartibi (4.1, 4.4-bandlar) */
 export const STEPS = [
-  {
-    band: '4.1',
-    t: 'Ariza taqdim etiladi',
-    d: 'A’zolikka qabul qilinish uchun o‘qish yoki ish joyidagi Ittifoq boshlang‘ich tashkilotiga yozma ariza taqdim etiladi.',
-  },
-  {
-    band: '4.4',
-    t: 'Ariza ko‘rib chiqiladi',
-    d: 'Ariza boshlang‘ich tashkilotning Umumiy yig‘ilishida, Kengash shakllantirilgan bo‘lsa — boshlang‘ich tashkilot Kengashining yig‘ilishida ko‘rib chiqiladi.',
-  },
-  {
-    band: '4.5',
-    t: 'Qaror qabul qilinadi',
-    d: 'Boshlang‘ich tashkilotning a’zolikka qabul qilish to‘g‘risidagi qarori yakuniy hisoblanadi va Ittifoqning yuqori organlari tomonidan tasdiqlanish talab qilinmaydi.',
-  },
+  { band: '4.1', t: 'Ariza yuboriladi', d: 'Saytda onlayn ariza to‘ldiriladi va Telegram hisobi tasdiqlanadi.' },
+  { band: '', t: 'Guvohnoma beriladi', d: 'Ariza yuborilishi bilan a’zolik guvohnomasi shaxsiy sahifada ochiladi va Telegramga yuboriladi.' },
+  { band: '4.4', t: 'A’zolik hisobga olinadi', d: 'O‘qish yoki ish joyidagi boshlang‘ich tashkilot Ustavga muvofiq a’zolikka qabul qilish va a’zolikdan chiqarish masalalarini ko‘rib chiqadi.' },
 ]
 
 /** Onlayn ariza yuborilgaç: keyingi bosqiçlar */

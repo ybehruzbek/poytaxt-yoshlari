@@ -44,7 +44,7 @@ export async function AzolikPage({ L, crumbs }: P) {
             <OnlineForm ottlar={await ottNames()} ustavHref={L('/hujjatlar/normativ/ustav')} guvohnomaHref={L('/guvohnoma')} />
           </div>
           <div className="az-b">
-            <h2 className="h2">Arizani ko‘rib chiqish tartibi</h2>
+            <h2 className="h2">A’zo bo‘lish tartibi</h2>
             <Steps L={L} STEPS={A.STEPS} />
           </div>
         </div>

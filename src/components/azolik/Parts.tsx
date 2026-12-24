@@ -31,14 +31,16 @@ export function Steps({ L, STEPS }: { L: (h: string) => string; STEPS: AZ['STEPS
   return (
     <ol className="az-steps">
       {STEPS.map((s, i) => (
-        <li key={s.band}>
+        <li key={s.t}>
           <span className="az-step-n">{i + 1}</span>
           <div>
             <h3>{s.t}</h3>
             <p>{s.d}</p>
-            <Link href={USTAV(L, s.band)} className="az-band">
-              {s.band}-band
-            </Link>
+            {s.band && (
+              <Link href={USTAV(L, s.band)} className="az-band">
+                {s.band}-band
+              </Link>
+            )}
           </div>
         </li>
       ))}
