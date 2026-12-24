@@ -1,3 +1,5 @@
+import { inflateRawSync } from 'node:zlib'
+
 import { describe, expect, it } from 'vitest'
 
 import { OTTLAR } from '@/config/ottlar'
@@ -7,6 +9,7 @@ import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, vakolatOxiri, yosh } 
 import { a4Pdf, kartaPdf } from '@/lib/guvohnoma/pdf'
 import { qrKod } from '@/lib/guvohnoma/qr'
 import { kalitYop } from '@/lib/tgchat/yop'
+import { xlsx } from '@/lib/xlsx'
 
 describe('guvohnoma: sana va muddat', () => {
   it('kalendarda yo‘q sanani rad etadi', () => {
@@ -83,5 +86,22 @@ describe('guvohnoma: fayllar', () => {
       expect(joylar).toHaveLength(soni)
       joylar.forEach((j, i) => expect(t.slice(j).startsWith(`${i + 1} 0 obj`)).toBe(true))
     }
+  })
+})
+
+describe('Excel fayl', () => {
+  it('ZIP tuzilishi to‘g‘ri, qiymatlar matn sifatida yoziladi', () => {
+    const b = xlsx('A’zolar', [{ t: 'Ism', eni: 20 }], [['=1+1 <b>'], ['\u0000Ali']])
+    const oxir = b.length - 22
+    expect(b.readUInt32LE(oxir)).toBe(0x06054b50)
+    expect(b.readUInt16LE(oxir + 10)).toBe(6)
+    expect(b.readUInt32LE(b.readUInt32LE(oxir + 16))).toBe(0x02014b50)
+    // oxirgi fayl — varaq: mahalliy sarlavhasi bo‘yicha ochib o‘qiladi
+    const joy = b.lastIndexOf(Buffer.from('PK\x03\x04', 'latin1'))
+    const bosh = joy + 30 + b.readUInt16LE(joy + 26)
+    const x = inflateRawSync(b.subarray(bosh, bosh + b.readUInt32LE(joy + 18))).toString()
+    expect(x).toContain('t="inlineStr"><is><t xml:space="preserve">=1+1 &lt;b&gt;</t>')
+    expect(x).toContain('>Ali</t>')
+    expect(x).not.toContain('<f>')
   })
 })

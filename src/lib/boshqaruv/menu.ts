@@ -25,6 +25,7 @@ export const MENU: MenuGroup[] = [
     items: [
       { t: 'Boshqaruv paneli', href: '/boshqaruv', icon: 'home' },
       { t: 'Statistika', href: '/boshqaruv/statistika', icon: 'chart' },
+      { t: 'A’zolar bazasi', href: '/boshqaruv/azolar', icon: 'users', roles: KIRUVCHI },
     ],
   },
   {

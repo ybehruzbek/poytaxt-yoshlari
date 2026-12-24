@@ -2452,7 +2452,7 @@ select.inp {
   grid-template-rows: auto auto minmax(0, 1fr) auto;
 }
 .inbox__list .seg {
-  overflow-x: auto;
+  flex-wrap: wrap; /* hamma holat ko‘rinib tursin: chetda kesilib qolmaydi */
 }
 .inbox__list .seg a {
   height: 34px;
@@ -3273,6 +3273,52 @@ a.drow:hover {
   .dcell:not(:has(img))::before {
     content: attr(data-t) ': ';
     color: var(--muted);
+  }
+}
+
+/* ============ A’ZOLAR BAZASI ============ */
+.azolar .drow {
+  grid-template-columns: minmax(180px, 1.5fr) minmax(160px, 1.7fr) 128px 112px 100px 92px 128px;
+}
+.azolar.is-ariza .drow {
+  grid-template-columns: minmax(180px, 1.4fr) minmax(180px, 1.8fr) 150px 110px;
+}
+.dcell.is-nb {
+  white-space: nowrap;
+}
+.toolbar .azolar__f .select {
+  max-width: 230px;
+}
+.toolbar .azolar__f .field-search {
+  min-width: 260px;
+}
+@media (max-width: 1240px) {
+  .azolar .drow:not(.thead),
+  .azolar.is-ariza .drow:not(.thead) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 16px;
+  }
+  .azolar .thead {
+    display: none;
+  }
+  .azolar .drow > b,
+  .azolar .drow > b + .dcell {
+    grid-column: 1 / -1;
+  }
+  .azolar .dcell:not(:first-of-type)::before {
+    content: attr(data-t) ': ';
+    color: var(--muted);
+  }
+}
+@media (max-width: 720px) {
+  .toolbar .azolar__f > *,
+  .toolbar .azolar__f .select {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .azolar .drow:not(.thead),
+  .azolar.is-ariza .drow:not(.thead) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

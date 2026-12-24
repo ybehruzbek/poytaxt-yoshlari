@@ -131,6 +131,14 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 - A’zolarning suratlari `private-uploads/azo-suratlari` papkasida, ochiq kirishsiz saqlanadi (`/app/private-uploads` volume’i).
 - Dizayn o‘zgarsa: `scripts/guvohnoma/shablon.ts` (ichida yo‘riqnoma bor).
 
+## A’zolar bazasi
+
+Boshqaruv panelidagi “A’zolar bazasi” sahifasida guvohnoma olgan hamma a’zolar bitta jadvalda ko‘rinadi: ism, o‘qish joyi, telefon, bosqich, raqam, sana va holat. Qatorni bossangiz, a’zoning arizasi ochiladi.
+
+- Qidiruv: ism, telefon, elektron pochta yoki guvohnoma raqami. Saralash: o‘qish joyi, bosqich, holat.
+- “Guvohnomasiz arizalar”: eski shakldan kelgan arizalar.
+- “Excel’ga yuklash” tanlangan saralash bo‘yicha ro‘yxatni beradi. Faylda shaxsiy ma’lumotlar bor, shuning uchun uni faqat administrator yuklay oladi. Faylni begonalarga bermang.
+
 ## Yetakchi va koordinatorlar guvohnomasi
 
 Ariza saytdagi “Yetakchi va koordinatorlar guvohnomasi” sahifasidan keladi (“A’zo bo‘lish” sahifasi oxiridagi havola). Boshqaruv panelida u “Yetakchilar” bo‘limida ko‘rinadi. Guvohnoma faqat administrator tasdiqlagach beriladi.

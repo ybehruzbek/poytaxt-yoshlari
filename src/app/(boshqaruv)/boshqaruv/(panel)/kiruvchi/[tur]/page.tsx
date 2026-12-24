@@ -38,7 +38,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
     return `${base}${s ? `?${s}` : ''}`
   }
   const tone = (v: string) => kind.statuses.find((s) => s.v === v)
-  const tabs = [...kind.statuses.filter((s) => !s.done || list.counts[s.v] > 0), { v: 'all', t: 'Barchasi', tone: 'brown' as const }]
+  const tabs = [...kind.statuses.filter((s) => s.v === 'yangi' || s.v === p.holat || list.counts[s.v] > 0), { v: 'all', t: 'Barchasi', tone: 'brown' as const }]
 
   return (
     <>
