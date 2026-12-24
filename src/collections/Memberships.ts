@@ -85,6 +85,7 @@ export const Memberships: CollectionConfig = {
       ],
     },
     { name: 'place', label: 'O‘qish yoki ish joyi', type: 'text', required: true },
+    { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
     { name: 'note', label: 'Ichki izoh (faqat xodimlar uchun)', type: 'textarea' },
     {
       type: 'collapsible',

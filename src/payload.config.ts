@@ -20,6 +20,7 @@ import { Volunteers } from './collections/Volunteers'
 import { Authors } from './collections/Authors'
 import { NewsRatings } from './collections/NewsRatings'
 import { NewsReactions } from './collections/NewsReactions'
+import { TgChats, TgLinks, TgMessages, TgReplies } from './collections/TelegramChat'
 import { TextErrors } from './collections/TextErrors'
 import { Files } from './collections/Files'
 import { Departments, Otts, Partners, Staff } from './collections/BizHaqimizda'
@@ -116,6 +117,10 @@ export default buildConfig({
     Memberships,
     MembershipPhotos,
     CertCounters,
+    TgChats,
+    TgMessages,
+    TgLinks,
+    TgReplies,
     Volunteers,
     TextErrors,
     Media,

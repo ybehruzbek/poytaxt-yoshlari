@@ -1,0 +1,61 @@
+import type { Access, CollectionConfig } from 'payload'
+
+/** Telegram bot orqali yozishmalar — MAXFIY: faqat admin va operator ko‘radi; yozish faqat server kodi orqali (lib/tgchat) */
+const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
+const yopiq = { read: staff, create: () => false, update: () => false, delete: () => false }
+
+/** Bot bilan suhbat boshlagan odam (“Start” bosgan) */
+export const TgChats: CollectionConfig = {
+  slug: 'tg-chats',
+  admin: { hidden: true, useAsTitle: 'name' },
+  access: yopiq,
+  fields: [
+    { name: 'chatId', type: 'text', required: true, unique: true }, // Telegram ID 32 bitdan katta — satr
+    { name: 'username', type: 'text', index: true },
+    { name: 'name', type: 'text' },
+    { name: 'blocked', type: 'checkbox', defaultValue: false },
+    { name: 'closed', type: 'checkbox', defaultValue: false },
+    { name: 'unread', type: 'number', defaultValue: 0, index: true },
+    { name: 'lastText', type: 'text' },
+    { name: 'lastAt', type: 'date', index: true },
+  ],
+}
+
+export const TgMessages: CollectionConfig = {
+  slug: 'tg-messages',
+  admin: { hidden: true },
+  access: yopiq,
+  fields: [
+    { name: 'chat', type: 'relationship', relationTo: 'tg-chats', required: true, index: true },
+    { name: 'dir', type: 'select', required: true, options: ['in', 'out', 'tizim'].map((v) => ({ label: v, value: v })) },
+    { name: 'text', type: 'textarea' },
+    { name: 'fileId', type: 'text' },
+    { name: 'fileName', type: 'text' },
+    { name: 'fileKind', type: 'select', options: ['rasm', 'fayl', 'ovoz', 'video'].map((v) => ({ label: v, value: v })) },
+    { name: 'by', type: 'text' }, // javob bergan xodim ismi
+    { name: 'key', type: 'text', unique: true }, // chat:xabar raqami — takror kelgan xabar ikki marta yozilmaydi
+  ],
+}
+
+/** Saytdagi shaklda Telegram hisobini tasdiqlash: bir martalik havola va kod (kodning o‘zi saqlanmaydi, faqat xeshi) */
+export const TgLinks: CollectionConfig = {
+  slug: 'tg-links',
+  admin: { hidden: true },
+  access: { read: () => false, create: () => false, update: () => false, delete: () => false },
+  fields: [
+    { name: 'token', type: 'text', required: true, unique: true },
+    { name: 'chat', type: 'relationship', relationTo: 'tg-chats' },
+    { name: 'codeHash', type: 'text' },
+    { name: 'codeAt', type: 'date' },
+    { name: 'attempts', type: 'number', defaultValue: 0 },
+    { name: 'verifiedAt', type: 'date' },
+  ],
+}
+
+/** Xodimlar uchun tayyor javoblar */
+export const TgReplies: CollectionConfig = {
+  slug: 'tg-replies',
+  admin: { hidden: true },
+  access: yopiq,
+  fields: [{ name: 'text', type: 'textarea', required: true }],
+}

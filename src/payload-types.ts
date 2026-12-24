@@ -98,6 +98,10 @@ export interface Config {
     memberships: Membership;
     'membership-photos': MembershipPhoto;
     'cert-counters': CertCounter;
+    'tg-chats': TgChat;
+    'tg-messages': TgMessage;
+    'tg-links': TgLink;
+    'tg-replies': TgReply;
     volunteers: Volunteer;
     'text-errors': TextError;
     media: Media;
@@ -146,6 +150,10 @@ export interface Config {
     memberships: MembershipsSelect<false> | MembershipsSelect<true>;
     'membership-photos': MembershipPhotosSelect<false> | MembershipPhotosSelect<true>;
     'cert-counters': CertCountersSelect<false> | CertCountersSelect<true>;
+    'tg-chats': TgChatsSelect<false> | TgChatsSelect<true>;
+    'tg-messages': TgMessagesSelect<false> | TgMessagesSelect<true>;
+    'tg-links': TgLinksSelect<false> | TgLinksSelect<true>;
+    'tg-replies': TgRepliesSelect<false> | TgRepliesSelect<true>;
     volunteers: VolunteersSelect<false> | VolunteersSelect<true>;
     'text-errors': TextErrorsSelect<false> | TextErrorsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -1243,6 +1251,7 @@ export interface Appeal {
   email: string;
   message: string;
   file?: (number | null) | AppealFile;
+  tgChat?: (number | null) | TgChat;
   note?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1267,6 +1276,23 @@ export interface AppealFile {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-chats".
+ */
+export interface TgChat {
+  id: number;
+  chatId: string;
+  username?: string | null;
+  name?: string | null;
+  blocked?: boolean | null;
+  closed?: boolean | null;
+  unread?: number | null;
+  lastText?: string | null;
+  lastAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "memberships".
  */
 export interface Membership {
@@ -1277,6 +1303,7 @@ export interface Membership {
   phone: string;
   email?: string | null;
   place: string;
+  tgChat?: (number | null) | TgChat;
   note?: string | null;
   lastName?: string | null;
   firstName?: string | null;
@@ -1320,6 +1347,48 @@ export interface CertCounter {
   id: number;
   year: number;
   last: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-messages".
+ */
+export interface TgMessage {
+  id: number;
+  chat: number | TgChat;
+  dir: 'in' | 'out' | 'tizim';
+  text?: string | null;
+  fileId?: string | null;
+  fileName?: string | null;
+  fileKind?: ('rasm' | 'fayl' | 'ovoz' | 'video') | null;
+  by?: string | null;
+  key?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-links".
+ */
+export interface TgLink {
+  id: number;
+  token: string;
+  chat?: (number | null) | TgChat;
+  codeHash?: string | null;
+  codeAt?: string | null;
+  attempts?: number | null;
+  verifiedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-replies".
+ */
+export interface TgReply {
+  id: number;
+  text: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -1530,6 +1599,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'cert-counters';
         value: number | CertCounter;
+      } | null)
+    | ({
+        relationTo: 'tg-chats';
+        value: number | TgChat;
+      } | null)
+    | ({
+        relationTo: 'tg-messages';
+        value: number | TgMessage;
+      } | null)
+    | ({
+        relationTo: 'tg-links';
+        value: number | TgLink;
+      } | null)
+    | ({
+        relationTo: 'tg-replies';
+        value: number | TgReply;
       } | null)
     | ({
         relationTo: 'volunteers';
@@ -2228,6 +2313,7 @@ export interface AppealsSelect<T extends boolean = true> {
   email?: T;
   message?: T;
   file?: T;
+  tgChat?: T;
   note?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2260,6 +2346,7 @@ export interface MembershipsSelect<T extends boolean = true> {
   phone?: T;
   email?: T;
   place?: T;
+  tgChat?: T;
   note?: T;
   lastName?: T;
   firstName?: T;
@@ -2301,6 +2388,61 @@ export interface MembershipPhotosSelect<T extends boolean = true> {
 export interface CertCountersSelect<T extends boolean = true> {
   year?: T;
   last?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-chats_select".
+ */
+export interface TgChatsSelect<T extends boolean = true> {
+  chatId?: T;
+  username?: T;
+  name?: T;
+  blocked?: T;
+  closed?: T;
+  unread?: T;
+  lastText?: T;
+  lastAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-messages_select".
+ */
+export interface TgMessagesSelect<T extends boolean = true> {
+  chat?: T;
+  dir?: T;
+  text?: T;
+  fileId?: T;
+  fileName?: T;
+  fileKind?: T;
+  by?: T;
+  key?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-links_select".
+ */
+export interface TgLinksSelect<T extends boolean = true> {
+  token?: T;
+  chat?: T;
+  codeHash?: T;
+  codeAt?: T;
+  attempts?: T;
+  verifiedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-replies_select".
+ */
+export interface TgRepliesSelect<T extends boolean = true> {
+  text?: T;
   updatedAt?: T;
   createdAt?: T;
 }

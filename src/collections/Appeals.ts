@@ -104,6 +104,7 @@ export const Appeals: CollectionConfig = {
     },
     { name: 'message', label: 'Xabar', type: 'textarea', required: true },
     { name: 'file', label: 'Biriktirilgan fayl', type: 'upload', relationTo: 'appeal-files' },
+    { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
     { name: 'note', label: 'Ichki izoh (faqat xodimlar uchun)', type: 'textarea' },
   ],
   timestamps: true,

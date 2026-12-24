@@ -8,6 +8,7 @@ import * as migration_20261214_193000_surat_joraboyev from './20261214_193000_su
 import * as migration_20261214_200000_surat_rashidov from './20261214_200000_surat_rashidov';
 import * as migration_20261224_150000_takror_yangiliklar from './20261224_150000_takror_yangiliklar';
 import * as migration_20261224_180000_guvohnoma from './20261224_180000_guvohnoma';
+import * as migration_20261224_190000_telegram_suhbat from './20261224_190000_telegram_suhbat';
 
 export const migrations = [
   {
@@ -59,5 +60,10 @@ export const migrations = [
     up: migration_20261224_180000_guvohnoma.up,
     down: migration_20261224_180000_guvohnoma.down,
     name: '20261224_180000_guvohnoma'
+  },
+  {
+    up: migration_20261224_190000_telegram_suhbat.up,
+    down: migration_20261224_190000_telegram_suhbat.down,
+    name: '20261224_190000_telegram_suhbat'
   },
 ];
