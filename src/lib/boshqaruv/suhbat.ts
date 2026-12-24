@@ -1,0 +1,67 @@
+import 'server-only'
+
+import type { Where } from 'payload'
+
+import { getPayloadClient, getUser } from './auth'
+
+/** Telegram suhbatlari bilan faqat admin va operator ishlaydi */
+export async function suhbatXodimi() {
+  const u = await getUser()
+  return u && (u.role === 'admin' || u.role === 'operator') ? u : null
+}
+
+export type SuhbatQator = { id: number; kim: string; username: string | null; oxirgi: string; vaqt: string | null; yangi: number; yopilgan: boolean; bloklangan: boolean }
+export type SuhbatXabar = { id: number; dir: 'in' | 'out' | 'tizim'; text: string; vaqt: string; by: string | null; fayl: { tur: string; nom: string } | null }
+export type SuhbatToliq = { suhbat: SuhbatQator; xabarlar: SuhbatXabar[]; boglangan: { t: string; href: string }[] }
+export type Saralash = 'ochiq' | 'yangi' | 'yopilgan'
+
+type C = { id: number; name?: string | null; username?: string | null; lastText?: string | null; lastAt?: string | null; unread?: number | null; closed?: boolean | null; blocked?: boolean | null }
+const qator = (c: C): SuhbatQator => ({
+  id: c.id,
+  kim: c.name || (c.username ? `@${c.username}` : 'Nomsiz'),
+  username: c.username ?? null,
+  oxirgi: c.lastText ?? '',
+  vaqt: c.lastAt ?? null,
+  yangi: c.unread ?? 0,
+  yopilgan: !!c.closed,
+  bloklangan: !!c.blocked,
+})
+
+export async function suhbatlar(o: { q?: string; tur?: Saralash }): Promise<SuhbatQator[]> {
+  const payload = await getPayloadClient()
+  const q = o.q?.trim().replace(/^@/, '').slice(0, 80)
+  // faqat yozishmasi bor suhbatlar (kod so‘rab, ariza yubormaganlar ko‘rinmaydi)
+  const and: Where[] = [{ lastAt: { exists: true } }]
+  if (q) and.push({ or: [{ name: { like: q } }, { username: { like: q } }, { lastText: { like: q } }] })
+  else if (o.tur === 'yangi') and.push({ unread: { greater_than: 0 } })
+  else and.push(o.tur === 'yopilgan' ? { closed: { equals: true } } : { closed: { not_equals: true } })
+  const r = await payload.find({ collection: 'tg-chats', where: { and }, sort: '-lastAt', limit: 60, depth: 0, pagination: false, overrideAccess: true })
+  return r.docs.map(qator)
+}
+
+export async function suhbat(id: number, oqildi: boolean): Promise<SuhbatToliq | null> {
+  const payload = await getPayloadClient()
+  const c = await payload.findByID({ collection: 'tg-chats', id, depth: 0, overrideAccess: true, disableErrors: true })
+  if (!c) return null
+  const [x, a, m] = await Promise.all([
+    payload.find({ collection: 'tg-messages', where: { chat: { equals: id } }, sort: '-id', limit: 200, depth: 0, pagination: false, overrideAccess: true }),
+    payload.find({ collection: 'appeals', where: { tgChat: { equals: id } }, sort: '-createdAt', limit: 5, depth: 0, pagination: false, overrideAccess: true }),
+    payload.find({ collection: 'memberships', where: { tgChat: { equals: id } }, sort: '-createdAt', limit: 5, depth: 0, pagination: false, overrideAccess: true }),
+  ])
+  if (oqildi && c.unread) await payload.update({ collection: 'tg-chats', id, data: { unread: 0 }, overrideAccess: true })
+  return {
+    suhbat: qator(c),
+    xabarlar: x.docs.reverse().map((d) => ({
+      id: d.id,
+      dir: d.dir,
+      text: d.text ?? '',
+      vaqt: d.createdAt,
+      by: d.by ?? null,
+      fayl: d.fileId ? { tur: d.fileKind ?? 'fayl', nom: d.fileName || (d.fileKind === 'rasm' ? 'Rasm' : 'Fayl') } : null,
+    })),
+    boglangan: [
+      ...a.docs.map((d) => ({ t: `Murojaat № ${d.id}`, href: `/boshqaruv/kiruvchi/murojaatlar?holat=all&id=${d.id}` })),
+      ...m.docs.map((d) => ({ t: `A’zolik ${d.certNo ?? `№ ${d.id}`}`, href: `/boshqaruv/kiruvchi/azolik?holat=all&id=${d.id}` })),
+    ],
+  }
+}

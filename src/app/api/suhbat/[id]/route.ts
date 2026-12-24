@@ -1,0 +1,12 @@
+import { isId } from '@/lib/boshqaruv/guard'
+import { suhbat, suhbatXodimi } from '@/lib/boshqaruv/suhbat'
+
+export const dynamic = 'force-dynamic'
+
+/** Bitta suhbat; ?oqildi — ekranda ochiq turgan suhbat o‘qilgan hisoblanadi */
+export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  if (!(await suhbatXodimi())) return new Response(null, { status: 403 })
+  const id = Number((await ctx.params).id)
+  const s = isId(id) ? await suhbat(id, new URL(req.url).searchParams.has('oqildi')) : null
+  return s ? Response.json(s, { headers: { 'Cache-Control': 'no-store' } }) : new Response(null, { status: 404 })
+}

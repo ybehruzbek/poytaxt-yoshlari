@@ -1,0 +1,68 @@
+'use server'
+
+import { faylYubor, matnYubor } from '@/lib/tgchat/yozish'
+import { TgXato } from '@/lib/tgchat/api'
+import { logError } from '@/lib/log-error'
+
+import { getPayloadClient } from './auth'
+import { isId, str } from './guard'
+import { suhbatXodimi } from './suhbat'
+
+type R = { ok: boolean; message: string }
+const RUXSAT: R = { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+const FAYL_MAX = 10 * 1024 * 1024
+const KENGAYTMA = /\.(pdf|jpe?g|png|webp|docx?|xlsx?|pptx?)$/i
+
+/** Xodimning javobi: matn, fayl yoki ikkalasi. Odamga bot nomidan boradi, panelda xodim ismi saqlanadi. */
+export async function javobYubor(fd: FormData): Promise<R> {
+  const user = await suhbatXodimi()
+  if (!user) return RUXSAT
+  const id = Number(fd.get('id'))
+  const matn = str(fd.get('matn'), 4001).trim()
+  const f = fd.get('fayl')
+  const fayl = f instanceof File && f.size > 0 ? f : null
+  if (!isId(id) || (!matn && !fayl)) return { ok: false, message: 'Javob matnini yozing yoki fayl biriktiring.' }
+  if (matn.length > 4000) return { ok: false, message: 'Xabar 4000 belgidan oshmasin.' }
+  if (fayl && fayl.size > FAYL_MAX) return { ok: false, message: 'Fayl hajmi 10 MB dan oshmasin.' }
+  if (fayl && !KENGAYTMA.test(fayl.name)) return { ok: false, message: 'Faqat PDF, rasm, Word, Excel yoki PowerPoint fayl yuboriladi.' }
+  const payload = await getPayloadClient()
+  const chat = await payload.findByID({ collection: 'tg-chats', id, depth: 0, overrideAccess: true, disableErrors: true })
+  if (!chat) return { ok: false, message: 'Suhbat topilmadi.' }
+  try {
+    if (fayl) {
+      const izoh = matn.length <= 1024 ? matn : ''
+      await faylYubor(chat, { data: Buffer.from(await fayl.arrayBuffer()), nom: fayl.name.slice(-120), tur: fayl.type || 'application/octet-stream', rasm: /\.(jpe?g|png)$/i.test(fayl.name) }, izoh || undefined, user.name)
+      if (matn && !izoh) await matnYubor(chat, matn, user.name)
+    } else await matnYubor(chat, matn, user.name)
+    await payload.update({ collection: 'tg-chats', id, data: { unread: 0 }, overrideAccess: true })
+    return { ok: true, message: 'Yuborildi' }
+  } catch (e) {
+    logError('telegram-javob', e)
+    return { ok: false, message: e instanceof TgXato && e.kod === 403 ? 'Yuborilmadi: foydalanuvchi botni bloklagan.' : 'Yuborilmadi. Telegram bilan aloqani tekshirib, qayta urinib ko‘ring.' }
+  }
+}
+
+export async function suhbatYopish(id: number, yopiq: boolean): Promise<R> {
+  if (!(await suhbatXodimi())) return RUXSAT
+  if (!isId(id) || typeof yopiq !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  await (await getPayloadClient()).update({ collection: 'tg-chats', id, data: { closed: yopiq, unread: 0 }, overrideAccess: true })
+  return { ok: true, message: yopiq ? 'Suhbat yopildi' : 'Suhbat qayta ochildi' }
+}
+
+export type TayyorJavob = { id: number; text: string }
+export async function tayyorQosh(matn: string): Promise<R & { javob?: TayyorJavob }> {
+  if (!(await suhbatXodimi())) return RUXSAT
+  const text = str(matn, 2000).trim()
+  if (text.length < 3) return { ok: false, message: 'Avval javob matnini yozing.' }
+  const payload = await getPayloadClient()
+  if ((await payload.count({ collection: 'tg-replies', overrideAccess: true })).totalDocs >= 50) return { ok: false, message: 'Tayyor javoblar soni 50 tadan oshmasin.' }
+  const d = await payload.create({ collection: 'tg-replies', data: { text }, overrideAccess: true })
+  return { ok: true, message: 'Tayyor javoblarga qo‘shildi', javob: { id: d.id, text } }
+}
+
+export async function tayyorOchir(id: number): Promise<R> {
+  if (!(await suhbatXodimi())) return RUXSAT
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  await (await getPayloadClient()).delete({ collection: 'tg-replies', id, overrideAccess: true })
+  return { ok: true, message: 'Tayyor javob o‘chirildi' }
+}

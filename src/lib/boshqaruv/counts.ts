@@ -3,7 +3,7 @@ import 'server-only'
 import { getPayloadClient } from './auth'
 import type { CountKey, Role } from './menu'
 
-const INBOX: CountKey[] = ['appeals', 'memberships', 'volunteers', 'text-errors']
+const INBOX: Exclude<CountKey, 'tg-chats'>[] = ['appeals', 'memberships', 'volunteers', 'text-errors']
 
 /** Javob kutayotgan (holati “yangi”) xabarlar soni — faqat ularni körişga ruxsati bor rollar uçun */
 export async function getCounts(role: Role): Promise<Partial<Record<CountKey, number>>> {
@@ -17,5 +17,6 @@ export async function getCounts(role: Role): Promise<Partial<Record<CountKey, nu
         .catch(() => 0),
     ),
   )
-  return Object.fromEntries(INBOX.map((k, i) => [k, res[i]]))
+  const suhbat = await payload.count({ collection: 'tg-chats', where: { unread: { greater_than: 0 } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
+  return { ...Object.fromEntries(INBOX.map((k, i) => [k, res[i]])), 'tg-chats': suhbat }
 }

@@ -1,8 +1,10 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 
 import { darajaNomi, isDaraja } from '@/lib/guvohnoma/daraja'
+import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
@@ -86,6 +88,7 @@ export async function setMemberLevel(id: number, level: string): Promise<R> {
   const payload = await getPayloadClient()
   try {
     await payload.update({ collection: 'memberships', id, data: { level }, user, overrideAccess: false })
+    after(() => guvohnomaYubor(id, `A’zolik bosqichingiz: ${darajaNomi(level)}. Yangilangan guvohnomangizni yuboramiz.`))
     refresh()
     return { ok: true, message: `Bosqich: ${darajaNomi(level)}` }
   } catch {
@@ -100,7 +103,11 @@ export async function setCertRevoked(id: number, bekor: boolean): Promise<R> {
   if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   const payload = await getPayloadClient()
   try {
-    await payload.update({ collection: 'memberships', id, data: { certRevokedAt: bekor ? new Date().toISOString() : null }, user, overrideAccess: false })
+    const m = await payload.update({ collection: 'memberships', id, data: { certRevokedAt: bekor ? new Date().toISOString() : null }, depth: 0, user, overrideAccess: false })
+    if (typeof m.tgChat === 'number') {
+      const suhbat = m.tgChat
+      after(() => xabarBer(suhbat, bekor ? `${m.certNo}-raqamli guvohnomangiz bekor qilindi. Savolingiz bo‘lsa, shu yerga yozing.` : `${m.certNo}-raqamli guvohnomangiz qayta tiklandi.`))
+    }
     refresh()
     return { ok: true, message: bekor ? 'Guvohnoma bekor qilindi' : 'Guvohnoma tiklandi' }
   } catch {

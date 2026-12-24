@@ -1,0 +1,365 @@
+'use client'
+
+import Link from 'next/link'
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+
+import type { Saralash, SuhbatQator, SuhbatToliq, SuhbatXabar } from '@/lib/boshqaruv/suhbat'
+import { javobYubor, suhbatYopish, type TayyorJavob, tayyorOchir, tayyorQosh } from '@/lib/boshqaruv/suhbat-actions'
+import { bugunSarlavha, qisqaVaqt, sanaVaqt } from '@/lib/boshqaruv/vaqt'
+
+import { Icon } from '../Icon'
+import './suhbat.css'
+
+const TURLAR: { v: Saralash; t: string }[] = [
+  { v: 'ochiq', t: 'Ochiq' },
+  { v: 'yangi', t: 'O‘qilmagan' },
+  { v: 'yopilgan', t: 'Yopilgan' },
+]
+const harf = (s: string) => (s.replace(/^[^\p{L}\d]+/u, '')[0] ?? '?').toLocaleUpperCase('uz')
+const soat = (iso: string) => sanaVaqt(iso).split(', ')[1]
+
+function Fayl({ x }: { x: SuhbatXabar }) {
+  if (!x.fayl) return null
+  const src = `/api/suhbat/fayl/${x.id}`
+  if (x.fayl.tur === 'rasm')
+    return (
+      <a href={src} target="_blank" rel="noopener noreferrer">
+        {/* eslint-disable-next-line @next/next/no-img-element -- maxfiy fayl, faqat xodim sessiyasi bilan ochiladi */}
+        <img src={src} alt={x.fayl.nom} loading="lazy" />
+      </a>
+    )
+  if (x.fayl.tur === 'ovoz') return <audio controls preload="none" src={src} />
+  if (x.fayl.tur === 'video') return <video controls preload="none" src={src} />
+  return (
+    <a className="sx__fayl" href={src}>
+      <Icon name="file" size={20} />
+      <span>{x.fayl.nom}</span>
+    </a>
+  )
+}
+
+export function Suhbatlar({ boshlangich, tanlangan, tayyor: tayyorBosh, ulangan }: { boshlangich: SuhbatQator[]; tanlangan: number | null; tayyor: TayyorJavob[]; ulangan: boolean }) {
+  const [royxat, setRoyxat] = useState(boshlangich)
+  const [tur, setTur] = useState<Saralash>('ochiq')
+  const [q, setQ] = useState('')
+  const [id, setId] = useState(tanlangan)
+  const [s, setS] = useState<SuhbatToliq | null>(null)
+  const [aloqa, setAloqa] = useState(true)
+  const [qoralama, setQoralama] = useState<Record<number, string>>({})
+  const [fayl, setFayl] = useState<File | null>(null)
+  const [tayyor, setTayyor] = useState(tayyorBosh)
+  const [tayyorOchiq, setTayyorOchiq] = useState(false)
+  const [toast, setToast] = useState<{ t: string; bad?: boolean } | null>(null)
+  const [pending, start] = useTransition()
+  const oxiri = useRef<HTMLDivElement>(null)
+  const oyna = useRef<HTMLDivElement>(null)
+  const faylEl = useRef<HTMLInputElement>(null)
+  const matnEl = useRef<HTMLTextAreaElement>(null)
+  const joriy = useRef(id)
+  const matn = id ? (qoralama[id] ?? '') : ''
+  const setMatn = (v: string) => id && setQoralama((o) => ({ ...o, [id]: v }))
+
+  const say = (t: string, bad?: boolean) => {
+    setToast({ t, bad })
+    window.setTimeout(() => setToast(null), 3500)
+  }
+
+  const yangila = useCallback(async () => {
+    const kim = joriy.current
+    try {
+      const [r, c] = await Promise.all([
+        fetch(`/api/suhbat?${new URLSearchParams({ tur, q })}`),
+        kim ? fetch(`/api/suhbat/${kim}${document.visibilityState === 'visible' ? '?oqildi' : ''}`) : null,
+      ])
+      if (!r.ok) throw new Error()
+      const l = (await r.json()) as SuhbatQator[]
+      setRoyxat(l.map((x) => (x.id === kim && document.visibilityState === 'visible' ? { ...x, yangi: 0 } : x)))
+      // javob kelguncha boshqa suhbat ochilgan bo‘lsa, eskisi ko‘rsatilmaydi
+      if (c?.ok && joriy.current === kim) setS((await c.json()) as SuhbatToliq)
+      setAloqa(true)
+    } catch {
+      setAloqa(false)
+    }
+  }, [tur, q])
+
+  // 4 soniyada bir yangilanadi; varaq yashirin bo‘lsa, so‘rov yuborilmaydi
+  useEffect(() => {
+    const k = window.setTimeout(yangila, q ? 300 : 0)
+    const t = window.setInterval(() => document.visibilityState === 'visible' && void yangila(), 4000)
+    const v = () => document.visibilityState === 'visible' && void yangila()
+    document.addEventListener('visibilitychange', v)
+    return () => {
+      window.clearTimeout(k)
+      window.clearInterval(t)
+      document.removeEventListener('visibilitychange', v)
+    }
+  }, [yangila, q, id])
+
+  // yangi xabarda pastga tushiladi — faqat xodim suhbat oxirida turgan bo‘lsa
+  const oxirgiId = s?.xabarlar.at(-1)?.id
+  const suhbatId = s?.suhbat.id
+  const korilgan = useRef<number | undefined>(undefined)
+  useEffect(() => {
+    const o = oyna.current
+    if (!o) return
+    const yangiSuhbat = korilgan.current !== suhbatId
+    if (yangiSuhbat || o.scrollHeight - o.scrollTop - o.clientHeight < 260) oxiri.current?.scrollIntoView({ block: 'end' })
+    korilgan.current = suhbatId
+  }, [oxirgiId, suhbatId])
+
+  const och = (n: number | null) => {
+    joriy.current = n
+    korilgan.current = undefined // ochilganda oxirgi xabarga tushiladi
+    setId(n)
+    setS(null)
+    setFayl(null)
+    setTayyorOchiq(false)
+    window.history.replaceState(null, '', n ? `/boshqaruv/suhbatlar?id=${n}` : '/boshqaruv/suhbatlar')
+  }
+
+  const yubor = () => {
+    if (!id || pending || (!matn.trim() && !fayl)) return
+    const kimga = id
+    const fd = new FormData()
+    fd.set('id', String(kimga))
+    fd.set('matn', matn)
+    if (fayl) fd.set('fayl', fayl)
+    start(async () => {
+      const r = await javobYubor(fd).catch(() => ({ ok: false, message: 'Aloqa uzildi. Xabar yuborilgan-yuborilmaganini suhbatdan tekshiring.' }))
+      if (r.ok) {
+        setQoralama((o) => ({ ...o, [kimga]: '' }))
+        setFayl(null)
+        if (faylEl.current) faylEl.current.value = ''
+      } else say(r.message, true)
+      await yangila()
+      oxiri.current?.scrollIntoView({ block: 'end' })
+      matnEl.current?.focus()
+    })
+  }
+
+  return (
+    <div className={id ? 'content sx has-item' : 'content sx'}>
+      <section className="card sx__list" aria-label="Suhbatlar">
+        <nav className="seg" aria-label="Saralash">
+          {TURLAR.map((t) => (
+            <button key={t.v} type="button" className={tur === t.v && !q ? 'is-act' : undefined} onClick={() => (setTur(t.v), setQ(''))}>
+              {t.t}
+            </button>
+          ))}
+        </nav>
+        <label className="field-search">
+          <Icon name="search" size={18} />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ism, username yoki matn bo‘yicha qidirish" aria-label="Qidirish" />
+        </label>
+        {!ulangan && <p className="sx__ogoh">Bot hali ulanmagan. Sozlamalarga TG_CHAT_BOT_TOKEN qo‘shilgach, suhbatlar shu yerda ko‘rinadi.</p>}
+        {!aloqa && <p className="sx__ogoh">Server bilan aloqa yo‘q. Qayta urinilmoqda.</p>}
+        {royxat.length === 0 ? (
+          <div className="empty-state">
+            <Icon name="chat" size={32} />
+            <b>{q ? 'Qidiruv bo‘yicha suhbat topilmadi' : 'Suhbat yo‘q'}</b>
+          </div>
+        ) : (
+          <ul className="sx__rows">
+            {royxat.map((r) => (
+              <li key={r.id}>
+                <button type="button" className={r.id === id ? 'sx__row is-act' : 'sx__row'} aria-current={r.id === id ? 'true' : undefined} onClick={() => och(r.id)}>
+                  <span className="ava">{harf(r.kim)}</span>
+                  <span className="sx__rt">
+                    <span>
+                      <b>{r.kim}</b>
+                      <small>{r.vaqt ? qisqaVaqt(r.vaqt) : ''}</small>
+                    </span>
+                    <span>
+                      <span className="sx__ox">{r.oxirgi}</span>
+                      {r.yangi > 0 && <em aria-label={`${r.yangi} ta o‘qilmagan xabar`}>{r.yangi}</em>}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="card sx__view" aria-label="Yozishma">
+        {!id ? (
+          <div className="empty-state">
+            <Icon name="chat" size={32} />
+            <b>Suhbatni tanlang</b>
+          </div>
+        ) : !s ? (
+          <div className="empty-state">
+            <span>Yuklanmoqda…</span>
+          </div>
+        ) : (
+          <>
+            <header className="sx__bosh">
+              <button type="button" className="sx__orqa" onClick={() => och(null)} aria-label="Ro‘yxatga qaytish">
+                <Icon name="chev" size={18} className="flip" />
+              </button>
+              <span className="ava">{harf(s.suhbat.kim)}</span>
+              <div>
+                <h2>{s.suhbat.kim}</h2>
+                <p>
+                  {s.suhbat.username && (
+                    <a href={`https://t.me/${s.suhbat.username}`} target="_blank" rel="noopener noreferrer">
+                      @{s.suhbat.username}
+                    </a>
+                  )}
+                  {s.boglangan.map((b) => (
+                    <Link key={b.href} href={b.href}>
+                      {b.t}
+                    </Link>
+                  ))}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={pending}
+                onClick={() =>
+                  start(async () => {
+                    const r = await suhbatYopish(s.suhbat.id, !s.suhbat.yopilgan)
+                    say(r.message, !r.ok)
+                    await yangila()
+                  })
+                }
+              >
+                {s.suhbat.yopilgan ? 'Qayta ochish' : 'Suhbatni yopish'}
+              </button>
+            </header>
+
+            <div className="sx__oyna" ref={oyna} role="log" aria-label="Xabarlar" tabIndex={0}>
+              {s.xabarlar.map((x, i) => {
+                const k = bugunSarlavha(new Date(x.vaqt))
+                const yangiKun = i === 0 || bugunSarlavha(new Date(s.xabarlar[i - 1].vaqt)) !== k
+                return (
+                  <div key={x.id} className={`sx__x is-${x.dir}`}>
+                    {yangiKun && <p className="sx__kun">{k}</p>}
+                    <div className="sx__puf">
+                      {x.dir === 'out' && <b>{x.by ?? 'Bot, avtomatik'}</b>}
+                      <Fayl x={x} />
+                      {x.text && <p>{x.text}</p>}
+                      <time dateTime={x.vaqt}>{soat(x.vaqt)}</time>
+                    </div>
+                  </div>
+                )
+              })}
+              <div ref={oxiri} />
+            </div>
+
+            {s.suhbat.bloklangan ? (
+              <p className="sx__ogoh">Foydalanuvchi botni bloklagan, unga xabar yuborib bo‘lmaydi.</p>
+            ) : (
+              <div className="sx__yoz">
+                {tayyorOchiq && (
+                  <div className="sx__tayyor">
+                    {tayyor.length === 0 && <p>Tayyor javob yo‘q. Matnni yozib, “Matnni saqlash” tugmasini bosing.</p>}
+                    <ul>
+                      {tayyor.map((t) => (
+                        <li key={t.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMatn(matn.trim() ? `${matn.trimEnd()}\n${t.text}` : t.text)
+                              setTayyorOchiq(false)
+                              matnEl.current?.focus()
+                            }}
+                          >
+                            {t.text}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Tayyor javobni o‘chirish"
+                            title="O‘chirish"
+                            onClick={() =>
+                              start(async () => {
+                                const r = await tayyorOchir(t.id)
+                                if (r.ok) setTayyor((l) => l.filter((y) => y.id !== t.id))
+                                say(r.message, !r.ok)
+                              })
+                            }
+                          >
+                            <Icon name="trash" size={16} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      disabled={pending || matn.trim().length < 3}
+                      onClick={() =>
+                        start(async () => {
+                          const r = await tayyorQosh(matn)
+                          if (r.javob) setTayyor((l) => [...l, r.javob!])
+                          say(r.message, !r.ok)
+                        })
+                      }
+                    >
+                      <Icon name="plus" size={16} />
+                      Matnni saqlash
+                    </button>
+                  </div>
+                )}
+                {fayl && (
+                  <p className="sx__tanlangan">
+                    <Icon name="file" size={16} />
+                    <span>{fayl.name}</span>
+                    <button
+                      type="button"
+                      aria-label="Faylni olib tashlash"
+                      onClick={() => {
+                        setFayl(null)
+                        if (faylEl.current) faylEl.current.value = ''
+                      }}
+                    >
+                      <Icon name="x" size={16} />
+                    </button>
+                  </p>
+                )}
+                <textarea
+                  ref={matnEl}
+                  className="inp"
+                  rows={3}
+                  maxLength={4000}
+                  value={matn}
+                  placeholder="Javob yozing"
+                  aria-label="Javob matni"
+                  onChange={(e) => setMatn(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                      e.preventDefault()
+                      yubor()
+                    }
+                  }}
+                />
+                <div className="sx__amal">
+                  <label className="btn btn-ghost btn-sm">
+                    <Icon name="clip" size={16} />
+                    Fayl
+                    <input ref={faylEl} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx" onChange={(e) => setFayl(e.target.files?.[0] ?? null)} />
+                  </label>
+                  <button type="button" className="btn btn-ghost btn-sm" aria-expanded={tayyorOchiq} onClick={() => setTayyorOchiq((o) => !o)}>
+                    <Icon name="list" size={16} />
+                    Tayyor javoblar
+                  </button>
+                  <button type="button" className="btn btn-primary btn-sm" disabled={pending || (!matn.trim() && !fayl)} onClick={yubor} title="Ctrl + Enter">
+                    <Icon name="send" size={16} />
+                    {pending ? 'Yuborilmoqda…' : 'Yuborish'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+      {toast && (
+        <div className={toast.bad ? 'toast is-bad' : 'toast'} role="status">
+          <Icon name={toast.bad ? 'alert' : 'check'} size={18} />
+          {toast.t}
+        </div>
+      )}
+    </div>
+  )
+}

@@ -118,6 +118,15 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
         </dl>
       )}
 
+      {item.suhbat && (
+        <div className="ix__block">
+          <Link className="btn btn-primary btn-sm" href={`/boshqaruv/suhbatlar?id=${item.suhbat.id}`}>
+            <Icon name="chat" size={16} />
+            Telegramda javob berish: {item.suhbat.kim}
+          </Link>
+        </div>
+      )}
+
       {item.guvohnoma && <GuvohnomaBlok key={`${item.guvohnoma.daraja}-${item.guvohnoma.bekor}`} id={item.id} g={item.guvohnoma} isAdmin={isAdmin} say={say} copy={copy} />}
 
       {item.body && (

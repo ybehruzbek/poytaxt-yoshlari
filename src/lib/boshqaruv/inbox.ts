@@ -4,7 +4,7 @@ import type { Where } from 'payload'
 
 import { type Daraja, darajaNomi, FUQAROLIK, guvohnomaHolati, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
-import type { Appeal, AppealFile, Membership, MembershipPhoto, TextError, Volunteer } from '@/payload-types'
+import type { Appeal, AppealFile, TgChat, Membership, MembershipPhoto, TextError, Volunteer } from '@/payload-types'
 
 import { getPayloadClient } from './auth'
 import { APPEAL_TYPE, type InboxKind, type InboxSlug, type Tone } from './inbox-config'
@@ -27,6 +27,7 @@ export type InboxItem = {
   textError?: { text: string; context: string; comment: string; page: string }
   file?: { name: string; url: string; size: string; mime: string }
   guvohnoma?: Guvohnoma
+  suhbat?: { id: number; kim: string }
 }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
 export type Guvohnoma = { raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string; tekshiruv: string; surat: string | null }
@@ -115,6 +116,8 @@ export async function getInboxItem(kind: InboxKind, id: number): Promise<InboxIt
     ...(x.email ? [{ t: 'Elektron pochta', v: x.email, href: `mailto:${x.email}`, copy: true }] : []),
   ]
 
+  const tgSuhbat = (c: number | TgChat | null | undefined) => (c && typeof c === 'object' ? { id: c.id, kim: c.username ? `@${c.username}` : (c.name ?? 'Telegram') } : undefined)
+
   if (kind.slug === 'appeals') {
     const a = d as unknown as Appeal
     const f = a.file && typeof a.file === 'object' ? (a.file as AppealFile) : null
@@ -125,6 +128,7 @@ export async function getInboxItem(kind: InboxKind, id: number): Promise<InboxIt
       tag: APPEAL_TYPE[a.type],
       fields: contact(a),
       body: { t: 'Murojaat matni', v: a.message },
+      suhbat: tgSuhbat(a.tgChat),
       file: f?.url ? { name: f.filename ?? 'fayl', url: f.url, size: kb(f.filesize), mime: f.mimeType ?? '' } : undefined,
     }
   }
@@ -141,6 +145,7 @@ export async function getInboxItem(kind: InboxKind, id: number): Promise<InboxIt
         ...(m.citizenship ? [{ t: 'Fuqaroligi', v: FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '' }] : []),
         { t: 'O‘qish yoki ish joyi', v: m.place },
       ],
+      suhbat: tgSuhbat(m.tgChat),
       guvohnoma: m.certNo
         ? {
             raqam: m.certNo,

@@ -126,5 +126,24 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 | “A’zo uchun havola” | A’zo havolasini yo‘qotsa, unga qayta yuboriladi. Havola shaxsiy, boshqalarga berilmaydi |
 | Arizani o‘chirish (administrator) | Ariza bilan birga surat ham o‘chadi, guvohnoma ishlamay qoladi |
 
+- Telegram boti ulangan bo‘lsa, a’zo arizada Telegram hisobini tasdiqlaydi, guvohnoma (rasm, PDF, stori rasmi) unga bot orqali ham boradi.
 - A’zolarning suratlari `private-uploads/azo-suratlari` papkasida, ochiq kirishsiz saqlanadi (`/app/private-uploads` volume’i).
 - Dizayn o‘zgarsa: `scripts/guvohnoma/shablon.ts` (ichida yo‘riqnoma bor).
+
+## Telegram suhbatlari
+
+Murojaat yuborganlar va a’zolar bilan yozishma: **Kiruvchi xabarlar → Telegram suhbatlari**. Javob odamga bot nomidan boradi, panelda qaysi xodim yozgani ko‘rinadi. Bo‘lim administrator va operatorga ochiq.
+
+- Ro‘yxat har 4 soniyada o‘zi yangilanadi. “O‘qilmagan” va “Yopilgan” bo‘yicha saralanadi.
+- Murojaat yoki a’zolik arizasi ichidagi “Telegramda javob berish” tugmasi shu odam bilan suhbatni ochadi.
+- “Tayyor javoblar”: matnni yozib, “Matnni saqlash” bosiladi, keyin bir bosishda qo‘yiladi.
+- Fayl: PDF, rasm, Word, Excel, PowerPoint, 10 MB gacha.
+- Bot birinchi bo‘lib yoza olmaydi: odam avval botda “Start” bosgan bo‘lishi kerak.
+
+**Botni ulash**
+
+1. Telegramda @BotFather → `/newbot` → nom va username beriladi. Kanalga yangilik yuboradigan botdan **alohida** bot kerak.
+2. Berilgan token serverda `TG_CHAT_BOT_TOKEN` o‘zgaruvchisiga yoziladi (Dokploy → Environment). Token parolga teng: xabarda yuborilmaydi, commit qilinmaydi.
+3. Sayt qayta ishga tushadi va botni o‘zi ulaydi (webhook: `/api/telegram`).
+
+Token bo‘lmasa, saytdagi Telegram tugmalari ko‘rinmaydi, arizalar odatdagidek qabul qilinadi.
