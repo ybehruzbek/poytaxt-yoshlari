@@ -52,7 +52,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   const errors: MemberState['errors'] = {}
   if (!ISM.test(lastName)) errors.lastName = 'Familiyangizni lotin yozuvida kiriting.'
   if (!ISM.test(firstName)) errors.firstName = 'Ismingizni lotin yozuvida kiriting.'
-  if (patronymic && !ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
+  if (!ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
   if (!sanaTogri(birthDate)) errors.birthDate = 'Tug‘ilgan sanangizni to‘liq kiriting.'
   else {
     const x = yoshXatosi(birthDate, bugun)

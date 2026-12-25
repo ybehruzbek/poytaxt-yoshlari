@@ -107,7 +107,7 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
       {matn('lastName', 'Familiyasi', { auto: 'family-name' })}
       <div className="az-row">
         {matn('firstName', 'Ismi', { auto: 'given-name' })}
-        {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', majburiy: false, ph: 'Abdulaziz o‘g‘li' })}
+        {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', ph: 'Abdulaziz o‘g‘li' })}
       </div>
       <div className="az-field" data-maydon="place">
         <label htmlFor={joyId}>
