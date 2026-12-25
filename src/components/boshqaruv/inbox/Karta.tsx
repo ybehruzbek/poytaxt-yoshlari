@@ -20,7 +20,7 @@ export function Karta({ tur, id, v, bekor }: { tur: 'azo' | 'rahbar'; id: number
         {[
           ['guvohnoma.pdf', 'Karta uchun PDF'],
           ['guvohnoma-a4.pdf', 'A4 varaq uchun PDF'],
-          ['stori.jpg', 'Stori rasmi'],
+          ['stori.jpg', 'Stories rasmi'],
         ].map(([f, t]) => (
           <a key={f} className="btn btn-ghost btn-sm" href={h(f, '?yuklash')} download>
             <Icon name="arrowdown" size={16} />

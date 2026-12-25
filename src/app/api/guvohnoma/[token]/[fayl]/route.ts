@@ -31,7 +31,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
         'Content-Type': f.tur,
         'Cache-Control': 'private, no-store',
         'X-Robots-Tag': 'noindex',
-        'Content-Disposition': `${yuklash ? 'attachment' : 'inline'}; filename="${fayl.startsWith('stori') ? 'stori' : 'guvohnoma'}-${m.certNo}${fayl.includes('-a4') ? '-A4' : ''}${kengaytma}"`,
+        'Content-Disposition': `${yuklash ? 'attachment' : 'inline'}; filename="${fayl.startsWith('stori') ? 'stories' : 'guvohnoma'}-${m.certNo}${fayl.includes('-a4') ? '-A4' : ''}${kengaytma}"`,
       },
     })
   } catch (err) {

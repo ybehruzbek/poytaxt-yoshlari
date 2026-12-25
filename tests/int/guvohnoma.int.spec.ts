@@ -9,6 +9,7 @@ import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, vakolatOxiri, yosh, y
 import { a4Pdf, kartaPdf } from '@/lib/guvohnoma/pdf'
 import { qrKod } from '@/lib/guvohnoma/qr'
 import { oziningRaqami, raqamYozilgan } from '@/lib/tgchat/telefon'
+import { storiBelgisi, storiIzohi } from '@/lib/tgchat/stori'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { qidiruvMatni, telefonKorinish, telefonNorm } from '@/lib/telefon'
 import { xlsx } from '@/lib/xlsx'
@@ -72,6 +73,17 @@ describe('telefon raqami', () => {
     expect(qidiruvMatni('90 123 45')).toBe('9012345')
     expect(qidiruvMatni('@nom')).toBe('nom')
     expect(qidiruvMatni('Ali Valiyev')).toBe('Ali Valiyev')
+  })
+})
+
+describe('stori izohi', () => {
+  it('sahifa nomi aniq belgilanadi va Telegram chegarasiga sig‘adi', () => {
+    for (const t of ['azo', 'rahbar'] as const) {
+      const x = storiIzohi(t)
+      const [b] = storiBelgisi(x)
+      expect(x.slice(b.offset, b.offset + b.length)).toBe('@yoshlar.uzb')
+      expect(x.length).toBeLessThan(1024)
+    }
   })
 })
 

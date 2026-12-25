@@ -8,14 +8,16 @@ import type { Hujjat } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { navbatda } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
+import { getSocials } from '@/lib/socials-server'
 
 import { botYoqilgan } from './api'
+import { storiBelgisi, storiIzohi, TARMOQ_XABARI, tarmoqTugmalari } from './stori'
 import { db, faylYubor, matnYubor } from './yozish'
 
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 
-/** Guvohnomani egasining Telegramiga yuboradi: rasm va shaxsiy havola, ikki xil PDF, stori rasmi. Xato bo‘lsa, ariza buzilmaydi. */
-export async function guvohnomaYubor(id: number, kirish: string, tur: 'azo' | 'rahbar' = 'azo'): Promise<boolean> {
+/** Guvohnomani egasining Telegramiga yuboradi: rasm va shaxsiy havola, ikki xil PDF, stori rasmi; yangi a’zoga ijtimoiy tarmoqlar ham. Xato bo‘lsa, ariza buzilmaydi. */
+export async function guvohnomaYubor(id: number, kirish: string, tur: 'azo' | 'rahbar' = 'azo', yangiAzo = false): Promise<boolean> {
   if (!botYoqilgan()) return false
   try {
     const o = { id, depth: 1, overrideAccess: true } as const
@@ -33,7 +35,12 @@ export async function guvohnomaYubor(id: number, kirish: string, tur: 'azo' | 'r
     )
     await faylYubor(chat, { data: await chiz('guvohnoma.pdf'), nom: `guvohnoma-${m.certNo}.pdf`, tur: 'application/pdf' }, 'Karta printeri yoki bosmaxona uchun PDF: 85,6 × 54 mm.')
     await faylYubor(chat, { data: await chiz('guvohnoma-a4.pdf'), nom: `guvohnoma-${m.certNo}-A4.pdf`, tur: 'application/pdf' }, 'Oddiy printer uchun A4 varaq. 100% o‘lchamda chop eting, belgilar bo‘yicha qirqib, o‘rtasidan buking.')
-    await faylYubor(chat, { data: await chiz('stori.jpg'), nom: `stori-${m.certNo}.jpg`, tur: 'image/jpeg' }, `Stori uchun rasm. Unda ${tur === 'azo' ? 'tug‘ilgan sanangiz va ' : ''}guvohnoma raqamingiz ko‘rinadi.`)
+    const izoh = storiIzohi(tur)
+    await faylYubor(chat, { data: await chiz('stori.jpg'), nom: `stories-${m.certNo}.jpg`, tur: 'image/jpeg', belgi: storiBelgisi(izoh) }, izoh)
+    if (yangiAzo) {
+      const tugmalar = tarmoqTugmalari(await getSocials())
+      if (tugmalar.length) await matnYubor(chat, TARMOQ_XABARI, undefined, tugmalar)
+    }
     return true
   } catch (e) {
     logError('telegram-guvohnoma', e)

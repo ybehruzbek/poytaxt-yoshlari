@@ -7,6 +7,7 @@ import { getPayload } from 'payload'
 import type { TgChat, TgMessage } from '@/payload-types'
 
 import { tg, TgXato } from './api'
+import type { Tugma } from './stori'
 import { kalitYop } from './yop'
 
 export const db = () => getPayload({ config })
@@ -42,10 +43,10 @@ async function bloklandi(chat: number, e: unknown) {
   if (e instanceof TgXato && e.kod === 403) await (await db()).update({ collection: 'tg-chats', id: chat, data: { blocked: true }, overrideAccess: true }).catch(() => null)
 }
 
-/** Matn yuborish. `by` — xodim ismi; bo‘lmasa, botning avtomatik xabari */
-export async function matnYubor(chat: TgChat, text: string, by?: string): Promise<void> {
+/** Matn yuborish. `by` — xodim ismi; bo‘lmasa, botning avtomatik xabari. `tugmalar` — xabar ostidagi havolalar, har qatorda ikkitadan */
+export async function matnYubor(chat: TgChat, text: string, by?: string, tugmalar: Tugma[] = []): Promise<void> {
   try {
-    const m = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text, link_preview_options: { is_disabled: true } })
+    const m = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text, link_preview_options: { is_disabled: true }, ...(tugmalar.length ? { reply_markup: { inline_keyboard: tugmalar.flatMap((_, i) => (i % 2 ? [] : [tugmalar.slice(i, i + 2)])) } } : {}) })
     await yoz(chat.id, { dir: 'out', text, by, key: `${chat.chatId}:${m.message_id}` })
   } catch (e) {
     await bloklandi(chat.id, e)
@@ -53,10 +54,11 @@ export async function matnYubor(chat: TgChat, text: string, by?: string): Promis
   }
 }
 
-export async function faylYubor(chat: TgChat, f: { data: Buffer; nom: string; tur: string; rasm?: boolean }, izoh?: string, by?: string): Promise<void> {
+export async function faylYubor(chat: TgChat, f: { data: Buffer; nom: string; tur: string; rasm?: boolean; belgi?: { type: string; offset: number; length: number }[] }, izoh?: string, by?: string): Promise<void> {
   const fd = new FormData()
   fd.set('chat_id', chat.chatId)
   if (izoh) fd.set('caption', izoh.slice(0, 1024))
+  if (izoh && f.belgi) fd.set('caption_entities', JSON.stringify(f.belgi))
   fd.set(f.rasm ? 'photo' : 'document', new Blob([new Uint8Array(f.data)], { type: f.tur }), f.nom)
   try {
     const m = await tg<Yuborilgan>(f.rasm ? 'sendPhoto' : 'sendDocument', fd, 60_000)

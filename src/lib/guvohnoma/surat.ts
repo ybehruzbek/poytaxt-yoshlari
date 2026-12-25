@@ -2,9 +2,14 @@ import 'server-only'
 
 import sharp from 'sharp'
 
+import { toJoriyAlifbo } from '@/lib/alifbo'
+
 export const SURAT_MAX = 8 * 1024 * 1024
 /** Ism faqat lotin yozuvida (guvohnoma lotin alifbosida): harflar, tutuq belgisi, defis va bo‘sh joy */
 export const ISM = /^(?=.*[A-Za-z\u00C0-\u024F])[A-Za-z\u00C0-\u024F'`´‘’ʻʼ -]{2,50}$/
+
+/** Ismdagi o‘ g‘ va tutuq belgilari bitta shaklga keladi. Haddan uzun matn o‘zgarishsiz qoladi: uni ISM rad etadi, imlo qoidalari ustida vaqt ketmaydi */
+export const ismJoriy = (s: string) => (s.length > 50 ? s : toJoriyAlifbo(s))
 
 /** Surat 3×4 nisbatga qirqiladi, burilishi to‘g‘rilanadi, EXIF (joylashuv, qurilma) tashlab yuboriladi */
 export async function suratTayyorla(f: File): Promise<Buffer | null> {

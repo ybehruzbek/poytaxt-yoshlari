@@ -5,13 +5,12 @@ import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { getPayload } from 'payload'
 
-import { toJoriyAlifbo } from '@/lib/alifbo'
 import { FAKULTET_MAX, fakultetTogri, GURUHLAR, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { amaldagiYetakchi, kengashOttlari, yetakchiKaliti, yonalishlar } from '@/lib/guvohnoma/rahbar'
 import { yangiKod, yangiToken } from '@/lib/guvohnoma/raqam'
-import { ISM, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
@@ -36,7 +35,7 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   if (!isLavozim(post)) return { ok: false, errors: { post: 'Lavozimingizni tanlang.' }, message: BELGILANGAN }
   const L = lavozim(post)
   const [familiya, ism, otasi, phone, email, place, unit, appointedAt] = ['lastName', 'firstName', 'patronymic', 'phone', 'email', 'place', 'unit', 'appointedAt'].map((k) => str(fd.get(k)))
-  const [lastName, firstName, patronymic] = [familiya, ism, otasi].map(toJoriyAlifbo)
+  const [lastName, firstName, patronymic] = [familiya, ism, otasi].map(ismJoriy)
   const photo = fd.get('photo')
   const bugun = bugunSana()
   const errors: NonNullable<OfficerState['errors']> = {}

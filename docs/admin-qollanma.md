@@ -127,13 +127,13 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 | Arizani o‘chirish (administrator) | Ariza bilan birga surat ham o‘chadi, guvohnoma ishlamay qoladi |
 
 - Chop etish: “Karta uchun PDF” bosmaxona va karta printeri uchun (85,6 × 54 mm, 2 sahifa), “A4 varaq uchun PDF” oddiy printer uchun. A4 varaq 100% o‘lchamda chop etiladi, belgilar bo‘yicha qirqiladi va o‘rtasidan bukiladi. Ikkalasining aniqligi 762 dpi.
-- Telegram boti ulangan bo‘lsa, a’zo arizada Telegram hisobi va telefon raqamini tasdiqlaydi, guvohnoma (rasm, ikki xil PDF, stori rasmi) unga bot orqali ham boradi.
+- Telegram boti ulangan bo‘lsa, a’zo arizada Telegram hisobi va telefon raqamini tasdiqlaydi, guvohnoma (rasm, ikki xil PDF, Stories rasmi) unga bot orqali ham boradi. Stories rasmi ostida Instagramda @yoshlar.uzb sahifasini belgilash so‘raladi, oxirida esa Kengashning ijtimoiy tarmoqlari tugma bo‘lib boradi (havolalar: Sayt sozlamalari → Ijtimoiy tarmoqlar).
 - A’zolarning suratlari `private-uploads/azo-suratlari` papkasida, ochiq kirishsiz saqlanadi (`/app/private-uploads` volume’i).
 - Dizayn o‘zgarsa: `scripts/guvohnoma/shablon.ts` (ichida yo‘riqnoma bor).
 
 ## A’zolar bazasi
 
-Boshqaruv panelidagi “A’zolar bazasi” sahifasida guvohnoma olgan hamma a’zolar bitta jadvalda ko‘rinadi: surat (bo‘lsa), ism, o‘qish joyi, telefon va Telegram username, bosqich, raqam, sana va holat. Qatorni bossangiz, a’zoning arizasi ochiladi: unda guvohnomaning ikki tomoni ko‘rinadi, PDF va stori rasmi yuklab olinadi.
+Boshqaruv panelidagi “A’zolar bazasi” sahifasida guvohnoma olgan hamma a’zolar bitta jadvalda ko‘rinadi: surat (bo‘lsa), ism, o‘qish joyi, telefon va Telegram username, bosqich, raqam, sana va holat. Qatorni bossangiz, a’zoning arizasi ochiladi: unda guvohnomaning ikki tomoni ko‘rinadi, PDF va Stories rasmi yuklab olinadi.
 
 - Qidiruv: ism, telefon, elektron pochta, Telegram username yoki guvohnoma raqami. Saralash: o‘qish joyi, bosqich, holat.
 - “Guvohnomasiz arizalar”: eski shakldan kelgan arizalar.

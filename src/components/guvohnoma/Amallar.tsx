@@ -13,7 +13,7 @@ export function Amallar({ asos, raqam, rahbar }: { asos: string; raqam: string; 
       const r = await fetch(`${asos}/stori.jpg`)
       if (!r.ok) throw new Error(String(r.status))
       const b = await r.blob()
-      const f = new File([b], `stori-${raqam}.jpg`, { type: 'image/jpeg' })
+      const f = new File([b], `stories-${raqam}.jpg`, { type: 'image/jpeg' })
       if (navigator.maxTouchPoints > 0 && navigator.canShare?.({ files: [f] })) {
         await navigator.share({ files: [f] }).catch((e: Error) => {
           if (e.name !== 'AbortError') throw e
@@ -50,7 +50,7 @@ export function Amallar({ asos, raqam, rahbar }: { asos: string; raqam: string; 
           A4 varaq uchun PDF
         </a>
         <button type="button" className="btn btn-ghost" onClick={stori} disabled={holat === 'tayyor'}>
-          {holat === 'tayyor' ? 'Tayyorlanmoqda…' : 'Stori uchun rasm'}
+          {holat === 'tayyor' ? 'Tayyorlanmoqda…' : 'Stories uchun rasm'}
         </button>
         <button type="button" className="btn btn-ghost" onClick={nusxa}>
           {holat === 'nusxa' ? 'Havola nusxalandi' : 'Sahifa havolasidan nusxa olish'}
@@ -64,7 +64,7 @@ export function Amallar({ asos, raqam, rahbar }: { asos: string; raqam: string; 
       <p>
         Karta uchun PDF bosmaxonada yoki karta printerida, A4 varaq uchun PDF esa oddiy printerda chop etiladi. A4 varaqni 100% o‘lchamda, imkon bo‘lsa qalin qog‘ozda chop eting, belgilar bo‘yicha qirqing va o‘rtasidan buking.
       </p>
-      <p>Stori uchun rasmda {rahbar ? '' : 'tug‘ilgan sanangiz va '}guvohnoma raqamingiz ko‘rinadi. Uni ijtimoiy tarmoqqa joylashdan oldin shuni inobatga oling.</p>
+      <p>Stories uchun rasmda {rahbar ? '' : 'tug‘ilgan sanangiz va '}guvohnoma raqamingiz ko‘rinadi. Uni ijtimoiy tarmoqqa joylashdan oldin shuni inobatga oling.</p>
       <p>Bu sahifa faqat sizga tegishli. Havolasini saqlab qo‘ying va begonalarga bermang: guvohnomangizni keyinchalik ham shu yerdan yuklab olasiz.</p>
     </div>
   )

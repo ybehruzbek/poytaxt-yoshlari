@@ -4,12 +4,11 @@ import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { getPayload } from 'payload'
 
-import { toJoriyAlifbo } from '@/lib/alifbo'
 import { FUQAROLIK, type Fuqarolik } from '@/lib/guvohnoma/daraja'
 import { amalQilishMuddati, bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod, yangiRaqam, yangiToken } from '@/lib/guvohnoma/raqam'
-import { ISM, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
 import { telefonNorm } from '@/lib/telefon'
@@ -35,9 +34,9 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (str(fd.get('website'))) return { ok: true, message: 'Arizangiz qabul qilindi.' }
 
   // o‘ g‘ va tutuq belgisi har xil yozilgan bo‘lsa ham, bitta shaklda saqlanadi
-  const lastName = toJoriyAlifbo(str(fd.get('lastName')))
-  const firstName = toJoriyAlifbo(str(fd.get('firstName')))
-  const patronymic = toJoriyAlifbo(str(fd.get('patronymic')))
+  const lastName = ismJoriy(str(fd.get('lastName')))
+  const firstName = ismJoriy(str(fd.get('firstName')))
+  const patronymic = ismJoriy(str(fd.get('patronymic')))
   const birthDate = str(fd.get('birthDate'))
   const citizenship = str(fd.get('citizenship')) as Fuqarolik
   const phone = str(fd.get('phone'))
@@ -141,7 +140,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
     })
     // guvohnoma Telegramga javobdan keyin yuboriladi — odam sahifani kutib qolmaydi
     if (tgTasdiq) {
-      after(() => guvohnomaYubor(ariza.id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.'))
+      after(() => guvohnomaYubor(ariza.id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.', 'azo', true))
     }
     return { ok: true, token, message: 'Arizangiz qabul qilindi.' }
   } catch (err) {
