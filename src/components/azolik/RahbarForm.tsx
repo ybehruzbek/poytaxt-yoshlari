@@ -4,11 +4,14 @@ import { type ReactNode, useEffect, useId, useMemo, useRef, useState, useTransit
 
 import { type OfficerField, type OfficerState, submitOfficer } from '@/app/(frontend)/actions/officer'
 import { FAKULTET_MAX, GURUHLAR, type Lavozim, LAVOZIMLAR, lavozim } from '@/lib/guvohnoma/lavozim'
+import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
+import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 
 import { TelegramTasdiq } from '../telegram/TelegramTasdiq'
 import { SanaField, SuratField } from './Client'
+import { JinsMaydoni } from './Joy'
 import { Qidiruv } from './Qidiruv'
 
 const YIL = new Date().getFullYear()
@@ -20,6 +23,7 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
   const [state, setState] = useState<OfficerState | null>(null)
   const [pending, start] = useTransition()
   const [xatolik, setXatolik] = useState(0)
+  const [taxmin, setTaxmin] = useState<Jins | null>(null)
   const form = useRef<HTMLFormElement>(null)
   const err = (f: OfficerField) => state?.errors?.[f]
   const L = lavozim(post)
@@ -76,6 +80,10 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
       noValidate
       onChange={(e) => {
         const el = e.target as unknown as HTMLInputElement
+        if (['lastName', 'firstName', 'patronymic'].includes(el.name)) {
+          const fd = new FormData(e.currentTarget)
+          setTaxmin(jinsTaxmin(['lastName', 'firstName', 'patronymic'].map((k) => fd.get(k)).join(' ')))
+        }
         const f = (el.closest<HTMLElement>('[data-maydon]')?.dataset.maydon ?? el.name) as OfficerField
         if (state?.errors?.[f]) setState({ ...state, errors: { ...state.errors, [f]: undefined } })
       }}
@@ -109,6 +117,18 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
         {matn('firstName', 'Ismi', { auto: 'given-name' })}
         {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', ph: 'Abdulaziz o‘g‘li' })}
       </div>
+      <JinsMaydoni taxmin={taxmin} err={err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} />
+      {quti(
+        'citizenship',
+        'Fuqaroligi',
+        <select name="citizenship" defaultValue="uz" aria-invalid={err('citizenship') ? true : undefined}>
+          {FUQAROLIK.map((f) => (
+            <option key={f.v} value={f.v}>
+              {f.t}
+            </option>
+          ))}
+        </select>,
+      )}
       <div className="az-field" data-maydon="place">
         <label htmlFor={joyId}>
           <span>

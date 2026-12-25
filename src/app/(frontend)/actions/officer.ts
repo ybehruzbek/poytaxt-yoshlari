@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { getPayload } from 'payload'
 
+import { FUQAROLIK, type Fuqarolik } from '@/lib/guvohnoma/daraja'
 import { FAKULTET_MAX, fakultetTogri, GURUHLAR, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
@@ -12,6 +13,7 @@ import { amaldagiYetakchi, kengashOttlari, yetakchiKaliti, yonalishlar } from '@
 import { yangiKod, yangiToken } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { logError } from '@/lib/log-error'
+import { isJins } from '@/lib/shaxs'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { telefonNorm } from '@/lib/telefon'
@@ -21,7 +23,7 @@ import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import { drizzle } from '@/lib/tgchat/yozish'
 import config from '@/payload.config'
 
-export type OfficerField = 'post' | 'lastName' | 'firstName' | 'patronymic' | 'phone' | 'email' | 'place' | 'unit' | 'appointedAt' | 'telegram' | 'photo' | 'consent'
+export type OfficerField = 'post' | 'lastName' | 'firstName' | 'patronymic' | 'gender' | 'citizenship' | 'phone' | 'email' | 'place' | 'unit' | 'appointedAt' | 'telegram' | 'photo' | 'consent'
 export type OfficerState = { ok: boolean; message: string; errors?: Partial<Record<OfficerField, string>>; token?: string }
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '')
@@ -36,6 +38,8 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   const L = lavozim(post)
   const [familiya, ism, otasi, phone, email, place, unit, appointedAt] = ['lastName', 'firstName', 'patronymic', 'phone', 'email', 'place', 'unit', 'appointedAt'].map((k) => str(fd.get(k)))
   const [lastName, firstName, patronymic] = [familiya, ism, otasi].map(ismJoriy)
+  const gender = str(fd.get('gender'))
+  const citizenship = str(fd.get('citizenship')) as Fuqarolik
   const photo = fd.get('photo')
   const bugun = bugunSana()
   const errors: NonNullable<OfficerState['errors']> = {}
@@ -43,6 +47,8 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   if (!ISM.test(lastName)) errors.lastName = 'Familiyangizni lotin yozuvida kiriting.'
   if (!ISM.test(firstName)) errors.firstName = 'Ismingizni lotin yozuvida kiriting.'
   if (!ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
+  if (!isJins(gender)) errors.gender = 'Jinsingizni tanlang.'
+  if (!FUQAROLIK.some((f) => f.v === citizenship)) errors.citizenship = 'Fuqaroligingizni tanlang.'
   const phoneNorm = telefonNorm(phone) ?? ''
   if (!phoneNorm) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
@@ -58,7 +64,7 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
   if (botYoqilgan() && !tg) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
-  if (Object.keys(errors).length) return { ok: false, errors, message: BELGILANGAN }
+  if (Object.keys(errors).length || !isJins(gender)) return { ok: false, errors, message: BELGILANGAN }
 
   if (rateLimited(clientIp(await headers()), 'yetakchi')) return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
@@ -85,6 +91,8 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
         lastName,
         firstName,
         patronymic: patronymic || undefined,
+        gender,
+        citizenship,
         phone: phoneNorm,
         email,
         place,

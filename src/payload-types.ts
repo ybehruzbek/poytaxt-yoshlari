@@ -1365,6 +1365,8 @@ export interface Officer {
   lastName: string;
   firstName: string;
   patronymic?: string | null;
+  gender?: ('erkak' | 'ayol') | null;
+  citizenship?: ('uz' | 'yoq') | null;
   phone: string;
   email?: string | null;
   place: string;
@@ -2494,6 +2496,8 @@ export interface OfficersSelect<T extends boolean = true> {
   lastName?: T;
   firstName?: T;
   patronymic?: T;
+  gender?: T;
+  citizenship?: T;
   phone?: T;
   email?: T;
   place?: T;

@@ -8,7 +8,7 @@ import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { getOtts } from '@/lib/cms/biz'
-import { isBand, isJins } from '@/lib/shaxs'
+import { isBand, isJins, jinsNomi } from '@/lib/shaxs'
 import { qidiruvMatni, telefonKorinish } from '@/lib/telefon'
 import type { Appeal, AppealFile, LevelRequest, TgChat, Membership, MembershipPhoto, Officer, TextError, Volunteer } from '@/payload-types'
 
@@ -248,6 +248,8 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       fields: [
         ...contact(o),
         ...tgMaydon(o.tgChat, o.phone),
+        ...(o.gender ? [{ t: 'Jinsi', v: jinsNomi(o.gender) }] : []),
+        ...(o.citizenship ? [{ t: 'Fuqaroligi', v: FUQAROLIK.find((f) => f.v === o.citizenship)?.t ?? '' }] : []),
         { t: 'Oliy ta’lim tashkiloti', v: o.place },
         ...(o.unit ? [{ t: L.maydon, v: o.unit }] : []),
         { t: L.sana, v: nuqtali(o.appointedAt) },
