@@ -155,6 +155,10 @@ Ariza saytdagi “Yetakchi va koordinatorlar guvohnomasi” sahifasidan keladi (
 - Yetakchi almashsa, avvalgi yetakchining guvohnomasini “Bekor qilish” tugmasi bilan bekor qiling: QR tekshiruvida u darhol “Haqiqiy emas” deb chiqadi.
 - Operator arizalarni ko‘radi va ichki izoh yozadi, lekin tasdiqlay olmaydi.
 
+## Yetakchilar bazasi
+
+“Yetakchilar bazasi” sahifasida guvohnoma olgan yoshlar yetakchilari va koordinatorlar alohida turadi: lavozimi, OTTi, telefoni, raqami, muddati va holati. OTT, lavozim va holat bo‘yicha saralanadi, administrator Excel’ga yuklaydi. “Yetakchisi yo‘q OTTlar” bo‘limida guvohnomaga ega yetakchisi bo‘lmagan OTTlar ro‘yxati bor. Yangi arizalar esa “Kiruvchi xabarlar → Yetakchi arizalari”da ko‘riladi.
+
 ## Bosqich arizalari (Faol, Tashabbuskor, Peshqadam)
 
 A’zo botda `/bosqich` buyrug‘i (“Mening a’zolik bosqichim”) orqali bosqichini va keyingisining talabini ko‘radi, shaxsiy sahifasida qilgan ishlari va dalil fayllari bilan ariza beradi. Ochiq ariza bitta bo‘ladi, bir oyda ko‘pi bilan 3 marta beriladi.

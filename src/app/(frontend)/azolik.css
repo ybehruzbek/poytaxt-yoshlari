@@ -269,45 +269,6 @@
 .az-joy > .az-err {
   margin-top: -9px;
 }
-.az-q {
-  position: relative;
-}
-.az-q ul {
-  position: absolute;
-  z-index: 20;
-  inset: calc(100% + 6px) 0 auto;
-  max-height: 300px;
-  margin: 0;
-  padding: 6px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  list-style: none;
-  border: 1.5px solid var(--line);
-  border-radius: 18px;
-  background: var(--bg);
-  box-shadow: 0 14px 34px rgb(83 40 34 / 14%);
-}
-.az-q li {
-  padding: 10px 12px;
-  border-radius: 12px;
-  font: 400 15px/1.35 var(--f-body);
-  color: var(--navy);
-  cursor: pointer;
-}
-.az-q li:is(.is-faol, :hover) {
-  background: var(--line);
-}
-.az-q li.is-yoq {
-  background: none;
-  color: var(--grey);
-  cursor: default;
-}
-.az-q li small {
-  display: block;
-  margin-top: 2px;
-  font-size: 13px;
-  color: var(--grey);
-}
 .az-ogoh {
   padding: 12px 16px;
   border: 1.5px solid #c2410c;

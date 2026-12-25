@@ -35,10 +35,12 @@ export async function takrorTop(payload: Payload, a: Arizachi, chat: number | un
 const MALUMOT = ['name', 'lastName', 'firstName', 'patronymic', 'birthDate', 'birthYear', 'gender', 'citizenship', 'phone', 'email', 'place', 'band', 'region', 'photo', 'tgChat'] as const
 export type Malumot = Partial<Pick<Membership, (typeof MALUMOT)[number]>>
 
-/** Eski guvohnomaga yangi ma’lumot yoziladi: raqami, bosqichi, berilgan sanasi va shaxsiy havolasi o‘zgarmaydi */
+/** Eski guvohnomaga yangi ma’lumot yoziladi: raqami, bosqichi va berilgan sanasi o‘zgarmaydi. Telegram hisobi almashsa, eski shaxsiy havola ishlamay qoladi */
 export async function yangila(payload: Payload, eski: Membership, y: Malumot): Promise<void> {
+  const chat = (m: Malumot) => (m.tgChat && typeof m.tgChat === 'object' ? m.tgChat.id : (m.tgChat ?? null))
+  const almashdi = !!chat(y) && chat(y) !== chat(eski)
   const data = Object.fromEntries(MALUMOT.map((k) => [k, y[k] ?? null])) as Malumot
-  await payload.update({ collection: 'memberships', id: eski.id, data: { ...data, tgChat: y.tgChat ?? eski.tgChat, certValidUntil: amalQilishMuddati(y.birthDate!) }, overrideAccess: true })
+  await payload.update({ collection: 'memberships', id: eski.id, data: { ...data, tgChat: y.tgChat ?? eski.tgChat, certValidUntil: amalQilishMuddati(y.birthDate!), ...(almashdi ? { certToken: yangiToken() } : {}) }, overrideAccess: true })
   const surat = typeof eski.photo === 'object' ? eski.photo?.id : eski.photo
   const yangi = typeof y.photo === 'object' ? y.photo?.id : y.photo
   if (surat && surat !== yangi) await payload.delete({ collection: 'membership-photos', id: surat, overrideAccess: true }).catch((e) => logError('surat', e))

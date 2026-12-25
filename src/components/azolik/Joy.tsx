@@ -28,6 +28,7 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
     () => ottlar.filter((x) => !hudud || x.hudud === hudud).flatMap((x) => x.ott.map((o) => ({ v: o, izoh: hudud ? undefined : x.hudud }))),
     [ottlar, hudud],
   )
+  const hududlar = useMemo(() => [...ottlar.map((x) => ({ v: x.hudud })), ...(band && band !== 'talaba' ? [{ v: XORIJ }] : [])], [ottlar, band])
   const inv = err ? true : undefined
   const talaba = band === 'talaba'
   const M = band ? MATN[band] : null
@@ -35,6 +36,7 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
   const almash = (b: Band) => {
     setBand(b)
     setV('')
+    setHudud('')
     setTakliflar([])
     tozala()
     if (b !== 'talaba')
@@ -60,28 +62,27 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
         </div>
       </fieldset>
       {M && (
-        <label className="az-field">
-          <span>
-            {M.hudud} {!talaba && <i aria-hidden="true">*</i>}
-          </span>
-          <select
+        <div className="az-field">
+          <label htmlFor={`${id}-h`}>
+            <span>
+              {M.hudud} {!talaba && <i aria-hidden="true">*</i>}
+            </span>
+          </label>
+          <Qidiruv
+            key={band}
+            id={`${id}-h`}
             name="region"
-            value={hudud}
-            aria-invalid={inv && !talaba && !hudud ? true : undefined}
-            onChange={(e) => {
-              setHudud(e.target.value)
+            variantlar={hududlar}
+            hammasi={talaba ? 'Barcha hududlar' : undefined}
+            belgi={talaba ? undefined : 'Tanlang yoki hudud nomini yozing'}
+            xato={!!err && !talaba && !hudud}
+            onTanla={(x) => {
+              setHudud(x)
+              tozala()
               if (talaba) setV('') // tanlov boshqa hududniki bo‘lib qolmasin
             }}
-          >
-            <option value="">{talaba ? 'Barcha hududlar' : 'Tanlang'}</option>
-            {ottlar.map((x) => (
-              <option key={x.hudud} value={x.hudud}>
-                {x.hudud}
-              </option>
-            ))}
-            {!talaba && <option value={XORIJ}>{XORIJ}</option>}
-          </select>
-        </label>
+          />
+        </div>
       )}
       {talaba && (
         <div className="az-field">

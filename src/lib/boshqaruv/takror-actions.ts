@@ -41,6 +41,8 @@ export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'):
         await yangila(payload, eski!, a)
         // surat eski yozuvga o‘tdi, shuning uchun ariza suratni o‘chirmasdan olib tashlanadi
         await payload.delete({ ...o, id })
+        const avvalgi = eski!.tgChat
+        if (typeof avvalgi === 'number' && suhbat && avvalgi !== suhbat) after(() => xabarBer(avvalgi, `${eski!.certNo}-raqamli guvohnomangiz boshqa Telegram hisobiga bog‘landi, avvalgi shaxsiy havola endi ishlamaydi. Bu Siz bo‘lmasangiz, shu yerga yozing.`))
         after(() => guvohnomaYubor(eski!.id, 'Ma’lumotlaringiz yangilandi. Guvohnoma raqamingiz o‘zgarmadi.'))
         return { ok: true, message: `Eski guvohnoma yangilandi: ${eski!.certNo}`, id: eski!.id }
       } catch (e) {

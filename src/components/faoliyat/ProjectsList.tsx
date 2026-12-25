@@ -1,6 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element -- kanal suratlari; CMS ulanganda next/image ga o'tadi */
+import { Qidiruv } from '@/components/azolik/Qidiruv'
 import { mosmi } from '@/lib/qidir'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
@@ -54,17 +55,12 @@ export function ProjectsList({
           ))}
         </div>
         <div className="fa-tools-r">
-          <label className="fa-select">
-            <span className="sr-only">Yo‘nalish</span>
-            <select value={dir} onChange={(e) => setDir(e.target.value as 'all' | DirSlug)}>
-              <option value="all">Barcha yo‘nalishlar</option>
-              {used.map((d) => (
-                <option key={d.slug} value={d.slug}>
-                  {d.title}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="fa-select">
+            <label className="sr-only" htmlFor="fa-yonalish">
+              Yo‘nalish
+            </label>
+            <Qidiruv id="fa-yonalish" variantlar={used.map((d) => ({ v: d.slug, t: d.title }))} hammasi="Barcha yo‘nalishlar" onTanla={(v) => setDir((v || 'all') as 'all' | DirSlug)} />
+          </div>
           <label className="fa-search">
             <span className="sr-only">Qidiruv</span>
             <svg viewBox="0 0 24 24" aria-hidden="true">

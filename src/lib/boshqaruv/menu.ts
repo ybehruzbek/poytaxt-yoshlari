@@ -26,6 +26,7 @@ export const MENU: MenuGroup[] = [
       { t: 'Boshqaruv paneli', href: '/boshqaruv', icon: 'home' },
       { t: 'Statistika', href: '/boshqaruv/statistika', icon: 'chart' },
       { t: 'A’zolar bazasi', href: '/boshqaruv/azolar', icon: 'users', roles: KIRUVCHI },
+      { t: 'Yetakchilar bazasi', href: '/boshqaruv/yetakchilar', icon: 'flag', roles: KIRUVCHI },
     ],
   },
   {
@@ -34,7 +35,7 @@ export const MENU: MenuGroup[] = [
     items: [
       { t: 'Murojaatlar', href: '/boshqaruv/kiruvchi/murojaatlar', icon: 'inbox', count: 'appeals' },
       { t: 'A’zolik arizalari', href: '/boshqaruv/kiruvchi/azolik', icon: 'user-plus', count: 'memberships' },
-      { t: 'Yetakchilar', href: '/boshqaruv/kiruvchi/yetakchilar', icon: 'flag', count: 'officers' },
+      { t: 'Yetakchi arizalari', href: '/boshqaruv/kiruvchi/yetakchilar', icon: 'inbox', count: 'officers' },
       { t: 'Bosqich arizalari', href: '/boshqaruv/kiruvchi/bosqichlar', icon: 'star', count: 'level-requests' },
       { t: 'Telegram suhbatlari', href: '/boshqaruv/suhbatlar', icon: 'chat', count: 'tg-chats' },
       { t: 'Volontyorlik arizalari', href: '/boshqaruv/kiruvchi/volontyorlik', icon: 'heart', count: 'volunteers' },

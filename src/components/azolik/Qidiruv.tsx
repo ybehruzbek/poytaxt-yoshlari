@@ -4,10 +4,29 @@ import { useId, useMemo, useRef, useState } from 'react'
 
 import { mosmi, qisqartma } from '@/lib/qidir'
 
-export type Variant = { v: string; izoh?: string }
+import './qidiruv.css'
 
-/** Ro‘yxatdan qidirib tanlash: nomning istalgan qismi, hudud yoki qisqartma (TDYU) bo‘yicha. Tanlov `name` maydonida yuboriladi. */
-export function Qidiruv({ id, name, variantlar, boshqa, xato, onTanla }: { id: string; name: string; variantlar: Variant[]; boshqa?: string; xato?: boolean; onTanla?: (v: string) => void }) {
+/** `t` — ko‘rinadigan nomi; berilmasa, qiymatning o‘zi */
+export type Variant = { v: string; t?: string; izoh?: string }
+type P = {
+  id?: string
+  /** shaklda yuboriladigan maydon nomi; saralash ro‘yxatida kerak emas */
+  name?: string
+  variantlar: Variant[]
+  /** ro‘yxat oxiridagi “ro‘yxatda yo‘q” bandi (qiymati “boshqa”) */
+  boshqa?: string
+  /** bo‘sh tanlov nomi: “Barcha hududlar”; berilsa, ro‘yxat boshida turadi */
+  hammasi?: string
+  belgi?: string
+  xato?: boolean
+  onTanla?: (v: string) => void
+}
+
+/**
+ * Saytdagi uzun ro‘yxatlar uchun yagona tanlov: bosib tanlanadi yoki yozib qidiriladi (nomning istalgan qismi,
+ * hudud yoki TDYU kabi qisqartma, kirillda ham). Tanlov `name` maydonida yuboriladi.
+ */
+export function Qidiruv({ id, name, variantlar, boshqa, hammasi, belgi, xato, onTanla }: P) {
   const [matn, setMatn] = useState('')
   const [tanlangan, setTanlangan] = useState('')
   const [ochiq, setOchiq] = useState(false)
@@ -16,10 +35,11 @@ export function Qidiruv({ id, name, variantlar, boshqa, xato, onTanla }: { id: s
   const lid = useId()
   const s = tanlangan ? '' : matn
   const topilgan = useMemo<{ v: string; t: string; izoh?: string }[]>(() => {
-    const aniq = variantlar.filter((x) => qisqartma(s, x.v)).sort((x, y) => x.v.length - y.v.length) // qisqartma birinchi chiqadi: avval OTTning o‘zi, keyin filiallari
-    const l = [...aniq, ...variantlar.filter((x) => !aniq.includes(x) && mosmi(s, x.v, x.izoh))].map((x) => ({ v: x.v, t: x.v, izoh: x.izoh }))
-    return boshqa ? [...l, { v: 'boshqa', t: boshqa }] : l
-  }, [s, variantlar, boshqa])
+    const nom = (x: Variant) => x.t ?? x.v
+    const aniq = variantlar.filter((x) => qisqartma(s, nom(x))).sort((x, y) => x.v.length - y.v.length) // qisqartma birinchi chiqadi: avval OTTning o‘zi, keyin filiallari
+    const l = [...aniq, ...variantlar.filter((x) => !aniq.includes(x) && mosmi(s, nom(x), x.izoh))].map((x) => ({ v: x.v, t: nom(x), izoh: x.izoh }))
+    return [...(hammasi && !s ? [{ v: '', t: hammasi }] : []), ...l, ...(boshqa ? [{ v: 'boshqa', t: boshqa }] : [])]
+  }, [s, variantlar, boshqa, hammasi])
 
   const siljit = (n: number) => {
     setFaol(n)
@@ -27,14 +47,22 @@ export function Qidiruv({ id, name, variantlar, boshqa, xato, onTanla }: { id: s
   }
   const tanla = (o: { v: string; t: string }) => {
     setTanlangan(o.v)
-    setMatn(o.t)
+    setMatn(o.v ? o.t : '')
+    setFaol(0)
     setOchiq(false)
     onTanla?.(o.v)
   }
 
+  // yozib, ro‘yxatdan bosmasdan chiqib ketsa: bitta mos nom bo‘lsa, o‘sha tanlanadi
+  const chiqish = () => {
+    setOchiq(false)
+    const mos = topilgan.filter((x) => x.v && x.v !== 'boshqa')
+    if (!tanlangan && matn.trim().length > 2 && mos.length === 1) tanla(mos[0])
+  }
+
   return (
     <div className="az-q">
-      <input type="hidden" name={name} value={tanlangan} />
+      {name && <input type="hidden" name={name} value={tanlangan} />}
       <input
         id={id}
         type="text"
@@ -45,11 +73,11 @@ export function Qidiruv({ id, name, variantlar, boshqa, xato, onTanla }: { id: s
         aria-activedescendant={ochiq && topilgan[faol] ? `${lid}-${faol}` : undefined}
         aria-invalid={xato ? true : undefined}
         autoComplete="off"
-        placeholder="Tanlang yoki nomini yozing"
+        placeholder={belgi ?? hammasi ?? 'Tanlang yoki nomini yozing'}
         value={matn}
         onFocus={() => setOchiq(true)}
         onClick={() => setOchiq(true)}
-        onBlur={() => setOchiq(false)}
+        onBlur={chiqish}
         onChange={(e) => {
           setMatn(e.target.value)
           if (tanlangan) {
@@ -70,6 +98,19 @@ export function Qidiruv({ id, name, variantlar, boshqa, xato, onTanla }: { id: s
           } else if (e.key === 'Escape') setOchiq(false)
         }}
       />
+      {matn ? (
+        <button type="button" className="az-q__b" aria-label="Tozalash" onMouseDown={(e) => e.preventDefault()} onClick={() => tanla({ v: '', t: '' })}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 7 10 10M17 7 7 17" />
+          </svg>
+        </button>
+      ) : (
+        <span className="az-q__b" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+      )}
       {ochiq && (
         // bosilganda maydon fokusni yo‘qotmasin: aks holda ro‘yxat tanlovdan oldin yopiladi
         <ul id={lid} ref={royxat} role="listbox" aria-label="Topilganlar" onMouseDown={(e) => e.preventDefault()}>

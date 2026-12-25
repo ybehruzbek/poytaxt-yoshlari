@@ -13,6 +13,8 @@ import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
+import { botYoqilgan } from '@/lib/tgchat/api'
+import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import { guvohnomaYubor } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
 import config from '@/payload.config'
@@ -27,8 +29,15 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
   const h = await tokenBoyicha(token)
   if (h?.tur !== 'azo' || guvohnomaHolati(h.m, bugunSana()) !== 'haqiqiy') return { ok: false, message: 'Guvohnoma topilmadi yoki amal qilmaydi.' }
   const eski = typeof h.m.photo === 'number' ? h.m.photo : null
+  // bor surat faqat guvohnoma bog‘langan Telegram hisobi tasdiqlangach almashadi: havolani bilgan begona uni o‘zgartira olmasin
+  let tg: Awaited<ReturnType<typeof tasdiqlangan>> = null
+  if (eski && typeof h.m.tgChat === 'number' && botYoqilgan()) {
+    tg = await tasdiqlangan(String(fd.get('tgToken') ?? '')).catch(() => null)
+    if (!tg || tg.chat.id !== h.m.tgChat) return { ok: false, message: 'Guvohnomangiz bog‘langan Telegram hisobini tasdiqlang.' }
+  }
   const s = await navbatda(() => suratTayyorla(f))
   if ('xato' in s) return { ok: false, message: s.xato }
+  if (tg && !(await tg.ishlat().catch(() => false))) return { ok: false, message: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }
   const payload = await getPayload({ config })
   let suratId: number | undefined
   try {

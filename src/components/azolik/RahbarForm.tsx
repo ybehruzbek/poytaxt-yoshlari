@@ -125,7 +125,24 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
         {err('place') && <small className="az-err">{err('place')}</small>}
       </div>
       {post === 'fakultet' && matn('unit', L.maydon, { max: FAKULTET_MAX, ph: 'Dasturiy injiniring' })}
-      {post === 'yonalish' && tanlov('unit', L.maydon, yonalishlar)}
+      {post === 'yonalish' && (
+        <div className="az-field" data-maydon="unit">
+          <label htmlFor={`${joyId}-y`}>
+            <span>
+              {L.maydon} <i aria-hidden="true">*</i>
+            </span>
+          </label>
+          <Qidiruv
+            id={`${joyId}-y`}
+            name="unit"
+            variantlar={yonalishlar.map((v) => ({ v }))}
+            belgi="Tanlang yoki nomini yozing"
+            xato={!!err('unit')}
+            onTanla={() => state?.errors?.unit && setState({ ...state, errors: { ...state.errors, unit: undefined } })}
+          />
+          {err('unit') && <small className="az-err">{err('unit')}</small>}
+        </div>
+      )}
       {post === 'hududiy' && tanlov('unit', L.maydon, GURUHLAR)}
       <SanaField name="appointedAt" label={L.sana} yillar={YILLAR} err={err('appointedAt')} />
       <div className="az-row">

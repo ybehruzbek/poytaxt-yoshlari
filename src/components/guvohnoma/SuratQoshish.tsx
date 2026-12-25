@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 
 import { suratQoshish } from '@/app/(frontend)/actions/surat'
 import { SuratField } from '@/components/azolik/Client'
+import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 /** Guvohnomaga surat qo‘shish yoki almashtirish shakli. Surat bor bo‘lsa, tugma bosilgandan keyin ochiladi. */
@@ -33,6 +34,7 @@ export function SuratQoshish({ token, bor }: { token: string; bor: boolean }) {
       }}
     >
       <SuratField majburiy err={xato} />
+      {bor && <TelegramTasdiq majburiy izoh="Suratni faqat guvohnoma egasi almashtirishi uchun Telegram hisobingiz tasdiqlanadi." />}
       <button type="submit" className="btn btn-primary" disabled={pending}>
         {pending ? 'Yuklanmoqda…' : bor ? 'Suratni almashtirish' : 'Suratni qo‘shish'}
       </button>

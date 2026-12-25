@@ -3391,6 +3391,25 @@ a.drow:hover {
 .azolar.is-ariza .drow {
   grid-template-columns: minmax(210px, 1.5fr) minmax(180px, 1.8fr) 170px 110px;
 }
+.azolar.is-rahbar .drow {
+  grid-template-columns: minmax(190px, 1.4fr) minmax(150px, 1.1fr) minmax(140px, 1.3fr) 146px 92px 84px 134px;
+}
+/* lavozim ostidagi fakultet yoki guruh nomi kesilmasin */
+.azolar.is-rahbar .dcell {
+  display: block;
+  overflow: visible;
+}
+.yoqlar {
+  margin: 0;
+  padding: 8px 20px;
+  list-style: none;
+}
+.yoqlar li {
+  padding: 12px 0;
+}
+.yoqlar li + li {
+  border-top: 1px solid var(--line);
+}
 .dcell.is-nb {
   white-space: nowrap;
 }
@@ -3432,7 +3451,7 @@ a.drow:hover {
 }
 @media (max-width: 1380px) {
   .azolar .drow:not(.thead),
-  .azolar.is-ariza .drow:not(.thead) {
+  .azolar:is(.is-ariza, .is-rahbar) .drow:not(.thead) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px 16px;
   }
@@ -3455,7 +3474,7 @@ a.drow:hover {
     max-width: none;
   }
   .azolar .drow:not(.thead),
-  .azolar.is-ariza .drow:not(.thead) {
+  .azolar:is(.is-ariza, .is-rahbar) .drow:not(.thead) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
