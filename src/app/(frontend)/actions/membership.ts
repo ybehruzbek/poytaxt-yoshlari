@@ -70,10 +70,6 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   // bot ulangan bo‘lsa, Telegram tasdig‘i majburiy: guvohnoma darhol berilgani uchun soxta arizalarni cheklaydi
   const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
   if (botYoqilgan() && !tgTasdiq) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
-  if (tgTasdiq) {
-    const o = await obunaHolati(tgTasdiq.chat)
-    if (o.shart && !o.obuna) errors.telegram = `Guvohnoma olish uchun ${o.nom} Telegram kanaliga obuna bo‘ling.`
-  }
   if (fd.get('agree') !== 'on') errors.agree = 'Ustav bilan tanishganingizni tasdiqlang.'
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
 
@@ -87,6 +83,11 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   // faqat to‘g‘ri to‘ldirilgan ariza hisobga olinadi: xatoni tuzatayotgan odam bloklanib qolmasin
   if (rateLimited(clientIp(await headers()), 'membership'))
     return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
+  // Telegramga so‘rov faqat to‘g‘ri to‘ldirilgan arizada ketadi
+  if (tgTasdiq) {
+    const o = await obunaHolati(tgTasdiq.chat)
+    if (o.shart && !o.obuna) return { ok: false, errors: { telegram: `Guvohnoma olish uchun ${o.nom} Telegram kanaliga obuna bo‘ling.` }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+  }
   if (fd.get('suratli') === 'ha') {
     // navbatdagi har bir surat xotirada turadi — ko‘payib ketsa, keyinroq yuborish so‘raladi
     if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
