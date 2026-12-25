@@ -2,7 +2,7 @@
  * Kiruvçi xabarlar (murojaat, aʼzolik va volontyorlik arizalari, matn xatolari) — bitta mexanizm uçun sozlamalar.
  * Server va brauzer ikkalasi işlatadi (bu faylda maxfiy narsa yöq).
  */
-export type InboxSlug = 'appeals' | 'memberships' | 'officers' | 'volunteers' | 'text-errors'
+export type InboxSlug = 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'text-errors'
 export type Tone = 'orange' | 'blue' | 'green' | 'pink' | 'yellow' | 'brown'
 export type StatusOpt = { v: string; t: string; tone: Tone; done?: boolean }
 
@@ -50,6 +50,19 @@ export const INBOX: InboxKind[] = [
     searchHint: 'Ism, telefon, OTT yoki guvohnoma raqami bo‘yicha qidirish',
     statuses: [
       { v: 'yangi', t: 'Tasdiq kutmoqda', tone: 'orange' },
+      { v: 'tavsiya', t: 'OTT yetakchisida', tone: 'blue' },
+      { v: 'qabul', t: 'Berilgan', tone: 'green', done: true },
+      { v: 'rad', t: 'Rad etilgan', tone: 'pink', done: true },
+    ],
+  },
+  {
+    slug: 'level-requests',
+    path: 'bosqichlar',
+    t: 'Bosqich arizalari',
+    one: 'Bosqich arizasi',
+    searchHint: 'Ism, o‘qish joyi yoki matn bo‘yicha qidirish',
+    statuses: [
+      { v: 'yangi', t: 'Qaror kutmoqda', tone: 'orange' },
       { v: 'tavsiya', t: 'OTT yetakchisida', tone: 'blue' },
       { v: 'qabul', t: 'Berilgan', tone: 'green', done: true },
       { v: 'rad', t: 'Rad etilgan', tone: 'pink', done: true },

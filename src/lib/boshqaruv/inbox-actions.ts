@@ -3,6 +3,7 @@
 import { sql } from '@payloadcms/db-postgres'
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
+import type { Payload, Where } from 'payload'
 
 import { darajaNomi, isDaraja } from '@/lib/guvohnoma/daraja'
 import { logError } from '@/lib/log-error'
@@ -34,7 +35,7 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
   const user = await staff()
   const kind = kindBySlug(slug)
   // yetakchi va koordinatorlar holati faqat tasdiqlash amallari orqali o‘zgaradi (officer-actions.ts)
-  if (!user || !kind || kind.slug === 'officers') return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user || !kind || kind.slug === 'officers' || kind.slug === 'level-requests') return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   const st = kind.statuses.find((s) => s.v === status)
   if (!st) return { ok: false, message: 'Noto‘g‘ri holat.' }
   const payload = await getPayloadClient()
@@ -75,11 +76,20 @@ export async function saveInboxNote(slug: string, id: number, noteIn: string): P
   if (!user || !kind || kind.slug === 'text-errors') return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   const payload = await getPayloadClient()
   try {
-    await payload.update({ collection: kind.slug, id, data: { note: note.slice(0, 5000) } as never, user, overrideAccess: false })
+    // bosqich arizalarini tashqaridan o‘zgartirib bo‘lmaydi, shuning uchun xodimligi yuqorida tekshirilgan yozuv server nomidan saqlanadi
+    await payload.update({ collection: kind.slug, id, data: { note: note.slice(0, 5000) } as never, user, overrideAccess: kind.slug === 'level-requests' })
     refresh()
     return { ok: true, message: 'Izoh saqlandi' }
   } catch {
     return { ok: false, message: 'Izohni saqlab bo‘lmadi.' }
+  }
+}
+
+async function bosqichArizalariniOchir(payload: Payload, where: Where) {
+  const r = await payload.find({ collection: 'level-requests', where, limit: 100, depth: 0, pagination: false, overrideAccess: true })
+  for (const q of r.docs) {
+    await payload.delete({ collection: 'level-requests', id: q.id, overrideAccess: true })
+    for (const f of q.files ?? []) if (typeof f === 'number') await payload.delete({ collection: 'appeal-files', id: f, overrideAccess: true }).catch((e) => logError('bosqich-fayl', e))
   }
 }
 
@@ -91,6 +101,12 @@ export async function deleteInboxItem(slug: string, id: number): Promise<R> {
   if (!user || user.role !== 'admin' || !kind) return { ok: false, message: 'O‘chirish faqat administratorga ruxsat etilgan.' }
   const payload = await getPayloadClient()
   try {
+    // a’zo o‘chirilsa, uning bosqich arizalari ham dalil fayllari bilan o‘chadi
+    if (kind.slug === 'memberships' || kind.slug === 'level-requests') await bosqichArizalariniOchir(payload, kind.slug === 'memberships' ? { member: { equals: id } } : { id: { equals: id } })
+    if (kind.slug === 'level-requests') {
+      refresh()
+      return { ok: true, message: 'O‘chirildi' }
+    }
     const doc = await payload.delete({ collection: kind.slug, id, depth: 0, user, overrideAccess: false })
     const file = (doc as { file?: number | null }).file
     if (kind.slug === 'appeals' && typeof file === 'number') {

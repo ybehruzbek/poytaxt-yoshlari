@@ -191,6 +191,20 @@
   outline-offset: 2px;
   border-color: var(--navy);
 }
+.az-field textarea {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg);
+  font: 400 16px/1.5 var(--f-body);
+  color: var(--navy);
+  resize: vertical;
+}
+.az-field textarea:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
 .az-field [aria-invalid='true'] {
   border-color: #c2410c;
 }
@@ -577,4 +591,21 @@ fieldset.az-field > legend {
 
 html[data-theme='dark'] :is(.az-err, .az-msg) {
   color: #ffb59a;
+}
+
+/* fayl biriktirish: brauzerning o‘z tugmasi yashirin, butun maydon bosiladi */
+.az-yukla.is-fayl {
+  position: relative;
+}
+.az-yukla.is-fayl input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.az-yukla.is-fayl:focus-within {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
 }

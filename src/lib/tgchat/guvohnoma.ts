@@ -11,6 +11,7 @@ import { logError } from '@/lib/log-error'
 import { getSocials } from '@/lib/socials-server'
 
 import { botYoqilgan } from './api'
+import { bosqichXabari } from './bosqich'
 import { storiBelgisi, storiIzohi, TARMOQ_XABARI, tarmoqTugmalari } from './stori'
 import { db, faylYubor, matnYubor } from './yozish'
 
@@ -40,6 +41,7 @@ export async function guvohnomaYubor(id: number, kirish: string, tur: 'azo' | 'r
     if (yangiAzo) {
       const tugmalar = tarmoqTugmalari(await getSocials())
       if (tugmalar.length) await matnYubor(chat, TARMOQ_XABARI, undefined, tugmalar)
+      await bosqichXabari(chat)
     }
     return true
   } catch (e) {

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { Amallar } from '@/components/guvohnoma/Amallar'
+import { BosqichHolati } from '@/components/guvohnoma/BosqichHolati'
 import { RahbarSahifa } from '@/components/guvohnoma/RahbarSahifa'
 import { SuratQoshish } from '@/components/guvohnoma/SuratQoshish'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
@@ -69,7 +70,7 @@ export default async function GuvohnomaRoute(props: { params: Promise<{ locale: 
         </div>
       </section>
       {holat !== 'bekor' && (
-        <section className="sec gv-sec">
+        <section className="sec gv-sec" id="bosqich">
           <div className="wrap">
             <div>
               <h2 className="h2">A’zolik bosqichingiz</h2>
@@ -81,6 +82,7 @@ export default async function GuvohnomaRoute(props: { params: Promise<{ locale: 
                   </li>
                 ))}
               </ol>
+              {holat === 'haqiqiy' && <BosqichHolati token={token} m={m} />}
             </div>
           </div>
         </section>

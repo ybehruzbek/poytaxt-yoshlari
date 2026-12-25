@@ -9,7 +9,7 @@ import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { getOtts } from '@/lib/cms/biz'
 import { isBand, isJins } from '@/lib/shaxs'
 import { qidiruvMatni, telefonKorinish } from '@/lib/telefon'
-import type { Appeal, AppealFile, TgChat, Membership, MembershipPhoto, Officer, TextError, Volunteer } from '@/payload-types'
+import type { Appeal, AppealFile, LevelRequest, TgChat, Membership, MembershipPhoto, Officer, TextError, Volunteer } from '@/payload-types'
 
 import { getPayloadClient } from './auth'
 import { APPEAL_TYPE, type InboxKind, type InboxSlug, type Tone } from './inbox-config'
@@ -33,6 +33,7 @@ export type InboxItem = {
   file?: { name: string; url: string; size: string; mime: string }
   guvohnoma?: Guvohnoma
   rahbar?: Rahbar
+  bosqich?: BosqichArizasi
   suhbat?: { id: number; kim: string }
   shaxs?: { jins: string; band: string }
   /** Telegrami tasdiqlangan volontyor: qabul xabari qachon yuborilgan */
@@ -51,6 +52,8 @@ export type Rahbar = {
   muddat: string
   ogoh: string[]
 }
+/** A’zolik bosqichiga ariza: Kengash qarori uchun ma’lumot */
+export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { name: string; url: string }[]; sabab: string }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
 export type Guvohnoma = { raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string; tekshiruv: string; surat: string | null }
 
@@ -58,6 +61,7 @@ const SEARCH: Record<InboxSlug, string[]> = {
   appeals: ['name', 'phone', 'email', 'message', 'tgChat.phone', 'tgChat.username'],
   memberships: ['name', 'phone', 'place', 'certNo', 'tgChat.phone', 'tgChat.username'],
   officers: ['name', 'phone', 'place', 'unit', 'certNo', 'tgChat.phone', 'tgChat.username'],
+  'level-requests': ['name', 'place', 'text'],
   volunteers: ['name', 'phone', 'dirs', 'tgChat.phone', 'tgChat.username'],
   'text-errors': ['text', 'page', 'comment'],
 }
@@ -87,6 +91,8 @@ function toRow(slug: InboxSlug, d: Record<string, unknown>): InboxRow {
       return { ...base, title: String(d.name), sub: oneLine(d.place) }
     case 'officers':
       return { ...base, title: String(d.name), sub: oneLine(`${lavozim(d.post).t}, ${d.place}`) }
+    case 'level-requests':
+      return { ...base, title: String(d.name), sub: oneLine(d.place), tag: { t: darajaNomi(d.level), tone: 'brown' } }
     case 'volunteers':
       return { ...base, title: String(d.name), sub: oneLine(d.dirs) }
     default:
@@ -237,6 +243,26 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         muddat: vakolatOxiri(o.appointedAt),
         ogoh,
       },
+    }
+  }
+  if (kind.slug === 'level-requests') {
+    const q = d as unknown as LevelRequest
+    const azoId = q.member && typeof q.member === 'object' ? q.member.id : q.member
+    const m = azoId ? await payload.findByID({ collection: 'memberships', id: azoId, depth: 1, overrideAccess: true, disableErrors: true }) : null
+    return {
+      ...base,
+      title: q.name,
+      note: q.note ?? '',
+      tag: { t: `${darajaNomi(q.from)} → ${darajaNomi(q.level)}`, tone: 'brown' },
+      fields: [
+        ...(m ? [...contact(m), ...tgMaydon(m.tgChat, m.phone)] : []),
+        { t: 'O‘qish yoki ish joyi', v: q.place },
+        ...(m ? [{ t: 'Hozirgi bosqichi', v: darajaNomi(m.level) }, { t: 'Guvohnoma raqami', v: m.certNo ?? '' }, { t: 'A’zo bo‘lgan sanasi', v: nuqtali(m.certIssuedAt) }] : []),
+        ...(q.leaderReview ? [{ t: 'OTT yetakchisining javobi', v: `${q.leaderReview === 'ha' ? 'Tavsiya berdi' : 'Tavsiya bermadi'}${q.leaderNote ? `. ${q.leaderNote}` : ''}` }] : []),
+      ],
+      body: { t: 'Qilgan ishlari', v: q.text },
+      suhbat: tgSuhbat(m?.tgChat),
+      bosqich: { azo: m?.certNo ? m.id : null, bosqich: q.level, fayllar: (q.files ?? []).flatMap((f) => (typeof f === 'object' && f.url ? [{ name: f.filename ?? 'fayl', url: f.url }] : [])), sabab: q.reason ?? '' },
     }
   }
   if (kind.slug === 'volunteers') {

@@ -9,7 +9,7 @@ import type { IconName } from '@/components/boshqaruv/Icon'
 export const COLLAPSE_COOKIE = 'bq-collapsed'
 
 export type Role = 'admin' | 'muharrir' | 'operator'
-export type CountKey = 'appeals' | 'memberships' | 'officers' | 'volunteers' | 'text-errors' | 'tg-chats'
+export type CountKey = 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'text-errors' | 'tg-chats'
 
 export type MenuLink = { t: string; href: string; eski?: boolean }
 export type MenuItem = MenuLink & { icon: IconName; roles?: Role[]; count?: CountKey; sub?: never }
@@ -35,6 +35,7 @@ export const MENU: MenuGroup[] = [
       { t: 'Murojaatlar', href: '/boshqaruv/kiruvchi/murojaatlar', icon: 'inbox', count: 'appeals' },
       { t: 'A’zolik arizalari', href: '/boshqaruv/kiruvchi/azolik', icon: 'user-plus', count: 'memberships' },
       { t: 'Yetakchilar', href: '/boshqaruv/kiruvchi/yetakchilar', icon: 'flag', count: 'officers' },
+      { t: 'Bosqich arizalari', href: '/boshqaruv/kiruvchi/bosqichlar', icon: 'star', count: 'level-requests' },
       { t: 'Telegram suhbatlari', href: '/boshqaruv/suhbatlar', icon: 'chat', count: 'tg-chats' },
       { t: 'Volontyorlik arizalari', href: '/boshqaruv/kiruvchi/volontyorlik', icon: 'heart', count: 'volunteers' },
       { t: 'Matn xatolari', href: '/boshqaruv/kiruvchi/matn-xatolari', icon: 'type', count: 'text-errors' },

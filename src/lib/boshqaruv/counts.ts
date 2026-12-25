@@ -3,7 +3,7 @@ import 'server-only'
 import { getPayloadClient } from './auth'
 import type { CountKey, Role } from './menu'
 
-const INBOX: Exclude<CountKey, 'tg-chats'>[] = ['appeals', 'memberships', 'officers', 'volunteers', 'text-errors']
+const INBOX: Exclude<CountKey, 'tg-chats'>[] = ['appeals', 'memberships', 'officers', 'level-requests', 'volunteers', 'text-errors']
 
 /** Javob kutayotgan (holati “yangi”) xabarlar soni — faqat ularni körişga ruxsati bor rollar uçun */
 export async function getCounts(role: Role): Promise<Partial<Record<CountKey, number>>> {

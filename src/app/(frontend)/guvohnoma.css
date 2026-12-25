@@ -255,3 +255,23 @@
   max-width: 620px;
   margin-top: 40px;
 }
+
+/* ---------- bosqich arizalariga tavsiya ---------- */
+.gv-koord.is-keng li {
+  display: grid;
+  gap: 14px;
+}
+.gv-koord.is-keng .gv-tugma {
+  justify-content: flex-start;
+}
+.gv-koord.is-keng a:not(.btn) {
+  margin-right: 12px;
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.gv-matn {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

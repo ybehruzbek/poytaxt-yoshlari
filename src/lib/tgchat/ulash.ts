@@ -19,7 +19,7 @@ async function profil() {
       'O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti.\n\nBu yerda ariza va murojaatingiz uchun tasdiqlash kodi hamda a’zolik guvohnomangizni olasiz, murojaatingizga Kengash xodimlaridan javob olasiz.\n\nRasmiy sayt: yoshkent.uz',
   })
   await tg('setMyShortDescription', { short_description: 'Yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti. Sayt: yoshkent.uz' })
-  await tg('setMyCommands', { commands: [{ command: 'start', description: 'Botni ishga tushirish' }] })
+  await tg('setMyCommands', { commands: [{ command: 'bosqich', description: 'Mening a’zolik bosqichim' }, { command: 'start', description: 'Botni ishga tushirish' }] })
 }
 
 /** Serverda webhook o‘rnatiladi; lokalda (https yo‘q) xabarlar so‘rab olinadi */

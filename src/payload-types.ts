@@ -99,6 +99,7 @@ export interface Config {
     'membership-photos': MembershipPhoto;
     officers: Officer;
     'cert-counters': CertCounter;
+    'level-requests': LevelRequest;
     'tg-chats': TgChat;
     'tg-messages': TgMessage;
     'tg-groups': TgGroup;
@@ -153,6 +154,7 @@ export interface Config {
     'membership-photos': MembershipPhotosSelect<false> | MembershipPhotosSelect<true>;
     officers: OfficersSelect<false> | OfficersSelect<true>;
     'cert-counters': CertCountersSelect<false> | CertCountersSelect<true>;
+    'level-requests': LevelRequestsSelect<false> | LevelRequestsSelect<true>;
     'tg-chats': TgChatsSelect<false> | TgChatsSelect<true>;
     'tg-messages': TgMessagesSelect<false> | TgMessagesSelect<true>;
     'tg-groups': TgGroupsSelect<false> | TgGroupsSelect<true>;
@@ -1392,6 +1394,28 @@ export interface CertCounter {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "level-requests".
+ */
+export interface LevelRequest {
+  id: number;
+  status: 'yangi' | 'tavsiya' | 'qabul' | 'rad';
+  member?: (number | null) | Membership;
+  name: string;
+  place: string;
+  from: 'azo' | 'faol' | 'tashabbuskor' | 'peshqadam';
+  level: 'azo' | 'faol' | 'tashabbuskor' | 'peshqadam';
+  text: string;
+  files?: (number | AppealFile)[] | null;
+  leaderReview?: ('ha' | 'yoq') | null;
+  leaderNote?: string | null;
+  reason?: string | null;
+  note?: string | null;
+  openKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tg-messages".
  */
 export interface TgMessage {
@@ -1663,6 +1687,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'cert-counters';
         value: number | CertCounter;
+      } | null)
+    | ({
+        relationTo: 'level-requests';
+        value: number | LevelRequest;
       } | null)
     | ({
         relationTo: 'tg-chats';
@@ -2488,6 +2516,27 @@ export interface OfficersSelect<T extends boolean = true> {
 export interface CertCountersSelect<T extends boolean = true> {
   year?: T;
   last?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "level-requests_select".
+ */
+export interface LevelRequestsSelect<T extends boolean = true> {
+  status?: T;
+  member?: T;
+  name?: T;
+  place?: T;
+  from?: T;
+  level?: T;
+  text?: T;
+  files?: T;
+  leaderReview?: T;
+  leaderNote?: T;
+  reason?: T;
+  note?: T;
+  openKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }

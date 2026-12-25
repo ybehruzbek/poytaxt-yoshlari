@@ -1,0 +1,67 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+
+import { bosqichAriza } from '@/app/(frontend)/actions/bosqich'
+import { NET_ERR, safeCall } from '@/lib/net'
+
+/** Keyingi a’zolik bosqichiga ariza: bosqich, qilingan ish va dalil fayllari */
+export function BosqichAriza({ token, bosqichlar }: { token: string; bosqichlar: { v: string; t: string; d: string }[] }) {
+  const [level, setLevel] = useState(bosqichlar[0].v)
+  const [fayllar, setFayllar] = useState<string[]>([])
+  const [xato, setXato] = useState('')
+  const [pending, start] = useTransition()
+  return (
+    <form
+      className="az-form is-uzun"
+      noValidate
+      onChange={() => setXato('')}
+      onSubmit={(e) => {
+        e.preventDefault()
+        const fd = new FormData(e.currentTarget)
+        start(async () => {
+          const r = await safeCall(() => bosqichAriza(token, fd), { ok: false, message: NET_ERR })
+          if (r.ok) window.location.reload()
+          else setXato(r.message)
+        })
+      }}
+    >
+      <p className="az-form-title">Keyingi bosqichga ariza</p>
+      <fieldset className="az-field">
+        <legend>
+          Bosqich <i aria-hidden="true">*</i>
+        </legend>
+        <div className="az-tanlov is-uch">
+          {bosqichlar.map((b) => (
+            <label key={b.v}>
+              <input type="radio" name="level" value={b.v} checked={level === b.v} onChange={() => setLevel(b.v)} />
+              <span>{b.t}</span>
+            </label>
+          ))}
+        </div>
+        <small>{bosqichlar.find((b) => b.v === level)?.d}</small>
+      </fieldset>
+      <label className="az-field">
+        <span>
+          Qilgan ishlaringiz <i aria-hidden="true">*</i>
+        </span>
+        <textarea name="text" rows={6} required maxLength={3000} placeholder="Qaysi tadbirlarda qatnashganingiz, qanday g‘oya yoki loyihani amalga oshirganingiz, sanasi va natijasi. Avvalgi yillardagi faoliyatingizni ham yozishingiz mumkin." />
+      </label>
+      <label className="az-yukla is-fayl">
+        <span>
+          <b>Dalil fayllarini biriktirish</b>
+          <small>{fayllar.length ? fayllar.join(', ') : 'Sertifikat, surat yoki hujjat: 3 tagacha, har biri 10 MB gacha (PDF, JPG, PNG, WEBP, Word).'}</small>
+        </span>
+        <input type="file" name="files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" onChange={(e) => setFayllar([...(e.target.files ?? [])].map((f) => f.name))} />
+      </label>
+      {xato && (
+        <small className="az-err az-ogoh" role="alert">
+          {xato}
+        </small>
+      )}
+      <button type="submit" className="btn btn-primary" disabled={pending}>
+        {pending ? 'Yuborilmoqda…' : 'Arizani yuborish'}
+      </button>
+    </form>
+  )
+}

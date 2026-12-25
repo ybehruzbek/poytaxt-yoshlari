@@ -153,6 +153,13 @@ Ariza saytdagi “Yetakchi va koordinatorlar guvohnomasi” sahifasidan keladi (
 - Yetakchi almashsa, avvalgi yetakchining guvohnomasini “Bekor qilish” tugmasi bilan bekor qiling: QR tekshiruvida u darhol “Haqiqiy emas” deb chiqadi.
 - Operator arizalarni ko‘radi va ichki izoh yozadi, lekin tasdiqlay olmaydi.
 
+## Bosqich arizalari (Faol, Tashabbuskor, Peshqadam)
+
+A’zo botda `/bosqich` buyrug‘i (“Mening a’zolik bosqichim”) orqali bosqichini va keyingisining talabini ko‘radi, shaxsiy sahifasida qilgan ishlari va dalil fayllari bilan ariza beradi. Ochiq ariza bitta bo‘ladi, bir oyda ko‘pi bilan 3 marta beriladi.
+
+1. Talabaning arizasini avval OTTining amaldagi yoshlar yetakchisi ko‘radi: unga botdan xabar boradi, tavsiyasini o‘z sahifasida beradi. OTTda guvohnomaga ega yetakchi bo‘lmasa yoki a’zo OTTda o‘qimasa, ariza to‘g‘ri Kengashga keladi.
+2. **Kiruvchi xabarlar → Bosqich arizalari**: administrator arizani, dalillarni va yetakchining javobini ko‘radi. “Bosqichni berish va a’zoga yuborish” bosilganda bosqich beriladi va yangi guvohnoma botdan ketadi. “Rad etish”da sabab yoziladi, u a’zoga yuboriladi.
+
 ## Volontyorlar va yopiq guruh
 
 Volontyorlik arizasi ham Telegram tasdig‘i bilan yuboriladi. “Volontyorlik arizalari” bo‘limida ariza “Ro‘yxatga kiritildi” holatiga o‘tkazilsa, bot volontyorga qabul qilingani haqida xabar va yopiq guruh havolasini bir marta yuboradi. Zarur bo‘lsa, ariza ichidagi “Qayta yuborish” tugmasi bosiladi.

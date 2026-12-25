@@ -10,6 +10,7 @@ import { volontyorXabari } from '@/lib/boshqaruv/volontyor-actions'
 import type { StatusOpt } from '@/lib/boshqaruv/inbox-config'
 
 import { Icon } from '../Icon'
+import { BosqichBlok } from './BosqichBlok'
 import { GuvohnomaBlok } from './GuvohnomaBlok'
 import { RahbarBlok } from './RahbarBlok'
 import { ShaxsBlok } from './ShaxsBlok'
@@ -94,7 +95,7 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
         </div>
       </header>
 
-      {!item.rahbar && <div className="ix__status" role="radiogroup" aria-label="Holati">
+      {!item.rahbar && !item.bosqich && <div className="ix__status" role="radiogroup" aria-label="Holati">
         {statuses.map((s) => (
           <button key={s.v} type="button" role="radio" aria-checked={status === s.v} className={status === s.v ? `is-act t-${s.tone}` : undefined} disabled={pending} onClick={() => changeStatus(s.v)}>
             {status === s.v && <Icon name="check" size={14} />}
@@ -163,6 +164,8 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
           <p className="ix__body">{item.body.v}</p>
         </div>
       )}
+
+      {item.bosqich && <BosqichBlok key={`${item.id}-${item.status}`} id={item.id} status={item.status} b={item.bosqich} isAdmin={isAdmin} say={say} />}
 
       {te && (
         <div className="ix__block">

@@ -1,6 +1,7 @@
 /** Yetakchi yoki koordinatorning shaxsiy sahifasi: ariza holati, guvohnoma; yetakchida — koordinatorlar arizalari */
 import { PageCrumbs } from '@/components/site/PageCrumbs'
-import { guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
+import { tavsiyaKutayotganlar } from '@/lib/guvohnoma/bosqich'
+import { darajaNomi, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
 import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { amaldagi, kutayotganlar } from '@/lib/guvohnoma/rahbar'
@@ -8,6 +9,7 @@ import type { Officer } from '@/payload-types'
 
 import { Amallar } from './Amallar'
 import { Koordinatorlar } from './Koordinatorlar'
+import { Tavsiyalar } from './Tavsiyalar'
 
 export async function RahbarSahifa({ locale, token, m }: { locale: string; token: string; m: Officer }) {
   const L = lavozim(m.post)
@@ -15,7 +17,7 @@ export async function RahbarSahifa({ locale, token, m }: { locale: string; token
   const holat = berilgan ? guvohnomaHolati(m, bugunSana()) : null
   const asos = `/api/guvohnoma/${token}`
   const yetakchi = amaldagi(m)
-  const arizalar = yetakchi ? await kutayotganlar(m.place) : []
+  const [arizalar, tavsiyalar] = yetakchi ? await Promise.all([kutayotganlar(m.place), tavsiyaKutayotganlar(m.place)]) : [[], []]
   const yetakchiKoradi = YETAKCHI_KORADI.includes(m.post) && (m.status === 'tavsiya' || !!m.leaderReview)
   const qadamlar = [
     { t: 'Ariza yuborildi', d: `${L.t}, ${m.place}${m.unit ? `, ${m.unit}` : ''}`, tayyor: true },
@@ -80,6 +82,14 @@ export async function RahbarSahifa({ locale, token, m }: { locale: string; token
           )}
         </div>
       </section>
+      {yetakchi && (
+        <section className="sec gv-sec" id="bosqichlar">
+          <div className="wrap">
+            <h2 className="h2">A’zolik bosqichiga arizalar</h2>
+            <Tavsiyalar token={token} arizalar={tavsiyalar.map((a) => ({ id: a.id, name: a.name, bosqich: darajaNomi(a.level), text: a.text, files: a.files }))} />
+          </div>
+        </section>
+      )}
       {yetakchi && (
         <section className="sec gv-sec" id="koordinatorlar">
           <div className="wrap">
