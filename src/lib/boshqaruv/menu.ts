@@ -128,6 +128,7 @@ export const MENU: MenuGroup[] = [
     items: [
       { t: 'Rasmlar', href: '/boshqaruv/kutubxona', icon: 'folder', roles: KONTENT },
       { t: 'Hujjat fayllari', href: '/boshqaruv/kutubxona?tur=fayl', icon: 'file', roles: KONTENT },
+      { t: 'Telegram guruhi', href: '/boshqaruv/telegram-guruh', icon: 'chat', roles: ['admin'] },
       { t: 'Foydalanuvchilar', href: '/boshqaruv/foydalanuvchilar', icon: 'shield', roles: ['admin'] },
     ],
   },

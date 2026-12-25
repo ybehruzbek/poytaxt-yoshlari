@@ -197,3 +197,11 @@ Murojaat yuborganlar va a’zolar bilan yozishma: **Kiruvchi xabarlar → Telegr
 3. Sayt qayta ishga tushadi va botni o‘zi ulaydi (webhook: `/api/telegram`).
 
 Token bo‘lmasa, saytdagi Telegram tugmalari ko‘rinmaydi, arizalar odatdagidek qabul qilinadi.
+
+## Xodimlarning Telegram guruhi
+
+- **Tizim → Telegram guruhi** sahifasida administrator yopiq guruhni ulaydi: guruhda “Mavzular” yoqiladi, “Botni guruhga qo‘shish” bosiladi va bot administrator qilinadi. Bo‘limlarni bot o‘zi ochadi.
+- Bo‘limlar: murojaatlar, a’zolik, yetakchi va koordinatorlar, a’zolik bosqichi, volontyorlik, Telegram suhbatlari, hisobotlar, tizim. Keraksizi shu sahifada o‘chiriladi.
+- Yangi yozuv bir daqiqa ichida boradi. Bir daqiqada bitta bo‘limga uchtadan ko‘p kelsa, bitta ro‘yxatga yig‘iladi.
+- Kunlik hisobot har kuni 20:00 da, haftalik hisobot dushanba 9:00 da boradi. Guruhda `/holat` va `/hafta` yozilsa, hisobot darhol keladi.
+- Guruhga ism, o‘qish yoki ish joyi va ariza turi boradi. Telefon, pochta, surat va murojaat matni yuborilmaydi: ular panelda ko‘riladi. Guruhga faqat ishonchli xodimlar qo‘shiladi.

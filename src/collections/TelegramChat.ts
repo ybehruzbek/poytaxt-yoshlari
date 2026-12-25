@@ -65,7 +65,16 @@ export const TgGroups: CollectionConfig = {
     { name: 'link', type: 'text' }, // so‘rov bilan kiriladigan havola
     { name: 'codeHash', type: 'text' },
     { name: 'codeAt', type: 'date' },
+    { name: 'data', type: 'json' }, // xodimlar guruhi: bo‘limlar raqami va o‘chirilgan xabarlar (lib/tgchat/xodim.ts)
   ],
+}
+
+/** Xodimlar guruhiga yuborilgan xabarlar kaliti: bitta voqea ikki marta bormaydi */
+export const TgNotices: CollectionConfig = {
+  slug: 'tg-notices',
+  admin: { hidden: true },
+  access: { read: () => false, create: () => false, update: () => false, delete: () => false },
+  fields: [{ name: 'key', type: 'text', required: true, unique: true }],
 }
 
 /** Xodimlar uchun tayyor javoblar */

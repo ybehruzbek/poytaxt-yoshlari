@@ -4640,3 +4640,80 @@ body.pv-open .edit {
     margin-right: 0;
   }
 }
+
+/* xodimlarning Telegram guruhi */
+.xg {
+  display: grid;
+  gap: 16px;
+  max-width: 860px;
+}
+.xg__k {
+  display: grid;
+  gap: 14px;
+  padding: 22px 24px;
+}
+.xg__k :is(h2, p, ul, ol) {
+  margin: 0;
+}
+.xg__k h2 {
+  font-size: 19px;
+}
+.xg__bosh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+.xg__bosh > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.xg__ulash {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.xg__ulash ol {
+  display: grid;
+  gap: 10px;
+  padding-left: 20px;
+}
+.xg code {
+  overflow-wrap: anywhere;
+}
+.xg__ok {
+  color: #1f6a45;
+}
+.xg__xato {
+  color: #b4361a;
+}
+.xg__l {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+.xg__l label {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.xg__l input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.xg__l span {
+  display: grid;
+  font-size: 14px;
+  color: var(--muted);
+}
+.xg__l b {
+  font-size: 15.5px;
+  color: var(--navy);
+}

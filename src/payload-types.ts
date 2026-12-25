@@ -103,6 +103,7 @@ export interface Config {
     'tg-chats': TgChat;
     'tg-messages': TgMessage;
     'tg-groups': TgGroup;
+    'tg-notices': TgNotice;
     'tg-links': TgLink;
     'tg-replies': TgReply;
     volunteers: Volunteer;
@@ -158,6 +159,7 @@ export interface Config {
     'tg-chats': TgChatsSelect<false> | TgChatsSelect<true>;
     'tg-messages': TgMessagesSelect<false> | TgMessagesSelect<true>;
     'tg-groups': TgGroupsSelect<false> | TgGroupsSelect<true>;
+    'tg-notices': TgNoticesSelect<false> | TgNoticesSelect<true>;
     'tg-links': TgLinksSelect<false> | TgLinksSelect<true>;
     'tg-replies': TgRepliesSelect<false> | TgRepliesSelect<true>;
     volunteers: VolunteersSelect<false> | VolunteersSelect<true>;
@@ -1446,6 +1448,25 @@ export interface TgGroup {
   link?: string | null;
   codeHash?: string | null;
   codeAt?: string | null;
+  data?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-notices".
+ */
+export interface TgNotice {
+  id: number;
+  key: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -1706,6 +1727,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tg-groups';
         value: number | TgGroup;
+      } | null)
+    | ({
+        relationTo: 'tg-notices';
+        value: number | TgNotice;
       } | null)
     | ({
         relationTo: 'tg-links';
@@ -2590,6 +2615,16 @@ export interface TgGroupsSelect<T extends boolean = true> {
   link?: T;
   codeHash?: T;
   codeAt?: T;
+  data?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-notices_select".
+ */
+export interface TgNoticesSelect<T extends boolean = true> {
+  key?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -22,7 +22,7 @@ import { Volunteers } from './collections/Volunteers'
 import { Authors } from './collections/Authors'
 import { NewsRatings } from './collections/NewsRatings'
 import { NewsReactions } from './collections/NewsReactions'
-import { TgChats, TgGroups, TgLinks, TgMessages, TgReplies } from './collections/TelegramChat'
+import { TgChats, TgGroups, TgNotices, TgLinks, TgMessages, TgReplies } from './collections/TelegramChat'
 import { TextErrors } from './collections/TextErrors'
 import { Files } from './collections/Files'
 import { Departments, Otts, Partners, Staff } from './collections/BizHaqimizda'
@@ -123,7 +123,8 @@ export default buildConfig({
     LevelRequests,
     TgChats,
     TgMessages,
-    TgGroups, TgLinks,
+    TgGroups,
+    TgNotices, TgLinks,
     TgReplies,
     Volunteers,
     TextErrors,

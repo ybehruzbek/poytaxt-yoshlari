@@ -16,6 +16,7 @@ import { hujjatKadri, suratOlchovi, suratXatosi } from '@/lib/guvohnoma/surat-ta
 import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { qidiruvMatni, telefonKorinish, telefonNorm } from '@/lib/telefon'
+import { hisobotMatni, xabarlarniYig } from '@/lib/tgchat/xodim-matn'
 import { xlsx } from '@/lib/xlsx'
 
 describe('guvohnoma: sana va muddat', () => {
@@ -243,5 +244,33 @@ describe('Excel fayl', () => {
     expect(x).toContain('t="inlineStr"><is><t xml:space="preserve">=1+1 &lt;b&gt;</t>')
     expect(x).toContain('>Ali</t>')
     expect(x).not.toContain('<f>')
+  })
+})
+
+describe('xodimlar guruhi', () => {
+  const x = (i: number, ism = `Odam ${i}`) => ({ bolim: 'azolik' as const, kalit: `azo:${i}`, sarlavha: 'Yangi a’zo', qatorlar: [ism, 'TDIU'], yol: `/boshqaruv/kiruvchi/azolik?holat=all&id=${i}` })
+  it('uchtagacha alohida, ko‘pi bitta ro‘yxatda boradi va birorta kalit yo‘qolmaydi', () => {
+    expect(xabarlarniYig([1, 2, 3].map((i) => x(i)))).toHaveLength(3)
+    const y = xabarlarniYig(Array.from({ length: 40 }, (_, i) => x(i)))
+    expect(y).toHaveLength(1)
+    expect(y[0].kalitlar).toHaveLength(40)
+    expect(y[0].matn).toContain('va yana 25 ta')
+    expect(y[0].yol).toBe('/boshqaruv/kiruvchi/azolik?holat=all')
+  })
+  it('ism orqali havola, @ism yoki belgilash yuborib bo‘lmaydi', () => {
+    const [y] = xabarlarniYig([x(1, '<a href="https://x.uz">Ali</a> kazino.com @kanal')])
+    expect(y.matn).not.toMatch(/<a|https:\/\/|kazino\.com|@kanal/)
+    for (const d of ['казино.рф', 'kazинo.com', 'x。uz', '1.uz', 'a-.com']) expect(xabarlarniYig([x(1, d)])[0].matn, d).not.toContain(d)
+  })
+  it('kesilgan emoji yoki buzuq belgi xabarni yaroqsiz qilmaydi', () => {
+    const [y] = xabarlarniYig([x(1, `${'a'.repeat(119)}😀😀\ud83d`)])
+    expect(() => encodeURIComponent(y.matn)).not.toThrow()
+  })
+  it('hisobotda kutayotganlar va farq ko‘rinadi', () => {
+    const nol = { murojaat: 0, azolik: 0, yetakchi: 0, bosqich: 0, volontyor: 0 }
+    const m = hisobotMatni('Kunlik', { tashrif: { tashrif: 1250, koris: 3000 }, oldingi: { tashrif: 1000, koris: 3000 }, yangi: { ...nol, azolik: 12 }, kutmoqda: { ...nol, suhbat: 2, matn: 0 }, azolar: { jami: 22, erkak: 12, ayol: 10 } })
+    expect(m).toContain('1\u00a0250 (+250)')
+    expect(m).toContain('Telegram suhbatlari: 2')
+    expect(m).not.toContain('Murojaatlar: 0\nYetakchi arizalari')
   })
 })

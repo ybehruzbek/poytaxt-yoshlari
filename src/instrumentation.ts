@@ -9,7 +9,11 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return
   // yozishmalar boti (lib/tgchat): token bo‘lsa — serverda webhook, lokalda so‘rab olish
-  if (process.env.TG_CHAT_BOT_TOKEN?.trim()) void import('./lib/tgchat/ulash').then((m) => m.botniUla())
+  if (process.env.TG_CHAT_BOT_TOKEN?.trim()) {
+    void import('./lib/tgchat/ulash').then((m) => m.botniUla())
+    // xodimlar guruhi: yangi arizalar va hisobotlar (guruh ulanmagan bo‘lsa, hech narsa qilmaydi)
+    void import('./lib/tgchat/xodim').then((m) => m.xodimTaymeri())
+  }
   if (process.env.NODE_ENV !== 'production' && process.env.TG_SYNC !== '1') return
   const { startExpireEvents, startTgPost } = await import('./lib/tg/auto')
   startExpireEvents()
