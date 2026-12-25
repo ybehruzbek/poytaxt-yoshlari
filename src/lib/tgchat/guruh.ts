@@ -55,6 +55,10 @@ async function havolaYarat(g: TgGroup): Promise<boolean> {
 }
 const TAYYOR = 'Guruh saytga ulandi. Endi arizasi qabul qilingan volontyorlarga shu guruh havolasi yuboriladi va ularning so‘rovini bot tasdiqlaydi.'
 
+/** Shu guruh boshqa vazifaga ulanganmi: volontyorlar va xodimlar guruhi bitta bo‘lib qolmasin, arizalar volontyorlarga ko‘rinmasin */
+export const boshqaVazifada = async (chat: number, key: string) =>
+  (await (await db()).count({ collection: 'tg-groups', where: { and: [{ chatId: { equals: String(chat) } }, { key: { not_equals: key } }] }, overrideAccess: true })).totalDocs > 0
+
 /** Guruhga “/start KOD” yoki “/ulash KOD” yozildi */
 export async function guruhgaUla(chat: GuruhChat, kod: string): Promise<void> {
   // kod bitta amal bilan ishlatib qo‘yiladi: ikkinchi guruh shu kod bilan ulanmaydi
@@ -65,6 +69,10 @@ export async function guruhgaUla(chat: GuruhChat, kod: string): Promise<void> {
   const id = Number(r.rows[0].id)
   if (chat.username) {
     await ayt(chat.id, 'Bu guruh ommaviy. Volontyorlar uchun yopiq guruh oching va boshqaruv panelida ulashni qaytadan boshlang.')
+    return
+  }
+  if (await boshqaVazifada(chat.id, KALIT)) {
+    await ayt(chat.id, 'Bu guruh saytga boshqa vazifa uchun ulangan. Volontyorlar uchun alohida yopiq guruh oching.')
     return
   }
   const g = await yangila(id, { chatId: String(chat.id), title: (chat.title ?? 'Guruh').slice(0, 200), link: null })

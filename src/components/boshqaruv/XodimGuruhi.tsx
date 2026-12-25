@@ -101,7 +101,7 @@ export function XodimGuruhi({ holat }: { holat: XodimHolati }) {
               <li>Ro‘yxatdan shu guruhni tanlab, botni administrator qilib tasdiqlang.</li>
             </ol>
             <p>
-              Ulanmasa, guruhga shu buyruqni yozing: <code>/ulash {ulash.kod}</code>. Kod bir soat amal qiladi.
+              Bot guruhda bo‘lsa yoki ulanmasa, xodimlar guruhiga shu buyruqni yozing: <code>/ulash {ulash.kod}</code>. Kod bir soat amal qiladi. Uni volontyorlar guruhiga yozmang.
             </p>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setUlash(null)}>
               Yopish

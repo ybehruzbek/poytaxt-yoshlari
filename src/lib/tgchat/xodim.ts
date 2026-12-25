@@ -14,7 +14,7 @@ import { davrStat, hozir, sozlangan } from '@/lib/statistika/cloudflare'
 import type { TgGroup } from '@/payload-types'
 
 import { botNomi, botYoqilgan, havolaBoshi, tg, TgXato } from './api'
-import type { GuruhChat } from './guruh'
+import { boshqaVazifada, type GuruhChat } from './guruh'
 import { type Bolim, BOLIMLAR, type Hisob, hisobotMatni, isBolim, type Xabar, xabarlarniYig, xavfsiz, type Yuborish } from './xodim-matn'
 import { db, drizzle } from './yozish'
 
@@ -135,6 +135,10 @@ export async function xodimgaUla(chat: GuruhChat, kod: string): Promise<boolean>
   if (!r.rows.length) return false
   if (chat.username) {
     await jonat(String(chat.id), 'Bu guruh ommaviy. Xodimlar uchun yopiq guruh oching va boshqaruv panelida ulashni qaytadan boshlang.')
+    return true
+  }
+  if (await boshqaVazifada(chat.id, KALIT)) {
+    await jonat(String(chat.id), 'Bu guruh saytga boshqa vazifa uchun ulangan. Xodimlar uchun alohida yopiq guruh oching va buyruqni o‘sha guruhga yozing.')
     return true
   }
   const id = Number(r.rows[0].id)
