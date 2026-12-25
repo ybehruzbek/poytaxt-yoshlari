@@ -1,13 +1,15 @@
 'use client'
 
-import { type ReactNode, useEffect, useRef, useState, useTransition } from 'react'
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react'
 
 import { type OfficerField, type OfficerState, submitOfficer } from '@/app/(frontend)/actions/officer'
 import { FAKULTET_MAX, GURUHLAR, type Lavozim, LAVOZIMLAR, lavozim } from '@/lib/guvohnoma/lavozim'
+import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 import { TelegramTasdiq } from '../telegram/TelegramTasdiq'
 import { SanaField, SuratField } from './Client'
+import { Qidiruv } from './Qidiruv'
 
 const YIL = new Date().getFullYear()
 const YILLAR = [YIL, YIL - 1, YIL - 2, YIL - 3]
@@ -21,6 +23,8 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
   const form = useRef<HTMLFormElement>(null)
   const err = (f: OfficerField) => state?.errors?.[f]
   const L = lavozim(post)
+  const joyId = useId()
+  const joylar = useMemo(() => ottlar.map((v) => ({ v })), [ottlar])
 
   // xato bo‘lsa — birinchi noto‘g‘ri maydonga o‘tiladi
   useEffect(() => {
@@ -37,7 +41,7 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
     </label>
   )
   const matn = (name: OfficerField, label: string, o: { majburiy?: boolean; auto?: string; type?: string; max?: number; ph?: string } = {}) =>
-    quti(name, label, <input name={name} type={o.type ?? 'text'} autoComplete={o.auto} maxLength={o.max ?? 50} placeholder={o.ph} aria-invalid={err(name) ? true : undefined} />, o.majburiy !== false)
+    quti(name, label, <input name={name} type={o.type ?? 'text'} autoComplete={o.auto} maxLength={o.max ?? 50} placeholder={o.ph} onBlur={o.type === 'tel' ? (e) => { e.target.value = telefonKorinish(e.target.value) } : undefined} aria-invalid={err(name) ? true : undefined} />, o.majburiy !== false)
   const tanlov = (name: OfficerField, label: string, l: readonly string[]) =>
     quti(
       name,
@@ -105,20 +109,21 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
         {matn('firstName', 'Ismi', { auto: 'given-name' })}
         {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', majburiy: false, ph: 'Abdulaziz o‘g‘li' })}
       </div>
-      {quti(
-        'place',
-        'Oliy ta’lim tashkiloti',
-        <select name="place" defaultValue="" aria-invalid={err('place') ? true : undefined}>
-          <option value="" disabled>
-            Tanlang
-          </option>
-          {ottlar.map((x) => (
-            <option key={x} value={x}>
-              {x}
-            </option>
-          ))}
-        </select>,
-      )}
+      <div className="az-field" data-maydon="place">
+        <label htmlFor={joyId}>
+          <span>
+            Oliy ta’lim tashkiloti <i aria-hidden="true">*</i>
+          </span>
+        </label>
+        <Qidiruv
+          id={joyId}
+          name="place"
+          variantlar={joylar}
+          xato={!!err('place')}
+          onTanla={() => state?.errors?.place && setState({ ...state, errors: { ...state.errors, place: undefined } })}
+        />
+        {err('place') && <small className="az-err">{err('place')}</small>}
+      </div>
       {post === 'fakultet' && matn('unit', L.maydon, { max: FAKULTET_MAX, ph: 'Dasturiy injiniring' })}
       {post === 'yonalish' && tanlov('unit', L.maydon, yonalishlar)}
       {post === 'hududiy' && tanlov('unit', L.maydon, GURUHLAR)}

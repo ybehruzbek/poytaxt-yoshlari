@@ -206,7 +206,7 @@ export function Suhbatlar({ boshlangich, tanlangan, tayyor: tayyorBosh, ulangan 
                       @{s.suhbat.username}
                     </a>
                   )}
-                  {s.suhbat.telefon && <a href={`tel:${s.suhbat.telefon}`}>{s.suhbat.telefon}</a>}
+                  {s.suhbat.telefon && <a href={`tel:${s.suhbat.telefon.replace(/[^\d+]/g, '')}`}>{s.suhbat.telefon}</a>}
                   {s.boglangan.map((b) => (
                     <Link key={b.href} href={b.href}>
                       {b.t}

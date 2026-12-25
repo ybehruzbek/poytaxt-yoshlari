@@ -9,6 +9,7 @@ import { HOLAT } from '@/lib/guvohnoma/daraja'
 import { vakolatOxiri } from '@/lib/guvohnoma/muddat'
 
 import { Icon } from '../Icon'
+import { Karta } from './Karta'
 
 type P = { id: number; status: string; r: Rahbar; isAdmin: boolean; say: (t: string, bad?: boolean) => void; copy: (v: string) => void }
 
@@ -60,6 +61,8 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy }: P) {
           {!isAdmin && <p>Guvohnomani administrator tasdiqlaydi va bekor qiladi.</p>}
         </div>
       </div>
+
+      {berilgan && <Karta tur="rahbar" id={id} v={r.raqam!} bekor={r.bekor} />}
 
       {!berilgan && isAdmin && (
         <div className="ix__guv-sana">

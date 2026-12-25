@@ -4,13 +4,15 @@ import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { getPayload } from 'payload'
 
+import { toJoriyAlifbo } from '@/lib/alifbo'
 import { FUQAROLIK, type Fuqarolik } from '@/lib/guvohnoma/daraja'
-import { amalQilishMuddati, bugunSana, sanaTogri, yosh } from '@/lib/guvohnoma/muddat'
+import { amalQilishMuddati, bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod, yangiRaqam, yangiToken } from '@/lib/guvohnoma/raqam'
 import { ISM, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
+import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { guvohnomaYubor } from '@/lib/tgchat/guvohnoma'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
@@ -32,9 +34,10 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   // botlar uchun yashirin maydon
   if (str(fd.get('website'))) return { ok: true, message: 'Arizangiz qabul qilindi.' }
 
-  const lastName = str(fd.get('lastName'))
-  const firstName = str(fd.get('firstName'))
-  const patronymic = str(fd.get('patronymic'))
+  // o‘ g‘ va tutuq belgisi har xil yozilgan bo‘lsa ham, bitta shaklda saqlanadi
+  const lastName = toJoriyAlifbo(str(fd.get('lastName')))
+  const firstName = toJoriyAlifbo(str(fd.get('firstName')))
+  const patronymic = toJoriyAlifbo(str(fd.get('patronymic')))
   const birthDate = str(fd.get('birthDate'))
   const citizenship = str(fd.get('citizenship')) as Fuqarolik
   const phone = str(fd.get('phone'))
@@ -49,14 +52,13 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (patronymic && !ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
   if (!sanaTogri(birthDate)) errors.birthDate = 'Tug‘ilgan sanangizni to‘liq kiriting.'
   else {
-    const y = yosh(birthDate, bugun)
-    if (y < 14 || y > 30) errors.birthDate = 'Ittifoqqa 14 yoshga to‘lgan va 30 yoshdan oshmagan shaxslar a’zo bo‘lishi mumkin (Ustavning 4.2-bandi).'
+    const x = yoshXatosi(birthDate, bugun)
+    if (x) errors.birthDate = x
   }
   if (!FUQAROLIK.some((f) => f.v === citizenship)) errors.citizenship = 'Fuqaroligingizni tanlang.'
-  const digits = phone.replace(/\D/g, '')
   // yagona shakl: +998901234567 (takror tekshiruvi va saqlash uchun)
-  const phoneNorm = `+${digits}`
-  if (digits.length < 9 || digits.length > 15) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
+  const phoneNorm = telefonNorm(phone) ?? ''
+  if (!phoneNorm) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160)
     errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
   if (place.length < 3 || place.length > 200) errors.place = 'O‘qish yoki ish joyingizni ko‘rsating.'

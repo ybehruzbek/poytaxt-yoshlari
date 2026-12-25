@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { lavozim } from '@/lib/guvohnoma/lavozim'
+import { telefonKorinish, qidiruvMatni } from '@/lib/telefon'
 import type { Where } from 'payload'
 
 import { getPayloadClient, getUser } from './auth'
@@ -21,7 +22,7 @@ const qator = (c: C): SuhbatQator => ({
   id: c.id,
   kim: c.name || (c.username ? `@${c.username}` : 'Nomsiz'),
   username: c.username ?? null,
-  telefon: c.phone ?? null,
+  telefon: telefonKorinish(c.phone) || null,
   oxirgi: c.lastText ?? '',
   vaqt: c.lastAt ?? null,
   yangi: c.unread ?? 0,
@@ -31,7 +32,7 @@ const qator = (c: C): SuhbatQator => ({
 
 export async function suhbatlar(o: { q?: string; tur?: Saralash }): Promise<SuhbatQator[]> {
   const payload = await getPayloadClient()
-  const q = o.q?.trim().replace(/^@/, '').slice(0, 80)
+  const q = qidiruvMatni((o.q ?? '').slice(0, 80))
   // faqat yozishmasi bor suhbatlar (kod so‘rab, ariza yubormaganlar ko‘rinmaydi)
   const and: Where[] = [{ lastAt: { exists: true } }]
   if (q) and.push({ or: [{ name: { like: q } }, { username: { like: q } }, { phone: { like: q } }, { lastText: { like: q } }] })

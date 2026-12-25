@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 
 import { getVolDirs } from '@/lib/cms/imkoniyatlar'
 import { getVolSahifa } from '@/lib/cms/sahifalar'
+import { telefonNorm } from '@/lib/telefon'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
 import config from '@/payload.config'
@@ -51,9 +52,8 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
   if (!birthYear || age < 16 || age > 35)
     errors.birthYear =
       'Volontyorlik faoliyatini 16 yoshga to‘lgan shaxslar amalga oshirishi mumkin (Qonunning 12-moddasi).'
-  const digits = phone.replace(/\D/g, '')
-  const phoneNorm = `+${digits}`
-  if (digits.length < 9 || digits.length > 15)
+  const phoneNorm = telefonNorm(phone) ?? ''
+  if (!phoneNorm)
     errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (place.length < 3 || place.length > 200) errors.place = 'O‘qish yoki ish joyingizni ko‘rsating.'
   if (!dirs.length) errors.dirs = 'Kamida bitta yo‘nalishni tanlang.'

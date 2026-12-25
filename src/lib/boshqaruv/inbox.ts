@@ -7,6 +7,7 @@ import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { getOtts } from '@/lib/cms/biz'
+import { qidiruvMatni, telefonKorinish } from '@/lib/telefon'
 import type { Appeal, AppealFile, TgChat, Membership, MembershipPhoto, Officer, TextError, Volunteer } from '@/payload-types'
 
 import { getPayloadClient } from './auth'
@@ -93,7 +94,7 @@ function toRow(slug: InboxSlug, d: Record<string, unknown>): InboxRow {
 export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string; sahifa?: string }) {
   const payload = await getPayloadClient()
   const and: Where[] = []
-  const q = p.q?.trim().replace(/^@/, '')
+  const q = qidiruvMatni(p.q ?? '')
   if (q) and.push({ or: SEARCH[kind.slug].map((f) => ({ [f]: { like: q } })) })
   const holat = p.holat === 'all' ? null : kind.statuses.some((s) => s.v === p.holat) ? p.holat! : null
   const page = Math.max(1, Number.parseInt(p.sahifa ?? '1', 10) || 1)
@@ -132,14 +133,14 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
   }
   const base = { id, slug: kind.slug, created: sanaVaqt(d.createdAt as string), status: String(d.status ?? 'yangi') }
   const contact = (x: { phone?: string | null; email?: string | null }): Field[] => [
-    ...(x.phone ? [{ t: 'Telefon', v: x.phone, href: tel(x.phone), copy: true }] : []),
+    ...(x.phone ? [{ t: 'Telefon', v: telefonKorinish(x.phone), href: tel(x.phone), copy: true }] : []),
     ...(x.email ? [{ t: 'Elektron pochta', v: x.email, href: `mailto:${x.email}`, copy: true }] : []),
   ]
 
   const tgMaydon = (c: number | TgChat | null | undefined): Field[] =>
     c && typeof c === 'object'
       ? [
-          { t: 'Telegram raqami', v: c.phone || 'Tasdiqlanmagan', ...(c.phone ? { href: tel(c.phone), copy: true } : {}) },
+          { t: 'Telegram raqami', v: telefonKorinish(c.phone) || 'Tasdiqlanmagan', ...(c.phone ? { href: tel(c.phone), copy: true } : {}) },
           { t: 'Telegram username', v: c.username ? `@${c.username}` : 'Qo‘yilmagan', ...(c.username ? { href: `https://t.me/${c.username}`, copy: true } : {}) },
         ]
       : []

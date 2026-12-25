@@ -133,7 +133,7 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 
 ## A’zolar bazasi
 
-Boshqaruv panelidagi “A’zolar bazasi” sahifasida guvohnoma olgan hamma a’zolar bitta jadvalda ko‘rinadi: ism, o‘qish joyi, telefon, bosqich, raqam, sana va holat. Qatorni bossangiz, a’zoning arizasi ochiladi.
+Boshqaruv panelidagi “A’zolar bazasi” sahifasida guvohnoma olgan hamma a’zolar bitta jadvalda ko‘rinadi: surat (bo‘lsa), ism, o‘qish joyi, telefon va Telegram username, bosqich, raqam, sana va holat. Qatorni bossangiz, a’zoning arizasi ochiladi: unda guvohnomaning ikki tomoni ko‘rinadi, PDF va stori rasmi yuklab olinadi.
 
 - Qidiruv: ism, telefon, elektron pochta, Telegram username yoki guvohnoma raqami. Saralash: o‘qish joyi, bosqich, holat.
 - “Guvohnomasiz arizalar”: eski shakldan kelgan arizalar.

@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { getPayload } from 'payload'
 
+import { toJoriyAlifbo } from '@/lib/alifbo'
 import { FAKULTET_MAX, fakultetTogri, GURUHLAR, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
@@ -14,6 +15,7 @@ import { ISM, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
+import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
@@ -33,7 +35,8 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   const post = str(fd.get('post'))
   if (!isLavozim(post)) return { ok: false, errors: { post: 'Lavozimingizni tanlang.' }, message: BELGILANGAN }
   const L = lavozim(post)
-  const [lastName, firstName, patronymic, phone, email, place, unit, appointedAt] = ['lastName', 'firstName', 'patronymic', 'phone', 'email', 'place', 'unit', 'appointedAt'].map((k) => str(fd.get(k)))
+  const [familiya, ism, otasi, phone, email, place, unit, appointedAt] = ['lastName', 'firstName', 'patronymic', 'phone', 'email', 'place', 'unit', 'appointedAt'].map((k) => str(fd.get(k)))
+  const [lastName, firstName, patronymic] = [familiya, ism, otasi].map(toJoriyAlifbo)
   const photo = fd.get('photo')
   const bugun = bugunSana()
   const errors: NonNullable<OfficerState['errors']> = {}
@@ -41,8 +44,8 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   if (!ISM.test(lastName)) errors.lastName = 'Familiyangizni lotin yozuvida kiriting.'
   if (!ISM.test(firstName)) errors.firstName = 'Ismingizni lotin yozuvida kiriting.'
   if (patronymic && !ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
-  const digits = phone.replace(/\D/g, '')
-  if (digits.length < 9 || digits.length > 15) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
+  const phoneNorm = telefonNorm(phone) ?? ''
+  if (!phoneNorm) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
   if (!(await kengashOttlari()).includes(place)) errors.place = 'Oliy ta’lim tashkilotini ro‘yxatdan tanlang.'
   if (post === 'fakultet' && !fakultetTogri(unit)) errors.unit = `Fakultet nomini lotin yozuvida, nuqta va havolasiz kiriting (${FAKULTET_MAX} belgigacha).`
@@ -82,7 +85,7 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
         lastName,
         firstName,
         patronymic: patronymic || undefined,
-        phone: `+${digits}`,
+        phone: phoneNorm,
         email,
         place,
         unit: post === 'yetakchi' ? undefined : unit,

@@ -28,7 +28,7 @@ const H = 540
 const EKRAN = 2
 const BOSMA = 3
 const ASOS = path.join(process.cwd(), 'src/lib/guvohnoma')
-const SURATLAR = path.join(process.cwd(), 'private-uploads/azo-suratlari')
+export const SURATLAR = path.join(process.cwd(), 'private-uploads/azo-suratlari')
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 
 type Joy = { x: number; y: number; w: number; h: number; fs: number; lh: number }

@@ -11,6 +11,7 @@ import { HOLAT } from '@/lib/guvohnoma/daraja'
 
 export const metadata = { title: 'A’zolar bazasi' }
 
+const TEL = 'Telefon va Telegram'
 const KALIT = ['guruh', 'q', 'ott', 'bosqich', 'holat', 'sahifa'] as const
 
 /** A’zolar bazasi: jami sonlar, qidiruv, OTT, bosqich va holat bo‘yicha saralash, Excel */
@@ -29,7 +30,7 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
   }
   const saralangan = !!(sp.q || sp.ott || sp.bosqich || sp.holat)
   const son = (n: number) => n.toLocaleString('ru-RU')
-  const ustunlar = ariza ? ['O‘qish yoki ish joyi', 'Telefon', 'Ariza sanasi'] : ['O‘qish yoki ish joyi', 'Telefon', 'Bosqich', 'Raqami', 'Berilgan', 'Holati']
+  const ustunlar = ariza ? ['O‘qish yoki ish joyi', TEL, 'Ariza sanasi'] : ['O‘qish yoki ish joyi', TEL, 'Bosqich', 'Raqami', 'Berilgan', 'Holati']
 
   return (
     <>
@@ -128,10 +129,15 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
               const qiymat = ariza ? [m.ott, m.telefon, m.sana] : [m.ott, m.telefon, m.bosqich, m.raqam, m.sana]
               return (
                 <Link key={m.id} href={`/boshqaruv/kiruvchi/azolik?holat=all&id=${m.id}`} className="drow" role="row" prefetch={false}>
-                  <b role="cell">{m.ism}</b>
+                  <b role="cell" className="azolar__kim">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- maxfiy fayl, faqat xodim sessiyasi bilan ochiladi */}
+                    {m.surat ? <img src={m.surat} alt="" width={36} height={48} loading="lazy" /> : <span className="azolar__harf" aria-hidden="true">{m.ism.trim()[0]?.toUpperCase()}</span>}
+                    <span>{m.ism}</span>
+                  </b>
                   {qiymat.map((v, i) => (
                     <span key={ustunlar[i]} role="cell" className={i === 0 ? 'dcell' : 'dcell is-nb'} data-t={ustunlar[i]}>
                       {v}
+                      {ustunlar[i] === TEL && m.username && <small>{m.username}</small>}
                     </span>
                   ))}
                   {m.holat && (

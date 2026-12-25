@@ -6,6 +6,7 @@ import type { Where } from 'payload'
 import { type Daraja, DARAJALAR, darajaNomi, FUQAROLIK, guvohnomaHolati, HOLAT, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { drizzle } from '@/lib/tgchat/yozish'
+import { qidiruvMatni, telefonKorinish } from '@/lib/telefon'
 import { xlsx } from '@/lib/xlsx'
 import type { Membership } from '@/payload-types'
 
@@ -21,11 +22,12 @@ export const holatTanlovi = HOLATLAR.map((v) => ({ v, t: HOLAT[v].t }))
 export const bosqichTanlovi = DARAJALAR.map((d) => ({ v: d.v as string, t: d.t }))
 
 const matn = (v: unknown, n = 200) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
+const CHAT = { 'tg-chats': { phone: true, username: true }, 'membership-photos': {} } as const
 const arizami = (s: AzoSorov) => s.guruh === 'arizalar'
 
 function shart(s: AzoSorov): Where {
   const and: Where[] = [{ certNo: { exists: !arizami(s) } }]
-  const q = matn(s.q, 100).replace(/^@/, '')
+  const q = qidiruvMatni(matn(s.q, 100))
   if (q) and.push({ or: ['name', 'phone', 'email', 'place', 'certNo', 'tgChat.phone', 'tgChat.username'].map((f) => ({ [f]: { like: q } })) })
   const ott = matn(s.ott)
   if (ott) and.push({ place: { equals: ott } })
@@ -39,13 +41,16 @@ function shart(s: AzoSorov): Where {
   return { and }
 }
 
-export type AzoQator = { id: number; ism: string; ott: string; telefon: string; bosqich: string; raqam: string; sana: string; holat: Holat | null }
+export type AzoQator = { id: number; ism: string; ott: string; telefon: string; username: string; surat: string | null; bosqich: string; raqam: string; sana: string; holat: Holat | null }
 const sana = (iso: string) => nuqtali(bugunSana(new Date(iso)))
+const suhbat = (m: Membership) => (m.tgChat && typeof m.tgChat === 'object' ? m.tgChat : null)
 const qator = (m: Membership): AzoQator => ({
   id: m.id,
   ism: m.name,
   ott: m.place,
-  telefon: m.phone,
+  telefon: telefonKorinish(m.phone),
+  username: suhbat(m)?.username ? `@${suhbat(m)!.username}` : '',
+  surat: m.photo ? `/api/xodim/guvohnoma/azo/${m.id}/surat.webp` : null,
   bosqich: m.certNo ? darajaNomi(m.level) : '',
   raqam: m.certNo ?? '',
   sana: m.certNo ? nuqtali(m.certIssuedAt) : sana(m.createdAt),
@@ -60,7 +65,7 @@ export async function azolar(s: AzoSorov) {
   const buOy = bugun.slice(0, 7) + '-%'
   const db = await drizzle()
   const [r, jami, ottlar] = await Promise.all([
-    payload.find({ collection: 'memberships', where: shart(s), sort: '-createdAt', page, limit: AZO_SAHIFADA, depth: 0, overrideAccess: true }),
+    payload.find({ collection: 'memberships', where: shart(s), sort: '-createdAt', page, limit: AZO_SAHIFADA, depth: 1, populate: CHAT, overrideAccess: true }),
     db.execute(sql`SELECT count("cert_no")::int AS azo, (count(*) - count("cert_no"))::int AS ariza,
       (count(*) FILTER (WHERE "cert_issued_at" = ${bugun}))::int AS bugun,
       (count(*) FILTER (WHERE "cert_issued_at" LIKE ${buOy}))::int AS oy,
@@ -83,7 +88,7 @@ export async function azolar(s: AzoSorov) {
 /** Tanlangan saralash bo‘yicha Excel fayl. Shaxsiy ma’lumot: faqat administrator yuklaydi (api/azolar) */
 export async function azolarExcel(s: AzoSorov): Promise<{ fayl: Buffer; soni: number }> {
   const payload = await getPayloadClient()
-  const r = await payload.find({ collection: 'memberships', where: shart(s), sort: '-createdAt', limit: EKSPORT_MAX, pagination: false, depth: 1, populate: { 'tg-chats': { phone: true, username: true } }, overrideAccess: true })
+  const r = await payload.find({ collection: 'memberships', where: shart(s), sort: '-createdAt', limit: EKSPORT_MAX, pagination: false, depth: 1, populate: CHAT, overrideAccess: true })
   const ustun = [
     ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Tug‘ilgan sana', 14], ['Fuqaroligi', 24], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
     ['O‘qish yoki ish joyi', 50], ['A’zolik bosqichi', 16], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18], ['Ariza sanasi', 14],
@@ -93,8 +98,7 @@ export async function azolarExcel(s: AzoSorov): Promise<{ fayl: Buffer; soni: nu
     ustun.map(([t, eni]) => ({ t, eni })),
     r.docs.map((m, i) => {
       const x = qator(m)
-      const tgc = m.tgChat && typeof m.tgChat === 'object' ? m.tgChat : null
-      return [String(i + 1), m.name, m.birthDate ? nuqtali(m.birthDate) : String(m.birthYear), FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '', m.phone, m.email ?? '', tgc?.phone ?? '', tgc?.username ? `@${tgc.username}` : '', m.place, x.bosqich, x.raqam, m.certNo ? x.sana : '', nuqtali(m.certValidUntil), x.holat ? HOLAT[x.holat].t : '', sana(m.createdAt)]
+      return [String(i + 1), m.name, m.birthDate ? nuqtali(m.birthDate) : String(m.birthYear), FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '', x.telefon, m.email ?? '', telefonKorinish(suhbat(m)?.phone), x.username, m.place, x.bosqich, x.raqam, m.certNo ? x.sana : '', nuqtali(m.certValidUntil), x.holat ? HOLAT[x.holat].t : '', sana(m.createdAt)]
     }),
   )
   return { fayl, soni: r.docs.length }

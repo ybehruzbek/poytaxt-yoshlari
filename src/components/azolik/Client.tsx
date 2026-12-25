@@ -1,33 +1,45 @@
 'use client'
 
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, useTransition } from 'react'
 
 import { type MemberField, type MemberState, submitMembership } from '@/app/(frontend)/actions/membership'
 import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
+import { bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
+import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 import { TelegramTasdiq } from '../telegram/TelegramTasdiq'
+import { Qidiruv } from './Qidiruv'
 import { SuratNamuna } from './SuratNamuna'
 
-const MAX_YEAR = new Date().getFullYear() - 14
-const MIN_YEAR = new Date().getFullYear() - 31
+// yoshi to‘g‘ri kelmaydiganlar ham haqiqiy yilini tanlab, sababini ko‘radi
+const MAX_YEAR = new Date().getFullYear() - 8
+const MIN_YEAR = new Date().getFullYear() - 45
 const YEARS = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MAX_YEAR - i)
 const OYLAR = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 const ikki = (n: number) => String(n).padStart(2, '0')
 
 /** Sana: kun, oy, yil alohida tanlanadi — telefonda qulay va hamma brauzerda bir xil */
-export function SanaField({ err, name = 'birthDate', label = 'Tug‘ilgan sanasi', yillar = YEARS }: { err?: string; name?: string; label?: string; yillar?: number[] }) {
+export function SanaField({ err, name = 'birthDate', label = 'Tug‘ilgan sanasi', yillar = YEARS, azoYoshi }: { err?: string; name?: string; label?: string; yillar?: number[]; azoYoshi?: (xato: string | null) => void }) {
   const [k, setK] = useState('')
   const [o, setO] = useState('')
   const [y, setY] = useState('')
   const inv = err ? true : undefined
+  // sana to‘liq tanlanishi bilan a’zolik yoshi tekshiriladi
+  const qoy = (kun: string, oy: string, yil: string) => {
+    setK(kun)
+    setO(oy)
+    setY(yil)
+    const s = `${yil}-${oy}-${kun}`
+    azoYoshi?.(kun && oy && yil && sanaTogri(s) ? yoshXatosi(s, bugunSana()) : null)
+  }
   return (
     <fieldset className="az-field az-sana" data-maydon={name}>
       <legend>
         {label} <i aria-hidden="true">*</i>
       </legend>
       <div>
-        <select aria-label="Kun" value={k} onChange={(e) => setK(e.target.value)} aria-invalid={inv} autoComplete={name === 'birthDate' ? 'bday-day' : undefined}>
+        <select aria-label="Kun" value={k} onChange={(e) => qoy(e.target.value, o, y)} aria-invalid={inv} autoComplete={name === 'birthDate' ? 'bday-day' : undefined}>
           <option value="" disabled>
             Kun
           </option>
@@ -37,7 +49,7 @@ export function SanaField({ err, name = 'birthDate', label = 'Tug‘ilgan sanasi
             </option>
           ))}
         </select>
-        <select aria-label="Oy" value={o} onChange={(e) => setO(e.target.value)} aria-invalid={inv} autoComplete={name === 'birthDate' ? 'bday-month' : undefined}>
+        <select aria-label="Oy" value={o} onChange={(e) => qoy(k, e.target.value, y)} aria-invalid={inv} autoComplete={name === 'birthDate' ? 'bday-month' : undefined}>
           <option value="" disabled>
             Oy
           </option>
@@ -47,7 +59,7 @@ export function SanaField({ err, name = 'birthDate', label = 'Tug‘ilgan sanasi
             </option>
           ))}
         </select>
-        <select aria-label="Yil" value={y} onChange={(e) => setY(e.target.value)} aria-invalid={inv} autoComplete={name === 'birthDate' ? 'bday-year' : undefined}>
+        <select aria-label="Yil" value={y} onChange={(e) => qoy(k, o, e.target.value)} aria-invalid={inv} autoComplete={name === 'birthDate' ? 'bday-year' : undefined}>
           <option value="" disabled>
             Yil
           </option>
@@ -59,7 +71,7 @@ export function SanaField({ err, name = 'birthDate', label = 'Tug‘ilgan sanasi
         </select>
       </div>
       <input type="hidden" name={name} value={k && o && y ? `${y}-${o}-${k}` : ''} />
-      {err && <small className="az-err">{err}</small>}
+      {err && <small className={azoYoshi ? 'az-err az-ogoh' : 'az-err'} role={azoYoshi ? 'alert' : undefined}>{err}</small>}
     </fieldset>
   )
 }
@@ -112,64 +124,37 @@ export function SuratField({ err, majburiy }: { err?: string; majburiy?: boolean
 
 export type Hudud = { hudud: string; ott: string[] }
 
-/** O‘qish yoki ish joyi: avval hudud, keyin shu hududdagi OTT; OTTda o‘qimaydiganlar nomini o‘zi yozadi */
-function PlaceField({ ottlar, err }: { ottlar: Hudud[]; err?: string }) {
-  const [h, setH] = useState('')
+/** O‘qish yoki ish joyi: butun respublika OTTlari ichidan qidirib tanlanadi; ro‘yxatda bo‘lmasa, nomi yoziladi */
+function PlaceField({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: string; tozala: () => void }) {
   const [v, setV] = useState('')
-  const royxat = ottlar.find((x) => x.hudud === h)?.ott
-  const inv = err ? true : undefined
-  const ozi = h === 'boshqa' || v === 'boshqa'
+  const id = useId()
+  const variantlar = useMemo(() => ottlar.flatMap((x) => x.ott.map((o) => ({ v: o, izoh: x.hudud }))), [ottlar])
   return (
     <div className="az-joy" data-maydon="place">
-      <label className="az-field">
-        <span>
-          O‘qish joyi joylashgan hudud <i aria-hidden="true">*</i>
-        </span>
-        <select
-          value={h}
-          onChange={(e) => {
-            setH(e.target.value)
-            setV('')
-          }}
-          required
-          aria-invalid={inv}
-        >
-          <option value="" disabled>
-            Tanlang
-          </option>
-          {ottlar.map((x) => (
-            <option key={x.hudud} value={x.hudud}>
-              {x.hudud}
-            </option>
-          ))}
-          <option value="boshqa">Boshqa ta’lim muassasasi yoki ish joyi</option>
-        </select>
-      </label>
-      {royxat && (
-        <label className="az-field">
+      <div className="az-field">
+        <label htmlFor={id}>
           <span>
-            Oliy ta’lim tashkiloti <i aria-hidden="true">*</i>
+            O‘qish yoki ish joyi <i aria-hidden="true">*</i>
           </span>
-          <select name="place" value={v} onChange={(e) => setV(e.target.value)} required aria-invalid={inv}>
-            <option value="" disabled>
-              Tanlang
-            </option>
-            {royxat.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-            <option value="boshqa">Ro‘yxatda yo‘q</option>
-          </select>
         </label>
-      )}
-      {ozi && (
+        <Qidiruv
+          id={id}
+          name="place"
+          variantlar={variantlar}
+          boshqa="Ro‘yxatda yo‘q: boshqa ta’lim muassasasi yoki ish joyi"
+          xato={!!err && v !== 'boshqa'}
+          onTanla={(x) => {
+            setV(x)
+            tozala()
+          }}
+        />
+      </div>
+      {v === 'boshqa' && (
         <label className="az-field">
           <span>
             Ta’lim muassasasi yoki ish joyining nomi <i aria-hidden="true">*</i>
           </span>
-          {h === 'boshqa' && <input type="hidden" name="place" value="boshqa" />}
-          <input name="placeOther" required maxLength={200} aria-invalid={inv} />
+          <input name="placeOther" required maxLength={200} aria-invalid={err ? true : undefined} />
         </label>
       )}
       {err && <small className="az-err">{err}</small>}
@@ -181,6 +166,7 @@ function PlaceField({ ottlar, err }: { ottlar: Hudud[]; err?: string }) {
 export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud[]; ustavHref: string; guvohnomaHref: string }) {
   const [state, setState] = useState<MemberState | null>(null)
   const [pending, start] = useTransition()
+  const [yoshXato, setYoshXato] = useState<string | null>(null)
   const form = useRef<HTMLFormElement>(null)
   const err = (f: MemberField) => state?.errors?.[f]
 
@@ -203,6 +189,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
         required={o.majburiy !== false}
         maxLength={o.max ?? 50}
         placeholder={o.ph}
+        onBlur={o.type === 'tel' ? (e) => { e.target.value = telefonKorinish(e.target.value) } : undefined}
         aria-invalid={err(name) ? true : undefined}
       />
       {err(name) && <small className="az-err">{err(name)}</small>}
@@ -233,6 +220,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
       }}
       onSubmit={(e) => {
         e.preventDefault()
+        if (yoshXato) return setYuborildi((n) => n + 1) // yoshi to‘g‘ri kelmasa, ariza yuborilmaydi
         const fd = new FormData(e.currentTarget)
         start(async () => {
           const r = await safeCall(() => submitMembership(fd), { ok: false, message: NET_ERR })
@@ -250,7 +238,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
         {matn('firstName', 'Ismi', { auto: 'given-name' })}
         {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', majburiy: false, ph: 'Abdulaziz o‘g‘li' })}
       </div>
-      <SanaField err={err('birthDate')} />
+      <SanaField err={yoshXato ?? err('birthDate')} azoYoshi={setYoshXato} />
       <label className="az-field">
         <span>
           Fuqaroligi <i aria-hidden="true">*</i>
@@ -264,7 +252,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
         </select>
         {err('citizenship') && <small className="az-err">{err('citizenship')}</small>}
       </label>
-      <PlaceField ottlar={ottlar} err={err('place')} />
+      <PlaceField ottlar={ottlar} err={err('place')} tozala={() => state?.errors?.place && setState({ ...state, errors: { ...state.errors, place: undefined } })} />
       <div className="az-row">
         {matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
         {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}

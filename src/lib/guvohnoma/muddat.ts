@@ -18,6 +18,17 @@ export function yosh(tugilgan: string, bugun: string): number {
   return bugun.slice(5) < tugilgan.slice(5) ? farq - 1 : farq
 }
 
+/** A’zolik yoshi (Ustavning 4.2-bandi): 14 yoshdan 30 yoshgacha. Yosh to‘g‘ri kelmasa — sababi, to‘g‘ri kelsa — null */
+export function yoshXatosi(tugilgan: string, bugun: string): string | null {
+  const y = yosh(tugilgan, bugun)
+  if (y < 14) {
+    const [yil, o, k] = tugilgan.split('-').map(Number)
+    const boshi = new Date(Date.UTC(yil + 14, o - 1, k)).toISOString()
+    return `Siz hali 14 yoshga to‘lmagansiz, shu sababli a’zolik guvohnomasi berilmaydi. Ustavning 4.2-bandiga muvofiq, ${nuqtali(boshi)} sanasidan boshlab ariza yuborishingiz mumkin.`
+  }
+  return y > 30 ? 'Siz 30 yoshdan oshgansiz, shu sababli a’zolik guvohnomasi berilmaydi (Ustavning 4.2-bandi).' : null
+}
+
 /** Ustavning 4.2 va 4.6-bandlari: a’zolik 30 yoshdan oshguncha — 31 yoshga to‘lishdan bir kun oldin tugaydi */
 export function amalQilishMuddati(tugilgan: string): string {
   const [y, o, k] = tugilgan.split('-').map(Number)

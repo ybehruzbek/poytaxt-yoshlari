@@ -8,6 +8,7 @@ import { setCertRevoked, setMemberLevel } from '@/lib/boshqaruv/inbox-actions'
 import { DARAJALAR, HOLAT } from '@/lib/guvohnoma/daraja'
 
 import { Icon } from '../Icon'
+import { Karta } from './Karta'
 
 const TONE = { haqiqiy: 'green', muddati: 'pink', bekor: 'pink' } as const
 
@@ -49,6 +50,7 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
           {!isAdmin && <p>A’zolik bosqichini administrator o‘zgartiradi.</p>}
         </div>
       </div>
+      <Karta tur="azo" id={id} v={g.daraja} bekor={g.bekor} />
       <div className="ix__status" role="radiogroup" aria-label="A’zolik bosqichi">
         {DARAJALAR.map((d) => (
           <button key={d.v} type="button" role="radio" aria-checked={daraja === d.v} className={daraja === d.v ? 'is-act t-brown' : undefined} disabled={pending || !isAdmin} onClick={() => almashtir(d.v)}>

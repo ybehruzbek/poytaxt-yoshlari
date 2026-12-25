@@ -8,6 +8,7 @@ import config from '@payload-config'
 import { APPEAL_FILE_MAX, APPEAL_FILE_TYPES, APPEAL_TYPES } from '@/collections/Appeals'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
+import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
@@ -38,8 +39,8 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
   const errors: AppealState['errors'] = {}
   if (!APPEAL_TYPES.some((t) => t.value === type)) errors.type = 'Murojaat turini tanlang.'
   if (name.length < 3 || name.length > 120) errors.name = 'Familiya, ism va otasining ismini to‘liq kiriting.'
-  const digits = phone.replace(/\D/g, '')
-  if (phone.length > 32 || digits.length < 9 || digits.length > 15) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
+  const phoneNorm = telefonNorm(phone) ?? ''
+  if (!phoneNorm) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
   if (message.length < 10 || message.length > 4000) errors.message = 'Xabar kamida 10 ta belgidan iborat bo‘lsin.'
 
@@ -82,7 +83,7 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
         type: type as (typeof APPEAL_TYPES)[number]['value'],
         status: 'yangi',
         name,
-        phone: `+${digits}`,
+        phone: phoneNorm,
         email,
         message,
         ...(fileId ? { file: fileId } : {}),

@@ -7,6 +7,7 @@ import { submitVolunteer, type VolField, type VolState } from '@/app/(frontend)/
 
 import type { VolDir } from './data'
 import type { VolSahifa } from '@/lib/cms/sahifalar'
+import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { smoothScroll } from '@/lib/scroll'
 
@@ -282,6 +283,7 @@ function VolForm({ picked, setPicked }: { picked: string[]; setPicked: (v: strin
             autoComplete="tel"
             required
             placeholder="+998 90 123 45 67"
+            onBlur={(e) => { e.target.value = telefonKorinish(e.target.value) }}
             aria-invalid={err('phone') ? true : undefined}
           />
           {err('phone') && <small className="az-err">{err('phone')}</small>}

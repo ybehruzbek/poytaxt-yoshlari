@@ -5,11 +5,12 @@ import { describe, expect, it } from 'vitest'
 import { OTTLAR } from '@/config/ottlar'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { fakultetTogri } from '@/lib/guvohnoma/lavozim'
-import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, vakolatOxiri, yosh } from '@/lib/guvohnoma/muddat'
+import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, vakolatOxiri, yosh, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { a4Pdf, kartaPdf } from '@/lib/guvohnoma/pdf'
 import { qrKod } from '@/lib/guvohnoma/qr'
 import { oziningRaqami, raqamYozilgan } from '@/lib/tgchat/telefon'
 import { kalitYop } from '@/lib/tgchat/yop'
+import { qidiruvMatni, telefonKorinish, telefonNorm } from '@/lib/telefon'
 import { xlsx } from '@/lib/xlsx'
 
 describe('guvohnoma: sana va muddat', () => {
@@ -54,6 +55,32 @@ describe('shaxsiy havola', () => {
   it('yozishmada kalit yashiriladi, boshqa havolalar qoladi', () => {
     expect(kalitYop(`Holat: https://yoshkent.uz/uz/guvohnoma/${'aB3_-xYz'.repeat(4)}#koordinatorlar`)).toBe('Holat: https://yoshkent.uz/uz/guvohnoma/…#koordinatorlar')
     expect(kalitYop('https://yoshkent.uz/uz/boglanish/yetakchi-guvohnomasi')).toBe('https://yoshkent.uz/uz/boglanish/yetakchi-guvohnomasi')
+  })
+})
+
+describe('telefon raqami', () => {
+  it('har xil yozilgan raqam bitta shaklga keladi', () => {
+    for (const x of ['+998901234567', '998901234567', '901234567', '90 123 45 67', '+901234567', '0901234567', '+998 (90) 123-45-67', '00998901234567', '998998901234567'])
+      expect(telefonNorm(x)).toBe('+998901234567')
+    expect(telefonNorm('+7 701 123 45 67')).toBe('+77011234567')
+    for (const x of ['', '12345678', '99890123456', '9989012345678', '77011234567', 'telefon', '+998 90 123 45 67 dan keyin']) expect(telefonNorm(x)).toBeNull()
+  })
+  it('ko‘rinish va qidiruv', () => {
+    expect(telefonKorinish('+901234567').replace(/\u00a0/g, ' ')).toBe('+998 90 123 45 67')
+    expect(telefonKorinish('123')).toBe('123')
+    expect(telefonNorm(telefonKorinish('901234567'))).toBe('+998901234567')
+    expect(qidiruvMatni('90 123 45')).toBe('9012345')
+    expect(qidiruvMatni('@nom')).toBe('nom')
+    expect(qidiruvMatni('Ali Valiyev')).toBe('Ali Valiyev')
+  })
+})
+
+describe('a’zolik yoshi', () => {
+  it('14 yoshga to‘lmagan va 30 yoshdan oshganga berilmaydi', () => {
+    expect(yoshXatosi('2012-12-25', '2026-12-25')).toBeNull()
+    expect(yoshXatosi('2012-12-26', '2026-12-25')).toContain('26.12.2026')
+    expect(yoshXatosi('1995-12-26', '2026-12-25')).toBeNull()
+    expect(yoshXatosi('1995-12-25', '2026-12-25')).toContain('30 yoshdan oshgansiz')
   })
 })
 

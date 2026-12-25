@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from 'react'
 
 import { type AppealField, type AppealState, submitAppeal } from '@/app/(frontend)/actions/appeal'
 import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
+import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 const MAX = 10 * 1024 * 1024
@@ -95,7 +96,7 @@ export function AppealForm() {
       <div className="cb-row">
         <label className="cb-field">
           <span>Telefon <i aria-hidden="true">*</i></span>
-          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="+998 90 123 45 67" {...field('phone')} />
+          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="+998 90 123 45 67" onBlur={(e) => { e.target.value = telefonKorinish(e.target.value) }} {...field('phone')} />
           {errEl('phone')}
         </label>
         <label className="cb-field">

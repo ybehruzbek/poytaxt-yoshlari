@@ -2733,6 +2733,25 @@ select.inp {
 .ix__guv-bosh p {
   margin: 8px 0 0;
 }
+.ix__karta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.ix__karta img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: var(--line);
+}
+.ix__karta.is-bekor img {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+.ix__karta + .ix__guv-amal {
+  margin-bottom: 14px;
+}
 .ix__guv-sana {
   display: flex;
   flex-wrap: wrap;
@@ -3278,13 +3297,40 @@ a.drow:hover {
 
 /* ============ A’ZOLAR BAZASI ============ */
 .azolar .drow {
-  grid-template-columns: minmax(180px, 1.5fr) minmax(160px, 1.7fr) 128px 112px 100px 92px 128px;
+  grid-template-columns: minmax(210px, 1.6fr) minmax(140px, 1.4fr) 148px 104px 96px 86px 110px;
 }
 .azolar.is-ariza .drow {
-  grid-template-columns: minmax(180px, 1.4fr) minmax(180px, 1.8fr) 150px 110px;
+  grid-template-columns: minmax(210px, 1.5fr) minmax(180px, 1.8fr) 170px 110px;
 }
 .dcell.is-nb {
   white-space: nowrap;
+}
+.dcell small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.azolar .drow > .azolar__kim {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.azolar__kim :is(img, .azolar__harf) {
+  flex: none;
+  width: 36px;
+  height: 48px;
+  border-radius: 8px;
+}
+.azolar__kim img {
+  object-fit: cover;
+}
+.azolar__harf {
+  display: grid;
+  place-items: center;
+  background: var(--line);
+  color: var(--brown);
 }
 .toolbar .azolar__f .select {
   max-width: 230px;

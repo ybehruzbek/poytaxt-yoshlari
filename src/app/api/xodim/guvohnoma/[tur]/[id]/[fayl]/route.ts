@@ -1,0 +1,51 @@
+import path from 'node:path'
+
+import sharp from 'sharp'
+
+import { getPayloadClient, getUser } from '@/lib/boshqaruv/auth'
+import { FAYLLAR, SURATLAR } from '@/lib/guvohnoma/chizish'
+import type { Hujjat } from '@/lib/guvohnoma/hujjat'
+import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
+import { logError } from '@/lib/log-error'
+
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+
+const BOSH = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' }
+const xato = (status: number) => new Response(null, { status, headers: BOSH })
+
+/**
+ * Panel uchun: a’zo yoki yetakchining kichik surati (surat.webp) va guvohnoma fayllari. Faqat administrator va operator.
+ * Shaxsiy havola kaliti kerak emas; bekor qilingan guvohnoma ham ko‘rinadi.
+ */
+export async function GET(req: Request, ctx: { params: Promise<{ tur: string; id: string; fayl: string }> }) {
+  const user = await getUser()
+  if (user?.role !== 'admin' && user?.role !== 'operator') return xato(403)
+  const { tur, id: xom, fayl } = await ctx.params
+  const id = Number(xom)
+  if ((tur !== 'azo' && tur !== 'rahbar') || !Number.isSafeInteger(id) || id < 1) return xato(404)
+  const f = Object.hasOwn(FAYLLAR, fayl) ? FAYLLAR[fayl] : null
+  if (!f && fayl !== 'surat.webp') return xato(404)
+  if (navbatTola()) return xato(503)
+  try {
+    const payload = await getPayloadClient()
+    const o = { id, depth: 0, overrideAccess: true, disableErrors: true } as const
+    const m = tur === 'azo' ? await payload.findByID({ collection: 'memberships', ...o }) : await payload.findByID({ collection: 'officers', ...o })
+    if (!m) return xato(404)
+    if (!f) {
+      const s = typeof m.photo === 'number' ? await payload.findByID({ collection: 'membership-photos', ...o, id: m.photo }) : null
+      if (!s?.filename) return xato(404)
+      const b = await navbatda(() => sharp(path.join(SURATLAR, path.basename(s.filename!))).resize(96, 128, { fit: 'cover' }).webp({ quality: 80 }).toBuffer())
+      return new Response(new Uint8Array(b), { headers: { ...BOSH, 'Content-Type': 'image/webp' } })
+    }
+    if (!m.certNo) return xato(404)
+    const b = await navbatda(() => f.chiz({ tur, m } as Hujjat))
+    const yuklash = new URL(req.url).searchParams.has('yuklash')
+    return new Response(new Uint8Array(b), {
+      headers: { ...BOSH, 'Content-Type': f.tur, 'Content-Disposition': `${yuklash ? 'attachment' : 'inline'}; filename="${m.certNo}-${fayl}"` },
+    })
+  } catch (e) {
+    logError('xodim-guvohnoma', e)
+    return xato(500)
+  }
+}

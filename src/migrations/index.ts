@@ -12,6 +12,7 @@ import * as migration_20261224_190000_telegram_suhbat from './20261224_190000_te
 import * as migration_20261224_200000_yetakchi_guvohnoma from './20261224_200000_yetakchi_guvohnoma';
 import * as migration_20261224_210000_azolik_tartibi from './20261224_210000_azolik_tartibi';
 import * as migration_20261225_093908_telegram_raqam from './20261225_093908_telegram_raqam';
+import * as migration_20261225_120000_raqam_shakli from './20261225_120000_raqam_shakli';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261225_093908_telegram_raqam.up,
     down: migration_20261225_093908_telegram_raqam.down,
-    name: '20261225_093908_telegram_raqam'
+    name: '20261225_093908_telegram_raqam',
+  },
+  {
+    up: migration_20261225_120000_raqam_shakli.up,
+    down: migration_20261225_120000_raqam_shakli.down,
+    name: '20261225_120000_raqam_shakli',
   },
 ];
