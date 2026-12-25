@@ -1,8 +1,8 @@
 import { Icon } from '../Icon'
 
-/** Berilgan guvohnomaning o‘zi: ikki tomoni va yuklab olinadigan fayllar. `v` o‘zgarsa, rasm qayta olinadi. */
-export function Karta({ tur, id, v, bekor }: { tur: 'azo' | 'rahbar'; id: number; v: string; bekor: boolean }) {
-  const h = (fayl: string, q = `?v=${encodeURIComponent(v)}`) => `/api/xodim/guvohnoma/${tur}/${id}/${fayl}${q}`
+/** Berilgan guvohnomaning o‘zi: ikki tomoni va yuklab olinadigan fayllar. `v` o‘zgarsa, rasm qayta olinadi. `namuna` — hali berilmagan bosqich ko‘rinishi. */
+export function Karta({ tur, id, v, bekor, namuna }: { tur: 'azo' | 'rahbar'; id: number; v: string; bekor: boolean; namuna?: string }) {
+  const h = (fayl: string, q = `?v=${encodeURIComponent(v)}${namuna ? `&bosqich=${namuna}` : ''}`) => `/api/xodim/guvohnoma/${tur}/${id}/${fayl}${q}`
   return (
     <>
       <div className={bekor ? 'ix__karta is-bekor' : 'ix__karta'}>
@@ -16,7 +16,7 @@ export function Karta({ tur, id, v, bekor }: { tur: 'azo' | 'rahbar'; id: number
           </a>
         ))}
       </div>
-      <div className="ix__guv-amal">
+      {!namuna && <div className="ix__guv-amal">
         {[
           ['guvohnoma.pdf', 'Karta uchun PDF'],
           ['guvohnoma-a4.pdf', 'A4 varaq uchun PDF'],
@@ -27,7 +27,7 @@ export function Karta({ tur, id, v, bekor }: { tur: 'azo' | 'rahbar'; id: number
             {t}
           </a>
         ))}
-      </div>
+      </div>}
     </>
   )
 }

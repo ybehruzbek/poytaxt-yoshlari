@@ -2733,6 +2733,19 @@ select.inp {
 .ix__guv-bosh p {
   margin: 8px 0 0;
 }
+.ix__tasdiq {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--yellow);
+  border-radius: 14px;
+}
+.ix__tasdiq p {
+  flex: 1 1 100%;
+  margin: 0;
+}
 .ix__shaxs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));

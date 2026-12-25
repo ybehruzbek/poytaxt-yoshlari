@@ -122,7 +122,7 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 | Amal | Natija |
 | --- | --- |
 | “Rad etildi” holati yoki “Bekor qilish” | QR tekshiruvida “Haqiqiy emas”, guvohnomani yuklab olib bo‘lmaydi |
-| Bosqichni tanlash, faqat administrator (A’zo, Faol, Tashabbuskor, Peshqadam) | Guvohnoma yangi bosqich rangida chiqadi, raqami o‘zgarmaydi |
+| Bosqichni tanlash, faqat administrator (A’zo, Faol, Tashabbuskor, Peshqadam) | Avval namunasi ko‘rinadi. “Bosqichni berish va a’zoga yuborish” bosilgandagina bosqich beriladi va yangi guvohnoma botdan ketadi, raqami o‘zgarmaydi |
 | “Surat talabga mos emas” | Surat o‘chiriladi, guvohnoma suratsiz qoladi, a’zoga botdan yangi surat yuklash havolasi boradi |
 | “A’zo uchun havola” | A’zo havolasini yo‘qotsa, unga qayta yuboriladi. Havola shaxsiy, boshqalarga berilmaydi |
 | Arizani o‘chirish (administrator) | Ariza bilan birga surat ham o‘chadi, guvohnoma ishlamay qoladi |

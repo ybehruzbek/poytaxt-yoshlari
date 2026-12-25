@@ -1,5 +1,6 @@
 'use server'
 
+import { sql } from '@payloadcms/db-postgres'
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 
@@ -8,6 +9,7 @@ import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
 import { isBand, isJins } from '@/lib/shaxs'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+import { drizzle } from '@/lib/tgchat/yozish'
 import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
 
 import { getPayloadClient, getUser } from './auth'
@@ -110,12 +112,13 @@ export async function setMemberLevel(id: number, level: string): Promise<R> {
   if (!isId(id) || !isDaraja(level)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await staff()
   if (user?.role !== 'admin') return { ok: false, message: 'A’zolik bosqichini faqat administrator o‘zgartiradi.' }
-  const payload = await getPayloadClient()
   try {
-    await payload.update({ collection: 'memberships', id, data: { level }, user, overrideAccess: false })
+    // shu bosqich allaqachon berilgan bo‘lsa, guvohnoma qayta yuborilmaydi (tugma ikki marta bosilganda ham)
+    const r = await (await drizzle()).execute(sql`UPDATE "memberships" SET "level" = ${level}::"enum_memberships_level", "updated_at" = now() WHERE "id" = ${id} AND "cert_no" IS NOT NULL AND "level"::text IS DISTINCT FROM ${level} RETURNING "id"`)
+    if (!r.rows.length) return { ok: false, message: `A’zo allaqachon shu bosqichda: ${darajaNomi(level)}` }
     after(() => guvohnomaYubor(id, `A’zolik bosqichingiz: ${darajaNomi(level)}. Yangilangan guvohnomangizni yuboramiz.`))
     refresh()
-    return { ok: true, message: `Bosqich: ${darajaNomi(level)}` }
+    return { ok: true, message: `Bosqich berildi: ${darajaNomi(level)}. Guvohnoma a’zoga yuborilmoqda` }
   } catch {
     return { ok: false, message: 'Bosqichni o‘zgartirib bo‘lmadi.' }
   }

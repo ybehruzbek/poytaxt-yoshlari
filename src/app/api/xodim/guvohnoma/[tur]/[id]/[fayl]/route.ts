@@ -4,6 +4,7 @@ import sharp from 'sharp'
 
 import { getPayloadClient, getUser } from '@/lib/boshqaruv/auth'
 import { FAYLLAR, SURATLAR } from '@/lib/guvohnoma/chizish'
+import { isDaraja } from '@/lib/guvohnoma/daraja'
 import type { Hujjat } from '@/lib/guvohnoma/hujjat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
@@ -39,8 +40,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ tur: string; id
       return new Response(new Uint8Array(b), { headers: { ...BOSH, 'Content-Type': 'image/webp' } })
     }
     if (!m.certNo) return xato(404)
-    const b = await navbatda(() => f.chiz({ tur, m } as Hujjat))
-    const yuklash = new URL(req.url).searchParams.has('yuklash')
+    const sp = new URL(req.url).searchParams
+    // bosqich berilishidan oldin namunasi ko‘rsatiladi: bazaga yozilmaydi, faqat ekrandagi rasm uchun
+    const bosqich = sp.get('bosqich')
+    if (bosqich && (tur !== 'azo' || !isDaraja(bosqich) || !fayl.endsWith('.webp'))) return xato(400)
+    const b = await navbatda(() => f.chiz({ tur, m: bosqich ? { ...m, level: bosqich } : m } as Hujjat))
+    const yuklash = sp.has('yuklash')
     return new Response(new Uint8Array(b), {
       headers: { ...BOSH, 'Content-Type': f.tur, 'Content-Disposition': `${yuklash ? 'attachment' : 'inline'}; filename="${m.certNo}-${fayl}"` },
     })

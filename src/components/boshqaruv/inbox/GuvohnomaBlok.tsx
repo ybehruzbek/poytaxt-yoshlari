@@ -5,7 +5,7 @@ import { useState, useTransition } from 'react'
 
 import type { Guvohnoma } from '@/lib/boshqaruv/inbox'
 import { setCertRevoked, setMemberLevel, suratniRadEt } from '@/lib/boshqaruv/inbox-actions'
-import { DARAJALAR, HOLAT } from '@/lib/guvohnoma/daraja'
+import { DARAJALAR, darajaNomi, HOLAT } from '@/lib/guvohnoma/daraja'
 
 import { Icon } from '../Icon'
 import { Karta } from './Karta'
@@ -20,17 +20,15 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
   const [suratSora, setSuratSora] = useState(false)
   const [pending, start] = useTransition()
 
-  const almashtir = (v: Guvohnoma['daraja']) => {
-    if (v === daraja) return
-    const oldingi = daraja
-    setDaraja(v)
+  // bosqich tugmasi faqat tanlaydi va namunani ko‘rsatadi: a’zoga hech narsa ketmaydi, toki tasdiqlanmaguncha
+  const yangi = daraja !== g.daraja
+  const berish = () =>
     start(async () => {
-      const r = await setMemberLevel(id, v)
-      if (!r.ok) setDaraja(oldingi)
+      const r = await setMemberLevel(id, daraja).catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }))
       say(r.message, !r.ok)
+      if (!r.ok) setDaraja(g.daraja)
       router.refresh()
     })
-  }
   const suratRad = () =>
     start(async () => {
       const r = await suratniRadEt(id)
@@ -76,15 +74,29 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
           {!isAdmin && <p>A’zolik bosqichini administrator o‘zgartiradi.</p>}
         </div>
       </div>
-      <Karta tur="azo" id={id} v={`${g.daraja}${g.surat ? '-s' : ''}`} bekor={g.bekor} />
+      <Karta tur="azo" id={id} v={`${daraja}${g.surat ? '-s' : ''}`} bekor={g.bekor} namuna={yangi ? daraja : undefined} />
       <div className="ix__status" role="radiogroup" aria-label="A’zolik bosqichi">
         {DARAJALAR.map((d) => (
-          <button key={d.v} type="button" role="radio" aria-checked={daraja === d.v} className={daraja === d.v ? 'is-act t-brown' : undefined} disabled={pending || !isAdmin} onClick={() => almashtir(d.v)}>
+          <button key={d.v} type="button" role="radio" aria-checked={daraja === d.v} className={daraja === d.v ? 'is-act t-brown' : undefined} disabled={pending || !isAdmin} onClick={() => setDaraja(d.v)}>
             {daraja === d.v && <Icon name="check" size={14} />}
             {d.t}
           </button>
         ))}
       </div>
+      {yangi && (
+        <div className="ix__tasdiq" role="status">
+          <p>
+            Yuqoridagi guvohnoma — “{darajaNomi(daraja)}” bosqichining namunasi. Bosqich hali berilmagan, a’zoga hech narsa yuborilmagan.
+          </p>
+          <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={berish}>
+            <Icon name="check" size={16} />
+            {pending ? 'Bajarilmoqda…' : 'Bosqichni berish va a’zoga yuborish'}
+          </button>
+          <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => setDaraja(g.daraja)}>
+            Tanlovni qaytarish
+          </button>
+        </div>
+      )}
       <div className="ix__guv-amal">
         <a className="btn btn-ghost btn-sm" href={g.sahifa} target="_blank" rel="noopener noreferrer">
           <Icon name="ext" size={16} />
@@ -114,7 +126,7 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
           </span>
         ) : (
           <button type="button" className="ix__del" onClick={() => setSora(true)}>
-            Bekor qilish
+            Guvohnomani bekor qilish
           </button>
         )}
       </div>
