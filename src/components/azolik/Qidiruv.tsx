@@ -45,7 +45,7 @@ export function Qidiruv({ id, name, variantlar, boshqa, xato, onTanla }: { id: s
         aria-activedescendant={ochiq && topilgan[faol] ? `${lid}-${faol}` : undefined}
         aria-invalid={xato ? true : undefined}
         autoComplete="off"
-        placeholder="Nomi yoki qisqartmasini yozing"
+        placeholder="Tanlang yoki nomini yozing"
         value={matn}
         onFocus={() => setOchiq(true)}
         onClick={() => setOchiq(true)}
