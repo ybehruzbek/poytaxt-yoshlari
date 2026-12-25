@@ -129,6 +129,8 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 
 - Chop etish: “Karta uchun PDF” bosmaxona va karta printeri uchun (85,6 × 54 mm, 2 sahifa), “A4 varaq uchun PDF” oddiy printer uchun. A4 varaq 100% o‘lchamda chop etiladi, belgilar bo‘yicha qirqiladi va o‘rtasidan bukiladi. Ikkalasining aniqligi 762 dpi.
 - Telegram boti ulangan bo‘lsa, a’zo arizada Telegram hisobi va telefon raqamini tasdiqlaydi, guvohnoma (rasm, ikki xil PDF, Stories rasmi) unga bot orqali ham boradi. Stories rasmi ostida Instagramda @yoshlar.uzb sahifasini belgilash so‘raladi, oxirida esa Kengashning ijtimoiy tarmoqlari tugma bo‘lib boradi (havolalar: Sayt sozlamalari → Ijtimoiy tarmoqlar).
+- **Bir odamga bitta guvohnoma.** Shu ism, tug‘ilgan sana va Telegram bilan qayta ariza kelsa, eski guvohnoma yangilanadi, raqami o‘zgarmaydi. Faqat ismi va sanasi yoki faqat Telegrami mos kelsa, guvohnoma berilmaydi, ariza “Tekshirish kerak” holatida turadi: administrator ikki yozuvni solishtirib, “O‘sha odam”, “Boshqa odam” yoki “Rad etish”ni tanlaydi.
+- A’zo suratini o‘z sahifasidagi “Suratni almashtirish” tugmasi bilan yangilaydi, qayta ariza bermaydi.
 - Yuklangan surat avtomatik tekshiriladi: fon oq va bir xil, bosh to‘liq, yirik va o‘rtada bo‘lishi kerak (`src/lib/guvohnoma/surat-talab.ts`). Qora ko‘zoynak va kiyimni dastur aniqlamaydi, ularni xodim ko‘radi.
 - A’zolarning suratlari `private-uploads/azo-suratlari` papkasida, ochiq kirishsiz saqlanadi (`/app/private-uploads` volume’i).
 - Dizayn o‘zgarsa: `scripts/guvohnoma/shablon.ts` (ichida yo‘riqnoma bor).

@@ -1304,7 +1304,7 @@ export interface TgChat {
  */
 export interface Membership {
   id: number;
-  status: 'yangi' | 'takror' | 'yuborildi' | 'qabul' | 'rad';
+  status: 'yangi' | 'takror' | 'tekshir' | 'yuborildi' | 'qabul' | 'rad';
   name: string;
   birthYear: number;
   phone: string;
@@ -1313,6 +1313,7 @@ export interface Membership {
   gender?: ('erkak' | 'ayol') | null;
   band?: ('talaba' | 'oquvchi' | 'ishlaydi') | null;
   region?: string | null;
+  dupOf?: (number | null) | Membership;
   tgChat?: (number | null) | TgChat;
   note?: string | null;
   lastName?: string | null;
@@ -2445,6 +2446,7 @@ export interface MembershipsSelect<T extends boolean = true> {
   gender?: T;
   band?: T;
   region?: T;
+  dupOf?: T;
   tgChat?: T;
   note?: T;
   lastName?: T;

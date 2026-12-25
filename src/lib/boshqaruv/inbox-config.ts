@@ -37,6 +37,7 @@ export const INBOX: InboxKind[] = [
     statuses: [
       { v: 'yangi', t: 'Yangi', tone: 'orange' },
       { v: 'takror', t: 'Takroriy', tone: 'yellow' },
+      { v: 'tekshir', t: 'Tekshirish kerak', tone: 'yellow' },
       { v: 'yuborildi', t: 'Boshlang‘ich tashkilotga yuborildi', tone: 'blue' },
       { v: 'qabul', t: 'Qabul qilindi', tone: 'green', done: true },
       { v: 'rad', t: 'Rad etildi', tone: 'pink', done: true },

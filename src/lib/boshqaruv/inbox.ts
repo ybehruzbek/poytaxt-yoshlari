@@ -5,6 +5,7 @@ import type { Where } from 'payload'
 import { type Daraja, darajaNomi, FUQAROLIK, guvohnomaHolati, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
 import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { getOtts } from '@/lib/cms/biz'
 import { isBand, isJins } from '@/lib/shaxs'
@@ -34,6 +35,7 @@ export type InboxItem = {
   guvohnoma?: Guvohnoma
   rahbar?: Rahbar
   bosqich?: BosqichArizasi
+  takror?: TakrorArizasi
   suhbat?: { id: number; kim: string }
   shaxs?: { jins: string; band: string }
   /** Telegrami tasdiqlangan volontyor: qabul xabari qachon yuborilgan */
@@ -52,6 +54,8 @@ export type Rahbar = {
   muddat: string
   ogoh: string[]
 }
+/** Avval guvohnoma olgan bo‘lishi mumkin bo‘lgan odamning arizasi: ikkala yozuvni solishtirish */
+export type TakrorArizasi = { sabab: string; raqam: string; amalda: boolean; qatorlar: { t: string; eski: string; yangi: string }[]; suratEski: string | null; suratYangi: string | null }
 /** A’zolik bosqichiga ariza: Kengash qarori uchun ma’lumot */
 export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { name: string; url: string }[]; sabab: string }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
@@ -136,6 +140,24 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
   }
 }
 
+function takrorTayyorla(e: Membership | null, y: Membership): TakrorArizasi {
+  const tg = (m: Membership | null) => (m?.tgChat && typeof m.tgChat === 'object' ? [telefonKorinish(m.tgChat.phone), m.tgChat.username ? `@${m.tgChat.username}` : m.tgChat.name].filter(Boolean).join(', ') : '')
+  const surat = (m: Membership | null) => (m?.photo && typeof m.photo === 'object' ? (m.photo.url ?? null) : null)
+  const q = (t: string, f: (m: Membership) => string | null | undefined) => ({ t, eski: (e && f(e)) || '', yangi: f(y) || '' })
+  const amalda = !!e?.certNo && guvohnomaHolati(e, bugunSana()) === 'haqiqiy'
+  const osha = !!e && birOdam(e, y)
+  return {
+    sabab: !e
+      ? 'Avvalgi a’zoning yozuvi o‘chirilgan. Arizani tekshirib, qaror qabul qiling.'
+      : `${osha ? 'Shu ism va tug‘ilgan sana bilan avval guvohnoma berilgan, lekin Telegram hisobi boshqa.' : 'Shu Telegram hisobi bilan boshqa ism yoki tug‘ilgan sanaga guvohnoma berilgan.'}${amalda ? '' : ' Avvalgi guvohnoma hozir amalda emas.'}`,
+    raqam: e?.certNo ?? '',
+    amalda,
+    qatorlar: [q('Ism', (m) => m.name), q('Tug‘ilgan sana', (m) => nuqtali(m.birthDate)), q('Telefon', (m) => telefonKorinish(m.phone)), q('Pochta', (m) => m.email), q('O‘qish yoki ish joyi', (m) => m.place), { t: 'Telegram', eski: tg(e), yangi: tg(y) }],
+    suratEski: surat(e),
+    suratYangi: surat(y),
+  }
+}
+
 /** Bitta xabar — körsatiş uçun tayyor maydonlar bilan */
 export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean): Promise<InboxItem | null> {
   const payload = await getPayloadClient()
@@ -176,6 +198,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
   }
   if (kind.slug === 'memberships') {
     const m = d as unknown as Membership
+    const eski = m.status === 'tekshir' && m.dupOf && typeof m.dupOf === 'object' ? await payload.findByID({ collection: 'memberships', id: m.dupOf.id, depth: 1, overrideAccess: true, disableErrors: true }) : null
     return {
       ...base,
       title: m.name,
@@ -191,6 +214,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       ],
       shaxs: { jins: m.gender ?? '', band: m.band ?? '' },
       suhbat: tgSuhbat(m.tgChat),
+      takror: m.status === 'tekshir' ? takrorTayyorla(eski, m) : undefined,
       guvohnoma: m.certNo
         ? {
             raqam: m.certNo,

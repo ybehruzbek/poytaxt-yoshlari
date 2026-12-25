@@ -5,17 +5,18 @@ import { after } from 'next/server'
 import { getPayload } from 'payload'
 
 import { FUQAROLIK, type Fuqarolik } from '@/lib/guvohnoma/daraja'
-import { amalQilishMuddati, bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
+import { bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
-import { yangiKod, yangiRaqam, yangiToken } from '@/lib/guvohnoma/raqam'
+import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { birmaBir, takrorTop, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
 import { joyOqi } from '@/lib/joy'
 import { isJins } from '@/lib/shaxs'
 import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
-import { guvohnomaYubor } from '@/lib/tgchat/guvohnoma'
+import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
@@ -96,15 +97,6 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   let suratId: number | undefined
   try {
     const payload = await getPayload({ config })
-    // takroriy ariza bloklanmaydi (boshqa odam raqamini band qila olmasin) — xodimlar uchun “Takroriy” belgisi qo‘yiladi;
-    // foydalanuvchiga javob bir xil (raqam bazada bor-yo‘qligi oshkor qilinmaydi)
-    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
-    const dup = await payload.count({
-      collection: 'memberships',
-      where: { and: [{ phone: { equals: phoneNorm } }, { createdAt: { greater_than: since } }] },
-      overrideAccess: true,
-    })
-    const token = yangiToken()
     if (surat) {
       const s = await payload.create({
         collection: 'membership-photos',
@@ -114,38 +106,44 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
       })
       suratId = s.id
     }
-    const ariza = await payload.create({
-      collection: 'memberships',
-      data: {
-        // oddiy a’zolik avtomatik qabul qilinadi; takroriy ariza xodimga belgilab ko‘rsatiladi
-        status: dup.totalDocs > 0 ? 'takror' : 'qabul',
-        name: [lastName, firstName, patronymic].filter(Boolean).join(' '),
-        lastName,
-        firstName,
-        patronymic: patronymic || undefined,
-        birthDate,
-        birthYear: Number(birthDate.slice(0, 4)),
-        citizenship,
-        phone: phoneNorm,
-        email,
-        ...joy,
-        gender,
-        photo: suratId,
-        tgChat: tgTasdiq?.chat.id,
-        level: 'azo',
-        certNo: await yangiRaqam(payload, Number(bugun.slice(0, 4))),
-        certIssuedAt: bugun,
-        certValidUntil: amalQilishMuddati(birthDate),
-        certToken: token,
-        certCode: yangiKod(),
-      },
-      overrideAccess: true,
-    })
-    // guvohnoma Telegramga javobdan keyin yuboriladi — odam sahifani kutib qolmaydi
-    if (tgTasdiq) {
-      after(() => guvohnomaYubor(ariza.id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.', 'azo', true))
+    const malumot = {
+      name: [lastName, firstName, patronymic].filter(Boolean).join(' '),
+      lastName,
+      firstName,
+      patronymic: patronymic || undefined,
+      birthDate,
+      birthYear: Number(birthDate.slice(0, 4)),
+      citizenship,
+      phone: phoneNorm,
+      email,
+      ...joy,
+      gender,
+      photo: suratId,
+      tgChat: tgTasdiq?.chat.id,
     }
-    return { ok: true, token, message: 'Arizangiz qabul qilindi.' }
+    return await birmaBir(async (): Promise<MemberState> => {
+      const takror = await takrorTop(payload, { lastName, firstName, birthDate }, tgTasdiq?.chat.id)
+      if (takror?.tur === 'yangilash') {
+        const { id, certToken } = takror.m
+        await yangila(payload, takror.m, malumot)
+        after(() => guvohnomaYubor(id, 'Ma’lumotlaringiz yangilandi. Guvohnoma raqamingiz o‘zgarmadi.'))
+        return { ok: true, token: certToken ?? undefined, message: 'Sizda guvohnoma bor edi: u yangi ma’lumotlaringiz bilan yangilandi.' }
+      }
+      if (takror) {
+        // kimning guvohnomasi borligi arizachiga aytilmaydi: ism va sanani boshqa odam ham bilishi mumkin
+        await payload.create({ collection: 'memberships', data: { ...malumot, status: 'tekshir', dupOf: takror.m.id }, overrideAccess: true })
+        const suhbat = tgTasdiq?.chat.id
+        if (suhbat) after(() => xabarBer(suhbat, 'A’zolik arizangiz Kengashga yuborildi. Ma’lumotlaringiz tekshirilgach, natija shu yerga keladi.'))
+        return { ok: true, message: 'Ma’lumotlaringiz qo‘shimcha tekshiriladi. Natija Telegramingizga keladi.' }
+      }
+      // shu telefon bilan boshqa odam ham guvohnoma olgan bo‘lsa, xodimlar uchun “Takroriy” belgisi qo‘yiladi
+      const dup = await payload.count({ collection: 'memberships', where: { and: [{ phone: { equals: phoneNorm } }, { certNo: { exists: true } }] }, overrideAccess: true })
+      const g = await yangiGuvohnoma(payload, birthDate)
+      const ariza = await payload.create({ collection: 'memberships', data: { ...malumot, ...g, status: dup.totalDocs > 0 ? 'takror' : 'qabul' }, overrideAccess: true })
+      // guvohnoma Telegramga javobdan keyin yuboriladi — odam sahifani kutib qolmaydi
+      if (tgTasdiq) after(() => guvohnomaYubor(ariza.id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.', 'azo', true))
+      return { ok: true, token: g.certToken, message: 'Arizangiz qabul qilindi.' }
+    })
   } catch (err) {
     logError('a’zolik', err)
     await tgTasdiq?.qaytar()

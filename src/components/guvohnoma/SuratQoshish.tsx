@@ -6,10 +6,17 @@ import { suratQoshish } from '@/app/(frontend)/actions/surat'
 import { SuratField } from '@/components/azolik/Client'
 import { NET_ERR, safeCall } from '@/lib/net'
 
-/** Suratsiz guvohnomaga surat qo‘shish shakli */
-export function SuratQoshish({ token }: { token: string }) {
+/** Guvohnomaga surat qo‘shish yoki almashtirish shakli. Surat bor bo‘lsa, tugma bosilgandan keyin ochiladi. */
+export function SuratQoshish({ token, bor }: { token: string; bor: boolean }) {
+  const [ochiq, setOchiq] = useState(!bor)
   const [xato, setXato] = useState('')
   const [pending, start] = useTransition()
+  if (!ochiq)
+    return (
+      <button type="button" className="btn btn-ghost gv-almash" onClick={() => setOchiq(true)}>
+        Suratni almashtirish
+      </button>
+    )
   return (
     <form
       className="az-form is-uzun gv-surat"
@@ -27,7 +34,7 @@ export function SuratQoshish({ token }: { token: string }) {
     >
       <SuratField majburiy err={xato} />
       <button type="submit" className="btn btn-primary" disabled={pending}>
-        {pending ? 'Yuklanmoqda…' : 'Suratni qo‘shish'}
+        {pending ? 'Yuklanmoqda…' : bor ? 'Suratni almashtirish' : 'Suratni qo‘shish'}
       </button>
     </form>
   )

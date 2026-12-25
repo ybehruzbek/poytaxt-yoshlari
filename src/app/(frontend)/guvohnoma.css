@@ -275,3 +275,7 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+.gv-almash {
+  justify-self: start;
+  color: var(--navy);
+}

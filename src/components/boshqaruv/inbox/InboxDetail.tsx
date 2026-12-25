@@ -14,6 +14,7 @@ import { BosqichBlok } from './BosqichBlok'
 import { GuvohnomaBlok } from './GuvohnomaBlok'
 import { RahbarBlok } from './RahbarBlok'
 import { ShaxsBlok } from './ShaxsBlok'
+import { TakrorBlok } from './TakrorBlok'
 
 /** Matn xatosini atrofidagi matn içida belgilab körsatadi */
 function Highlight({ text, context }: { text: string; context: string }) {
@@ -95,8 +96,8 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
         </div>
       </header>
 
-      {!item.rahbar && !item.bosqich && <div className="ix__status" role="radiogroup" aria-label="Holati">
-        {statuses.map((s) => (
+      {!item.rahbar && !item.bosqich && !item.takror && <div className="ix__status" role="radiogroup" aria-label="Holati">
+        {statuses.filter((s) => s.v !== 'tekshir').map((s) => (
           <button key={s.v} type="button" role="radio" aria-checked={status === s.v} className={status === s.v ? `is-act t-${s.tone}` : undefined} disabled={pending} onClick={() => changeStatus(s.v)}>
             {status === s.v && <Icon name="check" size={14} />}
             {s.t}
@@ -121,6 +122,8 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
           ))}
         </dl>
       )}
+
+      {item.takror && <TakrorBlok id={item.id} t={item.takror} isAdmin={isAdmin} say={say} />}
 
       {item.shaxs && <ShaxsBlok slug={item.slug} id={item.id} jins={item.shaxs.jins} band={item.shaxs.band} say={say} />}
 

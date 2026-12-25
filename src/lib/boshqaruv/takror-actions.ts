@@ -1,0 +1,58 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
+
+import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
+import { bugunSana } from '@/lib/guvohnoma/muddat'
+import { bandniQaytar, bandQil, birmaBir, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
+import { logError } from '@/lib/log-error'
+import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+
+import { getPayloadClient, getUser } from './auth'
+import { isId } from './guard'
+
+type R = { ok: boolean; message: string; id?: number }
+
+/** “Tekshirish kerak” arizasi: o‘sha odam (eskisi yangilanadi), boshqa odam (yangi guvohnoma) yoki rad */
+export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'): Promise<R> {
+  if ((await getUser())?.role !== 'admin') return { ok: false, message: 'Qarorni faqat administrator qabul qiladi.' }
+  if (!isId(id) || !['osha', 'boshqa', 'rad'].includes(qaror)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  const payload = await getPayloadClient()
+  const o = { collection: 'memberships', depth: 0, overrideAccess: true } as const
+  try {
+    const r = await birmaBir(async (): Promise<R> => {
+      const a = await payload.findByID({ ...o, id, disableErrors: true })
+      if (a?.status !== 'tekshir' || a.certNo) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
+      const eski = typeof a.dupOf === 'number' ? await payload.findByID({ ...o, id: a.dupOf, disableErrors: true }) : null
+      if (qaror === 'osha' && (!eski?.certNo || guvohnomaHolati(eski, bugunSana()) !== 'haqiqiy')) return { ok: false, message: 'Avvalgi guvohnoma amalda emas, uni yangilab bo‘lmaydi.' }
+      if (!(await bandQil(id, qaror === 'rad' ? 'rad' : 'qabul'))) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
+      const suhbat = typeof a.tgChat === 'number' ? a.tgChat : null
+      try {
+        if (qaror === 'rad') {
+          if (suhbat) after(() => xabarBer(suhbat, 'A’zolik arizangiz rad etildi. Savolingiz bo‘lsa, shu yerga yozing.'))
+          return { ok: true, message: 'Ariza rad etildi' }
+        }
+        if (qaror === 'boshqa') {
+          const m = await payload.update({ ...o, id, data: { ...(await yangiGuvohnoma(payload, a.birthDate!)), dupOf: null } })
+          after(() => guvohnomaYubor(id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.', 'azo', true))
+          return { ok: true, message: `Yangi guvohnoma berildi: ${m.certNo}` }
+        }
+        await yangila(payload, eski!, a)
+        // surat eski yozuvga o‘tdi, shuning uchun ariza suratni o‘chirmasdan olib tashlanadi
+        await payload.delete({ ...o, id })
+        after(() => guvohnomaYubor(eski!.id, 'Ma’lumotlaringiz yangilandi. Guvohnoma raqamingiz o‘zgarmadi.'))
+        return { ok: true, message: `Eski guvohnoma yangilandi: ${eski!.certNo}`, id: eski!.id }
+      } catch (e) {
+        await bandniQaytar(id)
+        throw e
+      }
+    })
+    revalidatePath('/boshqaruv/kiruvchi', 'layout')
+    revalidatePath('/boshqaruv')
+    return r
+  } catch (e) {
+    logError('takror', e)
+    return { ok: false, message: 'Amalni bajarib bo‘lmadi. Qayta urinib ko‘ring.' }
+  }
+}

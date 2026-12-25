@@ -187,6 +187,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
           ✓
         </span>
         <h2>Arizangiz qabul qilindi</h2>
+        {state.message !== 'Arizangiz qabul qilindi.' && <p>{state.message}</p>}
         {state.token && <p>Guvohnomangiz ochilmoqda…</p>}
       </div>
     )

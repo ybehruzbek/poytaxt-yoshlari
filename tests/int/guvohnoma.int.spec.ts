@@ -13,6 +13,7 @@ import { jinsTaxmin } from '@/lib/shaxs'
 import { oziningRaqami, raqamYozilgan } from '@/lib/tgchat/telefon'
 import { storiBelgisi, storiIzohi } from '@/lib/tgchat/stori'
 import { hujjatKadri, suratOlchovi, suratXatosi } from '@/lib/guvohnoma/surat-talab'
+import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { qidiruvMatni, telefonKorinish, telefonNorm } from '@/lib/telefon'
 import { xlsx } from '@/lib/xlsx'
@@ -139,6 +140,16 @@ describe('surat talabi', () => {
     expect(chiz(oq, { tepa: -8, r: 16 })).not.toBeNull()
     expect(chiz(oq, { r: 5, tepa: 40 })).toContain('juda kichik')
     expect(chiz(oq, { cx: 27 })).toContain('o‘rtasida')
+  })
+})
+
+describe('bir odam', () => {
+  const a = { lastName: 'Jo‘rayev', firstName: 'Xasan', birthDate: '2004-03-15' }
+  it('imlo farqi hisobga olinmaydi, sana va ism farqi olinadi', () => {
+    expect(birOdam(a, { lastName: "JO'RAYEV", firstName: 'hasan', birthDate: '2004-03-15' })).toBe(true)
+    expect(birOdam(a, { ...a, birthDate: '2004-03-16' })).toBe(false)
+    expect(birOdam(a, { ...a, firstName: 'Husan' })).toBe(false)
+    expect(birOdam({}, {})).toBe(false)
   })
 })
 

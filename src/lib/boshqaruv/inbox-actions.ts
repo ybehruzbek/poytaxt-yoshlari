@@ -40,6 +40,11 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
   if (!st) return { ok: false, message: 'Noto‘g‘ri holat.' }
   const payload = await getPayloadClient()
   try {
+    // “Tekshirish kerak” holati faqat qaror tugmalari bilan yopiladi (takror-actions.ts)
+    if (kind.slug === 'memberships') {
+      const m = await payload.findByID({ collection: 'memberships', id, depth: 0, user, overrideAccess: false })
+      if (status === 'tekshir' || m.status === 'tekshir') return { ok: false, message: 'Bu arizada “O‘sha odam” yoki “Boshqa odam” tugmasini tanlang.' }
+    }
     const oldin = kind.slug === 'volunteers' && status !== 'qabul' ? await payload.findByID({ collection: 'volunteers', id, depth: 0, user, overrideAccess: false }) : null
     await payload.update({ collection: kind.slug, id, data: { status } as never, user, overrideAccess: false })
     // qabul qilingan volontyorga xabar va yopiq guruh havolasi bir marta boradi

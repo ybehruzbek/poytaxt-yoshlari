@@ -59,10 +59,10 @@ export default async function GuvohnomaRoute(props: { params: Promise<{ locale: 
                 <img src={`${asos}/orqa.webp`} width={1712} height={1080} alt="Guvohnomaning orqa tomoni" />
               </div>
               <Amallar asos={asos} raqam={m.certNo ?? ''} />
-              {!m.photo && holat === 'haqiqiy' && (
+              {holat === 'haqiqiy' && (
                 <div className="gv-qosh">
-                  <h2 className="h2">Guvohnomaga surat qo‘shish</h2>
-                  <SuratQoshish token={token} />
+                  {!m.photo && <h2 className="h2">Guvohnomaga surat qo‘shish</h2>}
+                  <SuratQoshish token={token} bor={!!m.photo} />
                 </div>
               )}
             </>

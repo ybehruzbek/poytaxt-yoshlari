@@ -66,6 +66,7 @@ export const Memberships: CollectionConfig = {
       options: [
         { label: 'Yangi', value: 'yangi' },
         { label: 'Takroriy (30 kun ičida shu raqamdan)', value: 'takror' },
+        { label: 'Tekshirish kerak (avval guvohnoma olgan bo‘lishi mumkin)', value: 'tekshir' },
         { label: 'Boshlang‘ich tashkilotga yuborildi', value: 'yuborildi' },
         { label: 'Qabul qilindi', value: 'qabul' },
         { label: 'Rad etildi', value: 'rad' },
@@ -91,6 +92,7 @@ export const Memberships: CollectionConfig = {
       { name: 'band', label: 'O‘qishi yoki ishi', type: 'select', index: true, options: BAND.map((x) => ({ label: x.t, value: x.v })) },
       { name: 'region', label: 'Hudud', type: 'text' },
     ] },
+    { name: 'dupOf', label: 'O‘xshash a’zo', type: 'relationship', relationTo: 'memberships', admin: { readOnly: true } },
     { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
     { name: 'note', label: 'Ichki izoh (faqat xodimlar uchun)', type: 'textarea' },
     {

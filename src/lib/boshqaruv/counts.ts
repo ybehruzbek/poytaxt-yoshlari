@@ -12,7 +12,7 @@ export async function getCounts(role: Role): Promise<Partial<Record<CountKey, nu
   const res = await Promise.all(
     INBOX.map((collection) =>
       payload
-        .count({ collection, where: { status: { equals: 'yangi' } }, overrideAccess: true })
+        .count({ collection, where: { status: { in: collection === 'memberships' ? ['yangi', 'tekshir'] : ['yangi'] } }, overrideAccess: true })
         .then((r) => r.totalDocs)
         .catch(() => 0),
     ),
