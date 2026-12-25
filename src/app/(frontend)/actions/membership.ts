@@ -143,7 +143,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
         return { ok: true, message: 'Ma’lumotlaringiz qo‘shimcha tekshiriladi. Natija Telegramingizga keladi.' }
       }
       // shu telefon bilan boshqa odam ham guvohnoma olgan bo‘lsa, xodimlar uchun “Takroriy” belgisi qo‘yiladi
-      const dup = await payload.count({ collection: 'memberships', where: { and: [{ phone: { equals: phoneNorm } }, { certNo: { exists: true } }, { certRevokedAt: { exists: false } }] }, overrideAccess: true })
+      const dup = await payload.count({ collection: 'memberships', where: { and: [{ phone: { equals: phoneNorm } }, { certNo: { exists: true } }, { or: [{ certRevokedAt: { exists: false } }, { certReissue: { equals: false } }, { certReissue: { exists: false } }] }] }, overrideAccess: true })
       const g = await yangiGuvohnoma(payload, birthDate)
       const ariza = await payload.create({ collection: 'memberships', data: { ...malumot, ...g, status: dup.totalDocs > 0 ? 'takror' : 'qabul' }, overrideAccess: true })
       // guvohnoma Telegramga javobdan keyin yuboriladi — odam sahifani kutib qolmaydi

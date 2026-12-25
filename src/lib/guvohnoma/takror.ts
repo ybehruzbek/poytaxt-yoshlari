@@ -24,7 +24,7 @@ export async function takrorTop(payload: Payload, a: Arizachi, chat: number | un
   const r = await payload.find({ collection: 'memberships', where: { and: [{ certNo: { exists: true } }, { or }] }, sort: '-createdAt', limit: 500, depth: 0, pagination: false, overrideAccess: true })
   const bugun = bugunSana()
   // “qayta olsin” deb bekor qilingan guvohnoma o‘z egasiga (shu Telegram hisobiga) to‘siq bo‘lmaydi
-  const l = r.docs.filter((m) => !(m.certReissue && chat && m.tgChat === chat && guvohnomaHolati(m, bugun) === 'bekor'))
+  const l = r.docs.filter((m) => !(m.certReissue && m.certRevokedAt && m.status !== 'rad' && chat && m.tgChat === chat))
   const odam = l.filter((m) => birOdam(m, a))
   const tg = chat ? l.filter((m) => m.tgChat === chat) : []
   const ozi = odam.find((m) => chat && m.tgChat === chat && guvohnomaHolati(m, bugun) === 'haqiqiy')
