@@ -63,8 +63,8 @@ export default async function Kiruvchi({ params, searchParams }: P) {
           <SearchBox q={sp.q ?? ''} placeholder={kind.searchHint} />
           {volontyorTuri && (
             <div className="ix__shaxs">
-              <Tanlov nom="jins" hammasi="Jinsi: barchasi" qiymat={sp.jins ?? ''} variantlar={JINS.map((x) => ({ v: x.v, t: x.t }))} />
-              <Tanlov nom="band" hammasi="O‘qishi yoki ishi: barchasi" qiymat={sp.band ?? ''} variantlar={BAND.map((x) => ({ v: x.v, t: x.t }))} />
+              <Tanlov nom="jins" hammasi="Jinsi" qiymat={sp.jins ?? ''} variantlar={JINS.map((x) => ({ v: x.v, t: x.t }))} />
+              <Tanlov nom="band" hammasi="O‘qishi, ishi" qiymat={sp.band ?? ''} variantlar={BAND.map((x) => ({ v: x.v, t: x.t }))} />
             </div>
           )}
 
