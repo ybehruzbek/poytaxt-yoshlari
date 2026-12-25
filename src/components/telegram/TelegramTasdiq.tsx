@@ -16,7 +16,7 @@ const Belgi = () => (
 )
 
 /**
- * Telegram hisobini tasdiqlash: bot ochiladi → “Start” → kelgan kod shu yerga yoziladi.
+ * Telegram hisobini tasdiqlash: bot ochiladi → “Start” → telefon raqami tugma orqali yuboriladi → kelgan kod shu yerga yoziladi.
  * Tasdiqlangach, shaklga `tgToken` maydoni qo‘shiladi. Bot ulanmagan bo‘lsa, hech narsa ko‘rinmaydi.
  */
 export function TelegramTasdiq({ majburiy, err, izoh }: { majburiy?: boolean; err?: string; izoh: string }) {
@@ -67,7 +67,7 @@ export function TelegramTasdiq({ majburiy, err, izoh }: { majburiy?: boolean; er
 
   return (
     <div className="tg-t" ref={quti} data-maydon="telegram">
-      {yoqilgan && (
+      {(yoqilgan || err) && (
         <>
           <p className="tg-t__s">
             Telegram {majburiy && <i aria-hidden="true">*</i>}
@@ -105,7 +105,7 @@ export function TelegramTasdiq({ majburiy, err, izoh }: { majburiy?: boolean; er
                     <Belgi />
                     Botni ochish
                   </a>
-                  <span>Botda “Start” tugmasini bosing.</span>
+                  <span>Botda “Start”, so‘ng “Telefon raqamimni yuborish” tugmasini bosing.</span>
                 </li>
                 <li>
                   <label>

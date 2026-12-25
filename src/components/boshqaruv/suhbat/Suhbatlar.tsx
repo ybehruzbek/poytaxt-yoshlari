@@ -149,7 +149,7 @@ export function Suhbatlar({ boshlangich, tanlangan, tayyor: tayyorBosh, ulangan 
         </nav>
         <label className="field-search">
           <Icon name="search" size={18} />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ism, username yoki matn bo‘yicha qidirish" aria-label="Qidirish" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ism, username, raqam yoki matn bo‘yicha qidirish" aria-label="Qidirish" />
         </label>
         {!ulangan && <p className="sx__ogoh">Bot hali ulanmagan. Sozlamalarga TG_CHAT_BOT_TOKEN qo‘shilgach, suhbatlar shu yerda ko‘rinadi.</p>}
         {!aloqa && <p className="sx__ogoh">Server bilan aloqa yo‘q. Qayta urinilmoqda.</p>}
@@ -206,6 +206,7 @@ export function Suhbatlar({ boshlangich, tanlangan, tayyor: tayyorBosh, ulangan 
                       @{s.suhbat.username}
                     </a>
                   )}
+                  {s.suhbat.telefon && <a href={`tel:${s.suhbat.telefon}`}>{s.suhbat.telefon}</a>}
                   {s.boglangan.map((b) => (
                     <Link key={b.href} href={b.href}>
                       {b.t}

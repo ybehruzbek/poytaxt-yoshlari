@@ -2,7 +2,9 @@ import 'server-only'
 
 import type { TgChat } from '@/payload-types'
 
-import { kodYubor } from './tasdiq'
+import { kodJonat, kodYubor, kutayotgan, raqamSora } from './tasdiq'
+import { oziningRaqami, raqamYozilgan } from './telefon'
+import { tg } from './api'
 import { db, matnYubor, yoz } from './yozish'
 
 type User = { id: number; first_name?: string; last_name?: string; username?: string }
@@ -19,7 +21,7 @@ type Msg = {
   audio?: Fayl
   video?: Fayl
   video_note?: Fayl
-  contact?: { phone_number: string; first_name?: string }
+  contact?: { phone_number: string; first_name?: string; user_id?: number }
   location?: { latitude: number; longitude: number }
 }
 export type Update = { update_id: number; message?: Msg; my_chat_member?: { chat: { id: number; type: string }; new_chat_member: { status: string } } }
@@ -77,6 +79,24 @@ export async function kelgan(u: Update): Promise<void> {
         ? 'Tasdiqlash havolasining muddati tugagan. Iltimos, saytdagi shaklda tasdiqlashni qaytadan boshlang.'
         : `Assalomu alaykum! Bu O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti. Savol yoki murojaatingizni shu yerga yozing, Kengash xodimlari javob beradi.\n\nA’zo bo‘lish: ${SITE}/uz/boglanish/azo-bolish`,
     )
+    return
+  }
+
+  if (m.contact) {
+    const phone = oziningRaqami(m.contact, m.from.id)
+    const havola = await kutayotgan(chat.id)
+    if (phone) {
+      const yangilangan = await (await db()).update({ collection: 'tg-chats', id: chat.id, data: { phone }, overrideAccess: true })
+      if (havola) await kodJonat(havola, yangilangan)
+      else await tg('sendMessage', { chat_id: chat.chatId, text: 'Telefon raqamingiz qabul qilindi. Tasdiqlashni davom ettirish uchun saytdagi shaklda botni qayta oching.', reply_markup: { remove_keyboard: true } })
+      return
+    }
+    if (havola && !chat.phone) {
+      await raqamSora(chat, 'Bu raqam Sizning Telegram hisobingizga tegishli emas.')
+      return
+    }
+  } else if (m.text && !chat.phone && raqamYozilgan(m.text) && (await kutayotgan(chat.id))) {
+    await raqamSora(chat, 'Raqamni yozish shart emas, uni Telegramning o‘zi yuboradi.')
     return
   }
 

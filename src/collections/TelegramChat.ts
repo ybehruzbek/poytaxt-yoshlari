@@ -13,6 +13,7 @@ export const TgChats: CollectionConfig = {
     { name: 'chatId', type: 'text', required: true, unique: true }, // Telegram ID 32 bitdan katta — satr
     { name: 'username', type: 'text', index: true },
     { name: 'name', type: 'text' },
+    { name: 'phone', type: 'text', index: true }, // Telegram tasdiqlagan raqam: odam uni botdagi tugma orqali yuborgan
     { name: 'blocked', type: 'checkbox', defaultValue: false },
     { name: 'closed', type: 'checkbox', defaultValue: false },
     { name: 'unread', type: 'number', defaultValue: 0, index: true },

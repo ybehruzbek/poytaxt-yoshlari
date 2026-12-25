@@ -92,7 +92,7 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
             </Link>
           </nav>
           <div className="filters azolar__f">
-            <SearchBox key={sp.guruh ?? ''} q={sp.q ?? ''} placeholder="Ism, telefon, pochta yoki raqam" />
+            <SearchBox key={sp.guruh ?? ''} q={sp.q ?? ''} placeholder="Ism, telefon, username yoki raqam" />
             <Tanlov nom="ott" hammasi="Barcha o‘qish joylari" qiymat={sp.ott ?? ''} variantlar={r.ottlar.map((o) => ({ v: o.t, t: `${o.t} (${o.n})` }))} />
             {!ariza && (
               <>

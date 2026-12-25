@@ -269,7 +269,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
         {matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
         {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}
       </div>
-      <TelegramTasdiq majburiy err={err('telegram')} izoh="Botimiz tasdiqlash kodini yuboradi. Guvohnomangiz ham Telegramga keladi." />
+      <TelegramTasdiq majburiy err={err('telegram')} izoh="Telegram hisobingiz va telefon raqamingiz tasdiqlanadi. Guvohnomangiz ham Telegramga keladi." />
       <SuratField err={err('photo')} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="az-hp" aria-hidden="true" />
       <label className="az-check">

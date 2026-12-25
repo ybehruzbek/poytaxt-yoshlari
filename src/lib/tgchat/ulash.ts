@@ -16,7 +16,7 @@ export const webhookSiri = () => createHmac('sha256', process.env.PAYLOAD_SECRET
 async function profil() {
   await tg('setMyDescription', {
     description:
-      'O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti.\n\nBu yerda a’zolik arizangiz uchun tasdiqlash kodi va a’zolik guvohnomangizni olasiz, murojaatingizga Kengash xodimlaridan javob olasiz.\n\nRasmiy sayt: yoshkent.uz',
+      'O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti.\n\nBu yerda ariza va murojaatingiz uchun tasdiqlash kodi hamda a’zolik guvohnomangizni olasiz, murojaatingizga Kengash xodimlaridan javob olasiz.\n\nRasmiy sayt: yoshkent.uz',
   })
   await tg('setMyShortDescription', { short_description: 'Yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti. Sayt: yoshkent.uz' })
   await tg('setMyCommands', { commands: [{ command: 'start', description: 'Botni ishga tushirish' }] })

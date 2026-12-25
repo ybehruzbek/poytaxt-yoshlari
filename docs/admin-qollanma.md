@@ -127,7 +127,7 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 | Arizani o‘chirish (administrator) | Ariza bilan birga surat ham o‘chadi, guvohnoma ishlamay qoladi |
 
 - Chop etish: “Karta uchun PDF” bosmaxona va karta printeri uchun (85,6 × 54 mm, 2 sahifa), “A4 varaq uchun PDF” oddiy printer uchun. A4 varaq 100% o‘lchamda chop etiladi, belgilar bo‘yicha qirqiladi va o‘rtasidan bukiladi. Ikkalasining aniqligi 762 dpi.
-- Telegram boti ulangan bo‘lsa, a’zo arizada Telegram hisobini tasdiqlaydi, guvohnoma (rasm, ikki xil PDF, stori rasmi) unga bot orqali ham boradi.
+- Telegram boti ulangan bo‘lsa, a’zo arizada Telegram hisobi va telefon raqamini tasdiqlaydi, guvohnoma (rasm, ikki xil PDF, stori rasmi) unga bot orqali ham boradi.
 - A’zolarning suratlari `private-uploads/azo-suratlari` papkasida, ochiq kirishsiz saqlanadi (`/app/private-uploads` volume’i).
 - Dizayn o‘zgarsa: `scripts/guvohnoma/shablon.ts` (ichida yo‘riqnoma bor).
 
@@ -135,7 +135,7 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 
 Boshqaruv panelidagi “A’zolar bazasi” sahifasida guvohnoma olgan hamma a’zolar bitta jadvalda ko‘rinadi: ism, o‘qish joyi, telefon, bosqich, raqam, sana va holat. Qatorni bossangiz, a’zoning arizasi ochiladi.
 
-- Qidiruv: ism, telefon, elektron pochta yoki guvohnoma raqami. Saralash: o‘qish joyi, bosqich, holat.
+- Qidiruv: ism, telefon, elektron pochta, Telegram username yoki guvohnoma raqami. Saralash: o‘qish joyi, bosqich, holat.
 - “Guvohnomasiz arizalar”: eski shakldan kelgan arizalar.
 - “Excel’ga yuklash” tanlangan saralash bo‘yicha ro‘yxatni beradi. Faylda shaxsiy ma’lumotlar bor, shuning uchun uni faqat administrator yuklay oladi. Faylni begonalarga bermang.
 
@@ -157,6 +157,7 @@ Murojaat yuborganlar va a’zolar bilan yozishma: **Kiruvchi xabarlar → Telegr
 - Murojaat yoki a’zolik arizasi ichidagi “Telegramda javob berish” tugmasi shu odam bilan suhbatni ochadi.
 - “Tayyor javoblar”: matnni yozib, “Matnni saqlash” bosiladi, keyin bir bosishda qo‘yiladi.
 - Fayl: PDF, rasm, Word, Excel, PowerPoint, 10 MB gacha.
+- Murojaat, a’zolik, yetakchi va koordinator arizalari faqat Telegram tasdig‘i bilan qabul qilinadi: odam botda “Start”, so‘ng “Telefon raqamimni yuborish” tugmasini bosadi va kelgan kodni saytga yozadi. Ariza ichida **Telegram raqami** va **username** ko‘rinadi. Shaklda yozilgan telefon Telegram raqamidan farq qilishi mumkin. Username’i yo‘q odamda “Qo‘yilmagan” deb chiqadi: Telegram uni majburiy qilmaydi.
 - Bot birinchi bo‘lib yoza olmaydi: odam avval botda “Start” bosgan bo‘lishi kerak.
 
 **Botni ulash**

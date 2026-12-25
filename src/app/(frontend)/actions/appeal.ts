@@ -8,10 +8,11 @@ import config from '@payload-config'
 import { APPEAL_FILE_MAX, APPEAL_FILE_TYPES, APPEAL_TYPES } from '@/collections/Appeals'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
+import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 
-export type AppealField = 'type' | 'name' | 'phone' | 'email' | 'message' | 'file'
+export type AppealField = 'type' | 'name' | 'phone' | 'email' | 'message' | 'telegram' | 'file'
 export type AppealState = {
   ok: boolean
   message?: string
@@ -26,9 +27,6 @@ const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim()
 export async function submitAppeal(fd: FormData): Promise<AppealState> {
   // bot uchun yashirin maydon to'ldirilgan bo'lsa — jimgina "qabul qilindi" deymiz
   if (str(fd, 'website')) return { ok: true, message: 'Murojaatingiz qabul qilindi. Javob ko‘rsatilgan telefon yoki elektron pochta orqali beriladi.' }
-
-  const ip = clientIp(await headers())
-  if (rateLimited(ip)) return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
 
   const type = str(fd, 'type')
   const name = str(fd, 'name')
@@ -45,6 +43,10 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
   if (message.length < 10 || message.length > 4000) errors.message = 'Xabar kamida 10 ta belgidan iborat bo‘lsin.'
 
+  // bot ulangan bo‘lsa, murojaat faqat tasdiqlangan Telegram hisobi bilan qabul qilinadi (raqam va username shu suhbatda)
+  const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd, 'tgToken')).catch(() => null) : null
+  if (botYoqilgan() && !tgTasdiq) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
+
   let upload: File | null = null
   if (file instanceof File && file.size > 0) {
     if (file.size > APPEAL_FILE_MAX) errors.file = 'Fayl hajmi 10 MB dan oshmasin.'
@@ -54,6 +56,12 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
   }
 
   if (Object.keys(errors).length) return { ok: false, errors, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+
+  // faqat to‘g‘ri to‘ldirilgan murojaat hisobga olinadi: xatoni tuzatayotgan odam bloklanib qolmasin
+  if (rateLimited(clientIp(await headers()))) return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
+  // tasdiq oldindan ishlatib qo‘yiladi: bitta tasdiq bilan ikkita murojaat o‘tmaydi
+  if (tgTasdiq && !(await tgTasdiq.ishlat().catch(() => false)))
+    return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
 
   let fileId: number | undefined
   try {
@@ -68,10 +76,6 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
       })
       fileId = doc.id as number
     }
-    // Telegram ixtiyoriy: murojaat usiz ham qabul qilinadi
-    const tgToken = str(fd, 'tgToken')
-    const tgBor = tgToken ? await tasdiqlangan(tgToken).catch(() => null) : null
-    const tgTasdiq = tgBor && (await tgBor.ishlat().catch(() => false)) ? tgBor : null
     const murojaat = await payload.create({
       collection: 'appeals',
       data: {
@@ -93,6 +97,7 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
     return { ok: true, message: 'Murojaatingiz qabul qilindi. Javob ko‘rsatilgan telefon yoki elektron pochta orqali beriladi.' }
   } catch (err) {
     logError('murojaat', err)
+    await tgTasdiq?.qaytar()
     // murojaat saqlanmasa, biriktirilgan maxfiy fayl egasiz qolmasin
     if (fileId) {
       const payload = await getPayload({ config })

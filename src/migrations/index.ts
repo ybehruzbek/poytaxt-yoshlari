@@ -11,71 +11,77 @@ import * as migration_20261224_180000_guvohnoma from './20261224_180000_guvohnom
 import * as migration_20261224_190000_telegram_suhbat from './20261224_190000_telegram_suhbat';
 import * as migration_20261224_200000_yetakchi_guvohnoma from './20261224_200000_yetakchi_guvohnoma';
 import * as migration_20261224_210000_azolik_tartibi from './20261224_210000_azolik_tartibi';
+import * as migration_20261225_093908_telegram_raqam from './20261225_093908_telegram_raqam';
 
 export const migrations = [
   {
     up: migration_20261114_182118_boshlangich.up,
     down: migration_20261114_182118_boshlangich.down,
-    name: '20261114_182118_boshlangich'
+    name: '20261114_182118_boshlangich',
   },
   {
     up: migration_20261128_120000_joriy_alifbo.up,
     down: migration_20261128_120000_joriy_alifbo.down,
-    name: '20261128_120000_joriy_alifbo'
+    name: '20261128_120000_joriy_alifbo',
   },
   {
     up: migration_20261128_190000_telegram_post.up,
     down: migration_20261128_190000_telegram_post.down,
-    name: '20261128_190000_telegram_post'
+    name: '20261128_190000_telegram_post',
   },
   {
     up: migration_20261128_220000_havolalar.up,
     down: migration_20261128_220000_havolalar.down,
-    name: '20261128_220000_havolalar'
+    name: '20261128_220000_havolalar',
   },
   {
     up: migration_20261201_120000_yetakchi_suratlar.up,
     down: migration_20261201_120000_yetakchi_suratlar.down,
-    name: '20261201_120000_yetakchi_suratlar'
+    name: '20261201_120000_yetakchi_suratlar',
   },
   {
     up: migration_20261203_120000_suratlar_2.up,
     down: migration_20261203_120000_suratlar_2.down,
-    name: '20261203_120000_suratlar_2'
+    name: '20261203_120000_suratlar_2',
   },
   {
     up: migration_20261214_193000_surat_joraboyev.up,
     down: migration_20261214_193000_surat_joraboyev.down,
-    name: '20261214_193000_surat_joraboyev'
+    name: '20261214_193000_surat_joraboyev',
   },
   {
     up: migration_20261214_200000_surat_rashidov.up,
     down: migration_20261214_200000_surat_rashidov.down,
-    name: '20261214_200000_surat_rashidov'
+    name: '20261214_200000_surat_rashidov',
   },
   {
     up: migration_20261224_150000_takror_yangiliklar.up,
     down: migration_20261224_150000_takror_yangiliklar.down,
-    name: '20261224_150000_takror_yangiliklar'
+    name: '20261224_150000_takror_yangiliklar',
   },
   {
     up: migration_20261224_180000_guvohnoma.up,
     down: migration_20261224_180000_guvohnoma.down,
-    name: '20261224_180000_guvohnoma'
+    name: '20261224_180000_guvohnoma',
   },
   {
     up: migration_20261224_190000_telegram_suhbat.up,
     down: migration_20261224_190000_telegram_suhbat.down,
-    name: '20261224_190000_telegram_suhbat'
+    name: '20261224_190000_telegram_suhbat',
   },
   {
     up: migration_20261224_200000_yetakchi_guvohnoma.up,
     down: migration_20261224_200000_yetakchi_guvohnoma.down,
-    name: '20261224_200000_yetakchi_guvohnoma'
+    name: '20261224_200000_yetakchi_guvohnoma',
   },
   {
     up: migration_20261224_210000_azolik_tartibi.up,
     down: migration_20261224_210000_azolik_tartibi.down,
-    name: '20261224_210000_azolik_tartibi'
+    name: '20261224_210000_azolik_tartibi',
+  },
+  {
+    up: migration_20261225_093908_telegram_raqam.up,
+    down: migration_20261225_093908_telegram_raqam.down,
+    name: '20261225_093908_telegram_raqam'
   },
 ];

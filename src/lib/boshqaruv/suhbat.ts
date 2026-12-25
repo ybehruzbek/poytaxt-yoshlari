@@ -11,16 +11,17 @@ export async function suhbatXodimi() {
   return u && (u.role === 'admin' || u.role === 'operator') ? u : null
 }
 
-export type SuhbatQator = { id: number; kim: string; username: string | null; oxirgi: string; vaqt: string | null; yangi: number; yopilgan: boolean; bloklangan: boolean }
+export type SuhbatQator = { id: number; kim: string; username: string | null; telefon: string | null; oxirgi: string; vaqt: string | null; yangi: number; yopilgan: boolean; bloklangan: boolean }
 export type SuhbatXabar = { id: number; dir: 'in' | 'out' | 'tizim'; text: string; vaqt: string; by: string | null; fayl: { tur: string; nom: string } | null }
 export type SuhbatToliq = { suhbat: SuhbatQator; xabarlar: SuhbatXabar[]; boglangan: { t: string; href: string }[] }
 export type Saralash = 'ochiq' | 'yangi' | 'yopilgan'
 
-type C = { id: number; name?: string | null; username?: string | null; lastText?: string | null; lastAt?: string | null; unread?: number | null; closed?: boolean | null; blocked?: boolean | null }
+type C = { id: number; name?: string | null; phone?: string | null; username?: string | null; lastText?: string | null; lastAt?: string | null; unread?: number | null; closed?: boolean | null; blocked?: boolean | null }
 const qator = (c: C): SuhbatQator => ({
   id: c.id,
   kim: c.name || (c.username ? `@${c.username}` : 'Nomsiz'),
   username: c.username ?? null,
+  telefon: c.phone ?? null,
   oxirgi: c.lastText ?? '',
   vaqt: c.lastAt ?? null,
   yangi: c.unread ?? 0,
@@ -33,7 +34,7 @@ export async function suhbatlar(o: { q?: string; tur?: Saralash }): Promise<Suhb
   const q = o.q?.trim().replace(/^@/, '').slice(0, 80)
   // faqat yozishmasi bor suhbatlar (kod so‘rab, ariza yubormaganlar ko‘rinmaydi)
   const and: Where[] = [{ lastAt: { exists: true } }]
-  if (q) and.push({ or: [{ name: { like: q } }, { username: { like: q } }, { lastText: { like: q } }] })
+  if (q) and.push({ or: [{ name: { like: q } }, { username: { like: q } }, { phone: { like: q } }, { lastText: { like: q } }] })
   else if (o.tur === 'yangi') and.push({ unread: { greater_than: 0 } })
   else and.push(o.tur === 'yopilgan' ? { closed: { equals: true } } : { closed: { not_equals: true } })
   const r = await payload.find({ collection: 'tg-chats', where: { and }, sort: '-lastAt', limit: 60, depth: 0, pagination: false, overrideAccess: true })

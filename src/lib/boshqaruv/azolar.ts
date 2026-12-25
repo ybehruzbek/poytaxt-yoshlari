@@ -25,8 +25,8 @@ const arizami = (s: AzoSorov) => s.guruh === 'arizalar'
 
 function shart(s: AzoSorov): Where {
   const and: Where[] = [{ certNo: { exists: !arizami(s) } }]
-  const q = matn(s.q, 100)
-  if (q) and.push({ or: ['name', 'phone', 'email', 'place', 'certNo'].map((f) => ({ [f]: { like: q } })) })
+  const q = matn(s.q, 100).replace(/^@/, '')
+  if (q) and.push({ or: ['name', 'phone', 'email', 'place', 'certNo', 'tgChat.phone', 'tgChat.username'].map((f) => ({ [f]: { like: q } })) })
   const ott = matn(s.ott)
   if (ott) and.push({ place: { equals: ott } })
   if (arizami(s)) return { and }
@@ -83,9 +83,9 @@ export async function azolar(s: AzoSorov) {
 /** Tanlangan saralash bo‘yicha Excel fayl. Shaxsiy ma’lumot: faqat administrator yuklaydi (api/azolar) */
 export async function azolarExcel(s: AzoSorov): Promise<{ fayl: Buffer; soni: number }> {
   const payload = await getPayloadClient()
-  const r = await payload.find({ collection: 'memberships', where: shart(s), sort: '-createdAt', limit: EKSPORT_MAX, pagination: false, depth: 0, overrideAccess: true })
+  const r = await payload.find({ collection: 'memberships', where: shart(s), sort: '-createdAt', limit: EKSPORT_MAX, pagination: false, depth: 1, populate: { 'tg-chats': { phone: true, username: true } }, overrideAccess: true })
   const ustun = [
-    ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Tug‘ilgan sana', 14], ['Fuqaroligi', 24], ['Telefon', 17], ['Elektron pochta', 28],
+    ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Tug‘ilgan sana', 14], ['Fuqaroligi', 24], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
     ['O‘qish yoki ish joyi', 50], ['A’zolik bosqichi', 16], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18], ['Ariza sanasi', 14],
   ] as const
   const fayl = xlsx(
@@ -93,7 +93,8 @@ export async function azolarExcel(s: AzoSorov): Promise<{ fayl: Buffer; soni: nu
     ustun.map(([t, eni]) => ({ t, eni })),
     r.docs.map((m, i) => {
       const x = qator(m)
-      return [String(i + 1), m.name, m.birthDate ? nuqtali(m.birthDate) : String(m.birthYear), FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '', m.phone, m.email ?? '', m.place, x.bosqich, x.raqam, m.certNo ? x.sana : '', nuqtali(m.certValidUntil), x.holat ? HOLAT[x.holat].t : '', sana(m.createdAt)]
+      const tgc = m.tgChat && typeof m.tgChat === 'object' ? m.tgChat : null
+      return [String(i + 1), m.name, m.birthDate ? nuqtali(m.birthDate) : String(m.birthYear), FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '', m.phone, m.email ?? '', tgc?.phone ?? '', tgc?.username ? `@${tgc.username}` : '', m.place, x.bosqich, x.raqam, m.certNo ? x.sana : '', nuqtali(m.certValidUntil), x.holat ? HOLAT[x.holat].t : '', sana(m.createdAt)]
     }),
   )
   return { fayl, soni: r.docs.length }

@@ -40,7 +40,7 @@ export function AppealForm() {
         form.reset()
         setFileName('')
         setSon((n) => n + 1)
-      }
+      } else if (res.errors?.telegram && fd.get('tgToken')) setSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
     })
   }
 
@@ -110,7 +110,7 @@ export function AppealForm() {
         {errEl('message')}
       </label>
 
-      <TelegramTasdiq key={son} izoh="Ixtiyoriy. Tasdiqlasangiz, javob Telegramingizga keladi." />
+      <TelegramTasdiq key={son} majburiy err={err('telegram')} izoh="Telegram hisobingiz va telefon raqamingiz tasdiqlanadi. Murojaatga javob ham Telegramga keladi." />
 
       <label className={`cb-file${fileName ? ' has' : ''}`}>
         <input

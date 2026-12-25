@@ -8,6 +8,7 @@ import { fakultetTogri } from '@/lib/guvohnoma/lavozim'
 import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, vakolatOxiri, yosh } from '@/lib/guvohnoma/muddat'
 import { a4Pdf, kartaPdf } from '@/lib/guvohnoma/pdf'
 import { qrKod } from '@/lib/guvohnoma/qr'
+import { oziningRaqami, raqamYozilgan } from '@/lib/tgchat/telefon'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { xlsx } from '@/lib/xlsx'
 
@@ -53,6 +54,21 @@ describe('shaxsiy havola', () => {
   it('yozishmada kalit yashiriladi, boshqa havolalar qoladi', () => {
     expect(kalitYop(`Holat: https://yoshkent.uz/uz/guvohnoma/${'aB3_-xYz'.repeat(4)}#koordinatorlar`)).toBe('Holat: https://yoshkent.uz/uz/guvohnoma/…#koordinatorlar')
     expect(kalitYop('https://yoshkent.uz/uz/boglanish/yetakchi-guvohnomasi')).toBe('https://yoshkent.uz/uz/boglanish/yetakchi-guvohnomasi')
+  })
+})
+
+describe('Telegram raqami', () => {
+  it('faqat odamning o‘z kontakti qabul qilinadi', () => {
+    expect(oziningRaqami({ phone_number: '998901234567', user_id: 7 }, 7)).toBe('+998901234567')
+    expect(oziningRaqami({ phone_number: '+998 90 123-45-67', user_id: 7 }, 7)).toBe('+998901234567')
+    expect(oziningRaqami({ phone_number: '998901234567', user_id: 8 }, 7)).toBeNull()
+    expect(oziningRaqami({ phone_number: '998901234567' }, 7)).toBeNull()
+    expect(oziningRaqami({ phone_number: '12', user_id: 7 }, 7)).toBeNull()
+  })
+  it('qo‘lda yozilgan raqam oddiy savoldan ajratiladi', () => {
+    expect(raqamYozilgan('+998 90 123 45 67')).toBe(true)
+    expect(raqamYozilgan('901234567')).toBe(true)
+    for (const x of ['Salom', '034441', 'Raqamim 901234567', '2026']) expect(raqamYozilgan(x)).toBe(false)
   })
 })
 

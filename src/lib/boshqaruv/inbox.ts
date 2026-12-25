@@ -50,9 +50,9 @@ export type Rahbar = {
 export type Guvohnoma = { raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string; tekshiruv: string; surat: string | null }
 
 const SEARCH: Record<InboxSlug, string[]> = {
-  appeals: ['name', 'phone', 'email', 'message'],
-  memberships: ['name', 'phone', 'place', 'certNo'],
-  officers: ['name', 'phone', 'place', 'unit', 'certNo'],
+  appeals: ['name', 'phone', 'email', 'message', 'tgChat.phone', 'tgChat.username'],
+  memberships: ['name', 'phone', 'place', 'certNo', 'tgChat.phone', 'tgChat.username'],
+  officers: ['name', 'phone', 'place', 'unit', 'certNo', 'tgChat.phone', 'tgChat.username'],
   volunteers: ['name', 'phone', 'dirs'],
   'text-errors': ['text', 'page', 'comment'],
 }
@@ -93,7 +93,7 @@ function toRow(slug: InboxSlug, d: Record<string, unknown>): InboxRow {
 export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string; sahifa?: string }) {
   const payload = await getPayloadClient()
   const and: Where[] = []
-  const q = p.q?.trim()
+  const q = p.q?.trim().replace(/^@/, '')
   if (q) and.push({ or: SEARCH[kind.slug].map((f) => ({ [f]: { like: q } })) })
   const holat = p.holat === 'all' ? null : kind.statuses.some((s) => s.v === p.holat) ? p.holat! : null
   const page = Math.max(1, Number.parseInt(p.sahifa ?? '1', 10) || 1)
@@ -136,6 +136,13 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
     ...(x.email ? [{ t: 'Elektron pochta', v: x.email, href: `mailto:${x.email}`, copy: true }] : []),
   ]
 
+  const tgMaydon = (c: number | TgChat | null | undefined): Field[] =>
+    c && typeof c === 'object'
+      ? [
+          { t: 'Telegram raqami', v: c.phone || 'Tasdiqlanmagan', ...(c.phone ? { href: tel(c.phone), copy: true } : {}) },
+          { t: 'Telegram username', v: c.username ? `@${c.username}` : 'Qo‘yilmagan', ...(c.username ? { href: `https://t.me/${c.username}`, copy: true } : {}) },
+        ]
+      : []
   const tgSuhbat = (c: number | TgChat | null | undefined) => (c && typeof c === 'object' ? { id: c.id, kim: c.username ? `@${c.username}` : (c.name ?? 'Telegram') } : undefined)
 
   if (kind.slug === 'appeals') {
@@ -146,7 +153,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       title: a.name,
       note: a.note ?? '',
       tag: APPEAL_TYPE[a.type],
-      fields: contact(a),
+      fields: [...contact(a), ...tgMaydon(a.tgChat)],
       body: { t: 'Murojaat matni', v: a.message },
       suhbat: tgSuhbat(a.tgChat),
       file: f?.url ? { name: f.filename ?? 'fayl', url: f.url, size: kb(f.filesize), mime: f.mimeType ?? '' } : undefined,
@@ -161,6 +168,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       tag: m.certNo ? { t: darajaNomi(m.level), tone: 'brown' } : undefined,
       fields: [
         ...contact(m),
+        ...tgMaydon(m.tgChat),
         m.birthDate ? { t: 'Tug‘ilgan sanasi', v: nuqtali(m.birthDate) } : { t: 'Tug‘ilgan yili', v: String(m.birthYear) },
         ...(m.citizenship ? [{ t: 'Fuqaroligi', v: FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '' }] : []),
         { t: 'O‘qish yoki ish joyi', v: m.place },
@@ -198,6 +206,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       tag: { t: L.t, tone: 'brown' },
       fields: [
         ...contact(o),
+        ...tgMaydon(o.tgChat),
         { t: 'Oliy ta’lim tashkiloti', v: o.place },
         ...(o.unit ? [{ t: L.maydon, v: o.unit }] : []),
         { t: L.sana, v: nuqtali(o.appointedAt) },
