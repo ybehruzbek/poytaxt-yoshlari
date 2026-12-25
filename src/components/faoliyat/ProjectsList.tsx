@@ -1,12 +1,12 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element -- kanal suratlari; CMS ulanganda next/image ga o'tadi */
+import { mosmi } from '@/lib/qidir'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
 import { type DirSlug, type Project } from './types'
 
-const low = (s: string) => s.toLocaleLowerCase('uz')
 const STATUS = {
   'davom etmoqda': 'Davom etmoqda',
   'har yili': 'Har yili',
@@ -30,12 +30,11 @@ export function ProjectsList({
   const used = dirs.filter((d) => projects.some((p) => p.dir === d.slug))
 
   const list = useMemo(() => {
-    const s = low(q.trim())
     return projects.filter(
       (p) =>
         (dir === 'all' || p.dir === dir) &&
         (st === 'all' || p.status === st) &&
-        (!s || low(`${p.title} ${p.lead} ${p.description}`).includes(s)),
+        mosmi(q, p.title, p.lead, p.description),
     )
   }, [projects, dir, st, q])
 

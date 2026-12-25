@@ -35,7 +35,7 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
 
   const name = str(fd.get('name'))
   const phone = str(fd.get('phone'))
-  const place = str(fd.get('place'))
+  const place = str(fd.get('place')) === 'boshqa' ? str(fd.get('placeOther')) : str(fd.get('place'))
   const about = str(fd.get('about')).slice(0, 1000)
   const { TIMES } = await getVolSahifa()
   const time = TIMES.includes(str(fd.get('time'))) ? str(fd.get('time')) : ''

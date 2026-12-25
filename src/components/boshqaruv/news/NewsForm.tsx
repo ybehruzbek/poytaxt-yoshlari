@@ -149,7 +149,7 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
         router.replace(`/boshqaruv/yangiliklar/${r.id}`)
       } else router.refresh()
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
     [id, saving, status, router],
   )
 

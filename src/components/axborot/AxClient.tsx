@@ -1,6 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element -- galereya suratlari statik webp; CMS ulanganda next/image ga ötadi */
+import { mosmi } from '@/lib/qidir'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { MoreToggle } from '@/components/site/MoreToggle'
@@ -235,10 +236,10 @@ export function Pills({
 export function Search({ target, placeholder }: { target: string; placeholder: string }) {
   const [q, setQ] = useState('')
   useEffect(() => {
-    const s = q.trim().toLowerCase()
+    const s = q.trim()
     document.getElementById(target)?.classList.toggle('is-f2', !!s)
     document.querySelectorAll<HTMLElement>(`#${target} [data-q]`).forEach((el) => {
-      el.classList.toggle('ax-off', !!s && !el.dataset.q!.toLowerCase().includes(s))
+      el.classList.toggle('ax-off', !mosmi(s, el.dataset.q))
     })
   }, [q, target])
   return (

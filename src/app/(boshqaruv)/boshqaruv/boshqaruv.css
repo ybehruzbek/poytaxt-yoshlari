@@ -3332,8 +3332,11 @@ a.drow:hover {
   background: var(--line);
   color: var(--brown);
 }
-.toolbar .azolar__f .select {
-  max-width: 230px;
+.toolbar .azolar__f .pk:first-of-type {
+  width: 230px;
+}
+.toolbar .azolar__f .pk:first-of-type .pk-pop {
+  width: min(420px, calc(100vw - 40px));
 }
 .toolbar .azolar__f .field-search {
   min-width: 260px;
@@ -3358,7 +3361,7 @@ a.drow:hover {
 }
 @media (max-width: 720px) {
   .toolbar .azolar__f > *,
-  .toolbar .azolar__f .select {
+  .toolbar .azolar__f .pk {
     flex: 1 1 100%;
     max-width: none;
   }

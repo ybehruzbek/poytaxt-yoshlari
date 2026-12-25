@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useMemo, useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 
 import { type MemberField, type MemberState, submitMembership } from '@/app/(frontend)/actions/membership'
 import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
@@ -9,7 +9,7 @@ import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 import { TelegramTasdiq } from '../telegram/TelegramTasdiq'
-import { Qidiruv } from './Qidiruv'
+import { type Hudud, JoyMaydoni } from './Joy'
 import { SuratNamuna } from './SuratNamuna'
 
 // yoshi to‘g‘ri kelmaydiganlar ham haqiqiy yilini tanlab, sababini ko‘radi
@@ -122,46 +122,6 @@ export function SuratField({ err, majburiy }: { err?: string; majburiy?: boolean
   )
 }
 
-export type Hudud = { hudud: string; ott: string[] }
-
-/** O‘qish yoki ish joyi: butun respublika OTTlari ichidan qidirib tanlanadi; ro‘yxatda bo‘lmasa, nomi yoziladi */
-function PlaceField({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: string; tozala: () => void }) {
-  const [v, setV] = useState('')
-  const id = useId()
-  const variantlar = useMemo(() => ottlar.flatMap((x) => x.ott.map((o) => ({ v: o, izoh: x.hudud }))), [ottlar])
-  return (
-    <div className="az-joy" data-maydon="place">
-      <div className="az-field">
-        <label htmlFor={id}>
-          <span>
-            O‘qish yoki ish joyi <i aria-hidden="true">*</i>
-          </span>
-        </label>
-        <Qidiruv
-          id={id}
-          name="place"
-          variantlar={variantlar}
-          boshqa="Ro‘yxatda yo‘q: boshqa ta’lim muassasasi yoki ish joyi"
-          xato={!!err && v !== 'boshqa'}
-          onTanla={(x) => {
-            setV(x)
-            tozala()
-          }}
-        />
-      </div>
-      {v === 'boshqa' && (
-        <label className="az-field">
-          <span>
-            Ta’lim muassasasi yoki ish joyining nomi <i aria-hidden="true">*</i>
-          </span>
-          <input name="placeOther" required maxLength={200} aria-invalid={err ? true : undefined} />
-        </label>
-      )}
-      {err && <small className="az-err">{err}</small>}
-    </div>
-  )
-}
-
 /* ---------------- Onlayn ariza ---------------- */
 export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud[]; ustavHref: string; guvohnomaHref: string }) {
   const [state, setState] = useState<MemberState | null>(null)
@@ -252,7 +212,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
         </select>
         {err('citizenship') && <small className="az-err">{err('citizenship')}</small>}
       </label>
-      <PlaceField ottlar={ottlar} err={err('place')} tozala={() => state?.errors?.place && setState({ ...state, errors: { ...state.errors, place: undefined } })} />
+      <JoyMaydoni ottlar={ottlar} err={err('place')} tozala={() => state?.errors?.place && setState({ ...state, errors: { ...state.errors, place: undefined } })} />
       <div className="az-row">
         {matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
         {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}

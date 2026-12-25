@@ -1,5 +1,6 @@
 'use client'
 
+import { mosmi, qisqartma } from '@/lib/qidir'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { Icon } from '../Icon'
@@ -74,7 +75,7 @@ export function Tanlov({ id, value, onChange, options, empty, ariaLabel, invalid
   useDismiss(open, box, close)
 
   const searchable = all.length > 8
-  const shown = q ? all.filter((o) => o.t.toLowerCase().includes(q.toLowerCase())) : all
+  const shown = q ? all.filter((o) => mosmi(q, o.t, o.hint) || qisqartma(q, o.t)) : all
   const cur = all.find((o) => o.v === value)
 
   const openList = () => {

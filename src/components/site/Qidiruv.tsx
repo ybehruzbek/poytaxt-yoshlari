@@ -1,5 +1,6 @@
 'use client'
 
+import { lotin, mosmi, tekis } from '@/lib/qidir'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -34,9 +35,6 @@ const TEZKOR = [
   '/faoliyat/tanlovlar',
   '/biz-haqimizda/yetakchilik-maktabi',
 ].flatMap((h) => SAHIFALAR.find((s) => s.href === h) ?? [])
-
-/** Solishtirish uchun: tutuq belgisi va apostrof turlari farq qilmaydi */
-const tekis = (s: string) => s.toLocaleLowerCase('uz').replace(/[‘’ʻʼ'`]/g, '')
 
 /** Topilgan qismni ajratib ko'rsatadi */
 function Belgi({ s, q }: { s: string; q: string }): ReactNode {
@@ -147,8 +145,8 @@ export function Qidiruv({ locale }: { locale: Locale }) {
     }
   }, [open])
 
-  // yangi alifboda yoki oddiy apostrof bilan yozilsa ham bazadagi joriy alifboga mos keladi
-  const s = toJoriyAlifbo(q.trim())
+  // yangi alifboda, kirillda yoki oddiy apostrof bilan yozilsa ham bazadagi joriy alifboga mos keladi
+  const s = toJoriyAlifbo(lotin(q.trim()))
   useEffect(() => {
     if (s.length < 2) return
     const ac = new AbortController()
@@ -191,8 +189,7 @@ export function Qidiruv({ locale }: { locale: Locale }) {
 
   const guruhlar = useMemo<Guruh[]>(() => {
     if (s.length < 2) return [{ nom: 'Ko‘p so‘raladigan bo‘limlar', items: TEZKOR }]
-    const n = tekis(s)
-    const mos = (x: Natija) => tekis(`${x.t} ${x.d ?? ''}`).includes(n)
+    const mos = (x: Natija) => mosmi(s, x.t, x.d)
     return [
       { nom: 'Sahifalar', items: SAHIFALAR.filter(mos).slice(0, 5) },
       { nom: 'Yangiliklar', items: yangilik.q === s ? yangilik.items : [] },

@@ -2,11 +2,9 @@
 
 import { useId, useMemo, useRef, useState } from 'react'
 
-export type Variant = { v: string; izoh?: string }
+import { mosmi, qisqartma } from '@/lib/qidir'
 
-const oddiy = (s: string) => s.toLowerCase().replace(/['‘’ʻʼ`´“”".,()]/g, '').replace(/[\s-]+/g, ' ').trim()
-/** Qisqartma: “Toshkent davlat yuridik universiteti” → tdyu */
-const qisqa = (s: string) => oddiy(s.replace(/ nomidagi /g, ' ')).split(' ').map((x) => x[0]).join('')
+export type Variant = { v: string; izoh?: string }
 
 /** Ro‘yxatdan qidirib tanlash: nomning istalgan qismi, hudud yoki qisqartma (TDYU) bo‘yicha. Tanlov `name` maydonida yuboriladi. */
 export function Qidiruv({ id, name, variantlar, boshqa, xato, onTanla }: { id: string; name: string; variantlar: Variant[]; boshqa?: string; xato?: boolean; onTanla?: (v: string) => void }) {
@@ -16,13 +14,12 @@ export function Qidiruv({ id, name, variantlar, boshqa, xato, onTanla }: { id: s
   const [faol, setFaol] = useState(0)
   const royxat = useRef<HTMLUListElement>(null)
   const lid = useId()
-  const indeks = useMemo(() => variantlar.map((x) => ({ x, q: oddiy(`${x.v} ${x.izoh ?? ''}`), k: qisqa(x.v) })), [variantlar])
-
-  const s = tanlangan ? '' : oddiy(matn)
-  const topilgan: { v: string; t: string; izoh?: string }[] = indeks
-    .filter((i) => !s || s.split(' ').every((w) => i.q.includes(w)) || (s.length > 1 && i.k.startsWith(s.replace(/ /g, ''))))
-    .map(({ x }) => ({ v: x.v, t: x.v, izoh: x.izoh }))
-  if (boshqa) topilgan.push({ v: 'boshqa', t: boshqa })
+  const s = tanlangan ? '' : matn
+  const topilgan = useMemo<{ v: string; t: string; izoh?: string }[]>(() => {
+    const aniq = variantlar.filter((x) => qisqartma(s, x.v)).sort((x, y) => x.v.length - y.v.length) // qisqartma birinchi chiqadi: avval OTTning o‘zi, keyin filiallari
+    const l = [...aniq, ...variantlar.filter((x) => !aniq.includes(x) && mosmi(s, x.v, x.izoh))].map((x) => ({ v: x.v, t: x.v, izoh: x.izoh }))
+    return boshqa ? [...l, { v: 'boshqa', t: boshqa }] : l
+  }, [s, variantlar, boshqa])
 
   const siljit = (n: number) => {
     setFaol(n)

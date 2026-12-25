@@ -1,6 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element -- kanal posterlari; CMS ulanganda next/image ga o'tadi */
+import { mosmi } from '@/lib/qidir'
 import { useMemo, useState } from 'react'
 
 import type { Announce } from './types'
@@ -8,7 +9,6 @@ import { fmtDate, TG } from './types'
 import { More } from '@/components/site/MoreBtn'
 import { MoreToggle } from '@/components/site/MoreToggle'
 
-const low = (s: string) => s.toLocaleLowerCase('uz')
 
 /** Eʼlon turi — sarlavha va matndagi kalit sözlardan aniqlanadi */
 const TURLAR = [
@@ -45,12 +45,11 @@ export function AnnounceList({ items }: { items: Announce[] }) {
   const [limit, setLimit] = useState(24)
 
   const list = useMemo(() => {
-    const s = low(q.trim())
     return items.filter(
       (e) =>
         (year === 'all' || e.date.startsWith(year)) &&
         (tur === 'all' || turi(e) === tur) &&
-        (!s || low(`${e.title} ${e.text}`).includes(s)),
+        mosmi(q, e.title, e.text),
     )
   }, [items, year, tur, q])
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { type Hudud, JoyMaydoni } from '@/components/azolik/Joy'
 import { createContext, useContext, useRef, useState, useTransition, type ReactNode } from 'react'
 
 import { More } from '@/components/site/MoreBtn'
@@ -198,7 +199,7 @@ function Quiz({ onPick }: { onPick: (id: string) => void }) {
 }
 
 /* ---------- 3. Ariza şakli ---------- */
-function VolForm({ picked, setPicked }: { picked: string[]; setPicked: (v: string[]) => void }) {
+function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (v: string[]) => void; ottlar: Hudud[] }) {
   const DIRS = useContext(DirsCtx)
   const { LAW, TIMES } = useContext(PageCtx)
   const [state, setState] = useState<VolState | null>(null)
@@ -289,18 +290,7 @@ function VolForm({ picked, setPicked }: { picked: string[]; setPicked: (v: strin
           {err('phone') && <small className="az-err">{err('phone')}</small>}
         </label>
       </div>
-      <label className="az-field">
-        <span>
-          O‘qish yoki ish joyi <i aria-hidden="true">*</i>
-        </span>
-        <input
-          name="place"
-          required
-          maxLength={200}
-          aria-invalid={err('place') ? true : undefined}
-        />
-        {err('place') && <small className="az-err">{err('place')}</small>}
-      </label>
+      <JoyMaydoni ottlar={ottlar} err={err('place')} tozala={() => state?.errors?.place && setState({ ...state, errors: { ...state.errors, place: undefined } })} />
       <fieldset className="vl-pick">
         <legend>
           Yo‘nalishlar <i aria-hidden="true">*</i>
@@ -381,7 +371,7 @@ function VolForm({ picked, setPicked }: { picked: string[]; setPicked: (v: strin
  * yönaliş yoki test natijasidan “Ariza beriş” bosilsa, şaklda şu yönaliş belgilanib, şaklga ötiladi.
  * `steps` — test va şakl orasidagi “Volontyor böliş tartibi” bölimi (server komponent).
  */
-export function VolInteractive({ steps, dirs, page }: { steps: ReactNode; dirs: VolDir[]; page: Page }) {
+export function VolInteractive({ steps, dirs, page, ottlar }: { steps: ReactNode; dirs: VolDir[]; page: Page; ottlar: Hudud[] }) {
   const [picked, setPicked] = useState<string[]>([])
   const formRef = useRef<HTMLElement>(null)
   const pick = (id: string) => {
@@ -418,7 +408,7 @@ export function VolInteractive({ steps, dirs, page }: { steps: ReactNode; dirs: 
               ishtirok etadi.
             </p>
           </div>
-          <VolForm picked={picked} setPicked={setPicked} />
+          <VolForm picked={picked} setPicked={setPicked} ottlar={ottlar} />
         </div>
       </section>
     </DirsCtx.Provider>

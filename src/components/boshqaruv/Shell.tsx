@@ -1,5 +1,6 @@
 'use client'
 
+import { mosmi } from '@/lib/qidir'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -191,11 +192,7 @@ function SearchDialog({ menu, pinned, onClose }: { menu: MenuGroup[]; pinned: Pi
     return out
   }, [menu, pinned])
 
-  const norm = (s: string) => s.toLocaleLowerCase('uz').replace(/[ʼ'‘’]/g, '')
-  const list = useMemo(() => {
-    const n = norm(q.trim())
-    return n ? all.filter((a) => norm(`${a.t} ${a.grp}`).includes(n)) : all
-  }, [q, all])
+  const list = useMemo(() => all.filter((a) => mosmi(q, a.t, a.grp)), [q, all])
 
   useEffect(() => ref.current?.focus(), [])
 

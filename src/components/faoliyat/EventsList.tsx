@@ -1,6 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element -- kanal suratlari; CMS ulanganda next/image ga o'tadi */
+import { mosmi } from '@/lib/qidir'
 import { useMemo, useState } from 'react'
 
 import type { Ev } from './types'
@@ -8,7 +9,6 @@ import { type DirSlug, fmtDate, TG } from './types'
 import { More } from '@/components/site/MoreBtn'
 import { MoreToggle } from '@/components/site/MoreToggle'
 
-const low = (s: string) => s.toLocaleLowerCase('uz')
 
 /** Tadbirlar arxivi: yil, yönaliş va qidiruv böyiça saralaş; har bir tadbir kanaldagi asl postga olib boradi */
 export function EventsList({
@@ -28,12 +28,11 @@ export function EventsList({
   const [limit, setLimit] = useState(24)
 
   const list = useMemo(() => {
-    const s = low(q.trim())
     return events.filter(
       (e) =>
         (year === 'all' || e.date.startsWith(year)) &&
         (dir === 'all' || e.dir === dir) &&
-        (!s || low(`${e.title} ${e.place} ${e.summary}`).includes(s)),
+        mosmi(q, e.title, e.place, e.summary),
     )
   }, [events, year, dir, q])
 

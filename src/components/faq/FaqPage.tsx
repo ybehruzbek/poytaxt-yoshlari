@@ -1,5 +1,6 @@
 'use client'
 
+import { mosmi } from '@/lib/qidir'
 import Link from 'next/link'
 import { type ReactNode, useState } from 'react'
 
@@ -8,7 +9,6 @@ import { More } from '@/components/site/MoreBtn'
 import { type Faq, FAQ_CATS, type FaqCat } from './data'
 import { FaqItem } from './FaqItem'
 
-const low = (s: string) => s.toLocaleLowerCase('uz')
 
 /**
  * “Köp beriladigan savollar” sahifasi: mavzu böyiça saralaş (son bilan), qidiruv,
@@ -17,11 +17,10 @@ const low = (s: string) => s.toLocaleLowerCase('uz')
 export function FaqPage({ crumbs, base, faqs: FAQ }: { crumbs: ReactNode; base: string; faqs: Faq[] }) {
   const [cat, setCat] = useState<'all' | FaqCat>('all')
   const [q, setQ] = useState('')
-  const s = low(q.trim())
   const list = FAQ.filter(
     (f) =>
       (cat === 'all' || f.cat === cat) &&
-      (!s || low([f.q, ...f.a, ...(f.li ?? [])].join(' ')).includes(s)),
+      mosmi(q, f.q, ...f.a, ...(f.li ?? [])),
   )
 
   return (

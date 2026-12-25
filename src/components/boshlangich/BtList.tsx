@@ -1,6 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element -- yetakçilar suratlari; CMS ulanganda next/image ga o'tadi */
+import { mosmi, qisqartma } from '@/lib/qidir'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
@@ -25,7 +26,6 @@ const FILTERS: Array<{ k: 'all' | OtmType; t: string }> = [
   { k: 'nodavlat', t: 'Nodavlat oliy ta’lim tashkilotlari' },
 ]
 
-const low = (s: string) => s.toLocaleLowerCase('uz')
 
 const Ghost = ({ className }: { className: string }) => (
   <svg className={className} viewBox="0 0 120 150" aria-hidden="true">
@@ -85,11 +85,10 @@ export function BtList({ otms, base }: { otms: Otm[]; base: string }) {
   const [shown, setShown] = useState(STEP)
 
   const list = useMemo(() => {
-    const s = low(q.trim())
     return otms.filter(
       (o) =>
         (type === 'all' || o.type === type) &&
-        (!s || low(o.otm).includes(s) || (o.leader && low(o.leader.name).includes(s))),
+        (mosmi(q, o.otm, o.leader?.name) || qisqartma(q, o.otm)),
     )
   }, [otms, type, q])
   const led = list.filter((o) => o.leader)

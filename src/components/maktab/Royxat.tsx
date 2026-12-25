@@ -1,5 +1,6 @@
 'use client'
 
+import { mosmi, qisqartma } from '@/lib/qidir'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
@@ -11,16 +12,14 @@ import { Tarmoqlar } from './Tarmoqlar'
 
 type Filtr = 'all' | 'rais' | Soha
 const mos = (x: Shaxs, f: Filtr) => f === 'all' || (f === 'rais' ? !!x.rais : x.soha === f)
-const low = (s: string) => s.toLocaleLowerCase('uz')
 
 /** Soha bo'yicha saralash va qidiruv bilan kartalar; kartaning markazi — yetakchilikdan bugungi lavozimgacha yo'l */
 export function Royxat({ items, base }: { items: Shaxs[]; base: string }) {
   const [soha, setSoha] = useState<Filtr>('all')
   const [q, setQ] = useState('')
   const list = useMemo(() => {
-    const s = low(q.trim())
     return items.filter(
-      (x) => mos(x, soha) && (!s || low(`${x.name} ${x.otm} ${x.hozir}`).includes(s)),
+      (x) => mos(x, soha) && (mosmi(q, x.name, x.otm, x.hozir) || qisqartma(q, x.otm)),
     )
   }, [items, soha, q])
 

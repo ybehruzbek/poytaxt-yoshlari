@@ -8,6 +8,7 @@ import { fakultetTogri } from '@/lib/guvohnoma/lavozim'
 import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, vakolatOxiri, yosh, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { a4Pdf, kartaPdf } from '@/lib/guvohnoma/pdf'
 import { qrKod } from '@/lib/guvohnoma/qr'
+import { mosmi, qisqartma } from '@/lib/qidir'
 import { oziningRaqami, raqamYozilgan } from '@/lib/tgchat/telefon'
 import { storiBelgisi, storiIzohi } from '@/lib/tgchat/stori'
 import { kalitYop } from '@/lib/tgchat/yop'
@@ -74,6 +75,23 @@ describe('telefon raqami', () => {
     expect(qidiruvMatni('@nom')).toBe('nom')
     expect(qidiruvMatni('Ali Valiyev')).toBe('Ali Valiyev')
   })
+})
+
+describe('qidiruv', () => {
+  it('apostrof, alifbo, so‘z tartibi va x/h farq qilmaydi', () => {
+    const t = 'Samarqand davlat tibbiyot universiteti, Bo‘ston Xolmatov'
+    for (const q of ['', '  ', 'tibbiyot samarqand', "bo'ston", 'boston', 'холматов', 'Böston', 'holmatov', 'SAMARQAND']) expect(mosmi(q, t)).toBe(true)
+    expect(mosmi('samarqand yuridik', t)).toBe(false)
+    expect(mosmi('чирчиқ', 'Chirchiq davlat pedagogika universiteti')).toBe(true)
+  })
+  it('qisqartma', () => {
+    expect(qisqartma('TDYU', 'Toshkent davlat yuridik universiteti')).toBe(true)
+    expect(qisqartma('SamDU', 'Sharof Rashidov nomidagi Samarqand davlat universiteti')).toBe(true)
+    expect(qisqartma('ozmu', 'Mirzo Ulug‘bek nomidagi O‘zbekiston Milliy universiteti')).toBe(true)
+    expect(qisqartma('ТАТУ', 'Muhammad al-Xorazmiy nomidagi Toshkent axborot texnologiyalari universiteti')).toBe(true)
+    expect(qisqartma('tdyu', 'Toshkent davlat iqtisodiyot universiteti')).toBe(false)
+  })
+  it('panel qidiruvi: apostrofning istalgan turi', () => expect(qidiruvMatni("Jo'rayev")).toBe('Jo_rayev'))
 })
 
 describe('stori izohi', () => {

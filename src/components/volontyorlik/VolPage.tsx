@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- Kengaş kanalidagi tadbir suratlari */
+import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import type { ReactNode } from 'react'
 
 import { fmtDate, TG } from '@/components/faoliyat/types'
@@ -53,7 +54,7 @@ export async function VolPage({ crumbs, projectHref, locale = 'uz' }: { crumbs: 
           </ul>
         </div>
       </header>
-      <VolInteractive steps={steps} dirs={await getVolDirs(locale)} page={{ LAW, QUIZ: V.QUIZ, TIMES: V.TIMES }} />
+      <VolInteractive steps={steps} dirs={await getVolDirs(locale)} page={{ LAW, QUIZ: V.QUIZ, TIMES: V.TIMES }} ottlar={await ottlarRoyxati()} />
       <section className="sec">
         <div className="wrap">
           <div className="sec-head">

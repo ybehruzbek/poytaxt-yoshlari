@@ -6,8 +6,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { OTTLAR } from '@/config/ottlar'
-import { getOtts } from '@/lib/cms/biz'
+import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { getAzolik } from '@/lib/cms/sahifalar'
 
 import { OnlineForm } from './Client'
@@ -17,12 +16,6 @@ type P = { L: (h: string) => string; crumbs: ReactNode }
 
 /** Butun respublika OTTlari hududlar bo‘yicha; Toshkent shahriga admin paneldagi OTTlar ham qo‘shiladi.
  * Faqat nomlar olinadi (yetakchilarning aloqa ma’lumotlari mijozga yuborilmaydi). */
-const ottNames = async () => {
-  const cms = (await getOtts()).map((o) => o.otm)
-  const tartib = (l: string[]) => [...new Set(l)].sort((a, b) => a.localeCompare(b, 'uz'))
-  return OTTLAR.map((h, i) => ({ hudud: h.hudud, ott: tartib(i === 0 ? [...cms, ...h.ott] : h.ott) }))
-}
-
 export async function AzolikPage({ L, crumbs }: P) {
   const A = await getAzolik(L('').split('/')[1] || 'uz')
   return (
@@ -41,7 +34,7 @@ export async function AzolikPage({ L, crumbs }: P) {
             <Conditions L={L} CONDITIONS={A.CONDITIONS} />
           </div>
           <div className="az-f">
-            <OnlineForm ottlar={await ottNames()} ustavHref={L('/hujjatlar/normativ/ustav')} guvohnomaHref={L('/guvohnoma')} />
+            <OnlineForm ottlar={await ottlarRoyxati()} ustavHref={L('/hujjatlar/normativ/ustav')} guvohnomaHref={L('/guvohnoma')} />
           </div>
           <div className="az-b">
             <h2 className="h2">A’zo bo‘lish tartibi</h2>

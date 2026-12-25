@@ -1,3 +1,5 @@
+import { lotin } from './qidir'
+
 /**
  * Telefon raqami bitta shaklda: bazada +998901234567, ekranda +998 90 123 45 67.
  * O‘zbekiston raqami kodsiz (90 123 45 67) yoki 0 bilan yozilsa ham qabul qilinadi; xorijiy raqam “+” bilan yoziladi.
@@ -22,8 +24,8 @@ export function telefonKorinish(xom: string | null | undefined): string {
   return m ? `+998 ${m[1]} ${m[2]} ${m[3]} ${m[4]}`.replace(/ /g, '\u00a0') : (n ?? xom ?? '')
 }
 
-/** Paneldagi qidiruv: “90 123 45 67” kabi yozilgan raqam bazadagi shaklga, “@nom” esa nomga keltiriladi */
+/** Paneldagi qidiruv: “90 123 45 67” kabi yozilgan raqam bazadagi shaklga, “@nom” esa nomga keltiriladi; kirill lotinga o‘giriladi, apostrofning istalgan turi mos keladi (_ — SQL’da bitta istalgan belgi) */
 export function qidiruvMatni(q: string): string {
   const t = q.trim().replace(/^@/, '')
-  return /^\+?[\d\s()]+$/.test(t) && t.replace(/\D/g, '').length >= 4 ? t.replace(/[\s()]/g, '') : t
+  return /^\+?[\d\s()]+$/.test(t) && t.replace(/\D/g, '').length >= 4 ? t.replace(/[\s()]/g, '') : lotin(t).replace(/['‘’ʻʼ`´]/g, '_')
 }
