@@ -119,3 +119,30 @@
 .tg-t small.tg-t__x {
   color: #b4361a;
 }
+
+/* kanalga obuna */
+.tg-t__kanal {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--yellow);
+  border-radius: 18px;
+  font: 400 15px/1.5 var(--f-body);
+  color: var(--navy);
+}
+.tg-t__kanal.is-bor {
+  border-color: var(--green);
+}
+.tg-t__kanal p {
+  margin: 0;
+}
+.tg-t__tek {
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 1.5px solid var(--navy);
+  border-radius: 18px;
+  background: none;
+  font: 700 15px/1.2 var(--f-body);
+  color: var(--navy);
+  cursor: pointer;
+}

@@ -3482,6 +3482,10 @@ export interface Aloqa {
  */
 export interface AzolikSahifa {
   id: number;
+  /**
+   * Kanal — “Ijtimoiy tarmoqlar”dagi Telegram havolasi. Bot shu kanalda administrator bo‘lishi kerak.
+   */
+  obunaShart?: boolean | null;
   conditions?:
     | {
         k: string;
@@ -4292,6 +4296,7 @@ export interface AloqaSelect<T extends boolean = true> {
  * via the `definition` "azolik-sahifa_select".
  */
 export interface AzolikSahifaSelect<T extends boolean = true> {
+  obunaShart?: T;
   conditions?:
     | T
     | {

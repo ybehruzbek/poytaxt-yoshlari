@@ -17,6 +17,7 @@ import { isJins } from '@/lib/shaxs'
 import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+import { obunaHolati } from '@/lib/tgchat/obuna'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
@@ -69,6 +70,10 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   // bot ulangan bo‘lsa, Telegram tasdig‘i majburiy: guvohnoma darhol berilgani uchun soxta arizalarni cheklaydi
   const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
   if (botYoqilgan() && !tgTasdiq) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
+  if (tgTasdiq) {
+    const o = await obunaHolati(tgTasdiq.chat)
+    if (o.shart && !o.obuna) errors.telegram = `Guvohnoma olish uchun ${o.nom} Telegram kanaliga obuna bo‘ling.`
+  }
   if (fd.get('agree') !== 'on') errors.agree = 'Ustav bilan tanishganingizni tasdiqlang.'
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
 

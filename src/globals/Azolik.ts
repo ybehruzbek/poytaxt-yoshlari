@@ -21,6 +21,13 @@ export const AzolikSahifa: GlobalConfig = {
   hooks: yangilashGlobal(['/boglanish/azo-bolish']),
   fields: [
     {
+      name: 'obunaShart',
+      label: 'Guvohnoma olish uchun Telegram kanalga obuna shart',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { description: 'Kanal — “Ijtimoiy tarmoqlar”dagi Telegram havolasi. Bot shu kanalda administrator bo‘lishi kerak.' },
+    },
+    {
       name: 'conditions',
       label: 'Kim a’zo bo‘lishi mumkin (shartlar)',
       type: 'array',

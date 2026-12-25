@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react'
 
-import { tgBoshlash, tgTekshirish } from '@/app/(frontend)/actions/telegram'
+import { tgBoshlash, tgObuna, tgTekshirish } from '@/app/(frontend)/actions/telegram'
 import { safeCall } from '@/lib/net'
 
 import './telegram.css'
@@ -19,12 +19,13 @@ const Belgi = () => (
  * Telegram hisobini tasdiqlash: bot ochiladi → “Start” → telefon raqami tugma orqali yuboriladi → kelgan kod shu yerga yoziladi.
  * Tasdiqlangach, shaklga `tgToken` maydoni qo‘shiladi. Bot ulanmagan bo‘lsa, hech narsa ko‘rinmaydi.
  */
-export function TelegramTasdiq({ majburiy, err, izoh }: { majburiy?: boolean; err?: string; izoh: string }) {
+export function TelegramTasdiq({ majburiy, err, izoh, obuna }: { majburiy?: boolean; err?: string; izoh: string; obuna?: boolean }) {
   const [yoqilgan, setYoqilgan] = useState(false)
   const [havola, setHavola] = useState<{ token: string; url: string } | null>(null)
   const [kod, setKod] = useState('')
   const [kim, setKim] = useState('')
   const [xato, setXato] = useState('')
+  const [kanal, setKanal] = useState<{ obuna: boolean; nom: string; url: string } | null>(null)
   const [pending, start] = useTransition()
   const quti = useRef<HTMLDivElement>(null)
 
@@ -61,9 +62,18 @@ export function TelegramTasdiq({ majburiy, err, izoh }: { majburiy?: boolean; er
       if (!havola) return
       setXato('')
       const r = await safeCall(() => tgTekshirish(havola.token, k), { ok: false as const, xato: ALOQA })
-      if (r.ok) setKim(r.kim)
-      else setXato(r.xato)
+      if (!r.ok) return setXato(r.xato)
+      setKim(r.kim)
+      if (obuna) await obunaSora(havola.token)
     })
+
+  // a’zolik arizasida: hisob tasdiqlangach, kanalga obunasi ham tekshiriladi
+  const obunaSora = async (token: string, qayta = false) => {
+    const o = await safeCall(() => tgObuna(token), { xato: ALOQA })
+    if ('xato' in o) return setXato(o.xato)
+    setKanal(o.shart ? o : null)
+    setXato(qayta && o.shart && !o.obuna ? 'Obuna topilmadi. Kanalda “Qo‘shilish” tugmasini bosib, qayta tekshiring.' : '')
+  }
 
   return (
     <div className="tg-t" ref={quti} data-maydon="telegram">
@@ -84,6 +94,8 @@ export function TelegramTasdiq({ majburiy, err, izoh }: { majburiy?: boolean; er
                 onClick={() => {
                   setKim('')
                   setHavola(null)
+                  setKanal(null)
+                  setXato('')
                 }}
               >
                 O‘zgartirish
@@ -136,7 +148,29 @@ export function TelegramTasdiq({ majburiy, err, izoh }: { majburiy?: boolean; er
               </button>
             </div>
           )}
-          {(xato || (err && !havola)) && (
+          {kim && kanal && (
+            <div className={kanal.obuna ? 'tg-t__kanal is-bor' : 'tg-t__kanal'} role="status">
+              {kanal.obuna ? (
+                <span>
+                  <b>{kanal.nom}</b> kanaliga obuna tasdiqlandi
+                </span>
+              ) : (
+                <>
+                  <p>
+                    Guvohnoma olish uchun <b>{kanal.nom}</b> Telegram kanalimizga obuna bo‘ling.
+                  </p>
+                  <a className="tg-t__b" href={kanal.url} target="_blank" rel="noopener noreferrer">
+                    <Belgi />
+                    Kanalga o‘tish
+                  </a>
+                  <button type="button" className="tg-t__tek" disabled={pending} onClick={() => start(() => obunaSora(havola?.token ?? '', true))}>
+                    {pending ? 'Tekshirilmoqda…' : 'Obunani tekshirish'}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+          {(xato || (err && (!havola || (kim && !kanal?.obuna)))) && (
             <small className="tg-t__x" role="alert">
               {xato || err}
             </small>
