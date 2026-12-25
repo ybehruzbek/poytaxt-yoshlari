@@ -102,7 +102,7 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
       overrideAccess: true,
     })
     const no = `V-${new Date().getFullYear()}-${String(doc.id).padStart(5, '0')}`
-    if (tg) after(() => xabarBer(tg.chat.id, `Volontyorlikka arizangiz Kengashga yuborildi. Ariza raqami: ${no}. Ko‘rib chiqish natijasi shu yerga keladi.`))
+    if (tg) after(() => xabarBer(tg.chat.id, `Volontyorlikka arizangiz Kengashga yuborildi. Ariza raqami: ${no}. Kengash mutaxassisi telefon orqali Siz bilan bog‘lanadi. Arizangiz tasdiqlansa, volontyorlarning yopiq guruhiga qo‘shilish havolasi shu yerga keladi.`))
     return { ok: true, no, message: 'Arizangiz qabul qilindi.' }
   } catch (err) {
     logError('volontyorlik', err)

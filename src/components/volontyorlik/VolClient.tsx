@@ -226,7 +226,8 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
         )}
         <p>
           Kengash mutaxassisi ko‘rsatilgan telefon raqami orqali siz bilan bog‘lanib, suhbat vaqtini
-          kelishib oladi. Ko‘rib chiqish natijasi Telegram orqali yuboriladi.
+          kelishib oladi. Arizangiz tasdiqlansa, volontyorlarning yopiq guruhiga qo‘shilish havolasi
+          Telegramingizga yuboriladi.
         </p>
       </div>
     )
