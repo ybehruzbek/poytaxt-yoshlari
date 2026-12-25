@@ -9,7 +9,7 @@ import { darajaNomi, isDaraja } from '@/lib/guvohnoma/daraja'
 import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
 import { isBand, isJins } from '@/lib/shaxs'
-import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
 import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
 
@@ -172,20 +172,37 @@ export async function suratniRadEt(id: number): Promise<R> {
   }
 }
 
-/** Guvohnomani bekor qilish yoki tiklash: QR tekshiruvida darhol ko‘rinadi */
-export async function setCertRevoked(id: number, bekor: boolean): Promise<R> {
-  if (!isId(id) || typeof bekor !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+/**
+ * Guvohnomani bekor qilish yoki tiklash: QR tekshiruvida darhol ko‘rinadi, bekor qilingani egasining botidan ham olib tashlanadi.
+ * `qayta` — ma’lumoti xato bo‘lgani uchun bekor qilinadi: egasi arizani qayta to‘ldirib, yangisini darhol oladi.
+ */
+export async function setCertRevoked(id: number, bekor: boolean, qayta = false): Promise<R> {
+  if (!isId(id) || typeof bekor !== 'boolean' || typeof qayta !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await staff()
   if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   const payload = await getPayloadClient()
   try {
-    const m = await payload.update({ collection: 'memberships', id, data: { certRevokedAt: bekor ? new Date().toISOString() : null }, depth: 0, user, overrideAccess: false })
-    if (typeof m.tgChat === 'number') {
-      const suhbat = m.tgChat
-      after(() => xabarBer(suhbat, bekor ? `${m.certNo}-raqamli guvohnomangiz bekor qilindi. Savolingiz bo‘lsa, shu yerga yozing.` : `${m.certNo}-raqamli guvohnomangiz qayta tiklandi.`))
+    if (!bekor) {
+      const e = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true })
+      const chat = typeof e.tgChat === 'number' ? e.tgChat : null
+      const yangi = chat && (await payload.find({ collection: 'memberships', where: { and: [{ id: { not_equals: id } }, { tgChat: { equals: chat } }, { certNo: { exists: true } }, { certRevokedAt: { exists: false } }] }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
+      if (yangi) return { ok: false, message: `Bu a’zo yangi guvohnoma olgan: ${yangi.certNo}. Bitta odamda ikkita guvohnoma bo‘lmaydi.` }
+    }
+    const m = await payload.update({ collection: 'memberships', id, data: { certRevokedAt: bekor ? new Date().toISOString() : null, certReissue: bekor && qayta }, depth: 0, user, overrideAccess: false })
+    const suhbat = typeof m.tgChat === 'number' ? m.tgChat : null
+    if (suhbat && m.certNo) {
+      const raqam = m.certNo
+      after(async () => {
+        if (!bekor) return void (await guvohnomaYubor(id, 'Guvohnomangiz qayta tiklandi.'))
+        await guvohnomaOchir(suhbat, raqam)
+        await (qayta
+          ? xabarBer(suhbat, `${raqam}-raqamli guvohnomangiz bekor qilindi. Siz yangi guvohnoma olishingiz mumkin.\n\nBuning uchun arizani qayta to‘ldiring, ma’lumotlaringizni to‘g‘ri yozing va shu Telegram hisobingizni tasdiqlang. Yangi guvohnomangiz shu yerga keladi.\n\nAriza: ${SITE}/uz/boglanish/azo-bolish`)
+          : xabarBer(suhbat, `${raqam}-raqamli guvohnomangiz bekor qilindi. Savolingiz bo‘lsa, shu yerga yozing.`))
+      })
     }
     refresh()
-    return { ok: true, message: bekor ? 'Guvohnoma bekor qilindi' : 'Guvohnoma tiklandi' }
+    const xabar = suhbat ? '. A’zoga xabar yuborildi, guvohnoma botdan olib tashlanmoqda' : '. A’zoda Telegram yo‘q, unga o‘zingiz xabar bering'
+    return { ok: true, message: bekor ? `Guvohnoma bekor qilindi${xabar}` : 'Guvohnoma tiklandi' }
   } catch {
     return { ok: false, message: 'Amalni bajarib bo‘lmadi.' }
   }

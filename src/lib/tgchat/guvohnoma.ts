@@ -1,5 +1,8 @@
 import 'server-only'
 
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+
 import sharp from 'sharp'
 
 import { FAYLLAR } from '@/lib/guvohnoma/chizish'
@@ -10,7 +13,7 @@ import { navbatda } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
 import { getSocials } from '@/lib/socials-server'
 
-import { botYoqilgan } from './api'
+import { botYoqilgan, tg } from './api'
 import { bosqichXabari } from './bosqich'
 import { storiBelgisi, storiIzohi, TARMOQ_XABARI, tarmoqTugmalari, type Tugma } from './stori'
 import { db, faylYubor, matnYubor } from './yozish'
@@ -58,5 +61,37 @@ export async function xabarBer(chatId: number, matn: string, tugmalar: Tugma[] =
     if (!c.blocked) await matnYubor(c, matn, undefined, tugmalar)
   } catch (e) {
     logError('telegram-xabar', e)
+  }
+}
+
+const BEKOR_RASM = path.join(process.cwd(), 'src/lib/guvohnoma/shablon/bekor.jpg')
+/**
+ * Bekor qilingan guvohnoma egasining suhbatidan olib tashlanadi: karta, PDF’lar va stori rasmi. Telegram 48 soatdan eski
+ * xabarni o‘chirishga ruxsat bermaydi — uning o‘rniga “Guvohnoma bekor qilingan” rasmi qo‘yiladi.
+ */
+export async function guvohnomaOchir(chatId: number, raqam: string): Promise<void> {
+  if (!botYoqilgan()) return
+  try {
+    const payload = await db()
+    const chat = await payload.findByID({ collection: 'tg-chats', id: chatId, depth: 0, overrideAccess: true })
+    const nomlar = [`guvohnoma-${raqam}.jpg`, `guvohnoma-${raqam}.pdf`, `guvohnoma-${raqam}-A4.pdf`, `stories-${raqam}.jpg`]
+    const r = await payload.find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chatId } }, { dir: { equals: 'out' } }, { fileName: { in: nomlar } }] }, limit: 100, depth: 0, pagination: false, overrideAccess: true })
+    for (const x of r.docs) {
+      const mid = Number(x.key?.split(':').at(-1))
+      if (!mid) continue
+      const ochdi = await tg('deleteMessage', { chat_id: chat.chatId, message_id: mid }).then(() => true, () => false)
+      if (!ochdi) {
+        const fd = new FormData()
+        fd.set('chat_id', chat.chatId)
+        fd.set('message_id', String(mid))
+        fd.set('media', JSON.stringify({ type: x.fileKind === 'rasm' ? 'photo' : 'document', media: 'attach://bekor', caption: `${raqam}-raqamli guvohnoma bekor qilingan.` }))
+        fd.set('bekor', new Blob([new Uint8Array(await readFile(BEKOR_RASM))], { type: 'image/jpeg' }), 'bekor-qilingan.jpg')
+        // odam xabarni o‘zi o‘chirgan bo‘lishi mumkin: qolganlari davom etadi
+        if (!(await tg('editMessageMedia', fd).then(() => true, () => false))) continue
+      }
+      await payload.update({ collection: 'tg-messages', id: x.id, data: { fileId: null, fileName: null, fileKind: null, text: `${raqam}-raqamli guvohnoma bekor qilingani uchun suhbatdan olib tashlandi.` }, overrideAccess: true })
+    }
+  } catch (e) {
+    logError('telegram-guvohnoma', e)
   }
 }

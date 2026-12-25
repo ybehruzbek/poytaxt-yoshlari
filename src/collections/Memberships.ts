@@ -127,6 +127,8 @@ export const Memberships: CollectionConfig = {
             { name: 'certRevokedAt', label: 'Bekor qilingan vaqti', type: 'date', admin: { readOnly: true } },
           ],
         },
+        // xato ma’lumot sababli bekor qilingan: egasi arizani qayta to‘ldirib, yangisini darhol oladi
+        { name: 'certReissue', type: 'checkbox', defaultValue: false, admin: { hidden: true } },
         // a’zoning shaxsiy sahifasi kaliti va QR koddagi tekshiruv kodi
         { name: 'certToken', type: 'text', unique: true, admin: { hidden: true } },
         { name: 'certCode', type: 'text', unique: true, admin: { hidden: true } },

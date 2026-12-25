@@ -20,6 +20,7 @@ import * as migration_20261225_115739_obuna_sharti from './20261225_115739_obuna
 import * as migration_20261225_120000_raqam_shakli from './20261225_120000_raqam_shakli';
 import * as migration_20261225_145751_yetakchi_jins_fuqarolik from './20261225_145751_yetakchi_jins_fuqarolik';
 import * as migration_20261225_152707_xodimlar_guruhi from './20261225_152707_xodimlar_guruhi';
+import * as migration_20261225_154151_guvohnoma_qayta from './20261225_154151_guvohnoma_qayta';
 
 export const migrations = [
   {
@@ -130,6 +131,11 @@ export const migrations = [
   {
     up: migration_20261225_152707_xodimlar_guruhi.up,
     down: migration_20261225_152707_xodimlar_guruhi.down,
-    name: '20261225_152707_xodimlar_guruhi'
+    name: '20261225_152707_xodimlar_guruhi',
+  },
+  {
+    up: migration_20261225_154151_guvohnoma_qayta.up,
+    down: migration_20261225_154151_guvohnoma_qayta.down,
+    name: '20261225_154151_guvohnoma_qayta'
   },
 ];

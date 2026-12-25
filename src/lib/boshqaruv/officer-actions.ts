@@ -8,7 +8,7 @@ import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { yangiRaqam } from '@/lib/guvohnoma/raqam'
 import { logError } from '@/lib/log-error'
-import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
 
 import { getPayloadClient, getUser } from './auth'
@@ -82,7 +82,12 @@ export async function bekorQil(id: number, bekor: boolean): Promise<R> {
   if (!o) return { ok: false, message: 'Guvohnoma topilmadi.' }
   if (typeof o.tgChat === 'number') {
     const suhbat = o.tgChat
-    after(() => xabarBer(suhbat, bekor ? `${o.certNo}-raqamli guvohnomangiz bekor qilindi. Savolingiz bo‘lsa, shu yerga yozing.` : `${o.certNo}-raqamli guvohnomangiz qayta tiklandi.`))
+    const raqam = o.certNo
+    after(async () => {
+      if (!bekor) return void (await guvohnomaYubor(id, 'Guvohnomangiz qayta tiklandi.', 'rahbar'))
+      if (raqam) await guvohnomaOchir(suhbat, raqam)
+      await xabarBer(suhbat, `${raqam}-raqamli guvohnomangiz bekor qilindi. Savolingiz bo‘lsa, shu yerga yozing.`)
+    })
   }
   refresh()
   return { ok: true, message: bekor ? 'Guvohnoma bekor qilindi' : 'Guvohnoma tiklandi' }

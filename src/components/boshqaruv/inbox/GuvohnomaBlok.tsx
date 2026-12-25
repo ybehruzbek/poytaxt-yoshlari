@@ -36,9 +36,9 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
       setSuratSora(false)
       router.refresh()
     })
-  const bekor = (v: boolean) =>
+  const bekor = (v: boolean, qayta = false) =>
     start(async () => {
-      const r = await setCertRevoked(id, v)
+      const r = await setCertRevoked(id, v, qayta)
       say(r.message, !r.ok)
       setSora(false)
       router.refresh()
@@ -116,12 +116,15 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
           </button>
         ) : sora ? (
           <span className="pub-confirm">
-            Guvohnoma bekor qilinsinmi?
+            Guvohnoma bekor qilinib, a’zoning botidan ham olib tashlanadi. Yangisini olishi mumkinmi?
+            <button type="button" className="btn btn-sm btn-primary" disabled={pending} onClick={() => bekor(true, true)}>
+              Ha, qayta olsin
+            </button>
             <button type="button" className="btn btn-sm btn-red" disabled={pending} onClick={() => bekor(true)}>
-              Ha, bekor qilish
+              Butunlay bekor qilish
             </button>
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSora(false)}>
-              Yo‘q
+              Ortga
             </button>
           </span>
         ) : (

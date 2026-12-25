@@ -205,3 +205,9 @@ Token bo‘lmasa, saytdagi Telegram tugmalari ko‘rinmaydi, arizalar odatdagide
 - Yangi yozuv bir daqiqa ichida boradi. Bir daqiqada bitta bo‘limga uchtadan ko‘p kelsa, bitta ro‘yxatga yig‘iladi.
 - Kunlik hisobot har kuni 20:00 da, haftalik hisobot dushanba 9:00 da boradi. Guruhda `/holat` va `/hafta` yozilsa, hisobot darhol keladi.
 - Guruhga ism, o‘qish yoki ish joyi va ariza turi boradi. Telefon, pochta, surat va murojaat matni yuborilmaydi: ular panelda ko‘riladi. Guruhga faqat ishonchli xodimlar qo‘shiladi.
+
+## Guvohnomani bekor qilish
+
+- **Ma’lumoti xato bo‘lsa:** a’zolik arizasida “Guvohnomani bekor qilish”, so‘ng “Ha, qayta olsin” bosiladi. Eski guvohnoma a’zoning botidan olib tashlanadi, unga qayta ariza havolasi boradi. Arizani shu Telegram hisobi bilan qayta to‘ldirsa, yangi raqamli guvohnomani darhol oladi.
+- **Butunlay bekor qilish:** guvohnoma botdan olib tashlanadi. Odam qayta ariza yuborsa, u “Tekshirish kerak” belgisi bilan keladi va qarorni administrator qabul qiladi.
+- Telegram 48 soatdan eski xabarni o‘chirishga ruxsat bermaydi: uning o‘rniga “Guvohnoma bekor qilingan” rasmi qo‘yiladi.

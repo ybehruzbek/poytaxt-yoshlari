@@ -22,12 +22,14 @@ type Arizachi = { lastName: string; firstName: string; birthDate: string }
 export async function takrorTop(payload: Payload, a: Arizachi, chat: number | undefined): Promise<Takror | null> {
   const or: Where[] = [{ birthDate: { equals: a.birthDate } }, ...(chat ? [{ tgChat: { equals: chat } }] : [])]
   const r = await payload.find({ collection: 'memberships', where: { and: [{ certNo: { exists: true } }, { or }] }, sort: '-createdAt', limit: 500, depth: 0, pagination: false, overrideAccess: true })
-  const odam = r.docs.filter((m) => birOdam(m, a))
-  const tg = chat ? r.docs.filter((m) => m.tgChat === chat) : []
   const bugun = bugunSana()
+  // “qayta olsin” deb bekor qilingan guvohnoma o‘z egasiga (shu Telegram hisobiga) to‘siq bo‘lmaydi
+  const l = r.docs.filter((m) => !(m.certReissue && chat && m.tgChat === chat && guvohnomaHolati(m, bugun) === 'bekor'))
+  const odam = l.filter((m) => birOdam(m, a))
+  const tg = chat ? l.filter((m) => m.tgChat === chat) : []
   const ozi = odam.find((m) => chat && m.tgChat === chat && guvohnomaHolati(m, bugun) === 'haqiqiy')
   if (ozi) return { tur: 'yangilash', m: ozi }
-  // bekor qilingan guvohnoma egasi ham qayta ariza bilan o‘zi yangisini ololmaydi
+  // butunlay bekor qilingan guvohnoma egasi qayta ariza bilan o‘zi yangisini ololmaydi
   const boshqa = odam.find((m) => guvohnomaHolati(m, bugun) === 'haqiqiy') ?? odam[0] ?? tg[0]
   return boshqa ? { tur: 'tekshir', m: boshqa } : null
 }

@@ -1329,6 +1329,7 @@ export interface Membership {
   certIssuedAt?: string | null;
   certValidUntil?: string | null;
   certRevokedAt?: string | null;
+  certReissue?: boolean | null;
   certToken?: string | null;
   certCode?: string | null;
   updatedAt: string;
@@ -2487,6 +2488,7 @@ export interface MembershipsSelect<T extends boolean = true> {
   certIssuedAt?: T;
   certValidUntil?: T;
   certRevokedAt?: T;
+  certReissue?: T;
   certToken?: T;
   certCode?: T;
   updatedAt?: T;
