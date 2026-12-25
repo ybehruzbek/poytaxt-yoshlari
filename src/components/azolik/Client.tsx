@@ -228,7 +228,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
         {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', ph: 'Abdulaziz o‘g‘li' })}
       </div>
       <SanaField err={yoshXato ?? err('birthDate')} azoYoshi={setYoshXato} />
-      <JinsMaydoni taxmin={taxmin} err={err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} />
+      <JinsMaydoni taxmin={taxmin} err={taxmin ? undefined : err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} />
       <label className="az-field">
         <span>
           Fuqaroligi <i aria-hidden="true">*</i>
