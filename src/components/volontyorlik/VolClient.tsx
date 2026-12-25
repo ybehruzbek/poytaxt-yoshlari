@@ -1,6 +1,7 @@
 'use client'
 
 import { type Hudud, JoyMaydoni } from '@/components/azolik/Joy'
+import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { createContext, useContext, useRef, useState, useTransition, type ReactNode } from 'react'
 
 import { More } from '@/components/site/MoreBtn'
@@ -204,6 +205,7 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
   const { LAW, TIMES } = useContext(PageCtx)
   const [state, setState] = useState<VolState | null>(null)
   const [pending, start] = useTransition()
+  const [tgSon, setTgSon] = useState(0)
   const err = (f: VolField) => state?.errors?.[f]
   const toggle = (id: string) =>
     setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])
@@ -222,7 +224,7 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
         )}
         <p>
           Kengash mutaxassisi ko‘rsatilgan telefon raqami orqali siz bilan bog‘lanib, suhbat vaqtini
-          kelishib oladi.
+          kelishib oladi. Ko‘rib chiqish natijasi Telegram orqali yuboriladi.
         </p>
       </div>
     )
@@ -234,7 +236,11 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
       onSubmit={(e) => {
         e.preventDefault()
         const fd = new FormData(e.currentTarget)
-        start(async () => setState(await safeCall(() => submitVolunteer(fd), { ok: false, message: NET_ERR })))
+        start(async () => {
+          const r = await safeCall(() => submitVolunteer(fd), { ok: false, message: NET_ERR })
+          setState(r)
+          if (r.errors?.telegram && fd.get('tgToken')) setTgSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
+        })
       }}
     >
       <p className="az-form-title">Volontyorlikka ariza</p>
@@ -326,6 +332,7 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
         <span>Tajriba va qiziqishlar</span>
         <textarea name="about" rows={3} maxLength={1000} />
       </label>
+      <TelegramTasdiq key={tgSon} majburiy err={err('telegram')} izoh="Telegram hisobingiz va telefon raqamingiz tasdiqlanadi. Ariza natijasi ham Telegramga keladi." />
       <input
         type="text"
         name="website"

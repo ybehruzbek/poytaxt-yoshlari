@@ -6,6 +6,7 @@ import { useState, useTransition } from 'react'
 
 import type { InboxItem } from '@/lib/boshqaruv/inbox'
 import { deleteInboxItem, saveInboxNote, setInboxStatus } from '@/lib/boshqaruv/inbox-actions'
+import { volontyorXabari } from '@/lib/boshqaruv/volontyor-actions'
 import type { StatusOpt } from '@/lib/boshqaruv/inbox-config'
 
 import { Icon } from '../Icon'
@@ -125,6 +126,27 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
             <Icon name="chat" size={16} />
             Telegramda javob berish: {item.suhbat.kim}
           </Link>
+        </div>
+      )}
+
+      {item.volontyor && status === 'qabul' && (
+        <div className="ix__block">
+          <h3>Qabul xabari va guruh havolasi</h3>
+          <p>{item.volontyor.yuborilgan ? `Telegram orqali yuborilgan: ${item.volontyor.yuborilgan}` : 'Hali yuborilmagan.'}</p>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                const r = await volontyorXabari(item.id).catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }))
+                say(r.message, !r.ok)
+                router.refresh()
+              })
+            }
+          >
+            {item.volontyor.yuborilgan ? 'Qayta yuborish' : 'Xabarni yuborish'}
+          </button>
         </div>
       )}
 

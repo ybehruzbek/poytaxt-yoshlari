@@ -2733,6 +2733,45 @@ select.inp {
 .ix__guv-bosh p {
   margin: 8px 0 0;
 }
+.guruh {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font-size: 14px;
+}
+.guruh__bosh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.guruh__bosh > div {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.guruh p {
+  margin: 0;
+  color: var(--muted);
+}
+.guruh ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+}
+.guruh code {
+  overflow-wrap: anywhere;
+}
+.guruh > .btn {
+  justify-self: start;
+}
 .ix__karta {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

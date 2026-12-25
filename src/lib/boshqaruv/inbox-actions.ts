@@ -5,6 +5,7 @@ import { after } from 'next/server'
 
 import { darajaNomi, isDaraja } from '@/lib/guvohnoma/daraja'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
 
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
@@ -34,8 +35,10 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
   const payload = await getPayloadClient()
   try {
     await payload.update({ collection: kind.slug, id, data: { status } as never, user, overrideAccess: false })
+    // qabul qilingan volontyorga xabar va yopiq guruh havolasi bir marta boradi
+    const x = kind.slug === 'volunteers' && status === 'qabul' ? await volontyorgaXabar(id).catch(() => null) : null
     refresh()
-    return { ok: true, message: `Holat: ${st.t}` }
+    return { ok: true, message: `Holat: ${st.t}${x ? `. ${x.message}` : ''}` }
   } catch {
     return { ok: false, message: 'Holatni o‘zgartirib bo‘lmadi.' }
   }

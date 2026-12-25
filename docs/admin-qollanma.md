@@ -149,6 +149,18 @@ Ariza saytdagi “Yetakchi va koordinatorlar guvohnomasi” sahifasidan keladi (
 - Yetakchi almashsa, avvalgi yetakchining guvohnomasini “Bekor qilish” tugmasi bilan bekor qiling: QR tekshiruvida u darhol “Haqiqiy emas” deb chiqadi.
 - Operator arizalarni ko‘radi va ichki izoh yozadi, lekin tasdiqlay olmaydi.
 
+## Volontyorlar va yopiq guruh
+
+Volontyorlik arizasi ham Telegram tasdig‘i bilan yuboriladi. “Volontyorlik arizalari” bo‘limida ariza “Ro‘yxatga kiritildi” holatiga o‘tkazilsa, bot volontyorga qabul qilingani haqida xabar va yopiq guruh havolasini bir marta yuboradi. Zarur bo‘lsa, ariza ichidagi “Qayta yuborish” tugmasi bosiladi.
+
+**Guruhni ulash (administrator, bir marta)**
+
+1. Telegramda yopiq guruh oching.
+2. “Volontyorlik arizalari” sahifasida “Guruhni ulash” → “Botni guruhga qo‘shish” tugmasini bosing, guruhni tanlang va botni administrator qilib tasdiqlang (“Foydalanuvchilarni taklif qilish” huquqi bilan).
+3. Panelda “Ulangan” yozuvi chiqadi. Guruhni keyin “Almashtirish” mumkin.
+
+Havola orqali so‘rov yuboriladi: bot faqat qabul qilingan volontyorni kiritadi, boshqalarning so‘rovi guruh administratori qarorini kutadi. Bot guruhdagi yozishmalarni saqlamaydi. Eski arizalarda Telegram yo‘q, ularga telefon orqali xabar beriladi.
+
 ## Telegram suhbatlari
 
 Murojaat yuborganlar va a’zolar bilan yozishma: **Kiruvchi xabarlar → Telegram suhbatlari**. Javob odamga bot nomidan boradi, panelda qaysi xodim yozgani ko‘rinadi. Bo‘lim administrator va operatorga ochiq.

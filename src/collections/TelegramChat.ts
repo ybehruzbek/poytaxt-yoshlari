@@ -53,6 +53,21 @@ export const TgLinks: CollectionConfig = {
   ],
 }
 
+/** Bot ulangan yopiq guruh (hozircha bitta: volontyorlar). Havola va kod xeshi faqat server kodida o‘qiladi. */
+export const TgGroups: CollectionConfig = {
+  slug: 'tg-groups',
+  admin: { hidden: true },
+  access: { read: () => false, create: () => false, update: () => false, delete: () => false },
+  fields: [
+    { name: 'key', type: 'text', required: true, unique: true },
+    { name: 'chatId', type: 'text' },
+    { name: 'title', type: 'text' },
+    { name: 'link', type: 'text' }, // so‘rov bilan kiriladigan havola
+    { name: 'codeHash', type: 'text' },
+    { name: 'codeAt', type: 'date' },
+  ],
+}
+
 /** Xodimlar uchun tayyor javoblar */
 export const TgReplies: CollectionConfig = {
   slug: 'tg-replies',

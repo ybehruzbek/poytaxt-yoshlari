@@ -46,11 +46,12 @@ export async function suhbat(id: number, oqildi: boolean): Promise<SuhbatToliq |
   const payload = await getPayloadClient()
   const c = await payload.findByID({ collection: 'tg-chats', id, depth: 0, overrideAccess: true, disableErrors: true })
   if (!c) return null
-  const [x, a, m, o] = await Promise.all([
+  const [x, a, m, o, v] = await Promise.all([
     payload.find({ collection: 'tg-messages', where: { chat: { equals: id } }, sort: '-id', limit: 200, depth: 0, pagination: false, overrideAccess: true }),
     payload.find({ collection: 'appeals', where: { tgChat: { equals: id } }, sort: '-createdAt', limit: 5, depth: 0, pagination: false, overrideAccess: true }),
     payload.find({ collection: 'memberships', where: { tgChat: { equals: id } }, sort: '-createdAt', limit: 5, depth: 0, pagination: false, overrideAccess: true }),
     payload.find({ collection: 'officers', where: { tgChat: { equals: id } }, sort: '-createdAt', limit: 5, depth: 0, pagination: false, overrideAccess: true }),
+    payload.find({ collection: 'volunteers', where: { tgChat: { equals: id } }, sort: '-createdAt', limit: 5, depth: 0, pagination: false, overrideAccess: true }),
   ])
   if (oqildi && c.unread) await payload.update({ collection: 'tg-chats', id, data: { unread: 0 }, overrideAccess: true })
   return {
@@ -66,6 +67,7 @@ export async function suhbat(id: number, oqildi: boolean): Promise<SuhbatToliq |
     boglangan: [
       ...a.docs.map((d) => ({ t: `Murojaat № ${d.id}`, href: `/boshqaruv/kiruvchi/murojaatlar?holat=all&id=${d.id}` })),
       ...m.docs.map((d) => ({ t: `A’zolik ${d.certNo ?? `№ ${d.id}`}`, href: `/boshqaruv/kiruvchi/azolik?holat=all&id=${d.id}` })),
+      ...v.docs.map((d) => ({ t: `Volontyorlik № ${d.id}`, href: `/boshqaruv/kiruvchi/volontyorlik?holat=all&id=${d.id}` })),
       ...o.docs.map((d) => ({ t: `${lavozim(d.post).t}${d.certNo ? ` ${d.certNo}` : ''}`, href: `/boshqaruv/kiruvchi/yetakchilar?holat=all&id=${d.id}` })),
     ],
   }

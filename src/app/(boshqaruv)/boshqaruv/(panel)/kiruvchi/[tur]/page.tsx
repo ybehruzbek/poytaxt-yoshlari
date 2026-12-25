@@ -2,12 +2,15 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
 import { Icon } from '@/components/boshqaruv/Icon'
+import { GuruhBlok } from '@/components/boshqaruv/inbox/GuruhBlok'
 import { InboxDetail } from '@/components/boshqaruv/inbox/InboxDetail'
 import { SearchBox } from '@/components/boshqaruv/inbox/SearchBox'
 import { Top } from '@/components/boshqaruv/Shell'
 import { requireUser } from '@/lib/boshqaruv/auth'
 import { getInboxItem, listInbox } from '@/lib/boshqaruv/inbox'
 import { kindByPath } from '@/lib/boshqaruv/inbox-config'
+import { botYoqilgan } from '@/lib/tgchat/api'
+import { guruhHolati } from '@/lib/tgchat/guruh'
 
 type SP = { holat?: string; q?: string; sahifa?: string; id?: string }
 type P = { params: Promise<{ tur: string }>; searchParams: Promise<SP> }
@@ -28,7 +31,8 @@ export default async function Kiruvchi({ params, searchParams }: P) {
   const sp = await searchParams
   const p = { ...sp, holat: sp.holat ?? 'yangi' }
   const id = Number(sp.id)
-  const [list, item] = await Promise.all([listInbox(kind, p), Number.isInteger(id) && id > 0 ? getInboxItem(kind, id, user.role === 'admin') : null])
+  const volontyorlik = kind.slug === 'volunteers' && botYoqilgan()
+  const [list, guruh, item] = await Promise.all([listInbox(kind, p), volontyorlik ? guruhHolati() : null, Number.isInteger(id) && id > 0 ? getInboxItem(kind, id, user.role === 'admin') : null])
 
   const base = `/boshqaruv/kiruvchi/${kind.path}`
   const href = (patch: Partial<SP>) => {
@@ -45,6 +49,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
       <Top title={kind.t} crumbs={[{ t: 'Kiruvchi xabarlar' }, { t: kind.t }]} />
       <div className={item ? 'content inbox has-item' : 'content inbox'}>
         <section className="inbox__list card">
+          {volontyorlik && <GuruhBlok guruh={guruh} isAdmin={user.role === 'admin'} />}
           <nav className="seg" aria-label="Holat">
             {tabs.map((t) => (
               <Link key={t.v} href={href({ holat: t.v === 'yangi' ? undefined : t.v, sahifa: undefined, id: undefined })} className={list.holat === t.v || (t.v === 'yangi' && p.holat === 'yangi') ? 'is-act' : undefined} scroll={false}>

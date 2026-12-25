@@ -33,6 +33,8 @@ export type InboxItem = {
   guvohnoma?: Guvohnoma
   rahbar?: Rahbar
   suhbat?: { id: number; kim: string }
+  /** Telegrami tasdiqlangan volontyor: qabul xabari qachon yuborilgan */
+  volontyor?: { yuborilgan: string | null }
 }
 /** Yetakchi yoki koordinator: tasdiqlash uchun ma’lumot va berilgan guvohnoma */
 export type Rahbar = {
@@ -54,7 +56,7 @@ const SEARCH: Record<InboxSlug, string[]> = {
   appeals: ['name', 'phone', 'email', 'message', 'tgChat.phone', 'tgChat.username'],
   memberships: ['name', 'phone', 'place', 'certNo', 'tgChat.phone', 'tgChat.username'],
   officers: ['name', 'phone', 'place', 'unit', 'certNo', 'tgChat.phone', 'tgChat.username'],
-  volunteers: ['name', 'phone', 'dirs'],
+  volunteers: ['name', 'phone', 'dirs', 'tgChat.phone', 'tgChat.username'],
   'text-errors': ['text', 'page', 'comment'],
 }
 
@@ -237,11 +239,14 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       note: v.note ?? '',
       fields: [
         ...contact(v),
+        ...tgMaydon(v.tgChat),
         { t: 'Tug‘ilgan yili', v: String(v.birthYear) },
         { t: 'O‘qish yoki ish joyi', v: v.place },
         { t: 'Yo‘nalishlar', v: v.dirs },
         ...(v.time ? [{ t: 'Bandlik vaqti', v: v.time }] : []),
       ],
+      suhbat: tgSuhbat(v.tgChat),
+      volontyor: v.tgChat ? { yuborilgan: v.invitedAt ? sanaVaqt(v.invitedAt) : null } : undefined,
       body: v.about ? { t: 'Tajriba va qiziqishlar', v: v.about } : undefined,
     }
   }

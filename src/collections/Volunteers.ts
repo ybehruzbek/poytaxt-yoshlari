@@ -57,6 +57,8 @@ export const Volunteers: CollectionConfig = {
     { name: 'dirs', label: 'Yo‘nalishlar', type: 'text', required: true },
     { name: 'time', label: 'Bandlik vaqti', type: 'text' },
     { name: 'about', label: 'Tajriba va qiziqishlar', type: 'textarea' },
+    { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
+    { name: 'invitedAt', label: 'Qabul xabari yuborilgan', type: 'date', admin: { readOnly: true } },
     { name: 'note', label: 'Ichki izoh (faqat xodimlar uchun)', type: 'textarea' },
   ],
   timestamps: true,

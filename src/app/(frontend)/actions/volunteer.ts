@@ -1,16 +1,21 @@
 'use server'
 
 import { headers } from 'next/headers'
+import { after } from 'next/server'
 import { getPayload } from 'payload'
 
+import { toJoriyAlifbo } from '@/lib/alifbo'
 import { getVolDirs } from '@/lib/cms/imkoniyatlar'
 import { getVolSahifa } from '@/lib/cms/sahifalar'
 import { telefonNorm } from '@/lib/telefon'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
+import { botYoqilgan } from '@/lib/tgchat/api'
+import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
-export type VolField = 'name' | 'birthYear' | 'phone' | 'place' | 'dirs' | 'agree'
+export type VolField = 'name' | 'birthYear' | 'phone' | 'place' | 'dirs' | 'telegram' | 'agree'
 export type VolState = {
   ok: boolean
   message: string
@@ -25,15 +30,8 @@ const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim() 
 export async function submitVolunteer(fd: FormData): Promise<VolState> {
   // botlar uçun yaşirin maydon
   if (str(fd.get('website'))) return { ok: true, message: 'Arizangiz qabul qilindi.' }
-  const ip = clientIp(await headers())
-  if (rateLimited(ip, 'volunteer'))
-    return {
-      ok: false,
-      message:
-        'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.',
-    }
-
-  const name = str(fd.get('name'))
+  const ism = str(fd.get('name'))
+  const name = ism.length > 120 ? ism : toJoriyAlifbo(ism)
   const phone = str(fd.get('phone'))
   const place = str(fd.get('place')) === 'boshqa' ? str(fd.get('placeOther')) : str(fd.get('place'))
   const about = str(fd.get('about')).slice(0, 1000)
@@ -63,8 +61,17 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
   if (fd.get('agree') !== 'on')
     errors.agree = 'Shaxsiy ma’lumotlarni qayta ishlashga roziligingizni tasdiqlang.'
 
+  // bot ulangan bo‘lsa, Telegram tasdig‘i majburiy: natija va guruh havolasi shu hisobga boradi
+  const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
+  if (botYoqilgan() && !tg) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
+
   if (Object.keys(errors).length)
     return { ok: false, errors, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+  // faqat to‘g‘ri to‘ldirilgan ariza hisobga olinadi: xatoni tuzatayotgan odam bloklanib qolmasin
+  if (rateLimited(clientIp(await headers()), 'volunteer'))
+    return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
+  if (tg && !(await tg.ishlat().catch(() => false)))
+    return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
 
   try {
     const payload = await getPayload({ config })
@@ -85,13 +92,16 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
         dirs: dirs.map((d) => d.t).join('; '),
         time: time || undefined,
         about: about || undefined,
+        tgChat: tg?.chat.id,
       },
       overrideAccess: true,
     })
     const no = `V-${new Date().getFullYear()}-${String(doc.id).padStart(5, '0')}`
+    if (tg) after(() => xabarBer(tg.chat.id, `Volontyorlikka arizangiz Kengashga yuborildi. Ariza raqami: ${no}. Ko‘rib chiqish natijasi shu yerga keladi.`))
     return { ok: true, no, message: 'Arizangiz qabul qilindi.' }
   } catch (err) {
     logError('volontyorlik', err)
+    await tg?.qaytar()
     return { ok: false, message: 'Arizani saqlab bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
   }
 }

@@ -2,6 +2,7 @@ import 'server-only'
 
 import type { TgChat } from '@/payload-types'
 
+import { type GuruhChat, guruhgaUla, guruhHuquqi, guruhKochdi, guruhSorovi } from './guruh'
 import { kodJonat, kodYubor, kutayotgan, raqamSora } from './tasdiq'
 import { oziningRaqami, raqamYozilgan } from './telefon'
 import { tg } from './api'
@@ -11,7 +12,8 @@ type User = { id: number; first_name?: string; last_name?: string; username?: st
 type Fayl = { file_id: string; file_name?: string }
 type Msg = {
   message_id: number
-  chat: { id: number; type: string }
+  chat: GuruhChat
+  migrate_to_chat_id?: number
   from?: User
   text?: string
   caption?: string
@@ -24,8 +26,9 @@ type Msg = {
   contact?: { phone_number: string; first_name?: string; user_id?: number }
   location?: { latitude: number; longitude: number }
 }
-export type Update = { update_id: number; message?: Msg; my_chat_member?: { chat: { id: number; type: string }; new_chat_member: { status: string } } }
+export type Update = { update_id: number; message?: Msg; my_chat_member?: { chat: GuruhChat; new_chat_member: { status: string; can_invite_users?: boolean } }; chat_join_request?: { chat: GuruhChat; from: User } }
 
+const GURUH = /^(super)?group$/
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 
 async function suhbat(u: User): Promise<TgChat> {
@@ -58,15 +61,23 @@ function kop(id: number) {
   return l.length > 30
 }
 
-/** Botga kelgan yangilanish: “Start”, xabar, fayl, botni bloklash. Faqat shaxsiy yozishma qabul qilinadi. */
+/** Botga kelgan yangilanish: “Start”, xabar, fayl, botni bloklash. Yozishma faqat shaxsiy suhbatdan olinadi. */
 export async function kelgan(u: Update): Promise<void> {
+  if (u.chat_join_request) return guruhSorovi(u.chat_join_request.chat, u.chat_join_request.from.id)
   const b = u.my_chat_member
+  if (b && GURUH.test(b.chat.type)) return guruhHuquqi(b.chat, b.new_chat_member)
   if (b && b.chat.type === 'private') {
     const blocked = b.new_chat_member.status === 'kicked'
     await (await db()).update({ collection: 'tg-chats', where: { chatId: { equals: String(b.chat.id) } }, data: { blocked }, overrideAccess: true })
     return
   }
   const m = u.message
+  // guruhdagi yozishmalar o‘qilmaydi va saqlanmaydi: faqat ulash buyrug‘i va guruh raqami almashgani hisobga olinadi
+  if (m && GURUH.test(m.chat.type)) {
+    if (m.migrate_to_chat_id) return guruhKochdi(m.chat.id, m.migrate_to_chat_id)
+    const kod = /^\/(?:start|ulash)(?:@\w+)?\s+([\w-]{24})\s*$/.exec(m.text ?? '')
+    return kod ? guruhgaUla(m.chat, kod[1]) : undefined
+  }
   if (!m?.from || m.chat.type !== 'private' || kop(m.from.id)) return
   const chat = await suhbat(m.from)
 

@@ -101,6 +101,7 @@ export interface Config {
     'cert-counters': CertCounter;
     'tg-chats': TgChat;
     'tg-messages': TgMessage;
+    'tg-groups': TgGroup;
     'tg-links': TgLink;
     'tg-replies': TgReply;
     volunteers: Volunteer;
@@ -154,6 +155,7 @@ export interface Config {
     'cert-counters': CertCountersSelect<false> | CertCountersSelect<true>;
     'tg-chats': TgChatsSelect<false> | TgChatsSelect<true>;
     'tg-messages': TgMessagesSelect<false> | TgMessagesSelect<true>;
+    'tg-groups': TgGroupsSelect<false> | TgGroupsSelect<true>;
     'tg-links': TgLinksSelect<false> | TgLinksSelect<true>;
     'tg-replies': TgRepliesSelect<false> | TgRepliesSelect<true>;
     volunteers: VolunteersSelect<false> | VolunteersSelect<true>;
@@ -1404,6 +1406,21 @@ export interface TgMessage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-groups".
+ */
+export interface TgGroup {
+  id: number;
+  key: string;
+  chatId?: string | null;
+  title?: string | null;
+  link?: string | null;
+  codeHash?: string | null;
+  codeAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tg-links".
  */
 export interface TgLink {
@@ -1441,6 +1458,8 @@ export interface Volunteer {
   dirs: string;
   time?: string | null;
   about?: string | null;
+  tgChat?: (number | null) | TgChat;
+  invitedAt?: string | null;
   note?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1646,6 +1665,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tg-messages';
         value: number | TgMessage;
+      } | null)
+    | ({
+        relationTo: 'tg-groups';
+        value: number | TgGroup;
       } | null)
     | ({
         relationTo: 'tg-links';
@@ -2494,6 +2517,20 @@ export interface TgMessagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-groups_select".
+ */
+export interface TgGroupsSelect<T extends boolean = true> {
+  key?: T;
+  chatId?: T;
+  title?: T;
+  link?: T;
+  codeHash?: T;
+  codeAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tg-links_select".
  */
 export interface TgLinksSelect<T extends boolean = true> {
@@ -2528,6 +2565,8 @@ export interface VolunteersSelect<T extends boolean = true> {
   dirs?: T;
   time?: T;
   about?: T;
+  tgChat?: T;
+  invitedAt?: T;
   note?: T;
   updatedAt?: T;
   createdAt?: T;
