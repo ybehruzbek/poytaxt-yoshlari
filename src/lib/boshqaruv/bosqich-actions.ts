@@ -55,7 +55,7 @@ export async function bosqichRad(id: number, sababIn: string): Promise<R> {
   if (x.member_id) {
     const m = await (await getPayloadClient()).findByID({ collection: 'memberships', id: Number(x.member_id), depth: 0, overrideAccess: true, disableErrors: true })
     const suhbat = m?.tgChat
-    if (m && typeof suhbat === 'number') after(() => xabarBer(suhbat, `“${darajaNomi(x.l)}” bosqichiga arizangiz rad etildi.\n\nSababi: ${sabab}\n\nKamchiliklarni bartaraf etib, qayta ariza berishingiz mumkin: ${SITE}/uz/guvohnoma/${m.certToken}#bosqich`))
+    if (m && typeof suhbat === 'number') after(() => xabarBer(suhbat, `“${darajaNomi(x.l)}” bosqichiga arizangiz rad etildi.\n\nSababi: ${sabab}\n\nKamchiliklarni bartaraf etib, qayta ariza berishingiz mumkin.`, [{ text: 'Qayta ariza berish', url: `${SITE}/uz/guvohnoma/${m.certToken}#bosqich` }]))
   }
   refresh()
   return { ok: true, message: 'Ariza rad etildi, sababi a’zoga yuborildi' }

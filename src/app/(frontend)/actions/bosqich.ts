@@ -61,7 +61,7 @@ export async function bosqichAriza(token: string, fd: FormData): Promise<R> {
     })
     after(async () => {
       if (typeof m.tgChat === 'number') await xabarBer(m.tgChat, `“${darajaNomi(level)}” bosqichiga arizangiz qabul qilindi. ${yetakchi ? 'Uni avval oliy ta’lim tashkilotingizning yoshlar yetakchisi, so‘ng Kengash ko‘rib chiqadi.' : 'Uni Kengash ko‘rib chiqadi.'} Natija shu yerga keladi.`)
-      if (typeof yetakchi?.tgChat === 'number') await xabarBer(yetakchi.tgChat, `“${darajaNomi(level)}” bosqichiga yangi ariza: ${m.name}. Tavsiyangiz kerak.\n\nKo‘rib chiqish: ${SITE}/uz/guvohnoma/${yetakchi.certToken}#bosqichlar`)
+      if (typeof yetakchi?.tgChat === 'number') await xabarBer(yetakchi.tgChat, `“${darajaNomi(level)}” bosqichiga yangi ariza: ${m.name}. Tavsiyangiz kerak.`, [{ text: 'Ko‘rib chiqish', url: `${SITE}/uz/guvohnoma/${yetakchi.certToken}#bosqichlar` }])
     })
     return { ok: true, message: 'Arizangiz qabul qilindi.' }
   } catch (e) {

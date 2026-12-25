@@ -12,7 +12,7 @@ import { getSocials } from '@/lib/socials-server'
 
 import { botYoqilgan } from './api'
 import { bosqichXabari } from './bosqich'
-import { storiBelgisi, storiIzohi, TARMOQ_XABARI, tarmoqTugmalari } from './stori'
+import { storiBelgisi, storiIzohi, TARMOQ_XABARI, tarmoqTugmalari, type Tugma } from './stori'
 import { db, faylYubor, matnYubor } from './yozish'
 
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
@@ -51,11 +51,11 @@ export async function guvohnomaYubor(id: number, kirish: string, tur: 'azo' | 'r
 }
 
 /** Ariza yoki murojaat egasiga qisqa xabar (masalan, murojaat qabul qilindi) */
-export async function xabarBer(chatId: number, matn: string): Promise<void> {
+export async function xabarBer(chatId: number, matn: string, tugmalar: Tugma[] = []): Promise<void> {
   if (!botYoqilgan()) return
   try {
     const c = await (await db()).findByID({ collection: 'tg-chats', id: chatId, depth: 0, overrideAccess: true })
-    if (!c.blocked) await matnYubor(c, matn)
+    if (!c.blocked) await matnYubor(c, matn, undefined, tugmalar)
   } catch (e) {
     logError('telegram-xabar', e)
   }
