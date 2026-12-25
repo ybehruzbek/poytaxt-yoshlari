@@ -11,6 +11,7 @@ import { qrKod } from '@/lib/guvohnoma/qr'
 import { mosmi, qisqartma } from '@/lib/qidir'
 import { oziningRaqami, raqamYozilgan } from '@/lib/tgchat/telefon'
 import { storiBelgisi, storiIzohi } from '@/lib/tgchat/stori'
+import { hujjatKadri, suratOlchovi, suratXatosi } from '@/lib/guvohnoma/surat-talab'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { qidiruvMatni, telefonKorinish, telefonNorm } from '@/lib/telefon'
 import { xlsx } from '@/lib/xlsx'
@@ -92,6 +93,52 @@ describe('qidiruv', () => {
     expect(qisqartma('tdyu', 'Toshkent davlat iqtisodiyot universiteti')).toBe(false)
   })
   it('panel qidiruvi: apostrofning istalgan turi', () => expect(qidiruvMatni("Jo'rayev")).toBe('Jo_rayev'))
+})
+
+describe('surat talabi', () => {
+  // bosh va yelka shakli: [cx, eni] o‘zgartirilib, fon funksiyasi bilan chiziladi
+  const chiz = (fon: (x: number, y: number) => number[], { cx = 45, r = 19, tepa = 14 } = {}) => {
+    const px: number[] = []
+    for (let y = 0; y < 120; y++)
+      for (let x = 0; x < 90; x++) {
+        const bosh = ((x - cx) / r) ** 2 + ((y - tepa - r * 1.4) / (r * 1.4)) ** 2 < 1
+        const yelka = y > tepa + r * 3 && Math.abs(x - cx) < r * 2
+        px.push(...(bosh || yelka ? [60, 45, 40] : fon(x, y)))
+      }
+    return suratXatosi(suratOlchovi(px, 3))
+  }
+  const oq = () => [250, 250, 250]
+  it('oq fon o‘tadi, yengil soya ham', () => {
+    expect(chiz(oq)).toBeNull()
+    expect(chiz((_, y) => [222 + y / 8, 225 + y / 8, 232])).toBeNull()
+  })
+  it('qorong‘i, rangli va notekis fon o‘tmaydi', () => {
+    expect(chiz(() => [25, 30, 20])).toContain('foni')
+    expect(chiz(() => [0, 110, 208])).toContain('foni')
+    expect(chiz((x, y) => ((x >> 3) + (y >> 3)) % 2 ? [240, 240, 240] : [90, 140, 80])).toContain('foni')
+  })
+  it('uzoqdan olingan surat yuzga yaqinlashtiriladi, rangli fonda tegilmaydi', () => {
+    const [w, h] = [320, 320]
+    const rasm = (fon: number[]) =>
+      Array.from({ length: w * h }, (_, i) => {
+        const [x, y] = [i % w, Math.floor(i / w)]
+        if (((x - 220) / 20) ** 2 + ((y - 155) / 26) ** 2 < 1) return [215, 165, 140] // yuz
+        if (((x - 220) / 24) ** 2 + ((y - 145) / 30) ** 2 < 1 || (y > 195 && Math.abs(x - 220) < 45)) return [40, 35, 35]
+        return fon
+      }).flat()
+    const k = hujjatKadri(rasm([252, 252, 252]), w, h, 3)!
+    expect((k.x + k.w / 2) * w).toBeGreaterThan(212)
+    expect((k.x + k.w / 2) * w).toBeLessThan(228)
+    expect(k.y * h).toBeLessThan(115)
+    expect((k.y + k.h) * h).toBeGreaterThan(181)
+    expect(k.h).toBeLessThan(0.4)
+    expect(hujjatKadri(rasm([60, 120, 60]), w, h, 3)).toBeNull()
+  })
+  it('kadr: qirqilgan, kichik, chetda', () => {
+    expect(chiz(oq, { tepa: -8, r: 16 })).not.toBeNull()
+    expect(chiz(oq, { r: 5, tepa: 40 })).toContain('juda kichik')
+    expect(chiz(oq, { cx: 27 })).toContain('o‘rtasida')
+  })
 })
 
 describe('stori izohi', () => {

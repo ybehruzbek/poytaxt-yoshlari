@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 
 import { darajaNomi, isDaraja } from '@/lib/guvohnoma/daraja'
+import { logError } from '@/lib/log-error'
+import { SITE } from '@/lib/seo'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
 
@@ -34,10 +36,13 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
   if (!st) return { ok: false, message: 'Noto‘g‘ri holat.' }
   const payload = await getPayloadClient()
   try {
+    const oldin = kind.slug === 'volunteers' && status !== 'qabul' ? await payload.findByID({ collection: 'volunteers', id, depth: 0, user, overrideAccess: false }) : null
     await payload.update({ collection: kind.slug, id, data: { status } as never, user, overrideAccess: false })
     // qabul qilingan volontyorga xabar va yopiq guruh havolasi bir marta boradi
     const x = kind.slug === 'volunteers' && status === 'qabul' ? await volontyorgaXabar(id).catch(() => null) : null
     refresh()
+    // guruhga kirib ulgurgan bo‘lishi mumkin: bot odamni o‘zi chiqarmaydi, xodim ogohlantiriladi
+    if (oldin?.status === 'qabul' && oldin.invitedAt) return { ok: true, message: `Holat: ${st.t}. Guruh havolasi avval yuborilgan: zarur bo‘lsa, uni Telegram guruhidan o‘zingiz chiqaring` }
     return { ok: true, message: `Holat: ${st.t}${x ? `. ${x.message}` : ''}` }
   } catch {
     return { ok: false, message: 'Holatni o‘zgartirib bo‘lmadi.' }
@@ -97,6 +102,33 @@ export async function setMemberLevel(id: number, level: string): Promise<R> {
     return { ok: true, message: `Bosqich: ${darajaNomi(level)}` }
   } catch {
     return { ok: false, message: 'Bosqichni o‘zgartirib bo‘lmadi.' }
+  }
+}
+
+/** Talabga mos bo‘lmagan surat olib tashlanadi: guvohnoma suratsiz qoladi, a’zoga yangi surat yuklash havolasi boradi */
+export async function suratniRadEt(id: number): Promise<R> {
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  const user = await staff()
+  if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  const payload = await getPayloadClient()
+  try {
+    const eski = await payload.findByID({ collection: 'memberships', id, depth: 0, user, overrideAccess: false })
+    if (typeof eski.photo !== 'number') return { ok: false, message: 'Bu guvohnomada surat yo‘q.' }
+    await payload.update({ collection: 'memberships', id, data: { photo: null }, user, overrideAccess: false })
+    await payload.delete({ collection: 'membership-photos', id: eski.photo, overrideAccess: true }).catch((e) => logError('surat', e))
+    const suhbat = eski.tgChat
+    if (typeof suhbat === 'number')
+      after(() =>
+        xabarBer(
+          suhbat,
+          `Guvohnomangizdagi surat hujjat talabiga mos emas, shu sababli olib tashlandi. Guvohnomangiz amal qiladi, lekin hozircha suratsiz.\n\nYangi suratni guvohnoma sahifangizda yuklang: ${SITE}/uz/guvohnoma/${eski.certToken}\n\nTalab: 3×4 hujjat surati, fon oq, yuz to‘g‘ridan va yirik tushgan bo‘lsin. Rasmiy kiyim tavsiya etiladi.`,
+        ),
+      )
+    refresh()
+    return { ok: true, message: typeof suhbat === 'number' ? 'Surat olib tashlandi, a’zoga xabar yuborildi' : 'Surat olib tashlandi. A’zoda Telegram yo‘q, unga o‘zingiz xabar bering' }
+  } catch (e) {
+    logError('surat', e)
+    return { ok: false, message: 'Suratni olib tashlab bo‘lmadi.' }
   }
 }
 

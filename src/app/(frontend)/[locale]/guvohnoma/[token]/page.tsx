@@ -3,12 +3,14 @@ import { notFound } from 'next/navigation'
 
 import { Amallar } from '@/components/guvohnoma/Amallar'
 import { RahbarSahifa } from '@/components/guvohnoma/RahbarSahifa'
+import { SuratQoshish } from '@/components/guvohnoma/SuratQoshish'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
 import type { Locale } from '@/i18n/config'
 import { DARAJALAR, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 
+import '../../../azolik.css'
 import '../../../guvohnoma.css'
 
 export const dynamic = 'force-dynamic'
@@ -56,6 +58,12 @@ export default async function GuvohnomaRoute(props: { params: Promise<{ locale: 
                 <img src={`${asos}/orqa.webp`} width={1712} height={1080} alt="Guvohnomaning orqa tomoni" />
               </div>
               <Amallar asos={asos} raqam={m.certNo ?? ''} />
+              {!m.photo && holat === 'haqiqiy' && (
+                <div className="gv-qosh">
+                  <h2 className="h2">Guvohnomaga surat qo‘shish</h2>
+                  <SuratQoshish token={token} />
+                </div>
+              )}
             </>
           )}
         </div>

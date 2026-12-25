@@ -39,7 +39,7 @@ export function SuratNamuna() {
       <li className="is-ok">
         <Odam />
         <b>To‘g‘ri</b>
-        <span>Yuz to‘g‘ridan, fon och</span>
+        <span>Yuz to‘g‘ridan, fon oq</span>
       </li>
       <li>
         <Odam kichik />

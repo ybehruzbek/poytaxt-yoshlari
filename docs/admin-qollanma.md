@@ -123,11 +123,13 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 | --- | --- |
 | “Rad etildi” holati yoki “Bekor qilish” | QR tekshiruvida “Haqiqiy emas”, guvohnomani yuklab olib bo‘lmaydi |
 | Bosqichni tanlash, faqat administrator (A’zo, Faol, Tashabbuskor, Peshqadam) | Guvohnoma yangi bosqich rangida chiqadi, raqami o‘zgarmaydi |
+| “Surat talabga mos emas” | Surat o‘chiriladi, guvohnoma suratsiz qoladi, a’zoga botdan yangi surat yuklash havolasi boradi |
 | “A’zo uchun havola” | A’zo havolasini yo‘qotsa, unga qayta yuboriladi. Havola shaxsiy, boshqalarga berilmaydi |
 | Arizani o‘chirish (administrator) | Ariza bilan birga surat ham o‘chadi, guvohnoma ishlamay qoladi |
 
 - Chop etish: “Karta uchun PDF” bosmaxona va karta printeri uchun (85,6 × 54 mm, 2 sahifa), “A4 varaq uchun PDF” oddiy printer uchun. A4 varaq 100% o‘lchamda chop etiladi, belgilar bo‘yicha qirqiladi va o‘rtasidan bukiladi. Ikkalasining aniqligi 762 dpi.
 - Telegram boti ulangan bo‘lsa, a’zo arizada Telegram hisobi va telefon raqamini tasdiqlaydi, guvohnoma (rasm, ikki xil PDF, Stories rasmi) unga bot orqali ham boradi. Stories rasmi ostida Instagramda @yoshlar.uzb sahifasini belgilash so‘raladi, oxirida esa Kengashning ijtimoiy tarmoqlari tugma bo‘lib boradi (havolalar: Sayt sozlamalari → Ijtimoiy tarmoqlar).
+- Yuklangan surat avtomatik tekshiriladi: fon oq va bir xil, bosh to‘liq, yirik va o‘rtada bo‘lishi kerak (`src/lib/guvohnoma/surat-talab.ts`). Qora ko‘zoynak va kiyimni dastur aniqlamaydi, ularni xodim ko‘radi.
 - A’zolarning suratlari `private-uploads/azo-suratlari` papkasida, ochiq kirishsiz saqlanadi (`/app/private-uploads` volume’i).
 - Dizayn o‘zgarsa: `scripts/guvohnoma/shablon.ts` (ichida yo‘riqnoma bor).
 

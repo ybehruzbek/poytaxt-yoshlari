@@ -80,11 +80,9 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (fd.get('suratli') === 'ha') {
     // navbatdagi har bir surat xotirada turadi — ko‘payib ketsa, keyinroq yuborish so‘raladi
     if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
-    surat = await navbatda(() => suratTayyorla(photo as File))
-    if (!surat) {
-      const photoErr = 'JPG, PNG yoki WEBP shaklidagi, tomonlari kamida 300 piksel bo‘lgan boshqa surat yuklang.'
-      return { ok: false, errors: { photo: photoErr }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
-    }
+    const r = await navbatda(() => suratTayyorla(photo as File))
+    if ('xato' in r) return { ok: false, errors: { photo: r.xato }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+    surat = r.surat
   }
 
   // tasdiq arizadan oldin ishlatib qo‘yiladi: bitta tasdiq bilan ikkita ariza o‘tmaydi

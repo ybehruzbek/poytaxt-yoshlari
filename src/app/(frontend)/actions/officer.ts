@@ -62,8 +62,9 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
 
   if (rateLimited(clientIp(await headers()), 'yetakchi')) return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
-  const surat = await navbatda(() => suratTayyorla(photo as File))
-  if (!surat) return { ok: false, errors: { photo: 'JPG, PNG yoki WEBP shaklidagi, tomonlari kamida 300 piksel bo‘lgan boshqa surat yuklang.' }, message: BELGILANGAN }
+  const r = await navbatda(() => suratTayyorla(photo as File))
+  if ('xato' in r) return { ok: false, errors: { photo: r.xato }, message: BELGILANGAN }
+  const { surat } = r
   if (tg && !(await tg.ishlat().catch(() => false))) return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: BELGILANGAN }
 
   const payload = await getPayload({ config })

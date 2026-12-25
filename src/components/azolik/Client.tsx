@@ -10,6 +10,7 @@ import { NET_ERR, safeCall } from '@/lib/net'
 
 import { TelegramTasdiq } from '../telegram/TelegramTasdiq'
 import { type Hudud, JoyMaydoni } from './Joy'
+import { suratKorish } from './surat'
 import { SuratNamuna } from './SuratNamuna'
 
 // yoshi to‘g‘ri kelmaydiganlar ham haqiqiy yilini tanlab, sababini ko‘radi
@@ -77,20 +78,28 @@ export function SanaField({ err, name = 'birthDate', label = 'Tug‘ilgan sanasi
 }
 
 /** Guvohnoma suratli yoki suratsiz: arizachining o‘zi tanlaydi */
-export function SuratField({ err, majburiy }: { err?: string; majburiy?: boolean }) {
+export function SuratField({ err: serverXato, majburiy }: { err?: string; majburiy?: boolean }) {
+  const [talab, setTalab] = useState<string | null>(null)
   const [suratli, setSuratli] = useState(true)
+  const err = suratli ? (talab ?? serverXato) : undefined
   const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url])
+  useEffect(() => () => void (url?.startsWith('blob:') && URL.revokeObjectURL(url)), [url])
+  // qayta “Suratli” tanlansa, fayl maydoni bo‘sh ochiladi
+  const almash = (v: boolean) => {
+    setSuratli(v)
+    setUrl(null)
+    setTalab(null)
+  }
   return (
     <fieldset className="az-field az-surat" data-maydon="photo">
       <legend>{majburiy ? <>Surat <i aria-hidden="true">*</i></> : 'Guvohnoma ko‘rinishi'}</legend>
       {!majburiy && <div className="az-tanlov">
         <label>
-          <input type="radio" name="suratli" value="ha" checked={suratli} onChange={() => setSuratli(true)} />
+          <input type="radio" name="suratli" value="ha" checked={suratli} onChange={() => almash(true)} />
           <span>Suratli</span>
         </label>
         <label>
-          <input type="radio" name="suratli" value="yoq" checked={!suratli} onChange={() => setSuratli(false)} />
+          <input type="radio" name="suratli" value="yoq" checked={!suratli} onChange={() => almash(false)} />
           <span>Suratsiz</span>
         </label>
       </div>}
@@ -102,7 +111,7 @@ export function SuratField({ err, majburiy }: { err?: string; majburiy?: boolean
             {url && <img src={url} alt="Tanlangan surat, 3×4 nisbatda qirqilgan" />}
             <span>
               <b>{url ? 'Boshqa surat tanlash' : 'Suratni yuklash'}</b>
-              <small>{url ? 'Guvohnomaga surat shu ko‘rinishda tushadi.' : 'JPG, PNG yoki WEBP, 8 MB gacha. Surat 3×4 nisbatda qirqiladi.'}</small>
+              <small>{url ? (err ? 'Bu surat guvohnomaga mos emas.' : 'Guvohnomaga surat shu ko‘rinishda tushadi.') : 'JPG, PNG yoki WEBP, 8 MB gacha. Fon oq bo‘lsin, rasmiy kiyim tavsiya etiladi. Surat 3×4 nisbatda yuzga yaqinlashtirib qirqiladi.'}</small>
             </span>
             <input
               type="file"
@@ -112,12 +121,25 @@ export function SuratField({ err, majburiy }: { err?: string; majburiy?: boolean
               onChange={(e) => {
                 const f = e.target.files?.[0]
                 setUrl(f ? URL.createObjectURL(f) : null)
+                setTalab(null)
+                const maydon = e.target
+                if (f)
+                  void suratKorish(f).then((r) => {
+                    if (!r || maydon.files?.[0] !== f) return
+                    setTalab(r.xato)
+                    setUrl(r.rasm)
+                  })
               }}
             />
           </label>
         </>
       )}
-      {err && <small className="az-err">{err}</small>}
+      {err && (
+        <small className="az-err az-ogoh" role="alert">
+          {err}
+          {!majburiy && ' Bunday surat bo‘lmasa, “Suratsiz” guvohnomani tanlang.'}
+        </small>
+      )}
     </fieldset>
   )
 }

@@ -139,10 +139,10 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
     ...(x.email ? [{ t: 'Elektron pochta', v: x.email, href: `mailto:${x.email}`, copy: true }] : []),
   ]
 
-  const tgMaydon = (c: number | TgChat | null | undefined): Field[] =>
+  const tgMaydon = (c: number | TgChat | null | undefined, tel1?: string | null): Field[] =>
     c && typeof c === 'object'
       ? [
-          { t: 'Telegram raqami', v: telefonKorinish(c.phone) || 'Tasdiqlanmagan', ...(c.phone ? { href: tel(c.phone), copy: true } : {}) },
+          { t: 'Telegram raqami', v: c.phone ? `${telefonKorinish(c.phone)}${tel1 && tel1 !== c.phone ? ' (shakldagidan farq qiladi)' : ''}` : 'Tasdiqlanmagan', ...(c.phone ? { href: tel(c.phone), copy: true } : {}) },
           { t: 'Telegram username', v: c.username ? `@${c.username}` : 'Qo‘yilmagan', ...(c.username ? { href: `https://t.me/${c.username}`, copy: true } : {}) },
         ]
       : []
@@ -156,7 +156,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       title: a.name,
       note: a.note ?? '',
       tag: APPEAL_TYPE[a.type],
-      fields: [...contact(a), ...tgMaydon(a.tgChat)],
+      fields: [...contact(a), ...tgMaydon(a.tgChat, a.phone)],
       body: { t: 'Murojaat matni', v: a.message },
       suhbat: tgSuhbat(a.tgChat),
       file: f?.url ? { name: f.filename ?? 'fayl', url: f.url, size: kb(f.filesize), mime: f.mimeType ?? '' } : undefined,
@@ -171,7 +171,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       tag: m.certNo ? { t: darajaNomi(m.level), tone: 'brown' } : undefined,
       fields: [
         ...contact(m),
-        ...tgMaydon(m.tgChat),
+        ...tgMaydon(m.tgChat, m.phone),
         m.birthDate ? { t: 'Tug‘ilgan sanasi', v: nuqtali(m.birthDate) } : { t: 'Tug‘ilgan yili', v: String(m.birthYear) },
         ...(m.citizenship ? [{ t: 'Fuqaroligi', v: FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '' }] : []),
         { t: 'O‘qish yoki ish joyi', v: m.place },
@@ -209,7 +209,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       tag: { t: L.t, tone: 'brown' },
       fields: [
         ...contact(o),
-        ...tgMaydon(o.tgChat),
+        ...tgMaydon(o.tgChat, o.phone),
         { t: 'Oliy ta’lim tashkiloti', v: o.place },
         ...(o.unit ? [{ t: L.maydon, v: o.unit }] : []),
         { t: L.sana, v: nuqtali(o.appointedAt) },
@@ -239,7 +239,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       note: v.note ?? '',
       fields: [
         ...contact(v),
-        ...tgMaydon(v.tgChat),
+        ...tgMaydon(v.tgChat, v.phone),
         { t: 'Tug‘ilgan yili', v: String(v.birthYear) },
         { t: 'O‘qish yoki ish joyi', v: v.place },
         { t: 'Yo‘nalishlar', v: v.dirs },

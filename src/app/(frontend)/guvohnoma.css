@@ -247,3 +247,11 @@
 .gv-xabar.is-xato {
   color: #b4361a;
 }
+
+/* ---------- suratsiz guvohnomaga surat qo‘shish ---------- */
+.gv-qosh {
+  display: grid;
+  gap: 20px;
+  max-width: 620px;
+  margin-top: 40px;
+}
