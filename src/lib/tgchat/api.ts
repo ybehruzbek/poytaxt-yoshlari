@@ -26,6 +26,8 @@ async function sorov(url: string, init: () => RequestInit): Promise<Response> {
 
 const TOKEN = () => process.env.TG_CHAT_BOT_TOKEN?.trim() ?? ''
 const API = () => (process.env.NODE_ENV !== 'production' && process.env.TG_API?.trim()) || 'https://api.telegram.org'
+/** Bot havolasining boshi: lokal sinovda soxta Telegram oynasi ochiladi, jonli saytda doim t.me */
+export const havolaBoshi = () => (process.env.NODE_ENV !== 'production' && process.env.TG_API?.trim()) || 'https://t.me'
 
 export const botYoqilgan = () => /^\d+:[\w-]{20,}$/.test(TOKEN())
 

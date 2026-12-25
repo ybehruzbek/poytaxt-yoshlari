@@ -6,7 +6,7 @@ import { sql } from '@payloadcms/db-postgres'
 
 import type { TgChat, TgLink } from '@/payload-types'
 
-import { botNomi, tg } from './api'
+import { botNomi, havolaBoshi, tg } from './api'
 import { db, drizzle } from './yozish'
 
 /**
@@ -38,7 +38,7 @@ export async function havolaOch(): Promise<{ token: string; url: string }> {
   const nom = await botNomi()
   const token = randomBytes(24).toString('base64url')
   await payload.create({ collection: 'tg-links', data: { token }, overrideAccess: true })
-  return { token, url: `https://t.me/${nom}?start=${token}` }
+  return { token, url: `${havolaBoshi()}/${nom}?start=${token}` }
 }
 
 const TUGMA = 'Telefon raqamimni yuborish'
