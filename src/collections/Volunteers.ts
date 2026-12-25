@@ -1,6 +1,7 @@
 import type { Access, CollectionConfig } from 'payload'
 import { murojaatYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
+import { BAND, JINS } from '@/lib/shaxs'
 
 /** Volontyorlik arizalarini faqat admin va operator köradi / özgartiradi */
 const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
@@ -54,6 +55,11 @@ export const Volunteers: CollectionConfig = {
         { name: 'place', label: 'O‘qish yoki ish joyi', type: 'text', required: true },
       ],
     },
+    { type: 'row', fields: [
+      { name: 'gender', label: 'Jinsi', type: 'select', index: true, options: JINS.map((x) => ({ label: x.t, value: x.v })) },
+      { name: 'band', label: 'O‘qishi yoki ishi', type: 'select', index: true, options: BAND.map((x) => ({ label: x.t, value: x.v })) },
+      { name: 'region', label: 'Hudud', type: 'text' },
+    ] },
     { name: 'dirs', label: 'Yo‘nalishlar', type: 'text', required: true },
     { name: 'time', label: 'Bandlik vaqti', type: 'text' },
     { name: 'about', label: 'Tajriba va qiziqishlar', type: 'textarea' },

@@ -6,6 +6,7 @@ import { after } from 'next/server'
 import { darajaNomi, isDaraja } from '@/lib/guvohnoma/daraja'
 import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
+import { isBand, isJins } from '@/lib/shaxs'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
 
@@ -46,6 +47,21 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
     return { ok: true, message: `Holat: ${st.t}${x ? `. ${x.message}` : ''}` }
   } catch {
     return { ok: false, message: 'Holatni o‘zgartirib bo‘lmadi.' }
+  }
+}
+
+/** Jinsi yoki bandligini xodim belgilaydi; bo‘sh qiymat — “ko‘rsatilmagan” */
+export async function shaxsBelgila(slug: string, id: number, maydon: 'gender' | 'band', v: string): Promise<R> {
+  const user = await staff()
+  if (!user || (slug !== 'memberships' && slug !== 'volunteers')) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  const data = maydon === 'gender' && (v === '' || isJins(v)) ? { gender: v || null } : maydon === 'band' && (v === '' || isBand(v)) ? { band: v || null } : null
+  if (!isId(id) || !data) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  try {
+    await (await getPayloadClient()).update({ collection: slug, id, data: data as never, user, overrideAccess: false })
+    refresh()
+    return { ok: true, message: 'Saqlandi' }
+  } catch {
+    return { ok: false, message: 'Saqlab bo‘lmadi.' }
   }
 }
 

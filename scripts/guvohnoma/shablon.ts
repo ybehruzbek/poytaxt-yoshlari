@@ -7,6 +7,8 @@
  * Yetakchi va koordinatorlar guvohnomasi ham shu yerda: rahbar-{lavozim}, rahbarorqa-{lavozim}, rahbarplakat-{lavozim}.
  * Natija: src/lib/guvohnoma/shablon/*.webp + joy.json, public/img/guvohnoma/*.webp
  *
+ * Faqat “Ish joyi / O‘qish joyi” bo‘laklari kerak bo‘lsa: FAQAT=yorliq
+ *
  * O‘zbekcha matn shu yerda joriy alifboda yoziladi, rasmga YANGI alifboda (Ö Ğ Ş Ç) chiqadi;
  * [lang=en] qismlar o‘girilmaydi.
  */
@@ -192,9 +194,10 @@ async function main() {
   const bosma = await b.newPage({ viewport: { width: 1100, height: 1950 }, deviceScaleFactor: 3 })
   const joy: Record<string, Record<string, Joy>> = {}
 
-  async function chiz(tur: string, d: { k: string }, cls: string, ich: string, namuna = false, p = ekran) {
+  /** Karta HTML’ini ochadi va o‘zbekcha matnni yangi alifboga o‘giradi */
+  async function sahifa(p: typeof ekran, cls: string, ich: string, qoshimcha = '') {
     await p.setContent(
-      `<!DOCTYPE html><html lang="uz"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap"><style>${CSS}</style><div id="x" class="${cls} ${namuna ? '' : 'shablon'}">${ich}${namuna ? '<i class="nam" style="font-style:normal">NAMUNA</i>' : ''}</div></html>`,
+      `<!DOCTYPE html><html lang="uz"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap"><style>${CSS}</style><div id="x" class="${cls}">${ich}${qoshimcha}</div></html>`,
       { waitUntil: 'networkidle' },
     )
     // o‘zbekcha matn → yangi alifbo
@@ -207,6 +210,10 @@ async function main() {
     })
     await p.evaluate((v) => (window as unknown as { __n: Text[] }).__n.forEach((n, i) => (n.data = v[i])), matnlar.map(toYangiAlifbo))
     await p.evaluate(() => document.fonts.ready.then(() => null))
+  }
+
+  async function chiz(tur: string, d: { k: string }, cls: string, ich: string, namuna = false, p = ekran) {
+    await sahifa(p, `${cls} ${namuna ? '' : 'shablon'}`, ich, namuna ? '<i class="nam" style="font-style:normal">NAMUNA</i>' : '')
     const el = p.locator('#x')
     if (p === bosma) {
       await sharp(await el.screenshot({ scale: 'device' })).webp({ quality: 95, effort: 6 }).toFile(path.join(CHIQ, `bosma-${tur}-${d.k}.webp`))
@@ -228,6 +235,33 @@ async function main() {
     else await sharp(png).webp({ quality: 90, effort: 6 }).toFile(path.join(CHIQ, `${tur}-${d.k}.webp`))
   }
 
+  // “Boshlang‘ich tashkilot” yozuvi o‘rniga qo‘yiladigan bo‘laklar: fon hamma bosqichda bir xil, shuning uchun bitta bosqichdan olinadi
+  const YORLIQ = { oquvchi: ['O‘qish joyi', 'Place of study'], ishlaydi: ['Ish joyi', 'Place of work'] }
+  const yorliqlar = async () => {
+    for (const [k, [uz, en]] of Object.entries(YORLIQ))
+      for (const suratli of [true, false]) {
+        const tur = suratli ? 'suratli' : 'suratsiz'
+        for (const [p, z] of [[ekran, 2], [bosma, 3]] as const) {
+          const ich = old(DARAJA[0], suratli).replace(/<small>Boshlang‘ich tashkilot \/ (<br>)?<span lang="en">Primary organisation<\/span>/, `<small>${uz} / $1<span lang="en">${en}</span>`)
+          await sahifa(p, `karta ${tur} shablon`, ich)
+          const r = await p.evaluate(() => {
+            const [q, s] = ['#x', '.tash small'].map((x) => document.querySelector(x)!.getBoundingClientRect())
+            return { x: Math.floor(s.left - q.left) - 2, y: Math.floor(s.top - q.top) - 2, w: Math.ceil(s.width) + 8, h: Math.ceil(s.height) + 3 }
+          })
+          joy.yorliq = { ...joy.yorliq, [tur]: { ...r, fs: 0, lh: 0 } }
+          const png = await p.locator('#x').screenshot({ scale: 'device' })
+          await sharp(png).extract({ left: r.x * z, top: r.y * z, width: r.w * z, height: r.h * z }).webp({ lossless: true, effort: 6 }).toFile(path.join(CHIQ, `${z === 3 ? 'bosma-' : ''}yorliq-${k}-${tur}.webp`))
+        }
+      }
+  }
+  if (process.env.FAQAT === 'yorliq') {
+    Object.assign(joy, JSON.parse(fs.readFileSync(path.join(CHIQ, 'joy.json'), 'utf8')))
+    await yorliqlar()
+    fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+    await b.close()
+    return
+  }
+
   for (const d of DARAJA) {
     await chiz('suratli', d, 'karta suratli', old(d, true))
     await chiz('suratsiz', d, 'karta suratsiz', old(d, false))
@@ -246,6 +280,7 @@ async function main() {
     await chiz('rahbarplakat', d, 'plakat rp', rahbarPlakat(d))
     await chiz('namuna', d, 'karta rahbar', rahbarOld(d), true)
   }
+  await yorliqlar()
   fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
   await b.close()
 }

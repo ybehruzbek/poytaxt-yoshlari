@@ -7,6 +7,8 @@ import { getPayload } from 'payload'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { getVolDirs } from '@/lib/cms/imkoniyatlar'
 import { getVolSahifa } from '@/lib/cms/sahifalar'
+import { joyOqi } from '@/lib/joy'
+import { isJins } from '@/lib/shaxs'
 import { telefonNorm } from '@/lib/telefon'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
@@ -15,7 +17,7 @@ import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
-export type VolField = 'name' | 'birthYear' | 'phone' | 'place' | 'dirs' | 'telegram' | 'agree'
+export type VolField = 'name' | 'gender' | 'birthYear' | 'phone' | 'place' | 'dirs' | 'telegram' | 'agree'
 export type VolState = {
   ok: boolean
   message: string
@@ -33,7 +35,7 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
   const ism = str(fd.get('name'))
   const name = ism.length > 120 ? ism : toJoriyAlifbo(ism)
   const phone = str(fd.get('phone'))
-  const place = str(fd.get('place')) === 'boshqa' ? str(fd.get('placeOther')) : str(fd.get('place'))
+  const gender = str(fd.get('gender'))
   const about = str(fd.get('about')).slice(0, 1000)
   const { TIMES } = await getVolSahifa()
   const time = TIMES.includes(str(fd.get('time'))) ? str(fd.get('time')) : ''
@@ -53,7 +55,9 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
   const phoneNorm = telefonNorm(phone) ?? ''
   if (!phoneNorm)
     errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
-  if (place.length < 3 || place.length > 200) errors.place = 'O‘qish yoki ish joyingizni ko‘rsating.'
+  const joy = await joyOqi(fd)
+  if ('xato' in joy) errors.place = joy.xato
+  if (!isJins(gender)) errors.gender = 'Jinsingizni tanlang.'
   if (!dirs.length) errors.dirs = 'Kamida bitta yo‘nalishni tanlang.'
   else if (age < 18 && dirs.some((d) => d.age === 18))
     errors.dirs =
@@ -65,7 +69,7 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
   const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
   if (botYoqilgan() && !tg) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
 
-  if (Object.keys(errors).length)
+  if (Object.keys(errors).length || 'xato' in joy || !isJins(gender))
     return { ok: false, errors, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
   // faqat to‘g‘ri to‘ldirilgan ariza hisobga olinadi: xatoni tuzatayotgan odam bloklanib qolmasin
   if (rateLimited(clientIp(await headers()), 'volunteer'))
@@ -88,7 +92,8 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
         name,
         birthYear,
         phone: phoneNorm,
-        place,
+        ...joy,
+        gender,
         dirs: dirs.map((d) => d.t).join('; '),
         time: time || undefined,
         about: about || undefined,

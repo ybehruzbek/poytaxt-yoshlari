@@ -6,13 +6,13 @@ import { Icon } from '@/components/boshqaruv/Icon'
 import { SearchBox } from '@/components/boshqaruv/inbox/SearchBox'
 import { Top } from '@/components/boshqaruv/Shell'
 import { requireUser } from '@/lib/boshqaruv/auth'
-import { azolar, type AzoSorov, bosqichTanlovi, holatTanlovi } from '@/lib/boshqaruv/azolar'
+import { azolar, type AzoSorov, bandTanlovi, bosqichTanlovi, holatTanlovi, jinsTanlovi } from '@/lib/boshqaruv/azolar'
 import { HOLAT } from '@/lib/guvohnoma/daraja'
 
 export const metadata = { title: 'A’zolar bazasi' }
 
 const TEL = 'Telefon va Telegram'
-const KALIT = ['guruh', 'q', 'ott', 'bosqich', 'holat', 'sahifa'] as const
+const KALIT = ['guruh', 'q', 'ott', 'bosqich', 'holat', 'jins', 'band', 'sahifa'] as const
 
 /** A’zolar bazasi: jami sonlar, qidiruv, OTT, bosqich va holat bo‘yicha saralash, Excel */
 export default async function Azolar({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -28,7 +28,7 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
     const s = q.toString()
     return `${asos}${s ? `?${s}` : ''}`
   }
-  const saralangan = !!(sp.q || sp.ott || sp.bosqich || sp.holat)
+  const saralangan = !!(sp.q || sp.ott || sp.bosqich || sp.holat || sp.jins || sp.band)
   const son = (n: number) => n.toLocaleString('ru-RU')
   const ustunlar = ariza ? ['O‘qish yoki ish joyi', TEL, 'Ariza sanasi'] : ['O‘qish yoki ish joyi', TEL, 'Bosqich', 'Raqami', 'Berilgan', 'Holati']
 
@@ -51,6 +51,9 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
             <div>
               <b>{son(r.jami.azo)}</b>
               <span>Guvohnoma olgan a’zolar</span>
+              <small>
+                Erkak: {son(r.jami.erkak)}, ayol: {son(r.jami.ayol)}
+              </small>
               <small>{r.jami.bugun > 0 ? <em>+{son(r.jami.bugun)} bugun</em> : 'bugun yangi a’zo yo‘q'}</small>
             </div>
           </div>
@@ -95,6 +98,8 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
           <div className="filters azolar__f">
             <SearchBox key={sp.guruh ?? ''} q={sp.q ?? ''} placeholder="Ism, telefon, username yoki raqam" />
             <Tanlov nom="ott" hammasi="Barcha o‘qish joylari" qiymat={sp.ott ?? ''} variantlar={r.ottlar.map((o) => ({ v: o.t, t: o.t, hint: `${o.n} ta` }))} />
+            <Tanlov nom="jins" hammasi="Jinsi: barchasi" qiymat={sp.jins ?? ''} variantlar={jinsTanlovi} />
+            <Tanlov nom="band" hammasi="O‘qishi yoki ishi" qiymat={sp.band ?? ''} variantlar={bandTanlovi} />
             {!ariza && (
               <>
                 <Tanlov nom="bosqich" hammasi="Barcha bosqichlar" qiymat={sp.bosqich ?? ''} variantlar={bosqichTanlovi} />

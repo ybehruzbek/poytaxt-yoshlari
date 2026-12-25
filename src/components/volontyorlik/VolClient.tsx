@@ -1,6 +1,6 @@
 'use client'
 
-import { type Hudud, JoyMaydoni } from '@/components/azolik/Joy'
+import { type Hudud, JinsMaydoni, JoyMaydoni } from '@/components/azolik/Joy'
 import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { createContext, useContext, useRef, useState, useTransition, type ReactNode } from 'react'
 
@@ -9,6 +9,7 @@ import { submitVolunteer, type VolField, type VolState } from '@/app/(frontend)/
 
 import type { VolDir } from './data'
 import type { VolSahifa } from '@/lib/cms/sahifalar'
+import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { smoothScroll } from '@/lib/scroll'
@@ -206,6 +207,7 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
   const [state, setState] = useState<VolState | null>(null)
   const [pending, start] = useTransition()
   const [tgSon, setTgSon] = useState(0)
+  const [taxmin, setTaxmin] = useState<Jins | null>(null)
   const err = (f: VolField) => state?.errors?.[f]
   const toggle = (id: string) =>
     setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])
@@ -253,10 +255,12 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
           autoComplete="name"
           required
           maxLength={120}
+          onChange={(e) => setTaxmin(jinsTaxmin(e.target.value))}
           aria-invalid={err('name') ? true : undefined}
         />
         {err('name') && <small className="az-err">{err('name')}</small>}
       </label>
+      <JinsMaydoni taxmin={taxmin} err={err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} />
       <div className="az-row">
         <label className="az-field">
           <span>

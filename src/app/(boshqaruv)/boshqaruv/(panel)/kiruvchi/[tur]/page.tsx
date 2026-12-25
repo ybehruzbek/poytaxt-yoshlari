@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
 import { Icon } from '@/components/boshqaruv/Icon'
+import { Tanlov } from '@/components/boshqaruv/azolar/Tanlov'
 import { GuruhBlok } from '@/components/boshqaruv/inbox/GuruhBlok'
 import { InboxDetail } from '@/components/boshqaruv/inbox/InboxDetail'
 import { SearchBox } from '@/components/boshqaruv/inbox/SearchBox'
@@ -9,10 +10,11 @@ import { Top } from '@/components/boshqaruv/Shell'
 import { requireUser } from '@/lib/boshqaruv/auth'
 import { getInboxItem, listInbox } from '@/lib/boshqaruv/inbox'
 import { kindByPath } from '@/lib/boshqaruv/inbox-config'
+import { BAND, JINS } from '@/lib/shaxs'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { guruhHolati } from '@/lib/tgchat/guruh'
 
-type SP = { holat?: string; q?: string; sahifa?: string; id?: string }
+type SP = { jins?: string; band?: string; holat?: string; q?: string; sahifa?: string; id?: string }
 type P = { params: Promise<{ tur: string }>; searchParams: Promise<SP> }
 
 export async function generateMetadata({ params }: P) {
@@ -31,7 +33,8 @@ export default async function Kiruvchi({ params, searchParams }: P) {
   const sp = await searchParams
   const p = { ...sp, holat: sp.holat ?? 'yangi' }
   const id = Number(sp.id)
-  const volontyorlik = kind.slug === 'volunteers' && botYoqilgan()
+  const volontyorTuri = kind.slug === 'volunteers'
+  const volontyorlik = volontyorTuri && botYoqilgan()
   const [list, guruh, item] = await Promise.all([listInbox(kind, p), volontyorlik ? guruhHolati() : null, Number.isInteger(id) && id > 0 ? getInboxItem(kind, id, user.role === 'admin') : null])
 
   const base = `/boshqaruv/kiruvchi/${kind.path}`
@@ -58,6 +61,12 @@ export default async function Kiruvchi({ params, searchParams }: P) {
             ))}
           </nav>
           <SearchBox q={sp.q ?? ''} placeholder={kind.searchHint} />
+          {volontyorTuri && (
+            <div className="ix__shaxs">
+              <Tanlov nom="jins" hammasi="Jinsi: barchasi" qiymat={sp.jins ?? ''} variantlar={JINS.map((x) => ({ v: x.v, t: x.t }))} />
+              <Tanlov nom="band" hammasi="O‘qishi yoki ishi: barchasi" qiymat={sp.band ?? ''} variantlar={BAND.map((x) => ({ v: x.v, t: x.t }))} />
+            </div>
+          )}
 
           {list.rows.length === 0 ? (
             <div className="empty-state">

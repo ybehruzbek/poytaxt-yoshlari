@@ -1308,6 +1308,9 @@ export interface Membership {
   phone: string;
   email?: string | null;
   place: string;
+  gender?: ('erkak' | 'ayol') | null;
+  band?: ('talaba' | 'oquvchi' | 'ishlaydi') | null;
+  region?: string | null;
   tgChat?: (number | null) | TgChat;
   note?: string | null;
   lastName?: string | null;
@@ -1455,6 +1458,9 @@ export interface Volunteer {
   birthYear: number;
   phone: string;
   place: string;
+  gender?: ('erkak' | 'ayol') | null;
+  band?: ('talaba' | 'oquvchi' | 'ishlaydi') | null;
+  region?: string | null;
   dirs: string;
   time?: string | null;
   about?: string | null;
@@ -2408,6 +2414,9 @@ export interface MembershipsSelect<T extends boolean = true> {
   phone?: T;
   email?: T;
   place?: T;
+  gender?: T;
+  band?: T;
+  region?: T;
   tgChat?: T;
   note?: T;
   lastName?: T;
@@ -2562,6 +2571,9 @@ export interface VolunteersSelect<T extends boolean = true> {
   birthYear?: T;
   phone?: T;
   place?: T;
+  gender?: T;
+  band?: T;
+  region?: T;
   dirs?: T;
   time?: T;
   about?: T;

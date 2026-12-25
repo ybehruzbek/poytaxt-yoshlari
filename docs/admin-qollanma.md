@@ -138,6 +138,8 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 Boshqaruv panelidagi “A’zolar bazasi” sahifasida guvohnoma olgan hamma a’zolar bitta jadvalda ko‘rinadi: surat (bo‘lsa), ism, o‘qish joyi, telefon va Telegram username, bosqich, raqam, sana va holat. Qatorni bossangiz, a’zoning arizasi ochiladi: unda guvohnomaning ikki tomoni ko‘rinadi, PDF va Stories rasmi yuklab olinadi.
 
 - Qidiruv: ism, telefon, elektron pochta, Telegram username yoki guvohnoma raqami. Saralash: o‘qish joyi, bosqich, holat.
+- Jinsi va o‘qishi yoki ishi (talaba, o‘quvchi, ishlaydi) bo‘yicha ham saralanadi. Avvalgi arizalarda ular ism va o‘qish joyidan taxminan to‘ldirilgan: xato yoki “Ko‘rsatilmagan” bo‘lsa, xodim arizaning ichida belgilaydi.
+- Ishlaydigan a’zoning guvohnomasida “Boshlang‘ich tashkilot” o‘rniga “Ish joyi”, o‘quvchida “O‘qish joyi” yoziladi.
 - “Guvohnomasiz arizalar”: eski shakldan kelgan arizalar.
 - “Excel’ga yuklash” tanlangan saralash bo‘yicha ro‘yxatni beradi. Faylda shaxsiy ma’lumotlar bor, shuning uchun uni faqat administrator yuklay oladi. Faylni begonalarga bermang.
 

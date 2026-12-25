@@ -11,13 +11,15 @@ import { yangiKod, yangiRaqam, yangiToken } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
+import { joyOqi } from '@/lib/joy'
+import { isJins } from '@/lib/shaxs'
 import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { guvohnomaYubor } from '@/lib/tgchat/guvohnoma'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
-export type MemberField = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'citizenship' | 'phone' | 'email' | 'place' | 'telegram' | 'photo' | 'agree' | 'consent'
+export type MemberField = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'gender' | 'citizenship' | 'phone' | 'email' | 'place' | 'telegram' | 'photo' | 'agree' | 'consent'
 export type MemberState = {
   ok: boolean
   message: string
@@ -41,7 +43,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   const citizenship = str(fd.get('citizenship')) as Fuqarolik
   const phone = str(fd.get('phone'))
   const email = str(fd.get('email'))
-  const place = str(fd.get('place')) === 'boshqa' ? str(fd.get('placeOther')) : str(fd.get('place'))
+  const gender = str(fd.get('gender'))
   const photo = fd.get('photo')
   const bugun = bugunSana()
 
@@ -60,7 +62,9 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (!phoneNorm) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160)
     errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
-  if (place.length < 3 || place.length > 200) errors.place = 'O‘qish yoki ish joyingizni ko‘rsating.'
+  const joy = await joyOqi(fd)
+  if ('xato' in joy) errors.place = joy.xato
+  if (!isJins(gender)) errors.gender = 'Jinsingizni tanlang.'
   // bot ulangan bo‘lsa, Telegram tasdig‘i majburiy: guvohnoma darhol berilgani uchun soxta arizalarni cheklaydi
   const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
   if (botYoqilgan() && !tgTasdiq) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
@@ -72,7 +76,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
     if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang yoki suratsiz guvohnomani tanlang.'
     else if (photo.size > SURAT_MAX) errors.photo = 'Surat hajmi 8 MB dan oshmasin.'
   }
-  if (Object.keys(errors).length) return { ok: false, errors, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+  if (Object.keys(errors).length || 'xato' in joy || !isJins(gender)) return { ok: false, errors, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
 
   // faqat to‘g‘ri to‘ldirilgan ariza hisobga olinadi: xatoni tuzatayotgan odam bloklanib qolmasin
   if (rateLimited(clientIp(await headers()), 'membership'))
@@ -124,7 +128,8 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
         citizenship,
         phone: phoneNorm,
         email,
-        place,
+        ...joy,
+        gender,
         photo: suratId,
         tgChat: tgTasdiq?.chat.id,
         level: 'azo',

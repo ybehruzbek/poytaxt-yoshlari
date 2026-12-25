@@ -9,6 +9,7 @@ import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, vakolatOxiri, yosh, y
 import { a4Pdf, kartaPdf } from '@/lib/guvohnoma/pdf'
 import { qrKod } from '@/lib/guvohnoma/qr'
 import { mosmi, qisqartma } from '@/lib/qidir'
+import { jinsTaxmin } from '@/lib/shaxs'
 import { oziningRaqami, raqamYozilgan } from '@/lib/tgchat/telefon'
 import { storiBelgisi, storiIzohi } from '@/lib/tgchat/stori'
 import { hujjatKadri, suratOlchovi, suratXatosi } from '@/lib/guvohnoma/surat-talab'
@@ -149,6 +150,14 @@ describe('stori izohi', () => {
       expect(x.slice(b.offset, b.offset + b.length)).toBe('@yoshlar.uzb')
       expect(x.length).toBeLessThan(1024)
     }
+  })
+})
+
+describe('jins taxmini', () => {
+  it('otasining ismi familiyadan ustun', () => {
+    for (const x of ["Karimov Ali Vali o'g'li", 'Karimov Ali Valiyevich', 'Каримов Али Вали ўғли', 'Karimov Ali']) expect(jinsTaxmin(x)).toBe('erkak')
+    for (const x of ['Karimova Lola Vali qizi', 'Karimova Lola Valiyevna', 'Usmon Lola Vali qizi', 'Каримова Лола', 'Aliyeva Eva']) expect(jinsTaxmin(x)).toBe('ayol')
+    for (const x of ['', 'Usmon Lola', 'Eva', 'Karimiy Jasur Vali']) expect(jinsTaxmin(x)).toBeNull()
   })
 })
 

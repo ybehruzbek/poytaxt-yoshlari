@@ -12,6 +12,7 @@ import type { StatusOpt } from '@/lib/boshqaruv/inbox-config'
 import { Icon } from '../Icon'
 import { GuvohnomaBlok } from './GuvohnomaBlok'
 import { RahbarBlok } from './RahbarBlok'
+import { ShaxsBlok } from './ShaxsBlok'
 
 /** Matn xatosini atrofidagi matn içida belgilab körsatadi */
 function Highlight({ text, context }: { text: string; context: string }) {
@@ -119,6 +120,8 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
           ))}
         </dl>
       )}
+
+      {item.shaxs && <ShaxsBlok slug={item.slug} id={item.id} jins={item.shaxs.jins} band={item.shaxs.band} say={say} />}
 
       {item.suhbat && (
         <div className="ix__block">

@@ -6,6 +6,7 @@ import type { Where } from 'payload'
 import { type Daraja, DARAJALAR, darajaNomi, FUQAROLIK, guvohnomaHolati, HOLAT, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { drizzle } from '@/lib/tgchat/yozish'
+import { BAND, bandNomi, isBand, isJins, JINS, jinsNomi } from '@/lib/shaxs'
 import { qidiruvMatni, telefonKorinish } from '@/lib/telefon'
 import { xlsx } from '@/lib/xlsx'
 import type { Membership } from '@/payload-types'
@@ -13,12 +14,15 @@ import type { Membership } from '@/payload-types'
 import { getPayloadClient } from './auth'
 
 /** A’zolar bazasi: guvohnoma olganlar (sukut) va eski shakldan kelgan guvohnomasiz arizalar */
-export type AzoSorov = { guruh?: string; q?: string; ott?: string; bosqich?: string; holat?: string; sahifa?: string }
+export type AzoSorov = { guruh?: string; q?: string; ott?: string; bosqich?: string; holat?: string; jins?: string; band?: string; sahifa?: string }
 export const AZO_SAHIFADA = 50
 const EKSPORT_MAX = 50_000
 
 const HOLATLAR: Holat[] = ['haqiqiy', 'muddati', 'bekor']
 export const holatTanlovi = HOLATLAR.map((v) => ({ v, t: HOLAT[v].t }))
+const YOQ = { v: 'yoq', t: 'Ko‘rsatilmagan' }
+export const jinsTanlovi = [...JINS.map((x) => ({ v: x.v as string, t: x.t as string })), YOQ]
+export const bandTanlovi = [...BAND.map((x) => ({ v: x.v as string, t: x.t as string })), YOQ]
 export const bosqichTanlovi = DARAJALAR.map((d) => ({ v: d.v as string, t: d.t }))
 
 const matn = (v: unknown, n = 200) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
@@ -31,6 +35,8 @@ function shart(s: AzoSorov): Where {
   if (q) and.push({ or: ['name', 'phone', 'email', 'place', 'certNo', 'tgChat.phone', 'tgChat.username'].map((f) => ({ [f]: { like: q } })) })
   const ott = matn(s.ott)
   if (ott) and.push({ place: { equals: ott } })
+  if (isJins(s.jins) || s.jins === 'yoq') and.push({ gender: isJins(s.jins) ? { equals: s.jins } : { exists: false } })
+  if (isBand(s.band) || s.band === 'yoq') and.push({ band: isBand(s.band) ? { equals: s.band } : { exists: false } })
   if (arizami(s)) return { and }
   if (isDaraja(s.bosqich)) and.push({ level: { equals: s.bosqich as Daraja } })
   const bugun = bugunSana()
@@ -62,6 +68,7 @@ export async function azolar(s: AzoSorov) {
   const page = Math.max(1, Number.parseInt(s.sahifa ?? '1', 10) || 1)
   const bugun = bugunSana()
   const boshlangich: Daraja = 'azo'
+  const [ERKAK, AYOL] = JINS.map((x) => x.v)
   const buOy = bugun.slice(0, 7) + '-%'
   const db = await drizzle()
   const [r, jami, ottlar] = await Promise.all([
@@ -70,7 +77,9 @@ export async function azolar(s: AzoSorov) {
       (count(*) FILTER (WHERE "cert_issued_at" = ${bugun}))::int AS bugun,
       (count(*) FILTER (WHERE "cert_issued_at" LIKE ${buOy}))::int AS oy,
       (count(DISTINCT "place") FILTER (WHERE "cert_no" IS NOT NULL))::int AS ott,
-      (count(*) FILTER (WHERE "cert_no" IS NOT NULL AND "level" IS DISTINCT FROM ${boshlangich}))::int AS yuqori FROM "memberships"`),
+      (count(*) FILTER (WHERE "cert_no" IS NOT NULL AND "level" IS DISTINCT FROM ${boshlangich}))::int AS yuqori,
+      (count(*) FILTER (WHERE "cert_no" IS NOT NULL AND "gender"::text = ${ERKAK}))::int AS erkak,
+      (count(*) FILTER (WHERE "cert_no" IS NOT NULL AND "gender"::text = ${AYOL}))::int AS ayol FROM "memberships"`),
     db.execute(arizami(s)
       ? sql`SELECT "place" AS t, count(*)::int AS n FROM "memberships" WHERE "cert_no" IS NULL GROUP BY "place" ORDER BY n DESC, t LIMIT 400`
       : sql`SELECT "place" AS t, count(*)::int AS n FROM "memberships" WHERE "cert_no" IS NOT NULL GROUP BY "place" ORDER BY n DESC, t LIMIT 400`),
@@ -80,7 +89,7 @@ export async function azolar(s: AzoSorov) {
     sahifa: r.page ?? 1,
     sahifalar: r.totalPages,
     topildi: r.totalDocs,
-    jami: jami.rows[0] as { azo: number; ariza: number; bugun: number; oy: number; ott: number; yuqori: number },
+    jami: jami.rows[0] as { azo: number; ariza: number; bugun: number; oy: number; ott: number; yuqori: number; erkak: number; ayol: number },
     ottlar: ottlar.rows as { t: string; n: number }[],
   }
 }
@@ -90,15 +99,15 @@ export async function azolarExcel(s: AzoSorov): Promise<{ fayl: Buffer; soni: nu
   const payload = await getPayloadClient()
   const r = await payload.find({ collection: 'memberships', where: shart(s), sort: '-createdAt', limit: EKSPORT_MAX, pagination: false, depth: 1, populate: CHAT, overrideAccess: true })
   const ustun = [
-    ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Tug‘ilgan sana', 14], ['Fuqaroligi', 24], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
-    ['O‘qish yoki ish joyi', 50], ['A’zolik bosqichi', 16], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18], ['Ariza sanasi', 14],
+    ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Tug‘ilgan sana', 14], ['Jinsi', 9], ['Fuqaroligi', 24], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
+    ['O‘qishi yoki ishi', 14], ['Hudud', 24], ['O‘qish yoki ish joyi', 50], ['A’zolik bosqichi', 16], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18], ['Ariza sanasi', 14],
   ] as const
   const fayl = xlsx(
     'A’zolar',
     ustun.map(([t, eni]) => ({ t, eni })),
     r.docs.map((m, i) => {
       const x = qator(m)
-      return [String(i + 1), m.name, m.birthDate ? nuqtali(m.birthDate) : String(m.birthYear), FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '', x.telefon, m.email ?? '', telefonKorinish(suhbat(m)?.phone), x.username, m.place, x.bosqich, x.raqam, m.certNo ? x.sana : '', nuqtali(m.certValidUntil), x.holat ? HOLAT[x.holat].t : '', sana(m.createdAt)]
+      return [String(i + 1), m.name, m.birthDate ? nuqtali(m.birthDate) : String(m.birthYear), jinsNomi(m.gender), FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '', x.telefon, m.email ?? '', telefonKorinish(suhbat(m)?.phone), x.username, bandNomi(m.band), m.region ?? '', m.place, x.bosqich, x.raqam, m.certNo ? x.sana : '', nuqtali(m.certValidUntil), x.holat ? HOLAT[x.holat].t : '', sana(m.createdAt)]
     }),
   )
   return { fayl, soni: r.docs.length }

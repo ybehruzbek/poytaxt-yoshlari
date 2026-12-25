@@ -5,11 +5,12 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { type MemberField, type MemberState, submitMembership } from '@/app/(frontend)/actions/membership'
 import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
 import { bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
+import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 import { TelegramTasdiq } from '../telegram/TelegramTasdiq'
-import { type Hudud, JoyMaydoni } from './Joy'
+import { type Hudud, JinsMaydoni, JoyMaydoni } from './Joy'
 import { suratKorish } from './surat'
 import { SuratNamuna } from './SuratNamuna'
 
@@ -149,6 +150,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
   const [state, setState] = useState<MemberState | null>(null)
   const [pending, start] = useTransition()
   const [yoshXato, setYoshXato] = useState<string | null>(null)
+  const [taxmin, setTaxmin] = useState<Jins | null>(null)
   const form = useRef<HTMLFormElement>(null)
   const err = (f: MemberField) => state?.errors?.[f]
 
@@ -197,6 +199,10 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
       // maydon tuzatila boshlashi bilan uning xato yozuvi olib tashlanadi
       onChange={(e) => {
         const el = e.target as unknown as HTMLInputElement
+        if (['lastName', 'firstName', 'patronymic'].includes(el.name)) {
+          const fd = new FormData(e.currentTarget)
+          setTaxmin(jinsTaxmin(['lastName', 'firstName', 'patronymic'].map((k) => fd.get(k)).join(' ')))
+        }
         const f = (el.closest<HTMLElement>('[data-maydon]')?.dataset.maydon ?? el.name) as MemberField
         if (state?.errors?.[f]) setState({ ...state, errors: { ...state.errors, [f]: undefined } })
       }}
@@ -221,6 +227,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
         {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', majburiy: false, ph: 'Abdulaziz o‘g‘li' })}
       </div>
       <SanaField err={yoshXato ?? err('birthDate')} azoYoshi={setYoshXato} />
+      <JinsMaydoni taxmin={taxmin} err={err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} />
       <label className="az-field">
         <span>
           Fuqaroligi <i aria-hidden="true">*</i>

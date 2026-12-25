@@ -111,7 +111,8 @@ async function old(m: Membership, Z = EKRAN): Promise<Buffer> {
   const j = J[tur]
   const eniIsm = surat ? 226 : 400
   const fuq = FUQAROLIK.find((f) => f.v === m.citizenship) ?? FUQAROLIK[0]
-  const tashkilot = yangi(m.place)
+  // “17-maktab” chiziqchada ikki qatorga bo‘linmasin (U+2011)
+  const tashkilot = yangi(m.place).replace(/(\d)-(?=\p{L})/gu, '$1\u2011')
   const n = [...tashkilot].length
   const tfs = n <= 90 ? j.tashkilot.fs : n <= 130 ? 16 : 13.5
   const matn = await qatlam(
@@ -145,8 +146,10 @@ async function old(m: Membership, Z = EKRAN): Promise<Buffer> {
     </Varaq>,
     Z,
   )
+  // o‘quvchi va ishlaydigan a’zoda “Boshlang‘ich tashkilot” yozuvi o‘rniga “O‘qish joyi” yoki “Ish joyi” qo‘yiladi
+  const yorliq = m.band === 'ishlaydi' || m.band === 'oquvchi' ? [{ input: shablon(`yorliq-${m.band}`, tur, Z), left: Math.round(J.yorliq[tur].x * Z), top: Math.round(J.yorliq[tur].y * Z) }] : []
   return sharp(shablon(tur, darajasi(m), Z))
-    .composite([...(surat ? [{ input: surat, left: Math.round(j.surat.x * Z), top: Math.round(j.surat.y * Z) }] : []), { input: matn }])
+    .composite([...yorliq, ...(surat ? [{ input: surat, left: Math.round(j.surat.x * Z), top: Math.round(j.surat.y * Z) }] : []), { input: matn }])
     .png({ compressionLevel: 1 })
     .toBuffer()
 }

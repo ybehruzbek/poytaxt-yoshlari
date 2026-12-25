@@ -2,6 +2,7 @@ import type { Access, CollectionConfig } from 'payload'
 import { murojaatYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
 import { DARAJALAR, FUQAROLIK } from '@/lib/guvohnoma/daraja'
+import { BAND, JINS } from '@/lib/shaxs'
 
 /** Aʼzolik arizalarini faqat admin va operator köradi / özgartiradi */
 const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
@@ -85,6 +86,11 @@ export const Memberships: CollectionConfig = {
       ],
     },
     { name: 'place', label: 'O‘qish yoki ish joyi', type: 'text', required: true },
+    { type: 'row', fields: [
+      { name: 'gender', label: 'Jinsi', type: 'select', index: true, options: JINS.map((x) => ({ label: x.t, value: x.v })) },
+      { name: 'band', label: 'O‘qishi yoki ishi', type: 'select', index: true, options: BAND.map((x) => ({ label: x.t, value: x.v })) },
+      { name: 'region', label: 'Hudud', type: 'text' },
+    ] },
     { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
     { name: 'note', label: 'Ichki izoh (faqat xodimlar uchun)', type: 'textarea' },
     {

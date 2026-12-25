@@ -7,6 +7,7 @@ import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { getOtts } from '@/lib/cms/biz'
+import { isBand, isJins } from '@/lib/shaxs'
 import { qidiruvMatni, telefonKorinish } from '@/lib/telefon'
 import type { Appeal, AppealFile, TgChat, Membership, MembershipPhoto, Officer, TextError, Volunteer } from '@/payload-types'
 
@@ -33,6 +34,7 @@ export type InboxItem = {
   guvohnoma?: Guvohnoma
   rahbar?: Rahbar
   suhbat?: { id: number; kim: string }
+  shaxs?: { jins: string; band: string }
   /** Telegrami tasdiqlangan volontyor: qabul xabari qachon yuborilgan */
   volontyor?: { yuborilgan: string | null }
 }
@@ -93,11 +95,15 @@ function toRow(slug: InboxSlug, d: Record<string, unknown>): InboxRow {
 }
 
 /** Röyxat: holat (sukut — javob kutayotganlar), qidiruv, sahifalaş; har bir holat böyiça son */
-export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string; sahifa?: string }) {
+export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string; sahifa?: string; jins?: string; band?: string }) {
   const payload = await getPayloadClient()
   const and: Where[] = []
   const q = qidiruvMatni(p.q ?? '')
   if (q) and.push({ or: SEARCH[kind.slug].map((f) => ({ [f]: { like: q } })) })
+  if (kind.slug === 'volunteers' || kind.slug === 'memberships') {
+    if (isJins(p.jins)) and.push({ gender: { equals: p.jins } })
+    if (isBand(p.band)) and.push({ band: { equals: p.band } })
+  }
   const holat = p.holat === 'all' ? null : kind.statuses.some((s) => s.v === p.holat) ? p.holat! : null
   const page = Math.max(1, Number.parseInt(p.sahifa ?? '1', 10) || 1)
 
@@ -174,8 +180,10 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         ...tgMaydon(m.tgChat, m.phone),
         m.birthDate ? { t: 'Tug‘ilgan sanasi', v: nuqtali(m.birthDate) } : { t: 'Tug‘ilgan yili', v: String(m.birthYear) },
         ...(m.citizenship ? [{ t: 'Fuqaroligi', v: FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '' }] : []),
-        { t: 'O‘qish yoki ish joyi', v: m.place },
+        { t: m.band === 'ishlaydi' ? 'Ish joyi' : 'O‘qish yoki ish joyi', v: m.place },
+        ...(m.region ? [{ t: 'Hudud', v: m.region }] : []),
       ],
+      shaxs: { jins: m.gender ?? '', band: m.band ?? '' },
       suhbat: tgSuhbat(m.tgChat),
       guvohnoma: m.certNo
         ? {
@@ -241,10 +249,12 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         ...contact(v),
         ...tgMaydon(v.tgChat, v.phone),
         { t: 'Tug‘ilgan yili', v: String(v.birthYear) },
-        { t: 'O‘qish yoki ish joyi', v: v.place },
+        { t: v.band === 'ishlaydi' ? 'Ish joyi' : 'O‘qish yoki ish joyi', v: v.place },
+        ...(v.region ? [{ t: 'Hudud', v: v.region }] : []),
         { t: 'Yo‘nalishlar', v: v.dirs },
         ...(v.time ? [{ t: 'Bandlik vaqti', v: v.time }] : []),
       ],
+      shaxs: { jins: v.gender ?? '', band: v.band ?? '' },
       suhbat: tgSuhbat(v.tgChat),
       volontyor: v.tgChat ? { yuborilgan: v.invitedAt ? sanaVaqt(v.invitedAt) : null } : undefined,
       body: v.about ? { t: 'Tajriba va qiziqishlar', v: v.about } : undefined,
