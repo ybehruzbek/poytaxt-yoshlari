@@ -31,7 +31,8 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
   const eski = typeof h.m.photo === 'number' ? h.m.photo : null
   // bor surat faqat guvohnoma bog‘langan Telegram hisobi tasdiqlangach almashadi: havolani bilgan begona uni o‘zgartira olmasin
   let tg: Awaited<ReturnType<typeof tasdiqlangan>> = null
-  if (eski && typeof h.m.tgChat === 'number' && botYoqilgan()) {
+  if (eski) {
+    if (typeof h.m.tgChat !== 'number' || !botYoqilgan()) return { ok: false, message: 'Guvohnomangizga Telegram hisobi bog‘lanmagan. Suratni almashtirish uchun Kengashga murojaat qiling.' }
     tg = await tasdiqlangan(String(fd.get('tgToken') ?? '')).catch(() => null)
     if (!tg || tg.chat.id !== h.m.tgChat) return { ok: false, message: 'Guvohnomangiz bog‘langan Telegram hisobini tasdiqlang.' }
   }
