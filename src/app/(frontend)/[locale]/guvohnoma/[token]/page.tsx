@@ -66,7 +66,7 @@ export default async function GuvohnomaRoute(props: { params: Promise<{ locale: 
                 <div className="gv-qosh">
                   {!m.photo && <h2 className="h2">Guvohnomaga surat qo‘shish</h2>}
                   <SuratQoshish token={token} bor={!!m.photo} />
-                  <MalumotTuzatish token={token} m={malumotOl(m)} ottlar={await ottlarRoyxati()} />
+                  <MalumotTuzatish token={token} m={{ ...malumotOl(m), email: '' }} ottlar={await ottlarRoyxati()} />
                 </div>
               )}
             </>

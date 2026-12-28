@@ -11,7 +11,7 @@ import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
 import { tahrirXabari } from '@/lib/guvohnoma/tahrir'
-import { ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
+import { ozgarishlar, shaxsFarqi } from '@/lib/guvohnoma/tahrir-matn'
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
 import { birmaBir, takrorTop, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
@@ -151,7 +151,8 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
       // o‘xshash surat ham navbat ichida qidiriladi: bir vaqtda yuborilgan ikki ariza bir-birini ko‘rmay qolmasin
       const takror = await takrorTop(payload, shaxs, tgTasdiq?.chat.id, iz ? await oxshashSuratlar(payload, iz, suratId) : [])
       const { royxatsiz } = j
-      if (takror?.tur === 'yangilash' && !royxatsiz) {
+      const farq = takror?.tur === 'yangilash' ? shaxsFarqi(takror.m, malumot) : ''
+      if (takror?.tur === 'yangilash' && !royxatsiz && !farq) {
         const eski = takror.m
         const { id, certToken } = eski
         await yangila(payload, eski, malumot)
@@ -160,7 +161,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
       }
       if (takror || royxatsiz) {
         // kimning guvohnomasi borligi arizachiga aytilmaydi: ism va sanani boshqa odam ham bilishi mumkin
-        await payload.create({ collection: 'memberships', data: { ...malumot, status: 'tekshir', dupOf: takror?.m.id, checkReason: takror?.sabab || 'O‘qish joyi OTTlar ro‘yxatida topilmadi. Nomi to‘g‘riligini tekshiring.' }, overrideAccess: true })
+        await payload.create({ collection: 'memberships', data: { ...malumot, status: 'tekshir', dupOf: takror?.m.id, checkReason: takror?.sabab || farq || 'O‘qish joyi OTTlar ro‘yxatida topilmadi. Nomi to‘g‘riligini tekshiring.' }, overrideAccess: true })
         const suhbat = tgTasdiq?.chat.id
         if (suhbat) after(() => xabarBer(suhbat, 'A’zolik arizangiz Kengashga yuborildi. Ma’lumotlaringiz tekshirilgach, natija shu yerga keladi.'))
         return { ok: true, message: 'Ma’lumotlaringiz qo‘shimcha tekshiriladi. Natija Telegramingizga keladi.' }

@@ -12,6 +12,7 @@ import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
+import { birmaBir } from '@/lib/guvohnoma/takror'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { botYoqilgan } from '@/lib/tgchat/api'
@@ -43,24 +44,29 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
   })
   if ('xato' in s) return { ok: false, message: s.xato }
   const payload = await getPayload({ config })
-  // boshqa a’zoning surati qo‘yilmaydi (arizadagi qoida bilan bir xil)
-  const oxshash = await oxshashSuratlar(payload, s.iz)
-  const begona = oxshash.length ? await payload.count({ collection: 'memberships', where: { and: [{ photo: { in: oxshash } }, { id: { not_equals: h.m.id } }, { certNo: { exists: true } }, { certRevokedAt: { exists: false } }] }, overrideAccess: true }) : null
-  if (begona?.totalDocs) return { ok: false, message: 'Bu suratni qo‘yib bo‘lmaydi. O‘zingizning boshqa suratingizni yuklang yoki Kengashga murojaat qiling.' }
-  if (tg && !(await tg.ishlat().catch(() => false))) return { ok: false, message: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }
-  let suratId: number | undefined
-  try {
-    const p = await payload.create({ collection: 'membership-photos', data: { iz: s.iz }, file: { data: s.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: s.surat.length }, overrideAccess: true })
-    suratId = p.id
-    // bitta amal: ikki marta yuborilsa, faqat birinchi surat qo‘yiladi
-    const r = await (await drizzle()).execute(sql`UPDATE "memberships" SET "photo_id" = ${suratId}, "updated_at" = now() WHERE "id" = ${h.m.id} AND "photo_id" IS NOT DISTINCT FROM ${eski}::integer RETURNING "id"`)
-    if (!r.rows.length) throw new Error('surat shu payt boshqasiga almashgan')
-    if (eski) await payload.delete({ collection: 'membership-photos', id: eski, overrideAccess: true }).catch((e) => logError('surat', e))
-  } catch (e) {
-    logError('surat', e)
-    if (suratId) await payload.delete({ collection: 'membership-photos', id: suratId, overrideAccess: true }).catch(() => {})
-    return { ok: false, message: 'Suratni saqlab bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
-  }
+  // qidirish va saqlash navbat bilan: bir vaqtda yuborilgan ikki surat bir-birini ko‘rmay qolmasin
+  const xato = await birmaBir(async (): Promise<{ ok: false; message: string } | null> => {
+    // boshqa a’zoning surati qo‘yilmaydi (arizadagi qoida bilan bir xil)
+    const oxshash = await oxshashSuratlar(payload, s.iz)
+    const begona = oxshash.length ? await payload.count({ collection: 'memberships', where: { and: [{ photo: { in: oxshash } }, { id: { not_equals: h.m.id } }, { certNo: { exists: true } }, { certRevokedAt: { exists: false } }] }, overrideAccess: true }) : null
+    if (begona?.totalDocs) return { ok: false, message: 'Bu suratni qo‘yib bo‘lmaydi. O‘zingizning boshqa suratingizni yuklang yoki Kengashga murojaat qiling.' }
+    if (tg && !(await tg.ishlat().catch(() => false))) return { ok: false, message: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }
+    let suratId: number | undefined
+    try {
+      const p = await payload.create({ collection: 'membership-photos', data: { iz: s.iz }, file: { data: s.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: s.surat.length }, overrideAccess: true })
+      suratId = p.id
+      // bitta amal: ikki marta yuborilsa, faqat birinchi surat qo‘yiladi
+      const r = await (await drizzle()).execute(sql`UPDATE "memberships" SET "photo_id" = ${suratId}, "updated_at" = now() WHERE "id" = ${h.m.id} AND "photo_id" IS NOT DISTINCT FROM ${eski}::integer RETURNING "id"`)
+      if (!r.rows.length) throw new Error('surat shu payt boshqasiga almashgan')
+      if (eski) await payload.delete({ collection: 'membership-photos', id: eski, overrideAccess: true }).catch((e) => logError('surat', e))
+    } catch (e) {
+      logError('surat', e)
+      if (suratId) await payload.delete({ collection: 'membership-photos', id: suratId, overrideAccess: true }).catch(() => {})
+      return { ok: false, message: 'Suratni saqlab bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
+    }
+    return null
+  })
+  if (xato) return xato
   const id = h.m.id
   after(() => guvohnomaYubor(id, 'Suratingiz qabul qilindi. Yangilangan guvohnomangizni yuboramiz, raqami o‘zgarmadi.'))
   return { ok: true, message: 'Suratingiz qabul qilindi.' }

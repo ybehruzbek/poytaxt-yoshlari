@@ -1,3 +1,5 @@
+import { otaIsmi } from '@/lib/ism'
+import { tekis } from '@/lib/qidir'
 import { bandNomi, jinsNomi } from '@/lib/shaxs'
 
 import { FUQAROLIK } from './daraja'
@@ -20,6 +22,13 @@ export function ozgarishlar(eski: Manba, yangi: Manba): Ozgarish[] {
   const [e, y] = [malumotOl(eski), malumotOl(yangi)]
   const kor = (k: keyof TahrirMalumot, v: string) => (v ? (nomlar[k]?.(v) ?? v) : '')
   return MAYDON.filter(([k]) => e[k] !== y[k]).map(([k, t, karta]) => ({ k, t, karta, eski: kor(k, e[k]), yangi: kor(k, y[k]) }))
+}
+
+/** Qayta ariza ism va sanadan boshqa shaxsiy ma’lumotni ham almashtirsa, xodim ko‘radi. “o‘g‘li / qizi” qo‘shilgani yoki bo‘sh maydon to‘ldirilgani farq emas */
+export function shaxsFarqi(eski: Manba, yangi: Manba): string {
+  const ota = (m: Manba) => tekis(otaIsmi(m.patronymic ?? '', null).nom).replace(/ (ogli|qizi)$/, '').trim()
+  const farq = [ota(eski) && ota(eski) !== ota(yangi) ? 'otasining ismi' : '', eski.gender && eski.gender !== yangi.gender ? 'jinsi' : '', eski.citizenship && eski.citizenship !== yangi.citizenship ? 'fuqaroligi' : ''].filter(Boolean)
+  return farq.length ? `O‘z guvohnomasini yangilamoqda, lekin avvalgisidan farq qiladi: ${farq.join(', ')}.` : ''
 }
 
 /** Kim to‘g‘rilagani: Kengash xodimi, a’zoning o‘zi yoki uning so‘rovi bo‘yicha Kengash */

@@ -15,7 +15,7 @@ import { storiBelgisi, storiIzohi } from '@/lib/tgchat/stori'
 import { hujjatKadri, suratOlchovi, suratXatosi } from '@/lib/guvohnoma/surat-talab'
 import { birOdam, oxshashOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { BIR_XIL, izFarqi } from '@/lib/guvohnoma/surat-farqi'
-import { ozgarishlar, tahrirMatni } from '@/lib/guvohnoma/tahrir-matn'
+import { ozgarishlar, shaxsFarqi, tahrirMatni } from '@/lib/guvohnoma/tahrir-matn'
 import { ornAlmashgan, otaIsmi } from '@/lib/ism'
 import { joyXatosi, muassasaNomi, ottTop } from '@/lib/joy-nomi'
 import { kalitYop } from '@/lib/tgchat/yop'
@@ -323,6 +323,12 @@ describe('guvohnomani tuzatish', () => {
     expect(ozgarishlar(m, m)).toEqual([])
     const l = ozgarishlar(m, { ...m, patronymic: 'Karim o‘g‘li', birthDate: '2005-04-05', email: 'b@example.test' })
     expect(l.map((o) => [o.t, o.eski, o.yangi, o.karta])).toEqual([['Otasining ismi', 'Karim', 'Karim o‘g‘li', true], ['Tug‘ilgan sanasi', '05.03.2005', '05.04.2005', true], ['Elektron pochtasi', 'a@example.test', 'b@example.test', false]])
+  })
+  it('qayta arizada otasining ismi almashsa, xodim ko‘radi', () => {
+    expect(shaxsFarqi(m, { ...m, patronymic: 'Karim o‘g‘li' })).toBe('')
+    expect(shaxsFarqi({ ...m, patronymic: null, gender: null }, m)).toBe('')
+    expect(shaxsFarqi(m, { ...m, patronymic: 'Salim o‘g‘li' })).toContain('otasining ismi')
+    expect(shaxsFarqi(m, { ...m, gender: 'ayol' })).toContain('jinsi')
   })
   it('a’zoga boradigan xabar', () => {
     const t = tahrirMatni(ozgarishlar(m, { ...m, firstName: 'Valijon' }), '2026-00001', 'kengash', 'Pasportdagidek')

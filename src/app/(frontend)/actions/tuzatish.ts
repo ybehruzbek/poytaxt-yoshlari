@@ -32,7 +32,7 @@ export async function malumotTuzat(token: string, fd: FormData): Promise<R> {
   const asl = malumotOl(h.m)
   const joy = fd.get('joyAlmash') === 'on' ? await joyOqi(fd) : null
   if (joy && 'xato' in joy) return { ok: false, message: joy.xato }
-  const t = await tahrirTekshir({ ...asl, ...Object.fromEntries(['lastName', 'firstName', 'patronymic', 'birthDate', 'gender', 'email'].map((k) => [k, str(fd.get(k))])), ...(joy ? { ...joy.joy, region: joy.joy.region ?? '' } : {}) })
+  const t = await tahrirTekshir({ ...asl, ...Object.fromEntries(['lastName', 'firstName', 'patronymic', 'birthDate', 'gender'].map((k) => [k, str(fd.get(k))])), email: str(fd.get('email')).trim() || asl.email, ...(joy ? { ...joy.joy, region: joy.joy.region ?? '' } : {}) })
   if ('xato' in t) return { ok: false, message: t.xato }
   if (!ozgarishlar(asl, t.data).length) return { ok: false, message: 'Hech narsa o‘zgarmadi.' }
 

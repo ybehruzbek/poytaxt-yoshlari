@@ -79,8 +79,8 @@ export function MalumotTuzatish({ token, m, ottlar }: { token: string; m: Tahrir
         </label>
       </div>
       <label className="az-field">
-        <span>Elektron pochta</span>
-        <input type="email" name="email" maxLength={160} defaultValue={m.email} />
+        <span>Yangi elektron pochta</span>
+        <input type="email" name="email" maxLength={160} placeholder="Almashtirmasangiz, bo‘sh qoldiring" />
       </label>
       <label className="az-check">
         <input type="checkbox" name="joyAlmash" checked={joy} onChange={(e) => setJoy(e.target.checked)} />

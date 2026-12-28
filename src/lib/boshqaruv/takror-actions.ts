@@ -6,8 +6,8 @@ import { after } from 'next/server'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { bandniQaytar, bandQil, birmaBir, TUZATISH, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
-import { tahrirXabari } from '@/lib/guvohnoma/tahrir'
-import { ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
+import { tahrirSaqla, tahrirXabari } from '@/lib/guvohnoma/tahrir'
+import { malumotOl, ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { logError } from '@/lib/log-error'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 
@@ -30,6 +30,8 @@ export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'):
       if (qaror === 'osha' && (!eski?.certNo || guvohnomaHolati(eski, bugunSana()) !== 'haqiqiy')) return { ok: false, message: 'Avvalgi guvohnoma amalda emas, uni yangilab bo‘lmaydi.' }
       const tuzatish = a.checkReason === TUZATISH
       if (tuzatish && qaror === 'boshqa') return { ok: false, message: 'Bu yangi ariza emas, a’zoning o‘z guvohnomasini tuzatish so‘rovi.' }
+      // so‘rov berilgandan keyin guvohnoma boshqa Telegram hisobiga o‘tgan bo‘lsa, eski hisob egasining so‘rovi kuchini yo‘qotadi
+      if (tuzatish && qaror === 'osha' && a.tgChat !== eski!.tgChat) return { ok: false, message: 'Guvohnoma boshqa Telegram hisobiga o‘tgan, bu so‘rovni qabul qilib bo‘lmaydi. Uni rad eting.' }
       if (!(await bandQil(id, qaror === 'rad' ? 'rad' : 'qabul'))) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
       const suhbat = typeof a.tgChat === 'number' ? a.tgChat : null
       try {
@@ -42,8 +44,9 @@ export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'):
           after(() => guvohnomaYubor(id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.', 'azo', true))
           return { ok: true, message: `Yangi guvohnoma berildi: ${m.certNo}` }
         }
-        // tuzatish so‘rovida surat yo‘q: guvohnomadagisi o‘z o‘rnida qoladi
-        await yangila(payload, eski!, tuzatish ? { ...a, photo: eski!.photo } : a)
+        // tuzatish so‘rovi faqat ma’lumot maydonlarini almashtiradi: surat, telefon va Telegram hisobi o‘z o‘rnida qoladi
+        if (tuzatish) await tahrirSaqla(payload, eski!, malumotOl(a))
+        else await yangila(payload, eski!, a)
         // surat eski yozuvga o‘tdi, shuning uchun ariza suratni o‘chirmasdan olib tashlanadi
         await payload.delete({ ...o, id })
         const avvalgi = eski!.tgChat
