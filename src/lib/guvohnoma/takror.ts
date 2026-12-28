@@ -50,8 +50,8 @@ export async function takrorTop(payload: Payload, a: Arizachi, chat: number | un
   const amalda = (x: Membership[]) => x.find((m) => guvohnomaHolati(m, bugun) === 'haqiqiy') ?? x[0]
   const topildi: [Membership | undefined, string][] = [
     [amalda(odam), 'Shu ism va tug‘ilgan sana bilan avval guvohnoma berilgan, lekin Telegram hisobi boshqa.'],
-    [amalda(l.filter((m) => oxshashOdam(m, a))), 'Tug‘ilgan sanasi bir xil, ism-familiyasi juda o‘xshash a’zo bor.'],
     [amalda(tg), SHU_TELEGRAM],
+    [amalda(l.filter((m) => oxshashOdam(m, a))), 'Tug‘ilgan sanasi bir xil, ism-familiyasi juda o‘xshash a’zo bor.'],
     [amalda(suratli), 'Shu surat bilan boshqa ismga guvohnoma berilgan.'],
     [amalda(l.filter((m) => m.phone === a.phone)), 'Shu telefon raqami bilan boshqa ismga guvohnoma berilgan.'],
   ]
