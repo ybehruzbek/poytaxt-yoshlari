@@ -20,6 +20,9 @@ import { ornAlmashgan, otaIsmi } from '@/lib/ism'
 import royxat from '@/config/muassasalar.json'
 import { TUMANLAR } from '@/config/tumanlar'
 import { joyXatosi, muassasaNomi, ottTop } from '@/lib/joy-nomi'
+import { NET_ERR, safeCall } from '@/lib/net'
+import { rateLimited } from '@/lib/rate-limit'
+import { panelYoli } from '@/lib/boshqaruv/panel-yoli'
 import { havolaTozala, korinishOqi, yutuqIzohi } from '@/lib/kabinet/yutuq-turi'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { qidiruvMatni, telefonKorinish, telefonNorm } from '@/lib/telefon'
@@ -357,5 +360,22 @@ describe('muassasalar ro‘yxati va kabinet', () => {
     expect(korinishOqi(undefined)).not.toContain('ozi')
     expect(korinishOqi('')).toEqual([])
     expect(yutuqIzohi({ kind: 'tajriba', year: 2025, from: '2025-03' })).toBe('03.2025 – hozirgacha')
+  })
+})
+
+describe('himoya', () => {
+  it('bir manzil chegarasi ishlaydi, butun sayt esa bir necha manzil bilan to‘xtamaydi', () => {
+    for (let i = 0; i < 30; i++) expect(rateLimited('198.51.100.1', 'volunteer')).toBe(false)
+    expect(rateLimited('198.51.100.1', 'volunteer')).toBe(true)
+    for (let m = 2; m < 40; m++) for (let i = 0; i < 40; i++) rateLimited(`198.51.100.${m}`, 'volunteer')
+    expect(rateLimited('203.0.113.9', 'volunteer')).toBe(false)
+  })
+  it('panel yo‘li faqat o‘z manzilimiz', () => {
+    for (const x of ['//evil.example', 'https://evil.example', '/boshqaruvchi', '/boshqaruv//evil.example', '/uz', null]) expect(panelYoli(x)).toBe('/boshqaruv')
+    expect(panelYoli('/boshqaruv/kiruvchi/azolik?holat=all&id=5')).toBe('/boshqaruv/kiruvchi/azolik?holat=all&id=5')
+  })
+  it('sayt yangilangach eski oyna “qayta yuboring” demaydi', async () => {
+    const r = await safeCall(async () => Promise.reject(new Error('Server Action "70" was not found on the server.')), { ok: false, message: NET_ERR })
+    expect(r.message).toContain('yangilang')
   })
 })

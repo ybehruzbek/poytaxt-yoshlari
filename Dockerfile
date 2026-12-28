@@ -39,7 +39,10 @@ ENV NEXT_PUBLIC_SERVER_URL=$NEXT_PUBLIC_SERVER_URL NEXT_PUBLIC_WWWUZ_ID=$NEXT_PU
 #    maʼlumoti server keşida saqlanadi (lib/cms/sahifalar.ts), şuning uçun bu rejim ham tez işlaydi.
 # PAYLOAD_SECRET faqat yiğiş uçun vaqtinçalik; haqiqiysi runtime env'dan keladi.
 # Xotira: keşsiz bazasiz yiğiş ~500 MB işlatdi (ölçangan); 2 GB çegara 4 GB serverni himoya qiladi.
-RUN --mount=type=secret,id=database_url,required=false \
+# `actions_key` BUILD SECRET: server amallarining raqamlari har yig‘ishda bir xil qoladi. Bo‘lmasa, sayt yangilanganda ochiq turgan
+# shakl va muharrir oynalari ishlamay qoladi (“Failed to find Server Action”).
+RUN --mount=type=secret,id=database_url,required=false --mount=type=secret,id=actions_key,required=false \
+    if [ -s /run/secrets/actions_key ]; then export NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(cat /run/secrets/actions_key)"; fi; \
     if [ -s /run/secrets/database_url ]; then MODE=""; DB="$(cat /run/secrets/database_url)"; \
     else MODE="--experimental-build-mode compile"; DB="postgres://build:build@127.0.0.1:1/build"; fi; \
     echo "next build ${MODE:-(oldindan yiğiş bilan)}"; \
