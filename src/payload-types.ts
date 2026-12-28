@@ -1604,7 +1604,6 @@ export interface User {
   role: 'admin' | 'muharrir' | 'operator';
   tgId?: string | null;
   tgName?: string | null;
-  tgSid?: string | null;
   tgAt?: string | null;
   tgXabar?: boolean | null;
   updatedAt: string;
@@ -2896,7 +2895,6 @@ export interface UsersSelect<T extends boolean = true> {
   role?: T;
   tgId?: T;
   tgName?: T;
-  tgSid?: T;
   tgAt?: T;
   tgXabar?: T;
   updatedAt?: T;

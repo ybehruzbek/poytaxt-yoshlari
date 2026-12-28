@@ -16362,12 +16362,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "tg_sid": {
-          "name": "tg_sid",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "tg_at": {
           "name": "tg_at",
           "type": "timestamp(3) with time zone",

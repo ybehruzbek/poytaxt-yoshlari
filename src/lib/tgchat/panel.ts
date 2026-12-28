@@ -7,7 +7,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { panelYoli } from '@/lib/boshqaruv/panel-yoli'
 import type { TgChat, User } from '@/payload-types'
 
-import { tg } from './api'
+import { botYoqilgan, tg } from './api'
 import { db, drizzle, matnYubor } from './yozish'
 
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
@@ -39,12 +39,13 @@ const YOSH = 10 * 60
  * bir marta ishlatilgani qabul qilinmaydi. Qaytadi: Telegram foydalanuvchi raqami.
  */
 export async function initTekshir(init: string): Promise<string | null> {
-  if (!init || init.length > 4096) return null
+  // kalit bo‘lmasa imzoni tekshirib bo‘lmaydi: hech kim kirmaydi
+  if (!botYoqilgan() || !init || init.length > 4096) return null
   const p = new URLSearchParams(init)
   const hash = p.get('hash') ?? ''
   p.delete('hash')
   const matn = [...p].map(([k, v]) => `${k}=${v}`).sort().join('\n')
-  const kalit = createHmac('sha256', 'WebAppData').update(process.env.TG_CHAT_BOT_TOKEN?.trim() ?? '').digest()
+  const kalit = createHmac('sha256', 'WebAppData').update(process.env.TG_CHAT_BOT_TOKEN!.trim()).digest()
   const togri = createHmac('sha256', kalit).update(matn).digest('hex')
   if (!/^[0-9a-f]{64}$/.test(hash) || !timingSafeEqual(Buffer.from(hash), Buffer.from(togri))) return null
   const farq = Date.now() / 1000 - Number(p.get('auth_date'))

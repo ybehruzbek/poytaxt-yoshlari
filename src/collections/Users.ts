@@ -6,10 +6,12 @@ import { G } from '@/admin/groups'
 export const ROLES = ['admin', 'muharrir', 'operator'] as const
 export type Role = (typeof ROLES)[number]
 
-/** Panel bot ichida, parolsiz ochilgan sessiya: raqami `tgSid` ro‘yxatida. Kirmagan yoki sessiyasi noma’lum so‘rov ham cheklangan hisoblanadi */
+/** Bot ichida, parolsiz ochilgan sessiya raqami shu bilan boshlanadi */
+export const BOT_SESSIYA = 'tg-'
+/** Kirmagan yoki sessiyasi noma’lum so‘rov ham cheklangan hisoblanadi */
 export const botSessiyasi = (user: unknown): boolean => {
-  const u = user as { _sid?: string; tgSid?: string | null } | null
-  return !u?._sid || (u.tgSid ?? '').split(',').includes(u._sid)
+  const sid = (user as { _sid?: string } | null)?._sid
+  return !sid || sid.startsWith(BOT_SESSIYA)
 }
 const isAdminParolli: Access = ({ req: { user } }) => user?.role === 'admin' && !botSessiyasi(user)
 const isAdminOrSelf: Access = ({ req: { user } }) =>
@@ -67,7 +69,6 @@ export const Users: CollectionConfig = {
     // Panelni bot ichida ochish: xodimning Telegram hisobi. Faqat “Hisobim” bo‘limida, joriy parol va bot kodi bilan bog‘lanadi
     { name: 'tgId', type: 'text', unique: true, access: { update: () => false }, admin: { hidden: true } },
     { name: 'tgName', type: 'text', access: { update: () => false }, admin: { hidden: true } },
-    { name: 'tgSid', type: 'text', access: { read: () => false, update: () => false }, admin: { hidden: true } },
     { name: 'tgAt', type: 'date', access: { update: () => false }, admin: { hidden: true } },
     { name: 'tgXabar', type: 'checkbox', defaultValue: true, access: { update: () => false }, admin: { hidden: true } },
   ],
