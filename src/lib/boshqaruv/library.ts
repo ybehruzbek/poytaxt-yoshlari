@@ -4,6 +4,8 @@ import type { Field, SanitizedCollectionConfig } from 'payload'
 
 import type { File as FileDoc, Media } from '@/payload-types'
 
+import { qidiruvMatni } from '@/lib/telefon'
+
 import { getPayloadClient } from './auth'
 import { qisqaVaqt } from './vaqt'
 
@@ -37,7 +39,7 @@ function toItem(kind: LibKind, d: Any): LibItem {
 
 export async function listLibrary(kind: LibKind, p: { q?: string; sahifa?: string }) {
   const payload = await getPayloadClient()
-  const q = p.q?.trim()
+  const q = qidiruvMatni(p.q ?? '')
   const key = kind === 'files' ? 'title' : 'alt'
   const page = Math.max(1, Number.parseInt(p.sahifa ?? '1', 10) || 1)
   const r = await payload.find({

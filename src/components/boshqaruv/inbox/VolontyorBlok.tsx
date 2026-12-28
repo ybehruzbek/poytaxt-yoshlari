@@ -4,11 +4,12 @@ import { useRouter } from 'next/navigation'
 import { useId, useState, useTransition } from 'react'
 
 import type { VolGuvohnoma } from '@/lib/boshqaruv/inbox'
-import { volBekor, volGuvohnoma, volMalumotSora, volSoat, volSoatOchir } from '@/lib/boshqaruv/volontyor-actions'
+import { volBekor, volGuvohnoma, volMalumotSora, volSoat, volSoatOchir, volUzaytir } from '@/lib/boshqaruv/volontyor-actions'
 import { HOLAT } from '@/lib/guvohnoma/daraja'
 import { nuqtali } from '@/lib/guvohnoma/muddat'
 import { jamiSoat, VOL_DARAJA } from '@/lib/guvohnoma/volontyor-daraja'
 
+import { xato } from '../amal'
 import { Icon } from '../Icon'
 import { Karta } from './Karta'
 
@@ -26,11 +27,13 @@ export function VolontyorBlok({ id, g, isAdmin, say, copy }: { id: number; g: Vo
   const [pending, start] = useTransition()
   const bajar = (f: () => Promise<{ ok: boolean; message: string }>, keyin?: () => void) =>
     start(async () => {
-      const r = await f().catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }))
+      const r = await f().catch(xato)
       say(r.message, !r.ok)
       if (r.ok) keyin?.()
       router.refresh()
     })
+  // server ham shu shartni tekshiradi: muddati tugagan yoki 30 kundan kam qolgan
+  const uzaytirsa = !!g.raqam && !!g.muddat && g.holat !== 'bekor' && (g.holat === 'muddati' || (Date.parse(g.muddat.slice(0, 10)) - Date.parse(g.bugun)) / 86400000 < 30)
   const ozgardi = level !== g.level || direction !== g.direction || team.trim() !== g.team
   const maydon = (k: 'date' | 'title' | 'task' | 'hours', t: string, p: Record<string, unknown> = {}) => (
     <div className="f">
@@ -116,6 +119,12 @@ export function VolontyorBlok({ id, g, isAdmin, say, copy }: { id: number; g: Vo
         )}
         {g.raqam && (
           <div className="ix__guv-amal">
+            {uzaytirsa && (
+              <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(() => volUzaytir(id))}>
+                <Icon name="calendar" size={16} />
+                Bir yilga uzaytirish
+              </button>
+            )}
             <a className="btn btn-ghost btn-sm" href={g.sahifa} target="_blank" rel="noopener noreferrer">
               <Icon name="ext" size={16} />
               Volontyor sahifasi

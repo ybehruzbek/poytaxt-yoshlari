@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from 'react'
 
 import { guruhUlash } from '@/lib/boshqaruv/volontyor-actions'
 
+import { xato as uzildi } from '../amal'
 import { Icon } from '../Icon'
 
 /** Volontyorlarning yopiq Telegram guruhi: holati va ulash bosqichlari */
@@ -29,7 +30,7 @@ export function GuruhBlok({ guruh, isAdmin }: { guruh: { nom: string; tayyor: bo
   const boshla = () =>
     start(async () => {
       setXato('')
-      const r = await guruhUlash().catch(() => ({ ok: false as const, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }))
+      const r = await guruhUlash().catch(uzildi)
       if (r.ok) setUlash({ url: r.url, kod: r.kod })
       else setXato(r.message)
     })

@@ -26,8 +26,11 @@ const initials = (name: string) =>
     .toLocaleUpperCase('uz')
 
 /** Javob kutayotgan murojaat va arizalar: tur böyiça yorliqlar, har birida oxirgi 5 tasi */
-export function InboxCard({ tabs }: { tabs: InboxTab[] }) {
-  const [k, setK] = useState(() => tabs.find((t) => t.total > 0)?.key ?? tabs[0].key)
+export function InboxCard({ tabs: hammasi }: { tabs: InboxTab[] }) {
+  // faqat javob kutayotgani bor turlar: sakkizta yorliq bir qatorga sig‘maydi
+  const kutmoqda = hammasi.filter((t) => t.total > 0)
+  const tabs = kutmoqda.length ? kutmoqda : hammasi.slice(0, 1)
+  const [k, setK] = useState(tabs[0].key)
   const tab = tabs.find((t) => t.key === k) ?? tabs[0]
   return (
     <section className="card">
@@ -40,7 +43,7 @@ export function InboxCard({ tabs }: { tabs: InboxTab[] }) {
       </div>
       <div className="tabs" role="tablist">
         {tabs.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={t.key === k} className={t.key === k ? 'is-act' : undefined} onClick={() => setK(t.key)}>
+          <button key={t.key} type="button" role="tab" aria-selected={t.key === tab.key} className={t.key === tab.key ? 'is-act' : undefined} onClick={() => setK(t.key)}>
             {t.t}
             {t.total > 0 && <em>{t.total}</em>}
           </button>

@@ -10,6 +10,7 @@ import { ismShakli, otaIsmi } from '@/lib/ism'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { BAND, isJins, JINS, XORIJ } from '@/lib/shaxs'
 
+import { xato } from '../amal'
 import { Icon } from '../Icon'
 
 type P = { id: number; raqam: string; asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; say: (t: string, bad?: boolean) => void; yop: () => void }
@@ -30,7 +31,7 @@ export function TahrirBlok({ id, raqam, asl, ottlar, say, yop }: P) {
 
   const saqla = () =>
     start(async () => {
-      const r = await guvohnomaTahrir(id, asl, toza, izoh).catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }))
+      const r = await guvohnomaTahrir(id, asl, toza, izoh).catch(xato)
       say(r.message, !r.ok)
       if (!r.ok) return
       yop()

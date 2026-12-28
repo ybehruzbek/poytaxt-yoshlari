@@ -6,6 +6,7 @@ import { useTransition } from 'react'
 import { shaxsBelgila } from '@/lib/boshqaruv/inbox-actions'
 import { BAND, JINS } from '@/lib/shaxs'
 
+import { xato } from '../amal'
 import { Tanlov } from '../form/Pickers'
 
 /** Jinsi va bandligi: arizachi ko‘rsatmagan yoki xato ko‘rsatgan bo‘lsa, xodim belgilaydi */
@@ -14,7 +15,7 @@ export function ShaxsBlok({ slug, id, jins, band, say }: { slug: string; id: num
   const [pending, start] = useTransition()
   const saqla = (maydon: 'gender' | 'band', v: string) =>
     start(async () => {
-      const r = await shaxsBelgila(slug, id, maydon, v).catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }))
+      const r = await shaxsBelgila(slug, id, maydon, v).catch(xato)
       say(r.message, !r.ok)
       router.refresh()
     })

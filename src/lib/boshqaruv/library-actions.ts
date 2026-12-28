@@ -11,7 +11,7 @@ const kindOf = (k: string) => (k === 'files' ? 'files' : k === 'media' ? 'media'
 
 /** Rasm tavsifi (alt) yoki hujjat nomi — saytda körinadi, imlo hook'i yangi alifboga ötkazadi */
 export async function renameLibItem(kind: string, id: number, textIn: string): Promise<R> {
-  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘ro‘v.' }
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const text = str(textIn, 1000)
   const user = await getUser()
   const k = kindOf(kind)
@@ -30,7 +30,7 @@ export async function renameLibItem(kind: string, id: number, textIn: string): P
 
 /** Öçiriş — faqat administrator va faqat heç qayerda işlatilmagan fayl (aks holda sahifalardan jimgina yöqolardi) */
 export async function deleteLibItem(kind: string, id: number): Promise<R> {
-  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘ro‘v.' }
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await getUser()
   const k = kindOf(kind)
   if (!user || !k || user.role !== 'admin') return { ok: false, message: 'O‘chirish faqat administratorga ruxsat etilgan.' }

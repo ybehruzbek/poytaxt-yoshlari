@@ -165,6 +165,39 @@
   text-decoration-color: var(--yellow);
   text-underline-offset: 3px;
 }
+/* bog‘langan arizalar bitta qatorda yon tomonga suriladi: ular qancha bo‘lsa ham yozishmaga joy qoladi */
+.sx__arizalar {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.sx__arizalar a {
+  flex: none;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--brown);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sx__arizalar a:hover {
+  background: var(--field);
+}
+.sx__yana {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 0;
+  text-align: center;
+}
+.sx__yana small {
+  color: var(--muted);
+}
 .sx__orqa {
   display: none;
   place-items: center;
@@ -354,7 +387,7 @@
 .sx__tayyor li button:hover {
   background: var(--field);
 }
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   .sx {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -367,5 +400,23 @@
   }
   .sx__puf {
     max-width: 88%;
+  }
+}
+@media (max-width: 560px) {
+  .sx__bosh {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+  .sx__bosh > .ava {
+    display: none;
+  }
+  .sx__bosh > .btn {
+    margin-left: auto;
+  }
+  .sx__arizalar {
+    padding: 8px 14px;
+  }
+  .sx__bosh > div {
+    flex: 1 1 calc(100% - 60px);
   }
 }

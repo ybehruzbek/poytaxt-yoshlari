@@ -5,7 +5,7 @@ import { after } from 'next/server'
 
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
-import { bandniQaytar, bandQil, birmaBir, oziniki, TUZATISH, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
+import { bandniQaytar, bandQil, birmaBir, boshqaAmaldagi, oziniki, TUZATISH, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
 import { tahrirSaqla, tahrirXabari } from '@/lib/guvohnoma/tahrir'
 import { malumotOl, ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { logError } from '@/lib/log-error'
@@ -32,6 +32,12 @@ export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'):
       if (tuzatish && qaror === 'boshqa') return { ok: false, message: 'Bu yangi ariza emas, a’zoning o‘z guvohnomasini tuzatish so‘rovi.' }
       // so‘rov berilgandan keyin guvohnoma boshqa Telegram hisobiga o‘tgan bo‘lsa, eski hisob egasining so‘rovi kuchini yo‘qotadi
       if (oziniki(a.checkReason) && qaror === 'osha' && a.tgChat !== eski!.tgChat) return { ok: false, message: 'Guvohnoma boshqa Telegram hisobiga o‘tgan, bu so‘rovni qabul qilib bo‘lmaydi. Uni rad eting.' }
+      if (qaror === 'boshqa') {
+        const bor = await boshqaAmaldagi(payload, a, eski?.id)
+        // boshqa a’zo topilsa, xodim shu sahifaning o‘zida u bilan solishtiradi
+        if (bor && bor.id !== eski?.id) await payload.update({ ...o, id, data: { dupOf: bor.id } })
+        if (bor) return { ok: false, message: `Bu odamda amaldagi guvohnoma bor: ${bor.certNo}. Ma’lumoti o‘zgargan bo‘lsa, “O‘sha odam” tugmasini bosing.` }
+      }
       if (!(await bandQil(id, qaror === 'rad' ? 'rad' : 'qabul'))) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
       const suhbat = typeof a.tgChat === 'number' ? a.tgChat : null
       try {

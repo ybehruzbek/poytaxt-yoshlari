@@ -11,13 +11,15 @@ import { SITE } from '@/lib/seo'
 import { isBand, isJins } from '@/lib/shaxs'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
-import { birmaBir } from '@/lib/guvohnoma/takror'
+import { birmaBir, boshqaAmaldagi } from '@/lib/guvohnoma/takror'
 import { volBekorXabari, volBer, VOL_TABRIK, volSora, volYubor } from '@/lib/guvohnoma/volontyor'
 import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
+import type { Achievement, Membership, Volunteer } from '@/payload-types'
 
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
 import { kindBySlug } from './inbox-config'
+import { ustunYoz } from './ustun'
 
 type R = { ok: boolean; message: string }
 
@@ -33,7 +35,7 @@ const refresh = () => {
 }
 
 export async function setInboxStatus(slug: string, id: number, status: string): Promise<R> {
-  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘ro‘v.' }
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await staff()
   const kind = kindBySlug(slug)
   // yetakchi va koordinatorlar holati faqat tasdiqlash amallari orqali o‘zgaradi (officer-actions.ts)
@@ -42,46 +44,63 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
   if (!st) return { ok: false, message: 'Noto‘g‘ri holat.' }
   const payload = await getPayloadClient()
   try {
-    // “Tekshirish kerak” holati faqat qaror tugmalari bilan yopiladi (takror-actions.ts)
+    const e = (await payload.findByID({ collection: kind.slug, id, depth: 0, overrideAccess: true })) as { status?: string | null; tgChat?: number | null }
+    if (e.status === status) return { ok: true, message: `Holat: ${st.t}` }
+    const chat = typeof e.tgChat === 'number' ? e.tgChat : null
+    let xabar = ''
+    /** Natija odamga ham aytiladi; Telegrami bo‘lmasa, xodim buni biladi */
+    const ayt = (kim: string, matn: string) => {
+      if (chat) after(() => xabarBer(chat, matn))
+      xabar = chat ? `. ${kim} xabar yuborildi` : `. ${kim} xabar bormadi: Telegrami yo‘q`
+    }
+
     if (kind.slug === 'memberships') {
-      const m = await payload.findByID({ collection: 'memberships', id, depth: 0, user, overrideAccess: false })
+      const m = e as unknown as Membership
+      // “Tekshirish kerak” holati faqat qaror tugmalari bilan yopiladi (takror-actions.ts)
       if (status === 'tekshir' || m.status === 'tekshir') return { ok: false, message: 'Bu arizada “O‘sha odam” yoki “Boshqa odam” tugmasini tanlang.' }
+      // aks holda bitta bosish guvohnomani xabarsiz kuchsizlantirardi
+      if (m.certNo) return { ok: false, message: 'Guvohnoma berilgan. Uni pastdagi “Guvohnomani bekor qilish” tugmasi bilan bekor qiling.' }
+      xabar = '. A’zoga xabar yuborilmadi'
     }
     if (kind.slug === 'achievements') {
+      const y = e as unknown as Achievement
       // rad etish sababsiz bo‘lmaydi: u alohida amal bilan yuboriladi (yutuq-actions.ts)
       if (status === 'rad') return { ok: false, message: 'Rad etish uchun pastdagi ro‘yxatdan sababini tanlang.' }
-      const y = await payload.findByID({ collection: 'achievements', id, depth: 0, user, overrideAccess: false })
       if (status === 'qabul' && !y.file && !y.link) return { ok: false, message: 'Hujjat yoki havola biriktirilmagan. Dalilsiz ma’lumot tasdiqlanmaydi.' }
-      await payload.update({ collection: 'achievements', id, data: { status: status as 'yangi', reason: null, decidedAt: status === 'qabul' ? new Date().toISOString() : null }, user, overrideAccess: false })
-      if (status === 'qabul' && y.status !== 'qabul') after(() => xabarBer(y.chat as number, `Kengash tasdiqladi: ${y.title}.\n\nEndi u kabinetingizda va portfolioda “Tasdiqlangan” belgisi bilan ko‘rinadi.`, [{ text: 'Kabinet', url: `${SITE}/uz/kabinet/yutuqlarim` }]))
+      await payload.update({ collection: 'achievements', id, data: { status: status as 'yangi', reason: null, decidedAt: status === 'qabul' ? new Date().toISOString() : null }, overrideAccess: true })
+      if (status === 'qabul') after(() => xabarBer(y.chat as number, `Kengash tasdiqladi: ${y.title}.\n\nEndi u kabinetingizda va portfolioda “Tasdiqlangan” belgisi bilan ko‘rinadi.`, [{ text: 'Kabinet', url: `${SITE}/uz/kabinet/yutuqlarim` }]))
       refresh()
       return { ok: true, message: `Holat: ${st.t}` }
     }
-    const oldin = kind.slug === 'volunteers' && status !== 'qabul' ? await payload.findByID({ collection: 'volunteers', id, depth: 0, user, overrideAccess: false }) : null
-    await payload.update({ collection: kind.slug, id, data: { status } as never, user, overrideAccess: false })
-    // qabul qilingan volontyorga xabar va yopiq guruh havolasi bir marta boradi
-    const x = kind.slug === 'volunteers' && status === 'qabul' ? await volontyorgaXabar(id).catch(() => null) : null
-    let guv = ''
-    if (kind.slug === 'volunteers' && status === 'qabul') {
-      // ma’lumoti to‘liq bo‘lsa, guvohnoma darhol beriladi; eski shakldagi arizada yetishmayotgani so‘raladi
-      const v = await birmaBir(() => volBer(payload, id))
-      if (v) after(() => volYubor(v, VOL_TABRIK))
-      else {
-        const e = await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true })
-        if (e.tgChat) after(() => volSora(payload, e))
+
+    await ustunYoz(kind.slug, id, 'status', status)
+    if (kind.slug === 'appeals' && status === 'yopildi') ayt('Murojaatchiga', `${id}-raqamli murojaatingiz ko‘rib chiqildi va yopildi. Savolingiz bo‘lsa, shu yerga yozing.`)
+    if (kind.slug === 'volunteers') {
+      const v = e as unknown as Volunteer
+      if (status === 'qabul') {
+        // qabul qilingan volontyorga xabar va yopiq guruh havolasi bir marta boradi
+        const x = await volontyorgaXabar(id).catch(() => null)
+        // ma’lumoti to‘liq bo‘lsa, guvohnoma darhol beriladi; eski shakldagi arizada yetishmayotgani so‘raladi
+        const g = await birmaBir(() => volBer(payload, id))
+        if (g) after(() => volYubor(g, VOL_TABRIK))
+        else if (chat) after(async () => void (await volSora(payload, await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true }))))
+        xabar = `${x ? `. ${x.message}` : ''}${g ? `. Guvohnoma berildi: ${g.certNo}` : chat ? '. Yetishmayotgan ma’lumot so‘raldi' : ''}`
       }
-      guv = v ? ` Guvohnoma berildi: ${v.certNo}` : ''
-    }
-    // ro‘yxatdan chiqarilgan volontyorning guvohnomasi ham kuchini yo‘qotadi
-    if (oldin?.status === 'qabul' && oldin.certNo && !oldin.certRevokedAt) {
-      await payload.update({ collection: 'volunteers', id, data: { certRevokedAt: new Date().toISOString() }, overrideAccess: true })
-      after(() => volBekorXabari(oldin))
+      if (status === 'suhbat') ayt('Volontyorga', 'Volontyorlik arizangiz bo‘yicha suhbatga taklif qilindingiz. Suhbat vaqti va joyini Kengash mutaxassisi Sizga xabar qiladi.')
+      // ro‘yxatdan chiqarilgan volontyorning guvohnomasi ham kuchini yo‘qotadi
+      const guvohnomali = v.status === 'qabul' && !!v.certNo && !v.certRevokedAt
+      if (guvohnomali) {
+        await payload.update({ collection: 'volunteers', id, data: { certRevokedAt: new Date().toISOString() }, overrideAccess: true })
+        after(() => volBekorXabari(v))
+      }
+      if (status === 'rad' && !guvohnomali) ayt('Volontyorga', 'Volontyorlik arizangiz tasdiqlanmadi. Savolingiz bo‘lsa, shu yerga yozing. Arizani qayta topshirishingiz mumkin.')
+      // guruhga kirib ulgurgan bo‘lishi mumkin: bot odamni o‘zi chiqarmaydi, xodim ogohlantiriladi
+      if (v.status === 'qabul' && v.invitedAt) xabar += '. Guruh havolasi avval yuborilgan: zarur bo‘lsa, uni Telegram guruhidan o‘zingiz chiqaring'
     }
     refresh()
-    // guruhga kirib ulgurgan bo‘lishi mumkin: bot odamni o‘zi chiqarmaydi, xodim ogohlantiriladi
-    if (oldin?.status === 'qabul' && oldin.invitedAt) return { ok: true, message: `Holat: ${st.t}. Guruh havolasi avval yuborilgan: zarur bo‘lsa, uni Telegram guruhidan o‘zingiz chiqaring` }
-    return { ok: true, message: `Holat: ${st.t}${x ? `. ${x.message}` : ''}${guv}` }
-  } catch {
+    return { ok: true, message: `Holat: ${st.t}${xabar}` }
+  } catch (err) {
+    logError('holat', err)
     return { ok: false, message: 'Holatni o‘zgartirib bo‘lmadi.' }
   }
 }
@@ -90,10 +109,10 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
 export async function shaxsBelgila(slug: string, id: number, maydon: 'gender' | 'band', v: string): Promise<R> {
   const user = await staff()
   if (!user || (slug !== 'memberships' && slug !== 'volunteers')) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
-  const data = maydon === 'gender' && (v === '' || isJins(v)) ? { gender: v || null } : maydon === 'band' && (v === '' || isBand(v)) ? { band: v || null } : null
-  if (!isId(id) || !data) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  const togri = (maydon === 'gender' && (v === '' || isJins(v))) || (maydon === 'band' && (v === '' || isBand(v)))
+  if (!isId(id) || !togri) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   try {
-    await (await getPayloadClient()).update({ collection: slug, id, data: data as never, user, overrideAccess: false })
+    if (!(await ustunYoz(slug, id, maydon, v || null))) return { ok: false, message: 'Yozuv topilmadi.' }
     refresh()
     return { ok: true, message: 'Saqlandi' }
   } catch {
@@ -102,15 +121,13 @@ export async function shaxsBelgila(slug: string, id: number, maydon: 'gender' | 
 }
 
 export async function saveInboxNote(slug: string, id: number, noteIn: string): Promise<R> {
-  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘ro‘v.' }
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const note = str(noteIn, 5000)
   const user = await staff()
   const kind = kindBySlug(slug)
   if (!user || !kind || kind.slug === 'text-errors') return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
-  const payload = await getPayloadClient()
   try {
-    // bosqich arizalarini tashqaridan o‘zgartirib bo‘lmaydi, shuning uchun xodimligi yuqorida tekshirilgan yozuv server nomidan saqlanadi
-    await payload.update({ collection: kind.slug, id, data: { note: note.slice(0, 5000) } as never, user, overrideAccess: kind.slug === 'level-requests' })
+    if (!(await ustunYoz(kind.slug, id, 'note', note.slice(0, 5000)))) return { ok: false, message: 'Yozuv topilmadi.' }
     refresh()
     return { ok: true, message: 'Izoh saqlandi' }
   } catch {
@@ -120,15 +137,12 @@ export async function saveInboxNote(slug: string, id: number, noteIn: string): P
 
 async function bosqichArizalariniOchir(payload: Payload, where: Where) {
   const r = await payload.find({ collection: 'level-requests', where, limit: 100, depth: 0, pagination: false, overrideAccess: true })
-  for (const q of r.docs) {
-    await payload.delete({ collection: 'level-requests', id: q.id, overrideAccess: true })
-    for (const f of q.files ?? []) if (typeof f === 'number') await payload.delete({ collection: 'appeal-files', id: f, overrideAccess: true }).catch((e) => logError('bosqich-fayl', e))
-  }
+  for (const q of r.docs) await payload.delete({ collection: 'level-requests', id: q.id, overrideAccess: true })
 }
 
 /** Öçiriş — faqat administrator; murojaat bilan birga unga biriktirilgan maxfiy fayl ham öçiriladi */
 export async function deleteInboxItem(slug: string, id: number): Promise<R> {
-  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘ro‘v.' }
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await getUser()
   const kind = kindBySlug(slug)
   if (!user || user.role !== 'admin' || !kind) return { ok: false, message: 'O‘chirish faqat administratorga ruxsat etilgan.' }
@@ -141,14 +155,14 @@ export async function deleteInboxItem(slug: string, id: number): Promise<R> {
       return { ok: true, message: 'O‘chirildi' }
     }
     const doc = await payload.delete({ collection: kind.slug, id, depth: 0, user, overrideAccess: false })
-    const file = (doc as { file?: number | null }).file
-    if ((kind.slug === 'appeals' || kind.slug === 'achievements') && typeof file === 'number') {
-      await payload.delete({ collection: 'appeal-files', id: file, user, overrideAccess: false }).catch(() => null)
-    }
-    const photo = (doc as { photo?: number | null }).photo
-    if ((kind.slug === 'memberships' || kind.slug === 'officers' || kind.slug === 'volunteers') && typeof photo === 'number') {
-      await payload.delete({ collection: 'membership-photos', id: photo, user, overrideAccess: false }).catch(() => null)
-    }
+    // amaldagi guvohnomasi bor odam o‘chirilsa, kartasi botdan ham olinadi va o‘ziga aytiladi
+    const g = doc as { certNo?: string | null; certRevokedAt?: string | null; tgChat?: number | null }
+    const { certNo, tgChat } = g
+    if (certNo && !g.certRevokedAt && typeof tgChat === 'number')
+      after(async () => {
+        await guvohnomaOchir(tgChat, certNo)
+        await xabarBer(tgChat, `${certNo}-raqamli guvohnomangiz bekor qilindi. Savolingiz bo‘lsa, shu yerga yozing.`)
+      })
     refresh()
     return { ok: true, message: 'O‘chirildi' }
   } catch {
@@ -180,9 +194,9 @@ export async function suratniRadEt(id: number): Promise<R> {
   if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   const payload = await getPayloadClient()
   try {
-    const eski = await payload.findByID({ collection: 'memberships', id, depth: 0, user, overrideAccess: false })
+    const eski = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true })
     if (typeof eski.photo !== 'number') return { ok: false, message: 'Bu guvohnomada surat yo‘q.' }
-    await payload.update({ collection: 'memberships', id, data: { photo: null }, user, overrideAccess: false })
+    await payload.update({ collection: 'memberships', id, data: { photo: null }, overrideAccess: true })
     await payload.delete({ collection: 'membership-photos', id: eski.photo, overrideAccess: true }).catch((e) => logError('surat', e))
     const suhbat = eski.tgChat
     if (typeof suhbat === 'number')
@@ -210,13 +224,14 @@ export async function setCertRevoked(id: number, bekor: boolean, qayta = false):
   if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   const payload = await getPayloadClient()
   try {
-    if (!bekor) {
-      const e = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true })
-      const chat = typeof e.tgChat === 'number' ? e.tgChat : null
-      const yangi = chat && (await payload.find({ collection: 'memberships', where: { and: [{ id: { not_equals: id } }, { tgChat: { equals: chat } }, { certNo: { exists: true } }, { certRevokedAt: { exists: false } }] }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
-      if (yangi) return { ok: false, message: `Bu a’zo yangi guvohnoma olgan: ${yangi.certNo}. Bitta odamda ikkita guvohnoma bo‘lmaydi.` }
-    }
-    const m = await payload.update({ collection: 'memberships', id, data: { certRevokedAt: bekor ? new Date().toISOString() : null, certReissue: bekor && qayta }, depth: 0, user, overrideAccess: false })
+    const m = await birmaBir(async () => {
+      if (!bekor) {
+        const yangi = await boshqaAmaldagi(payload, await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true }))
+        if (yangi) return `Bu odamda amaldagi guvohnoma bor: ${yangi.certNo}. Bitta odamda ikkita guvohnoma bo‘lmaydi.`
+      }
+      return payload.update({ collection: 'memberships', id, data: { certRevokedAt: bekor ? new Date().toISOString() : null, certReissue: bekor && qayta }, depth: 0, overrideAccess: true })
+    })
+    if (typeof m === 'string') return { ok: false, message: m }
     const suhbat = typeof m.tgChat === 'number' ? m.tgChat : null
     if (suhbat && m.certNo) {
       const raqam = m.certNo

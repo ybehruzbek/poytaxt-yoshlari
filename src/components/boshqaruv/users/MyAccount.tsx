@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 
 import { changeMyPassword, updateMyName } from '@/lib/boshqaruv/users-actions'
 
+import { xabarMuddati, xato } from '../amal'
 import { Icon } from '../Icon'
 
 /** Hisobim: ismni özgartiriş va parolni almaştiriş (joriy parol talab qilinadi) */
@@ -20,7 +21,7 @@ export function MyAccount({ name: n0, email, role }: { name: string; email: stri
 
   const say = (t: string, bad?: boolean) => {
     setMsg({ t, bad })
-    window.setTimeout(() => setMsg(null), 3500)
+    window.setTimeout(() => setMsg(null), xabarMuddati(t))
   }
   const mismatch = again.length > 0 && again !== next
 
@@ -52,7 +53,7 @@ export function MyAccount({ name: n0, email, role }: { name: string; email: stri
               disabled={pending}
               onClick={() =>
                 start(async () => {
-                  const r = await updateMyName(name)
+                  const r = await updateMyName(name).catch(xato)
                   say(r.message, !r.ok)
                   if (r.ok) router.refresh()
                 })
@@ -71,7 +72,7 @@ export function MyAccount({ name: n0, email, role }: { name: string; email: stri
             e.preventDefault()
             if (mismatch || !next) return
             start(async () => {
-              const r = await changeMyPassword(cur, next)
+              const r = await changeMyPassword(cur, next).catch(xato)
               say(r.message, !r.ok)
               if (r.ok) {
                 setCur('')

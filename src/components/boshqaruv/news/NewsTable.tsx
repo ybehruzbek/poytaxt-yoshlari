@@ -6,6 +6,7 @@ import { useState, useTransition } from 'react'
 
 import { deleteNews, publishNews, unpublishNews } from '@/lib/boshqaruv/news-actions'
 
+import { xabarMuddati, xato } from '../amal'
 import { Icon } from '../Icon'
 
 export type Row = {
@@ -16,10 +17,14 @@ export type Row = {
   catKey: string
   kind: string | null
   date: string
-  status: 'draft' | 'published'
+  status: 'draft' | 'published' | 'rejada'
+  /** saytga chiqarilmagan tahriri bor */
+  tahriri: boolean
 }
 
 const CAT_TONE: Record<string, string> = { kengash: 't-brown', boshlangich: 't-blue', imkoniyat: 't-green', tadbir: 't-pink' }
+
+const HOLAT = { published: { t: 'E’lon qilingan', tone: 't-green' }, rejada: { t: 'Rejalashtirilgan', tone: 't-blue' }, draft: { t: 'Qoralama', tone: 't-yellow' } } as const
 
 /** Yangiliklar jadvali: qatorni bosish — tahrir; belgilab, bir neçtasini birdan eʼlon qiliş / saytdan oliş / öçiriş */
 export function NewsTable({ rows, isAdmin }: { rows: Row[]; isAdmin: boolean }) {
@@ -34,12 +39,12 @@ export function NewsTable({ rows, isAdmin }: { rows: Row[]; isAdmin: boolean }) 
 
   const run = (fn: (ids: number[]) => Promise<{ ok: boolean; message: string }>) =>
     start(async () => {
-      const r = await fn(sel)
+      const r = await fn(sel).catch(xato)
       setMsg({ t: r.message, bad: !r.ok })
       setSel([])
       setConfirm(false)
       router.refresh()
-      window.setTimeout(() => setMsg(null), 3500)
+      window.setTimeout(() => setMsg(null), xabarMuddati(r.message, r.ok ? 3500 : 8000))
     })
 
   return (
@@ -117,7 +122,8 @@ export function NewsTable({ rows, isAdmin }: { rows: Row[]; isAdmin: boolean }) 
               {r.date}
             </span>
             <span role="cell" className="c-st">
-              <span className={r.status === 'published' ? 'pill t-green' : 'pill t-yellow'}>{r.status === 'published' ? 'E’lon qilingan' : 'Qoralama'}</span>
+              <span className={`pill ${HOLAT[r.status].tone}`}>{HOLAT[r.status].t}</span>
+              {r.tahriri && <small className="c-st__izoh">chiqarilmagan tahriri bor</small>}
             </span>
           </div>
         ))}

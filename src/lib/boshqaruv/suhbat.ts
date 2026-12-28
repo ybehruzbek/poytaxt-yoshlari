@@ -30,17 +30,25 @@ const qator = (c: C): SuhbatQator => ({
   bloklangan: !!c.blocked,
 })
 
-export async function suhbatlar(o: { q?: string; tur?: Saralash }): Promise<SuhbatQator[]> {
-  const payload = await getPayloadClient()
+/** Ro‘yxat bir martada shuncha suhbat ko‘rsatadi, qolgani “Yana ko‘rsatish” bilan ochiladi */
+export const SUHBAT_BIRDAN = 60
+
+function suhbatSharti(o: { q?: string; tur?: Saralash }): Where {
   const q = qidiruvMatni((o.q ?? '').slice(0, 80))
   // faqat yozishmasi bor suhbatlar (kod so‘rab, ariza yubormaganlar ko‘rinmaydi)
   const and: Where[] = [{ lastAt: { exists: true } }]
   if (q) and.push({ or: [{ name: { like: q } }, { username: { like: q } }, { phone: { like: q } }, { lastText: { like: q } }] })
   else if (o.tur === 'yangi') and.push({ unread: { greater_than: 0 } })
   else and.push(o.tur === 'yopilgan' ? { closed: { equals: true } } : { closed: { not_equals: true } })
-  const r = await payload.find({ collection: 'tg-chats', where: { and }, sort: '-lastAt', limit: 60, depth: 0, pagination: false, overrideAccess: true })
+  return { and }
+}
+
+export async function suhbatlar(o: { q?: string; tur?: Saralash; son?: number }): Promise<SuhbatQator[]> {
+  const r = await (await getPayloadClient()).find({ collection: 'tg-chats', where: suhbatSharti(o), sort: '-lastAt', limit: Math.min(o.son ?? SUHBAT_BIRDAN, 1000), depth: 0, pagination: false, overrideAccess: true })
   return r.docs.map(qator)
 }
+
+export const suhbatSoni = async (o: { q?: string; tur?: Saralash }) => (await (await getPayloadClient()).count({ collection: 'tg-chats', where: suhbatSharti(o), overrideAccess: true })).totalDocs
 
 export async function suhbat(id: number, oqildi: boolean): Promise<SuhbatToliq | null> {
   const payload = await getPayloadClient()

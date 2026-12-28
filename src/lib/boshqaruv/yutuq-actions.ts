@@ -20,7 +20,7 @@ export async function yutuqRad(id: number, sabab: string, matn: string): Promise
   if (!reason || reason.length < 5 || reason.length > 200) return { ok: false, message: 'Sababni tanlang yoki 5–200 belgi bilan yozing.' }
   try {
     const p = await getPayloadClient()
-    const y = await p.update({ collection: 'achievements', id, data: { status: 'rad', reason, decidedAt: new Date().toISOString() }, depth: 0, user, overrideAccess: false })
+    const y = await p.update({ collection: 'achievements', id, data: { status: 'rad', reason, decidedAt: new Date().toISOString() }, depth: 0, overrideAccess: true })
     after(() => xabarBer(y.chat as number, `Kengash tasdiqlamadi: ${y.title}.\nSababi: ${reason.replace(/\.$/, '')}.\n\nKabinetda uni o‘chirib, to‘g‘ri dalil bilan qaytadan qo‘shishingiz mumkin. Savolingiz bo‘lsa, shu yerga yozing.`, [{ text: 'Kabinet', url: `${SITE}/uz/kabinet/yutuqlarim` }]))
     revalidatePath('/boshqaruv/kiruvchi', 'layout')
     revalidatePath('/boshqaruv')

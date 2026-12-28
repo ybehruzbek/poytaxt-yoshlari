@@ -7,19 +7,21 @@ import { bosqichBer, bosqichRad } from '@/lib/boshqaruv/bosqich-actions'
 import type { BosqichArizasi } from '@/lib/boshqaruv/inbox'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
 
+import { xato } from '../amal'
 import { Icon } from '../Icon'
 import { Karta } from './Karta'
 
 /** Bosqich arizasi bo‘yicha Kengash qarori: namunasi, bosqichni berish yoki sababi bilan rad etish */
-export function BosqichBlok({ id, status, b, isAdmin, say }: { id: number; status: string; b: BosqichArizasi; isAdmin: boolean; say: (t: string, bad?: boolean) => void }) {
+export function BosqichBlok({ id, status, b, isAdmin, say, radBoldi }: { id: number; status: string; b: BosqichArizasi; isAdmin: boolean; say: (t: string, bad?: boolean) => void; radBoldi: (xabar: string) => void }) {
   const router = useRouter()
   const [sabab, setSabab] = useState('')
   const [rad, setRad] = useState(false)
   const [pending, start] = useTransition()
   const ochiq = status === 'yangi' || status === 'tavsiya'
-  const bajar = (f: () => Promise<{ ok: boolean; message: string }>) =>
+  const bajar = (f: () => Promise<{ ok: boolean; message: string }>, keyin?: (xabar: string) => void) =>
     start(async () => {
-      const r = await f().catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }))
+      const r = await f().catch(xato)
+      if (r.ok && keyin) return keyin(r.message)
       say(r.message, !r.ok)
       if (r.ok) router.refresh()
     })
@@ -56,7 +58,7 @@ export function BosqichBlok({ id, status, b, isAdmin, say }: { id: number; statu
               {rad ? (
                 <>
                   <textarea className="inp" rows={3} maxLength={500} value={sabab} placeholder="Sababi a’zoga yuboriladi. Masalan: tadbirlarda qatnashganingizni tasdiqlovchi hujjat biriktirilmagan." onChange={(e) => setSabab(e.target.value)} aria-label="Rad etish sababi" />
-                  <button type="button" className="btn btn-sm btn-red" disabled={pending} onClick={() => bajar(() => bosqichRad(id, sabab))}>
+                  <button type="button" className="btn btn-sm btn-red" disabled={pending} onClick={() => bajar(() => bosqichRad(id, sabab), radBoldi)}>
                     Rad etish va sababini yuborish
                   </button>
                   <button type="button" className="btn btn-sm btn-ghost" onClick={() => setRad(false)}>

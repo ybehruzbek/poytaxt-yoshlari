@@ -8,8 +8,10 @@ import type { InboxItem } from '@/lib/boshqaruv/inbox'
 import { yutuqRad } from '@/lib/boshqaruv/yutuq-actions'
 import { RAD_SABABI } from '@/lib/kabinet/yutuq-turi'
 
+import { xato } from '../amal'
+
 /** Yutuq: takroriy dalil haqida ogohlantirish, qaror tarixi va sabab bilan rad etish */
-export function YutuqBlok({ id, status, y, say }: { id: number; status: string; y: NonNullable<InboxItem['yutuq']>; say: (t: string, bad?: boolean) => void }) {
+export function YutuqBlok({ id, status, y, say, radBoldi }: { id: number; status: string; y: NonNullable<InboxItem['yutuq']>; say: (t: string, bad?: boolean) => void; radBoldi: (xabar: string) => void }) {
   const router = useRouter()
   const [sabab, setSabab] = useState('')
   const [matn, setMatn] = useState('')
@@ -60,9 +62,12 @@ export function YutuqBlok({ id, status, y, say }: { id: number; status: string; 
               disabled={pending}
               onClick={() =>
                 start(async () => {
-                  const r = await yutuqRad(id, sabab, matn).catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }))
-                  say(r.message, !r.ok)
-                  router.refresh()
+                  const r = await yutuqRad(id, sabab, matn).catch(xato)
+                  if (r.ok) radBoldi(r.message)
+                  else {
+                    say(r.message, true)
+                    router.refresh()
+                  }
                 })
               }
             >

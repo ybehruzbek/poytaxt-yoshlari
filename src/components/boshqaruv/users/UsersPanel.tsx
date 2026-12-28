@@ -6,6 +6,7 @@ import { useState, useTransition } from 'react'
 import type { UserRow } from '@/lib/boshqaruv/users'
 import { createUser, deleteUser, setUserPassword, unlockUser, updateUser } from '@/lib/boshqaruv/users-actions'
 
+import { xabarMuddati, xato } from '../amal'
 import { Icon } from '../Icon'
 import { makePassword } from './pw'
 
@@ -52,7 +53,7 @@ export function UsersPanel({ users, meId }: { users: UserRow[]; meId: number }) 
 
   const say = (t: string, bad?: boolean) => {
     setMsg({ t, bad })
-    window.setTimeout(() => setMsg(null), 3500)
+    window.setTimeout(() => setMsg(null), xabarMuddati(t))
   }
   const toggle = (id: number | 'new') => {
     setConfirm(false)
@@ -64,7 +65,7 @@ export function UsersPanel({ users, meId }: { users: UserRow[]; meId: number }) 
   }
   const run = (fn: () => Promise<{ ok: boolean; message: string }>, close = false) =>
     start(async () => {
-      const r = await fn()
+      const r = await fn().catch(xato)
       say(r.message, !r.ok)
       if (r.ok) {
         if (close) setOpen(null)

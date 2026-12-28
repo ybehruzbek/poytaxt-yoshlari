@@ -29,11 +29,17 @@ export function qisqaVaqt(iso: string | Date, now = new Date()) {
   return d.getUTCFullYear() === n.getUTCFullYear() ? base : `${base},${NBSP}${d.getUTCFullYear()}`
 }
 
-/** “14-noyabr, 19:28” */
-export function sanaVaqt(iso: string | Date) {
+/** “14-noyabr” · joriy yildan boshqa yilda “14-noyabr, 2024” */
+export function sanaKun(iso: string | Date, now = new Date()) {
   const d = tk(iso)
-  return `${d.getUTCDate()}-${OY[d.getUTCMonth()]}, ${hm(d)}`
+  return `${d.getUTCDate()}-${OY[d.getUTCMonth()]}${d.getUTCFullYear() === tk(now).getUTCFullYear() ? '' : `,${NBSP}${d.getUTCFullYear()}`}`
 }
+
+/** “19:28” */
+export const soatDaqiqa = (iso: string | Date) => hm(tk(iso))
+
+/** “14-noyabr, 19:28” · joriy yildan boshqa yilda “14-noyabr, 2024, 19:28” */
+export const sanaVaqt = (iso: string | Date, now = new Date()) => `${sanaKun(iso, now)}, ${soatDaqiqa(iso)}`
 
 /** Necha kun oldin (butun kun) */
 export function kunOldin(iso: string | Date, now = new Date()) {

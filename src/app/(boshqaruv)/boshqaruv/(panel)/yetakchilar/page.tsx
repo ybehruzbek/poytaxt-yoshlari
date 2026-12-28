@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { Filtrlar } from '@/components/boshqaruv/azolar/Filtrlar'
 import { Tanlov } from '@/components/boshqaruv/azolar/Tanlov'
 import { Icon } from '@/components/boshqaruv/Icon'
 import { SearchBox } from '@/components/boshqaruv/inbox/SearchBox'
@@ -12,7 +13,7 @@ import { HOLAT } from '@/lib/guvohnoma/daraja'
 export const metadata = { title: 'Yetakchilar bazasi' }
 
 const KALIT = ['guruh', 'q', 'lavozim', 'ott', 'holat', 'sahifa'] as const
-const USTUN = ['Lavozimi', 'Oliy ta’lim tashkiloti', 'Telefon va Telegram', 'Raqami', 'Muddati']
+const USTUN = ['Faoliyat turi', 'Oliy ta’lim tashkiloti', 'Telefon va Telegram', 'Raqami', 'Muddati']
 
 /** Yetakchi va koordinatorlar bazasi: guvohnoma olganlar hamda guvohnomaga ega yetakchisi yo‘q OTTlar */
 export default async function Yetakchilar({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -76,11 +77,11 @@ export default async function Yetakchilar({ searchParams }: { searchParams: Prom
           <div className="filters azolar__f">
             <SearchBox key={sp.guruh ?? ''} q={sp.q ?? ''} placeholder={ottlar ? 'OTT nomi' : 'Ism, telefon, OTT yoki raqam'} />
             {!ottlar && (
-              <>
+              <Filtrlar soni={[sp.ott, sp.lavozim, sp.holat].filter(Boolean).length}>
                 <Tanlov nom="ott" hammasi="Barcha OTTlar" qiymat={sp.ott ?? ''} variantlar={r.joylar.map((o) => ({ v: o.t, t: o.t, hint: `${o.n} ta` }))} />
-                <Tanlov nom="lavozim" hammasi="Barcha lavozimlar" qiymat={sp.lavozim ?? ''} variantlar={lavozimTanlovi} />
+                <Tanlov nom="lavozim" hammasi="Barcha faoliyat turlari" qiymat={sp.lavozim ?? ''} variantlar={lavozimTanlovi} />
                 <Tanlov nom="holat" hammasi="Barcha holatlar" qiymat={sp.holat ?? ''} variantlar={rahbarHolati} />
-              </>
+              </Filtrlar>
             )}
             {saralangan && (
               <Link className="btn btn-ghost btn-sm" href={ottlar ? '/boshqaruv/yetakchilar?guruh=yetakchisiz' : '/boshqaruv/yetakchilar'}>

@@ -2,9 +2,10 @@ import 'server-only'
 import { CHANNEL } from '@/lib/tg/channel'
 import { tgPostEnabled } from '@/lib/tg/post'
 
-import type { Where } from 'payload'
+import type { Payload, Where } from 'payload'
 
 import { NEWS_CATEGORIES } from '@/collections/News'
+import { qidiruvMatni } from '@/lib/telefon'
 import type { Media } from '@/payload-types'
 
 import { getPayloadClient } from './auth'
@@ -26,25 +27,50 @@ export const thumbOf = (img: unknown) => {
   return m && typeof m === 'object' ? (m.sizes?.thumb?.url ?? m.url ?? null) : null
 }
 
+const HOLAT_TURI = ['published', 'rejada', 'draft'] as const
+export type NewsHolat = (typeof HOLAT_TURI)[number]
+/** `published` — saytda, `rejada` — e’lon qilingan, lekin sanasi hali kelmagan, `draft` — saytda yo‘q; `tahriri` — saytga chiqarilmagan tahriri bor */
+export type NewsHolati = { holat: NewsHolat; tahriri: boolean }
+
+/**
+ * Saytda e’lon qilingan nusxa saqlanib, ustidan qoralama yozilgan yangiliklar. Oxirgi versiyasi “qoralama” bo‘lsa ham
+ * yangilik saytda turadi, shuning uchun holat asosiy jadvaldan olinadi: id → e’lon qilingan nusxaning sanasi.
+ */
+async function tahrirliElonlar(payload: Payload): Promise<Map<number, string>> {
+  const q = await payload.find({ collection: 'news', draft: true, where: { _status: { equals: 'draft' } }, pagination: false, depth: 0, overrideAccess: true, select: { slug: true } })
+  if (!q.docs.length) return new Map()
+  const e = await payload.find({ collection: 'news', where: { and: [{ id: { in: q.docs.map((d) => d.id) } }, { _status: { equals: 'published' } }] }, pagination: false, depth: 0, overrideAccess: true, select: { publishedAt: true } })
+  return new Map(e.docs.map((d) => [d.id, d.publishedAt]))
+}
+
 /** Ro'yxat: qidiruv, holat, turkum va tur böyiça filtr; xodim uçun eng oxirgi (qoralama bilan) holati körsatiladi */
 export async function listNews(p: ListParams) {
   const payload = await getPayloadClient()
+  const hozir = new Date().toISOString()
+  const tahrirli = await tahrirliElonlar(payload)
+  const [saytda, rejada] = [[...tahrirli].filter(([, s]) => s <= hozir), [...tahrirli].filter(([, s]) => s > hozir)].map((l) => l.map(([id]) => id))
   const and: Where[] = []
-  if (p.q?.trim()) and.push({ title: { like: p.q.trim() } })
-  if (p.holat === 'published' || p.holat === 'draft') and.push({ _status: { equals: p.holat } })
+  const q = qidiruvMatni(p.q ?? '')
+  if (q) and.push({ title: { like: q } })
   if (p.turkum && CATEGORIES.some((c) => c.value === p.turkum)) and.push({ category: { equals: p.turkum } })
   if (p.tur && KINDS.some((k) => k.value === p.tur)) and.push({ kind: { equals: p.tur } })
+  const elon = { _status: { equals: 'published' } }
+  const qoshib = (w: Where, ids: number[]): Where => (ids.length ? { or: [w, { id: { in: ids } }] } : w)
+  const shart: Record<NewsHolat, Where> = {
+    published: qoshib({ and: [elon, { publishedAt: { less_than_equal: hozir } }] }, saytda),
+    rejada: qoshib({ and: [elon, { publishedAt: { greater_than: hozir } }] }, rejada),
+    draft: { and: [{ _status: { equals: 'draft' } }, ...(tahrirli.size ? [{ id: { not_in: [...tahrirli.keys()] } }] : [])] },
+  }
+  const holat = HOLAT_TURI.find((h) => h === p.holat)
   const page = Math.max(1, Number.parseInt(p.sahifa ?? '1', 10) || 1)
   const sort = p.tartib === 'eski' ? 'publishedAt' : p.tartib === 'tahrir' ? '-updatedAt' : '-publishedAt'
+  // sonlar ham ro‘yxat bilan bir manbadan (oxirgi versiyalardan) olinadi, aks holda ular bir-biriga mos kelmaydi
+  const son = (w?: Where) => payload.find({ collection: 'news', where: { and: w ? [...and, w] : and }, limit: 1, depth: 0, draft: true, overrideAccess: true, select: { slug: true } }).then((r) => r.totalDocs)
 
-  const statusWhere = (s?: 'published' | 'draft'): Where => {
-    const rest = and.filter((w) => !('_status' in w))
-    return { and: s ? [...rest, { _status: { equals: s } }] : rest }
-  }
-  const [res, all, pub, draft] = await Promise.all([
+  const [res, all, published, rejadagi, draft] = await Promise.all([
     payload.find({
       collection: 'news',
-      where: { and },
+      where: { and: holat ? [...and, shart[holat]] : and },
       sort,
       page,
       limit: PER_PAGE,
@@ -53,11 +79,23 @@ export async function listNews(p: ListParams) {
       overrideAccess: true,
       select: { title: true, category: true, kind: true, publishedAt: true, updatedAt: true, image: true, _status: true, slug: true },
     }),
-    payload.count({ collection: 'news', where: statusWhere(), overrideAccess: true }),
-    payload.count({ collection: 'news', where: statusWhere('published'), overrideAccess: true }),
-    payload.count({ collection: 'news', where: statusWhere('draft'), overrideAccess: true }),
+    son(),
+    son(shart.published),
+    son(shart.rejada),
+    son(shart.draft),
   ])
-  return { ...res, counts: { all: all.totalDocs, published: pub.totalDocs, draft: draft.totalDocs } }
+  const holati = (n: { id: number; _status?: string | null; publishedAt?: string | null }): NewsHolati => {
+    const sana = tahrirli.get(n.id) ?? (n._status === 'published' ? n.publishedAt : null)
+    return { holat: !sana ? 'draft' : sana > hozir ? 'rejada' : 'published', tahriri: tahrirli.has(n.id) }
+  }
+  return { ...res, holatlar: new Map(res.docs.map((d) => [d.id, holati(d)])), counts: { all, published, rejada: rejadagi, draft } }
+}
+
+/** Saytda turgan (e’lon qilingan) nusxaning sanasi; saytda bo‘lmasa — null */
+export async function elonSanasi(id: number): Promise<string | null> {
+  const payload = await getPayloadClient()
+  const r = await payload.find({ collection: 'news', where: { and: [{ id: { equals: id } }, { _status: { equals: 'published' } }] }, limit: 1, depth: 0, pagination: false, overrideAccess: true, select: { publishedAt: true } })
+  return r.docs[0]?.publishedAt ?? null
 }
 
 /** Tahrir uçun bitta yangilik — eng oxirgi saqlangan (qoralama) holatida */
@@ -90,11 +128,13 @@ const mediaItem = (m: unknown) => {
 }
 
 /** Shakl uçun boşlanğiç qiymatlar (yangi yangilik yoki bazadagi yozuv) */
-export function formInit(doc: Awaited<ReturnType<typeof getNews>>) {
+export function formInit(doc: Awaited<ReturnType<typeof getNews>>, elon: string | null = null) {
   const idOf = (v: unknown) => (typeof v === 'number' ? v : v && typeof v === 'object' ? (v as { id: number }).id : null)
   return {
     id: doc?.id ?? null,
     status: (doc?._status ?? 'draft') as 'draft' | 'published',
+    /** saytda turgan nusxaning sanasi (ustidan qoralama yozilgan bo‘lishi mumkin) */
+    elon,
     updatedAt: doc?.updatedAt ?? null,
     image: doc ? mediaItem(doc.image) : null,
     gallery: (doc?.gallery ?? []).map(mediaItem).filter((x): x is NonNullable<typeof x> => !!x),

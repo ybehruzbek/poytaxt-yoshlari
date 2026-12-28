@@ -10,6 +10,8 @@ import { COLLAPSE_COOKIE, type CountKey, type MenuGroup, type MenuLink, type Pin
 import { chiqish } from '@/lib/boshqaruv/session'
 
 import { Icon } from './Icon'
+import { otsaBoladi } from './Saqlanmagan'
+import { Xabar } from './Xabar'
 
 type Props = {
   initialCollapsed: boolean
@@ -103,7 +105,7 @@ export function Shell({ initialCollapsed, menu, pinned, counts, user, children }
           <kbd>/</kbd>
         </button>
 
-        <nav className="nav">
+        <nav className="nav" aria-label="Bo‘limlar">
           {menu.map((grp, gi) => (
             <div className="nav__grp" key={grp.t ?? gi}>
               {grp.t && <p className="nav__lbl">{grp.t}</p>}
@@ -167,12 +169,16 @@ export function Shell({ initialCollapsed, menu, pinned, counts, user, children }
         </div>
       </aside>
 
-      <div className="main">{children}</div>
+      <main className="main">{children}</main>
+      <Xabar />
 
       {search && <SearchDialog menu={menu} pinned={pinned} onClose={() => setSearch(false)} />}
     </div>
   )
 }
+
+/** Strelka bilan tanlangan qator ro‘yxatda ko‘rinib turadi */
+const korsat = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' })
 
 /** Menyu böyiça tezkor qidiruv: bölim nomini yozib, Enter bilan oçiladi */
 function SearchDialog({ menu, pinned, onClose }: { menu: MenuGroup[]; pinned: Pinned[]; onClose: () => void }) {
@@ -199,7 +205,7 @@ function SearchDialog({ menu, pinned, onClose }: { menu: MenuGroup[]; pinned: Pi
   const go = useCallback(
     (href: string) => {
       onClose()
-      router.push(href)
+      if (otsaBoladi(href)) router.push(href)
     },
     [onClose, router],
   )
@@ -212,6 +218,13 @@ function SearchDialog({ menu, pinned, onClose }: { menu: MenuGroup[]; pinned: Pi
           <input
             ref={ref}
             value={q}
+            role="combobox"
+            aria-label="Bo‘lim nomi bo‘yicha qidirish"
+            aria-expanded={list.length > 0}
+            aria-controls="dlg-list"
+            aria-autocomplete="list"
+            aria-activedescendant={list[i] ? `dlg-o${i}` : undefined}
+            autoComplete="off"
             placeholder="Bo‘lim nomini yozing…"
             onChange={(e) => {
               setQ(e.target.value)
@@ -227,16 +240,23 @@ function SearchDialog({ menu, pinned, onClose }: { menu: MenuGroup[]; pinned: Pi
                 e.preventDefault()
                 setI((x) => Math.max(x - 1, 0))
               }
-              if (e.key === 'Enter' && list[i]) go(list[i].href)
+              if (e.key === 'Enter' && list[i]) {
+                e.preventDefault() // aks holda shu bosish ochilgan ogohlantirish oynasidagi tugmani ham bosadi
+                go(list[i].href)
+              }
             }}
           />
           <kbd>Esc</kbd>
         </label>
-        <ul className="dlg__list">
-          {list.length === 0 && <li className="empty">Hech narsa topilmadi</li>}
+        {list.length === 0 && (
+          <p className="empty dlg__yoq" role="status">
+            Hech narsa topilmadi
+          </p>
+        )}
+        <ul className="dlg__list" id="dlg-list" role="listbox" aria-label="Bo‘limlar" hidden={list.length === 0}>
           {list.map((a, k) => (
-            <li key={a.href}>
-              <button type="button" className={k === i ? 'is-act' : undefined} onMouseEnter={() => setI(k)} onClick={() => go(a.href)}>
+            <li key={a.href} role="presentation">
+              <button type="button" id={`dlg-o${k}`} role="option" aria-selected={k === i} tabIndex={-1} ref={k === i ? korsat : undefined} className={k === i ? 'is-act' : undefined} onMouseEnter={() => setI(k)} onClick={() => go(a.href)}>
                 <b>{a.t}</b>
                 <span>{a.grp}</span>
               </button>

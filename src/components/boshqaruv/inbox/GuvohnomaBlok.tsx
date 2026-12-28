@@ -7,6 +7,7 @@ import type { Guvohnoma } from '@/lib/boshqaruv/inbox'
 import { setCertRevoked, setMemberLevel, suratniRadEt } from '@/lib/boshqaruv/inbox-actions'
 import { DARAJALAR, darajaNomi, HOLAT } from '@/lib/guvohnoma/daraja'
 
+import { xato } from '../amal'
 import { Icon } from '../Icon'
 import { Karta } from './Karta'
 import { TahrirBlok } from './TahrirBlok'
@@ -26,21 +27,21 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
   const yangi = daraja !== g.daraja
   const berish = () =>
     start(async () => {
-      const r = await setMemberLevel(id, daraja).catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }))
+      const r = await setMemberLevel(id, daraja).catch(xato)
       say(r.message, !r.ok)
       if (!r.ok) setDaraja(g.daraja)
       router.refresh()
     })
   const suratRad = () =>
     start(async () => {
-      const r = await suratniRadEt(id)
+      const r = await suratniRadEt(id).catch(xato)
       say(r.message, !r.ok)
       setSuratSora(false)
       router.refresh()
     })
   const bekor = (v: boolean, qayta = false) =>
     start(async () => {
-      const r = await setCertRevoked(id, v, qayta)
+      const r = await setCertRevoked(id, v, qayta).catch(xato)
       say(r.message, !r.ok)
       setSora(false)
       router.refresh()

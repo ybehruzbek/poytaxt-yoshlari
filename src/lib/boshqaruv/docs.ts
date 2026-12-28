@@ -1,10 +1,12 @@
 import 'server-only'
 
-import type { SanitizedCollectionConfig, Where } from 'payload'
+import type { Payload, SanitizedCollectionConfig, Where } from 'payload'
+
+import { qidiruvMatni } from '@/lib/telefon'
 
 import { getPayloadClient } from './auth'
 import type { DocSchema, SField } from './schema-types'
-import { qisqaVaqt, sanaVaqt } from './vaqt'
+import { qisqaVaqt, sanaKun, sanaVaqt } from './vaqt'
 
 export const DOCS_PER_PAGE = 25
 
@@ -48,7 +50,7 @@ function cell(f: SField | undefined, v: unknown, key: string): Cell {
     case 'checkbox':
       return { v: v ? 'Ha' : '' }
     case 'date':
-      return { v: typeof v === 'string' ? (f.time ? sanaVaqt(v) : sanaVaqt(v).split(',')[0]) : '' }
+      return { v: typeof v === 'string' ? (f.time ? sanaVaqt(v) : sanaKun(v)) : '' }
     case 'array':
       return { v: Array.isArray(v) && v.length ? `${v.length} ta` : '' }
     case 'richText':
@@ -58,13 +60,16 @@ function cell(f: SField | undefined, v: unknown, key: string): Cell {
   }
 }
 
+/** Ichki maydonning o‘z nomi ustunda kimligini bildirmaydi: “Familiya, ism” o‘rniga kimniki ekani yoziladi */
+const USTUN: Record<string, string> = { 'otts.leader.name': 'Yoshlar yetakchisi' }
+
 /** Röyxat ustunlari: Payload'dagi defaultColumns (sarlavha maydonisiz — u alohida körsatiladi) */
 export async function columnsOf(schema: DocSchema): Promise<Column[]> {
   const payload = await getPayloadClient()
   const c = (payload.collections as unknown as Record<string, { config: SanitizedCollectionConfig } | undefined>)[schema.slug]?.config
   const names = ((c?.admin.defaultColumns as string[] | undefined) ?? []).filter((n) => n !== schema.useAsTitle).slice(0, 4)
   const m = flat(schema.fields)
-  return names.map((k) => ({ key: k, t: k === '_status' ? 'Holati' : k === 'updatedAt' ? 'O‘zgargan' : (m.get(k)?.label ?? k) }))
+  return names.map((k) => ({ key: k, t: k === '_status' ? 'Holati' : k === 'updatedAt' ? 'O‘zgargan' : (USTUN[`${schema.slug}.${k}`] ?? m.get(k)?.label ?? k) }))
 }
 
 export async function listDocs(schema: DocSchema, p: { q?: string; sahifa?: string }) {
@@ -72,7 +77,7 @@ export async function listDocs(schema: DocSchema, p: { q?: string; sahifa?: stri
   const c = (payload.collections as unknown as Record<string, { config: SanitizedCollectionConfig }>)[schema.slug].config
   const cols = await columnsOf(schema)
   const searchable = ((c.admin.listSearchableFields as string[] | undefined) ?? [schema.useAsTitle]).filter(Boolean)
-  const q = p.q?.trim()
+  const q = qidiruvMatni(p.q ?? '')
   const where: Where = q ? { or: searchable.map((f) => ({ [f]: { like: q } })) } : {}
   const page = Math.max(1, Number.parseInt(p.sahifa ?? '1', 10) || 1)
   const sort = (c.defaultSort as string | undefined) ?? (c.orderable ? '_order' : '-updatedAt')
@@ -125,3 +130,16 @@ export async function relationOptions(schema: DocSchema): Promise<Record<string,
   )
   return out
 }
+
+/** Sarlavhadan yasalgan manzil band bo‘lsa, oxiriga raqam qo‘shiladi: xodim qulflangan maydonda xato ko‘rmaydi */
+export async function boshSlug(payload: Payload, collection: string, asos: string): Promise<string> {
+  if (!asos) return ''
+  for (let i = 1; i < 50; i++) {
+    const s = i === 1 ? asos : `${asos.slice(0, 76)}-${i}`
+    if (!(await payload.count({ collection: collection as never, where: { slug: { equals: s } } as Where, overrideAccess: true })).totalDocs) return s
+  }
+  return `${asos.slice(0, 64)}-${Date.now()}`
+}
+
+/** Shakl ochilgandan keyin yozuvni boshqa xodim saqlagan: ustiga yozilmaydi, tanlov xodimga qoldiriladi */
+export const eskirgan = (vaqt: string) => ({ ok: false as const, eskirgan: true as const, message: `Yozuvni boshqa xodim o‘zgartirgan (${sanaVaqt(vaqt)}). Sizning o‘zgarishlaringiz hali saqlanmadi.` })

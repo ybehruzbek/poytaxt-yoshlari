@@ -8,7 +8,7 @@ import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana, nuqtali, sanaTogri } from '@/lib/guvohnoma/muddat'
 import { birmaBir } from '@/lib/guvohnoma/takror'
 import { darajaXabari, volBekorXabari, volBer, VOL_TABRIK, volSora, volYubor, YOSH_XATOSI, yoshCheklovi } from '@/lib/guvohnoma/volontyor'
-import { isVolDaraja, jamiSoat, SOAT_MAX, yetishmaydi } from '@/lib/guvohnoma/volontyor-daraja'
+import { isVolDaraja, jamiSoat, SOAT_MAX, volMuddat, yetishmaydi } from '@/lib/guvohnoma/volontyor-daraja'
 import { SITE } from '@/lib/seo'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { logError } from '@/lib/log-error'
@@ -81,6 +81,31 @@ export async function volGuvohnoma(id: number, x: { level: string; direction: st
     return r
   } catch (e) {
     logError('volontyor-guvohnoma', e)
+    return XATO
+  }
+}
+
+/** Guvohnomani bir yilga uzaytirish: raqami, darajasi va soatlari saqlanadi. Muddati tugashiga bir oy qolganda ochiladi */
+export async function volUzaytir(id: number): Promise<R> {
+  if (!(await xodim())) return RUXSAT
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  try {
+    const payload = await getPayloadClient()
+    const r = await birmaBir(async (): Promise<R> => {
+      const v = await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true, disableErrors: true })
+      const bugun = bugunSana()
+      if (!v?.certNo || v.status !== 'qabul' || guvohnomaHolati(v, bugun) === 'bekor') return { ok: false, message: 'Faqat bekor qilinmagan guvohnoma uzaytiriladi.' }
+      const eski = v.certValidUntil ?? bugun
+      if (eski > bugunSana(new Date(Date.now() + 30 * 86_400_000))) return { ok: false, message: `Guvohnoma ${nuqtali(eski)} sanasigacha amal qiladi. Uni muddati tugashiga bir oy qolganda uzaytirish mumkin.` }
+      // muddati o‘tmagan bo‘lsa, yangi yil eski muddat ustiga qo‘shiladi
+      const y = await payload.update({ collection: 'volunteers', id, data: { certValidUntil: volMuddat(eski >= bugun ? bugunSana(new Date(Date.parse(eski) + 86_400_000)) : bugun) }, depth: 0, overrideAccess: true })
+      after(() => volYubor(y, `Volontyor guvohnomangiz ${nuqtali(y.certValidUntil)} sanasigacha uzaytirildi.`, true))
+      return { ok: true, message: `Guvohnoma ${nuqtali(y.certValidUntil)} sanasigacha uzaytirildi${y.tgChat ? ', volontyorga yuborilmoqda' : '. Volontyorda Telegram yo‘q'}` }
+    })
+    yangilash()
+    return r
+  } catch (e) {
+    logError('volontyor-muddat', e)
     return XATO
   }
 }

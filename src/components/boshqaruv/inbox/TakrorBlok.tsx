@@ -6,6 +6,8 @@ import { useState, useTransition } from 'react'
 import type { TakrorArizasi } from '@/lib/boshqaruv/inbox'
 import { takrorQaror } from '@/lib/boshqaruv/takror-actions'
 
+import { xato } from '../amal'
+
 type Q = 'osha' | 'boshqa' | 'rad'
 const SAVOL: Record<Q, [string, string]> = {
   osha: ['Bu o‘sha odam: eski guvohnoma shu arizadagi ma’lumot va surat bilan yangilansinmi? Raqami o‘zgarmaydi.', 'Ha, eskisini yangilash'],
@@ -21,7 +23,7 @@ export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorAriza
   const [pending, start] = useTransition()
   const bajar = (x: Q) =>
     start(async () => {
-      const r = await takrorQaror(id, x).catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.', id: undefined }))
+      const r = await takrorQaror(id, x).catch((e) => ({ ...xato(e), id: undefined }))
       say(r.message, !r.ok)
       setQ(null)
       if (r.id) router.replace(`/boshqaruv/kiruvchi/azolik?holat=all&id=${r.id}`)

@@ -39,12 +39,14 @@ export default async function Yangiliklar({ searchParams }: P) {
     catKey: n.category,
     kind: n.kind && n.kind !== 'yangilik' ? KIND[n.kind] : null,
     date: n.publishedAt ? sanaVaqt(n.publishedAt) : '—',
-    status: n._status === 'published' ? 'published' : 'draft',
+    status: r.holatlar.get(n.id)?.holat ?? 'draft',
+    tahriri: !!r.holatlar.get(n.id)?.tahriri,
   }))
 
   const tabs = [
     { k: '', t: 'Barchasi', n: r.counts.all },
     { k: 'published', t: 'E’lon qilingan', n: r.counts.published },
+    ...(r.counts.rejada > 0 || p.holat === 'rejada' ? [{ k: 'rejada', t: 'Rejalashtirilgan', n: r.counts.rejada }] : []),
     { k: 'draft', t: 'Qoralama', n: r.counts.draft },
   ]
   const from = r.totalDocs ? (r.page! - 1) * PER_PAGE + 1 : 0

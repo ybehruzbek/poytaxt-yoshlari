@@ -7,8 +7,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import type { MediaItem } from '@/lib/boshqaruv/media-actions'
 import { deleteNews, type NewsInput, saveNews, type TgOutcome, unpublishNews } from '@/lib/boshqaruv/news-actions'
 
+import { sanaVaqt } from '@/lib/boshqaruv/vaqt'
+
+import { xato, YANGILANDI } from '../amal'
 import { SanaVaqt, Tanlov } from '../form/Pickers'
 import { Icon } from '../Icon'
+import { SaqlashXato, type SaqlashXatosi } from '../SaqlashXato'
+import { Saqlanmagan } from '../Saqlanmagan'
+import { xabar as say } from '../Xabar'
 import { Editor, hasUnsupported, type RichJson } from './Editor'
 import { MediaPicker } from './MediaPicker'
 import { PreviewPane } from './PreviewPane'
@@ -19,6 +25,8 @@ export type Opt = { value: string; t: string }
 export type FormInit = {
   id: number | null
   status: 'draft' | 'published'
+  /** saytda turgan nusxaning sanasi; saytda bo‘lmasa — null (oxirgi saqlangani esa qoralama bo‘lishi mumkin) */
+  elon: string | null
   updatedAt: string | null
   data: NewsInput
   image: MediaItem | null
@@ -70,7 +78,16 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
   const [saving, setSaving] = useState<null | 'draft' | 'publish' | 'auto'>(null)
   const [savedAt, setSavedAt] = useState<string | null>(init.updatedAt)
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [toast, setToast] = useState<{ t: string; bad?: boolean } | null>(null)
+  const [xatosi, setXatosi] = useState<SaqlashXatosi | null>(null)
+  const [rejim, setRejim] = useState<'draft' | 'publish'>('draft')
+  const [elon, setElon] = useState(init.elon)
+  // sana kelgach “Rejalashtirilgan” o‘zi “E’lon qilingan”ga aylanadi
+  const [hozir, setHozir] = useState(() => Date.now())
+  useEffect(() => {
+    const t = window.setInterval(() => setHozir(Date.now()), 30000)
+    return () => window.clearInterval(t)
+  }, [])
+  const kelajak = (iso: string | null) => !!iso && new Date(iso).getTime() > hozir
   const [picker, setPicker] = useState<null | 'image' | 'gallery'>(null)
   const [tag, setTag] = useState('')
   const [confirmDel, setConfirmDel] = useState(false)
@@ -90,11 +107,6 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
     setErrors((e) => (e[k] ? { ...e, [k]: '' } : e))
   }, [])
 
-  const say = (t: string, bad?: boolean) => {
-    setToast({ t, bad })
-    window.setTimeout(() => setToast(null), 3500)
-  }
-
   /** Eʼlon qilişdan oldin majburiy maydonlar (qoralama talab qilmaydi) */
   const check = (): boolean => {
     const d = dRef.current // save() eslab qolingan — qiymatlar ref'dan olinadi
@@ -110,7 +122,7 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
   }
 
   const save = useCallback(
-    async (mode: 'draft' | 'publish', auto = false) => {
+    async (mode: 'draft' | 'publish', auto = false, ustiga = false) => {
       if (saving) return
       if (mode === 'publish' && !check()) {
         say('Majburiy maydonlarni to‘ldiring', true)
@@ -124,14 +136,25 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
         return
       }
       setSaving(auto ? 'auto' : mode)
-      const r = await saveNews(id, dRef.current, mode)
+      setRejim(mode)
+      const yuborilgan = dRef.current
+      const r = await saveNews(id, yuborilgan, mode, ustiga ? null : savedAt).catch(xato)
       setSaving(null)
       if (!r.ok) {
-        setErrors(r.fields ?? {})
-        say(r.message, true)
+        const maydonlar = 'fields' in r ? r.fields : undefined
+        setErrors(maydonlar ?? {})
+        setXatosi(maydonlar ? null : { t: r.message, eskirgan: 'eskirgan' in r && r.eskirgan })
+        if (!auto) {
+          say(r.message, true)
+          if (!maydonlar) window.scrollTo({ top: 0 })
+        }
         return
       }
-      setDirty(false)
+      setXatosi(null)
+      if (dRef.current === yuborilgan) setDirty(false) // saqlash paytida yozilgani hali saqlanmagan
+      const oldin = !!elon && new Date(elon).getTime() <= Date.now() // rejalashtirilgani saytda hali yo‘q edi
+      if (mode === 'publish') setElon(yuborilgan.publishedAt)
+      const rejada = mode === 'publish' && new Date(yuborilgan.publishedAt).getTime() > Date.now()
       setStatus(r.status)
       setSavedAt(r.updatedAt)
       if (r.tg) setTgLast(r.tg)
@@ -139,8 +162,10 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
         say(
           r.tg && !r.tg.ok
             ? `Saytga chiqdi, lekin kanalga yuborilmadi: ${r.tg.message}`
-            : mode === 'publish'
-              ? `${status === 'published' ? 'O‘zgarishlar saytga chiqdi' : 'Yangilik e’lon qilindi'}${r.tg?.ok ? ' va kanalga yuborildi' : ''}`
+            : rejada
+              ? `Yangilik rejalashtirildi: ${sanaVaqt(yuborilgan.publishedAt)}`
+              : mode === 'publish'
+              ? `${oldin ? 'O‘zgarishlar saytga chiqdi' : 'Yangilik e’lon qilindi'}${r.tg?.ok ? ' va kanalga yuborildi' : ''}`
               : 'Qoralama saqlandi',
           !!(r.tg && !r.tg.ok),
         )
@@ -150,15 +175,16 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
       } else router.refresh()
     },
      
-    [id, saving, status, router],
+    [id, saving, elon, savedAt, router],
   )
 
   // qoralama 20 soniyada bir avtomatik saqlanadi (eʼlon qilingan yangilik — faqat qöl bilan, saytdagi nusxa tasodifan özgarmasin)
   useEffect(() => {
-    if (!dirty || status === 'published') return
+    // boshqa xodim o‘zgartirgan yoki oyna eskirgan bo‘lsa, avtomatik urinish yordam bermaydi
+    if (!dirty || status === 'published' || xatosi?.eskirgan || xatosi?.t === YANGILANDI) return
     const t = window.setTimeout(() => save('draft', true), 20000)
     return () => window.clearTimeout(t)
-  }, [dirty, d, status, save])
+  }, [dirty, d, status, save, xatosi])
 
   // ⌘S — saqlaş
   useEffect(() => {
@@ -172,16 +198,6 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
     return () => window.removeEventListener('keydown', h)
   }, [save, status])
 
-  // saqlanmagan özgariş bilan sahifani yopişda ogohlantiriş
-  useEffect(() => {
-    if (!dirty) return
-    const h = (e: BeforeUnloadEvent) => {
-      e.preventDefault()
-    }
-    window.addEventListener('beforeunload', h)
-    return () => window.removeEventListener('beforeunload', h)
-  }, [dirty])
-
   const onContent = useCallback((v: RichJson) => set('content', v as NewsInput['content']), [set])
 
   const addTag = () => {
@@ -192,18 +208,21 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
 
   const unpublish = async () => {
     if (!id) return
-    const r = await unpublishNews([id])
+    const r = await unpublishNews([id]).catch(xato)
     say(r.message, !r.ok)
     if (r.ok) {
       setStatus('draft')
+      setElon(null)
+      if ('updatedAt' in r && r.updatedAt) setSavedAt(r.updatedAt)
       router.refresh()
     }
   }
   const remove = async () => {
     if (!id) return
-    const r = await deleteNews([id])
+    const r = await deleteNews([id]).catch(xato)
     if (r.ok) {
       setDirty(false)
+      say(r.message)
       router.replace('/boshqaruv/yangiliklar')
     } else say(r.message, true)
   }
@@ -228,12 +247,14 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
   }, [d, image, gallery, authors, categories])
 
   const err = (k: string) => (errors[k] ? <p className="f-err">{errors[k]}</p> : null)
-  const siteHref = status === 'published' && d.slug ? `/uz/yangiliklar/${d.slug}` : null
+  const rejada = kelajak(elon)
+  const siteHref = elon && !rejada && d.slug ? `/uz/yangiliklar/${d.slug}` : null
 
   return (
     <>
       <div className="edit-head">
-        <span className={status === 'published' ? 'pill t-green' : 'pill t-yellow'}>{status === 'published' ? 'E’lon qilingan' : 'Qoralama'}</span>
+        <span className={rejada ? 'pill t-blue' : elon ? 'pill t-green' : 'pill t-yellow'}>{rejada ? 'Rejalashtirilgan' : elon ? 'E’lon qilingan' : 'Qoralama'}</span>
+        {elon && status === 'draft' && <span className="pill t-yellow">Chiqarilmagan tahriri bor</span>}
         <span className="save-state">
           {saving ? (
             'Saqlanmoqda…'
@@ -267,11 +288,12 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
             </button>
           )}
           <button type="button" className="btn btn-primary" disabled={!!saving} onClick={() => save('publish')}>
-            {saving === 'publish' ? 'Saqlanmoqda…' : status === 'published' ? 'O‘zgarishlarni e’lon qilish' : 'E’lon qilish'}
+            {saving === 'publish' ? 'Saqlanmoqda…' : kelajak(d.publishedAt) ? (rejada ? 'O‘zgarishlarni saqlash' : 'Rejalashtirish') : elon ? 'O‘zgarishlarni e’lon qilish' : 'E’lon qilish'}
           </button>
         </div>
       </div>
 
+      <SaqlashXato x={xatosi} band={!!saving} ustiga={() => save(rejim, false, true)} />
       <div className="edit">
         <div className="stack">
           <section className="card edit-main">
@@ -387,7 +409,7 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
                 Sana va vaqt <span className="req">*</span>
               </label>
               <SanaVaqt id="f-date" time invalid={!!errors.publishedAt} value={mounted ? toLocal(d.publishedAt) : ''} onChange={(v) => set('publishedAt', fromLocal(v))} />
-              {err('publishedAt')}
+              {err('publishedAt') ?? (mounted && kelajak(d.publishedAt) ? <p className="help">{`Yangilik saytda ${sanaVaqt(d.publishedAt)} da ko‘rinadi${d.tgSend && init.tg.enabled ? ', kanalga ham shu vaqtda yuboriladi' : ''}.`}</p> : null)}
             </div>
             <div className="f">
               <label className="lbl" htmlFor="f-author">
@@ -414,11 +436,11 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
                 )}
               </div>
             )}
-            {id && (status === 'published' || isAdmin) && (
+            {id && (elon || isAdmin) && (
               <div className="pub-danger">
-                {status === 'published' && (
+                {elon && (
                   <button type="button" onClick={unpublish}>
-                    Saytdan olish
+                    {rejada ? 'Rejadan olish' : 'Saytdan olish'}
                   </button>
                 )}
                 {isAdmin &&
@@ -443,7 +465,7 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
           </section>
           <TgCard
             id={id}
-            status={status}
+            status={elon ? 'published' : 'draft'}
             init={init.tg}
             last={tgLast}
             send={d.tgSend}
@@ -456,6 +478,7 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
             onSend={(v) => set('tgSend', v)}
             onText={(v) => set('tgText', v)}
             say={say}
+            onSaqlandi={setSavedAt}
           />
 
           <section className="card">
@@ -621,12 +644,7 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
 
       {pv && <PreviewPane data={pvData} onClose={closePv} />}
 
-      {toast && (
-        <div className={toast.bad ? 'toast is-bad' : 'toast'} role="status">
-          <Icon name={toast.bad ? 'alert' : 'check'} size={18} />
-          {toast.t}
-        </div>
-      )}
+      <Saqlanmagan dirty={dirty} />
 
       <p className="kbd-hint">
         <kbd>⌘S</kbd> — saqlash

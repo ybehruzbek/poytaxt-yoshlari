@@ -97,18 +97,25 @@ export async function azolar(s: AzoSorov) {
 /** Tanlangan saralash bo‘yicha Excel fayl. Shaxsiy ma’lumot: faqat administrator yuklaydi (api/azolar) */
 export async function azolarExcel(s: AzoSorov): Promise<{ fayl: Buffer; soni: number }> {
   const payload = await getPayloadClient()
-  const r = await payload.find({ collection: 'memberships', where: shart(s), sort: '-createdAt', limit: EKSPORT_MAX, pagination: false, depth: 1, populate: CHAT, overrideAccess: true })
+  // 1000 tadan o‘qiladi va faqat matnli qatorlar yig‘iladi: hamma yozuv birdan ochilsa, server xotirasi yetmaydi
+  const qatorlar: string[][] = []
   const ustun = [
     ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Tug‘ilgan sana', 14], ['Jinsi', 9], ['Fuqaroligi', 24], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
     ['O‘qishi yoki ishi', 14], ['Hudud', 24], ['O‘qish yoki ish joyi', 50], ['A’zolik bosqichi', 16], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18], ['Ariza sanasi', 14],
   ] as const
+  for (let page = 1; qatorlar.length < EKSPORT_MAX; page++) {
+    const r = await payload.find({ collection: 'memberships', where: shart(s), sort: ['-createdAt', '-id'], limit: 1000, page, depth: 1, populate: CHAT, overrideAccess: true })
+    for (const m of r.docs) {
+      const x = qator(m)
+      const i = qatorlar.length
+      qatorlar.push([String(i + 1), m.name, m.birthDate ? nuqtali(m.birthDate) : String(m.birthYear), jinsNomi(m.gender), FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '', x.telefon, m.email ?? '', telefonKorinish(suhbat(m)?.phone), x.username, bandNomi(m.band), m.region ?? '', m.place, x.bosqich, x.raqam, m.certNo ? x.sana : '', nuqtali(m.certValidUntil), x.holat ? HOLAT[x.holat].t : '', sana(m.createdAt)])
+    }
+    if (!r.hasNextPage) break
+  }
   const fayl = xlsx(
     'A’zolar',
     ustun.map(([t, eni]) => ({ t, eni })),
-    r.docs.map((m, i) => {
-      const x = qator(m)
-      return [String(i + 1), m.name, m.birthDate ? nuqtali(m.birthDate) : String(m.birthYear), jinsNomi(m.gender), FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '', x.telefon, m.email ?? '', telefonKorinish(suhbat(m)?.phone), x.username, bandNomi(m.band), m.region ?? '', m.place, x.bosqich, x.raqam, m.certNo ? x.sana : '', nuqtali(m.certValidUntil), x.holat ? HOLAT[x.holat].t : '', sana(m.createdAt)]
-    }),
+    qatorlar,
   )
-  return { fayl, soni: r.docs.length }
+  return { fayl, soni: qatorlar.length }
 }

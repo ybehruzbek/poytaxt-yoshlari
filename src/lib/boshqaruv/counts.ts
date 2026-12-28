@@ -1,18 +1,19 @@
 import 'server-only'
 
 import { getPayloadClient } from './auth'
+import { kutayotgan } from './inbox'
 import type { CountKey, Role } from './menu'
 
 const INBOX: Exclude<CountKey, 'tg-chats'>[] = ['appeals', 'memberships', 'officers', 'level-requests', 'volunteers', 'achievements', 'text-errors']
 
-/** Javob kutayotgan (holati “yangi”) xabarlar soni — faqat ularni körişga ruxsati bor rollar uçun */
+/** Javob kutayotgan xabarlar soni (yon menyu va bosh sahifa bir xil sonni ko‘rsatadi) — faqat ularni körişga ruxsati bor rollar uçun */
 export async function getCounts(role: Role): Promise<Partial<Record<CountKey, number>>> {
   if (role !== 'admin' && role !== 'operator') return {}
   const payload = await getPayloadClient()
   const res = await Promise.all(
     INBOX.map((collection) =>
       payload
-        .count({ collection, where: { status: { in: collection === 'memberships' ? ['yangi', 'tekshir'] : ['yangi'] } }, overrideAccess: true })
+        .count({ collection, where: { status: { in: kutayotgan(collection) } }, overrideAccess: true })
         .then((r) => r.totalDocs)
         .catch(() => 0),
     ),

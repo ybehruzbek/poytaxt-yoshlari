@@ -2,11 +2,13 @@
 
 import { revalidatePath } from 'next/cache'
 import { sendNewsToChannel, tgPostEnabled, updateChannelPost } from '@/lib/tg/post'
-import { ValidationError } from 'payload'
+import { type Payload, ValidationError } from 'payload'
 
+import { logError } from '@/lib/log-error'
 import type { News } from '@/payload-types'
 
 import { getPayloadClient, getUser } from './auth'
+import { boshSlug, eskirgan } from './docs'
 import { ids as toIds, isId } from './guard'
 import { slugifyUz } from '@/lib/slugify'
 
@@ -32,12 +34,12 @@ export type NewsInput = {
   tgText: string
 }
 
-/** Telegram kanalga yuborish natijasi (saqlash bilan birga yoki alohida tugma) */
-export type TgOutcome = { ok: true; url: string | null; sentAt: string } | { ok: false; message: string }
+/** Telegram kanalga yuborish natijasi (saqlash bilan birga yoki alohida tugma). `updatedAt` — yuborilgach yozuv ham yangilanadi */
+export type TgOutcome = { ok: true; url: string | null; sentAt: string; updatedAt?: string } | { ok: false; message: string }
 
 export type SaveResult =
   | { ok: true; id: number; status: 'draft' | 'published'; updatedAt: string; tg?: TgOutcome }
-  | { ok: false; message: string; fields?: Record<string, string> }
+  | { ok: false; message: string; fields?: Record<string, string>; eskirgan?: true }
 
 const LABELS: Record<string, string> = {
   title: 'Sarlavha',
@@ -61,15 +63,31 @@ function fromError(e: unknown): SaveResult {
   }
   const msg = e instanceof Error ? e.message : ''
   if (/unique|duplicate|already/i.test(msg)) return { ok: false, message: 'Bunday sahifa manzili band. Boshqa manzil yozing.', fields: { slug: 'Band' } }
+  logError('yangilik-saqlash', e)
   return { ok: false, message: 'Saqlab bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
+}
+
+/** Yozuvning eng oxirgi (qoralama bilan) holati qachon saqlangan */
+const oxirgi = async (payload: Payload, id: number) => payload.findByID({ collection: 'news', id, depth: 0, draft: true, overrideAccess: true, select: { updatedAt: true, tgSentAt: true } })
+
+/** Shakl ochilgandan beri (`asos`) boshqa xodim saqlaganmi. Bot yangilikni kanalga yuborganda ham yozuv yangilanadi — bu tahrir emas. */
+async function ozgargan(payload: Payload, id: number, asos: string | null): Promise<string | null> {
+  if (!asos) return null
+  const hozir = await oxirgi(payload, id)
+  if (hozir.updatedAt === asos) return null
+  if (hozir.tgSentAt && Math.abs(Date.parse(hozir.updatedAt) - Date.parse(hozir.tgSentAt)) < 5000) {
+    const v = await payload.findVersions({ collection: 'news', where: { parent: { equals: id } }, sort: '-updatedAt', limit: 2, depth: 0, overrideAccess: true })
+    if (v.docs[1]?.version.updatedAt === asos) return null
+  }
+  return hozir.updatedAt
 }
 
 /**
  * Saqlaş: `draft` — qoralama (saytda körinmaydi, eʼlon qilingan nusxa özgarmaydi), `publish` — saytga çiqadi.
  * Payload'ning ruxsatlari, imlo hook'lari va versiyalar tarixi işlaydi (user bilan, overrideAccess: false).
  */
-export async function saveNews(id: number | null, input: NewsInput, mode: 'draft' | 'publish'): Promise<SaveResult> {
-  if ((id !== null && !isId(id)) || !input || typeof input !== 'object') return { ok: false, message: 'Noto‘g‘ri so‘ro‘v.' }
+export async function saveNews(id: number | null, input: NewsInput, mode: 'draft' | 'publish', asos: string | null = null): Promise<SaveResult> {
+  if ((id !== null && !isId(id)) || !input || typeof input !== 'object') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await getUser()
   if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   const payload = await getPayloadClient()
@@ -79,7 +97,7 @@ export async function saveNews(id: number | null, input: NewsInput, mode: 'draft
     generateSlug: input.generateSlug,
     // Payload slug'ni beforeChange'da yasaydi, “majburiy” tekshiruvi esa undan oldin ishlaydi —
     // shuning uchun yangi yangilikda manzil sarlavhadan shu yerda yasaladi (aks holda yaratib bo'lmaydi)
-    ...(input.generateSlug ? (id ? {} : { slug: slugifyUz(input.title.trim()) }) : { slug: input.slug.trim() }),
+    ...(input.generateSlug ? (id ? {} : { slug: await boshSlug(payload, 'news', slugifyUz(input.title.trim())) }) : { slug: input.slug.trim() }),
     category: input.category,
     kind: input.kind,
     publishedAt: input.publishedAt,
@@ -99,40 +117,50 @@ export async function saveNews(id: number | null, input: NewsInput, mode: 'draft
   }
 
   try {
+    if (id) {
+      const vaqt = await ozgargan(payload, id, asos)
+      if (vaqt) return eskirgan(vaqt)
+    }
     const doc = id
       ? await payload.update({ collection: 'news', id, data, draft: mode === 'draft', locale: 'uz', user, overrideAccess: false })
       : await payload.create({ collection: 'news', data: data as never, draft: mode === 'draft', locale: 'uz', user, overrideAccess: false })
     // e'lon qilinganda — kanalga (belgilangan, hali yuborilmagan va sanasi kelgan bo'lsa; kelajakdagisini taymer yuboradi)
     let tg: TgOutcome | undefined
+    let updatedAt = doc.updatedAt
     if (mode === 'publish' && doc.tgSend && !doc.tgSentAt && !doc.tgId && new Date(doc.publishedAt ?? 0).getTime() <= Date.now() + 60_000 && tgPostEnabled()) {
       const r = await sendNewsToChannel(payload, doc.id)
       tg = r.ok ? { ok: true, url: r.url || null, sentAt: new Date().toISOString() } : { ok: false, message: r.message }
+      if (r.ok) updatedAt = (await oxirgi(payload, doc.id)).updatedAt
     }
     revalidatePath('/boshqaruv/yangiliklar')
     revalidatePath('/boshqaruv')
-    return { ok: true, id: doc.id, status: doc._status ?? 'draft', updatedAt: doc.updatedAt, tg }
+    return { ok: true, id: doc.id, status: doc._status ?? 'draft', updatedAt, tg }
   } catch (e) {
     return fromError(e)
   }
 }
 
-/** Saytdan oliş: eʼlon qilingan yangilik qoralamaga qaytadi */
-export async function unpublishNews(idsIn: number[]): Promise<{ ok: boolean; message: string }> {
+/** Saytdan oliş: eʼlon qilingan yangilik qoralamaga qaytadi. `updatedAt` — bitta yangilik olinganda uning yangi holati (tahrir shakli uchun) */
+export async function unpublishNews(idsIn: number[]): Promise<{ ok: boolean; message: string; updatedAt?: string }> {
   const ids = toIds(idsIn)
   if (!ids.length) return { ok: false, message: 'Hech narsa tanlanmagan.' }
   const user = await getUser()
   if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   const payload = await getPayloadClient()
   let n = 0
+  let updatedAt: string | undefined
   for (const id of ids) {
     try {
-      await payload.update({ collection: 'news', id, data: { _status: 'draft' }, locale: 'uz', user, overrideAccess: false })
+      const d = await payload.update({ collection: 'news', id, data: { _status: 'draft' }, locale: 'uz', user, overrideAccess: false })
+      updatedAt = d.updatedAt
       n++
-    } catch {}
+    } catch (e) {
+      logError('yangilik-olish', e)
+    }
   }
   revalidatePath('/boshqaruv/yangiliklar')
   revalidatePath('/boshqaruv')
-  return { ok: n === ids.length, message: `${n} ta yangilik saytdan olindi` }
+  return { ok: n === ids.length, message: n === ids.length ? `${n} ta yangilik saytdan olindi` : `${ids.length} tadan ${n} tasi saytdan olindi. Qolganini olib bo‘lmadi, qayta urinib ko‘ring.`, ...(ids.length === 1 ? { updatedAt } : {}) }
 }
 
 /** Eʼlon qiliş (röyxatdan bir neçtasini birdan) */
@@ -147,7 +175,9 @@ export async function publishNews(idsIn: number[]): Promise<{ ok: boolean; messa
     try {
       await payload.update({ collection: 'news', id, data: { _status: 'published' }, locale: 'uz', user, overrideAccess: false })
       n++
-    } catch {}
+    } catch (e) {
+      if (!(e instanceof ValidationError)) logError('yangilik-elon', e)
+    }
   }
   revalidatePath('/boshqaruv/yangiliklar')
   revalidatePath('/boshqaruv')
@@ -162,15 +192,21 @@ export async function deleteNews(idsIn: number[]): Promise<{ ok: boolean; messag
   if (!user || user.role !== 'admin') return { ok: false, message: 'O‘chirish faqat administratorga ruxsat etilgan.' }
   const payload = await getPayloadClient()
   let n = 0
+  let boglangan = false
   for (const id of ids) {
     try {
       await payload.delete({ collection: 'news', id, user, overrideAccess: false })
       n++
-    } catch {}
+    } catch (e) {
+      logError('yangilik-ochirish', e)
+      // 23502, 23503 — yozuvga reaksiya yoki baho bog‘langan
+      const kod = (e as { code?: string; cause?: { code?: string } })?.cause?.code ?? (e as { code?: string })?.code ?? ''
+      if (kod === '23502' || kod === '23503' || /not-null|foreign key/i.test(e instanceof Error ? e.message : '')) boglangan = true
+    }
   }
   revalidatePath('/boshqaruv/yangiliklar')
   revalidatePath('/boshqaruv')
-  return { ok: n === ids.length, message: `${n} ta yangilik o‘chirildi` }
+  return { ok: n === ids.length, message: n === ids.length ? `${n} ta yangilik o‘chirildi` : `${ids.length > 1 ? `${ids.length} tadan ${n} tasi o‘chirildi. Qolganini` : 'Yangilikni'} o‘chirib bo‘lmadi${boglangan ? ': unga o‘quvchilarning reaksiyasi yoki bahosi bog‘langan' : ''}. Uni saytda ko‘rsatmaslik uchun “Saytdan olish” tugmasini bosing.` }
 }
 
 /** Kanalga qo'lda yuborish yoki qayta urinish (“Telegram kanal” kartochkasidagi tugma) */
@@ -178,9 +214,10 @@ export async function sendNewsTelegram(id: number): Promise<TgOutcome> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await getUser()
   if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
-  const r = await sendNewsToChannel(await getPayloadClient(), id)
+  const payload = await getPayloadClient()
+  const r = await sendNewsToChannel(payload, id)
   revalidatePath('/boshqaruv/yangiliklar')
-  return r.ok ? { ok: true, url: r.url || null, sentAt: new Date().toISOString() } : { ok: false, message: r.message }
+  return r.ok ? { ok: true, url: r.url || null, sentAt: new Date().toISOString(), updatedAt: (await oxirgi(payload, id)).updatedAt } : { ok: false, message: r.message }
 }
 
 /** Tahrirdan keyin kanaldagi post matnini yangilash */

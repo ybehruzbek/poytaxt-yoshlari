@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { Suhbatlar } from '@/components/boshqaruv/suhbat/Suhbatlar'
 import { Top } from '@/components/boshqaruv/Shell'
 import { getPayloadClient, requireUser } from '@/lib/boshqaruv/auth'
-import { suhbatlar } from '@/lib/boshqaruv/suhbat'
+import { suhbatlar, suhbatSoni } from '@/lib/boshqaruv/suhbat'
 import { botYoqilgan } from '@/lib/tgchat/api'
 
 export const metadata = { title: 'Telegram suhbatlari' }
@@ -14,14 +14,15 @@ export default async function SuhbatlarRoute({ searchParams }: { searchParams: P
   if (user.role !== 'admin' && user.role !== 'operator') redirect('/boshqaruv')
   const id = Number((await searchParams).id)
   const payload = await getPayloadClient()
-  const [royxat, tayyor] = await Promise.all([
+  const [royxat, jami, tayyor] = await Promise.all([
     suhbatlar({ tur: 'ochiq' }),
+    suhbatSoni({ tur: 'ochiq' }),
     payload.find({ collection: 'tg-replies', sort: 'id', limit: 50, depth: 0, pagination: false, overrideAccess: true }),
   ])
   return (
     <>
       <Top title="Telegram suhbatlari" crumbs={[{ t: 'Kiruvchi xabarlar' }, { t: 'Telegram suhbatlari' }]} />
-      <Suhbatlar boshlangich={royxat} tanlangan={Number.isInteger(id) && id > 0 ? id : null} tayyor={tayyor.docs.map((d) => ({ id: d.id, text: d.text }))} ulangan={botYoqilgan()} />
+      <Suhbatlar boshlangich={royxat} jami={jami} tanlangan={Number.isInteger(id) && id > 0 ? id : null} tayyor={tayyor.docs.map((d) => ({ id: d.id, text: d.text }))} ulangan={botYoqilgan()} />
     </>
   )
 }

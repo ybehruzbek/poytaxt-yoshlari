@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { Filtrlar } from '@/components/boshqaruv/azolar/Filtrlar'
 import { Tanlov } from '@/components/boshqaruv/azolar/Tanlov'
 import { Icon } from '@/components/boshqaruv/Icon'
 import { SearchBox } from '@/components/boshqaruv/inbox/SearchBox'
@@ -97,15 +98,17 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
           </nav>
           <div className="filters azolar__f">
             <SearchBox key={sp.guruh ?? ''} q={sp.q ?? ''} placeholder="Ism, telefon, username yoki raqam" />
-            <Tanlov nom="ott" hammasi="Barcha o‘qish joylari" qiymat={sp.ott ?? ''} variantlar={r.ottlar.map((o) => ({ v: o.t, t: o.t, hint: `${o.n} ta` }))} />
-            <Tanlov nom="jins" hammasi="Jinsi: barchasi" qiymat={sp.jins ?? ''} variantlar={jinsTanlovi} />
-            <Tanlov nom="band" hammasi="O‘qishi yoki ishi" qiymat={sp.band ?? ''} variantlar={bandTanlovi} />
-            {!ariza && (
-              <>
-                <Tanlov nom="bosqich" hammasi="Barcha bosqichlar" qiymat={sp.bosqich ?? ''} variantlar={bosqichTanlovi} />
-                <Tanlov nom="holat" hammasi="Barcha holatlar" qiymat={sp.holat ?? ''} variantlar={holatTanlovi} />
-              </>
-            )}
+            <Filtrlar soni={[sp.ott, sp.jins, sp.band, sp.bosqich, sp.holat].filter(Boolean).length}>
+              <Tanlov nom="ott" hammasi="Barcha o‘qish joylari" qiymat={sp.ott ?? ''} variantlar={r.ottlar.map((o) => ({ v: o.t, t: o.t, hint: `${o.n} ta` }))} />
+              <Tanlov nom="jins" hammasi="Jinsi: barchasi" qiymat={sp.jins ?? ''} variantlar={jinsTanlovi} />
+              <Tanlov nom="band" hammasi="O‘qishi yoki ishi" qiymat={sp.band ?? ''} variantlar={bandTanlovi} />
+              {!ariza && (
+                <>
+                  <Tanlov nom="bosqich" hammasi="Barcha bosqichlar" qiymat={sp.bosqich ?? ''} variantlar={bosqichTanlovi} />
+                  <Tanlov nom="holat" hammasi="Barcha holatlar" qiymat={sp.holat ?? ''} variantlar={holatTanlovi} />
+                </>
+              )}
+            </Filtrlar>
             {saralangan && (
               <Link className="btn btn-ghost btn-sm" href={ariza ? '/boshqaruv/azolar?guruh=arizalar' : '/boshqaruv/azolar'}>
                 Tozalash

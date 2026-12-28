@@ -2,14 +2,16 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 
 import type { InboxItem } from '@/lib/boshqaruv/inbox'
 import { deleteInboxItem, saveInboxNote, setInboxStatus } from '@/lib/boshqaruv/inbox-actions'
 import { volontyorXabari } from '@/lib/boshqaruv/volontyor-actions'
 import type { StatusOpt } from '@/lib/boshqaruv/inbox-config'
 
+import { xato } from '../amal'
 import { Icon } from '../Icon'
+import { xabar as say } from '../Xabar'
 import { BosqichBlok } from './BosqichBlok'
 import { GuvohnomaBlok } from './GuvohnomaBlok'
 import { RahbarBlok } from './RahbarBlok'
@@ -31,19 +33,42 @@ function Highlight({ text, context }: { text: string; context: string }) {
   )
 }
 
+type Props = {
+  item: InboxItem
+  statuses: StatusOpt[]
+  isAdmin: boolean
+  backHref: string
+  /** ochiq varaqdagi holatlar (null — “Barchasi”): yozuv varaqdan chiqib ketsa, keyingisi ochiladi */
+  varaq: string[] | null
+  nextHref: string | null
+}
+
 /** Tanlangan xabar: holatni bir bosişda almaştiriş, aloqa maʼlumotlari (nusxa oliş), matn, fayl, içki izoh */
-export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: InboxItem; statuses: StatusOpt[]; isAdmin: boolean; backHref: string }) {
+export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref }: Props) {
   const router = useRouter()
   const [status, setStatus] = useState(item.status)
   const [note, setNote] = useState(item.note ?? '')
   const [savedNote, setSavedNote] = useState(item.note ?? '')
-  const [toast, setToast] = useState<{ t: string; bad?: boolean } | null>(null)
   const [confirmDel, setConfirmDel] = useState(false)
   const [pending, start] = useTransition()
 
-  const say = (t: string, bad?: boolean) => {
-    setToast({ t, bad })
-    window.setTimeout(() => setToast(null), 3000)
+  // saqlanmagan izoh bilan varaq yopilsa — ogohlantirish (boshqa qatorga o‘tishda izoh o‘zi saqlanadi)
+  useEffect(() => {
+    if (note === savedNote) return
+    const h = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', h)
+    return () => window.removeEventListener('beforeunload', h)
+  }, [note, savedNote])
+
+  /** Holat o‘zgardi: yozuv ochiq varaqdan ketgan bo‘lsa keyingisi ochiladi, xabardagi havola orqali qaytish mumkin */
+  const yakun = (v: string, m: string) => {
+    if (!varaq || varaq.includes(v)) {
+      say(m)
+      router.refresh()
+      return
+    }
+    say(m, false, `${backHref.split('?')[0]}?holat=all&id=${item.id}`)
+    router.push(nextHref ?? backHref, { scroll: false })
   }
 
   const changeStatus = (v: string) => {
@@ -51,25 +76,28 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
     const prev = status
     setStatus(v) // darhol körinadi, xato bölsa qaytariladi
     start(async () => {
-      const r = await setInboxStatus(item.slug, item.id, v)
-      if (!r.ok) setStatus(prev)
-      say(r.message, !r.ok)
+      const r = await setInboxStatus(item.slug, item.id, v).catch(xato)
+      if (r.ok) return yakun(v, r.message)
+      setStatus(prev)
+      say(r.message, true)
       router.refresh()
     })
   }
 
-  const saveNote = () =>
+  const saveNote = () => {
+    if (note === savedNote) return
     start(async () => {
-      const r = await saveInboxNote(item.slug, item.id, note)
+      const r = await saveInboxNote(item.slug, item.id, note).catch(xato)
       if (r.ok) setSavedNote(note)
       say(r.message, !r.ok)
     })
+  }
 
   const remove = () =>
     start(async () => {
-      const r = await deleteInboxItem(item.slug, item.id)
-      if (r.ok) router.replace(backHref)
-      else say(r.message, true)
+      const r = await deleteInboxItem(item.slug, item.id).catch(xato)
+      say(r.message, !r.ok)
+      if (r.ok) router.replace(nextHref ?? backHref, { scroll: false })
     })
 
   const copy = async (v: string) => {
@@ -92,13 +120,15 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
         <div>
           <h2>{item.title}</h2>
           <p>
+            <span className="nb">№ {item.id}</span>
             {item.created}
             {item.tag && <span className={`pill no-dot t-${item.tag.tone}`}>{item.tag.t}</span>}
           </p>
         </div>
       </header>
 
-      {!item.rahbar && !item.bosqich && !item.takror && <div className="ix__status" role="radiogroup" aria-label="Holati">
+      {/* guvohnomasi bor a’zo umumiy tugma bilan rad etilmaydi: bekor qilish pastda, tasdiq va xabar bilan */}
+      {!item.rahbar && !item.bosqich && !item.takror && !item.guvohnoma && <div className="ix__status" role="radiogroup" aria-label="Holati">
         {statuses.filter((s) => s.v !== 'tekshir').map((s) => (
           <button key={s.v} type="button" role="radio" aria-checked={status === s.v} className={status === s.v ? `is-act t-${s.tone}` : undefined} disabled={pending} onClick={() => changeStatus(s.v)}>
             {status === s.v && <Icon name="check" size={14} />}
@@ -127,15 +157,15 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
 
       {item.takror && <TakrorBlok id={item.id} t={item.takror} isAdmin={isAdmin} say={say} />}
 
-      {item.yutuq && <YutuqBlok key={`${item.id}-${item.status}`} id={item.id} status={item.status} y={item.yutuq} say={say} />}
+      {item.yutuq && <YutuqBlok key={`${item.id}-${item.status}`} id={item.id} status={item.status} y={item.yutuq} say={say} radBoldi={(m) => yakun('rad', m)} />}
 
       {item.shaxs && <ShaxsBlok slug={item.slug} id={item.id} jins={item.shaxs.jins} band={item.shaxs.band} say={say} />}
 
       {item.suhbat && (
         <div className="ix__block">
-          <Link className="btn btn-primary btn-sm" href={`/boshqaruv/suhbatlar?id=${item.suhbat.id}`}>
+          <Link className="btn btn-primary btn-sm ix__tg" href={`/boshqaruv/suhbatlar?id=${item.suhbat.id}`}>
             <Icon name="chat" size={16} />
-            Telegramda javob berish: {item.suhbat.kim}
+            <span>Telegramda javob berish: {item.suhbat.kim}</span>
           </Link>
         </div>
       )}
@@ -150,7 +180,7 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
             disabled={pending}
             onClick={() =>
               start(async () => {
-                const r = await volontyorXabari(item.id).catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }))
+                const r = await volontyorXabari(item.id).catch(xato)
                 say(r.message, !r.ok)
                 router.refresh()
               })
@@ -165,7 +195,7 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
 
       {item.volGuvohnoma && <VolontyorBlok key={`${item.id}-${item.status}-${item.volGuvohnoma.raqam}-${item.volGuvohnoma.holat}`} id={item.id} g={item.volGuvohnoma} isAdmin={isAdmin} say={say} copy={copy} />}
 
-      {item.rahbar && <RahbarBlok key={`${item.id}-${item.status}-${item.rahbar.bekor}`} id={item.id} status={item.status} r={item.rahbar} isAdmin={isAdmin} say={say} copy={copy} />}
+      {item.rahbar && <RahbarBlok key={`${item.id}-${item.status}-${item.rahbar.bekor}`} id={item.id} status={item.status} r={item.rahbar} isAdmin={isAdmin} say={say} copy={copy} radBoldi={(m) => yakun('rad', m)} />}
 
       {item.body && (
         <div className="ix__block">
@@ -174,7 +204,7 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
         </div>
       )}
 
-      {item.bosqich && <BosqichBlok key={`${item.id}-${item.status}`} id={item.id} status={item.status} b={item.bosqich} isAdmin={isAdmin} say={say} />}
+      {item.bosqich && <BosqichBlok key={`${item.id}-${item.status}`} id={item.id} status={item.status} b={item.bosqich} isAdmin={isAdmin} say={say} radBoldi={(m) => yakun('rad', m)} />}
 
       {te && (
         <div className="ix__block">
@@ -214,13 +244,13 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
           <h3>
             Ichki izoh <small>faqat xodimlar ko‘radi</small>
           </h3>
-          <textarea className="inp" rows={3} value={note} maxLength={5000} placeholder="Masalan: 18-noyabr kuni telefon orqali bog‘lanildi" onChange={(e) => setNote(e.target.value)} />
+          <textarea className="inp" rows={3} value={note} maxLength={5000} placeholder="Masalan: 18-noyabr kuni telefon orqali bog‘lanildi" onChange={(e) => setNote(e.target.value)} onBlur={(e) => !(e.relatedTarget as Element | null)?.closest('.ix__note-acts') && saveNote()} />
           {note !== savedNote && (
             <div className="ix__note-acts">
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setNote(savedNote)}>
+              <button type="button" className="btn btn-ghost btn-sm" onMouseDown={(e) => e.preventDefault()} onClick={() => setNote(savedNote)}>
                 Bekor qilish
               </button>
-              <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={saveNote}>
+              <button type="button" className="btn btn-primary btn-sm" disabled={pending} onMouseDown={(e) => e.preventDefault()} onClick={saveNote}>
                 Izohni saqlash
               </button>
             </div>
@@ -247,13 +277,6 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
             </button>
           )}
         </footer>
-      )}
-
-      {toast && (
-        <div className={toast.bad ? 'toast is-bad' : 'toast'} role="status">
-          <Icon name={toast.bad ? 'alert' : 'check'} size={18} />
-          {toast.t}
-        </div>
       )}
     </article>
   )

@@ -5,16 +5,17 @@ import { Icon } from '@/components/boshqaruv/Icon'
 import { Tanlov } from '@/components/boshqaruv/azolar/Tanlov'
 import { GuruhBlok } from '@/components/boshqaruv/inbox/GuruhBlok'
 import { InboxDetail } from '@/components/boshqaruv/inbox/InboxDetail'
+import { Royxat } from '@/components/boshqaruv/inbox/Royxat'
 import { SearchBox } from '@/components/boshqaruv/inbox/SearchBox'
 import { Top } from '@/components/boshqaruv/Shell'
 import { requireUser } from '@/lib/boshqaruv/auth'
-import { getInboxItem, listInbox } from '@/lib/boshqaruv/inbox'
+import { getInboxItem, kutayotgan, listInbox } from '@/lib/boshqaruv/inbox'
 import { kindByPath } from '@/lib/boshqaruv/inbox-config'
 import { BAND, JINS } from '@/lib/shaxs'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { guruhHolati } from '@/lib/tgchat/guruh'
 
-type SP = { jins?: string; band?: string; holat?: string; q?: string; sahifa?: string; id?: string }
+type SP = { tartib?: string; jins?: string; band?: string; holat?: string; q?: string; sahifa?: string; id?: string }
 type P = { params: Promise<{ tur: string }>; searchParams: Promise<SP> }
 
 export async function generateMetadata({ params }: P) {
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: P) {
 
 /**
  * Kiruvçi xabarlar: çapda röyxat, öngda tanlangan xabar (poçta qutisi kabi).
- * Sukut böyiça javob kutayotganlar (holati “yangi”) körsatiladi. Telefonda röyxat va xabar alohida oçiladi.
+ * Sukut böyiça javob kutayotganlar körsatiladi: “yangi”, aʼzolikda “tekshirish kerak” ham (yon menyudagi son bilan bir xil). Telefonda röyxat va xabar alohida oçiladi.
  */
 export default async function Kiruvchi({ params, searchParams }: P) {
   const user = await requireUser()
@@ -31,7 +32,8 @@ export default async function Kiruvchi({ params, searchParams }: P) {
   const kind = kindByPath((await params).tur)
   if (!kind) notFound()
   const sp = await searchParams
-  const p = { ...sp, holat: sp.holat ?? 'yangi' }
+  const kut = kutayotgan(kind.slug)
+  const p = { ...sp, holat: sp.holat ?? 'kut' }
   const id = Number(sp.id)
   const volontyorTuri = kind.slug === 'volunteers'
   const volontyorlik = volontyorTuri && botYoqilgan()
@@ -44,8 +46,17 @@ export default async function Kiruvchi({ params, searchParams }: P) {
     const s = q.toString()
     return `${base}${s ? `?${s}` : ''}`
   }
-  const tone = (v: string) => kind.statuses.find((s) => s.v === v)
-  const tabs = [...kind.statuses.filter((s) => s.v === 'yangi' || s.v === p.holat || list.counts[s.v] > 0), { v: 'all', t: 'Barchasi', tone: 'brown' as const }]
+  // kutayotgan holat bitta bo‘lsa, birinchi varaq shu holatning o‘zi; bir nechta bo‘lsa — ular birga, keyin alohida
+  const [bir] = kind.statuses
+  const tabs = [
+    kut.length > 1 ? { v: 'kut', t: 'Javob kutmoqda' } : { v: 'kut', t: bir.t },
+    ...kind.statuses.filter((s) => (kut.length > 1 || !kut.includes(s.v)) && (s.v === p.holat || list.counts[s.v] > 0)),
+    { v: 'all', t: 'Barchasi' },
+  ]
+  const ochiq = list.holat === 'yangi' && kut.length === 1 ? 'kut' : list.holat
+  // holati o‘zgargan yozuv varaqdan chiqsa, shu qator ochiladi: keyingisi, u bo‘lmasa oldingisi
+  const orni = list.rows.findIndex((r) => r.id === id)
+  const keyingi = orni < 0 ? list.rows[0] : (list.rows[orni + 1] ?? list.rows[orni - 1])
 
   return (
     <>
@@ -55,12 +66,17 @@ export default async function Kiruvchi({ params, searchParams }: P) {
           {volontyorlik && <GuruhBlok guruh={guruh} isAdmin={user.role === 'admin'} />}
           <nav className="seg" aria-label="Holat">
             {tabs.map((t) => (
-              <Link key={t.v} href={href({ holat: t.v === 'yangi' ? undefined : t.v, sahifa: undefined, id: undefined })} className={list.holat === t.v || (t.v === 'yangi' && p.holat === 'yangi') ? 'is-act' : undefined} scroll={false}>
-                {t.t} <em>{t.v === 'all' ? list.counts.all : list.counts[t.v]}</em>
+              <Link key={t.v} href={href({ holat: t.v === 'kut' ? undefined : t.v, sahifa: undefined, id: undefined })} className={ochiq === t.v ? 'is-act' : undefined} scroll={false}>
+                {t.t} <em>{list.counts[t.v]}</em>
               </Link>
             ))}
           </nav>
           <SearchBox q={sp.q ?? ''} placeholder={kind.searchHint} />
+          {(list.totalDocs > 1 || sp.tartib) && (
+            <div className="ix__shaxs">
+              <Tanlov nom="tartib" hammasi="Yangisi avval" qiymat={sp.tartib ?? ''} variantlar={[{ v: 'eski', t: 'Eng eskisi avval' }]} />
+            </div>
+          )}
           {volontyorTuri && (
             <div className="ix__shaxs">
               <Tanlov nom="jins" hammasi="Jinsi" qiymat={sp.jins ?? ''} variantlar={JINS.map((x) => ({ v: x.v, t: x.t }))} />
@@ -71,34 +87,15 @@ export default async function Kiruvchi({ params, searchParams }: P) {
           {list.rows.length === 0 ? (
             <div className="empty-state">
               <Icon name="inbox" size={32} />
-              <b>{sp.q ? 'Qidiruv bo‘yicha hech narsa topilmadi' : p.holat === 'yangi' ? 'Javob kutayotgan xabar yo‘q' : 'Bu holatda xabar yo‘q'}</b>
-              {p.holat === 'yangi' && !sp.q && list.counts.all > 0 && (
+              <b>{sp.q ? (list.counts.all > 0 ? 'Bu varaqda topilmadi, boshqa holatdagi yozuvlarda bor' : 'Qidiruv bo‘yicha hech narsa topilmadi') : ochiq === 'kut' ? 'Javob kutayotgan xabar yo‘q' : 'Bu holatda xabar yo‘q'}</b>
+              {ochiq !== 'all' && (sp.q || ochiq === 'kut') && list.counts.all > 0 && (
                 <Link className="btn btn-ghost" href={href({ holat: 'all', id: undefined })}>
                   Barchasini ko‘rsatish
                 </Link>
               )}
             </div>
           ) : (
-            <ul className="list inbox__rows">
-              {list.rows.map((r) => {
-                const st = tone(r.status)
-                return (
-                  <li key={r.id}>
-                    <Link href={href({ id: String(r.id) })} className={r.id === id ? 'irow is-act' : r.status === 'yangi' ? 'irow is-new' : 'irow'} scroll={false} aria-current={r.id === id ? 'true' : undefined}>
-                      <div className="irow__top">
-                        <b>{r.title}</b>
-                        <span className="irow__when">{r.when}</span>
-                      </div>
-                      {r.sub && <p>{r.sub}</p>}
-                      <div className="irow__tags">
-                        {r.tag && <span className={`pill no-dot t-${r.tag.tone}`}>{r.tag.t}</span>}
-                        {st && <span className={`pill t-${st.tone}`}>{st.t}</span>}
-                      </div>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
+            <Royxat key={`${p.holat}-${list.page}-${sp.tartib ?? ''}`} slug={kind.slug} rows={list.rows.map((r) => ({ ...r, href: href({ id: String(r.id) }) }))} id={id} statuses={kind.statuses} />
           )}
 
           {list.totalPages > 1 && (
@@ -132,7 +129,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
 
         <section className="inbox__view">
           {item ? (
-            <InboxDetail key={`${item.slug}-${item.id}`} item={item} statuses={kind.statuses} isAdmin={user.role === 'admin'} backHref={href({ id: undefined })} />
+            <InboxDetail key={`${item.slug}-${item.id}`} item={item} statuses={kind.statuses} isAdmin={user.role === 'admin'} backHref={href({ id: undefined })} varaq={list.holat === 'all' ? null : list.holat === 'kut' ? kut : [list.holat]} nextHref={keyingi && keyingi.id !== id ? href({ id: String(keyingi.id) }) : null} />
           ) : sp.id ? (
             <div className="card empty-state">
               <Icon name="alert" size={32} />

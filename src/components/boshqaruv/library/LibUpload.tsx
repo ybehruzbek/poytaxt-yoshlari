@@ -6,6 +6,7 @@ import { useRef, useState } from 'react'
 import { uploadMedia } from '@/lib/boshqaruv/media-actions'
 import { siqish } from '@/lib/boshqaruv/siqish'
 
+import { xato } from '../amal'
 import { Icon } from '../Icon'
 
 /** Kutubxonaga yuklaş: tugma yoki sudrab taşlaş, bir neçta fayl birdan */
@@ -29,7 +30,7 @@ export function LibUpload({ kind }: { kind: 'media' | 'files' }) {
       // rasm brauzerda siqiladi (2000 px, 2 MB gaça) — yuboriş va serverdagi işlov tezlaşadi
       fd.set('file', isFile ? f : await siqish(f))
       fd.set('col', kind)
-      const r = await uploadMedia(fd)
+      const r = await uploadMedia(fd).catch(xato)
       setBusy((b) => b - 1)
       if (r.ok) ok++
       else bad.push(`${f.name}: ${r.message}`)

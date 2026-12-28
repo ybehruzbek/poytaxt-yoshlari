@@ -7,7 +7,7 @@ import { xodimBolim, xodimSinovi, xodimUlash, xodimUzish } from '@/lib/boshqaruv
 import type { XodimHolati } from '@/lib/tgchat/xodim'
 import { BOLIMLAR } from '@/lib/tgchat/xodim-matn'
 
-const UZILDI = { ok: false as const, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }
+import { xato } from './amal'
 
 /** Xodimlar guruhi: ulash bosqichlari, holati va qaysi xabarlar borishi */
 export function XodimGuruhi({ holat }: { holat: XodimHolati }) {
@@ -32,7 +32,7 @@ export function XodimGuruhi({ holat }: { holat: XodimHolati }) {
 
   const bajar = (f: () => Promise<{ ok: boolean; message: string }>) =>
     start(async () => {
-      const r = await f().catch(() => UZILDI)
+      const r = await f().catch(xato)
       setXabar({ t: r.message, ok: r.ok })
       setSora(false)
       router.refresh()
@@ -40,7 +40,7 @@ export function XodimGuruhi({ holat }: { holat: XodimHolati }) {
   const boshla = () =>
     start(async () => {
       setXabar(null)
-      const r = await xodimUlash().catch(() => UZILDI)
+      const r = await xodimUlash().catch(xato)
       if (r.ok) setUlash({ url: r.url, kod: r.kod })
       else setXabar({ t: r.message, ok: false })
     })

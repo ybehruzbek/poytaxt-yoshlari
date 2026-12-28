@@ -8,23 +8,32 @@ import { bekorQil, radEt, tasdiqla } from '@/lib/boshqaruv/officer-actions'
 import { HOLAT } from '@/lib/guvohnoma/daraja'
 import { vakolatOxiri } from '@/lib/guvohnoma/muddat'
 
+import { xato } from '../amal'
 import { Icon } from '../Icon'
 import { Karta } from './Karta'
 
-type P = { id: number; status: string; r: Rahbar; isAdmin: boolean; say: (t: string, bad?: boolean) => void; copy: (v: string) => void }
+type P = { id: number; status: string; r: Rahbar; isAdmin: boolean; say: (t: string, bad?: boolean) => void; copy: (v: string) => void; radBoldi: (xabar: string) => void }
+
+/** Ko‘p uchraydigan sabablar: tanlangani arizachiga shu holicha yuboriladi */
+const RAD_SABABI = ['Arizadagi ma’lumotlar tasdiqlanmadi', 'Oliy ta’lim tashkiloti yoki bo‘linma noto‘g‘ri ko‘rsatilgan', 'Saylangan yoki tayinlangan sana noto‘g‘ri ko‘rsatilgan', 'Surat talabga mos emas']
+const BOSHQA = 'boshqa'
 
 /** Yetakchi yoki koordinator arizasi: tasdiqlash (sana va muddat bilan), rad etish, berilgan guvohnomani bekor qilish */
-export function RahbarBlok({ id, status, r, isAdmin, say, copy }: P) {
+export function RahbarBlok({ id, status, r, isAdmin, say, copy, radBoldi }: P) {
   const router = useRouter()
   const [sana, setSana] = useState(r.sana)
   const [muddat, setMuddat] = useState(r.muddat)
   const [sora, setSora] = useState(false)
+  const [sabab, setSabab] = useState('')
+  const [matn, setMatn] = useState('')
+  const radSababi = (sabab === BOSHQA ? matn : sabab).replace(/\s+/g, ' ').trim()
   const [pending, start] = useTransition()
-  const bajar = (f: () => Promise<{ ok: boolean; message: string }>) =>
+  const bajar = (f: () => Promise<{ ok: boolean; message: string }>, keyin?: (xabar: string) => void) =>
     start(async () => {
-      const x = await f().catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }))
+      const x = await f().catch(xato)
+      if (x.ok && keyin) return keyin(x.message)
       say(x.message, !x.ok)
-      setSora(false)
+      if (x.ok || !keyin) setSora(false)
       router.refresh()
     })
   const berilgan = status === 'qabul' && !!r.raqam
@@ -92,13 +101,11 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy }: P) {
               {pending ? 'Bajarilmoqda…' : 'Tasdiqlash va guvohnoma berish'}
             </button>
             {status !== 'rad' &&
-              (sora ? (
-                tasdiqSora('Ariza rad etilsinmi?', 'Ha, rad etish', () => radEt(id))
-              ) : (
+              !sora && (
                 <button type="button" className="ix__del" onClick={() => setSora(true)}>
                   Rad etish
                 </button>
-              ))}
+              )}
           </>
         )}
         {berilgan && (
@@ -130,6 +137,25 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy }: P) {
           </>
         )}
       </div>
+      {!berilgan && isAdmin && status !== 'rad' && sora && (
+        <div className="ix__tasdiq">
+          <p>Rad etish sababi arizachiga yuboriladi.</p>
+          <select className="inp" aria-label="Rad etish sababi" value={sabab} onChange={(e) => setSabab(e.target.value)}>
+            <option value="">Sababni tanlang</option>
+            {RAD_SABABI.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+            <option value={BOSHQA}>Boshqa sabab</option>
+          </select>
+          {sabab === BOSHQA && <input className="inp" aria-label="Sabab matni" placeholder="Sababni yozing" maxLength={200} value={matn} onChange={(e) => setMatn(e.target.value)} />}
+          <button type="button" className="btn btn-sm btn-red" disabled={pending || radSababi.length < 5} onClick={() => bajar(() => radEt(id, radSababi), radBoldi)}>
+            {pending ? 'Bajarilmoqda…' : 'Rad etish va sababini yuborish'}
+          </button>
+          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSora(false)}>
+            Ortga
+          </button>
+        </div>
+      )}
     </div>
   )
 }

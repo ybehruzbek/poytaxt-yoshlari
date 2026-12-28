@@ -38,7 +38,7 @@ export function LoginForm() {
         /lock/i.test(m)
           ? 'Hisob ko‘p marta noto‘g‘ri parol kiritilgani uchun vaqtincha bloklandi. 15 daqiqadan keyin qayta urinib ko‘ring.'
           : r.status === 401
-            ? 'Elektron pochta yoki parol noto‘g‘ri.'
+            ? 'Elektron pochta yoki parol noto‘g‘ri. Ko‘p marta xato kiritilsa, hisob 15 daqiqaga yopiladi va shu vaqtda to‘g‘ri parol ham qabul qilinmaydi.'
             : 'Kirish amalga oshmadi. Birozdan keyin qayta urinib ko‘ring.',
       )
     } catch {

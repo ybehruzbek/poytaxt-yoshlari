@@ -5,6 +5,8 @@ import { useState } from 'react'
 import { sendNewsTelegram, type TgOutcome, updateNewsTelegram } from '@/lib/boshqaruv/news-actions'
 import { footerText } from '@/lib/tg/footer'
 
+import { xato } from '../amal'
+
 /** Telegram kanal holati (lib/boshqaruv/news.ts → formInit().tg) */
 export type TgInit = { enabled: boolean; sentAt: string | null; url: string | null; fromChannel: boolean }
 
@@ -24,6 +26,8 @@ type Props = {
   onSend: (v: boolean) => void
   onText: (v: string) => void
   say: (t: string, bad?: boolean) => void
+  /** yuborish yozuvning o‘zini ham yangilaydi: shakl keyingi saqlashda buni boshqa xodimning tahriri deb hisoblamasin */
+  onSaqlandi: (updatedAt: string) => void
 }
 
 const MAX = 900
@@ -61,9 +65,10 @@ export function TgCard(p: Props) {
   const run = async (kind: 'send' | 'update') => {
     if (!p.id) return
     setBusy(kind)
-    const r = kind === 'send' ? await sendNewsTelegram(p.id) : await updateNewsTelegram(p.id)
+    const r = await (kind === 'send' ? sendNewsTelegram(p.id) : updateNewsTelegram(p.id)).catch(xato)
     setBusy(null)
     if (r.ok) {
+      if (r.updatedAt) p.onSaqlandi(r.updatedAt)
       if (kind === 'send') setSent({ at: r.sentAt, url: r.url })
       setFail(null)
       p.say(kind === 'send' ? 'Kanalga yuborildi' : 'Kanaldagi post yangilandi')
@@ -139,7 +144,7 @@ export function TgCard(p: Props) {
                 </div>
                 <div className="tg-prev-btn">📖 Saytda to‘liq o‘qish</div>
               </div>
-              {p.status === 'published' && p.id ? (
+              {p.status === 'published' && p.id && !future ? (
                 <button type="button" className="btn btn-sm btn-primary btn-tg" disabled={busy !== null || p.dirty || !p.init.enabled} onClick={() => run('send')} title={p.dirty ? 'Avval o‘zgarishlarni saqlang' : undefined}>
                   {busy === 'send' ? 'Yuborilmoqda…' : fail ? 'Qayta urinish' : 'Hozir kanalga yuborish'}
                 </button>

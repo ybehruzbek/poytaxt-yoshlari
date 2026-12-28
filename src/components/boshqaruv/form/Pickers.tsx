@@ -121,11 +121,13 @@ export function Tanlov({ id, value, onChange, options, empty, ariaLabel, invalid
       <button
         id={id}
         type="button"
+        role="combobox"
         className={`pk-btn inp${invalid ? ' has-err' : ''}${cur && cur.v !== '' ? '' : ' is-empty'}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? lid : undefined}
-        aria-label={ariaLabel}
+        aria-activedescendant={open && !searchable && shown[act] ? `${lid}-${act}` : undefined}
+        aria-label={ariaLabel && cur ? `${ariaLabel}: ${cur.t}` : ariaLabel}
         onClick={() => (open ? close() : openList())}
       >
         <span className="pk-val">{cur?.t ?? empty ?? 'Tanlang…'}</span>
@@ -138,6 +140,11 @@ export function Tanlov({ id, value, onChange, options, empty, ariaLabel, invalid
               <Icon name="search" size={16} />
               <input
                 autoFocus
+                role="combobox"
+                aria-expanded
+                aria-controls={lid}
+                aria-autocomplete="list"
+                aria-activedescendant={shown[act] ? `${lid}-${act}` : undefined}
                 value={q}
                 onChange={(e) => {
                   setQ(e.target.value)
@@ -152,6 +159,7 @@ export function Tanlov({ id, value, onChange, options, empty, ariaLabel, invalid
             {shown.map((o, i) => (
               <li
                 key={o.v || '∅'}
+                id={`${lid}-${i}`}
                 data-i={i}
                 role="option"
                 aria-selected={o.v === value}

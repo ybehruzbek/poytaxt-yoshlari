@@ -26,7 +26,7 @@ export async function guvohnomaTahrir(id: number, asl: TahrirMalumot, yangi: Tah
     if ('xato' in t) return { ok: false, message: t.xato }
     const payload = await getPayloadClient()
     const r = await birmaBir(async (): Promise<R> => {
-      const m = await payload.findByID({ collection: 'memberships', id, depth: 0, user, overrideAccess: false, disableErrors: true })
+      const m = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true, disableErrors: true })
       if (!m?.certNo || guvohnomaHolati(m, bugunSana()) === 'bekor') return { ok: false, message: 'Guvohnoma topilmadi yoki bekor qilingan.' }
       if (ozgarishlar(malumotOl(asl), m).length) return { ok: false, message: 'Ma’lumot shu orada o‘zgargan. Sahifani yangilab, qaytadan tuzating.' }
       const boshqa = await boshqaGuvohnoma(payload, id, t.data)

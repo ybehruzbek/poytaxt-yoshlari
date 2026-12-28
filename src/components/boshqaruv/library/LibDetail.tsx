@@ -7,6 +7,7 @@ import { useState, useTransition } from 'react'
 import type { LibItem, Usage } from '@/lib/boshqaruv/library'
 import { deleteLibItem, renameLibItem } from '@/lib/boshqaruv/library-actions'
 
+import { xabarMuddati, xato } from '../amal'
 import { Icon } from '../Icon'
 
 /** Tanlangan fayl: körinişi, tavsifi (saytda körinadi), ölçami, havolasi va qayerda işlatilgani */
@@ -21,18 +22,18 @@ export function LibDetail({ kind, item, usage, isAdmin, backHref }: { kind: 'med
 
   const say = (t: string, bad?: boolean) => {
     setMsg({ t, bad })
-    window.setTimeout(() => setMsg(null), 3000)
+    window.setTimeout(() => setMsg(null), xabarMuddati(t))
   }
   const save = () =>
     start(async () => {
-      const r = await renameLibItem(kind, item.id, alt)
+      const r = await renameLibItem(kind, item.id, alt).catch(xato)
       if (r.ok) setSaved(alt.trim())
       say(r.message, !r.ok)
       router.refresh()
     })
   const remove = () =>
     start(async () => {
-      const r = await deleteLibItem(kind, item.id)
+      const r = await deleteLibItem(kind, item.id).catch(xato)
       if (r.ok) router.replace(backHref)
       else say(r.message, true)
     })

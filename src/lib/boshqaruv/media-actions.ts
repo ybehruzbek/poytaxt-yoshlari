@@ -2,6 +2,8 @@
 
 import type { File as FileDoc, Media } from '@/payload-types'
 
+import { qidiruvMatni } from '@/lib/telefon'
+
 import { getPayloadClient, getUser } from './auth'
 
 /** Kutubxona yozuvi: rasm (media) yoki yuklab olinadigan hujjat (files) */
@@ -47,7 +49,7 @@ export async function searchMedia(qIn: unknown, pageIn: unknown = 1, colIn: unkn
   const key = col === 'files' ? 'title' : 'alt'
   const r = await payload.find({
     collection: col,
-    where: q ? { [key]: { like: q } } : {},
+    where: q ? { [key]: { like: qidiruvMatni(q) } } : {},
     sort: '-createdAt',
     limit: 30,
     page,

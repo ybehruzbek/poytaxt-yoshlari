@@ -6,8 +6,12 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { deleteDoc, saveDoc, saveGlobalDoc } from '@/lib/boshqaruv/docs-actions'
 import type { DocSchema, SField } from '@/lib/boshqaruv/schema-types'
 
+import { xato } from '../amal'
 import { Icon } from '../Icon'
 import { MediaPicker } from '../news/MediaPicker'
+import { SaqlashXato, type SaqlashXatosi } from '../SaqlashXato'
+import { Saqlanmagan } from '../Saqlanmagan'
+import { xabar as say } from '../Xabar'
 import { Fields, type PickReq, type RelOpts } from './Fields'
 
 type Any = Record<string, unknown>
@@ -42,9 +46,10 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
   const [status, setStatus] = useState(st0)
   const [savedAt, setSavedAt] = useState(updatedAt)
   const [dirty, setDirty] = useState(false)
+  const [rejim, setRejim] = useState<'draft' | 'publish'>('publish')
   const [saving, setSaving] = useState<null | 'draft' | 'publish'>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [toast, setToast] = useState<{ t: string; bad?: boolean } | null>(null)
+  const [xatosi, setXatosi] = useState<SaqlashXatosi | null>(null)
   const [pick, setPick] = useState<PickReq | null>(null)
   const [confirmDel, setConfirmDel] = useState(false)
   const vRef = useRef(v)
@@ -58,29 +63,32 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
   )
   const [main, side] = split(schema.fields)
 
-  const say = (t: string, bad?: boolean) => {
-    setToast({ t, bad })
-    window.setTimeout(() => setToast(null), 3500)
-  }
-
   const onChange = useCallback((nv: Any) => {
     setV(nv)
     setDirty(true)
   }, [])
 
   const save = useCallback(
-    async (mode: 'draft' | 'publish') => {
+    async (mode: 'draft' | 'publish', ustiga = false) => {
       if (saving) return
       setSaving(mode)
-      const r = schema.kind === 'global' ? await saveGlobalDoc(schema.slug, vRef.current, mode) : await saveDoc(schema.slug, id, vRef.current, mode)
+      setRejim(mode)
+      const yuborilgan = vRef.current
+      const asos = ustiga ? null : savedAt
+      const r = await (schema.kind === 'global' ? saveGlobalDoc(schema.slug, yuborilgan, mode, asos) : saveDoc(schema.slug, id, yuborilgan, mode, asos)).catch(xato)
       setSaving(null)
       if (!r.ok) {
-        setErrors(r.fields ?? {})
+        const maydonlar = 'fields' in r ? r.fields : undefined
+        setErrors(maydonlar ?? {})
+        setXatosi(maydonlar ? null : { t: r.message, eskirgan: 'eskirgan' in r && r.eskirgan })
         say(r.message, true)
+        if (maydonlar) window.setTimeout(() => document.querySelector('.f-err')?.scrollIntoView({ block: 'center' }), 50)
+        else window.scrollTo({ top: 0 })
         return
       }
+      setXatosi(null)
       setErrors({})
-      setDirty(false)
+      if (vRef.current === yuborilgan) setDirty(false) // saqlash paytida yozilgani hali saqlanmagan
       setStatus(r.status)
       setSavedAt(r.updatedAt)
       say(r.status === 'draft' ? 'Qoralama saqlandi' : 'Saqlandi va saytga chiqdi')
@@ -89,7 +97,7 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
         router.replace(`/boshqaruv/bolim/${schema.slug}/${r.id}`)
       } else router.refresh()
     },
-    [saving, schema, id, router],
+    [saving, schema, id, router, savedAt],
   )
 
   useEffect(() => {
@@ -103,18 +111,12 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
     return () => window.removeEventListener('keydown', h)
   }, [save, schema.drafts, status])
 
-  useEffect(() => {
-    if (!dirty) return
-    const h = (e: BeforeUnloadEvent) => e.preventDefault()
-    window.addEventListener('beforeunload', h)
-    return () => window.removeEventListener('beforeunload', h)
-  }, [dirty])
-
   const remove = async () => {
     if (!id) return
-    const r = await deleteDoc(schema.slug, id)
+    const r = await deleteDoc(schema.slug, id).catch(xato)
     if (r.ok) {
       setDirty(false)
+      say(r.message)
       router.replace(backHref)
     } else say(r.message, true)
   }
@@ -161,6 +163,7 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
         </div>
       </div>
 
+      <SaqlashXato x={xatosi} band={!!saving} ustiga={() => save(rejim, true)} />
       {errCount > 0 && (
         <p className="err form-err" role="alert">
           <Icon name="alert" size={18} />
@@ -180,7 +183,7 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
                 <Fields fields={side} value={v} onChange={onChange} path="" ctx={ctx} />
               </section>
             )}
-            {id && (
+            {id && (oldHref || isAdmin) && (
               <section className="card">
                 {oldHref && (
                   <a className="side-link" href={`${oldHref}${schema.drafts ? '/versions' : ''}`} target="_blank" rel="noopener noreferrer">
@@ -223,12 +226,7 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
           }}
         />
       )}
-      {toast && (
-        <div className={toast.bad ? 'toast is-bad' : 'toast'} role="status">
-          <Icon name={toast.bad ? 'alert' : 'check'} size={18} />
-          {toast.t}
-        </div>
-      )}
+      <Saqlanmagan dirty={dirty} />
       <p className="kbd-hint">
         <kbd>⌘S</kbd> — saqlash
       </p>

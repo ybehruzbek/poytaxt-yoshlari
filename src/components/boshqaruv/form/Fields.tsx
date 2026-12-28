@@ -463,10 +463,28 @@ function ArrayField({ f, value, set, path, ctx }: { f: Extract<SField, { type: '
   )
 }
 
+/** Berilgan maydonlar ichida xato bormi: nomsiz varaq va yig‘iladigan bo‘limda yo‘l o‘zgarmaydi, shuning uchun maydon nomlari tekshiriladi */
+function xatoBor(fields: SField[], path: string, errors: Record<string, string>): boolean {
+  const kalit = Object.keys(errors)
+  const bor = (n: string) => {
+    const y = path ? `${path}.${n}` : n
+    return kalit.some((k) => k === y || k.startsWith(`${y}.`))
+  }
+  return fields.some((f) =>
+    f.type === 'row' || f.type === 'collapsible' ? xatoBor(f.fields, path, errors) : f.type === 'tabs' ? f.tabs.some((t) => (t.name ? bor(t.name) : xatoBor(t.fields, path, errors))) : !!f.name && bor(f.name),
+  )
+}
+
 function TabsField({ f, value, onChange, path, ctx }: { f: Extract<SField, { type: 'tabs' }>; value: Any; onChange: (v: Any) => void; path: string; ctx: Ctx }) {
   const [i, setI] = useState(0)
-  const errIn = (t: (typeof f.tabs)[number]) =>
-    Object.keys(ctx.errors).some((k) => (t.name ? k.startsWith(`${path ? `${path}.` : ''}${t.name}.`) : false))
+  const errIn = (t: (typeof f.tabs)[number]) => xatoBor([{ type: 'tabs', tabs: [t] }], path, ctx.errors)
+  // saqlashdan keyin xato boshqa varaqda bo‘lsa, birinchi xatoli varaq ochiladi
+  const [errors, setErrors] = useState(ctx.errors)
+  if (errors !== ctx.errors) {
+    setErrors(ctx.errors)
+    const k = f.tabs.findIndex(errIn)
+    if (k >= 0 && !errIn(f.tabs[i] ?? f.tabs[0])) setI(k)
+  }
   const t = f.tabs[i] ?? f.tabs[0]
   return (
     <div className="ftabs">
@@ -513,7 +531,7 @@ export function Fields({ fields, value, onChange, path, ctx }: { fields: SField[
             )
           case 'collapsible':
             return (
-              <details key={k} className="fcol" open={f.open}>
+              <details key={k} className="fcol" open={f.open || xatoBor(f.fields, path, ctx.errors)}>
                 <summary>
                   <Icon name="chev" size={14} />
                   {f.label}

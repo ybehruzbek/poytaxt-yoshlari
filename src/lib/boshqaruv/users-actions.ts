@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 
-import { getPayloadClient, getUser } from './auth'
+import { getPayloadClient, getUser, telegramSessiya } from './auth'
 import { isId, str } from './guard'
 import type { Role } from './menu'
 
@@ -14,6 +14,8 @@ const pwProblem = (pw: string) =>
   pw.length < MIN_PW ? `Parol kamida ${MIN_PW} belgi bo‘lsin.` : !/[A-Za-zА-Яа-я]/.test(pw) || !/\d/.test(pw) ? 'Parolda harf ham, raqam ham bo‘lsin.' : null
 
 async function admin() {
+  // bot ichida parolsiz ochilgan panelda xodimlar hisobi o‘zgarmaydi: telefon boshqa qo‘lga tushsa ham panelni egallab bo‘lmaydi
+  if (await telegramSessiya()) return null
   const u = await getUser()
   return u?.role === 'admin' ? u : null
 }
@@ -50,7 +52,7 @@ export async function createUser(dIn: { name: string; email: string; role: strin
 }
 
 export async function updateUser(id: number, d: { name: string; role: string }): Promise<R> {
-  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘ro‘v.' }
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await admin()
   if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   if (!ROLES.includes(d?.role as Role) || !str(d?.name).trim()) return { ok: false, message: 'Ism va rolni tekshiring.' }
@@ -67,7 +69,7 @@ export async function updateUser(id: number, d: { name: string; role: string }):
 
 /** Administrator xodimga yangi parol beradi (xodim parolini unutganda) va bloklangan bölsa oçadi */
 export async function setUserPassword(id: number, password: string): Promise<R> {
-  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘ro‘v.' }
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await admin()
   if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   const p = pwProblem(str(password, 200))
@@ -83,7 +85,7 @@ export async function setUserPassword(id: number, password: string): Promise<R> 
 }
 
 export async function unlockUser(id: number): Promise<R> {
-  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘ro‘v.' }
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await admin()
   if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   const payload = await getPayloadClient()
@@ -97,7 +99,7 @@ export async function unlockUser(id: number): Promise<R> {
 }
 
 export async function deleteUser(id: number): Promise<R> {
-  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘ro‘v.' }
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await admin()
   if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
   if (id === user.id) return { ok: false, message: 'O‘z hisobingizni o‘chirib bo‘lmaydi.' }
@@ -154,7 +156,7 @@ export async function changeMyPassword(curIn: string, nextIn: string): Promise<R
     const me = (await payload.findByID({ collection: 'users', id: user.id, depth: 0, overrideAccess: true })) as unknown as { sessions?: { id: string }[] }
     const sessions = (me.sessions ?? []).filter((s) => s.id !== sid)
     await payload.update({ collection: 'users', id: user.id, data: { password: next, sessions } as never, overrideAccess: true })
-    return { ok: true, message: 'Parol almashtirildi' }
+    return { ok: true, message: 'Parol almashtirildi. Yangi parol bilan qayta kiring' }
   } catch {
     return { ok: false, message: 'Parolni almashtirib bo‘lmadi.' }
   }

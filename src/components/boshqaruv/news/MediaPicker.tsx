@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { type LibCol, type MediaItem, searchMedia, uploadMedia } from '@/lib/boshqaruv/media-actions'
 import { siqish } from '@/lib/boshqaruv/siqish'
 
+import { xato } from '../amal'
 import { Icon } from '../Icon'
 
 type Props = { multiple?: boolean; title: string; col?: LibCol; onPick: (items: MediaItem[]) => void; onClose: () => void }
@@ -28,7 +29,8 @@ export function MediaPicker({ multiple, title, col = 'media', onPick, onClose }:
 
   const load = useCallback((query: string, p: number) => {
     start(async () => {
-      const r = await searchMedia(query, p, col)
+      const r = await searchMedia(query, p, col).catch(xato)
+      if ('ok' in r) return setErr(r.message)
       setItems((old) => (p === 1 ? r.items : [...old, ...r.items]))
       setHasMore(r.hasMore)
       setPage(p)
@@ -64,7 +66,7 @@ export function MediaPicker({ multiple, title, col = 'media', onPick, onClose }:
       // rasm brauzerda siqiladi (2000 px, 2 MB gaça) — yuboriş va serverdagi işlov tezlaşadi
       fd.set('file', col === 'files' ? f : await siqish(f))
       fd.set('col', col)
-      const r = await uploadMedia(fd)
+      const r = await uploadMedia(fd).catch(xato)
       setBusy((b) => b - 1)
       if (!r.ok) {
         setErr(`${f.name}: ${r.message}`)

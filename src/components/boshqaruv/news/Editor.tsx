@@ -309,7 +309,7 @@ export function Editor({ value, onChange }: { value: RichJson; onChange: (v: Ric
           />
         </div>
         <div className="ed-foot">
-          <span>Matn saqlanganda yangi alifboga avtomatik o‘tkaziladi</span>
+          <span>Matn saqlanganda joriy lotin alifbosiga avtomatik o‘tkaziladi</span>
           <span className="nb">{words} so‘z</span>
         </div>
       </div>
