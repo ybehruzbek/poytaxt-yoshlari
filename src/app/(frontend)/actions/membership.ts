@@ -13,7 +13,7 @@ import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
 import { tahrirXabari } from '@/lib/guvohnoma/tahrir'
 import { ozgarishlar, shaxsFarqi } from '@/lib/guvohnoma/tahrir-matn'
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
-import { birmaBir, takrorTop, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
+import { birmaBir, ROYXATSIZ, takrorTop, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
 import { joyOqi } from '@/lib/joy'
@@ -161,7 +161,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
       }
       if (takror || royxatsiz) {
         // kimning guvohnomasi borligi arizachiga aytilmaydi: ism va sanani boshqa odam ham bilishi mumkin
-        await payload.create({ collection: 'memberships', data: { ...malumot, status: 'tekshir', dupOf: takror?.m.id, checkReason: takror?.sabab || farq || 'O‘qish joyi OTTlar ro‘yxatida topilmadi. Nomi to‘g‘riligini tekshiring.' }, overrideAccess: true })
+        await payload.create({ collection: 'memberships', data: { ...malumot, status: 'tekshir', dupOf: takror?.m.id, checkReason: takror?.sabab || farq || ROYXATSIZ }, overrideAccess: true })
         const suhbat = tgTasdiq?.chat.id
         if (suhbat) after(() => xabarBer(suhbat, 'A’zolik arizangiz Kengashga yuborildi. Ma’lumotlaringiz tekshirilgach, natija shu yerga keladi.'))
         return { ok: true, message: 'Ma’lumotlaringiz qo‘shimcha tekshiriladi. Natija Telegramingizga keladi.' }

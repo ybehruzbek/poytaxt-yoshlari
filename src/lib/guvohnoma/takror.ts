@@ -11,6 +11,7 @@ import type { Membership } from '@/payload-types'
 import { guvohnomaHolati } from './daraja'
 import { amalQilishMuddati, bugunSana } from './muddat'
 import { yangiKod, yangiRaqam, yangiToken } from './raqam'
+import { OZ_FARQI } from './tahrir-matn'
 import { birOdam, oxshashOdam } from './shaxs-kaliti'
 
 /**
@@ -21,6 +22,10 @@ import { birOdam, oxshashOdam } from './shaxs-kaliti'
 export const SURAT_BEGONA = 'Yuklangan surat boshqa a’zoning guvohnomasida ham bor.'
 /** A’zo o‘z sahifasidan ism yoki sanani tuzatishni so‘ragan: `dupOf` — o‘zining guvohnomasi */
 export const TUZATISH = 'A’zo o‘z guvohnomasidagi ma’lumotni tuzatishni so‘ragan.'
+export const SHU_TELEGRAM = 'Shu Telegram hisobi bilan boshqa ism yoki tug‘ilgan sanaga guvohnoma berilgan.'
+export const ROYXATSIZ = 'O‘qish joyi OTTlar ro‘yxatida topilmadi. Nomi to‘g‘riligini tekshiring.'
+/** Ariza berilganda guvohnoma shu Telegram hisobiniki edi: qaror paytida ham shunday bo‘lishi shart. Boshqa sabablarda hisob ataylab almashishi mumkin */
+export const oziniki = (sabab: string | null | undefined) => !!sabab && ([TUZATISH, SURAT_BEGONA, SHU_TELEGRAM, ROYXATSIZ].includes(sabab) || sabab.startsWith(OZ_FARQI))
 export type Takror = { tur: 'yangilash' | 'tekshir' | 'band'; m: Membership; sabab: string }
 type Arizachi = { lastName: string; firstName: string; birthDate: string; phone: string }
 
@@ -46,7 +51,7 @@ export async function takrorTop(payload: Payload, a: Arizachi, chat: number | un
   const topildi: [Membership | undefined, string][] = [
     [amalda(odam), 'Shu ism va tug‘ilgan sana bilan avval guvohnoma berilgan, lekin Telegram hisobi boshqa.'],
     [amalda(l.filter((m) => oxshashOdam(m, a))), 'Tug‘ilgan sanasi bir xil, ism-familiyasi juda o‘xshash a’zo bor.'],
-    [amalda(tg), 'Shu Telegram hisobi bilan boshqa ism yoki tug‘ilgan sanaga guvohnoma berilgan.'],
+    [amalda(tg), SHU_TELEGRAM],
     [amalda(suratli), 'Shu surat bilan boshqa ismga guvohnoma berilgan.'],
     [amalda(l.filter((m) => m.phone === a.phone)), 'Shu telefon raqami bilan boshqa ismga guvohnoma berilgan.'],
   ]
