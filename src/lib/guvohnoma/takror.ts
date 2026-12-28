@@ -26,7 +26,7 @@ export const SHU_TELEGRAM = 'Shu Telegram hisobi bilan boshqa ism yoki tug‘ilg
 export const ROYXATSIZ = 'O‘qish joyi OTTlar ro‘yxatida topilmadi. Nomi to‘g‘riligini tekshiring.'
 /** Ariza berilganda guvohnoma shu Telegram hisobiniki edi: qaror paytida ham shunday bo‘lishi shart. Boshqa sabablarda hisob ataylab almashishi mumkin */
 export const oziniki = (sabab: string | null | undefined) => !!sabab && ([TUZATISH, SURAT_BEGONA, SHU_TELEGRAM, ROYXATSIZ].includes(sabab) || sabab.startsWith(OZ_FARQI))
-export type Takror = { tur: 'yangilash' | 'tekshir' | 'band'; m: Membership; sabab: string }
+export type Takror = { tur: 'yangilash' | 'tekshir' | 'band'; m: Membership; sabab: string; izoh?: string }
 type Arizachi = { lastName: string; firstName: string; birthDate: string; phone: string }
 
 export async function takrorTop(payload: Payload, a: Arizachi, chat: number | undefined, suratlar: number[] = []): Promise<Takror | null> {
@@ -57,7 +57,9 @@ export async function takrorTop(payload: Payload, a: Arizachi, chat: number | un
   ]
   const t = topildi.find(([m]) => m)
   if (!t?.[0]) return null
-  return { tur: 'tekshir', m: t[0], sabab: t[1] }
+  // asosiysidan boshqa mosliklar ham xodimga ko‘rinadi (ichki izoh)
+  const yana = topildi.filter(([m]) => m && m.id !== t[0]!.id).map(([m, s]) => `${m!.certNo}, ${m!.name}: ${s}`)
+  return { tur: 'tekshir', m: t[0], sabab: t[1], izoh: yana.length ? `Diqqat, yana o‘xshash a’zolar bor:\n${yana.join('\n')}` : undefined }
 }
 
 const MALUMOT = ['name', 'lastName', 'firstName', 'patronymic', 'birthDate', 'birthYear', 'gender', 'citizenship', 'phone', 'email', 'place', 'band', 'region', 'photo', 'tgChat'] as const

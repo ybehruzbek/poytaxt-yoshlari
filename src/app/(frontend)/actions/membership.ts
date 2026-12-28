@@ -161,7 +161,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
       }
       if (takror || royxatsiz) {
         // kimning guvohnomasi borligi arizachiga aytilmaydi: ism va sanani boshqa odam ham bilishi mumkin
-        await payload.create({ collection: 'memberships', data: { ...malumot, status: 'tekshir', dupOf: takror?.m.id, checkReason: takror?.sabab || farq || ROYXATSIZ }, overrideAccess: true })
+        await payload.create({ collection: 'memberships', data: { ...malumot, status: 'tekshir', dupOf: takror?.m.id, note: takror?.izoh, checkReason: takror?.sabab || farq || ROYXATSIZ }, overrideAccess: true })
         const suhbat = tgTasdiq?.chat.id
         if (suhbat) after(() => xabarBer(suhbat, 'A’zolik arizangiz Kengashga yuborildi. Ma’lumotlaringiz tekshirilgach, natija shu yerga keladi.'))
         return { ok: true, message: 'Ma’lumotlaringiz qo‘shimcha tekshiriladi. Natija Telegramingizga keladi.' }
