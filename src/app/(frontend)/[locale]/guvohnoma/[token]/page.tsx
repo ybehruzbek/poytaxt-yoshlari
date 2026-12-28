@@ -5,6 +5,7 @@ import { Amallar } from '@/components/guvohnoma/Amallar'
 import { BosqichHolati } from '@/components/guvohnoma/BosqichHolati'
 import { MalumotTuzatish } from '@/components/guvohnoma/MalumotTuzatish'
 import { RahbarSahifa } from '@/components/guvohnoma/RahbarSahifa'
+import { VolontyorSahifa } from '@/components/guvohnoma/VolontyorSahifa'
 import { SuratQoshish } from '@/components/guvohnoma/SuratQoshish'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
 import type { Locale } from '@/i18n/config'
@@ -31,6 +32,7 @@ export default async function GuvohnomaRoute(props: { params: Promise<{ locale: 
   const h = await tokenBoyicha(token)
   if (!h) notFound()
   if (h.tur === 'rahbar') return <RahbarSahifa locale={locale} token={token} m={h.m} />
+  if (h.tur === 'volontyor') return <VolontyorSahifa locale={locale} token={token} m={h.m} />
   const m = h.m
   const holat = guvohnomaHolati(m, bugunSana())
   const asos = `/api/guvohnoma/${token}`

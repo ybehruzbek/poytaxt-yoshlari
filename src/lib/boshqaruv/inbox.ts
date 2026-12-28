@@ -4,6 +4,8 @@ import type { Where } from 'payload'
 
 import { type Daraja, darajaNomi, FUQAROLIK, guvohnomaHolati, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
 import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { getVolDirs } from '@/lib/cms/imkoniyatlar'
+import { isVolDaraja, type Soat, type VolDaraja, yetishmaydi } from '@/lib/guvohnoma/volontyor-daraja'
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { malumotOl, type TahrirMalumot } from '@/lib/guvohnoma/tahrir-matn'
 import { TUZATISH } from '@/lib/guvohnoma/takror'
@@ -43,6 +45,7 @@ export type InboxItem = {
   shaxs?: { jins: string; band: string }
   /** Telegrami tasdiqlangan volontyor: qabul xabari qachon yuborilgan */
   volontyor?: { yuborilgan: string | null }
+  volGuvohnoma?: VolGuvohnoma
 }
 /** Yetakchi yoki koordinator: tasdiqlash uchun ma’lumot va berilgan guvohnoma */
 export type Rahbar = {
@@ -63,6 +66,8 @@ export type TakrorArizasi = { sabab: string; yolgiz: boolean; tuzatish: boolean;
 /** A’zolik bosqichiga ariza: Kengash qarori uchun ma’lumot */
 export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { name: string; url: string }[]; sabab: string }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
+/** Volontyor guvohnomasi: `kam` — yetishmayotgan ma’lumotlar, `raqam` bo‘lmasa hali berilmagan */
+export type VolGuvohnoma = { kam: string[]; raqam: string; holat: Holat | null; level: VolDaraja; direction: string; team: string; yonalishlar: string[]; soatlar: Soat[]; berilgan: string; muddat: string; sahifa: string; tekshiruv: string; bugun: string }
 export type Guvohnoma = { malumot: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string; tekshiruv: string; surat: string | null }
 
 const SEARCH: Record<InboxSlug, string[]> = {
@@ -305,7 +310,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       fields: [
         ...contact(v),
         ...tgMaydon(v.tgChat, v.phone),
-        { t: 'Tug‘ilgan yili', v: String(v.birthYear) },
+        v.birthDate ? { t: 'Tug‘ilgan sanasi', v: nuqtali(v.birthDate) } : { t: 'Tug‘ilgan yili', v: String(v.birthYear) },
         { t: v.band === 'ishlaydi' ? 'Ish joyi' : 'O‘qish yoki ish joyi', v: v.place },
         ...(v.region ? [{ t: 'Hudud', v: v.region }] : []),
         { t: 'Yo‘nalishlar', v: v.dirs },
@@ -314,6 +319,24 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       shaxs: { jins: v.gender ?? '', band: v.band ?? '' },
       suhbat: tgSuhbat(v.tgChat),
       volontyor: v.tgChat ? { yuborilgan: v.invitedAt ? sanaVaqt(v.invitedAt) : null } : undefined,
+      volGuvohnoma:
+        v.status === 'qabul' || v.certNo
+          ? {
+              kam: v.certNo ? [] : yetishmaydi(v),
+              raqam: v.certNo ?? '',
+              holat: v.certNo ? guvohnomaHolati(v, bugunSana()) : null,
+              level: isVolDaraja(v.level) ? v.level : 'volontyor',
+              direction: v.direction || v.dirs.split('; ')[0],
+              team: v.team ?? '',
+              yonalishlar: (await getVolDirs()).map((d) => d.t),
+              soatlar: [...(v.hours ?? [])].sort((a, b) => b.date.localeCompare(a.date)),
+              berilgan: v.certIssuedAt ?? '',
+              muddat: v.certValidUntil ?? '',
+              sahifa: `/uz/guvohnoma/${v.certToken}`,
+              tekshiruv: `/uz/tekshiruv/${v.certCode}`,
+              bugun: bugunSana(),
+            }
+          : undefined,
       body: v.about ? { t: 'Tajriba va qiziqishlar', v: v.about } : undefined,
     }
   }

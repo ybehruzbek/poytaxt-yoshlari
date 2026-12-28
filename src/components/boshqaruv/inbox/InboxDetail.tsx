@@ -15,6 +15,7 @@ import { GuvohnomaBlok } from './GuvohnomaBlok'
 import { RahbarBlok } from './RahbarBlok'
 import { ShaxsBlok } from './ShaxsBlok'
 import { TakrorBlok } from './TakrorBlok'
+import { VolontyorBlok } from './VolontyorBlok'
 
 /** Matn xatosini atrofidagi matn içida belgilab körsatadi */
 function Highlight({ text, context }: { text: string; context: string }) {
@@ -158,6 +159,8 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
       )}
 
       {item.guvohnoma && <GuvohnomaBlok key={`${item.guvohnoma.daraja}-${item.guvohnoma.bekor}`} id={item.id} g={item.guvohnoma} isAdmin={isAdmin} say={say} copy={copy} />}
+
+      {item.volGuvohnoma && <VolontyorBlok key={`${item.id}-${item.status}-${item.volGuvohnoma.raqam}-${item.volGuvohnoma.holat}`} id={item.id} g={item.volGuvohnoma} isAdmin={isAdmin} say={say} copy={copy} />}
 
       {item.rahbar && <RahbarBlok key={`${item.id}-${item.status}-${item.rahbar.bekor}`} id={item.id} status={item.status} r={item.rahbar} isAdmin={isAdmin} say={say} copy={copy} />}
 

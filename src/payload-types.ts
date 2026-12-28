@@ -1517,6 +1517,30 @@ export interface Volunteer {
   about?: string | null;
   tgChat?: (number | null) | TgChat;
   invitedAt?: string | null;
+  lastName?: string | null;
+  firstName?: string | null;
+  patronymic?: string | null;
+  birthDate?: string | null;
+  photo?: (number | null) | MembershipPhoto;
+  level?: ('volontyor' | 'lider' | 'bosh') | null;
+  direction?: string | null;
+  team?: string | null;
+  certNo?: string | null;
+  certIssuedAt?: string | null;
+  certValidUntil?: string | null;
+  certRevokedAt?: string | null;
+  certToken?: string | null;
+  certCode?: string | null;
+  hours?:
+    | {
+        date: string;
+        title: string;
+        task?: string | null;
+        hours: number;
+        by?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   note?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2675,6 +2699,30 @@ export interface VolunteersSelect<T extends boolean = true> {
   about?: T;
   tgChat?: T;
   invitedAt?: T;
+  lastName?: T;
+  firstName?: T;
+  patronymic?: T;
+  birthDate?: T;
+  photo?: T;
+  level?: T;
+  direction?: T;
+  team?: T;
+  certNo?: T;
+  certIssuedAt?: T;
+  certValidUntil?: T;
+  certRevokedAt?: T;
+  certToken?: T;
+  certCode?: T;
+  hours?:
+    | T
+    | {
+        date?: T;
+        title?: T;
+        task?: T;
+        hours?: T;
+        by?: T;
+        id?: T;
+      };
   note?: T;
   updatedAt?: T;
   createdAt?: T;

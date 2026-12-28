@@ -11,6 +11,8 @@ import { SITE } from '@/lib/seo'
 import { isBand, isJins } from '@/lib/shaxs'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
+import { birmaBir } from '@/lib/guvohnoma/takror'
+import { volBekorXabari, volBer, VOL_TABRIK, volSora, volYubor } from '@/lib/guvohnoma/volontyor'
 import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
 
 import { getPayloadClient, getUser } from './auth'
@@ -49,10 +51,26 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
     await payload.update({ collection: kind.slug, id, data: { status } as never, user, overrideAccess: false })
     // qabul qilingan volontyorga xabar va yopiq guruh havolasi bir marta boradi
     const x = kind.slug === 'volunteers' && status === 'qabul' ? await volontyorgaXabar(id).catch(() => null) : null
+    let guv = ''
+    if (kind.slug === 'volunteers' && status === 'qabul') {
+      // ma’lumoti to‘liq bo‘lsa, guvohnoma darhol beriladi; eski shakldagi arizada yetishmayotgani so‘raladi
+      const v = await birmaBir(() => volBer(payload, id))
+      if (v) after(() => volYubor(v, VOL_TABRIK))
+      else {
+        const e = await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true })
+        if (e.tgChat) after(() => volSora(payload, e))
+      }
+      guv = v ? ` Guvohnoma berildi: ${v.certNo}` : ''
+    }
+    // ro‘yxatdan chiqarilgan volontyorning guvohnomasi ham kuchini yo‘qotadi
+    if (oldin?.status === 'qabul' && oldin.certNo && !oldin.certRevokedAt) {
+      await payload.update({ collection: 'volunteers', id, data: { certRevokedAt: new Date().toISOString() }, overrideAccess: true })
+      after(() => volBekorXabari(oldin))
+    }
     refresh()
     // guruhga kirib ulgurgan bo‘lishi mumkin: bot odamni o‘zi chiqarmaydi, xodim ogohlantiriladi
     if (oldin?.status === 'qabul' && oldin.invitedAt) return { ok: true, message: `Holat: ${st.t}. Guruh havolasi avval yuborilgan: zarur bo‘lsa, uni Telegram guruhidan o‘zingiz chiqaring` }
-    return { ok: true, message: `Holat: ${st.t}${x ? `. ${x.message}` : ''}` }
+    return { ok: true, message: `Holat: ${st.t}${x ? `. ${x.message}` : ''}${guv}` }
   } catch {
     return { ok: false, message: 'Holatni o‘zgartirib bo‘lmadi.' }
   }

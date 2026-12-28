@@ -7,6 +7,8 @@
  * Yetakchi va koordinatorlar guvohnomasi ham shu yerda: rahbar-{lavozim}, rahbarorqa-{lavozim}, rahbarplakat-{lavozim}.
  * Natija: src/lib/guvohnoma/shablon/*.webp + joy.json, public/img/guvohnoma/*.webp
  *
+ * Volontyor guvohnomasi (2026-12-28): vol-{daraja}, volorqa-{daraja}, volplakat-{daraja}. Faqat shular kerak bo‘lsa: FAQAT=volontyor
+ *
  * Faqat “Ish joyi / O‘qish joyi” bo‘laklari kerak bo‘lsa: FAQAT=yorliq
  *
  * O‘zbekcha matn shu yerda joriy alifboda yoziladi, rasmga YANGI alifboda (Ö Ğ Ş Ç) chiqadi;
@@ -162,6 +164,38 @@ const rahbarPlakat = (d: Lavozim) => {
   return `${svg(1080, 1920, `<defs><clipPath id="${id}a"><rect width="1080" height="953"/></clipPath><clipPath id="${id}b"><rect y="953" width="1080" height="967"/></clipPath></defs><rect width="1080" height="1920" fill="#fbfbfc"/><g clip-path="url(#${id}a)">${naqsh(1080, 953, 90, '#93a5b8', 0.22, 1.4)}</g><rect y="953" width="1080" height="967" fill="${d.c}"/><g clip-path="url(#${id}b)">${naqsh(1080, 1920, 90, '#fff', 0.1, 1.4)}</g><rect y="950" width="1080" height="6" fill="${TILLA}"/>${hoshiya(1080, 1752, 72, [d.c, TILLA, d.c])}`)}${LOGO}<h2 style="color:${d.c}">${d.men}</h2><div class="pk" data-v="karta"></div><div class="pp"><p>Siz ham a’zo bo‘ling</p><b lang="en">yoshkent.uz</b></div>`
 }
 
+/* ---------- volontyor guvohnomasi: feruza, a’zolik guvohnomasi oilasida (tasdiqlangan 2026-12-28) ---------- */
+const FERUZA = '#0b8a86'
+type Vol = { k: string; n: 1 | 3 | 5; t: string; en: string; c: [string, string]; m: string; h: string[]; az: string; azEn: string; joy: [string, string, string]; men: string; belgi: [string, string] }
+const VOLONTYOR: Vol[] = [
+  { k: 'volontyor', n: 1, t: 'VOLONTYOR', en: 'VOLUNTEER', c: ['#12a19a', '#0a6f78'], m: '#fff', h: ['#12a19a', '#0b8a86', '#0a6f78'], az: 'volontyori', azEn: 'a volunteer', joy: ['Yo‘nalishi', 'Area', 'Ekologiya'], men: 'Men<br>volontyorman', belgi: ['#19b3a6', '#0a7c80'] },
+  { k: 'lider', n: 3, t: 'LIDER VOLONTYOR', en: 'TEAM LEADER', c: ['#0d6f86', '#0b4766'], m: '#fff', h: ['#0b8a86', '#0d6f86', '#0b4766'], az: 'lider volontyori', azEn: 'a volunteer team leader', joy: ['Jamoasi', 'Team', 'Ekologiya, 1-jamoa'], men: 'Men lider<br>volontyorman', belgi: ['#1a93a6', '#0b5673'] },
+  { k: 'bosh', n: 5, t: 'BOSH VOLONTYOR', en: 'HEAD VOLUNTEER', c: ['#0b4452', '#08262f'], m: '#ffd25a', h: ['#0b8a86', '#0b4452', '#08262f'], az: 'bosh volontyori', azEn: 'a head volunteer', joy: ['Yo‘nalishi', 'Area', 'Ekologiya'], men: 'Men bosh<br>volontyorman', belgi: ['#14808f', '#0b4452'] },
+]
+/** Volontyorlik belgisi: qo‘lini ko‘targan inson, shakli “V” harfi. Volontyorda bitta, lider volontyorda uchta, bosh volontyorda beshta inson */
+const QOL = 'M-54 -47C-44 -12 -24 30 .3 56L.3 6C-14 -10 -28 -32 -37 -53A9 9 0 0 0 -54 -47Z'
+const inson = (x: number, y: number, k: number, chap: string, ong = chap) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="${QOL}" fill="${chap}"/><path d="${QOL}" transform="scale(-1 1)" fill="${ong}"/><circle cy="-31" r="18" fill="${ong}"/></g>`
+function volBelgi(cx: number, cy: number, d: Vol) {
+  const [y1, y2, k1, k2] = ['#7cc9c3', '#5fb0b0', '#bfe3e0', '#a5d3d2']
+  const yon = d.n === 1 ? [] : d.n === 3 ? [[-90, 18, 0.98, y1, y2], [90, 18, 0.98, y1, y2]] : [[-108, 28, 0.72, k1, k2], [108, 28, 0.72, k1, k2], [-66, 12, 0.92, y1, y2], [66, 12, 0.92, y1, y2]]
+  return yon.map(([x, y, k, a, b]) => inson(cx + Number(x), cy + Number(y), Number(k), String(a), String(b))).join('') + inson(cx, cy, d.n === 1 ? 1.85 : d.n === 3 ? 1.4 : 1.22, ...d.belgi)
+}
+function volFon(d: Vol, ich: string) {
+  const id = `v${nid++}`
+  return svg(856, 540, `<defs><linearGradient id="${id}" x2="1" y2="1"><stop stop-color="#fdffff"/><stop offset=".55" stop-color="#eef8f7"/><stop offset="1" stop-color="#dff1f2"/></linearGradient></defs><rect width="856" height="540" fill="url(#${id})"/>${naqsh(856, 540, 53.5, '#4aa9a6', 0.3)}<text transform="translate(21 482) rotate(-90)" font-family="Inter" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="${FERUZA}" opacity=".85">${'VOLONTYOR  '.repeat(6)}</text>${ich}${hoshiya(856, 490, 34, d.h)}`)
+}
+function volOld(d: Vol) {
+  const id = `w${nid++}`
+  const tasma = `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${d.c[0]}"/><stop offset="1" stop-color="${d.c[1]}"/></linearGradient><clipPath id="${id}c"><path d="M796 0H856V490H796Z"/></clipPath></defs><g clip-path="url(#${id}c)"><rect x="796" width="60" height="490" fill="url(#${id})"/>${naqsh(856, 490, 53.5, '#fff', 0.18)}</g>${inson(826, 44, 0.42, d.m)}<text transform="translate(838 474) rotate(-90)" font-family="Montserrat" font-weight="800" font-size="${d.n > 1 ? 23.5 : 28}" fill="${d.m}">${d.t}</text><text lang="en" transform="translate(831 ${d.n === 5 ? 212 : d.n === 3 ? 196 : 200}) rotate(-90)" font-family="Montserrat" font-weight="700" font-size="${d.n === 5 ? 13 : 14}" letter-spacing=".5" fill="${d.m}">${d.en}</text>`
+  return `${volFon(d, tasma)}${LOGO}<div class="bosh"><h1>Volontyor guvohnomasi</h1><p lang="en">Uzbekistan Youth Union <i>Volunteer card</i></p></div><div class="surat" data-v="surat">${SOYA}</div>${f('Guvohnoma raqami', 'Card No.', 'V-0000-0000', 'raqam', 'no')}<div class="ust">${FIO}${f('Tug‘ilgan sanasi', 'Date of birth', '00.00.0000', 'tugilgan')}${f(d.joy[0], d.joy[1], d.joy[2], 'yonalish')}</div><div class="vqr"><div data-v="qr"></div></div><div class="ost">Tasdiqlangan soatlari<span lang="en">Confirmed hours</span></div><div class="ong">${f('Berilgan sana', 'Date of issue', '00.00.0000', 'berilgan')}${f('Amal qilish muddati', 'Date of expiry', '00.00.0000', 'amal')}</div>`
+}
+const volOrqa = (d: Vol) =>
+  `${volFon(d, volBelgi(180, 184, d))}${LOGO}<div class="om"><h2>O‘zbekiston yoshlar ittifoqi</h2><h4>Toshkent shahar hududiy Kengashi</h4><h3 lang="en">Uzbekistan Youth Union, Tashkent City Council</h3>${gap(`Guvohnoma egasi Kengashning ${d.az} hisoblanadi.`, `The holder is ${d.azEn} of the Council.`)}${gap('Haqiqiyligi va tasdiqlangan volontyorlik soatlari old tomondagi QR kod orqali tekshiriladi.', 'Scan the QR code on the front to verify the card and hours.')}${gap('Guvohnoma shaxsni tasdiqlovchi hujjat o‘rnini bosmaydi va boshqa shaxsga berilmaydi.', 'Not an identity document. Not transferable.')}${gap('Topib olingan guvohnomani quyidagi manzilga topshirish so‘raladi: Toshkent shahri, Olmazor tumani, Universitet ko‘chasi, 4-uy.', 'If found, return to: 4 Universitet Street, Olmazor District, Tashkent.')}<div class="ikki">${f('Guvohnoma raqami', 'Card No.', 'V-0000-0000', 'raqam')}<div class="f"><small>Telefon / <span lang="en">Phone</span></small><b>+998 71 246-10-70</b></div></div></div>`
+function volPlakat(d: Vol) {
+  const id = `z${nid++}`
+  return `${svg(1080, 1920, `<defs><linearGradient id="${id}" x2="1" y2="1"><stop stop-color="${d.c[0]}"/><stop offset="1" stop-color="${d.c[1]}"/></linearGradient><clipPath id="${id}a"><rect width="1080" height="953"/></clipPath><clipPath id="${id}b"><rect y="953" width="1080" height="967"/></clipPath></defs><rect width="1080" height="1920" fill="#fbfdfd"/><g clip-path="url(#${id}a)">${naqsh(1080, 953, 90, FERUZA, 0.15, 1.4)}</g><rect y="953" width="1080" height="967" fill="url(#${id})"/><g clip-path="url(#${id}b)">${naqsh(1080, 1920, 90, '#fff', 0.12, 1.4)}</g>${hoshiya(1080, 1752, 72, d.h)}`)}${LOGO}<h2 style="color:${d.belgi[1]}">${d.men}</h2><div class="pk" data-v="karta"></div><div class="pp" style="color:${d.m}"><p>Siz ham volontyor bo‘ling</p><b lang="en">yoshkent.uz</b></div>`
+}
+
 const CSS = `
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,sans-serif;color:#10243a;-webkit-font-smoothing:antialiased}
 #x{position:relative;overflow:hidden}.fon{position:absolute;inset:0;width:100%;height:100%}#x>*:not(.fon){position:absolute}
@@ -182,6 +216,8 @@ const CSS = `
 .us{left:40px;right:40px;top:0;height:42px;display:flex;align-items:center;justify-content:space-between;text-transform:uppercase;white-space:nowrap;color:#fff}.us b{font:800 21px/1 Montserrat}.us span{font:700 15px/1 Montserrat;letter-spacing:.3px;color:#e3cf9d}
 .rahbarorqa .qb{top:62px;width:270px}.rahbarorqa .qr{height:240px}.rahbarorqa .logo{left:73px;top:352px}.rahbarorqa .om{top:54px;bottom:52px;gap:6.5px}.rahbarorqa .om p{font-size:16px;line-height:20px}.rahbarorqa .om p span{font-size:13.6px;line-height:17px}.rahbarorqa .om h2{font-size:24px}.rahbarorqa .om h3{font-size:15px;margin-bottom:3px}
 .plakat.rp .logo{height:126px;left:390px;top:262px}.plakat.rp h2{top:424px;font-size:76px;line-height:1.06;letter-spacing:-1.6px}.rp .pp{color:#fff}.rp .pp b{color:#e3cf9d}
+.vol h1{font-size:32px;color:${FERUZA}}.vol .bosh{top:38px}.vol .bosh p{margin-top:10px}.vol .bosh i{color:${FERUZA}}.vol .surat{left:40px;top:136px}.vqr{right:78px;top:138px;width:148px;height:148px;background:#fff;padding:9px;border-radius:4px;outline:1px solid rgba(16,36,58,.28)}.vqr div{height:130px}.ost{right:78px;top:293px;width:170px;text-align:right;font-size:14px;line-height:17px;color:#26384a}.ost span{display:block;color:#5a6f83}
+.volorqa .om{left:348px;right:34px;top:32px;bottom:auto;display:block}.volorqa .om h2{color:${FERUZA}}.volorqa .om h4{font:700 18.5px/1.35 Montserrat}.volorqa .om h3{font:700 13.4px/1.5 Montserrat;white-space:nowrap}.volorqa .om p{font-size:16.6px;line-height:21px;margin-top:10px;text-wrap:balance}.volorqa .om p span{display:block;font-size:13.8px;line-height:18px;color:#5a6f83}.ikki{display:flex;gap:44px;margin-top:14px}.plakat.vp h2{font-size:84px;line-height:1.04;letter-spacing:-2px;top:426px}
 .shablon b[data-v]{color:transparent}.shablon .surat svg{display:none}.shablon .surat{background:#dde6ee}`
 
 type Joy = { x: number; y: number; w: number; h: number; fs: number; lh: number }
@@ -262,6 +298,24 @@ async function main() {
     return
   }
 
+  const volontyorlar = async () => {
+    for (const d of VOLONTYOR) {
+      for (const p of [ekran, bosma]) {
+        await chiz('vol', d, 'karta suratli vol', volOld(d), false, p)
+        await chiz('volorqa', d, 'karta orqa volorqa', volOrqa(d), false, p)
+      }
+      await chiz('volplakat', d, 'plakat vp', volPlakat(d))
+      await chiz('namuna', { k: `vol-${d.k}` }, 'karta suratli vol', volOld(d), true)
+    }
+  }
+  if (process.env.FAQAT === 'volontyor') {
+    Object.assign(joy, JSON.parse(fs.readFileSync(path.join(CHIQ, 'joy.json'), 'utf8')))
+    await volontyorlar()
+    fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+    await b.close()
+    return
+  }
+
   for (const d of DARAJA) {
     await chiz('suratli', d, 'karta suratli', old(d, true))
     await chiz('suratsiz', d, 'karta suratsiz', old(d, false))
@@ -280,6 +334,7 @@ async function main() {
     await chiz('rahbarplakat', d, 'plakat rp', rahbarPlakat(d))
     await chiz('namuna', d, 'karta rahbar', rahbarOld(d), true)
   }
+  await volontyorlar()
   await yorliqlar()
   fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
   await b.close()

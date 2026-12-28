@@ -1,0 +1,71 @@
+import 'server-only'
+
+import type { Payload } from 'payload'
+
+import { logError } from '@/lib/log-error'
+import { SITE } from '@/lib/seo'
+import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+import type { Volunteer } from '@/payload-types'
+
+import { bugunSana } from './muddat'
+import { yangiKod, yangiToken, yangiVolRaqam } from './raqam'
+import { volDarajaNomi, volMuddat, yetishmaydi } from './volontyor-daraja'
+
+const chatId = (v: Pick<Volunteer, 'tgChat'>) => (typeof v.tgChat === 'object' ? v.tgChat?.id : v.tgChat) ?? null
+export const birinchiYonalish = (v: Pick<Volunteer, 'dirs'>) => v.dirs.split('; ')[0] ?? ''
+
+/** Shaxsiy sahifa kaliti: eski arizalarda yo‘q, birinchi kerak bo‘lganda beriladi */
+export async function volKalit(payload: Payload, v: Volunteer): Promise<string> {
+  if (v.certToken) return v.certToken
+  const certToken = yangiToken()
+  await payload.update({ collection: 'volunteers', id: v.id, data: { certToken }, overrideAccess: true })
+  return certToken
+}
+
+/**
+ * Qabul qilingan volontyorga guvohnoma beradi (birmaBir ichida chaqiriladi). Ma’lumoti to‘liq bo‘lmasa, hech narsa o‘zgarmaydi.
+ * Raqami bor bo‘lsa va avval bekor qilingan bo‘lsa, o‘sha raqam tiklanadi.
+ */
+export async function volBer(payload: Payload, id: number): Promise<Volunteer | null> {
+  const v = await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true, disableErrors: true })
+  if (v?.status !== 'qabul' || yetishmaydi(v).length) return null
+  if (v.certNo && !v.certRevokedAt) return v
+  const bugun = bugunSana()
+  const data = v.certNo
+    ? { certRevokedAt: null }
+    : { level: v.level ?? ('volontyor' as const), direction: v.direction || birinchiYonalish(v), certNo: await yangiVolRaqam(payload, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: volMuddat(bugun), certToken: v.certToken || yangiToken(), certCode: yangiKod() }
+  return payload.update({ collection: 'volunteers', id, data, depth: 0, overrideAccess: true })
+}
+
+/** Botga: yangi guvohnoma; `eski` — avval yuborilgan nusxalari olib tashlanadi */
+export async function volYubor(v: Volunteer, kirish: string, eski = false): Promise<void> {
+  const chat = chatId(v)
+  if (!chat || !v.certNo) return
+  if (eski) await guvohnomaOchir(chat, v.certNo, 'yangilandi')
+  await guvohnomaYubor(v.id, kirish, 'volontyor')
+}
+export const VOL_TABRIK = 'Tabriklaymiz! Sizga volontyor guvohnomasi berildi.'
+
+/** Eski shakldagi arizada ma’lumot yetishmaydi: volontyorga to‘ldirish havolasi yuboriladi */
+export async function volSora(payload: Payload, v: Volunteer): Promise<boolean> {
+  const chat = chatId(v)
+  if (!chat) return false
+  try {
+    const token = await volKalit(payload, v)
+    await xabarBer(chat, `Sizga volontyor guvohnomasi beriladi. Uni tayyorlash uchun quyidagilar yetishmaydi: ${yetishmaydi(v).join(', ')}.\n\nMa’lumotlarni pastdagi tugma orqali to‘ldiring, guvohnomangiz shu yerga keladi. Havola shaxsiy, uni boshqalarga bermang.`, [{ text: 'Ma’lumotlarni to‘ldirish', url: `${SITE}/uz/guvohnoma/${token}` }])
+    return true
+  } catch (e) {
+    logError('volontyor-sorov', e)
+    return false
+  }
+}
+
+export const darajaXabari = (v: Volunteer) => (v.level === 'volontyor' ? 'Volontyor guvohnomangiz yangilandi.' : `Tabriklaymiz! Endi Siz ${volDarajaNomi(v.level).toLocaleLowerCase('uz')}siz. Yangi guvohnomangizni yuboramiz, raqami o‘zgarmadi.`)
+
+/** Bekor qilingan guvohnoma botdan olib tashlanadi va egasiga aytiladi */
+export async function volBekorXabari(v: Volunteer): Promise<void> {
+  const chat = chatId(v)
+  if (!chat || !v.certNo) return
+  await guvohnomaOchir(chat, v.certNo)
+  await xabarBer(chat, `${v.certNo}-raqamli volontyor guvohnomangiz bekor qilindi. Savolingiz bo‘lsa, shu yerga yozing.`)
+}

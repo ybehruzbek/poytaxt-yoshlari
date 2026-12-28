@@ -4,20 +4,22 @@ import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { getPayload } from 'payload'
 
-import { toJoriyAlifbo } from '@/lib/alifbo'
 import { getVolDirs } from '@/lib/cms/imkoniyatlar'
 import { getVolSahifa } from '@/lib/cms/sahifalar'
 import { joyOqi } from '@/lib/joy'
-import { isJins } from '@/lib/shaxs'
 import { telefonNorm } from '@/lib/telefon'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
+import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
+import { yangiToken } from '@/lib/guvohnoma/raqam'
+import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
-export type VolField = 'name' | 'gender' | 'birthYear' | 'phone' | 'place' | 'dirs' | 'telegram' | 'agree'
+export type VolField = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'gender' | 'phone' | 'photo' | 'place' | 'dirs' | 'agree' | 'telegram'
 export type VolState = {
   ok: boolean
   message: string
@@ -32,48 +34,48 @@ const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim() 
 export async function submitVolunteer(fd: FormData): Promise<VolState> {
   // botlar uçun yaşirin maydon
   if (str(fd.get('website'))) return { ok: true, message: 'Arizangiz qabul qilindi.' }
-  const ism = str(fd.get('name'))
-  const name = ism.length > 120 ? ism : toJoriyAlifbo(ism)
+  const shaxs = volShaxs(fd)
+  const { yosh: age } = shaxs
   const phone = str(fd.get('phone'))
-  const gender = str(fd.get('gender'))
+  const photo = fd.get('photo')
   const about = str(fd.get('about')).slice(0, 1000)
   const { TIMES } = await getVolSahifa()
   const time = TIMES.includes(str(fd.get('time'))) ? str(fd.get('time')) : ''
   const ids = fd.getAll('dirs').map(String)
   // yönalişlar admin paneldagi röyxatdan tekşiriladi
   const dirs = (await getVolDirs()).filter((d) => ids.includes(d.id))
-  const yearRaw = str(fd.get('birthYear'))
-  const birthYear = /^\d{4}$/.test(yearRaw) ? Number(yearRaw) : 0
-  const age = new Date().getFullYear() - birthYear
 
-  const errors: VolState['errors'] = {}
-  if (name.length < 5 || name.length > 120)
-    errors.name = 'Familiya, ism va otasining ismini to‘liq kiriting.'
-  if (!birthYear || age < 16 || age > 35)
-    errors.birthYear =
-      'Volontyorlik faoliyatini 16 yoshga to‘lgan shaxslar amalga oshirishi mumkin (Qonunning 12-moddasi).'
-  const phoneNorm = telefonNorm(phone) ?? ''
-  if (!phoneNorm)
-    errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
+  const errors: VolState['errors'] = { ...shaxs.errors }
+  // raqam Telegramdan olinadi; bot ulanmagan bo‘lsa, shaklda yoziladi
+  const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
+  if (botYoqilgan() && !tg) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
+  const phoneNorm = tg?.chat.phone || telefonNorm(phone) || ''
+  if (!phoneNorm && !botYoqilgan()) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
+  if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang.'
+  else if (photo.size > SURAT_MAX) errors.photo = 'Surat hajmi 8 MB dan oshmasin.'
   const joy = await joyOqi(fd)
   if ('xato' in joy) errors.place = joy.xato
-  if (!isJins(gender)) errors.gender = 'Jinsingizni tanlang.'
   if (!dirs.length) errors.dirs = 'Kamida bitta yo‘nalishni tanlang.'
-  else if (age < 18 && dirs.some((d) => d.age === 18))
+  else if (age > 0 && age < 18 && dirs.some((d) => d.age === 18))
     errors.dirs =
       'Favqulodda vaziyatlar yo‘nalishida faqat 18 yoshdan katta volontyorlar ishtirok etadi (Qonunning 12-moddasi).'
   if (fd.get('agree') !== 'on')
     errors.agree = 'Shaxsiy ma’lumotlarni qayta ishlashga roziligingizni tasdiqlang.'
 
-  // bot ulangan bo‘lsa, Telegram tasdig‘i majburiy: natija va guruh havolasi shu hisobga boradi
-  const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
-  if (botYoqilgan() && !tg) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
-
-  if (Object.keys(errors).length || 'xato' in joy || !isJins(gender))
+  if (Object.keys(errors).length || 'xato' in joy)
     return { ok: false, errors, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
   // faqat to‘g‘ri to‘ldirilgan ariza hisobga olinadi: xatoni tuzatayotgan odam bloklanib qolmasin
   if (rateLimited(clientIp(await headers()), 'volunteer'))
     return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
+  // bitta Telegram hisobi — bitta volontyor
+  if (tg) {
+    const p = await getPayload({ config })
+    const bor = await p.count({ collection: 'volunteers', where: { and: [{ tgChat: { equals: tg.chat.id } }, { status: { not_equals: 'rad' } }] }, overrideAccess: true })
+    if (bor.totalDocs) return { ok: false, errors: { telegram: 'Bu Telegram hisobi bilan volontyorlikka ariza berilgan. Natija shu hisobga keladi, savolingiz bo‘lsa, botga yozing.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+  }
+  if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
+  const surat = await navbatda(() => suratTayyorla(photo as File))
+  if ('xato' in surat) return { ok: false, errors: { photo: surat.xato }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
   if (tg && !(await tg.ishlat().catch(() => false)))
     return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
 
@@ -89,11 +91,12 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
       collection: 'volunteers',
       data: {
         status: dup.totalDocs > 0 ? 'takror' : 'yangi',
-        name,
-        birthYear,
+        ...shaxs.data,
         phone: phoneNorm,
+        photo: await suratSaqla(payload, surat.surat),
+        certToken: yangiToken(),
         ...joy.joy,
-        gender,
+        direction: dirs[0].t,
         dirs: dirs.map((d) => d.t).join('; '),
         time: time || undefined,
         about: about || undefined,
@@ -101,7 +104,7 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
       },
       overrideAccess: true,
     })
-    const no = `V-${new Date().getFullYear()}-${String(doc.id).padStart(5, '0')}`
+    const no = `VA-${new Date().getFullYear()}-${String(doc.id).padStart(5, '0')}`
     if (tg) after(() => xabarBer(tg.chat.id, `Volontyorlikka arizangiz Kengashga yuborildi. Ariza raqami: ${no}. Kengash mutaxassisi telefon orqali Siz bilan bog‘lanadi. Arizangiz tasdiqlansa, volontyorlarning yopiq guruhiga qo‘shilish havolasi shu yerga keladi.`))
     return { ok: true, no, message: 'Arizangiz qabul qilindi.' }
   } catch (err) {

@@ -24,14 +24,14 @@ export async function GET(req: Request, ctx: { params: Promise<{ tur: string; id
   if (user?.role !== 'admin' && user?.role !== 'operator') return xato(403)
   const { tur, id: xom, fayl } = await ctx.params
   const id = Number(xom)
-  if ((tur !== 'azo' && tur !== 'rahbar') || !Number.isSafeInteger(id) || id < 1) return xato(404)
+  if ((tur !== 'azo' && tur !== 'rahbar' && tur !== 'volontyor') || !Number.isSafeInteger(id) || id < 1) return xato(404)
   const f = Object.hasOwn(FAYLLAR, fayl) ? FAYLLAR[fayl] : null
   if (!f && fayl !== 'surat.webp') return xato(404)
   if (navbatTola()) return xato(503)
   try {
     const payload = await getPayloadClient()
     const o = { id, depth: 0, overrideAccess: true, disableErrors: true } as const
-    const m = tur === 'azo' ? await payload.findByID({ collection: 'memberships', ...o }) : await payload.findByID({ collection: 'officers', ...o })
+    const m = tur === 'azo' ? await payload.findByID({ collection: 'memberships', ...o }) : tur === 'volontyor' ? await payload.findByID({ collection: 'volunteers', ...o }) : await payload.findByID({ collection: 'officers', ...o })
     if (!m) return xato(404)
     if (!f) {
       const s = typeof m.photo === 'number' ? await payload.findByID({ collection: 'membership-photos', ...o, id: m.photo }) : null

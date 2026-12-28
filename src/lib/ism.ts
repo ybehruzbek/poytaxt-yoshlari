@@ -53,3 +53,10 @@ export function otaIsmi(xom: string, jins: Jins | null): OtaIsmi {
 
 /** Ism va familiya o‘rni almashganmi: “Aliyev” ism maydonida, familiya maydonida esa familiyaga o‘xshamagan so‘z */
 export const ornAlmashgan = (familiya: string, ism: string) => /\p{L}{3}[oe]va?$/iu.test(ism) && !/[oe]va?$/i.test(familiya)
+
+/** To‘liq ism bir xil ko‘rinishda: “MAMASAIDOVA MADINA Boymurodovna” → “Mamasaidova Madina Boymurodovna”, qo‘shimchalar kichik harfda. Faqat harf kattaligi o‘zgaradi */
+export const fioShakli = (s: string) =>
+  ismShakli(s)
+    .split(' ')
+    .map((x, i) => (i > 0 && new RegExp(`^(?:[ou]${A}g${A}li|[qk]izi)$`, 'iu').test(x) ? x.toLocaleLowerCase('uz') : x))
+    .join(' ')

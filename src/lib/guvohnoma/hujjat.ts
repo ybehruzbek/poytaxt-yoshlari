@@ -3,10 +3,10 @@ import 'server-only'
 import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
 
-import type { Membership, Officer } from '@/payload-types'
+import type { Membership, Officer, Volunteer } from '@/payload-types'
 
-/** Guvohnoma egasi: oddiy a’zo yoki yetakchi/koordinator */
-export type Hujjat = { tur: 'azo'; m: Membership } | { tur: 'rahbar'; m: Officer }
+/** Guvohnoma egasi: oddiy a’zo, yetakchi/koordinator yoki volontyor */
+export type Hujjat = { tur: 'azo'; m: Membership } | { tur: 'rahbar'; m: Officer } | { tur: 'volontyor'; m: Volunteer }
 
 async function bitta(where: Where): Promise<Hujjat | null> {
   const payload = await getPayload({ config })
@@ -14,10 +14,12 @@ async function bitta(where: Where): Promise<Hujjat | null> {
   const a = (await payload.find({ collection: 'memberships', ...o })).docs[0]
   if (a) return a.certNo ? { tur: 'azo', m: a } : null
   const r = (await payload.find({ collection: 'officers', ...o })).docs[0]
-  return r ? { tur: 'rahbar', m: r } : null
+  if (r) return { tur: 'rahbar', m: r }
+  const v = (await payload.find({ collection: 'volunteers', ...o })).docs[0]
+  return v ? { tur: 'volontyor', m: v } : null
 }
 
-/** Shaxsiy sahifa kaliti bo‘yicha. Yetakchi va koordinator arizasi tasdiqlanmagan bo‘lishi mumkin (certNo yo‘q). */
+/** Shaxsiy sahifa kaliti bo‘yicha. Yetakchi, koordinator va volontyor arizasi tasdiqlanmagan bo‘lishi mumkin (certNo yo‘q). */
 export const tokenBoyicha = async (t: string) => (/^[\w-]{32}$/.test(t) ? bitta({ certToken: { equals: t } }) : null)
 
 /** QR koddagi ochiq tekshiruv kodi bo‘yicha: faqat berilgan guvohnoma */

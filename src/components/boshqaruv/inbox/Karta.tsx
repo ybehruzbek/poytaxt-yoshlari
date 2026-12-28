@@ -1,7 +1,7 @@
 import { Icon } from '../Icon'
 
 /** Berilgan guvohnomaning o‘zi: ikki tomoni va yuklab olinadigan fayllar. `v` o‘zgarsa, rasm qayta olinadi. `namuna` — hali berilmagan bosqich ko‘rinishi. */
-export function Karta({ tur, id, v, bekor, namuna }: { tur: 'azo' | 'rahbar'; id: number; v: string; bekor: boolean; namuna?: string }) {
+export function Karta({ tur, id, v, bekor, namuna }: { tur: 'azo' | 'rahbar' | 'volontyor'; id: number; v: string; bekor: boolean; namuna?: string }) {
   const h = (fayl: string, q = `?v=${encodeURIComponent(v)}${namuna ? `&bosqich=${namuna}` : ''}`) => `/api/xodim/guvohnoma/${tur}/${id}/${fayl}${q}`
   return (
     <>

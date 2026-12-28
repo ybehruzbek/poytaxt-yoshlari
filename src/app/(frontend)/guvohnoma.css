@@ -279,3 +279,34 @@
   justify-self: start;
   color: var(--navy);
 }
+
+/* ---------- volontyor daftarchasi ---------- */
+.gv-soat-jami {
+  margin: 12px 0 0;
+}
+.gv-soat {
+  display: grid;
+  gap: 10px;
+  max-width: 720px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gv-soat li {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+}
+.gv-soat small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.gv-soat strong {
+  white-space: nowrap;
+  color: #0b8a86;
+}

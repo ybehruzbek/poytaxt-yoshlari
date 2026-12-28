@@ -1,6 +1,7 @@
 import type { Access, CollectionConfig } from 'payload'
 import { murojaatYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
+import { VOL_DARAJA } from '@/lib/guvohnoma/volontyor-daraja'
 import { BAND, JINS } from '@/lib/shaxs'
 
 /** Volontyorlik arizalarini faqat admin va operator köradi / özgartiradi */
@@ -65,6 +66,48 @@ export const Volunteers: CollectionConfig = {
     { name: 'about', label: 'Tajriba va qiziqishlar', type: 'textarea' },
     { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
     { name: 'invitedAt', label: 'Qabul xabari yuborilgan', type: 'date', admin: { readOnly: true } },
+    {
+      type: 'collapsible',
+      label: 'Volontyor guvohnomasi',
+      admin: { description: 'Guvohnoma ariza qabul qilinganda beriladi. Daraja, soatlar va bekor qilish boshqaruv panelidan o‘zgartiriladi.' },
+      fields: [
+        { type: 'row', fields: [
+          { name: 'lastName', label: 'Familiyasi', type: 'text' },
+          { name: 'firstName', label: 'Ismi', type: 'text' },
+          { name: 'patronymic', label: 'Otasining ismi', type: 'text' },
+        ] },
+        { type: 'row', fields: [
+          { name: 'birthDate', label: 'Tug‘ilgan sanasi', type: 'text', maxLength: 10 },
+          { name: 'photo', label: 'Surat', type: 'upload', relationTo: 'membership-photos' },
+        ] },
+        { type: 'row', fields: [
+          { name: 'level', label: 'Darajasi', type: 'select', defaultValue: 'volontyor', access: { update: ({ req: { user } }) => user?.role === 'admin' }, options: VOL_DARAJA.map((d) => ({ label: d.t, value: d.v })) },
+          { name: 'direction', label: 'Asosiy yo‘nalishi', type: 'text' },
+          { name: 'team', label: 'Jamoasi', type: 'text', maxLength: 60 },
+        ] },
+        { type: 'row', fields: [
+          { name: 'certNo', label: 'Guvohnoma raqami', type: 'text', unique: true, admin: { readOnly: true } },
+          { name: 'certIssuedAt', label: 'Berilgan sana', type: 'text', admin: { readOnly: true } },
+          { name: 'certValidUntil', label: 'Amal qilish muddati', type: 'text', admin: { readOnly: true } },
+          { name: 'certRevokedAt', label: 'Bekor qilingan vaqti', type: 'date', admin: { readOnly: true } },
+        ] },
+        { name: 'certToken', type: 'text', unique: true, admin: { hidden: true } },
+        { name: 'certCode', type: 'text', unique: true, admin: { hidden: true } },
+        {
+          name: 'hours',
+          label: 'Tasdiqlangan soatlar',
+          type: 'array',
+          admin: { readOnly: true },
+          fields: [
+            { name: 'date', label: 'Sana', type: 'text', required: true, maxLength: 10 },
+            { name: 'title', label: 'Tadbir', type: 'text', required: true, maxLength: 160 },
+            { name: 'task', label: 'Vazifasi', type: 'text', maxLength: 160 },
+            { name: 'hours', label: 'Soat', type: 'number', required: true, min: 0.5, max: 24 },
+            { name: 'by', label: 'Kim tasdiqladi', type: 'text' },
+          ],
+        },
+      ],
+    },
     { name: 'note', label: 'Ichki izoh (faqat xodimlar uchun)', type: 'textarea' },
   ],
   timestamps: true,

@@ -8,6 +8,7 @@ import { darajaNomi, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
 import { kodBoyicha } from '@/lib/guvohnoma/hujjat'
 import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
+import { jamiSoat, volDarajaNomi } from '@/lib/guvohnoma/volontyor-daraja'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 
 import '../../../guvohnoma.css'
@@ -35,7 +36,14 @@ export default async function TekshiruvRoute(props: { params: Promise<{ locale: 
         ['Egasi', `${toJoriyAlifbo(m.lastName ?? '')} ${[...(m.firstName ?? '')][0]?.toUpperCase() ?? ''}.`],
         ...(h.tur === 'azo'
           ? [['A’zolik bosqichi', darajaNomi(h.m.level)] as [string, string]]
-          : ([
+          : h.tur === 'volontyor'
+            ? ([
+                ['Volontyorlik darajasi', volDarajaNomi(h.m.level)],
+                ...(h.m.level === 'lider' && h.m.team ? [['Jamoasi', toJoriyAlifbo(h.m.team)]] : []),
+                ...(h.m.direction ? [['Yo‘nalishi', toJoriyAlifbo(h.m.direction)]] : []),
+                ['Tasdiqlangan soatlari', `${jamiSoat(h.m.hours)} soat`],
+              ] as [string, string][])
+            : ([
               ['Lavozimi', lavozim(h.m.post).t],
               ['Oliy ta’lim tashkiloti', toJoriyAlifbo(h.m.place)],
               ...(h.m.unit ? [[lavozim(h.m.post).maydon, toJoriyAlifbo(h.m.unit)]] : []),

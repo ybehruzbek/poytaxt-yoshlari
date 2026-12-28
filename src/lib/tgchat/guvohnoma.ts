@@ -21,11 +21,11 @@ import { db, faylYubor, matnYubor } from './yozish'
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 
 /** Guvohnomani egasining Telegramiga yuboradi: rasm va shaxsiy havola, ikki xil PDF, stori rasmi; yangi a’zoga ijtimoiy tarmoqlar ham. Xato bo‘lsa, ariza buzilmaydi. */
-export async function guvohnomaYubor(id: number, kirish: string, tur: 'azo' | 'rahbar' = 'azo', yangiAzo = false): Promise<boolean> {
+export async function guvohnomaYubor(id: number, kirish: string, tur: Hujjat['tur'] = 'azo', yangiAzo = false): Promise<boolean> {
   if (!botYoqilgan()) return false
   try {
     const o = { id, depth: 1, overrideAccess: true } as const
-    const h: Hujjat = tur === 'azo' ? { tur, m: await (await db()).findByID({ collection: 'memberships', ...o }) } : { tur, m: await (await db()).findByID({ collection: 'officers', ...o }) }
+    const h: Hujjat = tur === 'azo' ? { tur, m: await (await db()).findByID({ collection: 'memberships', ...o }) } : tur === 'volontyor' ? { tur, m: await (await db()).findByID({ collection: 'volunteers', ...o }) } : { tur, m: await (await db()).findByID({ collection: 'officers', ...o }) }
     const m = h.m
     const chat = m.tgChat && typeof m.tgChat === 'object' ? m.tgChat : null
     // bekor qilingan guvohnoma saytdagi kabi botdan ham berilmaydi

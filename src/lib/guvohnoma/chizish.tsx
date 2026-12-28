@@ -8,7 +8,7 @@ import type { CSSProperties, ReactElement } from 'react'
 import sharp from 'sharp'
 
 import { toYangiAlifbo } from '@/lib/alifbo'
-import type { Membership, Officer } from '@/payload-types'
+import type { Membership, Officer, Volunteer } from '@/payload-types'
 
 import { type Daraja, FUQAROLIK, isDaraja } from './daraja'
 import type { Hujjat } from './hujjat'
@@ -17,6 +17,7 @@ import { nuqtali } from './muddat'
 import { a4Pdf, kartaPdf } from './pdf'
 import { qrKod } from './qr'
 import joy from './shablon/joy.json'
+import { isVolDaraja, type VolDaraja } from './volontyor-daraja'
 
 /**
  * Guvohnoma va stori plakati: tayyor fon (shablon/*.webp) ustiga a’zoning ma’lumoti yoziladi.
@@ -190,31 +191,60 @@ async function rahbarOld(m: Officer, Z = EKRAN): Promise<Buffer> {
     .toBuffer()
 }
 
-const oldi = (h: Hujjat, Z = EKRAN) => (h.tur === 'azo' ? old(h.m, Z) : rahbarOld(h.m, Z))
+const volDarajasi = (m: Volunteer): VolDaraja => (isVolDaraja(m.level) ? m.level : 'volontyor')
+
+/** QR kod rasmi: ochiq tekshiruv sahifasining havolasi */
+function qrRasm(kod: string, tomon: number): Buffer {
+  const q = qrKod(tekshiruvHavolasi(kod))
+  const n = q.length
+  const yol = q.flatMap((r, y) => r.map((c, x) => (c ? `M${x} ${y}h1v1h-1z` : ''))).join('')
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${tomon}" height="${tomon}" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path fill="#10243a" d="${yol}"/></svg>`)
+}
+
+/** Volontyor guvohnomasining old tomoni: QR kod shu yerda, tadbirda skanerlash uchun */
+async function volOld(m: Volunteer, Z = EKRAN): Promise<Buffer> {
+  const j = J.vol
+  const d = volDarajasi(m)
+  const surat = await suratOqi(m.photo, j.surat, Z)
+  const matn = await qatlam(
+    <Varaq>
+      <Qator Z={Z} j={j.familiya} matn={katta(m.lastName ?? '')} eni={340} />
+      <Qator Z={Z} j={j.ism} matn={katta(m.firstName ?? '')} eni={340} />
+      <Qator Z={Z} j={j.ota} matn={katta(m.patronymic || '—')} eni={340} />
+      <Qator Z={Z} j={j.tugilgan} matn={nuqtali(m.birthDate)} />
+      <Qator Z={Z} j={j.yonalish} matn={katta((d === 'lider' && m.team) || m.direction || '')} eni={300} />
+      <Qator Z={Z} j={j.raqam} matn={m.certNo ?? ''} />
+      <Qator Z={Z} j={j.berilgan} matn={nuqtali(m.certIssuedAt)} ong />
+      <Qator Z={Z} j={j.amal} matn={nuqtali(m.certValidUntil)} ong />
+    </Varaq>,
+    Z,
+  )
+  return sharp(shablon('vol', d, Z))
+    .composite([...(surat ? [{ input: surat, left: Math.round(j.surat.x * Z), top: Math.round(j.surat.y * Z) }] : []), { input: qrRasm(m.certCode ?? '', Math.round(j.qr.w * Z)), left: Math.round(j.qr.x * Z), top: Math.round(j.qr.y * Z) }, { input: matn }])
+    .png({ compressionLevel: 1 })
+    .toBuffer()
+}
+
+const oldi = (h: Hujjat, Z = EKRAN) => (h.tur === 'azo' ? old(h.m, Z) : h.tur === 'volontyor' ? volOld(h.m, Z) : rahbarOld(h.m, Z))
 
 /** Orqa tomoni */
 async function orqa({ tur, m }: Hujjat, Z = EKRAN): Promise<Buffer> {
-  const j = tur === 'azo' ? J.orqa : J.rahbarorqa
-  const q = qrKod(tekshiruvHavolasi(m.certCode ?? ''))
-  const n = q.length
-  const tomon = Math.round(j.qr.w * Z)
-  const yol = q.flatMap((r, y) => r.map((c, x) => (c ? `M${x} ${y}h1v1h-1z` : ''))).join('')
-  const kod = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${tomon}" height="${tomon}" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path fill="#10243a" d="${yol}"/></svg>`)
+  const j = tur === 'azo' ? J.orqa : tur === 'volontyor' ? J.volorqa : J.rahbarorqa
   const matn = await qatlam(
     <Varaq>
       <Qator Z={Z} j={j.raqam} matn={m.certNo ?? ''} />
     </Varaq>,
     Z,
   )
-  return sharp(tur === 'azo' ? shablon('orqa', darajasi(m), Z) : shablon('rahbarorqa', m.post, Z))
-    .composite([{ input: kod, left: Math.round(j.qr.x * Z), top: Math.round(j.qr.y * Z) }, { input: matn }])
+  return sharp(tur === 'azo' ? shablon('orqa', darajasi(m), Z) : tur === 'volontyor' ? shablon('volorqa', volDarajasi(m), Z) : shablon('rahbarorqa', m.post, Z))
+    .composite([...(tur === 'volontyor' ? [] : [{ input: qrRasm(m.certCode ?? '', Math.round(j.qr.w * Z)), left: Math.round(j.qr.x * Z), top: Math.round(j.qr.y * Z) }]), { input: matn }])
     .png({ compressionLevel: 1 })
     .toBuffer()
 }
 
 /** Stori plakati, 1080 × 1920: guvohnomaning old tomoni o‘zgarishsiz markazda */
 async function plakat(h0: Hujjat): Promise<Buffer> {
-  const [tur, nom] = h0.tur === 'azo' ? ['plakat', darajasi(h0.m)] : ['rahbarplakat', h0.m.post]
+  const [tur, nom] = h0.tur === 'azo' ? ['plakat', darajasi(h0.m)] : h0.tur === 'volontyor' ? ['volplakat', volDarajasi(h0.m)] : ['rahbarplakat', h0.m.post]
   const j = J[tur].karta
   const w = Math.round(j.w)
   const h = Math.round(j.h)
@@ -230,7 +260,7 @@ async function bosma(h: Hujjat) {
   const r = await jpeg(await orqa(h, BOSMA))
   return [o, r] as [typeof o, typeof r]
 }
-const sarlavha = (h: Hujjat) => `${h.tur === 'azo' ? 'A’zolik guvohnomasi' : lavozim(h.m.post).bosh} ${h.m.certNo}`
+const sarlavha = (h: Hujjat) => `${h.tur === 'azo' ? 'A’zolik guvohnomasi' : h.tur === 'volontyor' ? 'Volontyor guvohnomasi' : lavozim(h.m.post).bosh} ${h.m.certNo}`
 
 const web = (b: Buffer) => sharp(b).webp({ quality: 88 }).toBuffer()
 

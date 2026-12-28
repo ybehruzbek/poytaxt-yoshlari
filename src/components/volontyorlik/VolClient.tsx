@@ -1,6 +1,7 @@
 'use client'
 
-import { type Hudud, JinsMaydoni, JoyMaydoni } from '@/components/azolik/Joy'
+import { SuratField } from '@/components/azolik/Client'
+import { type Hudud, JoyMaydoni } from '@/components/azolik/Joy'
 import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { createContext, useContext, useRef, useState, useTransition, type ReactNode } from 'react'
 
@@ -8,8 +9,8 @@ import { More } from '@/components/site/MoreBtn'
 import { submitVolunteer, type VolField, type VolState } from '@/app/(frontend)/actions/volunteer'
 
 import type { VolDir } from './data'
+import { ShaxsMaydonlari } from './ShaxsMaydonlari'
 import type { VolSahifa } from '@/lib/cms/sahifalar'
-import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { smoothScroll } from '@/lib/scroll'
@@ -83,9 +84,6 @@ export const VolIcon = ({ n }: { n: string }) => (
   </span>
 )
 
-const MAX_YEAR = new Date().getFullYear() - 16
-const MIN_YEAR = new Date().getFullYear() - 35
-const YEARS = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MAX_YEAR - i)
 
 /* ---------- 1. Yönalişlar ---------- */
 function Directions({ onPick }: { onPick: (id: string) => void }) {
@@ -207,7 +205,7 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
   const [state, setState] = useState<VolState | null>(null)
   const [pending, start] = useTransition()
   const [tgSon, setTgSon] = useState(0)
-  const [taxmin, setTaxmin] = useState<Jins | null>(null)
+  const [raqamsiz, setRaqamsiz] = useState(true) // bot ulangan: raqam Telegramdan olinadi
   const err = (f: VolField) => state?.errors?.[f]
   const toggle = (id: string) =>
     setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])
@@ -227,7 +225,7 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
         <p>
           Kengash mutaxassisi ko‘rsatilgan telefon raqami orqali siz bilan bog‘lanib, suhbat vaqtini
           kelishib oladi. Arizangiz tasdiqlansa, volontyorlarning yopiq guruhiga qo‘shilish havolasi
-          Telegramingizga yuboriladi.
+          va volontyor guvohnomangiz Telegramingizga yuboriladi.
         </p>
       </div>
     )
@@ -247,60 +245,16 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
       }}
     >
       <p className="az-form-title">Volontyorlikka ariza</p>
-      <label className="az-field">
-        <span>
-          Familiya, ism, otasining ismi <i aria-hidden="true">*</i>
-        </span>
-        <input
-          name="name"
-          autoComplete="name"
-          required
-          maxLength={120}
-          onChange={(e) => setTaxmin(jinsTaxmin(e.target.value))}
-          aria-invalid={err('name') ? true : undefined}
-        />
-        {err('name') && <small className="az-err">{err('name')}</small>}
-      </label>
-      <JinsMaydoni taxmin={taxmin} err={err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} />
-      <div className="az-row">
-        <label className="az-field">
-          <span>
-            Tug‘ilgan yili <i aria-hidden="true">*</i>
-          </span>
-          <select
-            name="birthYear"
-            defaultValue=""
-            required
-            aria-invalid={err('birthYear') ? true : undefined}
-          >
-            <option value="" disabled>
-              Tanlang
-            </option>
-            {YEARS.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-          {err('birthYear') && <small className="az-err">{err('birthYear')}</small>}
-        </label>
+      <ShaxsMaydonlari err={err} tozala={(k) => state?.errors?.[k] && setState({ ...state, errors: { ...state.errors, [k]: undefined } })} />
+      {!raqamsiz && (
         <label className="az-field">
           <span>
             Telefon <i aria-hidden="true">*</i>
           </span>
-          <input
-            name="phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            required
-            placeholder="+998 90 123 45 67"
-            onBlur={(e) => { e.target.value = telefonKorinish(e.target.value) }}
-            aria-invalid={err('phone') ? true : undefined}
-          />
+          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="+998 90 123 45 67" onBlur={(e) => { e.target.value = telefonKorinish(e.target.value) }} aria-invalid={err('phone') ? true : undefined} />
           {err('phone') && <small className="az-err">{err('phone')}</small>}
         </label>
-      </div>
+      )}
       <JoyMaydoni ottlar={ottlar} err={err('place')} tozala={() => state?.errors?.place && setState({ ...state, errors: { ...state.errors, place: undefined } })} />
       <fieldset className="vl-pick">
         <legend>
@@ -337,7 +291,8 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
         <span>Tajriba va qiziqishlar</span>
         <textarea name="about" rows={3} maxLength={1000} />
       </label>
-      <TelegramTasdiq key={tgSon} majburiy err={err('telegram')} izoh="Telegram hisobingiz va telefon raqamingiz tasdiqlanadi. Ariza natijasi ham Telegramga keladi." />
+      <SuratField majburiy err={err('photo')} />
+      <TelegramTasdiq key={tgSon} majburiy err={err('telegram')} onHolat={setRaqamsiz} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi. Ariza natijasi va volontyor guvohnomangiz ham shu yerga keladi." />
       <input
         type="text"
         name="website"
