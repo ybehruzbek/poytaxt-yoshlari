@@ -126,7 +126,7 @@ export const DIRS: VolDir[] = [
 export const STEPS = [
   {
     t: 'Ariza berish',
-    d: 'Sahifadagi shakl orqali yo‘nalish va bandlik vaqtini ko‘rsatib ariza yuboriladi.',
+    d: 'Sahifadagi shaklda Telegram hisobi tasdiqlanadi, shaxsiy ma’lumotlar, yo‘nalish va bandlik vaqti ko‘rsatiladi, 3×4 surat yuklanadi.',
   },
   {
     t: 'Suhbat',
@@ -166,7 +166,7 @@ export const DUTIES = [
 /** Yönaliş tanlaş testi: har bir javob yönalişlarga ball beradi */
 export const QUIZ: { q: string; a: { t: string; dirs: string[] }[] }[] = [
   {
-    q: 'Qaysi ish sizga ko‘proq yoqadi?',
+    q: 'Qaysi ish Sizga ko‘proq yoqadi?',
     a: [
       { t: 'Odamlarga bevosita yordam berish', dirs: ['ijtimoiy', 'gamxorlik'] },
       { t: 'Tabiat va shaharni asrash', dirs: ['ekologiya', 'meros'] },

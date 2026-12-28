@@ -13,6 +13,7 @@ import { ShaxsMaydonlari } from './ShaxsMaydonlari'
 import type { VolSahifa } from '@/lib/cms/sahifalar'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
+import { useKorsat, useQoralama, useTayyor, useXatogaOt } from '@/lib/shakl'
 import { smoothScroll } from '@/lib/scroll'
 
 type Page = Pick<VolSahifa, 'LAW' | 'QUIZ' | 'TIMES'>
@@ -205,6 +206,12 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
   const [state, setState] = useState<VolState | null>(null)
   const [pending, start] = useTransition()
   const [tgSon, setTgSon] = useState(0)
+  const [xatolik, setXatolik] = useState(0)
+  const form = useRef<HTMLFormElement>(null)
+  const tayyor = useTayyor()
+  const natija = useKorsat<HTMLDivElement>(state?.ok)
+  useXatogaOt(form, xatolik)
+  const tozala = useQoralama(form, 'volontyor', ['lastName', 'firstName', 'patronymic', 'about'])
   const [raqamsiz, setRaqamsiz] = useState(true) // bot ulangan: raqam Telegramdan olinadi
   const err = (f: VolField) => state?.errors?.[f]
   const toggle = (id: string) =>
@@ -212,7 +219,7 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
 
   if (state?.ok)
     return (
-      <div className="az-result" role="status">
+      <div className="az-result" role="status" ref={natija} tabIndex={-1}>
         <span className="az-result-ic" aria-hidden="true">
           ✓
         </span>
@@ -232,6 +239,8 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
 
   return (
     <form
+      ref={form}
+      method="post"
       className="az-form vl-form"
       noValidate
       onSubmit={(e) => {
@@ -241,6 +250,8 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
           const r = await safeCall(() => submitVolunteer(fd), { ok: false, message: NET_ERR })
           setState(r)
           if (r.errors?.telegram && fd.get('tgToken') && !obunaYozuvi(r.errors.telegram)) setTgSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
+          if (r.ok) tozala()
+          else setXatolik((n) => n + 1)
         })
       }}
     >
@@ -269,13 +280,14 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
                 name="dirs"
                 value={d.id}
                 checked={picked.includes(d.id)}
+                aria-invalid={err('dirs') ? true : undefined}
                 onChange={() => toggle(d.id)}
               />
               <span>{d.t}</span>
             </label>
           ))}
         </div>
-        {err('dirs') && <small className="az-err">{err('dirs')}</small>}
+        {err('dirs') && <small className="az-err" role="alert">{err('dirs')}</small>}
       </fieldset>
       <label className="az-field">
         <span>Bandlik vaqti</span>
@@ -302,7 +314,7 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
         aria-hidden="true"
       />
       <label className="az-check">
-        <input type="checkbox" name="agree" required />
+        <input type="checkbox" name="agree" required aria-invalid={err('agree') ? true : undefined} />
         <span>
           Shaxsiy ma’lumotlarim volontyorlik faoliyatini tashkil etish maqsadida qayta ishlanishiga
           roziman.{' '}
@@ -312,8 +324,8 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
         </span>
       </label>
       {err('agree') && <small className="az-err">{err('agree')}</small>}
-      {state && !state.ok && <p className="az-msg">{state.message}</p>}
-      <button type="submit" className="btn btn-primary" disabled={pending}>
+      {state && !state.ok && <p className="az-msg" role="alert">{state.message}</p>}
+      <button type="submit" className="btn btn-primary" disabled={pending || !tayyor}>
         {pending ? 'Yuborilmoqda…' : 'Arizani yuborish'}
         <span className="ic">
           <svg
@@ -370,9 +382,9 @@ export function VolInteractive({ steps, dirs, page, ottlar }: { steps: ReactNode
           <div className="vl-form-side">
             <h2 className="h2">Ariza berish</h2>
             <p>
-              Ariza Kengashda ko‘rib chiqiladi. Volontyorlik faoliyatini 16 yoshga to‘lgan shaxslar amalga
-              oshirishi mumkin; favqulodda vaziyatlar yo‘nalishida faqat 18 yoshdan katta volontyorlar
-              ishtirok etadi.
+              Ariza Kengashda ko‘rib chiqiladi. Volontyorlikka ariza 16 yoshga to‘lgan va 35 yoshdan oshmagan
+              shaxslardan qabul qilinadi; favqulodda vaziyatlar yo‘nalishida faqat 18 yoshga to‘lgan
+              volontyorlar ishtirok etadi. Tasdiqlangan volontyorga guvohnoma beriladi.
             </p>
           </div>
           <VolForm picked={picked} setPicked={setPicked} ottlar={ottlar} />

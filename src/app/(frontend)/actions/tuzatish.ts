@@ -26,7 +26,7 @@ const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v : '')
 /** A’zo o‘z sahifasidan guvohnomadagi xatoni tuzatadi. Guvohnoma bog‘langan Telegram hisobi tasdiqlanadi, raqami o‘zgarmaydi */
 export async function malumotTuzat(token: string, fd: FormData): Promise<R> {
   if (typeof token !== 'string') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
-  if (rateLimited(clientIp(await headers()), 'membership')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
+  if (rateLimited(clientIp(await headers()), 'kalit')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   const h = await tokenBoyicha(token)
   if (h?.tur !== 'azo' || guvohnomaHolati(h.m, bugunSana()) !== 'haqiqiy') return { ok: false, message: 'Guvohnoma topilmadi yoki amal qilmaydi.' }
   if (typeof h.m.tgChat !== 'number') return { ok: false, message: 'Guvohnomangizga Telegram hisobi bog‘lanmagan. Tuzatish uchun Kengashga murojaat qiling.' }
@@ -38,7 +38,13 @@ export async function malumotTuzat(token: string, fd: FormData): Promise<R> {
   const asl = malumotOl(h.m)
   const joy = fd.get('joyAlmash') === 'on' ? await joyOqi(fd) : null
   if (joy && 'xato' in joy) return { ok: false, message: joy.xato }
-  const t = await tahrirTekshir({ ...asl, ...Object.fromEntries(['lastName', 'firstName', 'patronymic', 'birthDate', 'gender'].map((k) => [k, str(fd.get(k))])), email: str(fd.get('email')).trim() || asl.email, ...(joy ? { ...joy.joy, region: joy.joy.region ?? '' } : {}) })
+  // Kengash hali ko‘rmagan so‘rov bo‘lsa, yangisi uning ustiga yoziladi: bu safar tegilmagan maydonlardagi tuzatish yo‘qolmaydi
+  const oldingi = (await (await getPayload({ config })).find({ collection: 'memberships', where: { and: [{ dupOf: { equals: h.m.id } }, { status: { equals: 'tekshir' } }, { checkReason: { equals: TUZATISH } }, { certNo: { exists: false } }] }, sort: '-createdAt', limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
+  const kutgan = oldingi ? malumotOl(oldingi) : asl
+  const t = await tahrirTekshir({ ...asl, ...Object.fromEntries(['lastName', 'firstName', 'patronymic', 'birthDate', 'gender'].map((k) => {
+    const y = str(fd.get(k))
+    return [k, y === (asl as Record<string, string>)[k] ? (kutgan as Record<string, string>)[k] : y]
+  })), email: str(fd.get('email')).trim() || asl.email, ...(joy ? { ...joy.joy, region: joy.joy.region ?? '' } : {}) })
   if ('xato' in t) return { ok: false, message: t.xato }
   if (!ozgarishlar(asl, t.data).length) return { ok: false, message: 'Hech narsa o‘zgarmadi.' }
 

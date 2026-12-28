@@ -27,7 +27,7 @@ export function volShaxs(fd: FormData) {
   const y = sanaTogri(birthDate) ? yosh(birthDate, bugunSana()) : null
   if (y === null) errors.birthDate = 'Tug‘ilgan sanangizni to‘liq kiriting.'
   else if (y < 16) errors.birthDate = 'Volontyorlik faoliyatini 16 yoshga to‘lgan shaxslar amalga oshirishi mumkin (Qonunning 12-moddasi).'
-  else if (y > 35) errors.birthDate = 'Volontyorlikka ariza 35 yoshgacha bo‘lgan shaxslardan qabul qilinadi.'
+  else if (y > 35) errors.birthDate = 'Volontyorlikka ariza 35 yoshdan oshmagan shaxslardan qabul qilinadi.'
   if (!gender) errors.gender = 'Jinsingizni tanlang.'
   return { errors, yosh: y ?? 0, data: { name: [lastName, firstName, ota.nom].join(' '), lastName, firstName, patronymic: ota.nom, birthDate, birthYear: Number(birthDate.slice(0, 4)), gender: gender ?? undefined } }
 }

@@ -48,7 +48,7 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
   if (message.length < 10 || message.length > 4000) errors.message = 'Xabar kamida 10 ta belgidan iborat bo‘lsin.'
 
   // bot ulangan bo‘lsa, murojaat faqat tasdiqlangan Telegram hisobi bilan qabul qilinadi (raqam va username shu suhbatda)
-  if (botYoqilgan() && !tgTasdiq) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
+  if (botYoqilgan() && !tgTasdiq) errors.telegram = fd.get('tgToken') ? 'Tasdiq muddati tugagan yoki ariza allaqachon yuborilgan. Botni tekshiring: javob kelgan bo‘lishi mumkin. Kelmagan bo‘lsa, hisobingizni qaytadan tasdiqlang.' : 'Telegram hisobingizni tasdiqlang.'
 
   let upload: File | null = null
   if (file instanceof File && file.size > 0) {
@@ -108,6 +108,7 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
       const payload = await getPayload({ config })
       await payload.delete({ collection: 'appeal-files', id: fileId, overrideAccess: true }).catch(() => {})
     }
+    if (upload && !fileId && (err as Error)?.name === 'ValidationError') return { ok: false, errors: { file: 'Fayl shikastlangan yoki turi mos emas. Boshqa fayl biriktiring.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
     return { ok: false, message: 'Murojaatni saqlab bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
   }
 }

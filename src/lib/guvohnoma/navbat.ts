@@ -11,17 +11,21 @@ sharp.concurrency(1)
 
 let band = false
 const navbat: (() => void)[] = []
+const suratlar: (() => void)[] = []
 
-/** Navbat to‘lganmi: rasm chizish uchun 60, xotirada surat ushlab turadigan arizalar uchun kichikroq chegara beriladi */
+/** Rasm chizish navbati to‘lganmi */
 export const navbatTola = (chegara = 60) => navbat.length >= chegara
+/** Suratini kutayotgan arizachilar ko‘pmi: har bir surat (8 MB gacha) xotirada turadi. Fondagi guvohnomalar hisobga kirmaydi */
+export const suratNavbatiTola = () => suratlar.length >= 10
 
-export async function navbatda<T>(f: () => Promise<T>): Promise<T> {
-  if (band) await new Promise<void>((r) => navbat.push(r))
+/** `ariza` — odam ekranda kutib turibdi: uning surati fondagi guvohnomalardan oldin ishlanadi */
+export async function navbatda<T>(f: () => Promise<T>, ariza = false): Promise<T> {
+  if (band) await new Promise<void>((r) => (ariza ? suratlar : navbat).push(r))
   band = true
   try {
     return await f()
   } finally {
-    const keyingi = navbat.shift()
+    const keyingi = suratlar.shift() ?? navbat.shift()
     if (keyingi) keyingi()
     else band = false
   }

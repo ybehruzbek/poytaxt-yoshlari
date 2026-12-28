@@ -15,6 +15,7 @@ export function VolontyorToldirish({ token, jins }: { token: string; jins: Jins 
   const [pending, start] = useTransition()
   return (
     <form
+      method="post"
       className="az-form is-uzun gv-surat"
       noValidate
       onChange={() => setXato('')}

@@ -13,6 +13,7 @@ export function BosqichAriza({ token, bosqichlar }: { token: string; bosqichlar:
   const [pending, start] = useTransition()
   return (
     <form
+      method="post"
       className="az-form is-uzun"
       noValidate
       onChange={() => setXato('')}

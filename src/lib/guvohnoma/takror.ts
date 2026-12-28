@@ -1,11 +1,12 @@
 import 'server-only'
 
 import { sql } from '@payloadcms/db-postgres'
-import type { Payload, Where } from 'payload'
+import { getPayload, type Payload, type Where } from 'payload'
 
 import { tekis } from '@/lib/qidir'
 import { logError } from '@/lib/log-error'
 import { drizzle } from '@/lib/tgchat/yozish'
+import config from '@/payload.config'
 import type { Membership } from '@/payload-types'
 
 import { guvohnomaHolati } from './daraja'
@@ -62,6 +63,27 @@ export async function takrorTop(payload: Payload, a: Arizachi, chat: number | un
   return { tur: 'tekshir', m: t[0], sabab: t[1], izoh: yana.length ? `Diqqat, yana o‘xshash a’zolar bor:\n${yana.join('\n')}` : undefined }
 }
 
+/**
+ * Shu odamning amaldagi boshqa guvohnomasi: ismi va sanasi yoki Telegram hisobi bir xil. Guvohnoma berish va tiklashdan oldin tekshiriladi.
+ * `korilgan` — xodim solishtirib, “boshqa odam” degan a’zo: u faqat ism, sana va hisob uchalasi bir xil bo‘lsa to‘siq bo‘ladi.
+ */
+export async function boshqaAmaldagi(payload: Payload, a: Pick<Membership, 'id' | 'lastName' | 'firstName' | 'birthDate' | 'tgChat'>, korilgan?: number | null): Promise<Membership | null> {
+  const chat = (x: Pick<Membership, 'tgChat'>) => (typeof x.tgChat === 'object' ? x.tgChat?.id : x.tgChat) ?? null
+  const or: Where[] = [...(a.birthDate ? [{ birthDate: { equals: a.birthDate } }] : []), ...(chat(a) ? [{ tgChat: { equals: chat(a) } }] : [])]
+  if (!or.length) return null
+  const r = await payload.find({ collection: 'memberships', where: { and: [{ id: { not_equals: a.id } }, { certNo: { exists: true } }, { certRevokedAt: { exists: false } }, { or }] }, limit: 500, depth: 0, pagination: false, overrideAccess: true })
+  const bugun = bugunSana()
+  const shaxs = { lastName: a.lastName ?? '', firstName: a.firstName ?? '', birthDate: a.birthDate ?? '' }
+  return (
+    r.docs.find((m) => {
+      if (guvohnomaHolati(m, bugun) !== 'haqiqiy') return false
+      const odam = birOdam(m, shaxs)
+      const hisob = !!chat(a) && chat(m) === chat(a)
+      return m.id === korilgan ? odam && hisob : odam || hisob
+    }) ?? null
+  )
+}
+
 const MALUMOT = ['name', 'lastName', 'firstName', 'patronymic', 'birthDate', 'birthYear', 'gender', 'citizenship', 'phone', 'email', 'place', 'band', 'region', 'photo', 'tgChat'] as const
 export type Malumot = Partial<Pick<Membership, (typeof MALUMOT)[number]>>
 
@@ -89,8 +111,25 @@ export async function bandQil(id: number, holat: 'qabul' | 'rad'): Promise<boole
 export const bandniQaytar = async (id: number) => (await drizzle()).execute(sql`UPDATE "memberships" SET "status" = 'tekshir' WHERE "id" = ${id} AND "cert_no" IS NULL`).catch(() => null)
 
 let oldingi: Promise<unknown> = Promise.resolve()
-/** Takrorni qidirish va saqlash birma-bir bajariladi: ketma-ket ikki marta yuborilgan ariza ikkita guvohnoma olmaydi (sayt bitta jarayonda ishlaydi) */
-export function birmaBir<T>(f: () => Promise<T>): Promise<T> {
+/** Bazadagi umumiy qulf: sayt yangilanayotganda eski va yangi jarayon bir necha soniya birga ishlaydi */
+async function qulfda<T>(f: () => Promise<T>): Promise<T> {
+  const { pool } = (await getPayload({ config })).db as unknown as { pool: { connect: () => Promise<{ query: (q: string) => Promise<unknown>; release: (e?: boolean) => void }> } }
+  const c = await pool.connect()
+  let buzuq = false
+  try {
+    await c.query('BEGIN')
+    await c.query("SET LOCAL lock_timeout = '20s'")
+    await c.query('SELECT pg_advisory_xact_lock(715202601)')
+    return await f()
+  } finally {
+    await c.query('COMMIT').catch(() => (buzuq = true))
+    c.release(buzuq)
+  }
+}
+
+/** Takrorni qidirish va saqlash birma-bir bajariladi: ketma-ket ikki marta yuborilgan ariza ikkita guvohnoma olmaydi */
+export function birmaBir<T>(ish: () => Promise<T>): Promise<T> {
+  const f = () => qulfda(ish)
   const r = oldingi.then(f, f)
   oldingi = r.catch(() => {})
   return r

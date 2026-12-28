@@ -10,7 +10,9 @@ import { joyOqi } from '@/lib/joy'
 import { telefonNorm } from '@/lib/telefon'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
-import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
+import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
+import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
+import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { yangiToken } from '@/lib/guvohnoma/raqam'
 import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { suratOchir, suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
@@ -49,7 +51,7 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
   const errors: VolState['errors'] = { ...shaxs.errors }
   // raqam Telegramdan olinadi; bot ulanmagan bo‘lsa, shaklda yoziladi
   const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
-  if (botYoqilgan() && !tg) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
+  if (botYoqilgan() && !tg) errors.telegram = fd.get('tgToken') ? 'Tasdiq muddati tugagan yoki ariza allaqachon yuborilgan. Botni tekshiring: javob kelgan bo‘lishi mumkin. Kelmagan bo‘lsa, hisobingizni qaytadan tasdiqlang.' : 'Telegram hisobingizni tasdiqlang.'
   const phoneNorm = tg?.chat.phone || telefonNorm(phone) || ''
   if (!phoneNorm && !botYoqilgan()) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang.'
@@ -73,11 +75,13 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
     const x = await obunaXatosi(tg.chat, 'ariza')
     if (x) return { ok: false, errors: { telegram: x }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
     const p = await getPayload({ config })
-    const bor = await p.count({ collection: 'volunteers', where: { and: [{ tgChat: { equals: tg.chat.id } }, { status: { not_equals: 'rad' } }] }, overrideAccess: true })
-    if (bor.totalDocs) return { ok: false, errors: { telegram: 'Bu Telegram hisobi bilan volontyorlikka ariza berilgan. Natija shu hisobga keladi, savolingiz bo‘lsa, botga yozing.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+    const oldingi = (await p.find({ collection: 'volunteers', where: { and: [{ tgChat: { equals: tg.chat.id } }, { status: { not_equals: 'rad' } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs
+    if (oldingi.some((v) => v.certNo && guvohnomaHolati(v, bugunSana()) === 'muddati')) return { ok: false, errors: { telegram: 'Volontyor guvohnomangizning muddati tugagan. Yangi ariza shart emas: botga yozing, Kengash uni bir yilga uzaytiradi, soatlaringiz saqlanadi.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+    // guvohnomasi bekor qilingan odam qayta ariza bera oladi
+    if (oldingi.some((v) => !v.certNo || guvohnomaHolati(v, bugunSana()) === 'haqiqiy')) return { ok: false, errors: { telegram: 'Bu Telegram hisobi bilan volontyorlikka ariza berilgan. Natija shu hisobga keladi, savolingiz bo‘lsa, botga yozing.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
   }
-  if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
-  const surat = await navbatda(() => suratTayyorla(photo as File))
+  if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
+  const surat = await navbatda(() => suratTayyorla(photo as File), true)
   if ('xato' in surat) return { ok: false, errors: { photo: surat.xato }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
   if (tg && !(await tg.ishlat().catch(() => false)))
     return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
@@ -109,7 +113,7 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
       },
       overrideAccess: true,
     })
-    const no = `VA-${new Date().getFullYear()}-${String(doc.id).padStart(5, '0')}`
+    const no = `VA-${bugunSana().slice(0, 4)}-${String(doc.id).padStart(5, '0')}`
     if (tg) after(() => xabarBer(tg.chat.id, `Volontyorlikka arizangiz Kengashga yuborildi. Ariza raqami: ${no}. Kengash mutaxassisi telefon orqali Siz bilan bog‘lanadi. Arizangiz tasdiqlansa, volontyorlarning yopiq guruhiga qo‘shilish havolasi shu yerga keladi.`))
     return { ok: true, no, message: 'Arizangiz qabul qilindi.' }
   } catch (err) {

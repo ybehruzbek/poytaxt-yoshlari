@@ -5,7 +5,7 @@ import { after } from 'next/server'
 import { getPayload } from 'payload'
 
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
-import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
+import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { volBer, VOL_TABRIK, volYubor, YOSH_XATOSI, yoshCheklovi } from '@/lib/guvohnoma/volontyor'
 import { suratOchir, suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
@@ -20,7 +20,7 @@ import config from '@/payload.config'
 export async function volontyorToldir(token: string, fd: FormData): Promise<{ ok: boolean; message: string }> {
   const f = fd.get('photo')
   if (typeof token !== 'string') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
-  if (rateLimited(clientIp(await headers()), 'volunteer')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
+  if (rateLimited(clientIp(await headers()), 'kalit')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   const h = await tokenBoyicha(token)
   if (h?.tur !== 'volontyor' || h.m.certNo || h.m.status !== 'qabul') return { ok: false, message: 'Ma’lumot to‘ldirilgan yoki havola amal qilmaydi. Sahifani yangilang.' }
   const tg = await tasdiqlangan(String(fd.get('tgToken') ?? '')).catch(() => null)
@@ -32,7 +32,7 @@ export async function volontyorToldir(token: string, fd: FormData): Promise<{ ok
   if (h.m.dirs.split('; ').every((d) => taqiq.has(d))) return { ok: false, message: YOSH_XATOSI }
   if (!(f instanceof File) || !f.size) return { ok: false, message: 'Suratingizni yuklang.' }
   if (f.size > SURAT_MAX) return { ok: false, message: 'Surat hajmi 8 MB dan oshmasin.' }
-  if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
+  if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
   const r = await navbatda(() => suratTayyorla(f))
   if ('xato' in r) return { ok: false, message: r.xato }
   if (!(await tg.ishlat().catch(() => false))) return { ok: false, message: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }

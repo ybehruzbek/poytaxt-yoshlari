@@ -1,15 +1,16 @@
 'use client'
 
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react'
+import { type ReactNode, useId, useMemo, useRef, useState, useTransition } from 'react'
 
 import { type OfficerField, type OfficerState, submitOfficer } from '@/app/(frontend)/actions/officer'
 import { FAKULTET_MAX, GURUHLAR, type Lavozim, LAVOZIMLAR, lavozim } from '@/lib/guvohnoma/lavozim'
 import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
+import { useKorsat, useQoralama, useTayyor, useXatogaOt } from '@/lib/shakl'
 import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 
-import { TelegramTasdiq } from '../telegram/TelegramTasdiq'
+import { obunaYozuvi, TelegramTasdiq } from '../telegram/TelegramTasdiq'
 import { IsmKorinishi, SanaField, SuratField } from './Client'
 import { JinsMaydoni } from './Joy'
 import { Qidiruv } from './Qidiruv'
@@ -32,10 +33,11 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
   const joyId = useId()
   const joylar = useMemo(() => ottlar.map((v) => ({ v })), [ottlar])
 
-  // xato bo‘lsa — birinchi noto‘g‘ri maydonga o‘tiladi
-  useEffect(() => {
-    if (xatolik) form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-xato]')?.focus()
-  }, [xatolik])
+  const [tgSon, setTgSon] = useState(0)
+  const tayyor = useTayyor()
+  const natija = useKorsat<HTMLDivElement>(state?.ok)
+  useXatogaOt(form, xatolik)
+  const tozala = useQoralama(form, 'rahbar', ['lastName', 'firstName', 'patronymic', 'phone', 'email'])
 
   const quti = (name: OfficerField, label: string, ich: ReactNode, majburiy = true) => (
     <label className="az-field">
@@ -66,7 +68,7 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
 
   if (state?.ok)
     return (
-      <div className="az-result" role="status">
+      <div className="az-result" role="status" ref={natija} tabIndex={-1}>
         <span className="az-result-ic" aria-hidden="true">
           ✓
         </span>
@@ -78,6 +80,7 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
   return (
     <form
       ref={form}
+      method="post"
       className="az-form is-uzun"
       noValidate
       onChange={(e) => {
@@ -97,6 +100,8 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
         start(async () => {
           const r = await safeCall(() => submitOfficer(fd), { ok: false, message: NET_ERR })
           setState(r)
+          if (r.ok) tozala()
+          if (r.errors?.telegram && fd.get('tgToken') && !obunaYozuvi(r.errors.telegram)) setTgSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
           if (!r.ok) setXatolik((n) => n + 1)
           // to‘liq yuklash bilan o‘tiladi: shaxsiy havola statistika hisoblagichiga tushmaydi (CfBeacon)
           // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- ataylab to‘liq yuklash
@@ -105,10 +110,10 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
       }}
     >
       <p className="az-form-title">Guvohnoma uchun ariza</p>
-      <TelegramTasdiq majburiy obuna="ariza" err={err('telegram')} izoh="Telegram hisobingiz va telefon raqamingiz tasdiqlanadi. Ariza natijasi va guvohnomangiz ham Telegramga keladi." />
+      <TelegramTasdiq key={tgSon} majburiy obuna="ariza" err={err('telegram')} izoh="Telegram hisobingiz va telefon raqamingiz tasdiqlanadi. Ariza natijasi va guvohnomangiz ham Telegramga keladi." />
       {quti(
         'post',
-        'Lavozimi',
+        'Faoliyat turi',
         <select name="post" value={post} onChange={(e) => setPost(e.target.value as Lavozim)} aria-invalid={err('post') ? true : undefined}>
           {LAVOZIMLAR.map((l) => (
             <option key={l.v} value={l.v}>
@@ -187,7 +192,7 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
           {state.message}
         </p>
       )}
-      <button type="submit" className="btn btn-primary" disabled={pending}>
+      <button type="submit" className="btn btn-primary" disabled={pending || !tayyor}>
         {pending ? 'Yuborilmoqda…' : 'Arizani yuborish'}
         <span className="ic">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -7,6 +7,7 @@ import { useEffect, useState, useTransition } from 'react'
 import { kabinetKim, kabinetKirish, kabinetParol } from '@/app/(frontend)/actions/kabinet'
 import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { NET_ERR, safeCall } from '@/lib/net'
+import { useTayyor } from '@/lib/shakl'
 
 /** Kabinetga kirish: Telegram (saytdagi kod yoki botdagi tugma), parol qo‘ygan odam uchun guvohnoma raqami va parol */
 export function Kirish({ locale }: { locale: string }) {
@@ -17,6 +18,8 @@ export function Kirish({ locale }: { locale: string }) {
   const [bot, setBot] = useState(true)
   const [urinish, setUrinish] = useState(0)
   const [pending, start] = useTransition()
+  const [parolda, setParolda] = useState(false) // “Tekshirilmoqda…” faqat bosilgan tugmada chiqadi
+  const tayyor = useTayyor()
   // botdagi tugma: kalit manzilning # qismida keladi, darhol manzildan olib tashlanadi va faqat “Kirish” bosilganda ishlatiladi
   useEffect(() => {
     const oqi = () => {
@@ -65,20 +68,23 @@ export function Kirish({ locale }: { locale: string }) {
             {pending ? 'Ochilmoqda…' : 'Kabinetni ochish'}
           </button>
           <button type="button" className="btn btn-ghost" disabled={pending} onClick={() => setKalit('')}>
-            Bu men emas
+            Boshqa hisob bilan kirish
           </button>
         </>
       ) : (
         <>
-          <p>A’zolar, volontyorlar va yetakchilar ariza bergan Telegram hisobi orqali kiradi. Parol kerak emas.</p>
-          <TelegramTasdiq key={urinish} tugma="Telegram orqali kirish" izoh="Botda “Start” tugmasini bosing va kelgan 6 xonali kodni shu yerga yozing." onHolat={setBot} onTasdiq={(t) => bajar(() => kabinetKirish(t))} />
+          <p>A’zolar, volontyorlar va yetakchilar ariza bergan Telegram hisobi orqali kiradi. Telegram orqali kirishda parol so‘ralmaydi.</p>
+          <TelegramTasdiq key={urinish} tugma="Telegram orqali kirish" izoh="Botda “Start” tugmasini bosing va kelgan 6 xonali kodni shu yerga yozing." onHolat={setBot} onTasdiq={(t) => { setParolda(false); bajar(() => kabinetKirish(t)) }} />
+          {pending && !parolda && <p role="status">Kabinet ochilmoqda…</p>}
           {!bot && <p role="status">Telegram orqali kirish hozir ishlamayapti. Iltimos, birozdan keyin qayta urinib ko‘ring.</p>}
           <p className="kbn-yoki">yoki</p>
             <form
+              method="post"
               className="kbn-parol"
               onSubmit={(e) => {
                 e.preventDefault()
                 const fd = new FormData(e.currentTarget)
+                setParolda(true)
                 bajar(() => kabinetParol(String(fd.get('login') ?? ''), String(fd.get('parol') ?? '')))
               }}
             >
@@ -90,8 +96,8 @@ export function Kirish({ locale }: { locale: string }) {
                 <span>Parol</span>
                 <input name="parol" type="password" autoComplete="current-password" maxLength={60} required />
               </label>
-              <button type="submit" className="btn btn-primary" disabled={pending}>
-                {pending ? 'Tekshirilmoqda…' : 'Parol bilan kirish'}
+              <button type="submit" className="btn btn-primary" disabled={pending || !tayyor}>
+                {pending && parolda ? 'Tekshirilmoqda…' : 'Parol bilan kirish'}
               </button>
               <p className="az-izoh">Parolni kabinetga birinchi marta kirgandan keyin “Sozlamalar” bo‘limida o‘zingiz qo‘yasiz.</p>
             </form>
@@ -103,7 +109,7 @@ export function Kirish({ locale }: { locale: string }) {
         </p>
       )}
       <p className="az-izoh">
-        Hali a’zo emasmisiz? <Link href={`/${locale}/boglanish/azo-bolish`}>A’zo bo‘lish</Link>
+        A’zolik uchun ariza berilmaganmi? <Link href={`/${locale}/boglanish/azo-bolish`}>A’zo bo‘lish</Link>
       </p>
     </div>
   )

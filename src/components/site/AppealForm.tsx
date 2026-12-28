@@ -6,6 +6,7 @@ import { type AppealField, type AppealState, submitAppeal } from '@/app/(fronten
 import { obunaYozuvi, TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
+import { useKorsat, useQoralama, useTayyor, useXatogaOt } from '@/lib/shakl'
 
 const MAX = 10 * 1024 * 1024
 const ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx'
@@ -18,6 +19,11 @@ export function AppealForm() {
   const [son, setSon] = useState(0) // yuborilgach, Telegram bloki boshidan ochiladi
   const [raqamsiz, setRaqamsiz] = useState(true) // bot ulangan: raqam Telegramdan olinadi
   const [pending, start] = useTransition()
+  const [xatolik, setXatolik] = useState(0)
+  const tayyor = useTayyor()
+  const natija = useKorsat<HTMLParagraphElement>(state?.ok && state)
+  useXatogaOt(formRef, xatolik)
+  const tozala = useQoralama(formRef, 'murojaat', ['name', 'email', 'message'])
   const err = (f: AppealField) => state?.errors?.[f]
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -40,9 +46,11 @@ export function AppealForm() {
       setState(res)
       if (res.ok) {
         form.reset()
+        tozala()
         setFileName('')
         setSon((n) => n + 1)
       } else if (res.errors?.telegram && fd.get('tgToken') && !obunaYozuvi(res.errors.telegram)) setSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
+      if (!res.ok) setXatolik((n) => n + 1)
     })
   }
 
@@ -65,7 +73,7 @@ export function AppealForm() {
     ) : null
 
   return (
-    <form ref={formRef} className="cb-form" onSubmit={onSubmit} noValidate>
+    <form ref={formRef} className="cb-form" method="post" onSubmit={onSubmit} noValidate>
       <p className="cb-form-title">Murojaat yuborish</p>
       <TelegramTasdiq key={son} majburiy obuna="murojaat" onHolat={setRaqamsiz} err={err('telegram')} izoh="Telefon raqamingiz tasdiqlangan hisobingizdan olinadi. Murojaatga javob ham Telegramga keladi." />
 
@@ -137,7 +145,7 @@ export function AppealForm() {
       {/* botlar uchun yashirin maydon — odamlar ko'rmaydi */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="cb-hp" aria-hidden="true" />
 
-      <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending}>
+      <button type="submit" className="btn btn-primary" disabled={pending || !tayyor} aria-busy={pending}>
         {pending ? 'Yuborilmoqda…' : 'Yuborish'}
         <span className="ic">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -148,7 +156,7 @@ export function AppealForm() {
       <p className="cb-note"><i aria-hidden="true">*</i> — to‘ldirilishi majburiy maydonlar</p>
 
       {state?.message && (
-        <p className={`cb-msg ${state.ok ? 'ok' : 'bad'}`} role={state.ok ? 'status' : 'alert'}>
+        <p ref={natija} tabIndex={-1} className={`cb-msg ${state.ok ? 'ok' : 'bad'}`} role={state.ok ? 'status' : 'alert'}>
           {state.message}
         </p>
       )}

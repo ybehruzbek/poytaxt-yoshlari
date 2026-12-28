@@ -88,6 +88,7 @@ export function Yutuqlar({ l, yil, oy }: { l: Y[]; yil: number; oy: string }) {
       )}
       {ochiq && (
         <form
+          method="post"
           ref={shakl}
           className="kbn-k az-form kbn-shakl"
           onSubmit={(e) => {

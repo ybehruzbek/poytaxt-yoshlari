@@ -10,6 +10,7 @@ import { APPEAL_FILE_MAX, APPEAL_FILE_TYPES } from '@/collections/Appeals'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { parolTogri, parolXatosi, parolXesh } from '@/lib/guvohnoma/kabinet-parol'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
+import { yangiToken } from '@/lib/guvohnoma/raqam'
 import { birmaBir } from '@/lib/guvohnoma/takror'
 import { kabinetBormi, kabinetMalumot, raqamEgasi } from '@/lib/kabinet/malumot'
 import { kabinetChat, kabinetOch, kabinetYop, urinishBor, urinishTozala, versiyaOshir, yangiKirgan } from '@/lib/kabinet/sessiya'
@@ -64,12 +65,12 @@ export async function kabinetParol(login: string, parol: string): Promise<R> {
   if (typeof login !== 'string' || typeof parol !== 'string' || parol.length > 60) return SORAV
   const raqam = login.trim().toUpperCase()
   if (rateLimited(await ip(), 'kabinet')) return KOP
-  const XATO: R = { ok: false, message: 'Guvohnoma raqami yoki parol noto‘g‘ri. Parol qo‘ymagan bo‘lsangiz, Telegram orqali kiring.' }
+  const XATO: R = { ok: false, message: 'Guvohnoma raqami yoki parol noto‘g‘ri. Parol qo‘ymagan yoki ko‘p marta xato yozgan bo‘lsangiz, Telegram orqali kiring.' }
   if (!/^(V-)?\d{4}-\d{1,8}$/.test(raqam)) return XATO
-  if (rateLimited(raqam, 'kabinet-hisob')) return KOP
+  if (rateLimited(`${raqam}|${await ip()}`, 'kabinet-hisob')) return KOP
   try {
     const id = await raqamEgasi(raqam)
-    if (id && !(await urinishBor(id))) return { ok: false, message: 'Xato urinishlar ko‘p bo‘lgani uchun parol bilan kirish vaqtincha yopildi. Telegram orqali kiring.' }
+    if (id && !(await urinishBor(id))) return XATO
     const c = id ? await (await db()).findByID({ collection: 'tg-chats', id, depth: 0, overrideAccess: true, disableErrors: true }) : null
     const togri = await parolTogri(parol, c?.kabinetHash)
     if (!c || !togri) return XATO
@@ -107,6 +108,26 @@ export async function kabinetParolQoy(yangi: string, joriy: string): Promise<R> 
   } catch (e) {
     logError('kabinet-parol', e)
     return { ok: false, message: 'Parolni saqlab bo‘lmadi. Iltimos, birozdan keyin qayta urinib ko‘ring.' }
+  }
+}
+
+/** Guvohnomalarning shaxsiy havolasi almashadi: eski havolani bilgan odam endi ularni ocha olmaydi. Raqam va QR kod o‘zgarmaydi */
+export async function kabinetHavola(): Promise<R> {
+  const c = await kabinetChat()
+  if (!c) return QAYTA
+  if (rateLimited(String(c.id), 'yutuq')) return KOP
+  if (!(await yangiKirgan())) return { ok: false, message: 'Xavfsizlik uchun kabinetdan chiqib, qayta kiring va havolani darhol almashtiring.' }
+  try {
+    const p = await db()
+    await birmaBir(async () => {
+      for (const collection of ['memberships', 'volunteers', 'officers'] as const)
+        for (const m of (await p.find({ collection, where: { and: [{ tgChat: { equals: c.id } }, { certToken: { exists: true } }] }, limit: 50, depth: 0, pagination: false, overrideAccess: true })).docs) await p.update({ collection, id: m.id, data: { certToken: yangiToken() }, overrideAccess: true })
+    })
+    revalidatePath('/uz/kabinet', 'layout')
+    return { ok: true, message: 'Havolalar almashtirildi. Eski havolalar endi ochilmaydi, guvohnomalaringiz kabinetda turibdi.' }
+  } catch (e) {
+    logError('kabinet-havola', e)
+    return { ok: false, message: 'Almashtirib bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
   }
 }
 

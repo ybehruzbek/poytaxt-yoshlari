@@ -33,7 +33,7 @@ export async function bosqichAriza(token: string, fd: FormData): Promise<R> {
   if (files.length > 3) return xato('Ko‘pi bilan 3 ta fayl biriktiring.')
   if (files.some((f) => f.size > APPEAL_FILE_MAX)) return xato('Har bir fayl hajmi 10 MB dan oshmasin.')
   if (files.some((f) => !APPEAL_FILE_TYPES.includes(f.type) || !FAYL.test(f.name))) return xato('Faqat PDF, JPG, PNG, WEBP yoki Word fayl biriktiring.')
-  if (rateLimited(clientIp(await headers()), 'membership')) return xato('Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.')
+  if (rateLimited(clientIp(await headers()), 'kalit')) return xato('Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.')
 
   const h = await tokenBoyicha(token)
   if (h?.tur !== 'azo' || guvohnomaHolati(h.m, bugunSana()) !== 'haqiqiy') return xato('Guvohnoma topilmadi yoki amal qilmaydi.')

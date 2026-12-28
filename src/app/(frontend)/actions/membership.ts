@@ -5,15 +5,16 @@ import { after } from 'next/server'
 import { getPayload } from 'payload'
 
 import { FUQAROLIK, type Fuqarolik } from '@/lib/guvohnoma/daraja'
+import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
-import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
+import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
 import { tahrirXabari } from '@/lib/guvohnoma/tahrir'
 import { ozgarishlar, shaxsFarqi } from '@/lib/guvohnoma/tahrir-matn'
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
-import { birmaBir, ROYXATSIZ, takrorTop, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
+import { birmaBir, ROYXATSIZ, takrorTop, TUZATISH, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
 import { joyOqi } from '@/lib/joy'
@@ -79,7 +80,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if ('xato' in j) errors.place = j.xato
   if (!isJins(gender)) errors.gender = 'Jinsingizni tanlang.'
   // bot ulangan bo‘lsa, Telegram tasdig‘i majburiy: guvohnoma darhol berilgani uchun soxta arizalarni cheklaydi
-  if (botYoqilgan() && !tgTasdiq) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
+  if (botYoqilgan() && !tgTasdiq) errors.telegram = fd.get('tgToken') ? 'Tasdiq muddati tugagan yoki ariza allaqachon yuborilgan. Botni tekshiring: javob kelgan bo‘lishi mumkin. Kelmagan bo‘lsa, hisobingizni qaytadan tasdiqlang.' : 'Telegram hisobingizni tasdiqlang.'
   if (fd.get('agree') !== 'on') errors.agree = 'Ustav bilan tanishganingizni tasdiqlang.'
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
 
@@ -101,12 +102,12 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   }
   if (fd.get('suratli') === 'ha') {
     // navbatdagi har bir surat xotirada turadi — ko‘payib ketsa, keyinroq yuborish so‘raladi
-    if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
+    if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
     const r = await navbatda(async () => {
       const s = await suratTayyorla(photo as File)
       if (!('xato' in s)) iz = await suratIzi(s.surat, Buffer.from(await (photo as File).arrayBuffer()))
       return s
-    })
+    }, true)
     if ('xato' in r) return { ok: false, errors: { photo: r.xato }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
     surat = r.surat
   }
@@ -159,6 +160,11 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
         after(() => tahrirXabari({ id, certNo: eski.certNo, tgChat: tgTasdiq?.chat.id }, ozgarishlar(eski, malumot), 'ozi', '', true))
         return { ok: true, token: certToken ?? undefined, message: 'Sizda guvohnoma bor edi: u yangi ma’lumotlaringiz bilan yangilandi.' }
       }
+      // shu hisobning ko‘rilmagan arizasi bo‘lsa, yangisi uning o‘rnini oladi: bir odamdan bir nechta ariza yig‘ilmaydi
+      const kutgan = malumot.tgChat
+        ? (await payload.find({ collection: 'memberships', where: { and: [{ tgChat: { equals: malumot.tgChat } }, { status: { equals: 'tekshir' } }, { certNo: { exists: false } }, { checkReason: { not_equals: TUZATISH } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs.filter((m) => birOdam(m, shaxs))
+        : []
+      for (const k of kutgan) await payload.delete({ collection: 'memberships', id: k.id, overrideAccess: true })
       if (takror || royxatsiz) {
         // kimning guvohnomasi borligi arizachiga aytilmaydi: ism va sanani boshqa odam ham bilishi mumkin
         await payload.create({ collection: 'memberships', data: { ...malumot, status: 'tekshir', dupOf: takror?.m.id, note: takror?.izoh, checkReason: takror?.sabab || farq || ROYXATSIZ }, overrideAccess: true })

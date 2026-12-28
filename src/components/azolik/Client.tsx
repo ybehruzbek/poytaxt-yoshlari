@@ -10,8 +10,9 @@ import { toJoriyAlifbo } from '@/lib/alifbo'
 import { ismShakli, otaIsmi } from '@/lib/ism'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
+import { useKorsat, useQoralama, useTayyor, useXatogaOt } from '@/lib/shakl'
 
-import { TelegramTasdiq } from '../telegram/TelegramTasdiq'
+import { obunaYozuvi, TelegramTasdiq } from '../telegram/TelegramTasdiq'
 import { type Hudud, JinsMaydoni, JoyMaydoni } from './Joy'
 import { suratKorish } from './surat'
 import { SuratNamuna } from './SuratNamuna'
@@ -171,11 +172,12 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
   const form = useRef<HTMLFormElement>(null)
   const err = (f: MemberField) => state?.errors?.[f]
 
-  // xato bo‘lsa — birinchi noto‘g‘ri maydonga o‘tiladi
   const [yuborildi, setYuborildi] = useState(0)
-  useEffect(() => {
-    if (yuborildi) form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-xato]')?.focus()
-  }, [yuborildi])
+  const [tgSon, setTgSon] = useState(0)
+  const tayyor = useTayyor()
+  const natija = useKorsat<HTMLDivElement>(state?.ok)
+  useXatogaOt(form, yuborildi)
+  const tozala = useQoralama(form, 'azolik', ['lastName', 'firstName', 'patronymic', 'email'])
 
   const matn = (name: MemberField, label: string, o: { majburiy?: boolean; auto?: string; type?: string; max?: number; ph?: string } = {}) => (
     <label className="az-field">
@@ -199,7 +201,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
 
   if (state?.ok)
     return (
-      <div className="az-result" role="status">
+      <div className="az-result" role="status" ref={natija} tabIndex={-1}>
         <span className="az-result-ic" aria-hidden="true">
           ✓
         </span>
@@ -212,6 +214,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
   return (
     <form
       ref={form}
+      method="post"
       className="az-form is-uzun"
       noValidate
       // maydon tuzatila boshlashi bilan uning xato yozuvi olib tashlanadi
@@ -233,6 +236,8 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
         start(async () => {
           const r = await safeCall(() => submitMembership(fd), { ok: false, message: NET_ERR })
           setState(r)
+          if (r.ok) tozala()
+          if (r.errors?.telegram && fd.get('tgToken') && !obunaYozuvi(r.errors.telegram)) setTgSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
           if (!r.ok) setYuborildi((n) => n + 1)
           // to‘liq yuklash bilan o‘tiladi: shaxsiy havola statistika hisoblagichiga tushmaydi (CfBeacon)
           // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- ataylab to‘liq yuklash
@@ -241,7 +246,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
       }}
     >
       <p className="az-form-title">A’zolikka ariza</p>
-      <TelegramTasdiq majburiy obuna="ariza" err={err('telegram')} onHolat={setRaqamsiz} onTasdiq={() => setState((s) => (s?.errors?.telegram ? { ...s, errors: { ...s.errors, telegram: undefined } } : s))} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi, guvohnomangiz ham shu yerga keladi. Bitta hisob bilan bir kishiga guvohnoma beriladi." />
+      <TelegramTasdiq key={tgSon} majburiy obuna="ariza" err={err('telegram')} onHolat={setRaqamsiz} onTasdiq={() => setState((s) => (s?.errors?.telegram ? { ...s, errors: { ...s.errors, telegram: undefined } } : s))} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi, guvohnomangiz ham shu yerga keladi. Bitta hisob bilan bir kishiga guvohnoma beriladi." />
       {matn('lastName', 'Familiyasi', { auto: 'family-name' })}
       <div className="az-row">
         {matn('firstName', 'Ismi', { auto: 'given-name' })}
@@ -262,6 +267,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
             </option>
           ))}
         </select>
+        <small className="az-izoh">Boshqa davlat fuqarosi bo‘lsangiz, shaklni to‘ldirmasdan Telegram botimizga yozing.</small>
         {err('citizenship') && <small className="az-err">{err('citizenship')}</small>}
       </label>
       <JoyMaydoni ottlar={ottlar} err={err('place')} tozala={() => state?.errors?.place && setState({ ...state, errors: { ...state.errors, place: undefined } })} />
@@ -289,7 +295,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
           {state.message}
         </p>
       )}
-      <button type="submit" className="btn btn-primary" disabled={pending}>
+      <button type="submit" className="btn btn-primary" disabled={pending || !tayyor}>
         {pending ? 'Yuborilmoqda…' : 'Arizani yuborish'}
         <span className="ic">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

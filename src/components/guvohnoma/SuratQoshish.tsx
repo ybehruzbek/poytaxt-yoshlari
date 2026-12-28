@@ -21,6 +21,7 @@ export function SuratQoshish({ token, bor, kabinet }: { token: string; bor: bool
     )
   return (
     <form
+      method="post"
       className="az-form is-uzun gv-surat"
       noValidate
       onChange={() => setXato('')}
@@ -36,7 +37,7 @@ export function SuratQoshish({ token, bor, kabinet }: { token: string; bor: bool
       }}
     >
       <SuratField majburiy err={xato} />
-      {bor && tasdiq && <TelegramTasdiq majburiy izoh="Suratni faqat guvohnoma egasi almashtirishi uchun Telegram hisobingiz tasdiqlanadi." />}
+      {tasdiq && <TelegramTasdiq majburiy izoh="Suratni faqat guvohnoma egasi qo‘yishi uchun Telegram hisobingiz tasdiqlanadi." />}
       <button type="submit" className="btn btn-primary" disabled={pending}>
         {pending ? 'Yuklanmoqda…' : bor ? 'Suratni almashtirish' : 'Suratni qo‘shish'}
       </button>

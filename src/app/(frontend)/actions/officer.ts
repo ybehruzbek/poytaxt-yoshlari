@@ -5,11 +5,11 @@ import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { getPayload } from 'payload'
 
-import { FUQAROLIK, type Fuqarolik } from '@/lib/guvohnoma/daraja'
+import { FUQAROLIK, type Fuqarolik, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
 import { FAKULTET_MAX, fakultetTogri, GURUHLAR, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
-import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
+import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { amaldagiYetakchi, kengashOttlari, yetakchiKaliti, yonalishlar } from '@/lib/guvohnoma/rahbar'
 import { yangiKod, yangiToken } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
@@ -36,7 +36,7 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   if (str(fd.get('website'))) return { ok: true, message: 'Arizangiz qabul qilindi.' }
 
   const post = str(fd.get('post'))
-  if (!isLavozim(post)) return { ok: false, errors: { post: 'Lavozimingizni tanlang.' }, message: BELGILANGAN }
+  if (!isLavozim(post)) return { ok: false, errors: { post: 'Faoliyat turingizni tanlang.' }, message: BELGILANGAN }
   const L = lavozim(post)
   const [familiya, ism, otasi, phone, email, place, unit, appointedAt] = ['lastName', 'firstName', 'patronymic', 'phone', 'email', 'place', 'unit', 'appointedAt'].map((k) => str(fd.get(k)))
   const [lastName, firstName] = [familiya, ism].map((x) => ismShakli(ismJoriy(x)))
@@ -68,15 +68,22 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang.'
   else if (photo.size > SURAT_MAX) errors.photo = 'Surat hajmi 8 MB dan oshmasin.'
   const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
-  if (botYoqilgan() && !tg) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
+  if (botYoqilgan() && !tg) errors.telegram = fd.get('tgToken') ? 'Tasdiq muddati tugagan yoki ariza allaqachon yuborilgan. Botni tekshiring: javob kelgan bo‘lishi mumkin. Kelmagan bo‘lsa, hisobingizni qaytadan tasdiqlang.' : 'Telegram hisobingizni tasdiqlang.'
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
   if (Object.keys(errors).length || !isJins(gender)) return { ok: false, errors, message: BELGILANGAN }
 
   if (rateLimited(clientIp(await headers()), 'yetakchi')) return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   const obuna = tg ? await obunaXatosi(tg.chat, 'ariza') : null
   if (obuna) return { ok: false, errors: { telegram: obuna }, message: BELGILANGAN }
-  if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
-  const r = await navbatda(() => suratTayyorla(photo as File))
+  if (tg) {
+    // bitta odamga bir faoliyat turi bo‘yicha bitta ariza va bitta amaldagi guvohnoma; muddati tugashiga bir oy qolsa, yangisi olinadi
+    const bor = (await (await getPayload({ config })).find({ collection: 'officers', where: { and: [{ tgChat: { equals: tg.chat.id } }, { post: { equals: post } }, { status: { in: ['yangi', 'tavsiya', 'qabul'] } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs
+    if (bor.some((o) => o.status !== 'qabul')) return { ok: false, errors: { telegram: 'Bu Telegram hisobi bilan shu faoliyat turiga ariza berilgan. Natija botga keladi.' }, message: BELGILANGAN }
+    const amalda = bor.find((o) => guvohnomaHolati(o, bugunSana(new Date(Date.now() + 30 * 86_400_000))) === 'haqiqiy')
+    if (amalda) return { ok: false, errors: { telegram: `Sizda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${amalda.certNo}. Ma’lumoti o‘zgargan bo‘lsa, botga yozing.` }, message: BELGILANGAN }
+  }
+  if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
+  const r = await navbatda(() => suratTayyorla(photo as File), true)
   if ('xato' in r) return { ok: false, errors: { photo: r.xato }, message: BELGILANGAN }
   const { surat } = r
   if (tg && !(await tg.ishlat().catch(() => false))) return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: BELGILANGAN }

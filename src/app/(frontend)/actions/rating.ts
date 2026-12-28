@@ -1,7 +1,7 @@
 'use server'
 
-import { createHash } from 'crypto'
-import { headers } from 'next/headers'
+import { createHash, randomBytes } from 'crypto'
+import { cookies, headers } from 'next/headers'
 import { getPayload } from 'payload'
 
 import { clientIp, rateLimited } from '@/lib/rate-limit'
@@ -14,7 +14,17 @@ import { logError } from '@/lib/log-error'
 export type { ReactionCounts, RatingStats }
 export type RateResult = { ok: boolean; message?: string; stats?: RatingStats; mine?: number }
 
-/** Bitta tomonidan bitta maqolaga bitta baho; qayta baholansa — yangilanadi. IP saqlanmaydi, faqat xeş */
+/** Ovoz egasi — brauzer, IP emas: bir OTT yoki uy tarmog‘idagi odamlar bir-birining bahosini o‘chirib yubormasin */
+async function ovozKaliti(): Promise<string> {
+  const k = await cookies()
+  const bor = k.get('ovoz')?.value
+  if (bor && /^[\w-]{22}$/.test(bor)) return bor
+  const yangi = randomBytes(16).toString('base64url')
+  k.set('ovoz', yangi, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 365 * 86_400 })
+  return yangi
+}
+
+/** Bitta tomonidan bitta maqolaga bitta baho; qayta baholansa — yangilanadi. Kalit saqlanmaydi, faqat xeshi */
 export async function rateNews(newsId: number, value: number): Promise<RateResult> {
   if (!Number.isInteger(newsId) || newsId < 1 || !Number.isInteger(value) || value < 1 || value > 5)
     return { ok: false, message: 'Baho 1 dan 5 gacha bo‘lishi kerak.' }
@@ -35,7 +45,7 @@ export async function rateNews(newsId: number, value: number): Promise<RateResul
     if (!doc.docs[0]) return { ok: false, message: 'Maqola topilmadi.' }
 
     const voter = createHash('sha256')
-      .update(`${process.env.PAYLOAD_SECRET ?? ''}:${ip}:${newsId}`)
+      .update(`${process.env.PAYLOAD_SECRET ?? ''}:${await ovozKaliti()}:${newsId}`)
       .digest('hex')
     const prev = await payload.find({
       collection: 'news-ratings',
@@ -73,7 +83,7 @@ export async function reactNews(newsId: number, kind: string): Promise<ReactResu
       select: { title: true },
     })
     if (!pub.docs[0]) return { ok: false, message: 'Maqola topilmadi.' }
-    const voter = createHash('sha256').update(`${process.env.PAYLOAD_SECRET ?? ''}:r:${ip}:${newsId}`).digest('hex')
+    const voter = createHash('sha256').update(`${process.env.PAYLOAD_SECRET ?? ''}:r:${await ovozKaliti()}:${newsId}`).digest('hex')
     const prev = await payload.find({
       collection: 'news-reactions',
       where: { and: [{ news: { equals: newsId } }, { voter: { equals: voter } }] },

@@ -18,13 +18,13 @@ export const CONDITIONS = [
 /** A’zo bo‘lish tartibi (4.1, 4.4-bandlar) */
 export const STEPS = [
   { band: '4.1', t: 'Ariza yuboriladi', d: 'Saytda onlayn ariza to‘ldiriladi va Telegram hisobi tasdiqlanadi.' },
-  { band: '', t: 'Guvohnoma beriladi', d: 'Ariza yuborilishi bilan a’zolik guvohnomasi shaxsiy sahifada ochiladi va Telegramga yuboriladi.' },
-  { band: '4.4', t: 'A’zolik hisobga olinadi', d: 'O‘qish yoki ish joyidagi boshlang‘ich tashkilot Ustavga muvofiq a’zolikka qabul qilish va a’zolikdan chiqarish masalalarini ko‘rib chiqadi.' },
+  { band: '', t: 'Guvohnoma beriladi', d: 'Ariza qabul qilingach, a’zolik guvohnomasi shaxsiy sahifada ochiladi va Telegramga yuboriladi. Guvohnoma olgan shaxs Ittifoqning to‘liq a’zosi hisoblanadi.' },
+  { band: '', t: 'Bosqich oshiriladi', d: 'Faol, Tashabbuskor va Peshqadam bosqichlari a’zoning arizasi asosida Kengash qarori bilan beriladi.' },
 ]
 
 /** Onlayn ariza yuborilgaç: keyingi bosqiçlar */
 export const AFTER = [
-  'Ariza Kengashda ro‘yxatga olinadi va siz ko‘rsatgan o‘qish yoki ish joyidagi Ittifoq boshlang‘ich tashkilotiga yuboriladi.',
-  'Ariza boshlang‘ich tashkilotning Umumiy yig‘ilishida (Kengash yig‘ilishida) ko‘rib chiqiladi (Ustavning 4.4-bandi).',
-  'Qabul qilinganligi haqidagi qaror siz ko‘rsatgan telefon yoki elektron pochta orqali ma’lum qilinadi.',
+  'Ariza qabul qilingach, a’zolik guvohnomasi beriladi. Ma’lumotlarni qo‘shimcha tekshirish zarur bo‘lsa, natija Telegram orqali ma’lum qilinadi.',
+  'Guvohnoma olgan shaxs Ittifoqning to‘liq a’zosi hisoblanadi.',
+  'Keyingi bosqichlar (Faol, Tashabbuskor, Peshqadam) a’zoning arizasi asosida Kengash qarori bilan beriladi.',
 ]

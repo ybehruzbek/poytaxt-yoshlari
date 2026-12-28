@@ -25,14 +25,24 @@ export async function kabinetOch(id: number): Promise<void> {
   ;(await cookies()).set(NOM, `${c.id}.${tugash}.${imzo(c, tugash)}`, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: KUN * 86_400 })
 }
 
-export const kabinetYop = async () => void (await cookies()).delete(NOM)
+/** Chiqish: cookie o‘chadi va shu sessiya serverda ham yopiladi (boshqa qurilmalar ochiq qoladi) */
+export async function kabinetYop(): Promise<void> {
+  const c = await kabinetChat()
+  const tugash = (await cookies()).get(NOM)?.value.split('.')[1]
+  if (c && tugash) {
+    const hozir = Date.now() / 1000
+    const l = [...(c.kabinetYopiq ?? '').split(',').filter((x) => Number(x) > hozir), tugash].slice(-60)
+    await (await drizzle()).execute(sql`UPDATE "tg_chats" SET "kabinet_yopiq" = ${l.join(',')} WHERE "id" = ${c.id}`)
+  }
+  ;(await cookies()).delete(NOM)
+}
 
 /** Kabinetga kirgan odamning Telegram hisobi; kirilmagan bo‘lsa — null */
 export async function kabinetChat(): Promise<TgChat | null> {
   const x = /^(\d{1,9})\.(\d{10})\.([\w-]{43})$/.exec((await cookies()).get(NOM)?.value ?? '')
   if (!x || !process.env.PAYLOAD_SECRET || Number(x[2]) * 1000 < Date.now()) return null
   const c = await top(Number(x[1]))
-  if (!c) return null
+  if (!c || (c.kabinetYopiq ?? '').split(',').includes(x[2])) return null
   return timingSafeEqual(Buffer.from(imzo(c, Number(x[2]))), Buffer.from(x[3])) ? c : null
 }
 
@@ -51,8 +61,9 @@ export async function yangiEgasi(tgChat: unknown): Promise<TgChat | null> {
 /** Boshqa hamma qurilmadagi sessiyalar yopiladi */
 export const versiyaOshir = async (id: number) => void (await (await drizzle()).execute(sql`UPDATE "tg_chats" SET "kabinet_ver" = COALESCE("kabinet_ver", 0) + 1 WHERE "id" = ${id}`))
 
-const KUNLIK_XATO = 30
-/** Parol urinishi solishtirishdan OLDIN va bitta amal bilan sanaladi: sutkada 30 ta xatodan keyin faqat Telegram orqali kiriladi */
+// asosiy to‘siq — manzil bo‘yicha chegara (rate-limit.ts); bu son kichik bo‘lsa, raqamni bilgan begona egasining kirishini yopib qo‘yadi
+const KUNLIK_XATO = 1000
+/** Parol urinishi solishtirishdan OLDIN va bitta amal bilan sanaladi */
 export async function urinishBor(id: number): Promise<boolean> {
   const r = await (await drizzle()).execute(sql`UPDATE "tg_chats" SET
       "kabinet_xato" = CASE WHEN "kabinet_xato_at" > now() - interval '1 day' THEN COALESCE("kabinet_xato", 0) + 1 ELSE 1 END,

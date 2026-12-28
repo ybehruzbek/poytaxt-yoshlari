@@ -8,7 +8,7 @@ import { getPayload } from 'payload'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
-import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
+import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
@@ -27,14 +27,14 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
   const f = fd.get('photo')
   if (typeof token !== 'string' || !(f instanceof File) || !f.size) return { ok: false, message: 'Suratingizni yuklang.' }
   if (f.size > SURAT_MAX) return { ok: false, message: 'Surat hajmi 8 MB dan oshmasin.' }
-  if (rateLimited(clientIp(await headers()), 'membership')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
-  if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
+  if (rateLimited(clientIp(await headers()), 'kalit')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
+  if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
   const h = await tokenBoyicha(token)
   if (h?.tur !== 'azo' || guvohnomaHolati(h.m, bugunSana()) !== 'haqiqiy') return { ok: false, message: 'Guvohnoma topilmadi yoki amal qilmaydi.' }
   const eski = typeof h.m.photo === 'number' ? h.m.photo : null
-  // bor surat faqat guvohnoma bog‘langan Telegram hisobi tasdiqlangach almashadi: havolani bilgan begona uni o‘zgartira olmasin
+  // surat faqat guvohnoma bog‘langan Telegram hisobi tasdiqlangach qo‘yiladi yoki almashadi: havolani bilgan begona uni o‘zgartira olmasin
   let tg: Awaited<ReturnType<typeof tasdiqlangan>> = null
-  if (eski) {
+  if (eski || typeof h.m.tgChat === 'number') {
     if (typeof h.m.tgChat !== 'number' || !botYoqilgan()) return { ok: false, message: 'Guvohnomangizga Telegram hisobi bog‘lanmagan. Suratni almashtirish uchun Kengashga murojaat qiling.' }
     // shaxsiy kabinetga hozirgina kirgan egasi Telegramni qayta tasdiqlamaydi
     const oz = await yangiEgasi(h.m.tgChat)

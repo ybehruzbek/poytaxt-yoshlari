@@ -17,7 +17,7 @@
 }
 .tg-t__s i {
   font-style: normal;
-  color: var(--blue);
+  color: #c2410c;
 }
 .tg-t small {
   font: 400 13.5px/1.45 var(--f-body);
@@ -32,7 +32,7 @@
   padding: 12px 22px;
   border: 0;
   border-radius: 18px;
-  background: #1f7fb8;
+  background: #1c74a8;
   color: #fff;
   font: 700 16px/1.2 var(--f-body);
   text-align: center;
@@ -139,7 +139,7 @@
 }
 .tg-t__avval a {
   font-weight: 700;
-  color: #1f7fb8;
+  color: #1c74a8;
   text-decoration: underline;
 }
 .tg-t__kanal {

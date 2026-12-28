@@ -113,7 +113,13 @@ function Umumiy({ L, m }: { L: (h: string) => string; m: KabinetMalumot }) {
               )}
             </section>
           )}
-          {!m.amal.vol && !m.volKutmoqda && (
+          {!m.amal.vol && m.vol && guvohnomaHolati(m.vol, bugunSana()) === 'muddati' && (
+            <section className="kbn-k">
+              <h3>Volontyor guvohnomangizning muddati tugagan</h3>
+              <p>Uzaytirish uchun Telegram botimizga yozing. Raqamingiz va tasdiqlangan soatlaringiz saqlanadi.</p>
+            </section>
+          )}
+          {!m.amal.vol && !m.volKutmoqda && !(m.vol && guvohnomaHolati(m.vol, bugunSana()) === 'muddati') && (
             <section className="kbn-k">
               <h3>Volontyor bo‘ling</h3>
               <p>Tadbirlarda qatnashib, tasdiqlangan soat to‘playsiz. Soatlar shu kabinetda va portfolioda ko‘rinadi.</p>
@@ -138,7 +144,7 @@ function Umumiy({ L, m }: { L: (h: string) => string; m: KabinetMalumot }) {
           <h3>Yaqin tadbirlar</h3>
           <ul className="kbn-l">
             {m.tadbirlar.map((t) => (
-              <Qator key={t.id} d="M4 7h16v13H4zM4 11h16M8 4v4M16 4v4" t={t.title} s={[nuqtali(t.date.slice(0, 10)), t.place].filter(Boolean).join(', ')} />
+              <Qator key={t.key} d="M4 7h16v13H4zM4 11h16M8 4v4M16 4v4" t={t.title} s={[nuqtali(t.date), t.place].filter(Boolean).join(', ')} />
             ))}
           </ul>
           <Link className="kbn-kich" href={L('/faoliyat/tadbirlar')}>

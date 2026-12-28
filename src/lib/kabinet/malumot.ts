@@ -6,6 +6,7 @@ import { darajaNomi, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { jamiSoat, volDarajaNomi } from '@/lib/guvohnoma/volontyor-daraja'
+import { getYaqinTadbirlar } from '@/lib/cms/tadbirlar'
 import { db } from '@/lib/tgchat/yozish'
 import type { Achievement, Membership, Officer, TgChat, Volunteer } from '@/payload-types'
 
@@ -41,7 +42,8 @@ export async function kabinetMalumot(chat: TgChat) {
     p.find({ collection: 'officers', where: oz, ...o }).then((r) => r.docs),
     p.find({ collection: 'appeals', where: oz, ...o }).then((r) => r.docs),
     p.find({ collection: 'achievements', where: { chat: { equals: chat.id } }, ...o, limit: 100 }).then((r) => r.docs),
-    p.find({ collection: 'events', where: { date: { greater_than_equal: bugunSana() } }, ...o, sort: 'date', limit: 3 }).then((r) => r.docs),
+    // bosh sahifa va taqvim bilan bir manba
+    getYaqinTadbirlar().then((l) => l.slice(0, 3)),
   ])
   const azo = amalda(azolar)
   const vol = amalda(volontyorlar)
@@ -56,7 +58,7 @@ export async function kabinetMalumot(chat: TgChat) {
 
   const H = { kut: ['Ko‘rib chiqilmoqda', 'sariq'], ha: ['Qabul qilindi', 'yashil'], yoq: ['Rad etildi', 'qizil'] } as const
   const holat = (s: string): readonly [string, Rang] => (s === 'qabul' ? H.ha : s === 'rad' ? H.yoq : H.kut)
-  const q = (k: string, t: string, izoh: string, sana: string, [h, c]: readonly [string, Rang]): ArizaQator => ({ k, t, izoh, sana: sana.slice(0, 10), holat: h, c })
+  const q = (k: string, t: string, izoh: string, sana: string, [h, c]: readonly [string, Rang]): ArizaQator => ({ k, t, izoh, sana: bugunSana(new Date(sana)), holat: h, c })
   const arizalar = [
     ...azolar.map((m) => q(`a${m.id}`, m.dupOf && m.status === 'tekshir' ? 'Ma’lumotni tuzatish yoki takror ariza' : 'A’zolik arizasi', m.place, m.createdAt, m.certNo && m.status !== 'rad' ? H.ha : holat(m.status))),
     ...volontyorlar.map((v) => q(`v${v.id}`, 'Volontyorlik arizasi', v.dirs, v.createdAt, v.status === 'suhbat' ? ['Suhbatga taklif qilindi', 'feruza'] : holat(v.status))),

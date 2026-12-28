@@ -20,7 +20,7 @@ export function ShaxsMaydonlari({ err, tozala, jinsi = null }: { err?: (k: K) =>
       <span>
         {label} <i aria-hidden="true">*</i>
       </span>
-      <input name={name} autoComplete={auto} required maxLength={50} placeholder={ph} value={fio[i]} aria-invalid={err?.(name) ? true : undefined} onChange={(e) => { setFio(fio.map((x, k) => (k === i ? e.target.value : x))); tozala?.(name) }} />
+      <input name={name} autoComplete={auto} required maxLength={50} placeholder={ph} value={fio[i]} aria-invalid={err?.(name) ? true : undefined} onChange={(e) => { const v = e.target.value; setFio((l) => l.map((x, k) => (k === i ? v : x))); tozala?.(name) }} />
       {err?.(name) && <small className="az-err">{err(name)}</small>}
     </label>
   )

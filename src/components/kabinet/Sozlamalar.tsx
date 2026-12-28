@@ -3,13 +3,14 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
-import { kabinetChiqish, kabinetParolQoy } from '@/app/(frontend)/actions/kabinet'
+import { kabinetChiqish, kabinetHavola, kabinetParolQoy } from '@/app/(frontend)/actions/kabinet'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 /** Parol (ixtiyoriy) va chiqish. `yangi` — oxirgi 10 daqiqada kirilgan: joriy parol so‘ralmaydi */
 export function Sozlamalar({ bor, yangi, login, telegram }: { bor: boolean; yangi: boolean; login: string; telegram: string }) {
   const router = useRouter()
   const [xabar, setXabar] = useState<{ ok: boolean; message: string } | null>(null)
+  const [havolaXabari, setHavolaXabari] = useState<{ ok: boolean; message: string } | null>(null)
   const [korinsin, setKorinsin] = useState(false)
   const [pending, start] = useTransition()
   const chiq = (hamma: boolean) =>
@@ -28,6 +29,7 @@ export function Sozlamalar({ bor, yangi, login, telegram }: { bor: boolean; yang
       </section>
       {login && (
         <form
+          method="post"
           className="kbn-k az-form kbn-shakl"
           onSubmit={(e) => {
             e.preventDefault()
@@ -71,6 +73,31 @@ export function Sozlamalar({ bor, yangi, login, telegram }: { bor: boolean; yang
             {pending ? 'Saqlanmoqda…' : 'Parolni saqlash'}
           </button>
         </form>
+      )}
+      {login && (
+        <section className="kbn-k">
+          <h3>Guvohnoma havolasi</h3>
+          <p>Shaxsiy havolangiz boshqalarga tushib qolgan bo‘lsa, uni almashtiring. Guvohnoma raqami va QR kodi o‘zgarmaydi.</p>
+          {havolaXabari && (
+            <p className={havolaXabari.ok ? 'az-korinish' : 'az-msg'} role={havolaXabari.ok ? 'status' : 'alert'}>
+              {havolaXabari.message}
+            </p>
+          )}
+          <button
+            type="button"
+            className="kbn-kich"
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                const r = await safeCall(kabinetHavola, { ok: false, message: NET_ERR })
+                setHavolaXabari(r)
+                if (r.ok) router.refresh()
+              })
+            }
+          >
+            Havolani almashtirish
+          </button>
+        </section>
       )}
       <section className="kbn-k">
         <h3>Chiqish</h3>

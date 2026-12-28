@@ -40,6 +40,7 @@ export function MalumotTuzatish({ token, m, ottlar, kabinet }: { token: string; 
   )
   return (
     <form
+      method="post"
       className="az-form is-uzun gv-surat"
       noValidate
       onChange={() => setXato('')}
