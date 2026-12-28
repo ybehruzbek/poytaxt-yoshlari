@@ -18,7 +18,7 @@ import { slugifyUz } from '@/lib/slugify'
 
 /**
  * Admin panel maydon andozalari — barça bölimlarda maydonlar bir xil körinadi va işlaydi:
- * özbekça nom va izoh, yangi alifboga avtomatik ögiriş (imlo hook), sayt tillari (uz/ru/en) uçun `localized`.
+ * özbekça nom va izoh, joriy lotin alifbosiga avtomatik ögiriş (imlo hook), sayt tillari (uz/ru/en) uçun `localized`.
  * Xodim uçun izohlar qisqa va aniq: “nima yoziladi” va “saytda qayerda çiqadi”.
  */
 type Base = {
@@ -53,7 +53,7 @@ export const matn = (name: string, label: string, o: Base & { maks?: number } = 
   hooks: { beforeChange: [imloMatn] },
 })
 
-/** Texnik qiymat (manzil qismi, kod): yangi alifboga ögirilmaydi, tillar böyiça bir xil */
+/** Texnik qiymat (manzil qismi, kod): joriy lotin alifbosiga ögirilmaydi, tillar böyiça bir xil */
 export const kod = (name: string, label: string, o: Base = {}): TextField => ({
   name,
   label,

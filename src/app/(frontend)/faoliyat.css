@@ -16,7 +16,7 @@
 }
 .fa-h2 {
   margin-bottom: 18px;
-  font: 800 clamp(22px, 2vw, 28px)/1.25 var(--f-head);
+  font: 800 var(--h2) / 1.25 var(--f-head);
   color: var(--navy);
 }
 
@@ -162,7 +162,7 @@
 }
 .fa-ev-txt time {
   font: 700 13px/1 var(--f-head);
-  color: var(--blue);
+  color: var(--muted);
 }
 .fa-ev-txt strong {
   display: -webkit-box;
@@ -206,10 +206,23 @@
 }
 .fa-note a {
   font-weight: 700;
-  color: var(--blue);
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* matn va tugma orasida doim bo‘shliq qoladi */
+.fa-ev-sum {
+  margin-bottom: 16px;
 }
 .fa-ev-txt > .more-btn {
   margin-top: auto;
+}
+/* arxiv — yangi bo‘lim; bo‘sh holat matni esa sarlavhasiga yaqin turadi */
+.fa-note + .fa-h2 {
+  margin-top: 48px;
+}
+.fa-h2 + .fa-empty {
+  padding: 0 0 12px;
 }
 
 /* Yaqinlaşayotgan tadbirlar */
@@ -266,7 +279,7 @@
 }
 @media (max-width: 640px) {
   .fa-evs {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
   }
   .fa-tools-r {
     justify-content: stretch;
@@ -356,7 +369,7 @@
 }
 .vc-tl-i time {
   font: 700 12px/1 var(--f-head);
-  color: var(--blue);
+  color: var(--muted);
 }
 .vc-tl-i strong {
   font: 800 15px/1.35 var(--f-head);
@@ -429,32 +442,34 @@
   object-fit: cover;
   transition: transform 0.5s;
 }
-.vc-mag-i::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, transparent 35%, rgba(20, 10, 8, 0.85));
-}
 .vc-mag-i:hover img {
   transform: scale(1.05);
 }
+/* qoraytirish yozuv bilan birga o‘sadi: matn necha qator bo‘lsa ham to‘liq to‘q fonda turadi */
 .vc-mag-t {
   display: grid;
+  justify-items: start;
   gap: 6px;
-  padding: 18px;
+  width: 100%;
+  padding: 72px 18px 18px;
+  background: linear-gradient(180deg, transparent, rgba(20, 10, 8, 0.86) 64px);
+}
+.vc-mag-t em {
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: var(--yellow);
+  font: 700 12px/1 var(--f-head);
+  font-style: normal;
+  color: #532822;
 }
 .vc-mag-t small {
-  font: 700 11px/1.3 var(--f-head);
-  color: var(--yellow);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font: 600 13px/1.35 var(--f-body);
 }
 .vc-mag-t strong {
   font: 800 16px/1.3 var(--f-head);
 }
 .vc-mag-big .vc-mag-t {
-  padding: 28px;
+  padding: 72px 28px 28px;
 }
 .vc-mag-big .vc-mag-t strong {
   font-size: 28px;
@@ -552,7 +567,7 @@
 }
 .vc-htl time {
   font: 800 14px/1 var(--f-head);
-  color: var(--blue);
+  color: var(--navy);
 }
 .vc-htl p {
   margin: 8px 0 4px;
@@ -614,9 +629,17 @@
   align-content: start;
   gap: 7px;
 }
+.vc-belgi {
+  margin-left: 8px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--line);
+  color: var(--navy);
+  font: 700 11px/1 var(--f-head);
+}
 .vc-board time {
   font: 700 12px/1 var(--f-head);
-  color: var(--blue);
+  color: var(--muted);
 }
 .vc-board strong {
   font: 800 17px/1.35 var(--f-head);
@@ -756,7 +779,7 @@
 @media (max-width: 1100px) {
   .vc-split,
   .vb-dash {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
   }
   .vc-aside {
     position: static;
@@ -772,7 +795,7 @@
 @media (max-width: 640px) {
   .vc-mag,
   .vb-ycols {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
   }
 
   .vc-tl section {
@@ -885,7 +908,7 @@
   text-underline-offset: 3px;
 }
 :is(.vy-prose, .fa-dir-body) a:hover {
-  color: var(--blue);
+  text-decoration-color: var(--navy);
 }
 /* tadbir suratlarida odamlar odatda yuqori qismda: kesişda yuzlar saqlansin */
 :where(.fa) img {
@@ -935,7 +958,7 @@
 }
 .vys-tn {
   font: 800 14px/1.4 var(--f-head);
-  color: var(--blue);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 .vys-tl {
@@ -1001,17 +1024,18 @@
 }
 .vys-n {
   font: 800 15px/1 var(--f-head);
-  color: var(--blue);
+  color: var(--muted);
 }
 .vys-bd h2 {
   margin: 0;
-  font: 800 calc(clamp(24px, 2.3vw, 34px) * var(--h-scale)) / 1.18 var(--f-head);
+  font: 800 var(--h2) / 1.18 var(--f-head);
 }
 .vys-bd h2 a {
   color: var(--navy);
 }
 .vys-bd h2 a:hover {
-  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .vys-foot {
   display: flex;
@@ -1039,7 +1063,7 @@
 /* telefon: nomlar tepada gorizontal tasmada, qisqa nomlar bilan */
 @media (max-width: 760px) {
   .vys {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
   }
   .vys-list {
     position: static;

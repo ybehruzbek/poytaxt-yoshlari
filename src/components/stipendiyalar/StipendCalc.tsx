@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { useMiqdor } from '@/components/site/MiqdorProvider'
-import { fmtK, type Miqdorlar, rateSum, som, stipK, type Rate } from '@/lib/miqdorlar'
+import { fmtK, type Miqdorlar, rateSum, som as summa, stipK, type Rate } from '@/lib/miqdorlar'
+import { nbsp } from '@/lib/nbsp'
 
 /* ---------- ikonkalar (24×24, çiziqli) ---------- */
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
@@ -90,6 +91,8 @@ const opts = (STIP_K: ReturnType<typeof stipK>): Opt[] => [
   { id: 'vazir-m', t: 'Sog‘liqni saqlash vaziri stipendiyasi — magistratura', short: 'Vazir stipendiyasi (magistratura)', r: { base: 'bhm', k: 4 }, extras: false },
 ]
 
+/** summa qator oxirida bo‘linmaydi: “609 548 so‘m” */
+const som = (n: number) => nbsp(summa(n))
 const baseLabel = (r: Rate, M: Miqdorlar) => (r.base === 'bhm' ? `BHM ${som(M.BHM.v)}` : `bazaviy stipendiya ${som(M.STIP_BAZA.v)}`)
 
 function useCalc() {
@@ -156,7 +159,7 @@ function Extras({ c }: { c: Calc }) {
         <input type="checkbox" checked={c.disabled} onChange={(e) => c.setDisabled(e.target.checked)} />
         <Icon n="nogiron" />
         <span>
-          1–2-guruh nogironligi <b>+50 foiz</b>
+          1–2-guruh nogironligi <b>+50 foiz</b>
         </span>
       </label>
       {c.o.id === 'baza' && (
@@ -164,7 +167,7 @@ function Extras({ c }: { c: Calc }) {
           <input type="checkbox" checked={c.orphan} onChange={(e) => c.setOrphan(e.target.checked)} />
           <Icon n="yetim" />
           <span>
-            To‘liq davlat ta’minotidagi yetim talaba <b>+50 foiz</b>
+            To‘liq davlat ta’minotidagi yetim talaba <b>+50 foiz</b>
           </span>
         </label>
       )}
@@ -186,7 +189,7 @@ function Extras({ c }: { c: Calc }) {
         <span className="sc-sl-s">
           <span>0</span>
           <span>25</span>
-          <span>50 foiz</span>
+          <span>50 foiz</span>
         </span>
       </label>
     </div>

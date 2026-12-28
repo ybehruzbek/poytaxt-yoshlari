@@ -14,7 +14,7 @@
   margin-bottom: 24px;
 }
 .bg-sec-head .h2 {
-  font-size: clamp(26px, 2.6vw, 36px);
+  font-size: var(--h2);
 }
 .bg-sec-head p {
   max-width: 520px;
@@ -55,9 +55,12 @@
   border-radius: 50%;
   background: currentColor;
 }
+.bg-open.is-open i {
+  background: var(--green);
+}
 .bg-open.is-open {
   background: color-mix(in srgb, var(--green) 14%, var(--bg));
-  color: var(--green);
+  color: var(--navy);
 }
 .bg-open.is-open i {
   animation: bg-pulse 1.8s ease-in-out infinite;
@@ -136,7 +139,7 @@
 }
 .bg-week-time {
   font: 700 14px/1 var(--f-head);
-  color: var(--blue);
+  color: var(--navy);
 }
 .bg-week strong {
   margin-top: 6px;
@@ -230,7 +233,8 @@
   color: var(--muted);
 }
 .bg-v a:hover {
-  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* manzil ikki qatorda: “şahar, tuman,” / “köça, uy” — qator söz örtasida bölinmaydi */
 .bg-addr-l {
@@ -350,7 +354,11 @@
 .bg-law {
   grid-column: 1 / -1;
   font: 700 14px/1.4 var(--f-head);
-  color: var(--blue);
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 /* ---------- Moslaşuv ---------- */
 @media (max-width: 1100px) {
@@ -363,7 +371,7 @@
   }
   .bg-split,
   .bg-split--form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 640px) {
@@ -373,10 +381,10 @@
   .bg-ways,
   .bg-types,
   .bg-terms {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .bg-week {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .bg-tr {
     grid-template-columns: 1fr 1fr;
@@ -391,5 +399,14 @@
   }
   .bg-cta {
     padding: 28px 24px;
+  }
+}
+/* juda tor ekran (yoki 400 % kattalashtirish): manzil qatori bo‘linadi */
+@media (max-width: 350px) {
+  .bg-week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bg-addr-l {
+    white-space: normal;
   }
 }

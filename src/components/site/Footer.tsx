@@ -45,8 +45,11 @@ function Bottom() {
         <span>{COPY}</span>
         <span>{NOTE}</span>
         <span className="fb-typo">
-          Matnda xato topsangiz, uni belgilang va <kbd>Ctrl</kbd>/<kbd>Command</kbd> + <kbd>Enter</kbd>{' '}
-          tugmalarini bosing.
+          Matnda xato topsangiz, uni belgilang va{' '}
+          <span className="fb-typo-k">
+            <kbd>Ctrl</kbd>/<kbd>Command</kbd> + <kbd>Enter</kbd> tugmalarini bosing.
+          </span>
+          <span className="fb-typo-t">“Xato haqida xabar berish” tugmasini bosing.</span>
         </span>
       </div>
       <div className="fb-end">

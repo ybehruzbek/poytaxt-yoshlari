@@ -5,7 +5,7 @@ import { AnnouncePage } from '@/components/faoliyat/FaPages'
 import type { Announce } from '@/components/faoliyat/types'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
 import type { Locale } from '@/i18n/config'
-import { toNewsCard } from '@/lib/news'
+import { saytda, toNewsCard } from '@/lib/news'
 
 import '../../../faoliyat.css'
 import { sahifaMeta } from '@/lib/seo'
@@ -24,8 +24,12 @@ export default async function Route(props: { params: Promise<{ locale: Locale }>
     depth: 1,
     limit: 300,
     sort: '-publishedAt',
-    where: { and: [{ _status: { equals: 'published' } }, { kind: { equals: 'elon' } }] },
+    where: { and: [saytda(), { kind: { equals: 'elon' } }] },
   })
+  // tadbir sanasi o‘tgan — “Yakunlangan”; sanasi yo‘q, lekin 30 kundan oshgan e’lon — “Arxiv” (muddati noma’lum)
+  const hozir = new Date().getTime()
+  const belgi = (d: (typeof res.docs)[number]) =>
+    d.eventDate ? (Date.parse(d.eventDate) < hozir ? 'Yakunlangan' : undefined) : hozir - Date.parse(d.publishedAt) > 30 * 86400_000 ? 'Arxiv' : undefined
   const extra: Announce[] = res.docs.map((d) => {
     const c = toNewsCard(d)
     // poster kesilmasligi uçun asl nisbatdagi rasm olinadi (card ölçami 800×500 qilib kesadi)
@@ -43,6 +47,7 @@ export default async function Route(props: { params: Promise<{ locale: Locale }>
       w,
       h,
       href: `/${locale}/yangiliklar/${c.slug}`,
+      belgi: belgi(d),
     }
   })
   return <AnnouncePage crumbs={<PageCrumbs locale={locale} path="/faoliyat/elonlar" />} extra={extra} />

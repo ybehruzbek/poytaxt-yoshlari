@@ -97,8 +97,8 @@
 .cb-field textarea {
   font: 400 16px/1.4 var(--f-body);
   color: var(--grey);
-  background: var(--soft);
-  border: 1.5px solid transparent;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
   border-radius: 18px;
   padding: 14px 16px;
   outline: none;

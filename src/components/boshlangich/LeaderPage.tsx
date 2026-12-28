@@ -118,18 +118,16 @@ export function LeaderPage({ o, crumbs, list, prev, next }: P) {
               <p className={L.about ? undefined : 'empty'}>{L.about || EMPTY}</p>
             </section>
 
-            <section className="ld-box ld-box--wide">
-              <h2>Yutuqlari</h2>
-              {L.achievements.length ? (
+            {L.achievements.length > 0 && (
+              <section className="ld-box ld-box--wide">
+                <h2>Yutuqlari</h2>
                 <ul className="ld-list">
                   {L.achievements.map((x) => (
                     <li key={x}>{x}</li>
                   ))}
                 </ul>
-              ) : (
-                <p className="empty">{EMPTY}</p>
-              )}
-            </section>
+              </section>
+            )}
           </div>
 
           <nav className="ld-nav" aria-label="Boshqa yetakchilar">

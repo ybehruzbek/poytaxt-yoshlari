@@ -9,13 +9,15 @@ import { getPartners } from '@/lib/cms/biz'
 
 /** Bitta aylanuvçi tasma: logotiplar berilgan tartibda, cheksiz takrorlanadi */
 function Track({ list, locale, reverse }: { list: Partner[]; locale: string; reverse?: boolean }) {
-  const row = list.map((p) => (
+  // nusxa faqat ko‘rinish uchun: sichqoncha bilan bosiladi, klaviatura va ekran o‘qigich undan o‘tib ketadi
+  const row = (nusxa: boolean) => list.map((p) => (
     <a
       key={p.k}
       href={p.site ?? `/${locale}/biz-haqimizda/hamkorlar`}
       {...(p.site ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       className="pt-logo"
       title={p.name}
+      tabIndex={nusxa ? -1 : undefined}
     >
       <img
         src={p.logo}
@@ -31,9 +33,9 @@ function Track({ list, locale, reverse }: { list: Partner[]; locale: string; rev
         className={`pt-track${reverse ? ' pt-track--rev' : ''}`}
         style={{ '--dur': `${list.length * 3}s` } as CSSProperties}
       >
-        {row}
+        {row(false)}
         <span aria-hidden="true" style={{ display: 'contents' }}>
-          {row}
+          {row(true)}
         </span>
       </div>
     </div>

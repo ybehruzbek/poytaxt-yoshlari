@@ -29,7 +29,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const o = (await leaders(locale)).find((x) => x.leader!.slug === slug)
   if (!o) return {}
   return ichkiMeta({
-    title: `${o.otm} — Yoshlar ittifoqi boshlang‘ich tashkiloti, yoshlar yetakchisi ${o.leader!.name}`,
+    title: `${o.otm}: yoshlar yetakchisi ${o.leader!.name}`,
     description: `${o.otm} Yoshlar ittifoqi boshlang‘ich tashkiloti yoshlar yetakchisi ${o.leader!.name}: qabul kunlari, aloqa ma’lumotlari va faoliyati.`,
     path: `/uz${LIST}/${slug}`,
   })

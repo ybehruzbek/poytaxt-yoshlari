@@ -94,7 +94,7 @@
 }
 .yn-cat {
   font: 600 13px/1.2 var(--f-body);
-  color: var(--blue);
+  color: var(--navy);
 }
 html[data-theme='dark'] .yn-cat {
   color: #ff9d6e;

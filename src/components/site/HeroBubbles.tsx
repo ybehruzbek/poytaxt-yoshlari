@@ -1,20 +1,21 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 
 import { motionOff } from './RevealMotion'
 
 /**
- * Boş ekran kollajidagi suhbat: qiz — “Xuş kelibsiz!”, yigit — “Salom, yoşlar!”,
- * keyin ikkalasi birga — “Biz bilan bir jamoada bölişga tayyormisiz?” (ikki dumli umumiy stiker).
+ * Boş ekran kollajidagi suhbat: qiz — “Xuş kelibsiz!”, yigit — “Assalomu alaykum, yoshlar!”,
+ * keyin ikkalasi birga — “Ittifoqqa a’zo bo‘lishga taklif etamiz.” (ikki dumli umumiy stiker).
  * Har stiker gapirayotgan odam tomonidan “sakrab” çiqadi va yöqoladi, keyin navbatdagisi.
  * Faqat ekranda körinib turganda aylanadi; “harakatni kamaytiriş”, öqiş va yengil rejimda — umumiy gap harakatsiz turadi.
  */
 type Who = 'girl' | 'boy' | 'both'
 const LINES: Array<{ who: Who; text: string; hold: number }> = [
   { who: 'girl', text: 'Xush kelibsiz!', hold: 2000 },
-  { who: 'boy', text: 'Salom, yoshlar!', hold: 2000 },
-  { who: 'both', text: 'Biz bilan bir jamoada bo‘lishga tayyormisiz?', hold: 3600 },
+  // qator shu yerda bo‘linadi: stiker matn eniga teng turadi va ekran chetiga chiqmaydi
+  { who: 'boy', text: 'Assalomu alaykum,\nyoshlar!', hold: 2000 },
+  { who: 'both', text: 'Ittifoqqa a’zo bo‘lishga taklif etamiz.', hold: 3600 },
 ]
 /** stiker yöqolgandan keyin keyingisi çiqquncha pauza */
 const GAP = 450
@@ -53,7 +54,12 @@ export function HeroBubbles() {
         const on = still ? l.who === 'both' : st.i === k && st.on
         return (
           <div key={l.who} className={`c-bubble hp hp--${l.who}${on ? ' on' : ''}`}>
-            {l.text}
+            {l.text.split('\n').map((q, i) => (
+              <Fragment key={q}>
+                {i > 0 && <br />}
+                {q}
+              </Fragment>
+            ))}
           </div>
         )
       })}

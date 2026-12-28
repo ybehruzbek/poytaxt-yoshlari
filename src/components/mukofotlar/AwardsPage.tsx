@@ -40,6 +40,8 @@ const EMBLEM: Record<string, { c1: string; c2: string; icon: ReactNode; label: s
 
 function Medallion({ id }: { id: string }) {
   const e = EMBLEM[id]
+  // paneldan rasmsiz qo‘shilgan yangi mukofot: ramziy medali yo‘q, sahifa xatosiz ochiladi
+  if (!e) return null
   return (
     <svg
       className="mk-medal"
@@ -85,6 +87,10 @@ function Medallion({ id }: { id: string }) {
 
 const MONTHS = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek']
 
+const OYLAR = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr']
+const muddat = (from: number, to: number) =>
+  from === to ? OYLAR[from - 1] : `${OYLAR[from - 1]} – ${OYLAR[to - 1].toLowerCase()}`
+
 /** Yil davomida har bir mukofot böyiça hujjat qabuli, saralaş va taqdirlaş qaysi oylarga töğri kelişi */
 function YearLine({ awards }: { awards: Award[] }) {
   const rows = awards.filter((a) => a.timeline.length)
@@ -103,7 +109,7 @@ function YearLine({ awards }: { awards: Award[] }) {
             <span className="mk-name">{a.t}</span>
             {a.timeline.map((s) => (
               <span
-                key={s.t}
+                key={`${s.from}-${s.t}`}
                 className={`mk-bar${s.end ? ' mk-bar-end' : ''}`}
                 style={{ gridColumn: `${s.from + 1} / ${s.to + 2}` }}
                 title={s.t}
@@ -114,6 +120,22 @@ function YearLine({ awards }: { awards: Award[] }) {
           </div>
         ))}
       </div>
+      {/* tor ekranda 12 oylik jadval sig‘maydi: shu bosqichlar “bosqich — muddat” ro‘yxatida (grantlar.css) */}
+      <ul className="mk-oy">
+        {rows.map((a) => (
+          <li key={a.id} className={`mk-${a.id}`}>
+            <b>{a.t}</b>
+            <dl>
+              {a.timeline.map((s) => (
+                <div key={`${s.from}-${s.t}`}>
+                  <dt>{s.end ? 'Mukofotni topshirish' : s.t}</dt>
+                  <dd>{s.end ? s.t : muddat(s.from, s.to)}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
       <p className="mk-legend">
         <span>
           <i className="mk-sw" /> Hujjatlar qabuli va saralash bosqichlari

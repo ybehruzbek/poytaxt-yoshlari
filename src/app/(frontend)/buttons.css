@@ -179,6 +179,38 @@ button:focus {
   background-color: var(--bg);
 }
 
+/* o‘ng doirali belgisi (.ic) yo‘q tugma: yozuv o‘rtada, ikki yon hoshiya teng */
+.btn:where(.btn-primary, .btn-ghost):where(:not(:has(.ic))) {
+  justify-content: center;
+  gap: 10px;
+  padding-inline: 32px;
+}
+.btn:where(.btn-ghost) {
+  cursor: pointer;
+}
+
+/* Ro‘yxatga qaytish tugmasi — hamma tafsilot sahifasida bir xil */
+.ld-back,
+.fa-back > .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--navy);
+  border-radius: 99px;
+  font: 700 15px/1 var(--f-head);
+  color: var(--navy);
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+:is(.ld-back, .fa-back > .btn):is(:hover, :focus-visible) {
+  background: var(--navy-bg);
+  color: #fff;
+}
+
 /* =====================================================================
    “Köproq körsatiş” / “Yiğiş” — uzun röyxat ostidagi yagona tugma joyi
    (MoreToggle / MoreList, src/components/site/MoreToggle.tsx)
@@ -187,6 +219,18 @@ button:focus {
   display: flex;
   justify-content: center;
   margin-top: 32px;
+}
+/* tor telefonda uzun yozuv tugmani ekrandan chiqarmaydi: qator bo‘linadi */
+@media (max-width: 400px) {
+  .more-toggle .more-btn {
+    max-width: 100%;
+    height: auto;
+    min-height: 40px;
+    padding-block: 5px;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: left;
+  }
 }
 
 /* =====================================================================

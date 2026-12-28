@@ -10,10 +10,10 @@ import { QorCanvas } from './QorCanvas'
  */
 const CHIROQ = ['#FFD25A', '#FF854B', '#89C0FF', '#43A574', '#FF939A']
 
-function Rasm({ src, className, style }: { src: string; className: string; style?: CSSProperties }) {
+function Rasm({ src, className, style, kichik }: { src: string; className: string; style?: CSSProperties; kichik?: boolean }) {
   // kichik tayyor webp bezak — next/image optimallashtirishi kerak emas
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/img/qish/${src}.webp`} alt="" className={className} style={style} draggable={false} decoding="async" />
+  return <img src={`/img/qish/${src}.webp`} {...(kichik && { srcSet: `/img/qish/${src}-300.webp 300w, /img/qish/${src}-480.webp 480w, /img/qish/${src}.webp 900w`, sizes: '(max-width: 640px) 150px, min(29vw, 440px)' })} alt="" className={className} style={style} draggable={false} decoding="async" />
 }
 
 /** chiroqlar shodasi: 240px li yoylar takrorlanadi, lampalar navbat bilan yonadi */
@@ -54,7 +54,7 @@ function Burchak({ tomon }: { tomon: 'chap' | 'ong' }) {
   const ong = tomon === 'ong'
   return (
     <div className={`qish-burchak ${tomon}`}>
-      <Rasm src={ong ? 'shox-2' : 'shox-1'} className="qish-shox" />
+      <Rasm src={ong ? 'shox-2' : 'shox-1'} className="qish-shox" kichik />
       {SHAR.map(([rang, x, y, k, d]) => (
         <Rasm
           key={rang}

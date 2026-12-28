@@ -23,24 +23,32 @@ function Up() {
 
 /** aylantiriş holati: p — 0…1, show — sahifa yetarliça uzun, top/end — boşi va oxiri */
 function useScrollState() {
-  const [st, setSt] = useState({ show: false, top: true, end: false, pct: 0 })
+  const [st, setSt] = useState({ show: false, top: true, end: false, pct: 0, yuq: false })
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
     let raf = 0
+    let oldin = window.scrollY
+    let yuq = false
     const read = () => {
       raf = 0
       const max = document.documentElement.scrollHeight - window.innerHeight
       const y = window.scrollY
       const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0
+      // yo‘nalish: telefonda tugma faqat yuqoriga aylantirilganda ko‘rinadi (footer.css)
+      if (Math.abs(y - oldin) > 6) {
+        yuq = y < oldin
+        oldin = y
+      }
       root.current?.style.setProperty('--p', p.toFixed(4))
       const next = {
         show: max > window.innerHeight * 0.6,
         top: y < 120,
         end: y > max - 120,
         pct: Math.round(p * 100),
+        yuq: yuq && y >= 120,
       }
       setSt((s) =>
-        s.show === next.show && s.top === next.top && s.end === next.end && s.pct === next.pct ? s : next,
+        s.show === next.show && s.top === next.top && s.end === next.end && s.pct === next.pct && s.yuq === next.yuq ? s : next,
       )
     }
     const on = () => {
@@ -66,7 +74,7 @@ export function ScrollRail() {
   const on = st.show ? ' on' : ''
 
   return (
-    <div ref={root} className={`sr-a${on}`}>
+    <div ref={root} className={`sr-a${on}${st.yuq ? ' yuq' : ''}`}>
       <button
         type="button"
         className="sr-a-b"

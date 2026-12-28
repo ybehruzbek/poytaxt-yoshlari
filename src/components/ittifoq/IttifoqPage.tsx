@@ -150,9 +150,11 @@ export async function IttifoqPage({ L, crumbs, siblings }: P) {
               <li key={st.t}>
                 <div className="it-step-top">
                   <i>{i + 1}</i>
-                  <Link href={USTAV(L, st.band)} className="it-band">
-                    {st.band}-band
-                  </Link>
+                  {st.band && (
+                    <Link href={USTAV(L, st.band)} className="it-band">
+                      {st.band}-band
+                    </Link>
+                  )}
                 </div>
                 <h3>{st.t}</h3>
                 <p>{st.d}</p>

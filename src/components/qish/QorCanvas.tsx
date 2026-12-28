@@ -104,6 +104,8 @@ export function QorCanvas({ soni, kristall: ulush, tezlik }: Sozlama) {
     }
     const kadr = (t: number) => {
       raf = requestAnimationFrame(kadr)
+      // telefonda 30 kadr/s yetarli — batareya va protsessor tejaladi
+      if (w <= 760 && t - oldin < 30) return
       const dt = Math.min(0.05, (t - oldin) / 1000)
       oldin = t
       vaqt += dt

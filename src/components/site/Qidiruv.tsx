@@ -16,9 +16,24 @@ import { toJoriyAlifbo } from '@/lib/alifbo'
  * (foydalanuvchi 2026-12-15 da uch variantdan A ni tanlagan). Sahifalar — config/nav.ts dan, yangiliklar — bazadan
  * (/api/news, mehmonga faqat e'lon qilinganlari), yetakchilar — maktab/data.ts dan (oyna ochilganda yuklanadi).
  */
-type Natija = { href: string; t: string; d?: string; img?: string }
+type Natija = { href: string; t: string; d?: string; img?: string; k?: string }
 type Guruh = { nom: string; items: Natija[] }
 
+/** Menyuda yo‘q, lekin ko‘p izlanadigan sahifalar; `k` — ekranda ko‘rinmaydigan kalit so‘zlar */
+const QOSHIMCHA: Natija[] = [
+  { href: '/boglanish/azo-bolish', t: 'A’zolik guvohnomasi', d: 'A’zo bo‘lish arizasi va elektron guvohnoma' },
+  { href: '/kabinet', t: 'Shaxsiy kabinet', d: 'Guvohnoma, arizalar holati va yutuqlar', k: 'kabinet kirish mening guvohnomam profil login' },
+  { href: '/boglanish/yetakchi-guvohnomasi', t: 'Yoshlar yetakchisi guvohnomasi', d: 'OTT, fakultet va yo‘nalish yetakchilari uchun ariza', k: 'guvohnoma yetakchi sardor' },
+  { href: '/boglanish/yetakchi-guvohnomasi', t: 'Guvohnomani tekshirish', d: 'Haqiqiyligi guvohnomadagi QR kod orqali tekshiriladi', k: 'tekshiruv haqiqiyligi qr kod' },
+  { href: '/hujjatlar/normativ/ustav', t: 'Ittifoq Ustavi', d: 'Maqsad va vazifalar, a’zolik, rahbar organlari', k: 'ustav nizom' },
+]
+/** Menyu sahifalarining qo‘shimcha kalit so‘zlari */
+const KALIT: Record<string, string> = {
+  '/boglanish/azo-bolish': 'ariza royxatdan otish',
+  '/boglanish/murojaat': 'murojaat ariza taklif shikoyat xat',
+  '/faoliyat/volontyorlik': 'volontyor guvohnomasi kongilli',
+  '/boglanish/aloqa': 'telefon manzil pochta qabul',
+}
 const SAHIFALAR: Natija[] = NAV.flatMap((g) =>
   g.href
     ? [{ href: g.href, t: g.label, d: 'Kengash faoliyatiga oid yangiliklar' }]
@@ -27,6 +42,17 @@ const SAHIFALAR: Natija[] = NAV.flatMap((g) =>
         ...(i.children ?? []).map((c) => ({ href: c.href, t: c.label, d: i.label })),
       ]),
 )
+  .map((s): Natija => ({ ...s, k: KALIT[s.href] }))
+  .concat(QOSHIMCHA)
+
+/** Moslik darajasi: 0 — sarlavhada, 1 — kalit so‘zda, 2 — tavsifda; -1 — mos emas */
+const daraja = (q: string, x: Natija) => (mosmi(q, x.t) ? 0 : mosmi(q, x.t, x.k) ? 1 : mosmi(q, x.t, x.k, x.d) ? 2 : -1)
+const saralash = (q: string, l: Natija[]) =>
+  l
+    .map((x) => ({ x, n: daraja(q, x) }))
+    .filter((r) => r.n >= 0)
+    .sort((a, b) => a.n - b.n)
+    .map((r) => r.x)
 const TEZKOR = [
   '/boglanish/azo-bolish',
   '/boglanish/murojaat',
@@ -189,11 +215,10 @@ export function Qidiruv({ locale }: { locale: Locale }) {
 
   const guruhlar = useMemo<Guruh[]>(() => {
     if (s.length < 2) return [{ nom: 'Ko‘p so‘raladigan bo‘limlar', items: TEZKOR }]
-    const mos = (x: Natija) => mosmi(s, x.t, x.d)
     return [
-      { nom: 'Sahifalar', items: SAHIFALAR.filter(mos).slice(0, 5) },
+      { nom: 'Sahifalar', items: saralash(s, SAHIFALAR).slice(0, 5) },
       { nom: 'Yangiliklar', items: yangilik.q === s ? yangilik.items : [] },
-      { nom: 'Yetakchilik maktabi', items: kishilar.filter(mos).slice(0, 5) },
+      { nom: 'Yetakchilik maktabi', items: saralash(s, kishilar).slice(0, 5) },
     ].filter((g) => g.items.length)
   }, [s, yangilik, kishilar])
   const jami = guruhlar.reduce((a, g) => a + g.items.length, 0)
@@ -280,7 +305,7 @@ export function Qidiruv({ locale }: { locale: Locale }) {
                 <h2>{g.nom}</h2>
                 <ul>
                   {g.items.map((x, i) => (
-                    <li key={x.href}>
+                    <li key={x.href + x.t}>
                       <Link
                         href={`/${locale}${x.href}`}
                         data-k={bosh + i}

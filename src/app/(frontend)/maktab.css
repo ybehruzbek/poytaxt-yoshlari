@@ -73,6 +73,7 @@
   color: var(--navy);
 }
 .ym-name a {
+  overflow-wrap: anywhere;
   color: inherit;
   outline: none;
 }

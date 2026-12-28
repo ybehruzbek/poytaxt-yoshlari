@@ -212,6 +212,19 @@
     font-size: 38px;
   }
 }
+/* tor 2×2: odam pastroqda, izoh kapsulasi uning tepasida butun karta enini oladi — yozuv suratga chiqmaydi */
+@media (min-width: 641px) and (max-width: 900px) {
+  #imkoniyatlar .opp .title b {
+    font-size: min(38px, 11.2cqw);
+  }
+  #imkoniyatlar .opp .title span {
+    max-width: 100%;
+    font-size: 17px;
+  }
+  #imkoniyatlar .opp .opp-cut {
+    height: 70%;
+  }
+}
 @media (max-width: 640px) {
   #imkoniyatlar .opp .title b {
     font-size: 36px;
@@ -221,6 +234,11 @@
     max-width: max(150px, calc(100cqw - 180px));
     padding: 8px 14px;
     font-size: 17px;
+  }
+}
+@media (max-width: 380px) {
+  #imkoniyatlar .opp .title span {
+    font-size: 15.5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -4,6 +4,24 @@
    site.css dagi eski .nav qoidalari bu yerda ishlatilmaydi (.mnav).
    ===================================================================== */
 
+/* klaviaturada birinchi Tab: menyuni o‘tkazib, mazmunga olib boradi */
+.otish {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  z-index: 60;
+  padding: 14px 22px;
+  border-radius: 99px;
+  background: var(--navy-bg);
+  font: 700 15px/1 var(--f-head);
+  color: #fff;
+  pointer-events: auto;
+}
+.otish:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
 /* ---------- Kapsula ichidagi asosiy qator ---------- */
 .mnav > ul {
   display: flex;
@@ -578,6 +596,34 @@ body:has([data-head-dark]) .site-head:not(.scrolled) .lx-btn {
   .head-end {
     gap: 6px;
     margin-right: 6px;
+  }
+}
+
+/* 320px (yoki 400 % kattalashtirish): menyu tugmasi kapsuladan chiqmaydi (qidiruv.css dagi 420px qoidasidan ustun turadi) */
+@media (max-width: 359px) {
+  .site-head .logo img {
+    height: 38px;
+  }
+  .site-head .header,
+  .site-head.scrolled .header {
+    gap: 4px;
+  }
+  .site-head .header .head-end {
+    gap: 4px;
+    margin-right: 2px;
+  }
+  .site-head .head-end .a11y-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .site-head .header .lx-btn {
+    height: 36px;
+    padding: 0 6px 0 9px;
+    gap: 3px;
+  }
+  .site-head .header .burger {
+    width: 40px;
+    height: 40px;
   }
 }
 

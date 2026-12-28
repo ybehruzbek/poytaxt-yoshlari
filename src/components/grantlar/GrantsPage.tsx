@@ -19,8 +19,8 @@ export async function GrantsPage({ crumbs, locale = 'uz' }: { crumbs: ReactNode;
           <GrantsList grants={grants} />
           <p className="gr-disc">
             Sahifada faqat yoshlar, talabalar, o‘quvchilar va yosh olimlar ishtirok eta oladigan grantlar
-            keltirilgan. Ma’lumotlar davlat organlarining rasmiy e’lonlari asosida 2026-yil
-            14-noyabr holatiga to‘plangan. Ariza topshirishdan oldin shartlar va muddatlarni rasmiy
+            keltirilgan. Ma’lumotlar davlat organlarining rasmiy e’lonlari asosida
+            to‘plangan. Ariza topshirishdan oldin shartlar va muddatlarni rasmiy
             manbada tekshirish tavsiya etiladi.
           </p>
         </div>

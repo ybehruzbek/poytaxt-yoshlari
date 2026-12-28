@@ -286,7 +286,7 @@ function MapLinks({ A }: { A: AloqaData }) {
 const STEPS = [
   {
     t: 'Yuboriladi',
-    d: 'Murojaat turi tanlanadi, masala bayon etiladi, zarur hollarda fayl biriktiriladi.',
+    d: 'Telegram hisobi tasdiqlanadi, murojaat turi tanlanadi, masala bayon etiladi, zarur hollarda fayl biriktiriladi.',
   },
   {
     t: 'Ko‘rib chiqiladi',
@@ -294,7 +294,7 @@ const STEPS = [
   },
   {
     t: 'Javob beriladi',
-    d: 'Javob siz ko‘rsatgan elektron pochta manziliga yuboriladi yoki telefon orqali ma’lum qilinadi.',
+    d: 'Javob Siz tasdiqlagan Telegram hisobiga yuboriladi, zarur hollarda telefon yoki elektron pochta orqali beriladi.',
   },
 ]
 

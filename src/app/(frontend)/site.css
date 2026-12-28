@@ -18,6 +18,8 @@
   --muted:#6E6662;
   --line:#EEE6E0;
   --r-pill:96px; --r-card:48px; --r-thumb:32px;
+  /* bo‘lim sarlavhasi (H2): ichki sahifalarda yagona o‘lcham — telefonda 23px, kompyuterda 28–30px; bosh sahifada yirik (pastda) */
+  --h2:clamp(23px,calc(15px + 1.1vw),30px);
   --card:#F8F8F8;      /* kulrang karta foni (yangilik, tadbir, imkoniyat) */
   --card-h:#F2EFEC;    /* karta hover */
 }
@@ -41,7 +43,9 @@ h1,h2,h3,.rh{font-family:var(--f-head)}
 .btn-primary .ic svg{width:20px;height:20px;color:var(--navy)}
 .btn-outline{border:1px solid var(--navy);color:var(--navy);padding:8px 32px;justify-content:center}
 .btn-outline:hover{background:var(--navy-bg);color:#fff}
-.btn-ghost{border:1px solid var(--yellow);color:var(--yellow);gap:48px;padding:8px 8px 8px 32px;justify-content:center}
+/* chiziqli tugma: och fonda jigarrang, to‘q blok (.on-dark) ichida sariq */
+.btn-ghost{border:1px solid var(--navy);background:transparent;color:var(--navy);gap:48px;padding:8px 8px 8px 32px;justify-content:center}
+.on-dark .btn-ghost:not(:hover,:focus-visible){border-color:var(--yellow);color:var(--yellow)}
 .btn-ghost .ic{width:48px;height:48px;border-radius:50%;background:var(--bg);display:grid;place-items:center;border:1px solid var(--line)}
 .btn-ghost .ic svg{width:20px;height:20px;color:var(--navy);transition:transform .35s}
 
@@ -114,7 +118,7 @@ h1,h2,h3,.rh{font-family:var(--f-head)}
 /* ---------- Umumiy bo‘lim ---------- */
 .sec{padding-top:64px;padding-bottom:64px}
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:48px}
-.h2{font-weight:800;font-size:clamp(36px,3.9vw,56px);line-height:1.2;color:var(--navy)}
+.h2{font-weight:800;line-height:1.2;color:var(--navy)}
 .h2 span{color:inherit}
 .body4{font-size:18px;line-height:1.5}
 
@@ -269,7 +273,8 @@ footer{padding-top:64px;padding-bottom:64px}
 /* ===== Shrift: Montserrat (sarlavha) + Inter (matn) — yangi alifbo harflarini (Ö ö Ğ ğ Ş ş Ç ç ’) to'liq qo'llaydi ===== */
 :root{--h-scale:.94}
 .h1{font-size:calc(clamp(48px,6.4vw,92px) * var(--h-scale))}
-.h2{font-size:calc(clamp(36px,3.9vw,56px) * var(--h-scale))}
+.h2{font-size:var(--h2)}
+:where(body:has(.hero)) .h2{font-size:calc(clamp(36px,3.9vw,56px) * var(--h-scale))}
 .ach b{font-size:calc(clamp(64px,6.5vw,94px) * var(--h-scale))}
 
 /* mobil: toshib chiqishni oldini olish */
@@ -329,7 +334,7 @@ html,body{overflow-x:clip}
 .pg-crumbs .crumbs{margin:0;font-size:14px;font-weight:500;color:var(--navy)}
 .pg-crumbs .crumbs span{opacity:.6}
 .pg-crumbs .crumbs [aria-current]{opacity:1;font-weight:700}
-.pg-crumbs .crumbs a:hover{color:var(--blue)}
+.pg-crumbs .crumbs a:hover{text-decoration:underline;text-underline-offset:3px}
 /* kiçik havolaning bosiş maydoni 44px gaça kengaytiriladi (körinişi özgarmaydi) */
 .pg-crumbs .crumbs a{position:relative}
 .pg-crumbs .crumbs a::after{content:'';position:absolute;inset:-14px -6px}
@@ -351,7 +356,7 @@ html,body{overflow-x:clip}
 .sib-nav-h{margin-bottom:14px;font:800 20px/1.3 var(--f-head);color:var(--navy)}
 
 .chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--bg);color:var(--navy);border:1px solid var(--line)}
-.chip.g{background:#E3F3EA;color:#2F7F57}.chip.o{background:#FFE9DE;color:#B4521F}.chip.b{background:#E4F0FF;color:#2F64A8}.chip.y{background:#FFF3CF;color:#8A6400}.chip.p{background:#FFE6E8;color:#B23A45}
+.chip.g{background:#E3F3EA;color:#256B49}.chip.o{background:#FFE9DE;color:#B4521F}.chip.b{background:#E4F0FF;color:#2F64A8}.chip.y{background:#FFF3CF;color:#8A6400}.chip.p{background:#FFE6E8;color:#B23A45}
 
 /* imkoniyat kartalari */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -493,6 +498,3 @@ p,li,dd,blockquote,figcaption{text-wrap:pretty}
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-/* hero: ikkinçi tugma oçiq fonda — töq çegara va yozuv (sariq yozuv öqilmaydi) */
-.hero .btn-ghost{color:var(--navy);border-color:var(--navy)}
-.hero .btn-ghost:hover,.hero .btn-ghost:focus-visible{color:#fff;border-color:var(--navy-bg)}

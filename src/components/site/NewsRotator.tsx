@@ -5,9 +5,10 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 
 import type { Locale } from '@/i18n/config'
-import { CATEGORY_TONE, type NewsCard } from '@/lib/news'
+import { CATEGORY_TONE, type NewsCard, nusxalar } from '@/lib/news'
 import { More } from './MoreBtn'
-import { Shakl, tikmi } from './Shakl'
+import { Rasm } from '@/components/yangiliklar/Rasm'
+import { tikmi } from './Shakl'
 
 /** Asosiy yangilik necha millisekundda almashadi */
 const INTERVAL = 7000
@@ -96,7 +97,7 @@ export function NewsRotator({ locale, initial }: { locale: Locale; initial: News
         {items.map((s, k) => (
           <div key={s.id} className={`na-slayd${tikmi(s.nisbat) ? ' tik' : ''}${k === joriy ? ' on' : ''}`} aria-hidden={k !== joriy}>
             <div className="im">
-              <img src={s.image} alt={s.imageAlt} loading="lazy" decoding="async" style={{ '--r': s.nisbat } as CSSProperties} />
+              <img sizes="(max-width: 1000px) 92vw, 720px" srcSet={nusxalar(s.image, s.eni)} src={s.image} alt={s.imageAlt} loading="lazy" decoding="async" style={{ '--r': s.nisbat } as CSSProperties} />
             </div>
             <div className="bd">
               <div className="meta">
@@ -167,7 +168,7 @@ export function NewsRotator({ locale, initial }: { locale: Locale; initial: News
                   aria-hidden="true"
                 />
               )}
-              <Shakl src={s.image} alt={s.imageAlt} nisbat={s.nisbat} className="th" />
+              <Rasm src={s.image} eni={s.eni} alt={s.imageAlt} nisbat={s.nisbat} sizes="180px" className="th" />
               <div>
                 <div className="meta">
                   <span className={`chip ${CATEGORY_TONE[s.category]}`}>{s.categoryLabel}</span>

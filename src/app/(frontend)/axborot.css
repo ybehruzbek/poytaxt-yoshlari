@@ -348,7 +348,7 @@
   gap: 14px;
 }
 .ax-vlead-txt h2 {
-  font: 800 clamp(24px, 2.4vw, 34px) / 1.2 var(--f-head);
+  font: 800 var(--h2) / 1.2 var(--f-head);
   color: var(--navy);
 }
 .ax-vlead-txt p {
@@ -410,7 +410,7 @@
   margin-bottom: 18px;
 }
 .ax-row-h h2 {
-  font: 800 26px/1.2 var(--f-head);
+  font: 800 var(--h2) / 1.2 var(--f-head);
   color: var(--navy);
 }
 .ax-row-h p {
@@ -489,7 +489,7 @@
   margin-top: 8px;
 }
 .ax-watch-main h2 {
-  font: 800 clamp(22px, 2.2vw, 30px) / 1.25 var(--f-head);
+  font: 800 var(--h2) / 1.25 var(--f-head);
   color: var(--navy);
 }
 .ax-watch-meta {
@@ -652,7 +652,8 @@
   color: var(--navy);
 }
 .ax-pc li a:hover {
-  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .ax-pc.dark {
   background: var(--navy-bg);
@@ -694,7 +695,7 @@
 }
 .ax-kit-dl small {
   font-size: 13px;
-  color: var(--blue);
+  color: var(--muted);
 }
 .ax-kit .ax-kit-name {
   font-size: 13px;
@@ -726,7 +727,7 @@
 .ax-clips {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 22px;
 }
 .ax-clip {
@@ -937,7 +938,7 @@
 }
 .ax-stack-meta time {
   font: 800 14px/1 var(--f-head);
-  color: var(--blue);
+  color: var(--muted);
 }
 .ax-stack-b b {
   font: 700 18px/1.35 var(--f-head);
@@ -985,7 +986,7 @@
    ===================================================================== */
 .pr-h {
   margin: 0 0 18px;
-  font: 800 24px/1.2 var(--f-head);
+  font: 800 var(--h2) / 1.2 var(--f-head);
   color: var(--navy);
 }
 .pr-kind {
@@ -1006,7 +1007,7 @@
 .pr-dateline {
   font: 700 13.5px/1.3 var(--f-head);
   letter-spacing: 0.02em;
-  color: var(--blue);
+  color: var(--muted);
 }
 
 /* ---- blanka ---- */

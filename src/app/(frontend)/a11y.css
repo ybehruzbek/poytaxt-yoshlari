@@ -59,12 +59,13 @@ body:has([data-head-dark]) .site-head:not(.scrolled) .a11y-btn:not(.on) {
   padding: 22px 24px 28px;
   background: var(--bg);
   color: var(--grey);
-  box-shadow: -20px 0 60px rgba(48, 22, 18, 0.18);
   translate: 100% 0;
   transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
+/* soya faqat ochiq panelda: yopiq panel ekran chetida turadi, soyasi sahifaga tushmasin */
 .a11y.open .a11y-panel {
   translate: 0 0;
+  box-shadow: -20px 0 60px rgba(48, 22, 18, 0.18);
 }
 .a11y-head {
   display: flex;
@@ -103,7 +104,7 @@ body:has([data-head-dark]) .site-head:not(.scrolled) .a11y-btn:not(.on) {
 }
 .a11y-sec output {
   font-weight: 800;
-  color: var(--blue);
+  color: var(--navy);
 }
 .a11y-modes {
   display: grid;
@@ -185,8 +186,41 @@ body:has([data-head-dark]) .site-head:not(.scrolled) .a11y-btn:not(.on) {
 html[data-a11y-mode='gray'] {
   filter: grayscale(1);
 }
+/* yuqori kontrast: filtr emas, ranglarning o‘zi almashadi — qora matn, oq fon, to‘q chegara.
+   To‘q sariq va yashil shunday tanlanganki, ustidagi oq yozuv ham, qora yozuv ham o‘qiladi. */
 html[data-a11y-mode='contrast'] {
-  filter: contrast(1.45) saturate(1.15);
+  --navy: #000;
+  --navy-bg: #000;
+  --grey: #000;
+  --muted: #262626;
+  --line: #595959;
+  --silver: #595959;
+  --bg: #fff;
+  --soft: #fff;
+  --card: #fff;
+  --card-h: #ececec;
+  --blue: #c84c12;
+  --green: #30845a;
+  --green-d: #30845a;
+}
+html[data-a11y-mode='contrast'] :is(input, select, textarea) {
+  border-color: #000 !important;
+}
+html[data-a11y-mode='contrast'] :is(input, textarea)::placeholder {
+  color: #404040;
+  opacity: 1;
+}
+html[data-a11y-mode='contrast'] .chips > :is(button, a):not([aria-pressed='true'], [aria-current]) > :is(span, b) {
+  background: #e4e4e4;
+}
+html[data-a11y-mode='contrast'] .about-head .h2 .mute {
+  color: #404040;
+}
+html[data-a11y-mode='contrast'] :is(.ev, .nc, .oc, .site-head .header) {
+  border: 1px solid #000;
+}
+html[data-a11y-mode='contrast'] .kbn {
+  background: #fff;
 }
 html[data-a11y-mode='invert'] {
   filter: invert(1) hue-rotate(180deg);

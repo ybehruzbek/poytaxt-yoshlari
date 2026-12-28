@@ -125,6 +125,13 @@ export function A11yPanel() {
   const [s, setS] = useState<S>(DEF)
   const [ready, setReady] = useState(false)
   const close = useRef<HTMLButtonElement>(null)
+  const ochgich = useRef<HTMLButtonElement>(null)
+  const panel = useRef<HTMLElement>(null)
+  /** yopilganda fokus ochgan tugmaga qaytadi */
+  const yop = useCallback(() => {
+    setOpen(false)
+    ochgich.current?.focus({ preventScroll: true })
+  }, [])
   // oy tugmasi bosilganda qisqa “Tez orada” yozuvi
   const [soon, setSoon] = useState(false)
   const soonT = useRef<number>(undefined)
@@ -185,10 +192,20 @@ export function A11yPanel() {
   useEffect(() => {
     if (!open) return
     close.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return yop()
+      if (e.key !== 'Tab') return
+      // fokus oyna ichida aylanadi, orqadagi sahifaga o‘tmaydi (Qidiruv.tsx dagi kabi)
+      const f = [...(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input') ?? [])]
+      const chet = e.shiftKey ? f[0] : f[f.length - 1]
+      if (document.activeElement === chet || !panel.current?.contains(document.activeElement)) {
+        e.preventDefault()
+        ;(e.shiftKey ? f[f.length - 1] : f[0])?.focus()
+      }
+    }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [open, yop])
 
   const changed = JSON.stringify(s) !== JSON.stringify(DEF)
   const isDark =
@@ -227,6 +244,7 @@ export function A11yPanel() {
         </button>
       )}
       <button
+        ref={ochgich}
         type="button"
         className={`a11y-btn${changed && JSON.stringify({ ...s, theme: 'light' }) !== JSON.stringify(DEF) ? ' on' : ''}`}
         aria-label="Maxsus imkoniyatlar"
@@ -238,8 +256,9 @@ export function A11yPanel() {
       {ready &&
         createPortal(
           <div className={`a11y${open ? ' open' : ''}`} aria-hidden={!open}>
-            <div className="a11y-shade" onClick={() => setOpen(false)} />
+            <div className="a11y-shade" onClick={yop} />
             <aside
+              ref={panel}
               className="a11y-panel"
               role="dialog"
               aria-modal="true"
@@ -253,7 +272,7 @@ export function A11yPanel() {
                   type="button"
                   className="a11y-x"
                   aria-label="Yopish"
-                  onClick={() => setOpen(false)}
+                  onClick={yop}
                 >
                   <Ic d="M6 6l12 12M18 6L6 18" />
                 </button>

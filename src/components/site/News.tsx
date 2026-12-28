@@ -3,7 +3,8 @@ import { getPayload } from 'payload'
 
 import config from '@payload-config'
 import type { Locale } from '@/i18n/config'
-import { NEWS_AND_GREETINGS, NEWS_PAGE_SIZE, toNewsCard } from '@/lib/news'
+import type { News as NewsDoc } from '@/payload-types'
+import { NEWS_AND_GREETINGS, NEWS_CARD_SELECT, NEWS_PAGE_SIZE, saytda, toNewsCard } from '@/lib/news'
 import { getBosh } from '@/lib/cms/sahifalar'
 import { NewsRotator } from './NewsRotator'
 
@@ -17,9 +18,10 @@ export async function News({ locale }: { locale: Locale }) {
     collection: 'news',
     locale,
     limit: NEWS_PAGE_SIZE,
+    select: NEWS_CARD_SELECT,
     sort: '-publishedAt',
     depth: 1,
-    where: { and: [{ _status: { equals: 'published' } }, NEWS_AND_GREETINGS] },
+    where: { and: [saytda(), NEWS_AND_GREETINGS] },
   })
   if (!res.totalDocs) return null
   const { heads } = await getBosh(locale)
@@ -33,7 +35,7 @@ export async function News({ locale }: { locale: Locale }) {
             <span className="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
           </Link>
         </div>
-        <NewsRotator locale={locale} initial={res.docs.map(toNewsCard)} />
+        <NewsRotator locale={locale} initial={res.docs.map((d) => toNewsCard(d as NewsDoc))} />
       </div>
     </section>
   )

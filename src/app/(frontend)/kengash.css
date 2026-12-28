@@ -6,13 +6,13 @@
 /* Boşqaruv tizimi: qatorlar, Markaziy Kengaş sariq tasmada */
 .y1-oc{list-style:none;border-top:1px solid var(--line)}
 .y1-oc li{display:grid;grid-template-columns:72px 1fr 1.4fr 220px;gap:28px;align-items:center;padding:30px 0;border-bottom:1px solid var(--line)}
-.y1-oc-num{font:800 18px/1 var(--f-head);color:var(--blue)}
+.y1-oc-num{font:800 18px/1 var(--f-head);color:var(--muted)}
 .y1-oc h3{font-size:22px;font-weight:800;color:var(--navy);line-height:1.25}
 .y1-oc p{font-size:16px;line-height:1.6;color:var(--grey)}
 .y1-oc b{justify-self:end;text-align:right;font-size:14px;color:var(--muted);font-weight:600}
 .y1-oc li.on{background:var(--yellow);border-radius:var(--r-card);border-bottom-color:transparent;padding:48px 40px;margin:12px 0;position:relative}
 .y1-oc li.on .y1-oc-num{color:var(--navy);font-size:44px}
-.y1-oc li.on h3{font-size:clamp(28px,2.8vw,40px);line-height:1.1}
+.y1-oc li.on h3{font-size:clamp(22px,2vw,28px);line-height:1.1}
 .y1-oc li.on p{font-size:18px;color:var(--navy)}
 .y1-oc li.on b{background:var(--navy-bg);color:#fff;border-radius:99px;padding:10px 16px;text-align:center}
 
@@ -20,7 +20,7 @@
 /* Vakolatlari */
 .kg-pow{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:0 48px;border-top:1px solid var(--line)}
 .kg-pow li{display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
-.kg-pow span{flex:none;width:40px;font:800 20px/1.3 var(--f-head);color:var(--blue)}
+.kg-pow span{flex:none;width:40px;font:800 20px/1.3 var(--f-head);color:var(--muted)}
 .kg-pow p{line-height:1.6}
 
 /* Vakolatlari — uç mavzu guruhi */
@@ -35,7 +35,7 @@
 .kv-ic svg{width:100%;height:100%}
 .kv p{margin:0;font-size:15px;line-height:1.55;color:var(--navy)}
 @media (max-width:1180px){.kv-b{grid-template-columns:1fr 1fr}}
-@media (max-width:760px){.kv-b{grid-template-columns:1fr}}
+@media (max-width:760px){.kv-b{grid-template-columns:minmax(0,1fr)}}
 
 /* Kengaş tarkibi — tuzilma sxemasi */
 .km-ic{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:10px;border-radius:14px;background:rgba(255,210,90,.35);color:var(--navy)}
@@ -67,8 +67,9 @@
 .km-c-branches ul{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .km-c-branches ul li{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:rgba(83,40,34,.04);font:700 13.5px/1.3 var(--f-body);color:var(--navy)}
 .km-c-branches ul .km-ic{width:36px;height:36px;padding:8px;border-radius:11px;background:rgba(127,200,160,.3)}
-@media (max-width:1180px){.km-c-branches{grid-template-columns:1fr;margin-top:24px}.km-c-branches section+section{margin-top:18px}.km-c-branches::before,.km-c-branches::after{display:none}}
+@media (max-width:1180px){.km-c-branches{grid-template-columns:minmax(0,1fr);margin-top:24px}.km-c-branches section+section{margin-top:18px}.km-c-branches::before,.km-c-branches::after{display:none}}
 @media (max-width:640px){.km-c-branches ul{grid-template-columns:1fr 1fr}.km-c-root{flex-direction:column;align-items:flex-start}}
+@media (max-width:360px){.km-c{grid-template-columns:minmax(0,1fr)}.km-c-branches section{padding:18px}.km-c-branches ul{grid-template-columns:minmax(0,1fr)}}
 
 /* Tarkibi */
 .kg-mem{display:grid;grid-template-columns:1fr 1fr;gap:40px}
@@ -92,8 +93,8 @@
 /* rais: surat + qisqa tarjimai hol */
 .kg-lead .kg-bio{grid-column:1/-1;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;align-items:start;text-align:left;padding:36px;border:1px solid var(--line)}
 .kg-bio .kg-ava{width:240px;height:300px;margin:0;border-radius:var(--r-thumb)}
-.kg-bio h3{font-size:calc(clamp(24px,2.4vw,32px) * var(--h-scale));line-height:1.2}
-.kg-lead .kg-bio-role{margin-top:8px;font-weight:600;color:var(--blue)}
+.kg-bio h3{font-size:clamp(21px,2vw,26px);line-height:1.2}
+.kg-lead .kg-bio-role{margin-top:8px;font-weight:600;color:var(--muted)}
 .kg-lead .kg-bio-born{margin-top:16px;color:var(--grey);line-height:1.6}
 .kg-bio h4{margin-top:28px;margin-bottom:12px;font:800 13px/1 var(--f-head);letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}
 .kg-bio-edu{list-style:none;margin:0;padding:0;display:grid;gap:6px;color:var(--grey);line-height:1.55}
@@ -103,9 +104,9 @@
 .kg-bio-car b{font:800 15px/1.55 var(--f-head);color:var(--navy);font-variant-numeric:tabular-nums}
 .kg-bio-car span{color:var(--grey)}
 @media (max-width:760px){
-  .kg-lead .kg-bio{grid-template-columns:1fr;gap:24px;padding:24px 20px}
+  .kg-lead .kg-bio{grid-template-columns:minmax(0,1fr);gap:24px;padding:24px 20px}
   .kg-bio .kg-ava{width:200px;height:250px}
-  .kg-bio-car li{grid-template-columns:1fr;gap:2px}
+  .kg-bio-car li{grid-template-columns:minmax(0,1fr);gap:2px}
 }
 
 /* Ijroiya qömitasi va komissiya */
@@ -113,7 +114,7 @@
 .kg-bod article{border:1px solid var(--line);border-radius:var(--r-card);padding:36px;display:flex;flex-direction:column;gap:12px}
 .kg-bod article:first-child{background:var(--navy-bg);color:#fff;border-color:var(--navy)}
 .kg-bod-meta{align-self:flex-start;background:var(--yellow);color:var(--navy);border-radius:99px;padding:7px 14px;font-weight:700;font-size:13px}
-.kg-bod h3{font-size:clamp(24px,2.2vw,32px);font-weight:800;color:var(--navy)}
+.kg-bod h3{font-size:clamp(21px,2vw,26px);font-weight:800;color:var(--navy)}
 .kg-bod article:first-child h3{color:var(--soft)}
 .kg-bod p{line-height:1.6}
 .kg-bod ul{list-style:none;display:grid;gap:10px;margin-top:6px}
@@ -132,14 +133,14 @@
   .y1-oc li{grid-template-columns:56px 1fr;gap:12px 20px}
   .y1-oc p,.y1-oc b{grid-column:2}
   .y1-oc b{justify-self:start;text-align:left}
-  .kg-pow,.kg-mem,.kg-bod,.kg-con{grid-template-columns:1fr}
+  .kg-pow,.kg-mem,.kg-bod,.kg-con{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
-  .y1-oc li{grid-template-columns:1fr;gap:10px}
+  .y1-oc li{grid-template-columns:minmax(0,1fr);gap:10px}
   .y1-oc p,.y1-oc b{grid-column:auto}
   .y1-oc li.on{padding:32px 22px}
   .y1-oc li.on .y1-oc-num{font-size:32px}
-  .kg-lead{grid-template-columns:1fr}
+  .kg-lead{grid-template-columns:minmax(0,1fr)}
   .kg-bod article{padding:26px 22px}
   .kg-con img{height:240px}
 }

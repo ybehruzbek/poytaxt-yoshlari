@@ -8,8 +8,8 @@ import { sahifaMeta } from '@/lib/seo'
 
 export const metadata = sahifaMeta('/faoliyat/tadbirlar')
 
-// “Yaqin tadbirlar” sana böyiça ajratiladi — sahifa har soatda yangilanadi
-export const revalidate = 3600
+// “Yaqin tadbirlar” vaqtga bog‘liq: kelajak sanali yangilik va o‘tgan tadbir bir daqiqada yangilanadi
+export const revalidate = 60
 
 export default async function Route(props: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await props.params

@@ -26,6 +26,8 @@ function Status({ s }: { s: Stipend }) {
   if (s.cat === 'davlat') return <span className="gr-st">Har yili tayinlanadi</span>
   if (/^Dasturga qarab/.test(s.cycle))
     return <span className="gr-st">Muddat dasturga qarab belgilanadi</span>
+  // aniq muddati kiritilmagan xorijiy dastur hozir ochiq bo‘lishi mumkin — “kutilmoqda” deb chalg‘itilmaydi
+  if (s.cat === 'xorij' && !s.deadline) return <span className="gr-st">Muddatni rasmiy saytda tekshiring</span>
   return <span className="gr-st">Navbatdagi tanlov kutilmoqda</span>
 }
 

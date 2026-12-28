@@ -45,7 +45,7 @@ export const STIP_K = stipK(DEFAULT_MIQDOR)
 /** Stavka: asos (BHM yoki bazaviy stipendiya) va koeffitsient */
 export type Rate = { base: 'bhm' | 'stip'; k: number }
 
-const NB = ' '
+const NB = '\u00a0'
 
 /** 2579444 → “2 579 444 söm” (raqam guruhlari va “söm” qatorga bölinmaydi) */
 export const som = (n: number) => `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, NB)}${NB}so‘m`

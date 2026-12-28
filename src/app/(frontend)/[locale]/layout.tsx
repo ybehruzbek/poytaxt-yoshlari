@@ -111,7 +111,7 @@ export default async function LocaleLayout(props: {
       <body>
         <Header locale={locale} />
         <MiqdorProvider value={miqdor}>
-          <main>{props.children}</main>
+          <main id="mazmun" tabIndex={-1}>{props.children}</main>
         </MiqdorProvider>
         <Footer locale={locale} />
         <ScrollRail />

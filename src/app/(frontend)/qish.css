@@ -30,8 +30,8 @@ html[data-qish] .site-head.scrolled .header{background:#fff}
   .qish-shoda{scale:.75;transform-origin:50% 0}
   html[data-qish] .site-head:not(.scrolled){padding-top:34px}
 }
+@media (max-width:420px){html[data-qish] body:not(:has([data-head-dark])) .site-head:not(.scrolled) .header{padding-left:14px}}
 @media (prefers-reduced-motion:reduce){.qish-bezak,.qish-lampa,.qish-shar{animation:none}}
-@media print{.qish-bezak,.qish-qor{display:none}}
 /* maxsus imkoniyatlar rejimlarida bezak ko‘rsatilmaydi */
 html:is([data-a11y-mode='contrast'],[data-a11y-mode='invert'],[data-a11y-noimg],[data-a11y-read]) :is(.qish-bezak,.qish-qor){display:none}
 /* ichki sahifalar: bezak kichikroq, mazmun kapsuladan pastroqda boshlanadi, qor xira — sarlavha va matn ochiq qoladi */

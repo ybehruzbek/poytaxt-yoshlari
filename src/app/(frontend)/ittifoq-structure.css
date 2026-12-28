@@ -231,8 +231,8 @@
 }
 .st-level.l3 {
   margin-left: 80px;
-  background: #45a874;
-  border-color: #45a874;
+  background: #2c7d55; /* oq matn o‘qilishi uchun yashilning to‘qrog‘i */
+  border-color: #2c7d55;
   color: #fff;
 }
 .st-level + .st-level::before {
@@ -247,11 +247,10 @@
 .st-step {
   align-self: start;
   font: 800 15px/1.2 var(--f-head);
-  color: var(--blue);
+  color: var(--muted);
 }
 .st-level.l3 .st-step {
   color: #fff;
-  opacity: 0.85;
 }
 .st-level-b {
   display: flex;

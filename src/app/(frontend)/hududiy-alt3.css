@@ -116,7 +116,6 @@
   font-size: 13px;
   line-height: 1.45;
   color: var(--muted);
-  opacity: 0.8;
 }
 .z5-card-ph {
   grid-column: 2;
@@ -151,7 +150,8 @@
   color: var(--muted);
 }
 .z5-reach a:hover {
-  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .z5-soc {
   display: flex;
@@ -184,7 +184,7 @@
 .z5-dz {
   grid-column: 1/-1;
 }
-.z5-soc .z5-dz {
+.z5-soc .z5-dz:not(:first-child) {
   margin-left: 8px;
 }
 .z5-hero .z5-dz {
@@ -210,6 +210,25 @@
   }
   .z5-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+  /* karta tor: “Batafsil” tarmoq belgilaridan keyin alohida qatorda, surat ostiga kirib qolmaydi */
+  .z5-card .z5-soc {
+    flex-wrap: wrap;
+  }
+  .z5-card .z5-soc .z5-dz {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .z5-card {
+    grid-template-columns: 1fr 136px;
+  }
+  .z5-card-ph {
+    width: 136px;
+  }
+  .z5-card-txt {
+    padding-left: 22px;
   }
 }
 @media (max-width: 640px) {
@@ -402,9 +421,6 @@
 }
 
 /* ---------- Sarlavha va izoh ---------- */
-.hk-jm-head .sec-head {
-  margin-bottom: 0;
-}
 .z5-lead {
   max-width: 720px;
   margin: 12px 0 28px;

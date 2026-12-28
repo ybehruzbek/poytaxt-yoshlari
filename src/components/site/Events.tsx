@@ -2,55 +2,19 @@
 import Link from 'next/link'
 
 import { getBosh } from '@/lib/cms/sahifalar'
-import { getPayload } from 'payload'
-
-import config from '@payload-config'
 import { More } from '@/components/site/MoreBtn'
-import { toNewsCard } from '@/lib/news'
+import { getYaqinTadbirlar } from '@/lib/cms/tadbirlar'
+import { iso } from '@/lib/cms/util'
+import { nusxalar } from '@/lib/news'
 
 import type { Locale } from '@/i18n/config'
-
-type Ev = {
-  title: string
-  type: string // tadbir turi
-  org: string // joyi
-  start: string // ISO
-  img: string
-  href: string
-}
-
-/** Kanaldan kelgan kelgusi tadbirlar (admin panelda turi “Kelgusi tadbir”), eng yaqini birinçi */
-async function upcoming(locale: Locale): Promise<Ev[]> {
-  const payload = await getPayload({ config })
-  const res = await payload.find({
-    collection: 'news',
-    locale,
-    depth: 1,
-    limit: 4,
-    sort: 'eventDate',
-    where: {
-      and: [{ _status: { equals: 'published' } }, { kind: { equals: 'tadbir' } }, { eventDate: { greater_than_equal: new Date().toISOString() } }],
-    },
-  })
-  return res.docs.map((d) => {
-    const c = toNewsCard(d)
-    return {
-      title: c.title,
-      type: 'Tadbir',
-      org: d.eventPlace || 'Toshkent shahri',
-      start: d.eventDate as string,
-      img: c.image,
-      href: `/${locale}/yangiliklar/${c.slug}`,
-    }
-  })
-}
 
 const MON_FULL = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 const WD = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba']
 
 /** ISO → Toshkent vaqtidagi qismlar */
-function parts(iso: string) {
-  const d = new Date(new Date(iso).getTime() + 5 * 3600 * 1000)
+function parts(t: string) {
+  const d = new Date(new Date(t).getTime() + 5 * 3600 * 1000)
   const hh = String(d.getUTCHours()).padStart(2, '0')
   const mm = String(d.getUTCMinutes()).padStart(2, '0')
   return {
@@ -61,9 +25,8 @@ function parts(iso: string) {
     time: `${hh}:${mm}`,
   }
 }
-function daysLeft(iso: string) {
-  return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000))
-}
+/** Toshkent kunlari farqi: shu kungi tadbir — 0 (“Bugun”), soatiga qaramaydi */
+const daysLeft = (kun: string) => Math.max(0, Math.round((Date.parse(kun) - Date.parse(iso(new Date()))) / 86400000))
 const Org = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" />
@@ -81,11 +44,11 @@ const leftLabel = (n: number) => (n === 0 ? 'Bugun' : n === 1 ? 'Ertaga' : `${n}
 
 /**
  * Yaqin tadbirlar — "chipta" ko'rinishi: tepada rasm va qolgan kunlar, o'yilgan chiziq,
- * pastda sana, vaqt, joyi va “Batafsil”. Maʼlumot “Poytaxt yoşlari” kanalidan (kelgusi tadbirlar).
+ * pastda sana, vaqt, joyi va “Batafsil”. Ro‘yxat taqvim va kabinet bilan bir manbadan: lib/cms/tadbirlar.ts.
  */
 export async function Events({ locale }: { locale: Locale }) {
   const href = `/${locale}/faoliyat/tadbirlar`
-  const items = (await upcoming(locale)).map((e) => ({ ...e, p: parts(e.start), left: daysLeft(e.start) }))
+  const items = (await getYaqinTadbirlar(locale)).slice(0, 4).map((e) => ({ ...e, p: parts(e.start ?? `${e.date}T00:00:00+05:00`), left: daysLeft(e.date) }))
   // kelgusi tadbir bölmasa — bölim körsatilmaydi (namuna maʼlumot qöyilmaydi)
   if (!items.length) return null
   const { heads } = await getBosh(locale)
@@ -103,8 +66,8 @@ export async function Events({ locale }: { locale: Locale }) {
         {/* Kalendar qator: çapda sana, örtada sarlavha, öngda rasm va “Batafsil” */}
         <ol className="ev-rows">
           {items.map((e) => (
-            <li key={e.href}>
-              <Link href={e.href}>
+            <li key={e.key}>
+              <Link href={e.href} {...(e.tashqi ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
                 <span className="ev-row-d">
                   <b>{e.p.day}</b>
                   <small>{e.p.mon}</small>
@@ -112,11 +75,11 @@ export async function Events({ locale }: { locale: Locale }) {
                 <span className="ev-row-t">
                   <strong>{e.title}</strong>
                   <span className="ev-row-m">
-                    <span><Clock /> {e.p.wd}, {e.p.time}</span>
-                    <span><Org /> {e.org}</span>
+                    <span><Clock /> {e.p.wd}{e.start ? `, ${e.p.time}` : ''}</span>
+                    {e.place && <span><Org /> {e.place}</span>}
                   </span>
                 </span>
-                <img src={e.img} alt="" loading="lazy" decoding="async" />
+                <img sizes="200px" srcSet={nusxalar(e.img, e.eni)} src={e.img} alt="" loading="lazy" decoding="async" />
                 <span className="ev-row-l">{leftLabel(e.left)}</span>
                 <span className="more-btn"><More /></span>
               </Link>

@@ -310,6 +310,18 @@
 .fb-typo b {
   color: var(--yellow);
 }
+/* sensorli ekranda klaviatura ko‘rsatmasi o‘rniga tugma haqidagi yozuv chiqadi (TextErrorReport) */
+.fb-typo-t {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .fb-typo-k {
+    display: none;
+  }
+  .fb-typo-t {
+    display: inline;
+  }
+}
 .fb-typo kbd {
   display: inline-block;
   padding: 1px 7px;
@@ -318,6 +330,27 @@
   border-radius: 6px;
   font: 600 12px/1.5 var(--f-body);
   color: #fff;
+}
+
+/* matn belgilanganda chiqadigan tugma (sensorli ekran) */
+.te-tug {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 60;
+  translate: -50% 0;
+  height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--navy-bg);
+  box-shadow: 0 14px 34px rgba(48, 22, 18, 0.35);
+  font: 700 15px/1 var(--f-head);
+  white-space: nowrap;
+  color: #fff;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* ---------- Matndagi xato oynasi (Ctrl/Command+Enter) ---------- */
@@ -387,6 +420,10 @@
 .te-err {
   font-size: 14px;
   color: #c2410c;
+}
+.te-act .btn {
+  border: 0;
+  cursor: pointer;
 }
 .te-act {
   display: flex;
@@ -520,9 +557,14 @@
     right: 14px;
     bottom: 14px;
   }
+  /* telefonda kichik va faqat yuqoriga aylantirganda: o‘qish va shakl to‘ldirishga xalaqit bermaydi */
+  .sr-a:not(.yuq) {
+    opacity: 0;
+    visibility: hidden;
+  }
   .sr-a-b {
-    width: 52px;
-    height: 52px;
+    width: 44px;
+    height: 44px;
   }
   .sr-a-tip {
     display: none;
@@ -537,8 +579,4 @@
     animation: none;
   }
 }
-@media print {
-  .sr-a {
-    display: none;
-  }
-}
+

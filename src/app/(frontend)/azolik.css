@@ -6,10 +6,6 @@
   padding-top: 0;
 }
 /* bölim sarlavhalari sahifa sarlavhasidan (H1) katta bölmasin */
-.az .az-sec .h2 {
-  font-size: calc(clamp(24px, 2.4vw, 34px) * var(--h-scale));
-  line-height: 1.2;
-}
 .az .sec-head {
   margin-bottom: 24px;
 }
@@ -174,7 +170,7 @@
 }
 .az-field i {
   font-style: normal;
-  color: var(--blue);
+  color: #c2410c;
 }
 .az-field :is(input, select) {
   width: 100%;
@@ -537,7 +533,7 @@ fieldset.az-field > legend {
 
 @media (max-width: 1100px) {
   .az-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'a'
       'f'
@@ -560,14 +556,14 @@ fieldset.az-field > legend {
 }
 @media (max-width: 760px) {
   .az-bosq {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .az-namuna {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .az-cond,
   .az-a .az-cond {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .az-form,
   .az-result {
@@ -594,4 +590,13 @@ html[data-theme='dark'] :is(.az-err, .az-msg) {
 .az-yukla.is-fayl:focus-within {
   outline: 3px solid var(--sky);
   outline-offset: 2px;
+}
+
+/* tor telefon: yuborish tugmasi shakl eniga sig‘adi */
+@media (max-width: 400px) {
+  .az-form .btn {
+    width: 100%;
+    padding-inline: 16px;
+    font-size: 16px;
+  }
 }

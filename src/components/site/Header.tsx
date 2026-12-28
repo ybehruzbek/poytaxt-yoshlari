@@ -110,6 +110,19 @@ export function Header({ locale }: { locale: Locale }) {
 
   return (
     <div className={`site-head${scrolled ? ' scrolled' : ''}${open ? ' menu-open' : ''}`} id="siteHead">
+      <a
+        href="#mazmun"
+        className="otish"
+        onClick={(e) => {
+          const m = document.querySelector('main')
+          if (!m) return
+          e.preventDefault()
+          m.tabIndex = -1
+          m.focus()
+        }}
+      >
+        Asosiy mazmunga o‘tish
+      </a>
       <div className="wrap">
         <header
           className="header"

@@ -218,7 +218,7 @@
   color: #fff;
 }
 .faq-ask h2 {
-  font: 800 calc(clamp(24px, 2.4vw, 32px) * var(--h-scale)) / 1.2 var(--f-head);
+  font: 800 var(--h2) / 1.2 var(--f-head);
   color: #fff4e9; /* --soft: tungi rejimda ham och krem */
 }
 .faq-ask p {

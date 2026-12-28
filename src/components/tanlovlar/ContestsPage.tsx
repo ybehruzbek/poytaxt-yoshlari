@@ -19,7 +19,7 @@ export async function ContestsPage({ crumbs, locale = 'uz' }: { crumbs: ReactNod
           <ContestsList contests={contests} />
           <p className="gr-disc">
             Sahifada Yoshlar ishlari agentligi, vazirliklar va boshqa tashkilotlar tomonidan e’lon qilinadigan, yoshlar ishtirok eta oladigan
-            sohaviy tanlovlar va davlat mukofotlari keltirilgan. Ma’lumotlar rasmiy manbalar asosida 2026-yil 14-noyabr holatiga
+            sohaviy tanlovlar va davlat mukofotlari keltirilgan. Ma’lumotlar rasmiy manbalar asosida
             to‘plangan. Ariza topshirishdan oldin shartlar va muddatlarni rasmiy manbada tekshirish tavsiya etiladi.
           </p>
         </div>

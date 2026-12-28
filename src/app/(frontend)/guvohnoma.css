@@ -6,7 +6,6 @@
   padding-top: 0;
 }
 .gv .gv-sec .h2 {
-  font-size: calc(clamp(24px, 2.4vw, 34px) * var(--h-scale));
   line-height: 1.2;
   margin-bottom: 24px;
 }
@@ -63,15 +62,6 @@
   justify-content: center;
   padding-inline: 28px;
   cursor: pointer;
-}
-/* sayt bo‘yicha .btn-ghost to‘q fon uchun; bu sahifa och */
-.gv-tugma .btn-ghost {
-  border-color: var(--navy);
-  background: transparent;
-  color: var(--navy);
-}
-.gv-tugma .btn-ghost:is(:hover, :focus-visible):not(:disabled) {
-  color: #fff;
 }
 .gv-tugma .btn:disabled {
   opacity: 0.6;
@@ -277,7 +267,6 @@
 }
 .gv-almash {
   justify-self: start;
-  color: var(--navy);
 }
 
 /* ---------- volontyor daftarchasi ---------- */

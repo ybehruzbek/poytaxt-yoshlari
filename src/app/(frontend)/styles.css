@@ -118,4 +118,45 @@ html[data-lite] *::after {
     translate: none !important;
     animation: none !important;
   }
+  /* qog‘ozda faqat mazmun qoladi: menyu, footer, suzuvchi tugmalar, shakl va bezak chiqmaydi */
+  .site-head,
+  .fb,
+  .sr-a,
+  .cue,
+  .a11y,
+  .te-tug,
+  main :is(h2, h3):has(+ form),
+  .qish-bezak,
+  .qish-qor,
+  main :is(form, .btn, .more-btn, .more-toggle, .chips, .gr-origin, .fa-tools, .fa-back, .ld-nav) {
+    display: none !important;
+  }
+  html,
+  body {
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  html body main {
+    padding-top: 0 !important;
+  }
+  .pg-head {
+    padding-top: 0 !important;
+  }
+  /* oxirgi bo‘limning pastki hoshiyasi bo‘sh bet ochmasin */
+  main .sec {
+    padding-block: 0 20px !important;
+  }
+  .wrap {
+    max-width: none;
+    padding: 0;
+  }
+  main :is(img, article, figure, tr) {
+    break-inside: avoid;
+  }
+  main :is(h1, h2, h3, h4) {
+    break-after: avoid;
+  }
+}
+@page {
+  margin: 14mm;
 }
