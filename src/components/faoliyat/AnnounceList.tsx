@@ -115,7 +115,10 @@ export function AnnounceList({ items }: { items: Announce[] }) {
               <img src={e.img} alt="" width={e.w} height={e.h} loading="lazy" decoding="async" />
             </span>
             <span className="vc-board-t">
-              <time dateTime={e.date}>{fmtDate(e.date)}</time>
+              <time dateTime={e.date}>
+                {fmtDate(e.date)}
+                {e.belgi && <b className="vc-belgi">{e.belgi}</b>}
+              </time>
               <strong>{e.title}</strong>
               <span>{e.text}</span>
             </span>

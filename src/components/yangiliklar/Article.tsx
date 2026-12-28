@@ -10,11 +10,11 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { More } from '@/components/site/MoreBtn'
-import { Shakl } from '@/components/site/Shakl'
 import { Svg } from '@/components/site/SocialIcon'
 import { type Card, prepareContent } from '@/lib/havola-korinish'
 import { NET_LABEL, type Net } from '@/lib/socials'
 
+import { Rasm } from './Rasm'
 import { BackBtn, Reactions, RateStars, Share, Slider } from './ArticleClient'
 import type { ReactionCounts, RatingStats } from '@/app/(frontend)/actions/rating'
 
@@ -32,7 +32,8 @@ export type ArticleData = {
   content?: SerializedEditorState | null
   /** asosiy rasm nisbati (admin ko‘rinishida noma’lum — rasm yuklangach o‘lchanadi) */
   heroNisbat?: number
-  gallery: { url: string; alt: string; nisbat?: number }[]
+  heroEni?: number
+  gallery: { url: string; alt: string; nisbat?: number; eni?: number }[]
   source?: string | null
   url: string
   id: number
@@ -48,6 +49,7 @@ export type MiniNews = {
   date: string
   image: string
   nisbat: number
+  eni?: number
   catLabel: string
   tone: string
 }
@@ -221,7 +223,7 @@ function Related({ items, listHref }: { items: MiniNews[]; listHref: string }) {
         {items.map((n) => (
           <li key={n.href}>
             <Link href={n.href}>
-              <Shakl src={n.image} alt="" nisbat={n.nisbat} className="ar-rel-img" />
+              <Rasm src={n.image} eni={n.eni} alt="" nisbat={n.nisbat} sizes="(max-width: 760px) 92vw, 380px" className="ar-rel-img" />
               <span className="ar-rel-meta">
                 <span className={`chip ${n.tone}`}>{n.catLabel}</span>
                 <time>{n.date}</time>
@@ -248,7 +250,7 @@ function ArticleB({ a, crumbs, related, latest, listHref }: P) {
               <h1 className="h2 pg-title ar-title">{a.title}</h1>
               {a.excerpt && <p className="ar-lede">{a.excerpt}</p>}
               <Slider
-                slides={[{ url: a.hero, alt: a.heroAlt, nisbat: a.heroNisbat }, ...a.gallery]}
+                slides={[{ url: a.hero, alt: a.heroAlt, nisbat: a.heroNisbat, eni: a.heroEni }, ...a.gallery]}
                 caption={a.caption}
               />
               <div className="ar-b-body">

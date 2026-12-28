@@ -21,6 +21,7 @@ import { NEWS_CATEGORIES } from '@/collections/News'
 
 import { CHANNEL } from './channel'
 import { footerHtml } from './footer'
+import { yuborildi } from './ustun'
 
 // Telegram localhost havolasini qabul qilmaydi — lokal sinovda TG_POST_SITE=https://yoshkent.uz beriladi
 const SITE = (process.env.TG_POST_SITE || process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
@@ -140,6 +141,8 @@ export async function sendNewsToChannel(payload: Payload, id: number): Promise<T
 async function send(payload: Payload, id: number): Promise<TgResult> {
   const n = (await payload.findByID({ collection: 'news', id, depth: 1, locale: 'uz', overrideAccess: true })) as News
   if (n._status !== 'published') return { ok: false, message: 'Avval yangilikni e’lon qiling' }
+  // sahifa hali saytda yo‘q: posting havolasi 404 ochardi. Vaqti kelganda sendDue o‘zi yuboradi
+  if (Date.parse(n.publishedAt) > Date.now()) return { ok: false, message: 'Yangilik sanasi hali kelmagan — belgilangan vaqtda kanalga avtomatik yuboriladi' }
   if (n.tgSentAt) return { ok: false, message: 'Bu yangilik kanalga allaqachon yuborilgan' }
   if (n.tgId && !n.tgMessageId) return { ok: false, message: 'Bu yangilik kanaldan olingan — qayta yuborilmaydi' }
   try {
@@ -164,14 +167,7 @@ async function send(payload: Payload, id: number): Promise<TgResult> {
     }
     // post kanalga ketdi — endi “yuborildi” belgisini yozamiz; bu bosqich xato bersa ham qayta yuborilmaydi
     try {
-      await payload.update({
-        collection: 'news',
-        id,
-        // _status: e'lon qilingan holicha qolsin (yangi versiya qoralama bo'lib qolmasin)
-        data: { _status: 'published', tgSentAt: new Date().toISOString(), tgMessageId: msg.message_id, ...(isMainChannel() ? { tgId: msg.message_id } : {}) },
-        overrideAccess: true,
-        context: { tgPost: true },
-      })
+      await yuborildi(payload, id, msg.message_id, isMainChannel())
     } catch (e) {
       sentUnsaved.set(id, msg.message_id)
       payload.logger.error(`[telegram] ${id} kanalga yuborildi (post ${msg.message_id}), lekin belgisi saqlanmadi: ${(e as Error).message}`)

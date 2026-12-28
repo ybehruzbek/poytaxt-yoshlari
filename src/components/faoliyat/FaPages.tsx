@@ -154,9 +154,8 @@ export async function EventsPage({ crumbs, annHref, locale = 'uz' }: { crumbs: R
                       </p>
                     </span>
                     <a
-                      href={TG(e.id)}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={e.href ?? TG(e.id)}
+                      {...(e.href ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
                       className="more-btn"
                     >
                       <More />

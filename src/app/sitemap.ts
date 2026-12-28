@@ -7,11 +7,15 @@ import { NAV } from '@/config/nav'
 import { getPress } from '@/lib/cms/axborot'
 import { getOtts } from '@/lib/cms/biz'
 import { getFaoliyat } from '@/lib/cms/faoliyat'
+import { saytda } from '@/lib/news'
 import type { Media } from '@/payload-types'
 
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 // RU va EN tarjimalari hali tayyor emas — xaritada faqat özbekça sahifalar
 const L = 'uz'
+
+/** Ro‘yxati hali e’lon qilinmagan sahifalar: mazmuni qo‘shilgach shu yerdan olib tashlanadi */
+const TAYYORLANMOQDA = ['/biz-haqimizda/boshlangich-tashkilotlar/harbiy']
 
 export const revalidate = 3600
 
@@ -26,6 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       for (const c of i.children ?? []) paths.add(c.href)
     }
   }
+  for (const p of TAYYORLANMOQDA) paths.delete(p)
   // içki sahifalar: har biri alohida qidiruv natijasi (masalan, “TATU yoshlar ittifoqi”); baza vaqtinça
   // mavjud bölmasa ham qolganlari qaytariladi
   // har sahifaning rasmlari ham xaritaga yoziladi — Google Rasmlar va natijadagi kiçik suratlar uçun
@@ -59,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const payload = await getPayload({ config })
     const news = await payload.find({
       collection: 'news',
-      where: { _status: { equals: 'published' } },
+      where: saytda(),
       select: { slug: true, updatedAt: true, image: true, gallery: true },
       limit: 5000,
       depth: 1,

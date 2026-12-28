@@ -38,7 +38,7 @@ export const POWERS: string[] = [
   'Rais va o‘rinbosarlarining yarim yillik va yillik hisobotlarini tinglaydi, ular o‘rtasida ish yo‘nalishlarini taqsimlaydi',
   'Ustuvor yo‘nalishlar bo‘yicha komissiya va ishchi guruhlar tuzadi',
   'Yillik ish rejasini tasdiqlaydi va uning bajarilishi haqidagi hisobotni tinglaydi',
-  'Ittifoqning umumlashtirilgan byudjetini tasdiqlaydi va ijrosini nazorat qiladi',
+  'Ittifoqning umumlashtirilgan budjetini tasdiqlaydi va ijrosini nazorat qiladi',
   'Ittifoq tuzilmalari, korxonalari va ommaviy axborot vositalarining tashkiliy tuzilmasini tasdiqlaydi',
   'Ittifoqning ichki me’yoriy hujjatlarini tasdiqlaydi',
   'Zarur hollarda navbatdagi Qurultoygacha rais va o‘rinbosarlarni saylaydi',
@@ -107,7 +107,7 @@ export const BODIES = [
       'Hududiy bo‘linmalar, korxonalar va OAV faoliyatini muvofiqlashtiradi',
       'Loyihalar, grant va tanlovlar bo‘yicha qarorlar qabul qiladi',
       'Xalqaro tashkilotlar bilan hamkorlik va delegatsiyalar masalalarini hal qiladi',
-      'Hududiy kengashlar byudjetlarini ko‘rib chiqadi',
+      'Hududiy kengashlar budjetlarini ko‘rib chiqadi',
     ],
   },
   {

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 
 import { type DirSlug, fmtDate, type Project, TG } from './types'
 import { More } from '@/components/site/MoreBtn'
+import { nbsp } from '@/lib/nbsp'
 import { dirProjects, dirTitle, type Faoliyat } from '@/lib/cms/faoliyat'
 
 const pad = (i: number) => String(i + 1).padStart(2, '0')
@@ -258,8 +259,8 @@ export function ResultsB({ f }: { f: Faoliyat }) {
         <div className="vb-dash">
           <div className="vb-dash-hero">
             <small>{R.label}</small>
-            <b>{hero.v}</b>
-            <span>{hero.t}</span>
+            <b>{nbsp(hero.v)}</b>
+            <span>{nbsp(hero.t)}</span>
             <a
               href={TG(R.post)}
               target="_blank"
@@ -274,8 +275,8 @@ export function ResultsB({ f }: { f: Faoliyat }) {
           <dl className="vb-dash-tiles">
             {rest.map((n) => (
               <div key={n.t}>
-                <dd>{n.v}</dd>
-                <dt>{n.t}</dt>
+                <dd>{nbsp(n.v)}</dd>
+                <dt>{nbsp(n.t)}</dt>
               </div>
             ))}
           </dl>
@@ -286,7 +287,7 @@ export function ResultsB({ f }: { f: Faoliyat }) {
               <h3>{y.y}</h3>
               <ul>
                 {y.items.map((it) => (
-                  <li key={it.text}>{it.text}</li>
+                  <li key={it.text}>{nbsp(it.text)}</li>
                 ))}
               </ul>
             </section>

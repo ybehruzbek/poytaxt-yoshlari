@@ -85,7 +85,7 @@ export const PROJECTS: Project[] = [
     period: '2023–2026',
     lead: 'Yoshlarning tahliliy va tanqidiy fikrlashini rivojlantiruvchi jamoaviy debat turnirining Toshkent shahar bosqichlari.',
     description:
-      'Turnir yoshlarni dolzarb masalalar ustida bahs yuritishga, o‘zgalar fikrini hurmat qilishga o‘rgatadi. 2023–2024-yillarda Kengash shahar miqyosida o‘yinlar tashkil etgan bo‘lsa, 2025–2026-yillarda oliy ta’lim muassasalari talabalari o‘rtasidagi “Munozara” respublika turnirining Toshkent shahar hududiy bosqichini o‘tkazdi. Respublika turniri Oliy ta’lim, fan va innovatsiyalar vazirligi, Talaba va o‘quvchilarning ijtimoiy faolligini oshirish markazi hamda Yoshlar ishlari agentligi bilan hamkorlikda tashkil etiladi.',
+      'Turnir yoshlarni dolzarb masalalar ustida bahs yuritishga, o‘zgalar fikrini hurmat qilishga o‘rgatadi. 2023–2024-yillarda Kengash shahar miqyosida o‘yinlar tashkil etgan bo‘lsa, 2025–2026-yillarda oliy ta’lim muassasalari talabalari o‘rtasidagi “Munozara” respublika turnirining Toshkent shahar hududiy bosqichini o‘tkazdi. Respublika turniri Ta’lim va ilm-fan vazirligi, Talaba va o‘quvchilarning ijtimoiy faolligini oshirish markazi hamda Yoshlar ishlari agentligi bilan hamkorlikda tashkil etiladi.',
     audience: 'Oliy ta’lim muassasalari talabalari, maktab o‘quvchilari (15–18 yosh)',
     partners: [
       'Ta’lim va ilm-fan vazirligi',
@@ -1397,7 +1397,7 @@ export const PROJECTS: Project[] = [
     period: '2023–2026',
     lead: '914-son qaror asosida faol a’zolarga OTTga imtiyozli qabul tavsiyanomasi va harbiy xizmatni o‘taganlarga kontraktning 35 foizini qoplash.',
     description:
-      'Vazirlar Mahkamasining 2017-yil 14-noyabrdagi 914-son qaroriga ko‘ra O‘zbekiston yoshlar ittifoqining faol a’zolari — sardorlar, boshlang‘ich tashkilot yetakchilari va tizim xodimlari OTTga imtiyozli qabul qilinadi. Kengash hujjatlarni qabul qiladi va tanlovning Toshkent shahar hududiy bosqichini o‘tkazadi. Muddatli harbiy xizmatni o‘tab, to‘lov-kontrakt asosida o‘qiyotgan talabalarning kontrakt summasining 35 foizi Ittifoq tomonidan qoplanadi, arizalar OTT boshlang‘ich tashkilot yetakchilari orqali qabul qilinadi.',
+      'Vazirlar Mahkamasining 2017-yil 14-noyabrdagi 914-son qaroriga ko‘ra O‘zbekiston yoshlar ittifoqining faol a’zolari — sardorlar, boshlang‘ich tashkilot yetakchilari va tizim xodimlari OTTga imtiyozli qabul qilinadi. Kengash hujjatlarni qabul qiladi va tanlovning Toshkent shahar hududiy bosqichini o‘tkazadi. Muddatli harbiy xizmatni o‘tab, qo‘mondonlik tavsiyanomasini olgan va to‘lov-kontrakt asosida o‘qiyotgan talabalarning kontrakt summasining 35 foizi Ittifoq tomonidan qoplanadi, arizalar OTT boshlang‘ich tashkilot yetakchilari orqali qabul qilinadi.',
     audience: 'Ittifoq sardorlari, yetakchilari va xodimlari; harbiy xizmatni o‘tagan talabalar',
     partners: [],
     results: [

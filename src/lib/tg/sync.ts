@@ -5,6 +5,8 @@
 import type { Payload } from 'payload'
 import sharp from 'sharp'
 
+import { otganTadbirlar } from './ustun'
+
 /** Suratni webp ga ögirib (eng köpi 2400 px) Media'ga yozadi */
 export async function toWebp(buf: Buffer): Promise<Buffer> {
   return sharp(buf, { limitInputPixels: 60_000_000, failOn: 'warning' })
@@ -18,16 +20,4 @@ export async function toWebp(buf: Buffer): Promise<Buffer> {
  * Sanasi ötib ketgan tadbirlar eʼlonlar bölimiga ötkaziladi (“Yaqin tadbirlar”da faqat kelgusi tadbirlar turadi).
  * Taymerdan (auto.ts) chaqiriladi; nechta o‘zgargani qaytariladi.
  */
-export async function expireEvents(payload: Payload): Promise<number> {
-  const res = await payload.find({
-    collection: 'news',
-    where: { and: [{ kind: { equals: 'tadbir' } }, { eventDate: { less_than: new Date().toISOString() } }] },
-    limit: 200,
-    depth: 0,
-    overrideAccess: true,
-  })
-  for (const d of res.docs) {
-    await payload.update({ collection: 'news', id: d.id, data: { kind: 'elon' }, overrideAccess: true })
-  }
-  return res.docs.length
-}
+export const expireEvents = (payload: Payload): Promise<number> => otganTadbirlar(payload)

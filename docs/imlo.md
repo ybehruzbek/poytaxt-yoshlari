@@ -26,6 +26,11 @@ Saytdagi **barcha o‘zbekcha yozuvlar** — sahifa matnlari, tugmalar, xabarlar
 
 - Faqat **“…”** (U+201C ochiluvchi, U+201D yopiluvchi): “Yoshlar kuni”, “Mard o‘g‘lon” mukofoti.
 - Ruscha **«…»** va nemischa **„…“** **ishlatilmaydi**.
+- To‘g‘ri qo‘shtirnoq jufti ("…") saqlanganda o‘zi “…” ga aylanadi; `pnpm imlo` ham ushlaydi.
+
+## Begona harflar
+
+- č, ı, İ o‘zbek alifbosida yo‘q: hook va `pnpm imlo:fix` ularni ch, i, I ga almashtiradi. Turkcha nomlar (TİKA, MÜSİAD, Türkiye Bursları) o‘z yozuvida qoladi.
 
 ## Atamalar
 

@@ -19,7 +19,7 @@ const ROOT = path.resolve(import.meta.dirname, '..')
 const FIX = process.argv.includes('--fix')
 /** Yangi alifbo harflari faqat matnda uchraydi (kod qiymatlari ASCII) — shuning uchun ular bor har bir satr
  * tekshiriladi; faqat bazadagi select qiymatlari (value), tip literallari va import yo'llari o'zgarmaydi */
-const YANGI_HARF = /[ÖöĞğŞşÇçʼ]/
+const YANGI_HARF = /[ÖöĞğŞşÇçʼČčıİ]/
 const isModuleOrValue = (n: ts.Node) => {
   for (let p: ts.Node | undefined = n.parent; p; p = p.parent) {
     if (ts.isImportDeclaration(p) || ts.isExportDeclaration(p) || ts.isLiteralTypeNode(p)) return true
@@ -101,6 +101,11 @@ for (const file of [...files(path.join(ROOT, 'src')), ...files(path.join(ROOT, '
   const edits: Array<{ start: number; end: number; text: string }> = []
 
   const visit = (n: ts.Node) => {
+    // sql`…` ichidagi "ustun" qo'shtirnog'i — SQL sintaksisi, matn emas
+    if (ts.isTaggedTemplateExpression(n) && /(^|\.)sql$/.test(n.tag.getText(sf))) {
+      if (ts.isTemplateExpression(n.template)) n.template.templateSpans.forEach((s) => visit(s.expression))
+      return
+    }
     let start = -1
     let end = -1
     if (ts.isJsxText(n)) {
@@ -142,7 +147,7 @@ for (const h of hits) console.log(`${h.file}:${h.line}\n  - ${h.from.slice(0, 16
 if (FIX) {
   console.log(`\n${hits.length} ta matn joriy alifboga o‘girildi.`)
 } else if (hits.length) {
-  console.log(`\n${hits.length} ta matnda yangi alifbo harfi yoki noto‘g‘ri apostrof bor. To‘g‘rilash: pnpm imlo:fix`)
+  console.log(`\n${hits.length} ta matnda yangi alifbo harfi, begona harf (č, ı, İ), noto‘g‘ri apostrof yoki to‘g‘ri qo‘shtirnoq bor. To‘g‘rilash: pnpm imlo:fix`) // imlo-ok: harf namunalari
   process.exit(1)
 } else {
   console.log('Imlo: hammasi joriy alifboda ✓')

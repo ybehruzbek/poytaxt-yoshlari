@@ -43,7 +43,7 @@ export const PHONES = [
 ]
 export const EMAIL = CONTACT.email
 /** Rasmiy poçta manzillari: Kengaş poçtasi va yoshkent.uz domenidagi poçta */
-export const EMAILS = [CONTACT.email, 'info@yoshkent.uz']
+export const EMAILS = [CONTACT.email]
 export const HOURS = {
   days: 'Dushanba — juma',
   time: '09:00 — 18:00',
@@ -72,7 +72,7 @@ export const LAW = {
   title: '“Jismoniy va yuridik shaxslarning murojaatlari to‘g‘risida”gi Qonun',
   href: 'https://lex.uz/uz/docs/-3336169',
   terms: [
-    { v: '15 kun', t: 'ičida ariza va shikoyatlar kelib tushgan kundan boshlab ko‘rib chiqiladi' },
+    { v: '15 kun', t: 'ichida ariza va shikoyatlar kelib tushgan kundan boshlab ko‘rib chiqiladi' },
     { v: '1 oygacha', t: 'qo‘shimcha tekshirish yoki hujjatlar talab etilsa, shuningdek takliflar ko‘rib chiqiladi' },
   ],
   types: [

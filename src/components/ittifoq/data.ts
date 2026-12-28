@@ -225,7 +225,7 @@ export const STRUCTURE = {
   } as Body,
   council: {
     t: 'Markaziy Kengash',
-    d: 'Qurultoylar oralig‘ida Ittifoqqa rahbarlik qiladi: Qurultoy qarorlari ijrosini ta’minlaydi, yillik ish reja va byudjetni tasdiqlaydi.',
+    d: 'Qurultoylar oralig‘ida Ittifoqqa rahbarlik qiladi: Qurultoy qarorlari ijrosini ta’minlaydi, yillik ish reja va budjetni tasdiqlaydi.',
     meta: ['Kamida 61 kishi', '5 yil muddatga', 'Har hududdan kamida 2 nafar yosh vakil'],
   } as Body,
   chair: {
@@ -240,7 +240,7 @@ export const STRUCTURE = {
   } as Body,
   audit: {
     t: 'Markaziy nazorat-taftish komissiyasi',
-    d: 'Ittifoqning markaziy nazorat organi: byudjet ijrosi va moliyaviy-xo‘jalik faoliyatini tekshiradi.',
+    d: 'Ittifoqning markaziy nazorat organi: budjet ijrosi va moliyaviy-xo‘jalik faoliyatini tekshiradi.',
     meta: ['Kamida 11 kishi', '5 yil muddatga', 'Qurultoyga hisobot beradi'],
   } as Body,
   /** 6.1–6.3: taşkiliy tuzilma (yuqoridan pastga) */
@@ -280,17 +280,17 @@ export const JOIN = {
     {
       band: '4.1',
       t: 'Ariza taqdim etish',
-      d: 'A’zolikka qabul qilinish uchun o‘qish yoki ish joyidagi Ittifoq boshlang‘ich tashkilotiga tegishli mazmundagi ariza taqdim etiladi.',
+      d: 'A’zolikka qabul qilinish uchun saytdagi “A’zo bo‘lish” sahifasida ariza to‘ldiriladi va Telegram hisobi tasdiqlanadi.',
     },
     {
-      band: '4.4',
-      t: 'Boshlang‘ich tashkilotda ko‘rib chiqish',
-      d: 'A’zolikka qabul qilish boshlang‘ich tashkilotning Umumiy yig‘ilishi, Kengash shakllantirilgan bo‘lsa — boshlang‘ich tashkilot Kengashining yig‘ilishi tomonidan amalga oshiriladi.',
+      band: '',
+      t: 'A’zolik guvohnomasi',
+      d: 'Ariza qabul qilingach, a’zolik guvohnomasi elektron shaklda beriladi. Guvohnoma olgan shaxs Ittifoqning to‘liq a’zosi hisoblanadi.',
     },
     {
-      band: '4.5',
-      t: 'Qaror yakuniy hisoblanadi',
-      d: 'Boshlang‘ich tashkilotning qabul qilish to‘g‘risidagi qarori yakuniy hisoblanadi va Ittifoqning yuqori organlari tomonidan tasdiqlanish talab qilinmaydi.',
+      band: '',
+      t: 'A’zolik bosqichlari',
+      d: 'Faol, Tashabbuskor va Peshqadam bosqichlari a’zoning arizasi asosida Kengash qarori bilan beriladi.',
     },
   ],
   /** 4.10-band */
@@ -324,7 +324,7 @@ export const JOIN = {
     'sud tomonidan muomalaga layoqatsiz deb topilganda yoki vafot etganda',
     'Ittifoq faoliyati tugatilganda',
   ],
-  cta: { t: 'Ittifoqqa a’zo bo‘lish', d: 'Ariza o‘qish yoki ish joyidagi Ittifoq boshlang‘ich tashkilotiga taqdim etiladi. Arizani saytda onlayn yuborish ham mumkin: Kengash uni tegishli boshlang‘ich tashkilotga yetkazadi.' },
+  cta: { t: 'Ittifoqqa a’zo bo‘lish', d: 'Ariza saytda onlayn to‘ldiriladi, a’zolik guvohnomasi elektron shaklda beriladi.' },
 }
 
 /** Rasmiy maʼlumotlar */
@@ -404,7 +404,7 @@ export const ORGS = {
     { t: 'Respublika yoshlar markazi', g: 'ijtimoiy', d: 'Hududlarda yoshlarning savodxonligini oshiradi, kasb-hunar va ijodiy yo‘nalishlardagi o‘quv to‘garaklarini tashkil etadi.', logo: '/img/tashkilotlar/yoshlarmarkazi.png' },
     { t: 'Ijtimoiy-huquqiy media markaz', g: 'ijtimoiy', d: 'Yoshlarning huquqiy ongi va madaniyatini yuksaltirishga qaratilgan media mahsulotlarni tayyorlaydi.', logo: '/img/tashkilotlar/mediamarkaz.png' },
     { t: 'O‘zbekiston yosh fermerlari kengashi', g: 'iqtisod', d: 'Yoshlar o‘rtasida fermerlik faoliyatini targ‘ib qiladi, ko‘p tarmoqli fermer xo‘jaliklarini rivojlantirishga ko‘maklashadi.', logo: '/img/tashkilotlar/fermerlar.png' },
-    { t: 'Imkoniyati cheklangan yoshlar va bolalar markazi', g: 'ijtimoiy', d: 'Imkoniyati cheklangan yoshlar va bolalarga teng imkoniyatlar yaratadi, ularga huquqiy, psixologik va pedagogik yordam ko‘rsatadi.', logo: '/img/tashkilotlar/imkoniyat.png' },
+    { t: 'Imkoniyati cheklangan yoshlar va bolalar markazi', g: 'ijtimoiy', d: 'Nogironligi bo‘lgan yoshlar va bolalarga teng imkoniyatlar yaratadi, ularga huquqiy, psixologik va pedagogik yordam ko‘rsatadi.', logo: '/img/tashkilotlar/imkoniyat.png' },
     { t: 'Yoshlar ijod saroyi', g: 'ijod', d: 'San’at merosini namoyish etuvchi ko‘rgazmalar, ijodiy tadbirlar va uchrashuvlar o‘tkaziladigan maskan.', logo: '/img/tashkilotlar/ijodsaroyi.png' },
     { t: 'Yosh huquqshunoslar kengashi', g: 'ijtimoiy', d: 'Sud-huquq islohotlarida yoshlarning ishtirokini kengaytiradi, yoshlarning huquq va qonuniy manfaatlarini himoya qiladi.', logo: '/img/tashkilotlar/huquqshunoslar.png' },
     { t: 'Respublika yosh olimlar kengashi', g: 'talim', d: 'Ilmiy tadqiqot olib borayotgan yosh olimlar va iqtidorli yoshlarni moddiy va ma’naviy jihatdan qo‘llab-quvvatlaydi.', logo: '/img/tashkilotlar/olimlar.png' },

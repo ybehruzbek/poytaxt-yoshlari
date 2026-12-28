@@ -95,7 +95,7 @@ export const CONTESTS: Contest[] = [
     who: 'Sun’iy intellekt yordamida video, animatsiya va boshqa ijodiy kontent yaratadigan yoshlar',
     prize: 'G‘olib va sovrindorlar tashkilotchilar tomonidan taqdirlanadi',
     deadline: '2026-11-18',
-    cycle: 'Ariza 2026-yil 18-noyabr soat 18:00gacha Telegram-bot orqali',
+    cycle: '2026-yilda ariza 18-noyabrgacha qabul qilingan; navbatdagi muddat tashkilotchi tomonidan e’lon qilinadi',
     text: 'Ariza @bellashailik_bot Telegram-boti orqali to‘ldiriladi va ijodiy ish yuklanadi. Tanlov sun’iy intellekt texnologiyalaridan ijodiy faoliyatda samarali foydalanayotgan iqtidorli yoshlarni aniqlash maqsadida o‘tkaziladi.',
     url: 'https://infoedu.uz/bellashailik-tanlovi-ariza-18-noyabr',
     source: 'infoedu.uz',

@@ -35,7 +35,7 @@ export function YnList({ items, L }: { items: YnItem[]; L: string }) {
               <h2 className="yn-kicker">{cat === 'all' ? 'Asosiy yangilik' : lead.categoryLabel}</h2>
               <article className={`yn-a3-lead${tikmi(lead.nisbat) ? ' tik' : ''}`}>
                 <Link href={href(lead)}>
-                  <Img it={lead} />
+                  <Img it={lead} sizes="(max-width: 1100px) 92vw, 860px" birinchi />
                   <div className="yn-a3-lead-bd">
                     <div className="yn-meta">
                       <Chip it={lead} />

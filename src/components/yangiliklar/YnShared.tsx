@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
 import { More } from '@/components/site/MoreBtn'
-import { Shakl } from '@/components/site/Shakl'
 
 import type { YnItem } from './data'
+import { Rasm } from './Rasm'
 
 /** Turkum yorliği (rangli kapsula) */
 export function Chip({ it }: { it: YnItem }) {
@@ -11,8 +11,8 @@ export function Chip({ it }: { it: YnItem }) {
 }
 
 /** Rasm o‘z shaklida (kesilmaydi) */
-export function Img({ it, className = '' }: { it: YnItem; className?: string }) {
-  return <Shakl src={it.image} alt={it.imageAlt} nisbat={it.nisbat} className={`yn-img ${className}`} />
+export function Img({ it, sizes = '(max-width: 560px) 92vw, 300px', birinchi }: { it: YnItem; sizes?: string; birinchi?: boolean }) {
+  return <Rasm src={it.image} eni={it.eni} alt={it.imageAlt} nisbat={it.nisbat} sizes={sizes} birinchi={birinchi} className="yn-img" />
 }
 
 /** Vaqt yozuvi: “Bugun, 10:00” yoki “5-noyabr, 10:00” */

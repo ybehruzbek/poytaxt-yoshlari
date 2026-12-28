@@ -1,3 +1,5 @@
+import type { Where } from 'payload'
+
 import type { Media, News } from '@/payload-types'
 
 /** Bosh sahifadagi yangilik kartasi uchun yengil ma'lumot (server va brauzerda bir xil ishlatiladi). */
@@ -15,6 +17,8 @@ export type NewsCard = {
   imageAlt: string
   /** rasm nisbati (eni / bo‘yi) — saytda rasm yuklangan shaklida ko‘rinadi */
   nisbat: number
+  /** rasm faylining eni (px): brauzerga kichik nusxalar ro‘yxatini tuzish uchun */
+  eni?: number
 }
 
 const CATEGORY_LABEL: Record<News['category'], string> = {
@@ -65,14 +69,50 @@ export function toNewsCard(doc: News): NewsCard {
     date: formatDateUz(doc.publishedAt),
     dateISO: doc.publishedAt,
     image: img?.sizes?.hero?.url || img?.url || '', // kesilmagan, 1600 px gaça (kesilgan 800×500 nusxa xira körinadi)
-    imageAlt: img?.alt || '',
+    imageAlt: altMatn(img, doc.title),
     nisbat: nisbatOf(img),
+    eni: eniOf(img),
   }
 }
 
 /** rasmning asl nisbati; o‘lchami yozilmagan bo‘lsa — plakat shabloni nisbati */
 export const nisbatOf = (m: Pick<Media, 'width' | 'height'> | null | undefined) =>
   m?.width && m.height ? Math.round((m.width / m.height) * 10000) / 10000 : 1.4142
+
+/** saytda beriladigan nusxaning (hero yoki asl fayl) eni */
+export const eniOf = (m: Media | null | undefined) => (m?.sizes?.hero?.url ? m.sizes.hero.width : m?.width) ?? undefined
+
+const harflar = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
+/** Telefon va dasturlar beradigan nomlar: “photo 2026 12 24 11 41 39”, “IMG 1234”, “18 (3)” */
+const FAYL_NOMI = /^(?:(?:photo|img|image|dsc|pxl|screenshot|rasm)[\s\d()_.:-]*\d[\s\d()_.:-]*(?:removebg preview)?|[\s\d()_.:-]+)$/i
+
+/**
+ * Surat tavsifi (alt). Yuklanganda fayl nomidan olingan tavsif suratda nima borligini aytmaydi —
+ * uning o‘rniga yangilik sarlavhasi beriladi.
+ */
+export function altMatn(m: Pick<Media, 'alt' | 'filename'> | null | undefined, sarlavha: string): string {
+  const alt = m?.alt?.trim() ?? ''
+  if (!alt || FAYL_NOMI.test(alt)) return sarlavha
+  return m?.filename && harflar(alt) === harflar(m.filename.replace(/\.[a-z0-9]+$/i, '')) ? sarlavha : alt
+}
+
+/** Rasm xizmati (next/image) beradigan nusxalar eni — next.config.ts dagi ruxsat etilgan o‘lchamlardan */
+const NUSXA_ENI = [256, 560, 828, 1080]
+/** Kesilmagan kichik nusxa manzili */
+export const nusxa = (url: string, w: number) => `/_next/image?url=${encodeURIComponent(url)}&w=${w}&q=75`
+/** srcset: kichik nusxalar va to‘liq fayl. Eni noma’lum yoki tashqi rasmda — yo‘q (brauzer `src` ni oladi) */
+export function nusxalar(url: string, eni?: number): string | undefined {
+  if (!eni || !url.startsWith('/api/media/file/')) return undefined
+  return [...NUSXA_ENI.filter((w) => w < eni).map((w) => `${nusxa(url, w)} ${w}w`), `${url} ${eni}w`].join(', ')
+}
+
+/**
+ * Saytda ko‘rinadigan yangilik sharti: e’lon qilingan va sanasi kelgan. Kelajak sanaga qo‘yilgan yangilik vaqti
+ * kelguncha hech qayerda chiqmaydi. Har so‘rovda chaqiriladi — vaqt bir marta hisoblanib qolmasin.
+ */
+export const saytda = (hozir = new Date()): Where => ({
+  and: [{ _status: { equals: 'published' } }, { publishedAt: { less_than_equal: hozir.toISOString() } }],
+})
 
 /** Bir sahifada nechta yangilik olinadi: 1 ta asosiy + 4 ta yon karta */
 export const NEWS_PAGE_SIZE = 5

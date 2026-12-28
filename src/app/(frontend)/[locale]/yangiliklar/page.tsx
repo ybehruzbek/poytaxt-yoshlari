@@ -6,7 +6,7 @@ import { toYnItems } from '@/components/yangiliklar/data'
 import { YangiliklarPage } from '@/components/yangiliklar/YangiliklarPage'
 import type { Locale } from '@/i18n/config'
 import type { News } from '@/payload-types'
-import { NEWS_AND_GREETINGS, NEWS_CARD_SELECT, toNewsCard } from '@/lib/news'
+import { NEWS_AND_GREETINGS, NEWS_CARD_SELECT, saytda, toNewsCard } from '@/lib/news'
 
 import '../../yangiliklar.css'
 import { sahifaMeta } from '@/lib/seo'
@@ -26,7 +26,7 @@ export default async function YangiliklarRoute(props: { params: Promise<{ locale
     select: NEWS_CARD_SELECT,
     sort: '-publishedAt',
     depth: 1,
-    where: { and: [{ _status: { equals: 'published' } }, NEWS_AND_GREETINGS] },
+    where: { and: [saytda(), NEWS_AND_GREETINGS] },
   })
   const items = toYnItems(res.docs.map((d) => toNewsCard(d as News)))
 

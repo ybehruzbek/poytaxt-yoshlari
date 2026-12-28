@@ -77,6 +77,8 @@ const HIMOYA = new RegExp(
     String.raw`@[\w.]+`,
     String.raw`\b[\w-]+(?:\.[\w-]+)*\.(?:uz|com|org|net|ru|me|io|gov)\b`,
     String.raw`\b(?:${XORIJIY.join('|')})\b`,
+    // turkcha nomlar o‘z yozuvida qoladi (İ, ı)
+    'TİKA|MÜSİAD|Türkiye Bursları',
   ].join('|'),
   'g',
 )
@@ -127,6 +129,14 @@ export function eskiLotin(text: string): string {
  *   Yangi alifbo harflari (Ö Ğ Ş Ç, ʼ) joriy shaklga qaytariladi; ' ʻ ` ´ belgilari to'g'rilanadi.
  */
 const JORIY_RULES: Array<[RegExp, string]> = [
+  // o‘zbek alifbosida yo‘q o‘xshash harflar: č ı İ (boshqa klaviatura yoki dasturdan ko‘chirilganda tushib qoladi)
+  [/Č(?=\p{Lu})|(?<=\p{Lu})Č/gu, 'CH'],
+  [/Č/g, 'Ch'],
+  [/č/g, 'ch'],
+  [/İ/g, 'I'],
+  [/ı/g, 'i'],
+  // to‘g‘ri qo‘shtirnoq jufti: "Matn" → “Matn” (15" kabi o‘lchov belgisi juftsiz — tegilmaydi)
+  [/(?<=^|[\s([—–-])"(?=[\p{L}\p{N}])([^"\n<>]*[^"\s<>])"(?=$|[\s.,;:!?)\]—–-]|\p{Ll})/gmu, '\u201C$1\u201D'],
   [new RegExp('([OoGg])' + APOS, 'g'), '$1‘'],
   // harf orasidagi qolgan apostroflar — tutuq (’)
   [new RegExp(`(?<=\\p{L})(?<![OoGg])${APOS}(?=\\p{L})`, 'gu'), '’'],

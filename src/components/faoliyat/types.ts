@@ -101,4 +101,6 @@ export type Announce = {
   h?: number
   /** saytdagi töliq maqola */
   href?: string
+  /** muddati o‘tgan e’lon yorlig‘i: “Yakunlangan” yoki “Arxiv” */
+  belgi?: string
 }

@@ -51,7 +51,7 @@ Har bir bölim tepasida u saytning qaysi sahifasiga tegişli ekani yozilgan.
 
 **Tartib.** Hamkorlar, OTTlar, savollar, grantlar va boşqa röyxatlarda qatorni çap tomondagi belgi orqali sudrab, saytdagi tartibni özgartiriş mumkin.
 
-**Imlo.** Matn eski yozuvda kiritilsa ham saqlanişda yangi alifboga (Ö, Ğ, Ş, Ç, tutuq belgisi ʼ) va “…” qöştirnoqlariga avtomatik ögiriladi. Havolalar, poçta manzillari va sahifa manzillari özgarmaydi.
+**Imlo.** Matn saqlanganda joriy lotin alifbosiga (o‘, g‘, sh, ch, tutuq belgisi ’) va “…” qo‘shtirnoqlariga avtomatik o‘tkaziladi. Havolalar, poçta manzillari va sahifa manzillari özgarmaydi.
 
 ## 5. Rasmlar va fayllar
 

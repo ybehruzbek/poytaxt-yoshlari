@@ -5,7 +5,7 @@ import { cache } from 'react'
 
 import config from '@payload-config'
 import type { Locale } from '@/i18n/config'
-import { CATEGORY_TONE, NEWS_AND_GREETINGS, nisbatOf, toNewsCard } from '@/lib/news'
+import { altMatn, CATEGORY_TONE, eniOf, NEWS_AND_GREETINGS, NEWS_CARD_SELECT, nisbatOf, saytda, toNewsCard } from '@/lib/news'
 import type { Author, Media, News } from '@/payload-types'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
 import { Article, type ArticleData, type MiniNews } from '@/components/yangiliklar/Article'
@@ -33,7 +33,7 @@ const getNews = cache(async (slug: string, locale: Locale) => {
     locale,
     depth: 2,
     limit: 1,
-    where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
+    where: { and: [{ slug: { equals: slug } }, saytda()] },
   })
   return res.docs[0] ?? null
 })
@@ -82,12 +82,12 @@ export default async function NewsPage(props: Props) {
 
   // öxşaş (şu turkumdan) va sönggi yangiliklar, baho va reaksiyalar — bir vaqtda söraladi
   const payload = await getPayload({ config })
-  const base = { collection: 'news' as const, locale, depth: 1, sort: '-publishedAt' }
+  const base = { collection: 'news' as const, locale, depth: 1, sort: '-publishedAt', select: NEWS_CARD_SELECT }
   const [rating, reactions, same, last] = await Promise.all([
     ratingStats(doc.id),
     reactionCounts(doc.id),
-    payload.find({ ...base, limit: 3, where: { and: [{ _status: { equals: 'published' } }, { category: { equals: doc.category } }, { id: { not_equals: doc.id } }, NEWS_AND_GREETINGS] } }),
-    payload.find({ ...base, limit: 7, where: { and: [{ _status: { equals: 'published' } }, { id: { not_equals: doc.id } }, NEWS_AND_GREETINGS] } }),
+    payload.find({ ...base, limit: 3, where: { and: [saytda(), { category: { equals: doc.category } }, { id: { not_equals: doc.id } }, NEWS_AND_GREETINGS] } }),
+    payload.find({ ...base, limit: 7, where: { and: [saytda(), { id: { not_equals: doc.id } }, NEWS_AND_GREETINGS] } }),
   ])
 
   const a: ArticleData = {
@@ -98,7 +98,8 @@ export default async function NewsPage(props: Props) {
     dateISO: card.dateISO,
     readMin: Math.max(1, Math.round(total / 180)),
     hero: img?.sizes?.hero?.url || img?.url || card.image,
-    heroAlt: img?.alt || card.imageAlt,
+    heroAlt: card.imageAlt,
+    heroEni: card.eni,
     heroNisbat: card.nisbat,
     caption: doc.imageCaption,
     excerpt: doc.excerpt,
@@ -106,7 +107,7 @@ export default async function NewsPage(props: Props) {
     gallery: (doc.gallery ?? [])
       .map((g) => media(g as News['image']))
       .filter((m): m is Media => !!m)
-      .map((m) => ({ url: m.sizes?.hero?.url || m.url || '', alt: m.alt || '', nisbat: nisbatOf(m) }))
+      .map((m) => ({ url: m.sizes?.hero?.url || m.url || '', alt: altMatn(m, doc.title), nisbat: nisbatOf(m), eni: eniOf(m) }))
       .filter((g) => g.url),
     source: doc.source,
     url: `/${locale}/yangiliklar/${slug}`,
@@ -123,9 +124,9 @@ export default async function NewsPage(props: Props) {
     tagHref: (t: string) => `/${locale}/yangiliklar/teg/${encodeURIComponent(t)}`,
   }
 
-  const mini = (n: News): MiniNews => {
-    const c = toNewsCard(n)
-    return { href: `/${locale}/yangiliklar/${c.slug}`, title: c.title, date: toYnItem(c, 0).long, image: c.image, nisbat: c.nisbat, catLabel: c.categoryLabel, tone: CATEGORY_TONE[c.category] }
+  const mini = (n: (typeof last.docs)[number]): MiniNews => {
+    const c = toNewsCard(n as News)
+    return { href: `/${locale}/yangiliklar/${c.slug}`, title: c.title, date: toYnItem(c, 0).long, image: c.image, nisbat: c.nisbat, eni: c.eni, catLabel: c.categoryLabel, tone: CATEGORY_TONE[c.category] }
   }
   // turkumda 3 ta bölmasa — sönggilari bilan töldiriladi
   const related = [...same.docs, ...last.docs.filter((n) => !same.docs.some((x) => x.id === n.id))].slice(0, 3).map(mini)

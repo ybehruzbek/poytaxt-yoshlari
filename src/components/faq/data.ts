@@ -23,7 +23,7 @@ export type Faq = {
   q: string
   /** javob xatboşilari */
   a: string[]
-  /** javob ičidagi röyxat */
+  /** javob ichidagi röyxat */
   li?: string[]
   /** batafsil sahifa (til prefiksisiz yöl) */
   more?: { href: string; label: string }
@@ -46,11 +46,11 @@ export const FAQ: Faq[] = [
     id: 'qanday-azo-bolaman',
     cat: 'azolik',
     q: 'Ittifoqqa a’zo bo‘lish tartibi qanday?',
-    a: ['Ariza o‘qish yoki ish joyidagi Ittifoq boshlang‘ich tashkilotiga taqdim etiladi.'],
+    a: ['Ariza saytdagi “A’zo bo‘lish” sahifasida to‘ldiriladi va Telegram hisobi tasdiqlanadi.'],
     li: [
-      'Arizani boshlang‘ich tashkilotning Umumiy yig‘ilishi yoki, Kengash shakllantirilgan bo‘lsa, boshlang‘ich tashkilot Kengashi ko‘rib chiqadi.',
-      'Qabul qilish to‘g‘risidagi qaror yakuniy hisoblanadi, yuqori organlar tasdig‘i talab qilinmaydi.',
-      'Boshlang‘ich tashkilot aniqlanmagan hollarda ariza saytdagi “A’zo bo‘lish” shakli orqali Kengashga yuborilishi mumkin.',
+      'Ariza qabul qilingach, a’zolik guvohnomasi elektron shaklda beriladi va arizachi Ittifoqning to‘liq a’zosi hisoblanadi.',
+      'Ma’lumotlarni qo‘shimcha tekshirish zarur bo‘lsa, natija Telegram orqali ma’lum qilinadi.',
+      'Faol, Tashabbuskor va Peshqadam bosqichlari a’zoning arizasi asosida Kengash qarori bilan beriladi.',
     ],
     more: { href: '/biz-haqimizda/ittifoq#azo-bolish', label: 'A’zolik tartibi' },
   },
@@ -104,7 +104,7 @@ export const FAQ: Faq[] = [
     li: [
       '“O‘zbekiston belgisi” ko‘krak nishoni — Markaziy Kengash qarori bilan;',
       'oliy ta’limning pedagogika yo‘nalishlariga test sinovlarisiz, davlat granti asosida qabul uchun tavsiyanoma;',
-      'harbiy xizmatdan keyin kontrakt asosida o‘qiyotgan talabalar uchun kontrakt summasining 35 foizini to‘lab berish;',
+      'muddatli harbiy xizmatni o‘tab, qo‘mondonlik tavsiyanomasini olgan va kontrakt asosida o‘qiyotgan talabalar uchun kontrakt summasining 35 foizini to‘lab berish;',
       'sudda javob berayotgan yoshlar uchun Ittifoq kafilligi.',
     ],
     more: { href: '/biz-haqimizda/ittifoq#mukofotlar', label: 'Mukofot va imtiyozlar' },
@@ -187,7 +187,7 @@ export const FAQ: Faq[] = [
     cat: 'murojaat',
     q: 'Murojaatlar qanday muddatda ko‘rib chiqiladi?',
     a: [
-      `${LAW.title}ning 28-moddasiga ko‘ra ariza va shikoyatlar kelib tushgan kundan boshlab 15 kun ičida, qo‘shimcha tekshirish yoki hujjatlar talab etilsa, bir oygacha muddatda ko‘rib chiqiladi. Takliflar bir oygacha muddatda ko‘rib chiqiladi.`,
+      `${LAW.title}ning 28-moddasiga ko‘ra ariza va shikoyatlar kelib tushgan kundan boshlab 15 kun ichida, qo‘shimcha tekshirish yoki hujjatlar talab etilsa, bir oygacha muddatda ko‘rib chiqiladi. Takliflar bir oygacha muddatda ko‘rib chiqiladi.`,
     ],
     more: { href: '/boglanish/murojaat', label: 'Elektron murojaat' },
   },

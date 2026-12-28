@@ -125,7 +125,7 @@ export const PARTNERS: Partner[] = [
   },
   {
     k: 'ichki-ishlar-vazirligi',
-    name: 'O‘zbekiston Respublikasi Ički ishlar vazirligi',
+    name: 'O‘zbekiston Respublikasi Ichki ishlar vazirligi',
     group: 'huquq',
     dirs: ['profilaktika', 'kafillik'],
     logo: '/img/hamkorlar/iiv.webp',
@@ -252,12 +252,12 @@ export const PARTNERS: Partner[] = [
   },
   {
     k: 'x-nam',
-    name: 'Qoshilmaslik harakati yoshlar tashkiloti',
+    name: 'Qo‘shilmaslik harakati yoshlar tashkiloti',
     group: 'xalqaro',
     dirs: ['xalqaro'],
     region: 'bmt',
     logo: '/img/hamkorlar/x-nam.webp',
-    what: 'Qoshilmaslik harakatiga a’zo davlatlar yoshlari bilan muloqot, xalqaro yoshlar tadbirlarida ishtirok etish yo‘nalishida hamkorlik qilinadi.',
+    what: 'Qo‘shilmaslik harakatiga a’zo davlatlar yoshlari bilan muloqot, xalqaro yoshlar tadbirlarida ishtirok etish yo‘nalishida hamkorlik qilinadi.',
   },
   {
     k: 'x-tika',
@@ -574,7 +574,7 @@ export const PARTNERS: Partner[] = [
   },
   {
     k: 'uza',
-    name: 'O‘zbekiston Milliy axborot agentligi (UzA)',
+    name: 'O‘zbekiston Milliy axborot agentligi (O‘zA)',
     group: 'oav',
     dirs: ['axborot'],
     logo: '/img/hamkorlar/uza.webp',
@@ -761,7 +761,7 @@ export const PARTNERS: Partner[] = [
     logo: '/img/hamkorlar/agmk.webp',
     site: 'https://agmk.uz',
     domain: 'agmk.uz',
-    what: 'Kombinatdagi yosh ishchi va mutaxassislarning kasbiy rivojlanishi, ijtimoiy faolligi va bosh vaqtini mazmunli tashkil etish yo‘nalishlarida hamkorlik qilinadi.',
+    what: 'Kombinatdagi yosh ishchi va mutaxassislarning kasbiy rivojlanishi, ijtimoiy faolligi va bo‘sh vaqtini mazmunli tashkil etish yo‘nalishlarida hamkorlik qilinadi.',
   },
   {
     k: 'uztelecom',

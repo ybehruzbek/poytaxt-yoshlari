@@ -82,28 +82,28 @@ export const SAHIFA: Record<string, Matn> = {
     d: 'Yoshlar uchun tanlovlar, ro‘yxatdan o‘tish, chellenjlar va tadbirlar haqidagi so‘nggi e’lonlar — Yoshlar ittifoqi Toshkent shahar hududiy Kengashi.',
   },
   '/faoliyat/grantlar': {
-    t: 'Yoshlar uchun grantlar 2026: startap, ilm-fan, ta’lim va xalqaro dasturlar',
-    d: 'O‘zbekistonlik yoshlar uchun grantlar 2026: startap, ilm-fan, ta’lim, ijtimoiy loyihalar, madaniyat va xalqaro dasturlar — miqdori, shartlari va ariza muddatlari.',
+    t: 'Yoshlar uchun grantlar: startap, ilm-fan, ta’lim va xalqaro dasturlar',
+    d: 'O‘zbekistonlik yoshlar uchun grantlar: startap, ilm-fan, ta’lim, ijtimoiy loyihalar, madaniyat va xalqaro dasturlar — miqdori, shartlari va ariza muddatlari.',
   },
   '/faoliyat/stipendiyalar': {
-    t: 'Stipendiyalar 2026: Prezident stipendiyasi, nomdor va xorijiy stipendiyalar',
+    t: 'Stipendiyalar: Prezident stipendiyasi, nomdor va xorijiy stipendiyalar',
     d: 'Prezident stipendiyasi, nomdor davlat stipendiyalari va xorijda o‘qish uchun stipendiyalar: kimlarga beriladi, miqdori, imtiyozlari va ariza topshirish muddatlari.',
   },
   '/faoliyat/tanlovlar': {
-    t: 'Yoshlar uchun tanlovlar 2026: respublika va xalqaro tanlovlar',
-    d: 'Yoshlar va talabalar uchun tanlovlar 2026: ilm-fan, madaniyat, san’at, adabiyot, tibbiyot, sport va raqamli ijod sohalarida — shartlari, mukofotlari va muddatlari.',
+    t: 'Yoshlar uchun tanlovlar: respublika va xalqaro tanlovlar',
+    d: 'Yoshlar va talabalar uchun tanlovlar: ilm-fan, madaniyat, san’at, adabiyot, tibbiyot, sport va raqamli ijod sohalarida — shartlari, mukofotlari va muddatlari.',
   },
   '/faoliyat/davlat-mukofotlari': {
     t: 'Zulfiya mukofoti, Mard o‘g‘lon, Kelajak bunyodkori: shartlari va nizomi',
     d: '“Zulfiya” mukofoti, “Mard o‘g‘lon” davlat mukofoti, “Kelajak bunyodkori” medali va “Ilg‘or ijodkor”: kimlarga beriladi, shartlari, hujjat topshirish tartibi va nizomlari.',
   },
   '/faoliyat/imtiyozlar': {
-    t: 'Yoshlar va talabalar uchun imtiyozlar 2026: ijara, kontrakt, kredit',
+    t: 'Yoshlar va talabalar uchun imtiyozlar: ijara, kontrakt, kredit',
     d: 'Yoshlar uchun imtiyozlar: talabalar ijarasi kompensatsiyasi, kontrakt to‘lovini qoplash, imtiyozli ta’lim krediti, Yoshlar daftari va boshqalar — miqdori va shartlari.',
   },
   '/faoliyat/volontyorlik': {
     t: 'Volontyorlik: volontyor bo‘lish tartibi, turlari va qonun',
-    d: 'Volontyorlik nima, uning turlari va yo‘nalishlari, volontyor bo‘lish tartibi, onlayn ariza, sertifikat hamda volontyorlik faoliyati to‘g‘risidagi qonun bo‘yicha huquq va majburiyatlar.',
+    d: 'Volontyorlik nima, uning turlari va yo‘nalishlari, volontyor bo‘lish tartibi, onlayn ariza, volontyor guvohnomasi hamda volontyorlik faoliyati to‘g‘risidagi qonun bo‘yicha huquq va majburiyatlar.',
   },
   '/faoliyat/natijalar': {
     t: 'Yoshlar ittifoqi Toshkent: natijalar va hisobotlar',

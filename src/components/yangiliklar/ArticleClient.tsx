@@ -4,6 +4,7 @@
 import { useEffect, useState, useSyncExternalStore, useTransition, type CSSProperties } from 'react'
 
 import { SHABLON } from '@/components/site/Shakl'
+import { nusxa, nusxalar } from '@/lib/news'
 
 import {
   type ReactionCounts,
@@ -223,7 +224,7 @@ export function RateStars({ newsId, initial }: { newsId: number; initial: Rating
   )
 }
 
-type Slide = { url: string; alt: string; nisbat?: number }
+type Slide = { url: string; alt: string; nisbat?: number; eni?: number }
 
 /**
  * Maqola suratlari bitta joyda almaşib turadi: 6 soniyada avtomatik (siçqonça ustida yoki fokusda töxtaydi),
@@ -266,11 +267,14 @@ export function Slider({ slides, caption }: { slides: Slide[]; caption?: string 
         {slides.map((s, k) => (
           <img
             key={s.url}
+            sizes="(max-width: 1100px) 92vw, 860px"
+            srcSet={nusxalar(s.url, s.eni)}
             src={s.url}
             alt={s.alt}
             className={k === i ? 'on' : undefined}
             aria-hidden={k !== i}
             loading={k === 0 ? 'eager' : 'lazy'}
+            fetchPriority={k === 0 ? 'high' : undefined}
             decoding="async"
             style={{ '--r': nisbat(s) } as CSSProperties}
             onLoad={(e) => {
@@ -318,7 +322,7 @@ export function Slider({ slides, caption }: { slides: Slide[]; caption?: string 
               aria-current={k === i}
               onClick={() => go(k)}
             >
-              <img src={s.url} alt="" loading="lazy" />
+              <img src={s.eni ? nusxa(s.url, 256) : s.url} alt="" loading="lazy" decoding="async" />
             </button>
           ))}
         </div>

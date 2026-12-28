@@ -116,7 +116,7 @@ export const DEPTS: Dept[] = [
     room: '10-xona',
     tasks: [
       'Moliya-buxgalteriya faoliyatini qonunchilik va Ittifoq Ustavi asosida tashkil qiladi',
-      'Yillik byudjet va xarajatlar smetasi loyihalarini tayyorlaydi, ijrosini ta’minlaydi',
+      'Yillik budjet va xarajatlar smetasi loyihalarini tayyorlaydi, ijrosini ta’minlaydi',
       'Ish haqi va unga tenglashtirilgan to‘lovlarning o‘z vaqtida to‘lanishini ta’minlaydi',
       'Byudjetdan tashqari mablag‘lar jalb qilish imkoniyatlarini izlaydi',
     ],
@@ -223,10 +223,10 @@ export const CONTACT = {
   map: 'https://yandex.uz/maps/?text=Toshkent%2C%20Universitet%20ko%27chasi%2C%204',
   phone: '+998 71 246-10-70',
   phoneHref: 'tel:+998712461070',
-  email: 'poytaxtyoshlari.yi@gmail.com',
+  email: 'info@yoshkent.uz',
   hours: 'Dushanba — juma · 09:00 — 18:00',
   socials: [
-    { net: 'Telegram', handle: '@Poytaxtyoshlari_yi', href: 'https://t.me/poytaxtyoshlari_yi' },
+    { net: 'Telegram', handle: '@poytaxtyoshlari_yi', href: 'https://t.me/poytaxtyoshlari_yi' },
     { net: 'Instagram', handle: '@yoshlar.uzb', href: 'https://www.instagram.com/yoshlar.uzb/' },
     {
       net: 'Facebook',

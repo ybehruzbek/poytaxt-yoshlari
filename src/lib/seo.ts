@@ -18,6 +18,9 @@ export const lotin = (s: string | null | undefined) => (s ? eskiLotin(s) : '')
 /** “Sarlavha | Yoshlar ittifoqi Toshkent” */
 export const sarlavha = (t: string) => `${t} | ${BREND}`
 
+/** Ulashish kartasining umumiy qismi: sahifadagi openGraph layout'dagini to‘liq almashtiradi, shuning uchun har birida takrorlanadi */
+const OG = { type: 'website', siteName: NOM, locale: 'uz_UZ', images: [{ url: '/og.jpg', width: 1200, height: 630, alt: NOM }] } satisfies Metadata['openGraph']
+
 /** Menyu sahifasining metamaʼlumoti: sarlavha, tavsif, yagona manzil va ulaşiş kartasi */
 export function sahifaMeta(path: string): Metadata {
   const m = SAHIFA[path]
@@ -27,7 +30,7 @@ export function sahifaMeta(path: string): Metadata {
     title: { absolute: title },
     description: m.d,
     alternates: { canonical: `/uz${path}` },
-    openGraph: { title, description: m.d, url: `/uz${path}` },
+    openGraph: { ...OG, title, description: m.d, url: `/uz${path}` },
   }
 }
 
@@ -37,19 +40,21 @@ export function bashMeta(): Metadata {
     title: { absolute: BOSH.t },
     description: BOSH.d,
     alternates: { canonical: '/uz' },
-    openGraph: { title: BOSH.t, description: BOSH.d, url: '/uz' },
+    openGraph: { ...OG, title: BOSH.t, description: BOSH.d, url: '/uz' },
   }
 }
 
 /** Içki sahifa (yangilik, loyiha, OTT…): CMS dagi matn joriy lotinga ögiriladi */
 export function ichkiMeta(o: { title: string; description?: string | null; path: string }): Metadata {
-  const title = sarlavha(lotin(o.title))
+  // uzun sarlavhaga brend qo‘shilmaydi: qidiruv natijasida baribir kesiladi
+  const t = lotin(o.title)
+  const title = t.length > 60 ? t : sarlavha(t)
   const description = lotin(o.description) || undefined
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: o.path },
-    openGraph: { title, description, url: o.path },
+    openGraph: { ...OG, title, description, url: o.path },
   }
 }
 

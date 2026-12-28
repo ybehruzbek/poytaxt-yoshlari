@@ -163,7 +163,7 @@ export const YEARS: Array<{ y: string; items: Fact[] }> = [
     y: '2023',
     items: [
       {
-        text: 'Faol a’zo bo‘lgan 387 nafar talabaga kontrakt summasining 35 foizi — 1 mlrd 497 mln 762 ming so‘m miqdoridagi sertifikat topshirildi.',
+        text: '387 nafar talabaga kontrakt summasining 35 foizi — 1 mlrd 497 mln 762 ming so‘m miqdoridagi sertifikat topshirildi.',
         post: 170,
       },
       {

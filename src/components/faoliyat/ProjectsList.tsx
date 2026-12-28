@@ -87,9 +87,8 @@ export function ProjectsList({
           >
             <img src={p.cover} alt="" loading="lazy" />
             <span className="vc-mag-t">
-              <small>
-                {title(p.dir)} · {STATUS[p.status]}
-              </small>
+              <em>{STATUS[p.status]}</em>
+              <small>{title(p.dir)}</small>
               <strong>{p.title}</strong>
               {i === 0 && <span>{p.lead}</span>}
             </span>

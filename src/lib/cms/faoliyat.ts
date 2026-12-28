@@ -6,6 +6,7 @@ import { cache } from 'react'
 import config from '@payload-config'
 import type { Direction, DirSlug, Ev, Fact, Project, ProjectStatus } from '@/components/faoliyat/types'
 
+import { getYaqinTadbirlar } from './tadbirlar'
 import { iso, mediaUrl, type Rel } from './util'
 
 /**
@@ -15,7 +16,8 @@ import { iso, mediaUrl, type Rel } from './util'
 export type Faoliyat = {
   directions: Direction[]
   projects: Project[]
-  events: Ev[]
+  /** `href` — tadbirning saytdagi maqolasi; yo‘q bo‘lsa, kanaldagi post */
+  events: (Ev & { href?: string })[]
   report: { label: string; post: number; nums: { v: string; t: string }[] }
   years: { y: string; items: Fact[] }[]
 }
@@ -26,11 +28,12 @@ const dirSlug = (d: unknown) => ((d as { slug?: string } | null)?.slug ?? '') as
 export const getFaoliyat = cache(async (locale = 'uz'): Promise<Faoliyat> => {
   const payload = await getPayload({ config })
   const base = { locale: locale as 'uz', fallbackLocale: 'uz' as const, pagination: false as const, overrideAccess: false }
-  const [dirs, projs, evs, res] = await Promise.all([
+  const [dirs, projs, evs, res, yaqin] = await Promise.all([
     payload.find({ ...base, collection: 'directions', sort: '_order', depth: 0 }),
     payload.find({ ...base, collection: 'projects', sort: '_order', depth: 1, where: { _status: { equals: 'published' } } }),
     payload.find({ ...base, collection: 'events', sort: '-date', depth: 1 }),
     payload.findGlobal({ slug: 'natijalar', locale: locale as 'uz', fallbackLocale: 'uz', depth: 0 }),
+    getYaqinTadbirlar(locale),
   ])
 
   const directions: Direction[] = (dirs.docs as unknown as Doc[]).map((d) => ({
@@ -62,7 +65,7 @@ export const getFaoliyat = cache(async (locale = 'uz'): Promise<Faoliyat> => {
     national: !!p.national,
   }))
 
-  const events: Ev[] = (evs.docs as unknown as Doc[]).map((e) => ({
+  const events: Faoliyat['events'] = (evs.docs as unknown as Doc[]).map((e) => ({
     id: Number(e.post ?? e.id),
     date: iso(e.date as string),
     title: String(e.title ?? ''),
@@ -73,6 +76,10 @@ export const getFaoliyat = cache(async (locale = 'uz'): Promise<Faoliyat> => {
     img: mediaUrl(e.img as Rel, 'card'),
     ...(e.upcoming ? { upcoming: true } : {}),
   }))
+
+  // “Kelgusi tadbir” turidagi yangiliklar taqvimda ham chiqadi — bosh sahifadagi ro‘yxat bilan bir xil
+  for (const y of yaqin)
+    if (!y.tashqi && y.start) events.push({ id: y.id, date: y.date, title: y.title, place: y.place, type: 'Tadbir', summary: y.summary, dir: '' as DirSlug, img: y.img, upcoming: true, href: y.href })
 
   const r = (res as unknown as Doc).report as { label?: string; post?: number; nums?: { v?: string; t?: string }[] } | undefined
   const report = {
