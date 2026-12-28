@@ -7,7 +7,7 @@ import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { bandniQaytar, bandQil, birmaBir, TUZATISH, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
 import { tahrirSaqla, tahrirXabari } from '@/lib/guvohnoma/tahrir'
-import { malumotOl, ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
+import { malumotOl, OZ_FARQI, ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { logError } from '@/lib/log-error'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 
@@ -31,7 +31,8 @@ export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'):
       const tuzatish = a.checkReason === TUZATISH
       if (tuzatish && qaror === 'boshqa') return { ok: false, message: 'Bu yangi ariza emas, a’zoning o‘z guvohnomasini tuzatish so‘rovi.' }
       // so‘rov berilgandan keyin guvohnoma boshqa Telegram hisobiga o‘tgan bo‘lsa, eski hisob egasining so‘rovi kuchini yo‘qotadi
-      if (tuzatish && qaror === 'osha' && a.tgChat !== eski!.tgChat) return { ok: false, message: 'Guvohnoma boshqa Telegram hisobiga o‘tgan, bu so‘rovni qabul qilib bo‘lmaydi. Uni rad eting.' }
+      const ozi = tuzatish || !!a.checkReason?.startsWith(OZ_FARQI)
+      if (ozi && qaror === 'osha' && a.tgChat !== eski!.tgChat) return { ok: false, message: 'Guvohnoma boshqa Telegram hisobiga o‘tgan, bu so‘rovni qabul qilib bo‘lmaydi. Uni rad eting.' }
       if (!(await bandQil(id, qaror === 'rad' ? 'rad' : 'qabul'))) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
       const suhbat = typeof a.tgChat === 'number' ? a.tgChat : null
       try {

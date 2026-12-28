@@ -56,7 +56,7 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
       const p = await payload.create({ collection: 'membership-photos', data: { iz: s.iz }, file: { data: s.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: s.surat.length }, overrideAccess: true })
       suratId = p.id
       // bitta amal: ikki marta yuborilsa, faqat birinchi surat qo‘yiladi
-      const r = await (await drizzle()).execute(sql`UPDATE "memberships" SET "photo_id" = ${suratId}, "updated_at" = now() WHERE "id" = ${h.m.id} AND "photo_id" IS NOT DISTINCT FROM ${eski}::integer RETURNING "id"`)
+      const r = await (await drizzle()).execute(sql`UPDATE "memberships" SET "photo_id" = ${suratId}, "updated_at" = now() WHERE "id" = ${h.m.id} AND "cert_token" = ${token} AND "cert_revoked_at" IS NULL AND "photo_id" IS NOT DISTINCT FROM ${eski}::integer RETURNING "id"`)
       if (!r.rows.length) throw new Error('surat shu payt boshqasiga almashgan')
       if (eski) await payload.delete({ collection: 'membership-photos', id: eski, overrideAccess: true }).catch((e) => logError('surat', e))
     } catch (e) {

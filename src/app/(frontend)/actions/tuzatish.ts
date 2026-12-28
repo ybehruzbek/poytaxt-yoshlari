@@ -29,6 +29,9 @@ export async function malumotTuzat(token: string, fd: FormData): Promise<R> {
   const h = await tokenBoyicha(token)
   if (h?.tur !== 'azo' || guvohnomaHolati(h.m, bugunSana()) !== 'haqiqiy') return { ok: false, message: 'Guvohnoma topilmadi yoki amal qilmaydi.' }
   if (typeof h.m.tgChat !== 'number') return { ok: false, message: 'Guvohnomangizga Telegram hisobi bog‘lanmagan. Tuzatish uchun Kengashga murojaat qiling.' }
+  // avval egasi ekani tekshiriladi: xato yozuvlari orqali ma’lumotni taxmin qilib bo‘lmasin
+  const tg = await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null)
+  if (!tg || tg.chat.id !== h.m.tgChat) return { ok: false, message: 'Guvohnomangiz bog‘langan Telegram hisobini tasdiqlang.' }
   const asl = malumotOl(h.m)
   const joy = fd.get('joyAlmash') === 'on' ? await joyOqi(fd) : null
   if (joy && 'xato' in joy) return { ok: false, message: joy.xato }
@@ -36,8 +39,6 @@ export async function malumotTuzat(token: string, fd: FormData): Promise<R> {
   if ('xato' in t) return { ok: false, message: t.xato }
   if (!ozgarishlar(asl, t.data).length) return { ok: false, message: 'Hech narsa o‘zgarmadi.' }
 
-  const tg = await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null)
-  if (!tg || tg.chat.id !== h.m.tgChat) return { ok: false, message: 'Guvohnomangiz bog‘langan Telegram hisobini tasdiqlang.' }
   if (!(await tg.ishlat().catch(() => false))) return { ok: false, message: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }
   const { id } = h.m
   try {
