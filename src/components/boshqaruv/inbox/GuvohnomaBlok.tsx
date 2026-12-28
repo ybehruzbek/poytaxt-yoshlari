@@ -9,6 +9,7 @@ import { DARAJALAR, darajaNomi, HOLAT } from '@/lib/guvohnoma/daraja'
 
 import { Icon } from '../Icon'
 import { Karta } from './Karta'
+import { TahrirBlok } from './TahrirBlok'
 
 const TONE = { haqiqiy: 'green', muddati: 'pink', bekor: 'pink' } as const
 
@@ -18,6 +19,7 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
   const [daraja, setDaraja] = useState(g.daraja)
   const [sora, setSora] = useState(false)
   const [suratSora, setSuratSora] = useState(false)
+  const [tahrir, setTahrir] = useState(false)
   const [pending, start] = useTransition()
 
   // bosqich tugmasi faqat tanlaydi va namunani ko‘rsatadi: a’zoga hech narsa ketmaydi, toki tasdiqlanmaguncha
@@ -97,7 +99,14 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
           </button>
         </div>
       )}
+      {tahrir && <TahrirBlok id={id} raqam={g.raqam} asl={g.malumot} ottlar={g.ottlar} say={say} yop={() => setTahrir(false)} />}
       <div className="ix__guv-amal">
+        {!g.bekor && !tahrir && (
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setTahrir(true)}>
+            <Icon name="pen" size={16} />
+            Ma’lumotlarni tuzatish
+          </button>
+        )}
         <a className="btn btn-ghost btn-sm" href={g.sahifa} target="_blank" rel="noopener noreferrer">
           <Icon name="ext" size={16} />
           Guvohnomani ochish

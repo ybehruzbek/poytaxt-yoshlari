@@ -67,9 +67,10 @@ export async function xabarBer(chatId: number, matn: string, tugmalar: Tugma[] =
 const BEKOR_RASM = path.join(process.cwd(), 'src/lib/guvohnoma/shablon/bekor.jpg')
 /**
  * Bekor qilingan guvohnoma egasining suhbatidan olib tashlanadi: karta, PDF’lar va stori rasmi. Telegram 48 soatdan eski
- * xabarni o‘chirishga ruxsat bermaydi — uning o‘rniga “Guvohnoma bekor qilingan” rasmi qo‘yiladi.
+ * xabarni o‘chirishga ruxsat bermaydi — uning o‘rniga “Guvohnoma bekor qilingan” rasmi qo‘yiladi. Ma’lumoti to‘g‘rilanganda
+ * (“yangilandi”) raqam amalda qoladi: eski nusxaning izohiga yangisi yuborilgani yoziladi.
  */
-export async function guvohnomaOchir(chatId: number, raqam: string): Promise<void> {
+export async function guvohnomaOchir(chatId: number, raqam: string, sabab: 'bekor' | 'yangilandi' = 'bekor'): Promise<void> {
   if (!botYoqilgan()) return
   try {
     const payload = await db()
@@ -80,6 +81,10 @@ export async function guvohnomaOchir(chatId: number, raqam: string): Promise<voi
       const mid = Number(x.key?.split(':').at(-1))
       if (!mid) continue
       const ochdi = await tg('deleteMessage', { chat_id: chat.chatId, message_id: mid }).then(() => true, () => false)
+      if (!ochdi && sabab === 'yangilandi') {
+        await tg('editMessageCaption', { chat_id: chat.chatId, message_id: mid, caption: 'Eski nusxa. Ma’lumotlar to‘g‘rilangan, yangi guvohnoma quyida yuborilgan.' }).catch(() => null)
+        continue
+      }
       if (!ochdi) {
         const fd = new FormData()
         fd.set('chat_id', chat.chatId)
@@ -89,7 +94,7 @@ export async function guvohnomaOchir(chatId: number, raqam: string): Promise<voi
         // odam xabarni o‘zi o‘chirgan bo‘lishi mumkin: qolganlari davom etadi
         if (!(await tg('editMessageMedia', fd).then(() => true, () => false))) continue
       }
-      await payload.update({ collection: 'tg-messages', id: x.id, data: { fileId: null, fileName: null, fileKind: null, text: `${raqam}-raqamli guvohnoma bekor qilingani uchun suhbatdan olib tashlandi.` }, overrideAccess: true })
+      await payload.update({ collection: 'tg-messages', id: x.id, data: { fileId: null, fileName: null, fileKind: null, text: sabab === 'bekor' ? `${raqam}-raqamli guvohnoma bekor qilingani uchun suhbatdan olib tashlandi.` : `${raqam}-raqamli guvohnomaning eski nusxasi suhbatdan olib tashlandi.` }, overrideAccess: true })
     }
   } catch (e) {
     logError('telegram-guvohnoma', e)

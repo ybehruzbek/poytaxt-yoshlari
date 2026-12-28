@@ -11,6 +11,7 @@ import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { botYoqilgan } from '@/lib/tgchat/api'
@@ -36,13 +37,20 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
     tg = await tasdiqlangan(String(fd.get('tgToken') ?? '')).catch(() => null)
     if (!tg || tg.chat.id !== h.m.tgChat) return { ok: false, message: 'Guvohnomangiz bog‘langan Telegram hisobini tasdiqlang.' }
   }
-  const s = await navbatda(() => suratTayyorla(f))
+  const s = await navbatda(async () => {
+    const t = await suratTayyorla(f)
+    return 'xato' in t ? t : { ...t, iz: await suratIzi(t.surat, Buffer.from(await f.arrayBuffer())) }
+  })
   if ('xato' in s) return { ok: false, message: s.xato }
-  if (tg && !(await tg.ishlat().catch(() => false))) return { ok: false, message: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }
   const payload = await getPayload({ config })
+  // boshqa a’zoning surati qo‘yilmaydi (arizadagi qoida bilan bir xil)
+  const oxshash = await oxshashSuratlar(payload, s.iz)
+  const begona = oxshash.length ? await payload.count({ collection: 'memberships', where: { and: [{ photo: { in: oxshash } }, { id: { not_equals: h.m.id } }, { certNo: { exists: true } }, { certRevokedAt: { exists: false } }] }, overrideAccess: true }) : null
+  if (begona?.totalDocs) return { ok: false, message: 'Bu suratni qo‘yib bo‘lmaydi. O‘zingizning boshqa suratingizni yuklang yoki Kengashga murojaat qiling.' }
+  if (tg && !(await tg.ishlat().catch(() => false))) return { ok: false, message: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }
   let suratId: number | undefined
   try {
-    const p = await payload.create({ collection: 'membership-photos', data: {}, file: { data: s.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: s.surat.length }, overrideAccess: true })
+    const p = await payload.create({ collection: 'membership-photos', data: { iz: s.iz }, file: { data: s.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: s.surat.length }, overrideAccess: true })
     suratId = p.id
     // bitta amal: ikki marta yuborilsa, faqat birinchi surat qo‘yiladi
     const r = await (await drizzle()).execute(sql`UPDATE "memberships" SET "photo_id" = ${suratId}, "updated_at" = now() WHERE "id" = ${h.m.id} AND "photo_id" IS NOT DISTINCT FROM ${eski}::integer RETURNING "id"`)

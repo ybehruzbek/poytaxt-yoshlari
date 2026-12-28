@@ -4,6 +4,9 @@ import type { Where } from 'payload'
 
 import { type Daraja, darajaNomi, FUQAROLIK, guvohnomaHolati, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
 import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
+import { malumotOl, type TahrirMalumot } from '@/lib/guvohnoma/tahrir-matn'
+import { TUZATISH } from '@/lib/guvohnoma/takror'
 import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
@@ -56,11 +59,11 @@ export type Rahbar = {
 }
 /** Avval guvohnoma olgan bo‘lishi mumkin bo‘lgan odamning arizasi: ikkala yozuvni solishtirish */
 /** `yolgiz` — o‘xshash a’zo yo‘q, faqat ariza ma’lumoti tekshiriladi */
-export type TakrorArizasi = { sabab: string; yolgiz: boolean; raqam: string; amalda: boolean; qatorlar: { t: string; eski: string; yangi: string }[]; suratEski: string | null; suratYangi: string | null }
+export type TakrorArizasi = { sabab: string; yolgiz: boolean; tuzatish: boolean; raqam: string; amalda: boolean; qatorlar: { t: string; eski: string; yangi: string }[]; suratEski: string | null; suratYangi: string | null }
 /** A’zolik bosqichiga ariza: Kengash qarori uchun ma’lumot */
 export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { name: string; url: string }[]; sabab: string }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
-export type Guvohnoma = { raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string; tekshiruv: string; surat: string | null }
+export type Guvohnoma = { malumot: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string; tekshiruv: string; surat: string | null }
 
 const SEARCH: Record<InboxSlug, string[]> = {
   appeals: ['name', 'phone', 'email', 'message', 'tgChat.phone', 'tgChat.username'],
@@ -149,11 +152,12 @@ function takrorTayyorla(e: Membership | null, y: Membership): TakrorArizasi {
   return {
     sabab: `${y.checkReason ?? (!e ? 'Avvalgi a’zoning yozuvi o‘chirilgan. Arizani tekshirib, qaror qabul qiling.' : birOdam(e, y) ? 'Shu ism va tug‘ilgan sana bilan avval guvohnoma berilgan, lekin Telegram hisobi boshqa.' : 'Shu Telegram hisobi bilan boshqa ism yoki tug‘ilgan sanaga guvohnoma berilgan.')}${e && !amalda ? ' Avvalgi guvohnoma hozir amalda emas.' : ''}`,
     yolgiz: !e,
+    tuzatish: y.checkReason === TUZATISH,
     raqam: e?.certNo ?? '',
     amalda,
     qatorlar: [q('Ism', (m) => m.name), q('Tug‘ilgan sana', (m) => nuqtali(m.birthDate)), q('Telefon', (m) => telefonKorinish(m.phone)), q('Pochta', (m) => m.email), q('O‘qish yoki ish joyi', (m) => m.place), { t: 'Telegram', eski: tg(e), yangi: tg(y) }],
     suratEski: surat(e),
-    suratYangi: surat(y),
+    suratYangi: surat(y.checkReason === TUZATISH ? e : y),
   }
 }
 
@@ -216,6 +220,8 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       takror: m.status === 'tekshir' ? takrorTayyorla(eski, m) : undefined,
       guvohnoma: m.certNo
         ? {
+            malumot: malumotOl(m),
+            ottlar: await ottlarRoyxati(),
             raqam: m.certNo,
             daraja: isDaraja(m.level) ? m.level : 'azo',
             holat: guvohnomaHolati(m, bugunSana()),

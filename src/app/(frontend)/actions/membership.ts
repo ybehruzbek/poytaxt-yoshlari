@@ -10,6 +10,8 @@ import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
+import { tahrirXabari } from '@/lib/guvohnoma/tahrir'
+import { ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
 import { birmaBir, takrorTop, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
@@ -82,6 +84,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
 
   let surat: Buffer | null = null
+  let iz = ''
   if (fd.get('suratli') === 'ha') {
     if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang yoki suratsiz guvohnomani tanlang.'
     else if (photo.size > SURAT_MAX) errors.photo = 'Surat hajmi 8 MB dan oshmasin.'
@@ -99,7 +102,11 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (fd.get('suratli') === 'ha') {
     // navbatdagi har bir surat xotirada turadi — ko‘payib ketsa, keyinroq yuborish so‘raladi
     if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
-    const r = await navbatda(() => suratTayyorla(photo as File))
+    const r = await navbatda(async () => {
+      const s = await suratTayyorla(photo as File)
+      if (!('xato' in s)) iz = await suratIzi(s.surat, Buffer.from(await (photo as File).arrayBuffer()))
+      return s
+    })
     if ('xato' in r) return { ok: false, errors: { photo: r.xato }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
     surat = r.surat
   }
@@ -116,8 +123,6 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   let suratId: number | undefined
   try {
     const payload = await getPayload({ config })
-    const iz = surat ? await suratIzi(surat, Buffer.from(await (photo as File).arrayBuffer())) : ''
-    const suratlar = iz ? await oxshashSuratlar(payload, iz) : []
     if (surat) {
       const s = await payload.create({
         collection: 'membership-photos',
@@ -143,16 +148,19 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
       tgChat: tgTasdiq?.chat.id,
     }
     return await birmaBir(async (): Promise<MemberState> => {
-      const takror = await takrorTop(payload, shaxs, tgTasdiq?.chat.id, suratlar)
-      if (takror?.tur === 'yangilash') {
-        const { id, certToken } = takror.m
-        await yangila(payload, takror.m, malumot)
-        after(() => guvohnomaYubor(id, 'Ma’lumotlaringiz yangilandi. Guvohnoma raqamingiz o‘zgarmadi.'))
+      // o‘xshash surat ham navbat ichida qidiriladi: bir vaqtda yuborilgan ikki ariza bir-birini ko‘rmay qolmasin
+      const takror = await takrorTop(payload, shaxs, tgTasdiq?.chat.id, iz ? await oxshashSuratlar(payload, iz, suratId) : [])
+      const { royxatsiz } = j
+      if (takror?.tur === 'yangilash' && !royxatsiz) {
+        const eski = takror.m
+        const { id, certToken } = eski
+        await yangila(payload, eski, malumot)
+        after(() => tahrirXabari({ id, certNo: eski.certNo, tgChat: tgTasdiq?.chat.id }, ozgarishlar(eski, malumot), 'ozi', '', true))
         return { ok: true, token: certToken ?? undefined, message: 'Sizda guvohnoma bor edi: u yangi ma’lumotlaringiz bilan yangilandi.' }
       }
-      if (takror || j.royxatsiz) {
+      if (takror || royxatsiz) {
         // kimning guvohnomasi borligi arizachiga aytilmaydi: ism va sanani boshqa odam ham bilishi mumkin
-        await payload.create({ collection: 'memberships', data: { ...malumot, status: 'tekshir', dupOf: takror?.m.id, checkReason: takror?.sabab ?? 'O‘qish joyi OTTlar ro‘yxatida topilmadi. Nomi to‘g‘riligini tekshiring.' }, overrideAccess: true })
+        await payload.create({ collection: 'memberships', data: { ...malumot, status: 'tekshir', dupOf: takror?.m.id, checkReason: takror?.sabab || 'O‘qish joyi OTTlar ro‘yxatida topilmadi. Nomi to‘g‘riligini tekshiring.' }, overrideAccess: true })
         const suhbat = tgTasdiq?.chat.id
         if (suhbat) after(() => xabarBer(suhbat, 'A’zolik arizangiz Kengashga yuborildi. Ma’lumotlaringiz tekshirilgach, natija shu yerga keladi.'))
         return { ok: true, message: 'Ma’lumotlaringiz qo‘shimcha tekshiriladi. Natija Telegramingizga keladi.' }

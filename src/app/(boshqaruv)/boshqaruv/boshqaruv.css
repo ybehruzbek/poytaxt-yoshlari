@@ -2777,6 +2777,48 @@ select.inp {
   flex: 1 1 100%;
   margin: 0;
 }
+.ix__tahrir {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1.5px solid var(--field-h);
+}
+.ix__tahrir h4 {
+  margin: 0;
+  font-size: 17px;
+}
+.ix__tahrir textarea.inp {
+  height: auto;
+  padding: 12px 16px;
+}
+.ix__tahrir .f {
+  margin-top: 0;
+}
+.ix__tahrir > .f {
+  margin-top: 16px;
+}
+.ix__tahrir-kor {
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+.ix__tahrir-kor span {
+  color: #b4361a;
+}
+.ix__tahrir-xabar {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--field);
+}
+.ix__tahrir-xabar summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ix__tahrir-xabar p {
+  margin: 10px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .ix__shaxs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));

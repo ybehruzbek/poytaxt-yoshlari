@@ -14,7 +14,7 @@ const nusxa = async (b: Buffer) => (await sharp(b, { limitInputPixels: 50_000_00
 export const suratIzi = async (qirqilgan: Buffer, asl?: Buffer) => [await nusxa(qirqilgan), ...(asl ? [await nusxa(asl)] : [])].join('.')
 
 /** Shu surat bilan avval guvohnoma olgan a’zolar suratlari. Izi hali hisoblanmagan eski suratlar shu yerda (bir safarda 100 tagacha) to‘ldiriladi */
-export async function oxshashSuratlar(payload: Payload, iz: string): Promise<number[]> {
+export async function oxshashSuratlar(payload: Payload, iz: string, ozi?: number): Promise<number[]> {
   const o = { collection: 'membership-photos', depth: 0, pagination: false, overrideAccess: true } as const
   const eski = await payload.find({ ...o, where: { iz: { exists: false } }, limit: 100, sort: '-id' })
   for (const s of eski.docs) {
@@ -24,5 +24,5 @@ export async function oxshashSuratlar(payload: Payload, iz: string): Promise<num
   const r = await payload.find({ ...o, where: { iz: { exists: true } }, limit: 0, select: { iz: true } })
   const och = (s: string) => s.split('.').map((x) => Buffer.from(x, 'base64'))
   const y = och(iz)
-  return r.docs.filter((s) => och(s.iz ?? '').some((x, i) => !!y[i] && izFarqi(x, y[i]) <= BIR_XIL)).map((s) => s.id)
+  return r.docs.filter((s) => s.id !== ozi && och(s.iz ?? '').some((x, i) => !!y[i] && izFarqi(x, y[i]) <= BIR_XIL)).map((s) => s.id)
 }

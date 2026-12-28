@@ -5,7 +5,9 @@ import { after } from 'next/server'
 
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
-import { bandniQaytar, bandQil, birmaBir, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
+import { bandniQaytar, bandQil, birmaBir, TUZATISH, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
+import { tahrirXabari } from '@/lib/guvohnoma/tahrir'
+import { ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { logError } from '@/lib/log-error'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 
@@ -26,24 +28,27 @@ export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'):
       if (a?.status !== 'tekshir' || a.certNo) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
       const eski = typeof a.dupOf === 'number' ? await payload.findByID({ ...o, id: a.dupOf, disableErrors: true }) : null
       if (qaror === 'osha' && (!eski?.certNo || guvohnomaHolati(eski, bugunSana()) !== 'haqiqiy')) return { ok: false, message: 'Avvalgi guvohnoma amalda emas, uni yangilab bo‘lmaydi.' }
+      const tuzatish = a.checkReason === TUZATISH
+      if (tuzatish && qaror === 'boshqa') return { ok: false, message: 'Bu yangi ariza emas, a’zoning o‘z guvohnomasini tuzatish so‘rovi.' }
       if (!(await bandQil(id, qaror === 'rad' ? 'rad' : 'qabul'))) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
       const suhbat = typeof a.tgChat === 'number' ? a.tgChat : null
       try {
         if (qaror === 'rad') {
-          if (suhbat) after(() => xabarBer(suhbat, 'A’zolik arizangiz rad etildi. Savolingiz bo‘lsa, shu yerga yozing.'))
-          return { ok: true, message: 'Ariza rad etildi' }
+          if (suhbat) after(() => xabarBer(suhbat, tuzatish ? 'Ma’lumotni tuzatish so‘rovingiz rad etildi, guvohnomangiz o‘zgarmadi. Savolingiz bo‘lsa, shu yerga yozing.' : 'A’zolik arizangiz rad etildi. Savolingiz bo‘lsa, shu yerga yozing.'))
+          return { ok: true, message: tuzatish ? 'So‘rov rad etildi, guvohnoma o‘zgarmadi' : 'Ariza rad etildi' }
         }
         if (qaror === 'boshqa') {
           const m = await payload.update({ ...o, id, data: { ...(await yangiGuvohnoma(payload, a.birthDate!)), dupOf: null } })
           after(() => guvohnomaYubor(id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.', 'azo', true))
           return { ok: true, message: `Yangi guvohnoma berildi: ${m.certNo}` }
         }
-        await yangila(payload, eski!, a)
+        // tuzatish so‘rovida surat yo‘q: guvohnomadagisi o‘z o‘rnida qoladi
+        await yangila(payload, eski!, tuzatish ? { ...a, photo: eski!.photo } : a)
         // surat eski yozuvga o‘tdi, shuning uchun ariza suratni o‘chirmasdan olib tashlanadi
         await payload.delete({ ...o, id })
         const avvalgi = eski!.tgChat
         if (typeof avvalgi === 'number' && suhbat && avvalgi !== suhbat) after(() => xabarBer(avvalgi, `${eski!.certNo}-raqamli guvohnomangiz boshqa Telegram hisobiga bog‘landi, avvalgi shaxsiy havola endi ishlamaydi. Bu Siz bo‘lmasangiz, shu yerga yozing.`))
-        after(() => guvohnomaYubor(eski!.id, 'Ma’lumotlaringiz yangilandi. Guvohnoma raqamingiz o‘zgarmadi.'))
+        after(() => tahrirXabari({ id: eski!.id, certNo: eski!.certNo, tgChat: suhbat ?? eski!.tgChat }, ozgarishlar(eski!, a), tuzatish ? 'sorov' : 'ozi', '', true))
         return { ok: true, message: `Eski guvohnoma yangilandi: ${eski!.certNo}`, id: eski!.id }
       } catch (e) {
         await bandniQaytar(id)

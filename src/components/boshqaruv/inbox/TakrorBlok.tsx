@@ -17,7 +17,7 @@ const SAVOL: Record<Q, [string, string]> = {
 export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorArizasi; isAdmin: boolean; say: (t: string, bad?: boolean) => void }) {
   const router = useRouter()
   const [q, setQ] = useState<Q | null>(null)
-  const savol = t.yolgiz && q === 'boshqa' ? ['Ma’lumotlar to‘g‘rimi? Arizachiga guvohnoma beriladi.', 'Ha, guvohnoma berish'] : q ? SAVOL[q] : ['', '']
+  const savol = t.tuzatish && q !== 'boshqa' ? (q === 'rad' ? ['So‘rov rad etilsinmi? Guvohnoma o‘zgarmaydi.', 'Ha, rad etish'] : ['Guvohnoma shu ma’lumot bilan yangilansinmi? Raqami o‘zgarmaydi, a’zoga nima o‘zgargani yoziladi.', 'Ha, tuzatish']) : t.yolgiz && q === 'boshqa' ? ['Ma’lumotlar to‘g‘rimi? Arizachiga guvohnoma beriladi.', 'Ha, guvohnoma berish'] : q ? SAVOL[q] : ['', '']
   const [pending, start] = useTransition()
   const bajar = (x: Q) =>
     start(async () => {
@@ -35,8 +35,8 @@ export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorAriza
         <thead>
           <tr>
             <th />
-            <th>Avvalgi{t.raqam && `, ${t.raqam}`}</th>
-            <th>Yangi ariza</th>
+            <th>{t.tuzatish ? 'Hozirgi' : 'Avvalgi'}{t.raqam && `, ${t.raqam}`}</th>
+            <th>{t.tuzatish ? 'So‘ralgan tuzatish' : 'Yangi ariza'}</th>
           </tr>
         </thead>
         <tbody>
@@ -72,12 +72,14 @@ export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorAriza
         <div className="ix__guv-amal">
           {t.amalda && (
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setQ('osha')}>
-              O‘sha odam
+              {t.tuzatish ? 'Tuzatishni qabul qilish' : 'O‘sha odam'}
             </button>
           )}
+          {!t.tuzatish && (
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setQ('boshqa')}>
             {t.yolgiz ? 'Guvohnoma berish' : 'Boshqa odam'}
           </button>
+          )}
           <button type="button" className="ix__del" onClick={() => setQ('rad')}>
             Rad etish
           </button>

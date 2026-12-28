@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 
 import { Amallar } from '@/components/guvohnoma/Amallar'
 import { BosqichHolati } from '@/components/guvohnoma/BosqichHolati'
+import { MalumotTuzatish } from '@/components/guvohnoma/MalumotTuzatish'
 import { RahbarSahifa } from '@/components/guvohnoma/RahbarSahifa'
 import { SuratQoshish } from '@/components/guvohnoma/SuratQoshish'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
@@ -10,6 +11,8 @@ import type { Locale } from '@/i18n/config'
 import { DARAJALAR, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
+import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
+import { malumotOl } from '@/lib/guvohnoma/tahrir-matn'
 
 import '../../../azolik.css'
 import '../../../guvohnoma.css'
@@ -63,6 +66,7 @@ export default async function GuvohnomaRoute(props: { params: Promise<{ locale: 
                 <div className="gv-qosh">
                   {!m.photo && <h2 className="h2">Guvohnomaga surat qo‘shish</h2>}
                   <SuratQoshish token={token} bor={!!m.photo} />
+                  <MalumotTuzatish token={token} m={malumotOl(m)} ottlar={await ottlarRoyxati()} />
                 </div>
               )}
             </>

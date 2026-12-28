@@ -1,0 +1,108 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+
+import { malumotTuzat } from '@/app/(frontend)/actions/tuzatish'
+import { IsmKorinishi } from '@/components/azolik/Client'
+import { type Hudud, JoyMaydoni } from '@/components/azolik/Joy'
+import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
+import type { TahrirMalumot } from '@/lib/guvohnoma/tahrir-matn'
+import { NET_ERR, safeCall } from '@/lib/net'
+import { type Jins, JINS } from '@/lib/shaxs'
+
+/** A’zo guvohnomasidagi xatoni o‘zi tuzatadi: o‘qish joyi va pochta darhol, ism va sana Kengash tasdig‘idan keyin o‘zgaradi */
+export function MalumotTuzatish({ token, m, ottlar }: { token: string; m: TahrirMalumot; ottlar: Hudud[] }) {
+  const [ochiq, setOchiq] = useState(false)
+  const [joy, setJoy] = useState(false)
+  const [fio, setFio] = useState([m.lastName, m.firstName, m.patronymic])
+  const [jins, setJins] = useState(m.gender)
+  const [xato, setXato] = useState('')
+  const [tayyor, setTayyor] = useState('')
+  const [pending, start] = useTransition()
+  if (tayyor)
+    return (
+      <p className="az-korinish gv-tuzat" role="status">
+        {tayyor}
+      </p>
+    )
+  if (!ochiq)
+    return (
+      <button type="button" className="btn btn-ghost gv-almash" onClick={() => setOchiq(true)}>
+        Ma’lumotni tuzatish
+      </button>
+    )
+  const ism = (i: number, name: string, label: string) => (
+    <label className="az-field">
+      <span>{label}</span>
+      <input name={name} required maxLength={50} value={fio[i]} onChange={(e) => setFio(fio.map((x, k) => (k === i ? e.target.value : x)))} />
+    </label>
+  )
+  return (
+    <form
+      className="az-form is-uzun gv-surat"
+      noValidate
+      onChange={() => setXato('')}
+      onSubmit={(e) => {
+        e.preventDefault()
+        const fd = new FormData(e.currentTarget)
+        start(async () => {
+          const r = await safeCall(() => malumotTuzat(token, fd), { ok: false, message: NET_ERR })
+          if (!r.ok) return setXato(r.message)
+          if ('yangilandi' in r && r.yangilandi) return window.location.reload()
+          setTayyor(r.message)
+        })
+      }}
+    >
+      <p className="az-form-title">Ma’lumotni tuzatish</p>
+      <p className="az-izoh">O‘qish yoki ish joyi va elektron pochta darhol yangilanadi. Ism, tug‘ilgan sana va jins Kengash tasdig‘idan keyin o‘zgaradi. Guvohnoma raqami saqlanadi.</p>
+      {ism(0, 'lastName', 'Familiyasi')}
+      <div className="az-row">
+        {ism(1, 'firstName', 'Ismi')}
+        {ism(2, 'patronymic', 'Otasining ismi')}
+      </div>
+      <IsmKorinishi fio={fio} jins={(jins || null) as Jins | null} />
+      <div className="az-row">
+        <label className="az-field">
+          <span>Tug‘ilgan sanasi</span>
+          <input type="date" name="birthDate" required defaultValue={m.birthDate} />
+        </label>
+        <label className="az-field">
+          <span>Jinsi</span>
+          <select name="gender" value={jins} onChange={(e) => setJins(e.target.value)}>
+            {!jins && <option value="">Tanlang</option>}
+            {JINS.map((x) => (
+              <option key={x.v} value={x.v}>
+                {x.t}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <label className="az-field">
+        <span>Elektron pochta</span>
+        <input type="email" name="email" maxLength={160} defaultValue={m.email} />
+      </label>
+      <label className="az-check">
+        <input type="checkbox" name="joyAlmash" checked={joy} onChange={(e) => setJoy(e.target.checked)} />
+        <span>
+          O‘qish yoki ish joyini almashtiraman. Hozirgisi: <b>{m.place}</b>
+        </span>
+      </label>
+      {joy && <JoyMaydoni ottlar={ottlar} tozala={() => setXato('')} />}
+      <TelegramTasdiq majburiy izoh="Ma’lumotni faqat guvohnoma egasi tuzatishi uchun Telegram hisobingiz tasdiqlanadi." />
+      {xato && (
+        <p className="az-msg" role="alert">
+          {xato}
+        </p>
+      )}
+      <button type="submit" className="btn btn-primary" disabled={pending}>
+        {pending ? 'Yuborilmoqda…' : 'Saqlash'}
+        <span className="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </span>
+      </button>
+    </form>
+  )
+}

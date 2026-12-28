@@ -15,6 +15,7 @@ import { storiBelgisi, storiIzohi } from '@/lib/tgchat/stori'
 import { hujjatKadri, suratOlchovi, suratXatosi } from '@/lib/guvohnoma/surat-talab'
 import { birOdam, oxshashOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { BIR_XIL, izFarqi } from '@/lib/guvohnoma/surat-farqi'
+import { ozgarishlar, tahrirMatni } from '@/lib/guvohnoma/tahrir-matn'
 import { ornAlmashgan, otaIsmi } from '@/lib/ism'
 import { joyXatosi, muassasaNomi, ottTop } from '@/lib/joy-nomi'
 import { kalitYop } from '@/lib/tgchat/yop'
@@ -313,5 +314,19 @@ describe('surat izi', () => {
     expect(izFarqi(a, a.map((x) => x + 3))).toBeLessThanOrEqual(BIR_XIL)
     expect(izFarqi(a, a.map((_, i) => (i * 11) % 200))).toBeGreaterThan(BIR_XIL)
     expect(izFarqi(a, new Uint8Array(3))).toBe(255)
+  })
+})
+
+describe('guvohnomani tuzatish', () => {
+  const m = { lastName: 'Aliyev', firstName: 'Vali', patronymic: 'Karim', birthDate: '2005-03-05', gender: 'erkak', citizenship: 'uz', band: 'talaba', region: 'Toshkent shahri', place: 'Kiut', email: 'a@example.test' }
+  it('faqat o‘zgargan maydonlar, odam tushunadigan ko‘rinishda', () => {
+    expect(ozgarishlar(m, m)).toEqual([])
+    const l = ozgarishlar(m, { ...m, patronymic: 'Karim o‘g‘li', birthDate: '2005-04-05', email: 'b@example.test' })
+    expect(l.map((o) => [o.t, o.eski, o.yangi, o.karta])).toEqual([['Otasining ismi', 'Karim', 'Karim o‘g‘li', true], ['Tug‘ilgan sanasi', '05.03.2005', '05.04.2005', true], ['Elektron pochtasi', 'a@example.test', 'b@example.test', false]])
+  })
+  it('a’zoga boradigan xabar', () => {
+    const t = tahrirMatni(ozgarishlar(m, { ...m, firstName: 'Valijon' }), '2026-00001', 'kengash', 'Pasportdagidek')
+    for (const x of ['Edi: Vali\n', 'Bo‘ldi: Valijon', 'Izoh: Pasportdagidek', 'o‘zgarmadi: 2026-00001', 'eskisidan foydalanmang']) expect(t).toContain(x)
+    expect(tahrirMatni(ozgarishlar(m, { ...m, email: '' }), '2026-00001', 'ozi')).not.toContain('eskisidan')
   })
 })
