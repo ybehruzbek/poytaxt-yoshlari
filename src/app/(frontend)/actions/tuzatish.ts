@@ -11,13 +11,14 @@ import { boshqaGuvohnoma, tahrirSaqla, tahrirTekshir, tahrirXabari } from '@/lib
 import { malumotOl, ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { birmaBir, TUZATISH } from '@/lib/guvohnoma/takror'
 import { joyOqi } from '@/lib/joy'
+import { yangiEgasi } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
-type R = { ok: boolean; message: string; yangilandi?: boolean }
+type R = { ok: boolean; message: string; yangilandi?: boolean; tasdiq?: boolean }
 /** Shu ma’lumotlarni a’zo o‘zi almashtiradi; qolganlari (ism, sana, jins, fuqarolik) Kengash tasdig‘idan keyin o‘zgaradi */
 const ERKIN = new Set(['band', 'region', 'place', 'email'])
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v : '')
@@ -30,8 +31,10 @@ export async function malumotTuzat(token: string, fd: FormData): Promise<R> {
   if (h?.tur !== 'azo' || guvohnomaHolati(h.m, bugunSana()) !== 'haqiqiy') return { ok: false, message: 'Guvohnoma topilmadi yoki amal qilmaydi.' }
   if (typeof h.m.tgChat !== 'number') return { ok: false, message: 'Guvohnomangizga Telegram hisobi bog‘lanmagan. Tuzatish uchun Kengashga murojaat qiling.' }
   // avval egasi ekani tekshiriladi: xato yozuvlari orqali ma’lumotni taxmin qilib bo‘lmasin
-  const tg = await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null)
-  if (!tg || tg.chat.id !== h.m.tgChat) return { ok: false, message: 'Guvohnomangiz bog‘langan Telegram hisobini tasdiqlang.' }
+  // shaxsiy kabinetga hozirgina kirgan egasi Telegramni qayta tasdiqlamaydi
+  const oz = await yangiEgasi(h.m.tgChat)
+  const tg = oz ? { chat: oz, ishlat: async () => true, qaytar: async () => null } : await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null)
+  if (!tg || tg.chat.id !== h.m.tgChat) return { ok: false, message: 'Guvohnomangiz bog‘langan Telegram hisobini tasdiqlang.', tasdiq: true }
   const asl = malumotOl(h.m)
   const joy = fd.get('joyAlmash') === 'on' ? await joyOqi(fd) : null
   if (joy && 'xato' in joy) return { ok: false, message: joy.xato }

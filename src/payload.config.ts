@@ -18,6 +18,7 @@ import { AppealFiles, Appeals } from './collections/Appeals'
 import { CertCounters, MembershipPhotos, Memberships } from './collections/Memberships'
 import { LevelRequests } from './collections/LevelRequests'
 import { Officers } from './collections/Officers'
+import { Achievements } from './collections/Achievements'
 import { Volunteers } from './collections/Volunteers'
 import { Authors } from './collections/Authors'
 import { NewsRatings } from './collections/NewsRatings'
@@ -127,6 +128,7 @@ export default buildConfig({
     TgNotices, TgLinks,
     TgReplies,
     Volunteers,
+    Achievements,
     TextErrors,
     Media,
     Files,

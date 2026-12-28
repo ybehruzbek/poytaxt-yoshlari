@@ -15,6 +15,7 @@ import { GuvohnomaBlok } from './GuvohnomaBlok'
 import { RahbarBlok } from './RahbarBlok'
 import { ShaxsBlok } from './ShaxsBlok'
 import { TakrorBlok } from './TakrorBlok'
+import { YutuqBlok } from './YutuqBlok'
 import { VolontyorBlok } from './VolontyorBlok'
 
 /** Matn xatosini atrofidagi matn içida belgilab körsatadi */
@@ -112,7 +113,7 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
             <div key={f.t}>
               <dt>{f.t}</dt>
               <dd>
-                {f.href ? <a href={f.href}>{f.v}</a> : f.v}
+                {f.href ? <a href={f.href} {...(f.href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{f.v}</a> : f.v}
                 {f.copy && (
                   <button type="button" className="ix__copy" onClick={() => copy(f.v)} title="Nusxa olish" aria-label={`${f.t}: nusxa olish`}>
                     <Icon name="copy" size={14} />
@@ -125,6 +126,8 @@ export function InboxDetail({ item, statuses, isAdmin, backHref }: { item: Inbox
       )}
 
       {item.takror && <TakrorBlok id={item.id} t={item.takror} isAdmin={isAdmin} say={say} />}
+
+      {item.yutuq && <YutuqBlok key={`${item.id}-${item.status}`} id={item.id} status={item.status} y={item.yutuq} say={say} />}
 
       {item.shaxs && <ShaxsBlok slug={item.slug} id={item.id} jins={item.shaxs.jins} band={item.shaxs.band} say={say} />}
 

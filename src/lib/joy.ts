@@ -6,6 +6,7 @@ import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { TUMANLAR } from '@/config/tumanlar'
 
 import { joyXatosi, muassasaNomi, ottTop } from './joy-nomi'
+import { muassasalar } from './muassasalar'
 import { type Band, isBand, XORIJ } from './shaxs'
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '')
@@ -29,6 +30,12 @@ export async function joyOqi(fd: FormData): Promise<{ joy: { band: Band; region?
     const tumanlar = (region && TUMANLAR[region]) || []
     const tuman = str(fd.get('tuman'))
     if (tumanlar.length && !tumanlar.includes(tuman)) return { xato: 'Tuman yoki shaharni tanlang.' }
+    // ro‘yxatdan tanlangan muassasa; topilmagani qo‘lda yoziladi
+    if (tanlov && tanlov !== 'boshqa') {
+      if (!region || !muassasalar(region, tuman).includes(tanlov)) return { xato: 'Ta’lim muassasasini ro‘yxatdan tanlang.' }
+      return { joy: { band, region, place: muassasaNomi(tuman, tanlov) } }
+    }
+    if (!tanlov && !yozilgan) return { xato: 'Ta’lim muassasasini ro‘yxatdan tanlang.' }
     nom = muassasaNomi(tuman, nom)
   }
   const xato = joyXatosi(band, nom)

@@ -8,7 +8,8 @@ import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 /** Guvohnomaga surat qo‘shish yoki almashtirish shakli. Surat bor bo‘lsa, tugma bosilgandan keyin ochiladi. */
-export function SuratQoshish({ token, bor }: { token: string; bor: boolean }) {
+export function SuratQoshish({ token, bor, kabinet }: { token: string; bor: boolean; kabinet?: boolean }) {
+  const [tasdiq, setTasdiq] = useState(!kabinet)
   const [ochiq, setOchiq] = useState(!bor)
   const [xato, setXato] = useState('')
   const [pending, start] = useTransition()
@@ -28,13 +29,14 @@ export function SuratQoshish({ token, bor }: { token: string; bor: boolean }) {
         const fd = new FormData(e.currentTarget)
         start(async () => {
           const r = await safeCall(() => suratQoshish(token, fd), { ok: false, message: NET_ERR })
+          if ('tasdiq' in r) setTasdiq(true) // kabinetga kirganiga 10 daqiqadan oshgan
           if (r.ok) window.location.reload()
           else setXato(r.message)
         })
       }}
     >
       <SuratField majburiy err={xato} />
-      {bor && <TelegramTasdiq majburiy izoh="Suratni faqat guvohnoma egasi almashtirishi uchun Telegram hisobingiz tasdiqlanadi." />}
+      {bor && tasdiq && <TelegramTasdiq majburiy izoh="Suratni faqat guvohnoma egasi almashtirishi uchun Telegram hisobingiz tasdiqlanadi." />}
       <button type="submit" className="btn btn-primary" disabled={pending}>
         {pending ? 'Yuklanmoqda…' : bor ? 'Suratni almashtirish' : 'Suratni qo‘shish'}
       </button>

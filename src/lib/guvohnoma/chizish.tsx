@@ -38,7 +38,7 @@ const J = joy as unknown as Record<string, Record<string, Joy>>
 const shablon = (tur: string, d: string, Z = EKRAN) => path.join(ASOS, 'shablon', `${Z === BOSMA ? 'bosma-' : ''}${tur}-${d}.webp`)
 
 let shriftlar: Promise<{ name: string; data: Buffer; weight: 600 | 700; style: 'normal' }[]> | null = null
-const shrift = () =>
+export const shrift = () =>
   (shriftlar ??= Promise.all(
     (['SemiBold', 'Bold'] as const).map(async (n) => ({
       name: 'Inter',
@@ -49,7 +49,7 @@ const shrift = () =>
   ))
 
 /** Shriftda yo‘q belgilar tashlab yuboriladi (aks holda chizuvchi ularni tashqi serverdan izlaydi) */
-const toza = (s: string) => s.replace(/[^\u0020-\u007E\u00A0-\u024F\u02B9-\u02BF\u0400-\u04FF\u2010-\u2015\u2018-\u201D\u2026]/g, '').trim()
+export const toza = (s: string) => s.replace(/[^\u0020-\u007E\u00A0-\u024F\u02B9-\u02BF\u0400-\u04FF\u2010-\u2015\u2018-\u201D\u2026]/g, '').trim()
 const yangi = (s: string) => toza(toYangiAlifbo(s))
 const katta = (s: string) => yangi(s).toUpperCase()
 
@@ -194,8 +194,10 @@ async function rahbarOld(m: Officer, Z = EKRAN): Promise<Buffer> {
 const volDarajasi = (m: Volunteer): VolDaraja => (isVolDaraja(m.level) ? m.level : 'volontyor')
 
 /** QR kod rasmi: ochiq tekshiruv sahifasining havolasi */
-function qrRasm(kod: string, tomon: number): Buffer {
-  const q = qrKod(tekshiruvHavolasi(kod))
+export const qrRasm = (kod: string, tomon: number) => qrHavola(tekshiruvHavolasi(kod), tomon)
+
+export function qrHavola(havola: string, tomon: number): Buffer {
+  const q = qrKod(havola)
   const n = q.length
   const yol = q.flatMap((r, y) => r.map((c, x) => (c ? `M${x} ${y}h1v1h-1z` : ''))).join('')
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${tomon}" height="${tomon}" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path fill="#10243a" d="${yol}"/></svg>`)

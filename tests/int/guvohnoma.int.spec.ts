@@ -17,7 +17,10 @@ import { birOdam, oxshashOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { BIR_XIL, izFarqi } from '@/lib/guvohnoma/surat-farqi'
 import { ozgarishlar, shaxsFarqi, tahrirMatni } from '@/lib/guvohnoma/tahrir-matn'
 import { ornAlmashgan, otaIsmi } from '@/lib/ism'
+import royxat from '@/config/muassasalar.json'
+import { TUMANLAR } from '@/config/tumanlar'
 import { joyXatosi, muassasaNomi, ottTop } from '@/lib/joy-nomi'
+import { havolaTozala, korinishOqi, yutuqIzohi } from '@/lib/kabinet/yutuq-turi'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { qidiruvMatni, telefonKorinish, telefonNorm } from '@/lib/telefon'
 import { hisobotMatni, xabarlarniYig } from '@/lib/tgchat/xodim-matn'
@@ -334,5 +337,25 @@ describe('guvohnomani tuzatish', () => {
     const t = tahrirMatni(ozgarishlar(m, { ...m, firstName: 'Valijon' }), '2026-00001', 'kengash', 'Pasportdagidek')
     for (const x of ['Edi: Vali\n', 'Bo‘ldi: Valijon', 'Izoh: Pasportdagidek', 'o‘zgarmadi: 2026-00001', 'eskisidan foydalanmang']) expect(t).toContain(x)
     expect(tahrirMatni(ozgarishlar(m, { ...m, email: '' }), '2026-00001', 'ozi')).not.toContain('eskisidan')
+  })
+})
+
+describe('muassasalar ro‘yxati va kabinet', () => {
+  it('hamma hudud va tuman nomi shakldagi ro‘yxatga mos, har bir tumanda muassasa bor', () => {
+    for (const [h, l] of Object.entries(TUMANLAR)) for (const t of l) expect((royxat as Record<string, Record<string, string[]>>)[h]?.[t]?.length, `${h}, ${t}`).toBeGreaterThan(0)
+    for (const [h, l] of Object.entries(royxat)) for (const [t, n] of Object.entries(l)) {
+      expect(TUMANLAR[h], `${h}, ${t}`).toContain(t)
+      for (const x of n as string[]) expect(muassasaNomi(t, x).length).toBeLessThanOrEqual(200)
+    }
+  })
+  it('dalil havolasi faqat ochiq https manzil', () => {
+    expect(havolaTozala('example.uz/a')).toBe('https://example.uz/a')
+    for (const x of ['http://example.uz', 'javascript:alert(1)', 'https://localhost/a', 'https://127.0.0.1/', 'https://a:b@example.uz', 'https://example.uz:8080/', 'salom']) expect(havolaTozala(x), x).toBeNull()
+  })
+  it('QR sahifada surat va tasdiqlanmagan ma’lumot o‘zidan o‘zi chiqmaydi', () => {
+    expect(korinishOqi(null)).not.toContain('surat')
+    expect(korinishOqi(undefined)).not.toContain('ozi')
+    expect(korinishOqi('')).toEqual([])
+    expect(yutuqIzohi({ kind: 'tajriba', year: 2025, from: '2025-03' })).toBe('03.2025 – hozirgacha')
   })
 })

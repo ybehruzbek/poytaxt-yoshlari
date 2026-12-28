@@ -10,8 +10,9 @@ import type { TahrirMalumot } from '@/lib/guvohnoma/tahrir-matn'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { type Jins, JINS } from '@/lib/shaxs'
 
-/** A’zo guvohnomasidagi xatoni o‘zi tuzatadi: o‘qish joyi va pochta darhol, ism va sana Kengash tasdig‘idan keyin o‘zgaradi */
-export function MalumotTuzatish({ token, m, ottlar }: { token: string; m: TahrirMalumot; ottlar: Hudud[] }) {
+/** `kabinet` — shaxsiy kabinetda: egasi hozirgina kirgan, Telegram qayta so‘ralmaydi. A’zo guvohnomasidagi xatoni o‘zi tuzatadi: o‘qish joyi va pochta darhol, ism va sana Kengash tasdig‘idan keyin o‘zgaradi */
+export function MalumotTuzatish({ token, m, ottlar, kabinet }: { token: string; m: TahrirMalumot; ottlar: Hudud[]; kabinet?: boolean }) {
+  const [tasdiq, setTasdiq] = useState(!kabinet)
   const [ochiq, setOchiq] = useState(false)
   const [joy, setJoy] = useState(false)
   const [fio, setFio] = useState([m.lastName, m.firstName, m.patronymic])
@@ -47,6 +48,7 @@ export function MalumotTuzatish({ token, m, ottlar }: { token: string; m: Tahrir
         const fd = new FormData(e.currentTarget)
         start(async () => {
           const r = await safeCall(() => malumotTuzat(token, fd), { ok: false, message: NET_ERR })
+          if ('tasdiq' in r) setTasdiq(true) // kabinetga kirganiga 10 daqiqadan oshgan
           if (!r.ok) return setXato(r.message)
           if ('yangilandi' in r && r.yangilandi) return window.location.reload()
           setTayyor(r.message)
@@ -89,7 +91,7 @@ export function MalumotTuzatish({ token, m, ottlar }: { token: string; m: Tahrir
         </span>
       </label>
       {joy && <JoyMaydoni ottlar={ottlar} tozala={() => setXato('')} />}
-      <TelegramTasdiq majburiy izoh="Ma’lumotni faqat guvohnoma egasi tuzatishi uchun Telegram hisobingiz tasdiqlanadi." />
+      {tasdiq && <TelegramTasdiq majburiy izoh="Ma’lumotni faqat guvohnoma egasi tuzatishi uchun Telegram hisobingiz tasdiqlanadi." />}
       {xato && (
         <p className="az-msg" role="alert">
           {xato}

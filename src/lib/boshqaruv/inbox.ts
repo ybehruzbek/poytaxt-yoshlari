@@ -6,6 +6,7 @@ import { type Daraja, darajaNomi, FUQAROLIK, guvohnomaHolati, type Holat, isDara
 import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { getVolDirs } from '@/lib/cms/imkoniyatlar'
 import { isVolDaraja, type Soat, type VolDaraja, yetishmaydi } from '@/lib/guvohnoma/volontyor-daraja'
+import { yutuqIzohi, yutuqTuriNomi } from '@/lib/kabinet/yutuq-turi'
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { malumotOl, type TahrirMalumot } from '@/lib/guvohnoma/tahrir-matn'
 import { TUZATISH } from '@/lib/guvohnoma/takror'
@@ -15,7 +16,7 @@ import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { getOtts } from '@/lib/cms/biz'
 import { isBand, isJins, jinsNomi } from '@/lib/shaxs'
 import { qidiruvMatni, telefonKorinish } from '@/lib/telefon'
-import type { Appeal, AppealFile, LevelRequest, TgChat, Membership, MembershipPhoto, Officer, TextError, Volunteer } from '@/payload-types'
+import type { Achievement, Appeal, AppealFile, LevelRequest, TgChat, Membership, MembershipPhoto, Officer, TextError, Volunteer } from '@/payload-types'
 
 import { getPayloadClient } from './auth'
 import { APPEAL_TYPE, type InboxKind, type InboxSlug, type Tone } from './inbox-config'
@@ -46,6 +47,8 @@ export type InboxItem = {
   /** Telegrami tasdiqlangan volontyor: qabul xabari qachon yuborilgan */
   volontyor?: { yuborilgan: string | null }
   volGuvohnoma?: VolGuvohnoma
+  /** Yutuq: rad sababi, qaror sanasi va shu dalilni yuborgan boshqa odamlar */
+  yutuq?: { sabab: string; qaror: string; takror: { id: number; ism: string; nima: string; ozgarish: string }[] }
 }
 /** Yetakchi yoki koordinator: tasdiqlash uchun ma’lumot va berilgan guvohnoma */
 export type Rahbar = {
@@ -76,6 +79,7 @@ const SEARCH: Record<InboxSlug, string[]> = {
   officers: ['name', 'phone', 'place', 'unit', 'certNo', 'tgChat.phone', 'tgChat.username'],
   'level-requests': ['name', 'place', 'text'],
   volunteers: ['name', 'phone', 'dirs', 'tgChat.phone', 'tgChat.username'],
+  achievements: ['name', 'title', 'chat.phone', 'chat.username'],
   'text-errors': ['text', 'page', 'comment'],
 }
 
@@ -106,6 +110,8 @@ function toRow(slug: InboxSlug, d: Record<string, unknown>): InboxRow {
       return { ...base, title: String(d.name), sub: oneLine(`${lavozim(d.post).t}, ${d.place}`) }
     case 'level-requests':
       return { ...base, title: String(d.name), sub: oneLine(d.place), tag: { t: darajaNomi(d.level), tone: 'brown' } }
+    case 'achievements':
+      return { ...base, title: String(d.name), sub: oneLine(d.title), tag: { t: yutuqTuriNomi(d.kind), tone: 'brown' } }
     case 'volunteers':
       return { ...base, title: String(d.name), sub: oneLine(d.dirs) }
     default:
@@ -299,6 +305,24 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       body: { t: 'Qilgan ishlari', v: q.text },
       suhbat: tgSuhbat(m?.tgChat),
       bosqich: { azo: m?.certNo ? m.id : null, bosqich: q.level, fayllar: (q.files ?? []).flatMap((f) => (typeof f === 'object' && f.url ? [{ name: f.filename ?? 'fayl', url: f.url }] : [])), sabab: q.reason ?? '' },
+    }
+  }
+  if (kind.slug === 'achievements') {
+    const y = d as unknown as Achievement
+    const f = y.file && typeof y.file === 'object' ? (y.file as AppealFile) : null
+    const egasi = typeof y.chat === 'object' ? y.chat.id : y.chat
+    const bir: Where[] = [...(y.fileHash ? [{ fileHash: { equals: y.fileHash } }] : []), ...(y.link ? [{ link: { equals: y.link } }] : [])]
+    const takror = bir.length ? (await payload.find({ collection: 'achievements', where: { and: [{ chat: { not_equals: egasi } }, { or: bir }] }, limit: 10, depth: 0, overrideAccess: true })).docs : []
+    return {
+      ...base,
+      title: y.title,
+      note: y.note ?? '',
+      tag: { t: yutuqTuriNomi(y.kind), tone: 'brown' },
+      fields: [{ t: 'Egasi', v: y.name }, { t: y.kind === 'tajriba' ? 'Muddati' : 'Yili', v: y.kind === 'tajriba' ? yutuqIzohi(y) : String(y.year) }, ...(y.link ? [{ t: 'Dalil havolasi', v: y.link, href: y.link }] : []), ...tgMaydon(y.chat)],
+      suhbat: tgSuhbat(y.chat),
+      yutuq: { sabab: y.status === 'rad' ? (y.reason ?? '') : '', qaror: y.decidedAt ? sanaVaqt(y.decidedAt) : '', takror: takror.map((x) => ({ id: x.id, ism: x.name, nima: y.fileHash && x.fileHash === y.fileHash ? 'aynan shu fayl' : 'shu havola', ozgarish: x.title })) },
+      body: y.text ? { t: 'Izoh', v: y.text } : undefined,
+      file: f?.url ? { name: f.filename ?? 'fayl', url: f.url, size: kb(f.filesize), mime: f.mimeType ?? '' } : undefined,
     }
   }
   if (kind.slug === 'volunteers') {

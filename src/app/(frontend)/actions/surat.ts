@@ -13,6 +13,7 @@ import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
 import { birmaBir } from '@/lib/guvohnoma/takror'
+import { yangiEgasi } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { botYoqilgan } from '@/lib/tgchat/api'
@@ -22,7 +23,7 @@ import { drizzle } from '@/lib/tgchat/yozish'
 import config from '@/payload.config'
 
 /** Guvohnomaga surat qo‘shish yoki uni almashtirish: a’zoning shaxsiy sahifasidan */
-export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: boolean; message: string }> {
+export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: boolean; message: string; tasdiq?: boolean }> {
   const f = fd.get('photo')
   if (typeof token !== 'string' || !(f instanceof File) || !f.size) return { ok: false, message: 'Suratingizni yuklang.' }
   if (f.size > SURAT_MAX) return { ok: false, message: 'Surat hajmi 8 MB dan oshmasin.' }
@@ -35,8 +36,10 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
   let tg: Awaited<ReturnType<typeof tasdiqlangan>> = null
   if (eski) {
     if (typeof h.m.tgChat !== 'number' || !botYoqilgan()) return { ok: false, message: 'Guvohnomangizga Telegram hisobi bog‘lanmagan. Suratni almashtirish uchun Kengashga murojaat qiling.' }
-    tg = await tasdiqlangan(String(fd.get('tgToken') ?? '')).catch(() => null)
-    if (!tg || tg.chat.id !== h.m.tgChat) return { ok: false, message: 'Guvohnomangiz bog‘langan Telegram hisobini tasdiqlang.' }
+    // shaxsiy kabinetga hozirgina kirgan egasi Telegramni qayta tasdiqlamaydi
+    const oz = await yangiEgasi(h.m.tgChat)
+    tg = oz ? { chat: oz, ishlat: async () => true, qaytar: async () => null } : await tasdiqlangan(String(fd.get('tgToken') ?? '')).catch(() => null)
+    if (!tg || tg.chat.id !== h.m.tgChat) return { ok: false, message: 'Guvohnomangiz bog‘langan Telegram hisobini tasdiqlang.', tasdiq: true }
   }
   const s = await navbatda(async () => {
     const t = await suratTayyorla(f)

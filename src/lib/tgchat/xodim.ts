@@ -238,7 +238,7 @@ export async function xodimBuyrugi(chat: GuruhChat, matn: string, mavzu?: number
 async function yangiXabarlar(beri: string): Promise<Xabar[]> {
   const d = await drizzle()
   const q = async (s: ReturnType<typeof sql>) => (await d.execute(s)).rows as Record<string, string | number | null>[]
-  const [mur, azo, rah, bos, vol, suh, mat] = await Promise.all([
+  const [mur, azo, rah, bos, vol, suh, mat, yut] = await Promise.all([
     q(sql`SELECT "id", "type"::text AS type, "name" FROM "appeals" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 200`),
     q(sql`SELECT "id", "name", "place", "status"::text AS status, "cert_no" AS raqam FROM "memberships" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 500`),
     q(sql`SELECT "id", "name", "place", "unit", "post"::text AS post, "status"::text AS status, "leader_review"::text AS javob, "created_at" > ${beri}::timestamptz AS yangi FROM "officers" WHERE "created_at" > ${beri}::timestamptz OR ("updated_at" > ${beri}::timestamptz AND "leader_review" IS NOT NULL AND "status" = 'yangi') ORDER BY "id" LIMIT 200`),
@@ -246,6 +246,7 @@ async function yangiXabarlar(beri: string): Promise<Xabar[]> {
     q(sql`SELECT "id", "name", "place" FROM "volunteers" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 200`),
     q(sql`SELECT "id", "name", "username", "unread", floor(extract(epoch from "last_at") / 3600)::bigint AS soat FROM "tg_chats" WHERE "unread" > 0 AND "last_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 100`),
     q(sql`SELECT "id", "page" FROM "text_errors" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 100`),
+    q(sql`SELECT "id", "name", "title" FROM "achievements" WHERE "created_at" > ${beri}::timestamptz AND "status" = 'yangi' ORDER BY "id" LIMIT 200`),
   ])
   const s = (v: unknown) => String(v ?? '')
   const yol = (p: string, id: unknown) => `${PANEL}/${p}?holat=all&id=${Number(id)}`
@@ -264,6 +265,7 @@ async function yangiXabarlar(beri: string): Promise<Xabar[]> {
       ...(x.yangi ? [{ bolim: 'bosqich' as const, kalit: `bosqich:${x.id}`, sarlavha: 'Bosqichini oshirishga ariza', qatorlar: [s(x.name), `So‘ralgan bosqich: ${darajaNomi(x.level)}`, s(x.place)], yol: yol('bosqichlar', x.id) }] : []),
       ...(x.javob && x.status === 'yangi' ? [{ bolim: 'bosqich' as const, kalit: `bosqich:${x.id}:javob`, sarlavha: 'Kengash qarori kutilmoqda', qatorlar: [s(x.name), `So‘ralgan bosqich: ${darajaNomi(x.level)}`, javob(x.javob)], yol: yol('bosqichlar', x.id) }] : []),
     ]),
+    ...yut.map((x): Xabar => ({ bolim: 'bosqich', kalit: `yutuq:${x.id}`, sarlavha: 'Yutuqni tekshirish kerak', qatorlar: [s(x.name), s(x.title)], yol: yol('yutuqlar', x.id) })),
     ...vol.map((x): Xabar => ({ bolim: 'volontyor', kalit: `volontyor:${x.id}`, sarlavha: 'Volontyorlikka ariza', qatorlar: [s(x.name), s(x.place)], yol: yol('volontyorlik', x.id) })),
     // bitta suhbat haqida soatiga ko‘pi bilan bir marta
     ...suh.map((x): Xabar => ({ bolim: 'suhbat', kalit: `suhbat:${x.id}:${x.soat}`, sarlavha: 'Botga xabar keldi', qatorlar: [s(x.name || x.username || 'Telegram foydalanuvchisi'), `O‘qilmagan: ${x.unread}`], yol: `/boshqaruv/suhbatlar?id=${Number(x.id)}` })),

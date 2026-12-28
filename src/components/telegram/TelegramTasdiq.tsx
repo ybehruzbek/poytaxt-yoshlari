@@ -22,7 +22,7 @@ export const obunaYozuvi = (x: string) => x.includes('kanaliga obuna')
  * Telegram hisobini tasdiqlash: bot ochiladi → “Start” → telefon raqami tugma orqali yuboriladi → kelgan kod shu yerga yoziladi.
  * Tasdiqlangach, shaklga `tgToken` maydoni qo‘shiladi. Bot ulanmagan bo‘lsa, hech narsa ko‘rinmaydi.
  */
-export function TelegramTasdiq({ majburiy, err, izoh, obuna, onHolat, onTasdiq }: { majburiy?: boolean; err?: string; izoh: string; obuna?: 'ariza' | 'murojaat'; onHolat?: (yoqilgan: boolean) => void; onTasdiq?: (token: string) => void }) {
+export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash', err, izoh, obuna, onHolat, onTasdiq }: { majburiy?: boolean; tugma?: string; err?: string; izoh: string; obuna?: 'ariza' | 'murojaat'; onHolat?: (yoqilgan: boolean) => void; onTasdiq?: (token: string) => void }) {
   const [yoqilgan, setYoqilgan] = useState(false)
   const [havola, setHavola] = useState<{ token: string; url: string } | null>(null)
   const [kod, setKod] = useState('')
@@ -126,7 +126,7 @@ export function TelegramTasdiq({ majburiy, err, izoh, obuna, onHolat, onTasdiq }
               )}
               <button type="button" className="tg-t__b" onClick={boshlash} disabled={pending} data-xato={err ? '' : undefined}>
                 <Belgi />
-                {pending ? 'Tayyorlanmoqda…' : 'Telegram orqali tasdiqlash'}
+                {pending ? 'Tayyorlanmoqda…' : tugma}
               </button>
               <small>{izoh}</small>
             </>

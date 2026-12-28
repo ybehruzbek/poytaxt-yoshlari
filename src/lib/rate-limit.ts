@@ -39,12 +39,16 @@ function sweep(b: Bucket, now: number) {
  * @param scope   funksiya nomi: 'appeal' (murojaatlar: 5 / 60), 'text-error' (matndagi xato: 10 / 120),
  *                'membership' (a’zolik arizalari: 20 / 300 — bir OTT tarmog‘idagi talabalar bitta IP’dan chiqadi), 'rating' (maqola baholari: 20 / 600),
  *                'guvohnoma' (guvohnoma rasmlari: 60 / 1200), 'tekshiruv' (QR tekshiruvi: 60 / 3000), 'telegram' (tasdiqlash: 60 / 900),
- *                'yetakchi' (yetakchi va koordinatorlar arizasi hamda yetakchining javoblari: 10 / 120)
+ *                'yetakchi' (yetakchi va koordinatorlar arizasi hamda yetakchining javoblari: 10 / 120),
+ *                'kabinet' (kabinetga parol bilan kirish: IP 20 / 600), 'kabinet-hisob' (bitta login: 200 / 2000; sutkalik qat’iy chegara
+ *                bazada — lib/kabinet/sessiya.ts), 'yutuq' (kabinetga yutuq qo‘shish: hisob bo‘yicha 30 / 600)
  */
-export function rateLimited(ip: string, scope: 'appeal' | 'text-error' | 'membership' | 'volunteer' | 'rating' | 'guvohnoma' | 'tekshiruv' | 'telegram' | 'yetakchi' = 'appeal'): boolean {
+export function rateLimited(ip: string, scope: 'appeal' | 'text-error' | 'membership' | 'volunteer' | 'rating' | 'guvohnoma' | 'tekshiruv' | 'telegram' | 'yetakchi' | 'kabinet' | 'kabinet-hisob' | 'yutuq' = 'appeal'): boolean {
   const b =
     scope === 'appeal'
       ? bucket(scope, 5, 60)
+      : scope === 'yutuq'
+        ? bucket(scope, 30, 600)
       : scope === 'membership'
         ? bucket(scope, 20, 300)
         : scope === 'volunteer'
@@ -59,7 +63,11 @@ export function rateLimited(ip: string, scope: 'appeal' | 'text-error' | 'member
                 ? bucket(scope, 60, 900)
                 : scope === 'yetakchi'
                   ? bucket(scope, 10, 120)
-                  : bucket(scope, 10, 120)
+                  : scope === 'kabinet'
+                    ? bucket(scope, 20, 600)
+                    : scope === 'kabinet-hisob'
+                      ? bucket(scope, 200, 2000)
+                      : bucket(scope, 10, 120)
   const now = Date.now()
 
   // 1) funksiya chegarasi — IP'ga bog'liq emas

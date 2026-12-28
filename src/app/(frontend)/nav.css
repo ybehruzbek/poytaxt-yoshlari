@@ -277,6 +277,10 @@ body:has([data-head-dark]) .site-head:not(.scrolled) .burger{color:#fff;border-c
 @media (max-width:1180px){
   .head-end{margin-left:auto;margin-right:10px}
 }
+/* telefonda kabinet havolasi yon menyuda turadi */
+@media (max-width:760px){
+  .head-kab{display:none!important}
+}
 
 
 /* =====================================================================

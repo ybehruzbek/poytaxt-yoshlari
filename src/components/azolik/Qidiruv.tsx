@@ -22,6 +22,7 @@ type P = {
   onTanla?: (v: string) => void
 }
 
+const RAQAM = /^\d+/
 const FILIAL = /filial|fakultet|kampus/i
 
 /**
@@ -39,6 +40,9 @@ export function Qidiruv({ id, name, variantlar, boshqa, hammasi, belgi, xato, on
   const topilgan = useMemo<{ v: string; t: string; izoh?: string }[]>(() => {
     const nom = (x: Variant) => x.t ?? x.v
     const aniq = variantlar.filter((x) => qisqartma(s, nom(x))).sort((x, y) => +FILIAL.test(x.v) - +FILIAL.test(y.v) || x.v.length - y.v.length) // qisqartma birinchi chiqadi: avval OTTning o‘zi, keyin filiallari
+    // “17” yozilsa, avval 17-maktab, keyin 117 va 170 chiqadi
+    const son = RAQAM.exec(s.trim())?.[0]
+    if (son) aniq.push(...variantlar.filter((x) => RAQAM.exec(nom(x))?.[0] === son && mosmi(s, nom(x))))
     const l = [...aniq, ...variantlar.filter((x) => !aniq.includes(x) && mosmi(s, nom(x), x.izoh))].map((x) => ({ v: x.v, t: nom(x), izoh: x.izoh }))
     return [...(hammasi && !s ? [{ v: '', t: hammasi }] : []), ...l, ...(boshqa ? [{ v: 'boshqa', t: boshqa }] : [])]
   }, [s, variantlar, boshqa, hammasi])
@@ -59,7 +63,10 @@ export function Qidiruv({ id, name, variantlar, boshqa, hammasi, belgi, xato, on
   const chiqish = () => {
     setOchiq(false)
     const mos = topilgan.filter((x) => x.v && x.v !== 'boshqa')
-    if (!tanlangan && matn.trim().length > 2 && mos.length === 1) tanla(mos[0])
+    if (!tanlangan && matn.trim().length > 2 && mos.length === 1) return tanla(mos[0])
+    const son = /^\d+(?=\D{0,2}(maktab)?$)/i.exec(matn.trim())?.[0]
+    const shu = son ? mos.filter((x) => RAQAM.exec(x.t)?.[0] === son) : []
+    if (!tanlangan && shu.length === 1) tanla(shu[0])
   }
 
   return (

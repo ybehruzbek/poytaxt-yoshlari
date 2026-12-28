@@ -4,6 +4,7 @@ import type { TgChat } from '@/payload-types'
 
 import { BOSQICH_BUYRUQ, bosqichXabari } from './bosqich'
 import { type GuruhChat, guruhgaUla, guruhHuquqi, guruhKochdi, guruhSorovi } from './guruh'
+import { KABINET_BUYRUQ, kabinetXabari } from './kabinet'
 import { kodJonat, kodYubor, kutayotgan, raqamSora } from './tasdiq'
 import { oziningRaqami, raqamYozilgan } from './telefon'
 import { tg } from './api'
@@ -100,6 +101,7 @@ export async function kelgan(u: Update): Promise<void> {
   }
 
   if (BOSQICH_BUYRUQ.test(m.text ?? '')) return bosqichXabari(chat)
+  if (KABINET_BUYRUQ.test(m.text ?? '')) return kabinetXabari(chat)
 
   if (m.contact) {
     const phone = oziningRaqami(m.contact, m.from.id)

@@ -195,6 +195,11 @@ export function Header({ locale }: { locale: Locale }) {
             <Qidiruv locale={locale} />
             <A11yPanel />
             <LangSwitch locale={locale} path={path} />
+            <Link href={L('/kabinet')} className="a11y-btn head-kab" aria-label="Shaxsiy kabinet" title="Shaxsiy kabinet" prefetch={false}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 20c1-4 4-6 8-6s7 2 8 6" />
+              </svg>
+            </Link>
             <Link href={joinHref} className="btn btn-outline head-cta">
               A’zo bo‘lish
             </Link>
@@ -252,6 +257,9 @@ export function Header({ locale }: { locale: Locale }) {
                 ),
               )}
             </ul>
+            <Link href={L('/kabinet')} className="m-top" prefetch={false}>
+              Shaxsiy kabinet
+            </Link>
             <Link href={joinHref} className="btn btn-primary m-join">
               A’zo bo‘lish <span className="ic"><Arrow /></span>
             </Link>

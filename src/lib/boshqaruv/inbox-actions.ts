@@ -47,6 +47,16 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
       const m = await payload.findByID({ collection: 'memberships', id, depth: 0, user, overrideAccess: false })
       if (status === 'tekshir' || m.status === 'tekshir') return { ok: false, message: 'Bu arizada “O‘sha odam” yoki “Boshqa odam” tugmasini tanlang.' }
     }
+    if (kind.slug === 'achievements') {
+      // rad etish sababsiz bo‘lmaydi: u alohida amal bilan yuboriladi (yutuq-actions.ts)
+      if (status === 'rad') return { ok: false, message: 'Rad etish uchun pastdagi ro‘yxatdan sababini tanlang.' }
+      const y = await payload.findByID({ collection: 'achievements', id, depth: 0, user, overrideAccess: false })
+      if (status === 'qabul' && !y.file && !y.link) return { ok: false, message: 'Hujjat yoki havola biriktirilmagan. Dalilsiz ma’lumot tasdiqlanmaydi.' }
+      await payload.update({ collection: 'achievements', id, data: { status: status as 'yangi', reason: null, decidedAt: status === 'qabul' ? new Date().toISOString() : null }, user, overrideAccess: false })
+      if (status === 'qabul' && y.status !== 'qabul') after(() => xabarBer(y.chat as number, `Kengash tasdiqladi: ${y.title}.\n\nEndi u kabinetingizda va portfolioda “Tasdiqlangan” belgisi bilan ko‘rinadi.`, [{ text: 'Kabinet', url: `${SITE}/uz/kabinet/yutuqlarim` }]))
+      refresh()
+      return { ok: true, message: `Holat: ${st.t}` }
+    }
     const oldin = kind.slug === 'volunteers' && status !== 'qabul' ? await payload.findByID({ collection: 'volunteers', id, depth: 0, user, overrideAccess: false }) : null
     await payload.update({ collection: kind.slug, id, data: { status } as never, user, overrideAccess: false })
     // qabul qilingan volontyorga xabar va yopiq guruh havolasi bir marta boradi
@@ -132,7 +142,7 @@ export async function deleteInboxItem(slug: string, id: number): Promise<R> {
     }
     const doc = await payload.delete({ collection: kind.slug, id, depth: 0, user, overrideAccess: false })
     const file = (doc as { file?: number | null }).file
-    if (kind.slug === 'appeals' && typeof file === 'number') {
+    if ((kind.slug === 'appeals' || kind.slug === 'achievements') && typeof file === 'number') {
       await payload.delete({ collection: 'appeal-files', id: file, user, overrideAccess: false }).catch(() => null)
     }
     const photo = (doc as { photo?: number | null }).photo

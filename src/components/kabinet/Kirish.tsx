@@ -1,0 +1,91 @@
+'use client'
+
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState, useTransition } from 'react'
+
+import { kabinetKirish, kabinetParol } from '@/app/(frontend)/actions/kabinet'
+import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
+import { NET_ERR, safeCall } from '@/lib/net'
+
+/** Kabinetga kirish: Telegram (saytdagi kod yoki botdagi tugma), parol qo‘ygan odam uchun guvohnoma raqami va parol */
+export function Kirish({ locale }: { locale: string }) {
+  const router = useRouter()
+  const [kalit, setKalit] = useState('')
+  const [xabar, setXabar] = useState('')
+  const [bot, setBot] = useState(true)
+  const [urinish, setUrinish] = useState(0)
+  const [pending, start] = useTransition()
+  // botdagi tugma: kalit manzilning # qismida keladi, darhol manzildan olib tashlanadi va faqat “Kirish” bosilganda ishlatiladi
+  useEffect(() => {
+    const oqi = () => {
+      const k = /^#kir=([\w-]{32})$/.exec(window.location.hash)?.[1]
+      if (!k) return
+      setKalit(k)
+      window.history.replaceState(null, '', window.location.pathname)
+    }
+    oqi()
+    window.addEventListener('hashchange', oqi)
+    return () => window.removeEventListener('hashchange', oqi)
+  }, [])
+  const bajar = (f: () => Promise<{ ok: boolean; message: string }>) =>
+    start(async () => {
+      setXabar('')
+      const r = await safeCall(f, { ok: false, message: NET_ERR })
+      if (r.ok) return router.refresh()
+      setXabar(r.message)
+      setKalit('')
+      setUrinish((n) => n + 1)
+    })
+  return (
+    <div className="az-form kbn-kirish">
+      {/* eslint-disable-next-line @next/next/no-img-element -- kichik logotip */}
+      <img src="/img/logo-uz.png" alt="" height={76} className="kbn-logo" />
+      <h2 className="az-form-title">Kabinetga kirish</h2>
+      {kalit ? (
+        <>
+          <p>Telegram hisobingiz aniqlandi. Davom etish uchun tugmani bosing.</p>
+          <button type="button" className="btn btn-primary" disabled={pending} onClick={() => bajar(() => kabinetKirish(kalit))}>
+            {pending ? 'Ochilmoqda…' : 'Kabinetni ochish'}
+          </button>
+        </>
+      ) : (
+        <>
+          <p>A’zolar, volontyorlar va yetakchilar ariza bergan Telegram hisobi orqali kiradi. Parol kerak emas.</p>
+          <TelegramTasdiq key={urinish} tugma="Telegram orqali kirish" izoh="Botda “Start” tugmasini bosing va kelgan 6 xonali kodni shu yerga yozing." onHolat={setBot} onTasdiq={(t) => bajar(() => kabinetKirish(t))} />
+          {!bot && <p role="status">Telegram orqali kirish hozir ishlamayapti. Iltimos, birozdan keyin qayta urinib ko‘ring.</p>}
+          <p className="kbn-yoki">yoki</p>
+            <form
+              className="kbn-parol"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const fd = new FormData(e.currentTarget)
+                bajar(() => kabinetParol(String(fd.get('login') ?? ''), String(fd.get('parol') ?? '')))
+              }}
+            >
+              <label className="az-field">
+                <span>Guvohnoma raqami</span>
+                <input name="login" autoComplete="username" maxLength={20} placeholder="2026-00001" required />
+              </label>
+              <label className="az-field">
+                <span>Parol</span>
+                <input name="parol" type="password" autoComplete="current-password" maxLength={60} required />
+              </label>
+              <button type="submit" className="btn btn-primary" disabled={pending}>
+                {pending ? 'Tekshirilmoqda…' : 'Parol bilan kirish'}
+              </button>
+              <p className="az-izoh">Parolni kabinetga birinchi marta kirgandan keyin “Sozlamalar” bo‘limida o‘zingiz qo‘yasiz.</p>
+            </form>
+        </>
+      )}
+      {xabar && (
+        <p className="az-msg" role="alert">
+          {xabar}
+        </p>
+      )}
+      <p className="az-izoh">
+        Hali a’zo emasmisiz? <Link href={`/${locale}/boglanish/azo-bolish`}>A’zo bo‘lish</Link>
+      </p>
+    </div>
+  )
+}

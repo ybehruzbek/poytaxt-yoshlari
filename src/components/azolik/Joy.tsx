@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 
 import { TUMANLAR } from '@/config/tumanlar'
 import { BAND, type Band, type Jins, JINS, XORIJ } from '@/lib/shaxs'
@@ -16,13 +16,17 @@ const MATN = {
 } as const
 
 /**
- * O‘qish yoki ish joyi. Talaba OTTni respublika ro‘yxatidan (hudud bo‘yicha toraytirib) qidirib tanlaydi; o‘quvchi va
- * ishlaydigan odam hududni tanlab, nomni yozadi. Serverda: lib/joy.ts.
+ * O‘qish yoki ish joyi. Talaba OTTni respublika ro‘yxatidan (hudud bo‘yicha toraytirib), o‘quvchi muassasani tuman
+ * ro‘yxatidan qidirib tanlaydi; ishlaydigan odam hududni tanlab, nomni yozadi. Serverda: lib/joy.ts.
  */
 export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: string; tozala: () => void }) {
   const [band, setBand] = useState<Band | ''>('')
   const [v, setV] = useState('')
   const [hudud, setHudud] = useState('')
+  // tuman tanlangach shu yerdagi muassasalar keladi: null — hali tanlanmagan yoki yuklanmoqda, bo‘sh — nom qo‘lda yoziladi
+  const [tuman, setTuman] = useState('')
+  const [muassasa, setMuassasa] = useState<string[] | null>(null)
+  const sorov = useRef('')
   const [takliflar, setTakliflar] = useState<string[]>([])
   const id = useId()
   const variantlar = useMemo(
@@ -33,11 +37,27 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
   const inv = err ? true : undefined
   const talaba = band === 'talaba'
   const M = band ? MATN[band] : null
+  const tumanli = band === 'oquvchi' && !!TUMANLAR[hudud]
+  const royxatli = tumanli && !!muassasa?.length
+  const maktablar = useMemo(() => (muassasa ?? []).map((x) => ({ v: x })), [muassasa])
+  const tumanTanla = (t: string) => {
+    setTuman(t)
+    setMuassasa(null)
+    setV('')
+    tozala()
+    sorov.current = t
+    if (t)
+      fetch(`/api/muassasalar?${new URLSearchParams({ hudud, tuman: t })}`)
+        .then((r) => r.json())
+        .catch(() => [])
+        .then((l: unknown) => sorov.current === t && setMuassasa(Array.isArray(l) ? l : []))
+  }
 
   const almash = (b: Band) => {
     setBand(b)
     setV('')
     setHudud('')
+    tumanTanla('')
     setTakliflar([])
     tozala()
     if (b !== 'talaba')
@@ -81,18 +101,42 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
               setHudud(x)
               tozala()
               if (talaba) setV('') // tanlov boshqa hududniki bo‘lib qolmasin
+              else tumanTanla('')
             }}
           />
         </div>
       )}
-      {band === 'oquvchi' && !!TUMANLAR[hudud] && (
+      {tumanli && (
         <div className="az-field">
           <label htmlFor={`${id}-t2`}>
             <span>
               Tuman yoki shahar <i aria-hidden="true">*</i>
             </span>
           </label>
-          <Qidiruv key={hudud} id={`${id}-t2`} name="tuman" variantlar={TUMANLAR[hudud].map((v) => ({ v }))} belgi="Tanlang yoki nomini yozing" xato={!!err} onTanla={tozala} />
+          <Qidiruv key={hudud} id={`${id}-t2`} name="tuman" variantlar={TUMANLAR[hudud].map((v) => ({ v }))} belgi="Tanlang yoki nomini yozing" xato={!!err && !tuman} onTanla={tumanTanla} />
+        </div>
+      )}
+      {tumanli && !!tuman && !muassasa && <p className="az-izoh" role="status">Muassasalar ro‘yxati yuklanmoqda…</p>}
+      {royxatli && (
+        <div className="az-field">
+          <label htmlFor={`${id}-m`}>
+            <span>
+              Maktab, litsey yoki texnikum <i aria-hidden="true">*</i>
+            </span>
+          </label>
+          <Qidiruv
+            key={`${hudud}-${tuman}`}
+            id={`${id}-m`}
+            name="place"
+            variantlar={maktablar}
+            boshqa="Ro‘yxatda yo‘q, nomini yozaman"
+            belgi="Raqami yoki nomini yozing"
+            xato={!!err && v !== 'boshqa'}
+            onTanla={(x) => {
+              setV(x)
+              tozala()
+            }}
+          />
         </div>
       )}
       {talaba && (
@@ -116,12 +160,12 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
           />
         </div>
       )}
-      {M && (!talaba || v === 'boshqa') && (
+      {M && (talaba || royxatli ? v === 'boshqa' : !tumanli || !!muassasa) && (
         <label className="az-field">
           <span>
             {M.nom} <i aria-hidden="true">*</i>
           </span>
-          {!talaba && <input type="hidden" name="place" value="boshqa" />}
+          {!talaba && !royxatli && <input type="hidden" name="place" value="boshqa" />}
           <input key={band} name="placeOther" required maxLength={200} placeholder={M.ph || undefined} list={takliflar.length ? `${id}-t` : undefined} autoComplete={band === 'ishlaydi' ? 'organization' : 'off'} aria-invalid={inv} />
           {talaba && <small className="az-izoh">Nomi ro‘yxatdan topilmasa, guvohnoma ma’lumotlaringiz tekshirilgach beriladi.</small>}
           {band === 'ishlaydi' && <small className="az-izoh">Hudud nomini emas, tashkilot nomini yozing.</small>}

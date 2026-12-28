@@ -107,6 +107,7 @@ export interface Config {
     'tg-links': TgLink;
     'tg-replies': TgReply;
     volunteers: Volunteer;
+    achievements: Achievement;
     'text-errors': TextError;
     media: Media;
     files: File;
@@ -163,6 +164,7 @@ export interface Config {
     'tg-links': TgLinksSelect<false> | TgLinksSelect<true>;
     'tg-replies': TgRepliesSelect<false> | TgRepliesSelect<true>;
     volunteers: VolunteersSelect<false> | VolunteersSelect<true>;
+    achievements: AchievementsSelect<false> | AchievementsSelect<true>;
     'text-errors': TextErrorsSelect<false> | TextErrorsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     files: FilesSelect<false> | FilesSelect<true>;
@@ -1297,6 +1299,13 @@ export interface TgChat {
   unread?: number | null;
   lastText?: string | null;
   lastAt?: string | null;
+  kabinetHash?: string | null;
+  kabinetVer?: number | null;
+  kabinetXato?: number | null;
+  kabinetXatoAt?: string | null;
+  pubToken?: string | null;
+  pubOn?: boolean | null;
+  pubKor?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1547,6 +1556,31 @@ export interface Volunteer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "achievements".
+ */
+export interface Achievement {
+  id: number;
+  status: 'yangi' | 'qabul' | 'rad' | 'ozi';
+  name: string;
+  kind: 'tanlov' | 'loyiha' | 'sport' | 'talim' | 'ilmiy' | 'mukofot' | 'konikma' | 'til' | 'tajriba';
+  title: string;
+  year: number;
+  text?: string | null;
+  file?: (number | null) | AppealFile;
+  link?: string | null;
+  level?: string | null;
+  from?: string | null;
+  to?: string | null;
+  reason?: string | null;
+  decidedAt?: string | null;
+  fileHash?: string | null;
+  chat: number | TgChat;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "text-errors".
  */
 export interface TextError {
@@ -1770,6 +1804,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'volunteers';
         value: number | Volunteer;
+      } | null)
+    | ({
+        relationTo: 'achievements';
+        value: number | Achievement;
       } | null)
     | ({
         relationTo: 'text-errors';
@@ -2615,6 +2653,13 @@ export interface TgChatsSelect<T extends boolean = true> {
   unread?: T;
   lastText?: T;
   lastAt?: T;
+  kabinetHash?: T;
+  kabinetVer?: T;
+  kabinetXato?: T;
+  kabinetXatoAt?: T;
+  pubToken?: T;
+  pubOn?: T;
+  pubKor?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2723,6 +2768,30 @@ export interface VolunteersSelect<T extends boolean = true> {
         by?: T;
         id?: T;
       };
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "achievements_select".
+ */
+export interface AchievementsSelect<T extends boolean = true> {
+  status?: T;
+  name?: T;
+  kind?: T;
+  title?: T;
+  year?: T;
+  text?: T;
+  file?: T;
+  link?: T;
+  level?: T;
+  from?: T;
+  to?: T;
+  reason?: T;
+  decidedAt?: T;
+  fileHash?: T;
+  chat?: T;
   note?: T;
   updatedAt?: T;
   createdAt?: T;

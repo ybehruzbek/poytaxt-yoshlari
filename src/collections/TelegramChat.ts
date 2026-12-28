@@ -19,6 +19,15 @@ export const TgChats: CollectionConfig = {
     { name: 'unread', type: 'number', defaultValue: 0, index: true },
     { name: 'lastText', type: 'text' },
     { name: 'lastAt', type: 'date', index: true },
+    // shaxsiy kabinet: parol ixtiyoriy (faqat xeshi), sessiya versiyasi va xato urinishlar hisobi. Panel va API orqali o‘qilmaydi
+    { name: 'kabinetHash', type: 'text', access: { read: () => false } },
+    { name: 'kabinetVer', type: 'number', defaultValue: 0, access: { read: () => false } },
+    { name: 'kabinetXato', type: 'number', defaultValue: 0, access: { read: () => false } },
+    { name: 'kabinetXatoAt', type: 'date', access: { read: () => false } },
+    // QR orqali ochiladigan sahifa: egasi yoqadi, nima ko‘rinishini tanlaydi, havolani almashtira oladi
+    { name: 'pubToken', type: 'text', unique: true, access: { read: () => false } },
+    { name: 'pubOn', type: 'checkbox', defaultValue: false, access: { read: () => false } },
+    { name: 'pubKor', type: 'text', access: { read: () => false } },
   ],
 }
 

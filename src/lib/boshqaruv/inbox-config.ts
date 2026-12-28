@@ -2,7 +2,7 @@
  * Kiruvçi xabarlar (murojaat, aʼzolik va volontyorlik arizalari, matn xatolari) — bitta mexanizm uçun sozlamalar.
  * Server va brauzer ikkalasi işlatadi (bu faylda maxfiy narsa yöq).
  */
-export type InboxSlug = 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'text-errors'
+export type InboxSlug = 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'achievements' | 'text-errors'
 export type Tone = 'orange' | 'blue' | 'green' | 'pink' | 'yellow' | 'brown'
 export type StatusOpt = { v: string; t: string; tone: Tone; done?: boolean }
 
@@ -81,6 +81,19 @@ export const INBOX: InboxKind[] = [
       { v: 'suhbat', t: 'Suhbatga taklif qilindi', tone: 'blue' },
       { v: 'qabul', t: 'Ro‘yxatga kiritildi', tone: 'green', done: true },
       { v: 'rad', t: 'Rad etildi', tone: 'pink', done: true },
+    ],
+  },
+  {
+    slug: 'achievements',
+    path: 'yutuqlar',
+    t: 'Yutuqlar',
+    one: 'Yutuq',
+    searchHint: 'Ism yoki yutuq nomi bo‘yicha qidirish',
+    statuses: [
+      { v: 'yangi', t: 'Tekshirish kerak', tone: 'orange' },
+      { v: 'qabul', t: 'Tasdiqlandi', tone: 'green', done: true },
+      { v: 'rad', t: 'Tasdiqlanmadi', tone: 'pink', done: true },
+      { v: 'ozi', t: 'Hujjatsiz', tone: 'blue', done: true },
     ],
   },
   {
