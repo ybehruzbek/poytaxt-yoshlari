@@ -3289,12 +3289,14 @@ select.inp {
   color: var(--brown);
 }
 .arr__list {
+  grid-template-columns: minmax(0, 1fr);
   list-style: none;
   display: grid;
   gap: 8px;
   margin-top: 10px;
 }
 .arr__row {
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: #fff;
