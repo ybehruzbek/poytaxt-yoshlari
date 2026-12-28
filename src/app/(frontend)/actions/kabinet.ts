@@ -28,6 +28,20 @@ const QAYTA: R = { ok: false, message: 'Kabinetga qayta kiring.' }
 const yangiPub = () => randomBytes(18).toString('base64url')
 const ip = async () => clientIp(await headers())
 
+/** Botdagi tugma kimning kabinetini ochishi, kalit ishlatilmaydi: birovning tugmasini bosgan odam begona kabinetga bilmay kirib qolmasin */
+export async function kabinetKim(token: string): Promise<R> {
+  if (typeof token !== 'string') return SORAV
+  if (rateLimited(await ip(), 'telegram')) return KOP
+  try {
+    const t = await tasdiqlangan(token)
+    if (!t || !(await kabinetBormi(t.chat.id))) return { ok: false, message: 'Kirish tugmasining muddati tugagan yoki u ishlatilgan. Botda /kabinet buyrug‘ini qaytadan yuboring.' }
+    return { ok: true, message: [t.chat.name, t.chat.username && `@${t.chat.username}`].filter(Boolean).join(', ') || 'Telegram hisobi' }
+  } catch (e) {
+    logError('kabinet-kirish', e)
+    return KIRISH_XATO
+  }
+}
+
 /** Telegram orqali kirish: saytda tasdiqlangan kod yoki botdagi “Kabinetga kirish” tugmasi. Ikkalasi ham bir marta ishlaydi */
 export async function kabinetKirish(token: string): Promise<R> {
   if (typeof token !== 'string') return SORAV

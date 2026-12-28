@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, useTransition } from 'react'
 
-import { kabinetKirish, kabinetParol } from '@/app/(frontend)/actions/kabinet'
+import { kabinetKim, kabinetKirish, kabinetParol } from '@/app/(frontend)/actions/kabinet'
 import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { NET_ERR, safeCall } from '@/lib/net'
 
@@ -12,6 +12,7 @@ import { NET_ERR, safeCall } from '@/lib/net'
 export function Kirish({ locale }: { locale: string }) {
   const router = useRouter()
   const [kalit, setKalit] = useState('')
+  const [kim, setKim] = useState('')
   const [xabar, setXabar] = useState('')
   const [bot, setBot] = useState(true)
   const [urinish, setUrinish] = useState(0)
@@ -21,8 +22,15 @@ export function Kirish({ locale }: { locale: string }) {
     const oqi = () => {
       const k = /^#kir=([\w-]{32})$/.exec(window.location.hash)?.[1]
       if (!k) return
-      setKalit(k)
       window.history.replaceState(null, '', window.location.pathname)
+      setKim('')
+      setXabar('')
+      setKalit(k)
+      void safeCall(() => kabinetKim(k), { ok: false, message: NET_ERR }).then((r) => {
+        if (r.ok) return setKim(r.message)
+        setKalit('')
+        setXabar(r.message)
+      })
     }
     oqi()
     window.addEventListener('hashchange', oqi)
@@ -44,9 +52,20 @@ export function Kirish({ locale }: { locale: string }) {
       <h2 className="az-form-title">Kabinetga kirish</h2>
       {kalit ? (
         <>
-          <p>Telegram hisobingiz aniqlandi. Davom etish uchun tugmani bosing.</p>
-          <button type="button" className="btn btn-primary" disabled={pending} onClick={() => bajar(() => kabinetKirish(kalit))}>
+          <p role="status">
+            {kim ? (
+              <>
+                Kabinet egasi: <b>{kim}</b>. Bu Siz bo‘lsangiz, davom eting.
+              </>
+            ) : (
+              'Tekshirilmoqda…'
+            )}
+          </p>
+          <button type="button" className="btn btn-primary" disabled={pending || !kim} onClick={() => bajar(() => kabinetKirish(kalit))}>
             {pending ? 'Ochilmoqda…' : 'Kabinetni ochish'}
+          </button>
+          <button type="button" className="btn btn-ghost" disabled={pending} onClick={() => setKalit('')}>
+            Bu men emas
           </button>
         </>
       ) : (
