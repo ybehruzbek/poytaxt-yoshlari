@@ -2,11 +2,13 @@ import type { Access, CollectionConfig, Field, FieldAccess } from 'payload'
 
 import { murojaatYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
+import { faylOchir } from '@/lib/fayl-egasiz'
 import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
 import { LAVOZIMLAR } from '@/lib/guvohnoma/lavozim'
 import { JINS } from '@/lib/shaxs'
 
-const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
+/** Ro‘yxatni REST orqali faqat admin o‘qiydi; operator panelda ko‘radi */
+const royxat: Access = ({ req: { user } }) => user?.role === 'admin'
 /** Tasdiqlash, muddat va guvohnoma maydonlari faqat administratorda; operator ichki izoh yozadi */
 const admin: FieldAccess = ({ req: { user } }) => user?.role === 'admin'
 const qulf = (f: Field): Field =>
@@ -28,11 +30,12 @@ export const Officers: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   access: {
-    read: staff,
+    read: royxat,
     create: () => false, // faqat server action orqali (overrideAccess)
-    update: staff,
+    update: () => false, // faqat panel amallari (lib/boshqaruv/officer-actions.ts)
     delete: ({ req: { user } }) => user?.role === 'admin',
   },
+  hooks: { afterDelete: [faylOchir('membership-photos', 'photo')] },
   fields: [
     ...(
       [

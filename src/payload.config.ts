@@ -135,6 +135,9 @@ export default buildConfig({
     Users,
   ].map((c) => ({ ...c, admin: { ...c.admin, hideAPIURL: true } })),
   globals: [BoshSahifa, IttifoqSahifa, MarkaziyKengash, Natijalar, VolontyorlikSahifa, Aloqa, AzolikSahifa, Miqdorlar, Socials].map((g) => ({ ...g, admin: { hidden: kontentYashirin, ...g.admin, hideAPIURL: true } })),
+  // sayt GraphQL ishlatmaydi; chuqur bog‘lanishli og‘ir so‘rovlar cheklanadi
+  graphQL: { disable: true },
+  maxDepth: 4,
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

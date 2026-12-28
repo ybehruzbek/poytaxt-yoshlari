@@ -11,6 +11,7 @@ const dirname = path.dirname(__filename)
 const nextConfig: NextConfig = {
   // Docker image uçun: server.js va faqat kerakli node_modules (.next/standalone) — Dockerfile'ga qarang
   output: 'standalone',
+  poweredByHeader: false,
   experimental: {
     // murojaat shaklidagi fayl (10 MB gacha) uchun
     serverActions: { bodySizeLimit: '11mb' },
@@ -53,6 +54,8 @@ const nextConfig: NextConfig = {
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          // ichki skriptlarga tegmaydi: sayt begona sahifaga joylanmaydi, shakl faqat o‘zimizga yuboriladi, <base> almashtirilmaydi
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
           { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
         ],
       },

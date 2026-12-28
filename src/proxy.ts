@@ -58,7 +58,8 @@ export function proxy(request: NextRequest) {
   // Xavfsizlik: har bir bo'lak alohida dekodlanadi (%2F yangi “/” hosil qilmaydi), manzil “//” bilan
   // boshlanmaydi va yo'naltirish faqat o'z domenimiz ichida — open redirect'ning oldi olinadi
   if (/[ÖöĞğŞşÇçʼ]/.test(safeDecode(pathname))) {
-    const segs = pathname.split('/').map((p) => encodeURIComponent(toJoriyAlifbo(safeDecode(p))))
+    // uzun bo‘lak o‘girilmaydi: imlo qoidalari ustida protsessor vaqti ketmasin
+    const segs = pathname.split('/').map((p) => encodeURIComponent(p.length > 600 ? safeDecode(p) : toJoriyAlifbo(safeDecode(p))))
     const joriy = '/' + segs.join('/').replace(/^\/+/, '')
     const origin = new URL(process.env.NEXT_PUBLIC_SERVER_URL || request.nextUrl.origin).origin
     const target = new URL(joriy + search, origin)

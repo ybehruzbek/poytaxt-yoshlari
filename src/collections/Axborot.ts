@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { kontent, kontentYashirin } from '@/admin/access'
+import { kontent, qoralamali, kontentYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
 import { ALBUM_TYPES, SERIES, VIDEO_TYPES } from '@/components/axborot/data'
 import { MEDIA_KINDS } from '@/components/axborot/oav'
@@ -82,7 +82,7 @@ export const Press: CollectionConfig = {
     hidden: kontentYashirin,
   },
   defaultSort: '-date',
-  access: kontent,
+  access: qoralamali,
   versions: { drafts: true, maxPerDoc: 30 },
   hooks: yangilash([`${AX}/press-relizlar`], true),
   fields: [

@@ -1,5 +1,5 @@
-import { type CollectionConfig, slugField } from 'payload'
-import { kontentYashirin } from '@/admin/access'
+import { APIError, type CollectionBeforeChangeHook, type CollectionConfig, slugField, type Where } from 'payload'
+import { isEditor, kontentYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
 
 import { imloMatn, imloRichText } from '../lib/imlo-hook'
@@ -11,6 +11,20 @@ export const NEWS_CATEGORIES = [
   { label: 'Imkoniyatlar', value: 'imkoniyat' },
   { label: 'Tadbir', value: 'tadbir' },
 ] as const
+
+/** Matndagi havola faqat oddiy manzil bo‘ladi: javascript:, data: va “//begona” ko‘rinishidagilari saqlanmaydi */
+const HAVOLA = /^(https?:\/\/|mailto:|tel:|#|\/(?![/\\]))/i
+const yomonHavola = (n: unknown): boolean => {
+  if (!n || typeof n !== 'object') return false
+  if (Array.isArray(n)) return n.some(yomonHavola)
+  const { type, fields, children, root } = n as { type?: string; fields?: { url?: unknown; linkType?: string }; children?: unknown; root?: unknown }
+  if ((type === 'link' || type === 'autolink') && fields?.linkType !== 'internal' && !(typeof fields?.url === 'string' && HAVOLA.test(fields.url))) return true
+  return yomonHavola(children) || yomonHavola(root)
+}
+const havolalarTekshir: CollectionBeforeChangeHook = ({ data }) => {
+  if (yomonHavola(data.content)) throw new APIError('Matndagi havola manzili noto‘g‘ri. U https:// bilan boshlansin.', 400, null, true)
+  return data
+}
 
 /** Yangiliklar. Saytda faqat "e'lon qilingan" (published) yangiliklar ko'rinadi. */
 export const News: CollectionConfig = {
@@ -24,9 +38,19 @@ export const News: CollectionConfig = {
   },
   defaultSort: '-publishedAt',
   versions: { drafts: true },
+  hooks: {
+    beforeChange: [havolalarTekshir],
+    // baho va reaksiyalar yangiliksiz qolmaydi: aks holda baza yangilikni o‘chirtirmaydi
+    beforeDelete: [
+      async ({ id, req }) => {
+        for (const collection of ['news-ratings', 'news-reactions'] as const) await req.payload.delete({ collection, where: { news: { equals: id } }, req, overrideAccess: true })
+      },
+    ],
+  },
   access: {
-    // mehmonlar faqat e'lon qilinganlarni ko'radi, xodimlar — hammasini
-    read: ({ req: { user } }) => (user ? true : { _status: { equals: 'published' } }),
+    // mehmonlar va operator faqat vaqti kelgan, e’lon qilinganlarni ko‘radi; kontent xodimlari — hammasini
+    read: ({ req: { user } }) => (isEditor(user) ? true : ({ and: [{ _status: { equals: 'published' } }, { publishedAt: { less_than_equal: new Date().toISOString() } }] } as Where)),
+    readVersions: ({ req: { user } }) => isEditor(user),
     create: ({ req: { user } }) => !!user && user.role !== 'operator',
     update: ({ req: { user } }) => !!user && user.role !== 'operator',
     delete: ({ req: { user } }) => user?.role === 'admin',

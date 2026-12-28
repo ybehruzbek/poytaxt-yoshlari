@@ -1303,6 +1303,7 @@ export interface TgChat {
   kabinetVer?: number | null;
   kabinetXato?: number | null;
   kabinetXatoAt?: string | null;
+  kabinetYopiq?: string | null;
   pubToken?: string | null;
   pubOn?: boolean | null;
   pubKor?: string | null;
@@ -1601,6 +1602,11 @@ export interface User {
   id: number;
   name: string;
   role: 'admin' | 'muharrir' | 'operator';
+  tgId?: string | null;
+  tgName?: string | null;
+  tgSid?: string | null;
+  tgAt?: string | null;
+  tgXabar?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -2657,6 +2663,7 @@ export interface TgChatsSelect<T extends boolean = true> {
   kabinetVer?: T;
   kabinetXato?: T;
   kabinetXatoAt?: T;
+  kabinetYopiq?: T;
   pubToken?: T;
   pubOn?: T;
   pubKor?: T;
@@ -2887,6 +2894,11 @@ export interface FilesSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  tgId?: T;
+  tgName?: T;
+  tgSid?: T;
+  tgAt?: T;
+  tgXabar?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

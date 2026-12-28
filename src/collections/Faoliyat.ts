@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { kontent, kontentYashirin } from '@/admin/access'
+import { kontent, qoralamali, kontentYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
 import { bandlar, boglanma, manzilNomi, matn, qator, rasm, rasmlar, sana, son, tanlov, uzunMatn } from '@/fields'
 import { saytManzil, yangilash } from '@/lib/revalidate'
@@ -56,7 +56,7 @@ export const Projects: CollectionConfig = {
     preview: (doc, { locale }) => saytManzil(`/faoliyat/loyihalar/${doc.slug ?? ''}`, locale),
     hidden: kontentYashirin,
   },
-  access: kontent,
+  access: qoralamali,
   versions: { drafts: true, maxPerDoc: 30 },
   hooks: yangilash(['/faoliyat', '/'], true),
   fields: [

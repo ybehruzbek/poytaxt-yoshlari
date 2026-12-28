@@ -2,6 +2,7 @@ import type { Access, CollectionConfig } from 'payload'
 import { murojaatYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
 
+import { faylOchir, maxfiySarlavha } from '@/lib/fayl-egasiz'
 import { notifyOnCreate } from '@/lib/notify'
 
 /** Murojaatlarni faqat admin va operator ko'radi/o'zgartiradi */
@@ -43,6 +44,7 @@ export const AppealFiles: CollectionConfig = {
     staticDir: 'private-uploads/appeal-files',
     // eski Word (.doc) fayli baytlari böyiça application/x-cfb deb aniqlanadi — usiz .doc rad etilardi
     mimeTypes: [...APPEAL_FILE_TYPES, 'application/x-cfb'],
+    modifyResponseHeaders: maxfiySarlavha,
   },
 }
 
@@ -51,6 +53,7 @@ export const Appeals: CollectionConfig = {
   slug: 'appeals',
   labels: { singular: 'Murojaat', plural: 'Murojaatlar' },
   hooks: {
+    afterDelete: [faylOchir('appeal-files', 'file')],
     afterChange: [
       notifyOnCreate({
         subject: (d) => `Saytga yangi murojaat keldi: ${APPEAL_TYPES.find((t) => t.value === d.type)?.label ?? d.type}`,
@@ -72,7 +75,7 @@ export const Appeals: CollectionConfig = {
   access: {
     read: staff,
     create: () => false, // faqat server action orqali (overrideAccess)
-    update: staff,
+    update: () => false, // holat va izoh faqat panel amallari bilan
     delete: ({ req: { user } }) => user?.role === 'admin',
   },
   fields: [

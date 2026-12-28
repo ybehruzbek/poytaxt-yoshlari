@@ -1,5 +1,4 @@
-/* THIS FILE WAS GENERATED AUTOMATICALLY BY PAYLOAD. */
-/* DO NOT MODIFY IT BECAUSE IT COULD BE REWRITTEN AT ANY TIME. */
+/* Payload yaratgan fayl: kirmagan so‘rovlar uchun cheklovlar qo‘shilgan (lib/rest-himoya.ts) */
 import config from '@payload-config'
 import '@payloadcms/next/css'
 import {
@@ -11,9 +10,11 @@ import {
   REST_PUT,
 } from '@payloadcms/next/routes'
 
-export const GET = REST_GET(config)
-export const POST = REST_POST(config)
+import { ochiqOqish, ochiqYozish } from '@/lib/rest-himoya'
+
+export const GET = ochiqOqish(REST_GET(config) as never)
+export const POST = ochiqYozish(REST_POST(config) as never)
 export const DELETE = REST_DELETE(config)
-export const PATCH = REST_PATCH(config)
-export const PUT = REST_PUT(config)
+export const PATCH = ochiqYozish(REST_PATCH(config) as never)
+export const PUT = ochiqYozish(REST_PUT(config) as never)
 export const OPTIONS = REST_OPTIONS(config)

@@ -170,7 +170,7 @@ export const Contests: CollectionConfig = {
     ...muddat(),
     {
       name: 'window',
-      label: 'Ariza qabuli oralıg‘ı',
+      label: 'Ariza qabuli oralig‘i',
       type: 'group',
       admin: { description: 'Ariza qabul qilinadigan davr: boshlanish va tugash sanalari.' },
       fields: [qator({ ...sana('from', 'Boshlanish'), admin: { width: '50%', date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMMM yyyy' } } }, { ...sana('to', 'Tugash'), admin: { width: '50%', date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMMM yyyy' } } })],

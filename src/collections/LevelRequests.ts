@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig } from 'payload'
 
+import { faylOchir } from '@/lib/fayl-egasiz'
 import { DARAJALAR } from '@/lib/guvohnoma/daraja'
 
 const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
@@ -15,6 +16,7 @@ export const LevelRequests: CollectionConfig = {
   admin: { hidden: true, useAsTitle: 'name' },
   defaultSort: '-createdAt',
   access: { read: staff, create: () => false, update: () => false, delete: () => false },
+  hooks: { afterDelete: [faylOchir('appeal-files', 'files')] },
   fields: [
     {
       name: 'status',

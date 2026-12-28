@@ -1,4 +1,4 @@
-import type { Access, CollectionConfig } from 'payload'
+import { type Access, APIError, type CollectionConfig } from 'payload'
 import { imloMatn } from '@/lib/imlo-hook'
 import { G } from '@/admin/groups'
 
@@ -6,7 +6,12 @@ import { G } from '@/admin/groups'
 export const ROLES = ['admin', 'muharrir', 'operator'] as const
 export type Role = (typeof ROLES)[number]
 
-const isAdmin: Access = ({ req: { user } }) => user?.role === 'admin'
+/** Panel bot ichida, parolsiz ochilgan sessiya: raqami `tgSid` ro‘yxatida. Kirmagan yoki sessiyasi noma’lum so‘rov ham cheklangan hisoblanadi */
+export const botSessiyasi = (user: unknown): boolean => {
+  const u = user as { _sid?: string; tgSid?: string | null } | null
+  return !u?._sid || (u.tgSid ?? '').split(',').includes(u._sid)
+}
+const isAdminParolli: Access = ({ req: { user } }) => user?.role === 'admin' && !botSessiyasi(user)
 const isAdminOrSelf: Access = ({ req: { user } }) =>
   user?.role === 'admin' ? true : user ? { id: { equals: user.id } } : false
 
@@ -19,11 +24,13 @@ export const Users: CollectionConfig = {
     group: G.tizim,
   },
   // 5 marta notöğri parol kiritilsa, hisob 15 daqiqaga bloklanadi (parolni terib topişning oldi olinadi)
-  auth: { maxLoginAttempts: 5, lockTime: 15 * 60 * 1000 },
+  auth: { maxLoginAttempts: 5, lockTime: 15 * 60 * 1000, cookies: { secure: process.env.NODE_ENV === 'production', sameSite: 'Lax' } },
   hooks: {
     // Birinchi yaratilgan foydalanuvchi har doim admin bo'ladi
     beforeChange: [
-      async ({ data, operation, req }) => {
+      async ({ data, operation, req, originalDoc }) => {
+        // parol va pochta faqat panel amallari orqali almashadi: u yerda joriy parol so‘raladi (users-actions.ts)
+        if (operation === 'update' && req.payloadAPI !== 'local' && (data.password || (data.email && data.email !== originalDoc?.email))) throw new APIError('Parol va pochta boshqaruv panelidagi “Mening hisobim” bo‘limida o‘zgartiriladi.', 403, null, true)
         if (operation === 'create') {
           const { totalDocs } = await req.payload.count({ collection: 'users', req })
           if (totalDocs === 0) data.role = 'admin'
@@ -36,9 +43,9 @@ export const Users: CollectionConfig = {
     // eski Payload paneliga (/admin) faqat administrator kiradi — xodimlar yangi panelda (/boshqaruv) işlaydi
     admin: ({ req: { user } }) => user?.role === 'admin',
     read: isAdminOrSelf,
-    create: isAdmin,
-    update: isAdminOrSelf,
-    delete: isAdmin,
+    create: isAdminParolli,
+    update: ({ req }) => (botSessiyasi(req.user) ? false : isAdminOrSelf({ req })),
+    delete: isAdminParolli,
   },
   fields: [
     { name: 'name', label: 'Ism-familiya', type: 'text', required: true, hooks: { beforeChange: [imloMatn] } },
@@ -57,5 +64,11 @@ export const Users: CollectionConfig = {
       // Rolni faqat admin o'zgartira oladi
       access: { update: ({ req: { user } }) => user?.role === 'admin' },
     },
+    // Panelni bot ichida ochish: xodimning Telegram hisobi. Faqat “Hisobim” bo‘limida, joriy parol va bot kodi bilan bog‘lanadi
+    { name: 'tgId', type: 'text', unique: true, access: { update: () => false }, admin: { hidden: true } },
+    { name: 'tgName', type: 'text', access: { update: () => false }, admin: { hidden: true } },
+    { name: 'tgSid', type: 'text', access: { read: () => false, update: () => false }, admin: { hidden: true } },
+    { name: 'tgAt', type: 'date', access: { update: () => false }, admin: { hidden: true } },
+    { name: 'tgXabar', type: 'checkbox', defaultValue: true, access: { update: () => false }, admin: { hidden: true } },
   ],
 }

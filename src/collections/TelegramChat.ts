@@ -24,6 +24,8 @@ export const TgChats: CollectionConfig = {
     { name: 'kabinetVer', type: 'number', defaultValue: 0, access: { read: () => false } },
     { name: 'kabinetXato', type: 'number', defaultValue: 0, access: { read: () => false } },
     { name: 'kabinetXatoAt', type: 'date', access: { read: () => false } },
+    // “Chiqish” bosilgan sessiyalar: cookie nusxasi qolgan bo‘lsa ham ochilmaydi
+    { name: 'kabinetYopiq', type: 'text', access: { read: () => false } },
     // QR orqali ochiladigan sahifa: egasi yoqadi, nima ko‘rinishini tanlaydi, havolani almashtira oladi
     { name: 'pubToken', type: 'text', unique: true, access: { read: () => false } },
     { name: 'pubOn', type: 'checkbox', defaultValue: false, access: { read: () => false } },

@@ -1,10 +1,12 @@
 import type { Access, CollectionConfig } from 'payload'
 import { murojaatYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
+import { faylOchir, maxfiySarlavha } from '@/lib/fayl-egasiz'
 import { DARAJALAR, FUQAROLIK } from '@/lib/guvohnoma/daraja'
 import { BAND, JINS } from '@/lib/shaxs'
 
 /** Aʼzolik arizalarini faqat admin va operator köradi / özgartiradi */
+const admin: Access = ({ req: { user } }) => user?.role === 'admin'
 const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
 
 /**
@@ -23,7 +25,7 @@ export const MembershipPhotos: CollectionConfig = {
   },
   // rasmning qisqa izi: bitta surat bilan ikkinchi guvohnoma olinmasin (lib/guvohnoma/surat-izi.ts)
   fields: [{ name: 'iz', type: 'text', admin: { hidden: true } }],
-  upload: { staticDir: 'private-uploads/azo-suratlari', mimeTypes: ['image/jpeg'] },
+  upload: { staticDir: 'private-uploads/azo-suratlari', mimeTypes: ['image/jpeg'], modifyResponseHeaders: maxfiySarlavha },
 }
 
 /** Guvohnoma raqamlari hisoblagichi (yil bo‘yicha); faqat lib/guvohnoma/raqam.ts oshiradi */
@@ -52,11 +54,12 @@ export const Memberships: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   access: {
-    read: staff,
+    read: admin, // ro‘yxatni to‘liq ko‘chirish faqat administratorga; operator panel orqali ko‘radi
     create: () => false, // faqat server action orqali (overrideAccess)
-    update: staff,
+    update: () => false, // holat, guvohnoma va izohni faqat panel amallari o‘zgartiradi (lib/boshqaruv)
     delete: ({ req: { user } }) => user?.role === 'admin',
   },
+  hooks: { afterDelete: [faylOchir('membership-photos', 'photo')] },
   fields: [
     {
       name: 'status',
@@ -66,7 +69,7 @@ export const Memberships: CollectionConfig = {
       defaultValue: 'yangi',
       options: [
         { label: 'Yangi', value: 'yangi' },
-        { label: 'Takroriy (30 kun ičida shu raqamdan)', value: 'takror' },
+        { label: 'Takroriy (30 kun ichida shu raqamdan)', value: 'takror' },
         { label: 'Tekshirish kerak (avval guvohnoma olgan bo‘lishi mumkin)', value: 'tekshir' },
         { label: 'Boshlang‘ich tashkilotga yuborildi', value: 'yuborildi' },
         { label: 'Qabul qilindi', value: 'qabul' },

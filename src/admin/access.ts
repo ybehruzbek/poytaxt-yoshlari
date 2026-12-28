@@ -11,22 +11,24 @@ export const isEditor = (user: U) => user?.role === 'admin' || user?.role === 'm
 
 export const kontent = {
   read: (() => true) as Access,
+  readVersions: (({ req: { user } }) => isEditor(user)) as Access,
   create: (({ req: { user } }) => isEditor(user)) as Access,
   update: (({ req: { user } }) => isEditor(user)) as Access,
   delete: (({ req: { user } }) => isAdmin(user)) as Access,
 }
 
+/** Qoralamasi bor kontent: e’lon qilinmagani faqat kontent xodimlariga ochiq */
+export const qoralamali = { ...kontent, read: (({ req: { user } }) => (isEditor(user) ? true : { _status: { equals: 'published' } })) as Access }
+
 /** Yagona sahifa (global) uçun */
 export const sahifa = {
   read: (() => true) as Access,
+  readVersions: (({ req: { user } }) => isEditor(user)) as Access,
   update: (({ req: { user } }) => isEditor(user)) as Access,
 }
 
 /** Menyuda faqat kontent bilan işlaydiganlarga körinadi (operator körmaydi) */
 export const kontentYashirin = ({ user }: { user: unknown }) => !isEditor(user as U)
 
-/** Kiruvçi murojaatlar menyuda faqat admin va operatorga körinadi */
-export const murojaatYashirin = ({ user }: { user: unknown }) => {
-  const r = (user as U)?.role
-  return r !== 'admin' && r !== 'operator'
-}
+/** Kiruvchi xabarlar faqat /boshqaruv da: eski /admin guvohnoma qoidalari va xabarlarni chetlab o‘tardi */
+export const murojaatYashirin = () => true

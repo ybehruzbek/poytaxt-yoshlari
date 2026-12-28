@@ -1,11 +1,12 @@
 import type { Access, CollectionConfig } from 'payload'
 import { murojaatYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
+import { faylOchir } from '@/lib/fayl-egasiz'
 import { VOL_DARAJA } from '@/lib/guvohnoma/volontyor-daraja'
 import { BAND, JINS } from '@/lib/shaxs'
 
-/** Volontyorlik arizalarini faqat admin va operator köradi / özgartiradi */
-const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
+/** Ro‘yxatni REST orqali faqat admin o‘qiydi; operator panelda ko‘radi */
+const admin: Access = ({ req: { user } }) => user?.role === 'admin'
 
 /** Faqat server amallari yozadi (overrideAccess): API orqali guvohnoma yoki soatni o‘zgartirib bo‘lmaydi */
 const YOPIQ = { update: () => false }
@@ -25,11 +26,12 @@ export const Volunteers: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   access: {
-    read: staff,
+    read: admin,
     create: () => false, // faqat server action orqali (overrideAccess)
-    update: staff,
+    update: () => false, // faqat panel amallari (lib/boshqaruv)
     delete: ({ req: { user } }) => user?.role === 'admin',
   },
+  hooks: { afterDelete: [faylOchir('membership-photos', 'photo')] },
   fields: [
     {
       name: 'status',

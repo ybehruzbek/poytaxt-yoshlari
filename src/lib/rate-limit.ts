@@ -1,8 +1,6 @@
 /**
  * Murojaat shakli va matndagi xato xabarlari uchun spam cheklovi va ishonchli mijoz IP'si (server tomonida ishlatiladi).
  *
- *  - Murojaat: bitta IP'dan 10 daqiqada 5 ta, butun sayt bo'yicha 60 ta.
- *  - Matndagi xato: bitta IP'dan 10 daqiqada 10 ta, butun sayt bo'yicha 120 ta.
  *  - Har bir funksiyaning hisoblagichi va kalitlari alohida: matndagi xato xabarlari murojaatlar limitini egallay olmaydi.
  *  - IP'dan qat'i nazar qo'yilgan chegaralar
  *    (soxta/ko'p manzil bilan bazani to'ldirishning oldi olinadi).
@@ -12,7 +10,7 @@
  *  xotira (masalan, Redis INCR + EXPIRE) kerak bo'ladi.
  */
 const WINDOW = 10 * 60 * 1000
-const MAX_KEYS = 10_000 // har bir funksiya uçun alohida IP kalitlari çegarasi
+const MAX_KEYS = 50_000 // har bir funksiya uçun alohida IP kalitlari çegarasi
 
 /** Har bir funksiya öz hisoblagiçi bilan — biri ikkinçisining limitini egallab qöya olmaydi */
 type Bucket = {
@@ -36,43 +34,37 @@ function sweep(b: Bucket, now: number) {
 }
 
 /**
- * @param scope   funksiya nomi: 'appeal' (murojaatlar: 5 / 60), 'text-error' (matndagi xato: 10 / 120),
- *                'membership' (a’zolik arizalari: 20 / 300 — bir OTT tarmog‘idagi talabalar bitta IP’dan chiqadi), 'rating' (maqola baholari: 20 / 600),
- *                'guvohnoma' (guvohnoma rasmlari: 60 / 1200), 'tekshiruv' (QR tekshiruvi: 60 / 3000), 'telegram' (tasdiqlash: 60 / 900),
- *                'yetakchi' (yetakchi va koordinatorlar arizasi hamda yetakchining javoblari: 10 / 120),
- *                'kabinet' (kabinetga parol bilan kirish: IP 20 / 600), 'kabinet-hisob' (bitta login: 200 / 2000; sutkalik qat’iy chegara
- *                bazada — lib/kabinet/sessiya.ts), 'yutuq' (kabinetga yutuq qo‘shish: hisob bo‘yicha 30 / 600)
+ * Bitta manzil (yoki hisob) uchun 10 daqiqalik chegara va butun sayt chegarasi. Sayt chegarasi atayin juda katta: u faqat bazani
+ * to‘lib ketishdan saqlaydi. Kichik bo‘lsa, bir necha manzil uni to‘ldirib, arizalarni hamma uchun to‘xtatib qo‘yishi mumkin edi.
+ * Arizalardagi asosiy to‘siq — Telegram tasdig‘i. Bir OTT yoki tadbirdagi odamlar bitta IP’dan chiqadi, shuning uchun IP chegarasi 20 dan kam emas.
  */
-export function rateLimited(ip: string, scope: 'appeal' | 'text-error' | 'membership' | 'volunteer' | 'rating' | 'guvohnoma' | 'tekshiruv' | 'telegram' | 'yetakchi' | 'kabinet' | 'kabinet-hisob' | 'yutuq' = 'appeal'): boolean {
-  const b =
-    scope === 'appeal'
-      ? bucket(scope, 5, 60)
-      : scope === 'yutuq'
-        ? bucket(scope, 30, 600)
-      : scope === 'membership'
-        ? bucket(scope, 20, 300)
-        : scope === 'volunteer'
-        ? bucket(scope, 3, 40)
-        : scope === 'rating'
-          ? bucket(scope, 20, 600)
-          : scope === 'guvohnoma'
-            ? bucket(scope, 60, 1200)
-            : scope === 'tekshiruv'
-              ? bucket(scope, 60, 3000)
-              : scope === 'telegram'
-                ? bucket(scope, 60, 900)
-                : scope === 'yetakchi'
-                  ? bucket(scope, 10, 120)
-                  : scope === 'kabinet'
-                    ? bucket(scope, 20, 600)
-                    : scope === 'kabinet-hisob'
-                      ? bucket(scope, 200, 2000)
-                      : bucket(scope, 10, 120)
+const CHEGARA = {
+  appeal: [20, 3_000], // murojaatlar
+  'text-error': [10, 600], // matndagi xato (tasdiqsiz)
+  membership: [30, 5_000], // a’zolik arizasi
+  volunteer: [30, 5_000], // volontyorlik arizasi
+  yetakchi: [20, 3_000], // yetakchi va koordinatorlar arizasi
+  kalit: [30, 5_000], // shaxsiy havola bilan bajariladigan amallar: ariza chegarasini egallamaydi
+  rating: [30, 5_000], // maqola bahosi va reaksiyasi
+  guvohnoma: [60, 6_000], // guvohnoma fayllari
+  tekshiruv: [60, 10_000], // QR tekshiruvi
+  telegram: [60, 10_000], // Telegram tasdig‘i
+  kabinet: [20, 5_000], // kabinetga parol bilan kirish
+  'kabinet-hisob': [10, 20_000], // bitta login va manzil juftligi; sutkalik chegara bazada (lib/kabinet/sessiya.ts)
+  yutuq: [30, 5_000], // kabinetdagi amallar, hisob bo‘yicha
+  'xodim-kirish': [15, 2_000], // panelga kirish va parolni tiklash
+} as const
+
+export function rateLimited(ip: string, scope: keyof typeof CHEGARA = 'appeal'): boolean {
+  const b = bucket(scope, CHEGARA[scope][0], CHEGARA[scope][1])
   const now = Date.now()
 
   // 1) funksiya chegarasi — IP'ga bog'liq emas
   b.all = b.all.filter((t) => now - t < WINDOW)
-  if (b.all.length >= b.global) return true
+  if (b.all.length >= b.global) {
+    console.warn(`[chegara] ${scope}: butun sayt chegarasi to‘ldi`)
+    return true
+  }
 
   // 2) muddati o'tganlarnigina tozalaymiz; faol hisoblagichlarga tegmaymiz
   if (now - b.lastSweep > WINDOW || b.hits.size >= MAX_KEYS) sweep(b, now)
