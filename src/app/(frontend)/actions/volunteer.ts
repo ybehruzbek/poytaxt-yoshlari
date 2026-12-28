@@ -92,7 +92,7 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
         name,
         birthYear,
         phone: phoneNorm,
-        ...joy,
+        ...joy.joy,
         gender,
         dirs: dirs.map((d) => d.t).join('; '),
         time: time || undefined,

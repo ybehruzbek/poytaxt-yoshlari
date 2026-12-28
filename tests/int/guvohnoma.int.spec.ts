@@ -13,7 +13,10 @@ import { jinsTaxmin } from '@/lib/shaxs'
 import { oziningRaqami, raqamYozilgan } from '@/lib/tgchat/telefon'
 import { storiBelgisi, storiIzohi } from '@/lib/tgchat/stori'
 import { hujjatKadri, suratOlchovi, suratXatosi } from '@/lib/guvohnoma/surat-talab'
-import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
+import { birOdam, oxshashOdam } from '@/lib/guvohnoma/shaxs-kaliti'
+import { BIR_XIL, izFarqi } from '@/lib/guvohnoma/surat-farqi'
+import { ornAlmashgan, otaIsmi } from '@/lib/ism'
+import { joyXatosi, muassasaNomi, ottTop } from '@/lib/joy-nomi'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { qidiruvMatni, telefonKorinish, telefonNorm } from '@/lib/telefon'
 import { hisobotMatni, xabarlarniYig } from '@/lib/tgchat/xodim-matn'
@@ -272,5 +275,43 @@ describe('xodimlar guruhi', () => {
     expect(m).toContain('1\u00a0250 (+250)')
     expect(m).toContain('Telegram suhbatlari: 2')
     expect(m).not.toContain('Murojaatlar: 0\nYetakchi arizalari')
+  })
+})
+
+describe('arizadagi ism va joy', () => {
+  it('otasining ismiga qo‘shimcha bir marta qo‘shiladi', () => {
+    for (const x of ['Karim', 'Karim o‘g‘li', 'karim ogli', "KARIM O'G'LI", 'Karimo‘g‘li', 'Karim ugli', 'Karim o‘g‘li o‘g‘li']) expect(otaIsmi(x, 'erkak')).toEqual({ nom: 'Karim o‘g‘li' })
+    for (const x of ['Karim', 'Karim Qizi', 'Karimqizi', 'karim kizi']) expect(otaIsmi(x, 'ayol')).toEqual({ nom: 'Karim qizi' })
+    expect(otaIsmi('Karimovich', 'erkak').nom).toBe('Karimovich')
+    expect(otaIsmi('Baxtiyar uli', 'erkak').nom).toBe('Baxtiyar uli')
+    for (const [x, j] of [['Karim qizi', 'erkak'], ['Karimovna', 'erkak'], ['Karimov', 'erkak'], ['o‘g‘li', 'erkak']] as const) expect(otaIsmi(x, j).xato).toBeTruthy()
+  })
+  it('ism va familiya o‘rni', () => {
+    expect(ornAlmashgan('Vali', 'Aliyev')).toBe(true)
+    expect(ornAlmashgan('Aliyev', 'Vali')).toBe(false)
+    expect(oxshashOdam({ lastName: 'Aliyev', firstName: 'Sardor', birthDate: '2005-01-01' }, { lastName: 'Sardor', firstName: 'Aliyev', birthDate: '2005-01-01' })).toBe(true)
+    expect(oxshashOdam({ lastName: 'Aliyev', firstName: 'Sardor', birthDate: '2005-01-01' }, { lastName: 'Aliyev', firstName: 'Sardorr', birthDate: '2005-01-01' })).toBe(true)
+    expect(oxshashOdam({ lastName: 'Aliyev', firstName: 'Sardor', birthDate: '2005-01-01' }, { lastName: 'Aliyev', firstName: 'Sardorr', birthDate: '2005-01-02' })).toBe(false)
+  })
+  it('hudud nomi ish yoki o‘qish joyi o‘rnida o‘tmaydi', () => {
+    for (const x of ['Chust shahar', 'Chust', 'Toshkent shahri', 'yo‘q', 'Ishsiz']) expect(joyXatosi('ishlaydi', x)).toBeTruthy()
+    for (const x of ['Toshkent metropoliteni', 'Chust tuman hokimligi', 'IT Park']) expect(joyXatosi('ishlaydi', x)).toBeNull()
+    expect(muassasaNomi('Yunusobod tumani', '17 maktab')).toBe('Yunusobod tumani, 17-maktab')
+    expect(joyXatosi('oquvchi', 'Yunusobod tumani, Vosiqova')).toBeTruthy()
+  })
+  it('qo‘lda yozilgan OTT ro‘yxatdan topiladi', () => {
+    const l = ['Toshkent kimyo xalqaro universiteti', 'Toshkent kimyo xalqaro universiteti Samarqand filiali', 'Toshkent davlat yuridik universiteti']
+    for (const x of ['Kiut', 'КИУТ', 'Kimyo xalqaro universiteti', 'KIUT universiteti']) expect(ottTop(x, l)).toBe(l[0])
+    expect(ottTop('Garvard universiteti', l)).toBeNull()
+    expect(ottTop('Toshkent', l)).toBeNull()
+  })
+})
+
+describe('surat izi', () => {
+  it('bir xil surat mos keladi, boshqasi yo‘q', () => {
+    const a = Uint8Array.from({ length: 768 }, (_, i) => (i * 37) % 200)
+    expect(izFarqi(a, a.map((x) => x + 3))).toBeLessThanOrEqual(BIR_XIL)
+    expect(izFarqi(a, a.map((_, i) => (i * 11) % 200))).toBeGreaterThan(BIR_XIL)
+    expect(izFarqi(a, new Uint8Array(3))).toBe(255)
   })
 })

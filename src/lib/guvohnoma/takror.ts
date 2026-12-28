@@ -3,6 +3,7 @@ import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload, Where } from 'payload'
 
+import { tekis } from '@/lib/qidir'
 import { logError } from '@/lib/log-error'
 import { drizzle } from '@/lib/tgchat/yozish'
 import type { Membership } from '@/payload-types'
@@ -10,17 +11,18 @@ import type { Membership } from '@/payload-types'
 import { guvohnomaHolati } from './daraja'
 import { amalQilishMuddati, bugunSana } from './muddat'
 import { yangiKod, yangiRaqam, yangiToken } from './raqam'
-import { birOdam } from './shaxs-kaliti'
+import { birOdam, oxshashOdam } from './shaxs-kaliti'
 
 /**
  * Bir odamga bitta guvohnoma. Ism, sana va Telegram bir xil bo‘lsa, eski guvohnoma yangilanadi (raqami o‘zgarmaydi);
- * faqat bittasi mos kelsa, ariza guvohnomasiz saqlanadi va qarorni xodim qabul qiladi (holati “tekshir”).
+ * faqat bittasi (yoki telefoni, surati) mos kelsa, ariza guvohnomasiz saqlanadi va qarorni xodim qabul qiladi (“tekshir”).
+ * Telegram hisobi butunlay boshqa odamga tegishli bo‘lsa (ismi ham, sanasi ham boshqa), ariza qabul qilinmaydi (“band”).
  */
-export type Takror = { tur: 'yangilash' | 'tekshir'; m: Membership }
-type Arizachi = { lastName: string; firstName: string; birthDate: string }
+export type Takror = { tur: 'yangilash' | 'tekshir' | 'band'; m: Membership; sabab: string }
+type Arizachi = { lastName: string; firstName: string; birthDate: string; phone: string }
 
-export async function takrorTop(payload: Payload, a: Arizachi, chat: number | undefined): Promise<Takror | null> {
-  const or: Where[] = [{ birthDate: { equals: a.birthDate } }, ...(chat ? [{ tgChat: { equals: chat } }] : [])]
+export async function takrorTop(payload: Payload, a: Arizachi, chat: number | undefined, suratlar: number[] = []): Promise<Takror | null> {
+  const or: Where[] = [{ birthDate: { equals: a.birthDate } }, { phone: { equals: a.phone } }, ...(chat ? [{ tgChat: { equals: chat } }] : []), ...(suratlar.length ? [{ photo: { in: suratlar } }] : [])]
   const r = await payload.find({ collection: 'memberships', where: { and: [{ certNo: { exists: true } }, { or }] }, sort: '-createdAt', limit: 500, depth: 0, pagination: false, overrideAccess: true })
   const bugun = bugunSana()
   // “qayta olsin” deb bekor qilingan guvohnoma o‘z egasiga (shu Telegram hisobiga) to‘siq bo‘lmaydi
@@ -28,10 +30,21 @@ export async function takrorTop(payload: Payload, a: Arizachi, chat: number | un
   const odam = l.filter((m) => birOdam(m, a))
   const tg = chat ? l.filter((m) => m.tgChat === chat) : []
   const ozi = odam.find((m) => chat && m.tgChat === chat && guvohnomaHolati(m, bugun) === 'haqiqiy')
-  if (ozi) return { tur: 'yangilash', m: ozi }
+  if (ozi) return { tur: 'yangilash', m: ozi, sabab: '' }
   // butunlay bekor qilingan guvohnoma egasi qayta ariza bilan o‘zi yangisini ololmaydi
-  const boshqa = odam.find((m) => guvohnomaHolati(m, bugun) === 'haqiqiy') ?? odam[0] ?? tg[0]
-  return boshqa ? { tur: 'tekshir', m: boshqa } : null
+  const amalda = (x: Membership[]) => x.find((m) => guvohnomaHolati(m, bugun) === 'haqiqiy') ?? x[0]
+  const topildi: [Membership | undefined, string][] = [
+    [amalda(odam), 'Shu ism va tug‘ilgan sana bilan avval guvohnoma berilgan, lekin Telegram hisobi boshqa.'],
+    [amalda(l.filter((m) => oxshashOdam(m, a))), 'Tug‘ilgan sanasi bir xil, ism-familiyasi juda o‘xshash a’zo bor.'],
+    [amalda(tg), 'Shu Telegram hisobi bilan boshqa ism yoki tug‘ilgan sanaga guvohnoma berilgan.'],
+    [amalda(l.filter((m) => typeof m.photo === 'number' && suratlar.includes(m.photo))), 'Shu surat bilan boshqa ismga guvohnoma berilgan.'],
+    [amalda(l.filter((m) => m.phone === a.phone)), 'Shu telefon raqami bilan boshqa ismga guvohnoma berilgan.'],
+  ]
+  const t = topildi.find(([m]) => m)
+  if (!t?.[0]) return null
+  // xatosini tuzatayotgan odamda ism yoki sanadan kamida bittasi saqlanib qoladi; ikkalasi ham boshqa bo‘lsa — boshqa odam
+  const begona = t[0] === amalda(tg) && !tg.some((m) => m.birthDate === a.birthDate || [m.lastName, m.firstName].some((x) => [a.lastName, a.firstName].some((y) => tekis(x ?? '') === tekis(y))))
+  return { tur: begona && guvohnomaHolati(t[0], bugun) === 'haqiqiy' ? 'band' : 'tekshir', m: t[0], sabab: t[1] }
 }
 
 const MALUMOT = ['name', 'lastName', 'firstName', 'patronymic', 'birthDate', 'birthYear', 'gender', 'citizenship', 'phone', 'email', 'place', 'band', 'region', 'photo', 'tgChat'] as const

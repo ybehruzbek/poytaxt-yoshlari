@@ -21,7 +21,8 @@ export const MembershipPhotos: CollectionConfig = {
     update: () => false,
     delete: ({ req: { user } }) => user?.role === 'admin',
   },
-  fields: [],
+  // rasmning qisqa izi: bitta surat bilan ikkinchi guvohnoma olinmasin (lib/guvohnoma/surat-izi.ts)
+  fields: [{ name: 'iz', type: 'text', admin: { hidden: true } }],
   upload: { staticDir: 'private-uploads/azo-suratlari', mimeTypes: ['image/jpeg'] },
 }
 
@@ -92,6 +93,7 @@ export const Memberships: CollectionConfig = {
       { name: 'band', label: 'O‘qishi yoki ishi', type: 'select', index: true, options: BAND.map((x) => ({ label: x.t, value: x.v })) },
       { name: 'region', label: 'Hudud', type: 'text' },
     ] },
+    { name: 'checkReason', label: 'Nega tekshirish kerak', type: 'text', admin: { readOnly: true } },
     { name: 'dupOf', label: 'O‘xshash a’zo', type: 'relationship', relationTo: 'memberships', admin: { readOnly: true } },
     { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
     { name: 'note', label: 'Ichki izoh (faqat xodimlar uchun)', type: 'textarea' },

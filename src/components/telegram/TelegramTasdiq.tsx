@@ -19,7 +19,7 @@ const Belgi = () => (
  * Telegram hisobini tasdiqlash: bot ochiladi → “Start” → telefon raqami tugma orqali yuboriladi → kelgan kod shu yerga yoziladi.
  * Tasdiqlangach, shaklga `tgToken` maydoni qo‘shiladi. Bot ulanmagan bo‘lsa, hech narsa ko‘rinmaydi.
  */
-export function TelegramTasdiq({ majburiy, err, izoh, obuna }: { majburiy?: boolean; err?: string; izoh: string; obuna?: boolean }) {
+export function TelegramTasdiq({ majburiy, err, izoh, obuna, onHolat, onTasdiq }: { majburiy?: boolean; err?: string; izoh: string; obuna?: boolean; onHolat?: (yoqilgan: boolean) => void; onTasdiq?: (token: string) => void }) {
   const [yoqilgan, setYoqilgan] = useState(false)
   const [havola, setHavola] = useState<{ token: string; url: string } | null>(null)
   const [kod, setKod] = useState('')
@@ -28,6 +28,7 @@ export function TelegramTasdiq({ majburiy, err, izoh, obuna }: { majburiy?: bool
   const [kanal, setKanal] = useState<{ obuna: boolean; nom: string; url: string } | null>(null)
   const [pending, start] = useTransition()
   const quti = useRef<HTMLDivElement>(null)
+  const holat = useRef(onHolat)
 
   // holat faqat shakl ekranga yaqinlashganda so‘raladi
   useEffect(() => {
@@ -39,8 +40,11 @@ export function TelegramTasdiq({ majburiy, err, izoh, obuna }: { majburiy?: bool
         io.disconnect()
         fetch('/api/telegram')
           .then((r) => r.json())
-          .then((j: { yoqilgan?: boolean }) => setYoqilgan(!!j.yoqilgan))
-          .catch(() => {})
+          .then((j: { yoqilgan?: boolean }) => {
+            setYoqilgan(!!j.yoqilgan)
+            holat.current?.(!!j.yoqilgan)
+          })
+          .catch(() => holat.current?.(false))
       },
       { rootMargin: '600px' },
     )
@@ -64,6 +68,7 @@ export function TelegramTasdiq({ majburiy, err, izoh, obuna }: { majburiy?: bool
       const r = await safeCall(() => tgTekshirish(havola.token, k), { ok: false as const, xato: ALOQA })
       if (!r.ok) return setXato(r.xato)
       setKim(r.kim)
+      onTasdiq?.(havola.token)
       if (obuna) await obunaSora(havola.token)
     })
 
@@ -170,7 +175,7 @@ export function TelegramTasdiq({ majburiy, err, izoh, obuna }: { majburiy?: bool
               )}
             </div>
           )}
-          {(xato || (err && (!havola || (kim && !kanal?.obuna)))) && (
+          {(xato || (err && (!havola || (kim && !(kanal?.obuna && err.includes('kanaliga obuna')))))) && (
             <small className="tg-t__x" role="alert">
               {xato || err}
             </small>

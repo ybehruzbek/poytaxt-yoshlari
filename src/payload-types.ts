@@ -1315,6 +1315,7 @@ export interface Membership {
   gender?: ('erkak' | 'ayol') | null;
   band?: ('talaba' | 'oquvchi' | 'ishlaydi') | null;
   region?: string | null;
+  checkReason?: string | null;
   dupOf?: (number | null) | Membership;
   tgChat?: (number | null) | TgChat;
   note?: string | null;
@@ -1341,6 +1342,7 @@ export interface Membership {
  */
 export interface MembershipPhoto {
   id: number;
+  iz?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2474,6 +2476,7 @@ export interface MembershipsSelect<T extends boolean = true> {
   gender?: T;
   band?: T;
   region?: T;
+  checkReason?: T;
   dupOf?: T;
   tgChat?: T;
   note?: T;
@@ -2499,6 +2502,7 @@ export interface MembershipsSelect<T extends boolean = true> {
  * via the `definition` "membership-photos_select".
  */
 export interface MembershipPhotosSelect<T extends boolean = true> {
+  iz?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

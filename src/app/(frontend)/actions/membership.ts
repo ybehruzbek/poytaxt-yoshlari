@@ -9,6 +9,8 @@ import { bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
+import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
 import { birmaBir, takrorTop, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
@@ -38,21 +40,26 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (str(fd.get('website'))) return { ok: true, message: 'Arizangiz qabul qilindi.' }
 
   // o‘ g‘ va tutuq belgisi har xil yozilgan bo‘lsa ham, bitta shaklda saqlanadi
-  const lastName = ismJoriy(str(fd.get('lastName')))
-  const firstName = ismJoriy(str(fd.get('firstName')))
-  const patronymic = ismJoriy(str(fd.get('patronymic')))
+  const lastName = ismShakli(ismJoriy(str(fd.get('lastName'))))
+  const firstName = ismShakli(ismJoriy(str(fd.get('firstName'))))
+  const otasi = str(fd.get('patronymic'))
   const birthDate = str(fd.get('birthDate'))
   const citizenship = str(fd.get('citizenship')) as Fuqarolik
   const phone = str(fd.get('phone'))
   const email = str(fd.get('email'))
   const gender = str(fd.get('gender'))
+  // “o‘g‘li” yoki “qizi” jinsiga qarab bir marta qo‘shiladi, odam yozgan-yozmaganidan qat’i nazar
+  const ota = otaIsmi(otasi.slice(0, 60), isJins(gender) ? gender : null)
+  const patronymic = ota.nom
   const photo = fd.get('photo')
   const bugun = bugunSana()
 
   const errors: MemberState['errors'] = {}
   if (!ISM.test(lastName)) errors.lastName = 'Familiyangizni lotin yozuvida kiriting.'
   if (!ISM.test(firstName)) errors.firstName = 'Ismingizni lotin yozuvida kiriting.'
-  if (!ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
+  else if (ornAlmashgan(lastName, firstName)) errors.firstName = 'Ism va familiya o‘rni almashgan ko‘rinadi. Tekshirib, to‘g‘rilang.'
+  if (!ISM.test(otasi) || !ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
+  else if (ota.xato) errors.patronymic = ota.xato
   if (!sanaTogri(birthDate)) errors.birthDate = 'Tug‘ilgan sanangizni to‘liq kiriting.'
   else {
     const x = yoshXatosi(birthDate, bugun)
@@ -60,15 +67,16 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   }
   if (!FUQAROLIK.some((f) => f.v === citizenship)) errors.citizenship = 'Fuqaroligingizni tanlang.'
   // yagona shakl: +998901234567 (takror tekshiruvi va saqlash uchun)
-  const phoneNorm = telefonNorm(phone) ?? ''
-  if (!phoneNorm) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
+  // raqam Telegramdan olinadi (hisob egasiniki ekani tasdiqlangan); bot ulanmagan bo‘lsa, shaklda yoziladi
+  const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
+  const phoneNorm = tgTasdiq?.chat.phone || telefonNorm(phone) || ''
+  if (!phoneNorm && !botYoqilgan()) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160)
     errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
-  const joy = await joyOqi(fd)
-  if ('xato' in joy) errors.place = joy.xato
+  const j = await joyOqi(fd)
+  if ('xato' in j) errors.place = j.xato
   if (!isJins(gender)) errors.gender = 'Jinsingizni tanlang.'
   // bot ulangan bo‘lsa, Telegram tasdig‘i majburiy: guvohnoma darhol berilgani uchun soxta arizalarni cheklaydi
-  const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
   if (botYoqilgan() && !tgTasdiq) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
   if (fd.get('agree') !== 'on') errors.agree = 'Ustav bilan tanishganingizni tasdiqlang.'
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
@@ -78,7 +86,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
     if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang yoki suratsiz guvohnomani tanlang.'
     else if (photo.size > SURAT_MAX) errors.photo = 'Surat hajmi 8 MB dan oshmasin.'
   }
-  if (Object.keys(errors).length || 'xato' in joy || !isJins(gender)) return { ok: false, errors, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+  if (Object.keys(errors).length || 'xato' in j || !isJins(gender)) return { ok: false, errors, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
 
   // faqat to‘g‘ri to‘ldirilgan ariza hisobga olinadi: xatoni tuzatayotgan odam bloklanib qolmasin
   if (rateLimited(clientIp(await headers()), 'membership'))
@@ -96,6 +104,11 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
     surat = r.surat
   }
 
+  // Telegram hisobi boshqa odamniki bo‘lsa, tasdiq sarflanmasdan aytiladi: a’zo o‘z hisobi bilan davom etadi
+  const shaxs = { lastName, firstName, birthDate, phone: phoneNorm }
+  const BAND = { ok: false, errors: { telegram: 'Bu Telegram hisobi bilan boshqa shaxsga guvohnoma berilgan. Har bir a’zo arizani o‘z Telegram hisobi orqali yuboradi.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+  if (tgTasdiq && (await takrorTop(await getPayload({ config }), shaxs, tgTasdiq.chat.id))?.tur === 'band') return BAND
+
   // tasdiq arizadan oldin ishlatib qo‘yiladi: bitta tasdiq bilan ikkita ariza o‘tmaydi
   if (tgTasdiq && !(await tgTasdiq.ishlat().catch(() => false)))
     return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
@@ -103,10 +116,12 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   let suratId: number | undefined
   try {
     const payload = await getPayload({ config })
+    const iz = surat ? await suratIzi(surat, Buffer.from(await (photo as File).arrayBuffer())) : ''
+    const suratlar = iz ? await oxshashSuratlar(payload, iz) : []
     if (surat) {
       const s = await payload.create({
         collection: 'membership-photos',
-        data: {},
+        data: { iz },
         file: { data: surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: surat.length },
         overrideAccess: true,
       })
@@ -122,30 +137,28 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
       citizenship,
       phone: phoneNorm,
       email,
-      ...joy,
+      ...j.joy,
       gender,
       photo: suratId,
       tgChat: tgTasdiq?.chat.id,
     }
     return await birmaBir(async (): Promise<MemberState> => {
-      const takror = await takrorTop(payload, { lastName, firstName, birthDate }, tgTasdiq?.chat.id)
+      const takror = await takrorTop(payload, shaxs, tgTasdiq?.chat.id, suratlar)
       if (takror?.tur === 'yangilash') {
         const { id, certToken } = takror.m
         await yangila(payload, takror.m, malumot)
         after(() => guvohnomaYubor(id, 'Ma’lumotlaringiz yangilandi. Guvohnoma raqamingiz o‘zgarmadi.'))
         return { ok: true, token: certToken ?? undefined, message: 'Sizda guvohnoma bor edi: u yangi ma’lumotlaringiz bilan yangilandi.' }
       }
-      if (takror) {
+      if (takror || j.royxatsiz) {
         // kimning guvohnomasi borligi arizachiga aytilmaydi: ism va sanani boshqa odam ham bilishi mumkin
-        await payload.create({ collection: 'memberships', data: { ...malumot, status: 'tekshir', dupOf: takror.m.id }, overrideAccess: true })
+        await payload.create({ collection: 'memberships', data: { ...malumot, status: 'tekshir', dupOf: takror?.m.id, checkReason: takror?.sabab ?? 'O‘qish joyi OTTlar ro‘yxatida topilmadi. Nomi to‘g‘riligini tekshiring.' }, overrideAccess: true })
         const suhbat = tgTasdiq?.chat.id
         if (suhbat) after(() => xabarBer(suhbat, 'A’zolik arizangiz Kengashga yuborildi. Ma’lumotlaringiz tekshirilgach, natija shu yerga keladi.'))
         return { ok: true, message: 'Ma’lumotlaringiz qo‘shimcha tekshiriladi. Natija Telegramingizga keladi.' }
       }
-      // shu telefon bilan boshqa odam ham guvohnoma olgan bo‘lsa, xodimlar uchun “Takroriy” belgisi qo‘yiladi
-      const dup = await payload.count({ collection: 'memberships', where: { and: [{ phone: { equals: phoneNorm } }, { certNo: { exists: true } }, { or: [{ certRevokedAt: { exists: false } }, { certReissue: { equals: false } }, { certReissue: { exists: false } }] }] }, overrideAccess: true })
       const g = await yangiGuvohnoma(payload, birthDate)
-      const ariza = await payload.create({ collection: 'memberships', data: { ...malumot, ...g, status: dup.totalDocs > 0 ? 'takror' : 'qabul' }, overrideAccess: true })
+      const ariza = await payload.create({ collection: 'memberships', data: { ...malumot, ...g, status: 'qabul' }, overrideAccess: true })
       // guvohnoma Telegramga javobdan keyin yuboriladi — odam sahifani kutib qolmaydi
       if (tgTasdiq) after(() => guvohnomaYubor(ariza.id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.', 'azo', true))
       return { ok: true, token: g.certToken, message: 'Arizangiz qabul qilindi.' }

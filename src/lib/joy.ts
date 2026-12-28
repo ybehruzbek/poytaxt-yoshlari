@@ -3,12 +3,15 @@ import 'server-only'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 
+import { TUMANLAR } from '@/config/tumanlar'
+
+import { joyXatosi, muassasaNomi, ottTop } from './joy-nomi'
 import { type Band, isBand, XORIJ } from './shaxs'
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '')
 
-/** Shakldagi “O‘qish yoki ish joyi” qismi (components/azolik/Joy.tsx): bandligi, hududi va nomi */
-export async function joyOqi(fd: FormData): Promise<{ band: Band; region?: string; place: string } | { xato: string }> {
+/** Shakldagi “O‘qish yoki ish joyi” qismi (components/azolik/Joy.tsx): bandligi, hududi va nomi. `royxatsiz` — talaba yozgan OTT ro‘yxatdan topilmadi, nomini xodim tekshiradi */
+export async function joyOqi(fd: FormData): Promise<{ joy: { band: Band; region?: string; place: string }; royxatsiz?: boolean } | { xato: string }> {
   const band = str(fd.get('band'))
   if (!isBand(band)) return { xato: 'O‘qishingiz yoki ishlashingizni tanlang.' }
   const l = await ottlarRoyxati()
@@ -17,10 +20,22 @@ export async function joyOqi(fd: FormData): Promise<{ band: Band; region?: strin
   const tanlov = str(fd.get('place'))
   if (band === 'talaba' && tanlov !== 'boshqa') {
     const h = l.find((x) => x.ott.includes(tanlov))
-    return h ? { band, region: h.hudud, place: tanlov } : { xato: 'Oliy ta’lim tashkilotini ro‘yxatdan tanlang.' }
+    return h ? { joy: { band, region: h.hudud, place: tanlov } } : { xato: 'Oliy ta’lim tashkilotini ro‘yxatdan tanlang.' }
   }
-  const nom = str(fd.get('placeOther'))
-  if (nom.length < 3 || nom.length > 200) return { xato: band === 'ishlaydi' ? 'Korxona yoki tashkilot nomini to‘liq yozing.' : 'Ta’lim muassasasi nomini to‘liq yozing.' }
   if (!region && band !== 'talaba') return { xato: 'Hududni tanlang.' }
-  return { band, region, place: toJoriyAlifbo(nom) }
+  const yozilgan = str(fd.get('placeOther'))
+  let nom = yozilgan.length > 200 ? yozilgan : toJoriyAlifbo(yozilgan)
+  if (band === 'oquvchi') {
+    const tumanlar = (region && TUMANLAR[region]) || []
+    const tuman = str(fd.get('tuman'))
+    if (tumanlar.length && !tumanlar.includes(tuman)) return { xato: 'Tuman yoki shaharni tanlang.' }
+    nom = muassasaNomi(tuman, nom)
+  }
+  const xato = joyXatosi(band, nom)
+  if (xato) return { xato }
+  if (band !== 'talaba') return { joy: { band, region, place: nom } }
+  // “Ro‘yxatda yo‘q” deb yozilgan nom ko‘pincha ro‘yxatda bor: “Kiut” → “Toshkent kimyo xalqaro universiteti”
+  const topildi = ottTop(nom, (region ? l.filter((x) => x.hudud === region) : l).flatMap((x) => x.ott)) ?? ottTop(nom, l.flatMap((x) => x.ott))
+  if (topildi) return { joy: { band, region: l.find((x) => x.ott.includes(topildi))?.hudud, place: topildi } }
+  return { joy: { band, region, place: nom }, royxatsiz: true }
 }

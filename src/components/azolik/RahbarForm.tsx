@@ -10,7 +10,7 @@ import { NET_ERR, safeCall } from '@/lib/net'
 import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 
 import { TelegramTasdiq } from '../telegram/TelegramTasdiq'
-import { SanaField, SuratField } from './Client'
+import { IsmKorinishi, SanaField, SuratField } from './Client'
 import { JinsMaydoni } from './Joy'
 import { Qidiruv } from './Qidiruv'
 
@@ -24,6 +24,8 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
   const [pending, start] = useTransition()
   const [xatolik, setXatolik] = useState(0)
   const [taxmin, setTaxmin] = useState<Jins | null>(null)
+  const [jins, setJins] = useState<Jins | null>(null)
+  const [fio, setFio] = useState(['', '', ''])
   const form = useRef<HTMLFormElement>(null)
   const err = (f: OfficerField) => state?.errors?.[f]
   const L = lavozim(post)
@@ -82,7 +84,9 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
         const el = e.target as unknown as HTMLInputElement
         if (['lastName', 'firstName', 'patronymic'].includes(el.name)) {
           const fd = new FormData(e.currentTarget)
-          setTaxmin(jinsTaxmin(['lastName', 'firstName', 'patronymic'].map((k) => fd.get(k)).join(' ')))
+          const l = ['lastName', 'firstName', 'patronymic'].map((k) => String(fd.get(k) ?? '').trim())
+          setFio(l)
+          setTaxmin(jinsTaxmin(l.join(' ')))
         }
         const f = (el.closest<HTMLElement>('[data-maydon]')?.dataset.maydon ?? el.name) as OfficerField
         if (state?.errors?.[f]) setState({ ...state, errors: { ...state.errors, [f]: undefined } })
@@ -115,9 +119,10 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
       {matn('lastName', 'Familiyasi', { auto: 'family-name' })}
       <div className="az-row">
         {matn('firstName', 'Ismi', { auto: 'given-name' })}
-        {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', ph: 'Abdulaziz o‘g‘li' })}
+        {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', ph: 'Abdulaziz' })}
       </div>
-      <JinsMaydoni taxmin={taxmin} err={taxmin ? undefined : err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} />
+      <JinsMaydoni taxmin={taxmin} err={taxmin ? undefined : err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} onTanla={setJins} />
+      <IsmKorinishi fio={fio} jins={jins ?? taxmin} />
       {quti(
         'citizenship',
         'Fuqaroligi',

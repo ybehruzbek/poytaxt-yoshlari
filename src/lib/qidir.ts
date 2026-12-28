@@ -28,10 +28,33 @@ export function mosmi(sorov: string, ...matn: (string | null | undefined)[]): bo
   return s.every((x) => m.includes(x))
 }
 
+/** Nomning bosh harflaridan chiqmaydigan, lekin odamlar ko‘p yozadigan qisqartmalar → rasmiy nomdagi so‘zlar */
+const LAQAB: Record<string, string> = {
+  kiut: 'toshkent kimyo xalqaro', tkxu: 'toshkent kimyo xalqaro',
+  wiut: 'vestminster', westminster: 'vestminster', webster: 'vebster',
+  tatu: 'toshkent axborot texnologiyalari', tuit: 'toshkent axborot texnologiyalari', tuitt: 'toshkent axborot texnologiyalari',
+  uzmu: 'ozbekiston milliy universiteti', nuu: 'ozbekiston milliy universiteti', nuuz: 'ozbekiston milliy universiteti',
+  uzdjtu: 'ozbekiston davlat jahon tillari', uzswlu: 'ozbekiston davlat jahon tillari', inyaz: 'jahon tillari',
+  tiqxmmi: 'toshkent irrigatsiya', tiiame: 'toshkent irrigatsiya',
+  tsul: 'toshkent davlat yuridik', tgyuu: 'toshkent davlat yuridik',
+  tsue: 'toshkent davlat iqtisodiyot', tgeu: 'toshkent davlat iqtisodiyot', narxoz: 'toshkent davlat iqtisodiyot',
+  tma: 'toshkent davlat tibbiyot', tta: 'toshkent davlat tibbiyot', tashmi: 'toshkent davlat tibbiyot', toshmi: 'toshkent davlat tibbiyot',
+  jidu: 'jahon iqtisodiyoti va diplomatiya', uwed: 'jahon iqtisodiyoti va diplomatiya', umed: 'jahon iqtisodiyoti va diplomatiya',
+  tdpu: 'nizomiy nomidagi', npuu: 'nizomiy nomidagi',
+  ttpu: 'turin politexnika', polito: 'turin politexnika', politex: 'islom karimov nomidagi toshkent davlat texnika', tstu: 'islom karimov nomidagi toshkent davlat texnika',
+  samisi: 'samarqand iqtisodiyot va servis', samtu: 'samarqand davlat tibbiyot', sammi: 'samarqand davlat tibbiyot',
+  ttysi: 'toshkent toqimachilik', ttesi: 'toshkent toqimachilik', tashfarmi: 'toshkent farmatsevtika', toshfarmi: 'toshkent farmatsevtika',
+  ubs: 'university of business and science', cau: 'central asian university', akfa: 'central asian university', bmu: 'british management',
+  toshtech: 'tashkent tech', pisa: 'piza', mgu: 'lomonosov', mdu: 'lomonosov', yodju: 'yodju', ajou: 'adju', bucheon: 'puchon', tmu: 'tashkent metropolitan',
+  ozjoku: 'jurnalistika va ommaviy', uzjoku: 'jurnalistika va ommaviy', konservatoriya: 'konservatoriyasi',
+}
+
 /** Tashkilot nomining qisqartmasi: TDYU, TATU, SamDU, O‘zMU (birinchi so‘zdan bir necha harf, qolganlaridan bittadan) */
 export function qisqartma(sorov: string, nom: string): boolean {
   const q = sozlar(sorov)
   if (q.length !== 1 || q[0].length < 3) return false
+  const l = LAQAB[q[0]]
+  if (l) return sozlar(nom).join(' ').includes(tekis(l))
   const w = sozlar(nom)
   const n = w.lastIndexOf('nomidagi')
   return [w.filter((x) => x !== 'nomidagi'), ...(n >= 0 ? [w.slice(n + 1)] : [])].some((l) => {

@@ -22,6 +22,8 @@ type P = {
   onTanla?: (v: string) => void
 }
 
+const FILIAL = /filial|fakultet|kampus/i
+
 /**
  * Saytdagi uzun ro‘yxatlar uchun yagona tanlov: bosib tanlanadi yoki yozib qidiriladi (nomning istalgan qismi,
  * hudud yoki TDYU kabi qisqartma, kirillda ham). Tanlov `name` maydonida yuboriladi.
@@ -36,7 +38,7 @@ export function Qidiruv({ id, name, variantlar, boshqa, hammasi, belgi, xato, on
   const s = tanlangan ? '' : matn
   const topilgan = useMemo<{ v: string; t: string; izoh?: string }[]>(() => {
     const nom = (x: Variant) => x.t ?? x.v
-    const aniq = variantlar.filter((x) => qisqartma(s, nom(x))).sort((x, y) => x.v.length - y.v.length) // qisqartma birinchi chiqadi: avval OTTning o‘zi, keyin filiallari
+    const aniq = variantlar.filter((x) => qisqartma(s, nom(x))).sort((x, y) => +FILIAL.test(x.v) - +FILIAL.test(y.v) || x.v.length - y.v.length) // qisqartma birinchi chiqadi: avval OTTning o‘zi, keyin filiallari
     const l = [...aniq, ...variantlar.filter((x) => !aniq.includes(x) && mosmi(s, nom(x), x.izoh))].map((x) => ({ v: x.v, t: nom(x), izoh: x.izoh }))
     return [...(hammasi && !s ? [{ v: '', t: hammasi }] : []), ...l, ...(boshqa ? [{ v: 'boshqa', t: boshqa }] : [])]
   }, [s, variantlar, boshqa, hammasi])

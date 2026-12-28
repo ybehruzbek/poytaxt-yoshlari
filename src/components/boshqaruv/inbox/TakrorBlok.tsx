@@ -17,6 +17,7 @@ const SAVOL: Record<Q, [string, string]> = {
 export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorArizasi; isAdmin: boolean; say: (t: string, bad?: boolean) => void }) {
   const router = useRouter()
   const [q, setQ] = useState<Q | null>(null)
+  const savol = t.yolgiz && q === 'boshqa' ? ['Ma’lumotlar to‘g‘rimi? Arizachiga guvohnoma beriladi.', 'Ha, guvohnoma berish'] : q ? SAVOL[q] : ['', '']
   const [pending, start] = useTransition()
   const bajar = (x: Q) =>
     start(async () => {
@@ -30,7 +31,7 @@ export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorAriza
     <div className="ix__block">
       <h3>Tekshirish kerak</h3>
       <p>{t.sabab}</p>
-      <table className="ix__taqqos">
+      {!t.yolgiz && <table className="ix__taqqos">
         <thead>
           <tr>
             <th />
@@ -54,14 +55,14 @@ export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorAriza
             ))}
           </tr>
         </tbody>
-      </table>
+      </table>}
       {!isAdmin ? (
         <p>Qarorni administrator qabul qiladi.</p>
       ) : q ? (
         <div className="ix__tasdiq">
-          <p>{SAVOL[q][0]}</p>
+          <p>{savol[0]}</p>
           <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(q)}>
-            {pending ? 'Bajarilmoqda…' : SAVOL[q][1]}
+            {pending ? 'Bajarilmoqda…' : savol[1]}
           </button>
           <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => setQ(null)}>
             Orqaga
@@ -75,7 +76,7 @@ export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorAriza
             </button>
           )}
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setQ('boshqa')}>
-            Boshqa odam
+            {t.yolgiz ? 'Guvohnoma berish' : 'Boshqa odam'}
           </button>
           <button type="button" className="ix__del" onClick={() => setQ('rad')}>
             Rad etish

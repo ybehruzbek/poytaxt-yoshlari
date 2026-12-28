@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from 'react'
 
+import { TUMANLAR } from '@/config/tumanlar'
 import { BAND, type Band, type Jins, JINS, XORIJ } from '@/lib/shaxs'
 
 import { Qidiruv } from './Qidiruv'
@@ -9,8 +10,8 @@ import { Qidiruv } from './Qidiruv'
 export type Hudud = { hudud: string; ott: string[] }
 
 const MATN = {
-  talaba: { hudud: 'Oliy ta’lim tashkiloti joylashgan hudud', nom: 'Oliy ta’lim tashkilotining nomi', ph: '' },
-  oquvchi: { hudud: 'Ta’lim muassasasi joylashgan hudud', nom: 'Maktab, kollej yoki texnikum nomi', ph: 'Yunusobod tumanidagi 17-maktab' },
+  talaba: { hudud: 'Oliy ta’lim tashkiloti joylashgan hudud', nom: 'Oliy ta’lim tashkilotining to‘liq nomi', ph: '' },
+  oquvchi: { hudud: 'Ta’lim muassasasi joylashgan hudud', nom: 'Maktab, litsey, kollej yoki texnikum nomi', ph: '17-maktab' },
   ishlaydi: { hudud: 'Ish joyi joylashgan hudud', nom: 'Korxona yoki tashkilot nomi', ph: 'Toshkent metropoliteni' },
 } as const
 
@@ -84,6 +85,16 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
           />
         </div>
       )}
+      {band === 'oquvchi' && !!TUMANLAR[hudud] && (
+        <div className="az-field">
+          <label htmlFor={`${id}-t2`}>
+            <span>
+              Tuman yoki shahar <i aria-hidden="true">*</i>
+            </span>
+          </label>
+          <Qidiruv key={hudud} id={`${id}-t2`} name="tuman" variantlar={TUMANLAR[hudud].map((v) => ({ v }))} belgi="Tanlang yoki nomini yozing" xato={!!err} onTanla={tozala} />
+        </div>
+      )}
       {talaba && (
         <div className="az-field">
           <label htmlFor={id}>
@@ -112,6 +123,8 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
           </span>
           {!talaba && <input type="hidden" name="place" value="boshqa" />}
           <input key={band} name="placeOther" required maxLength={200} placeholder={M.ph || undefined} list={takliflar.length ? `${id}-t` : undefined} autoComplete={band === 'ishlaydi' ? 'organization' : 'off'} aria-invalid={inv} />
+          {talaba && <small className="az-izoh">Nomi ro‘yxatdan topilmasa, guvohnoma ma’lumotlaringiz tekshirilgach beriladi.</small>}
+          {band === 'ishlaydi' && <small className="az-izoh">Hudud nomini emas, tashkilot nomini yozing.</small>}
           <datalist id={`${id}-t`}>
             {takliflar.map((x) => (
               <option key={x} value={x} />
@@ -125,7 +138,7 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
 }
 
 /** Jinsi: otasining ismidan (“o‘g‘li”, “qizi”) o‘zi belgilanadi, odam boshqasini tanlasa, tanlovi saqlanadi */
-export function JinsMaydoni({ taxmin, err, tozala }: { taxmin: Jins | null; err?: string; tozala: () => void }) {
+export function JinsMaydoni({ taxmin, err, tozala, onTanla }: { taxmin: Jins | null; err?: string; tozala: () => void; onTanla?: (j: Jins) => void }) {
   const [oz, setOz] = useState<Jins | null>(null)
   const j = oz ?? taxmin
   return (
@@ -144,6 +157,7 @@ export function JinsMaydoni({ taxmin, err, tozala }: { taxmin: Jins | null; err?
               aria-invalid={err ? true : undefined}
               onChange={() => {
                 setOz(x.v)
+                onTanla?.(x.v)
                 tozala()
               }}
             />

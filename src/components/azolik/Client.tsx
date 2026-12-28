@@ -6,6 +6,8 @@ import { type MemberField, type MemberState, submitMembership } from '@/app/(fro
 import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
 import { bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { type Jins, jinsTaxmin } from '@/lib/shaxs'
+import { toJoriyAlifbo } from '@/lib/alifbo'
+import { ismShakli, otaIsmi } from '@/lib/ism'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 
@@ -145,12 +147,27 @@ export function SuratField({ err: serverXato, majburiy }: { err?: string; majbur
   )
 }
 
+/** Ism guvohnomada qanday yozilishi: yuborishdan oldin xatosi ko‘rinadi */
+export function IsmKorinishi({ fio: [f, i, o], jins }: { fio: string[]; jins: Jins | null }) {
+  if (!f || !i || !o) return null
+  const ota = otaIsmi(o.slice(0, 60), jins)
+  return (
+    <p className="az-korinish" role="status">
+      Guvohnomada shunday yoziladi: <b>{[f, i].map((x) => ismShakli(toJoriyAlifbo(x.slice(0, 50).replace(/\s+/g, ' ')))).join(' ')} {ota.nom}</b>
+      {ota.xato && <small className="az-err">{ota.xato}</small>}
+    </p>
+  )
+}
+
 /* ---------------- Onlayn ariza ---------------- */
 export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud[]; ustavHref: string; guvohnomaHref: string }) {
   const [state, setState] = useState<MemberState | null>(null)
   const [pending, start] = useTransition()
   const [yoshXato, setYoshXato] = useState<string | null>(null)
   const [taxmin, setTaxmin] = useState<Jins | null>(null)
+  const [jins, setJins] = useState<Jins | null>(null)
+  const [fio, setFio] = useState(['', '', ''])
+  const [raqamsiz, setRaqamsiz] = useState(true) // bot ulangan: raqam Telegramdan olinadi, shaklda so‘ralmaydi
   const form = useRef<HTMLFormElement>(null)
   const err = (f: MemberField) => state?.errors?.[f]
 
@@ -202,7 +219,9 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
         const el = e.target as unknown as HTMLInputElement
         if (['lastName', 'firstName', 'patronymic'].includes(el.name)) {
           const fd = new FormData(e.currentTarget)
-          setTaxmin(jinsTaxmin(['lastName', 'firstName', 'patronymic'].map((k) => fd.get(k)).join(' ')))
+          const l = ['lastName', 'firstName', 'patronymic'].map((k) => String(fd.get(k) ?? '').trim())
+          setFio(l)
+          setTaxmin(jinsTaxmin(l.join(' ')))
         }
         const f = (el.closest<HTMLElement>('[data-maydon]')?.dataset.maydon ?? el.name) as MemberField
         if (state?.errors?.[f]) setState({ ...state, errors: { ...state.errors, [f]: undefined } })
@@ -225,10 +244,12 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
       {matn('lastName', 'Familiyasi', { auto: 'family-name' })}
       <div className="az-row">
         {matn('firstName', 'Ismi', { auto: 'given-name' })}
-        {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', ph: 'Abdulaziz o‘g‘li' })}
+        {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', ph: 'Abdulaziz' })}
       </div>
+      <p className="az-izoh">Faqat otangizning ismini yozing: “o‘g‘li” yoki “qizi” jinsingizga qarab o‘zi qo‘shiladi. Hujjatingizda “Karimovich” yoki “Karimovna” shaklida bo‘lsa, shunday yozing.</p>
       <SanaField err={yoshXato ?? err('birthDate')} azoYoshi={setYoshXato} />
-      <JinsMaydoni taxmin={taxmin} err={taxmin ? undefined : err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} />
+      <JinsMaydoni taxmin={taxmin} err={taxmin ? undefined : err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} onTanla={setJins} />
+      <IsmKorinishi fio={fio} jins={jins ?? taxmin} />
       <label className="az-field">
         <span>
           Fuqaroligi <i aria-hidden="true">*</i>
@@ -243,11 +264,9 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
         {err('citizenship') && <small className="az-err">{err('citizenship')}</small>}
       </label>
       <JoyMaydoni ottlar={ottlar} err={err('place')} tozala={() => state?.errors?.place && setState({ ...state, errors: { ...state.errors, place: undefined } })} />
-      <div className="az-row">
-        {matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
-        {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}
-      </div>
-      <TelegramTasdiq majburiy obuna err={err('telegram')} izoh="Telegram hisobingiz va telefon raqamingiz tasdiqlanadi. Guvohnomangiz ham Telegramga keladi." />
+      {!raqamsiz && matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
+      {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}
+      <TelegramTasdiq majburiy obuna err={err('telegram')} onHolat={setRaqamsiz} onTasdiq={() => setState((s) => (s?.errors?.telegram ? { ...s, errors: { ...s.errors, telegram: undefined } } : s))} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi, guvohnomangiz ham shu yerga keladi. Bitta hisob bilan bir kishiga guvohnoma beriladi." />
       <SuratField err={err('photo')} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="az-hp" aria-hidden="true" />
       <label className="az-check">

@@ -55,7 +55,8 @@ export type Rahbar = {
   ogoh: string[]
 }
 /** Avval guvohnoma olgan bo‘lishi mumkin bo‘lgan odamning arizasi: ikkala yozuvni solishtirish */
-export type TakrorArizasi = { sabab: string; raqam: string; amalda: boolean; qatorlar: { t: string; eski: string; yangi: string }[]; suratEski: string | null; suratYangi: string | null }
+/** `yolgiz` — o‘xshash a’zo yo‘q, faqat ariza ma’lumoti tekshiriladi */
+export type TakrorArizasi = { sabab: string; yolgiz: boolean; raqam: string; amalda: boolean; qatorlar: { t: string; eski: string; yangi: string }[]; suratEski: string | null; suratYangi: string | null }
 /** A’zolik bosqichiga ariza: Kengash qarori uchun ma’lumot */
 export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { name: string; url: string }[]; sabab: string }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
@@ -145,11 +146,9 @@ function takrorTayyorla(e: Membership | null, y: Membership): TakrorArizasi {
   const surat = (m: Membership | null) => (m?.photo && typeof m.photo === 'object' ? (m.photo.url ?? null) : null)
   const q = (t: string, f: (m: Membership) => string | null | undefined) => ({ t, eski: (e && f(e)) || '', yangi: f(y) || '' })
   const amalda = !!e?.certNo && guvohnomaHolati(e, bugunSana()) === 'haqiqiy'
-  const osha = !!e && birOdam(e, y)
   return {
-    sabab: !e
-      ? 'Avvalgi a’zoning yozuvi o‘chirilgan. Arizani tekshirib, qaror qabul qiling.'
-      : `${osha ? 'Shu ism va tug‘ilgan sana bilan avval guvohnoma berilgan, lekin Telegram hisobi boshqa.' : 'Shu Telegram hisobi bilan boshqa ism yoki tug‘ilgan sanaga guvohnoma berilgan.'}${amalda ? '' : ' Avvalgi guvohnoma hozir amalda emas.'}`,
+    sabab: `${y.checkReason ?? (!e ? 'Avvalgi a’zoning yozuvi o‘chirilgan. Arizani tekshirib, qaror qabul qiling.' : birOdam(e, y) ? 'Shu ism va tug‘ilgan sana bilan avval guvohnoma berilgan, lekin Telegram hisobi boshqa.' : 'Shu Telegram hisobi bilan boshqa ism yoki tug‘ilgan sanaga guvohnoma berilgan.')}${e && !amalda ? ' Avvalgi guvohnoma hozir amalda emas.' : ''}`,
+    yolgiz: !e,
     raqam: e?.certNo ?? '',
     amalda,
     qatorlar: [q('Ism', (m) => m.name), q('Tug‘ilgan sana', (m) => nuqtali(m.birthDate)), q('Telefon', (m) => telefonKorinish(m.phone)), q('Pochta', (m) => m.email), q('O‘qish yoki ish joyi', (m) => m.place), { t: 'Telegram', eski: tg(e), yangi: tg(y) }],

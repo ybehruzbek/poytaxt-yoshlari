@@ -6,6 +6,7 @@ import { after } from 'next/server'
 import { getPayload } from 'payload'
 
 import { FUQAROLIK, type Fuqarolik } from '@/lib/guvohnoma/daraja'
+import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
 import { FAKULTET_MAX, fakultetTogri, GURUHLAR, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
@@ -37,8 +38,10 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   if (!isLavozim(post)) return { ok: false, errors: { post: 'Lavozimingizni tanlang.' }, message: BELGILANGAN }
   const L = lavozim(post)
   const [familiya, ism, otasi, phone, email, place, unit, appointedAt] = ['lastName', 'firstName', 'patronymic', 'phone', 'email', 'place', 'unit', 'appointedAt'].map((k) => str(fd.get(k)))
-  const [lastName, firstName, patronymic] = [familiya, ism, otasi].map(ismJoriy)
+  const [lastName, firstName] = [familiya, ism].map((x) => ismShakli(ismJoriy(x)))
   const gender = str(fd.get('gender'))
+  const ota = otaIsmi(otasi.slice(0, 60), isJins(gender) ? gender : null)
+  const patronymic = ota.nom
   const citizenship = str(fd.get('citizenship')) as Fuqarolik
   const photo = fd.get('photo')
   const bugun = bugunSana()
@@ -46,7 +49,9 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
 
   if (!ISM.test(lastName)) errors.lastName = 'Familiyangizni lotin yozuvida kiriting.'
   if (!ISM.test(firstName)) errors.firstName = 'Ismingizni lotin yozuvida kiriting.'
-  if (!ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
+  else if (ornAlmashgan(lastName, firstName)) errors.firstName = 'Ism va familiya o‘rni almashgan ko‘rinadi. Tekshirib, to‘g‘rilang.'
+  if (!ISM.test(otasi) || !ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
+  else if (ota.xato) errors.patronymic = ota.xato
   if (!isJins(gender)) errors.gender = 'Jinsingizni tanlang.'
   if (!FUQAROLIK.some((f) => f.v === citizenship)) errors.citizenship = 'Fuqaroligingizni tanlang.'
   const phoneNorm = telefonNorm(phone) ?? ''
