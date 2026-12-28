@@ -13,9 +13,10 @@ import { logError } from '@/lib/log-error'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { yangiToken } from '@/lib/guvohnoma/raqam'
 import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
-import { suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
+import { suratOchir, suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { obunaXatosi } from '@/lib/tgchat/obuna'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
@@ -69,6 +70,8 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
     return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   // bitta Telegram hisobi — bitta volontyor
   if (tg) {
+    const x = await obunaXatosi(tg.chat, 'ariza')
+    if (x) return { ok: false, errors: { telegram: x }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
     const p = await getPayload({ config })
     const bor = await p.count({ collection: 'volunteers', where: { and: [{ tgChat: { equals: tg.chat.id } }, { status: { not_equals: 'rad' } }] }, overrideAccess: true })
     if (bor.totalDocs) return { ok: false, errors: { telegram: 'Bu Telegram hisobi bilan volontyorlikka ariza berilgan. Natija shu hisobga keladi, savolingiz bo‘lsa, botga yozing.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
@@ -79,8 +82,10 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
   if (tg && !(await tg.ishlat().catch(() => false)))
     return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
 
+  let suratId: number | undefined
   try {
     const payload = await getPayload({ config })
+    suratId = await suratSaqla(payload, surat.surat)
     const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
     const dup = await payload.count({
       collection: 'volunteers',
@@ -93,7 +98,7 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
         status: dup.totalDocs > 0 ? 'takror' : 'yangi',
         ...shaxs.data,
         phone: phoneNorm,
-        photo: await suratSaqla(payload, surat.surat),
+        photo: suratId,
         certToken: yangiToken(),
         ...joy.joy,
         direction: dirs[0].t,
@@ -110,6 +115,7 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
   } catch (err) {
     logError('volontyorlik', err)
     await tg?.qaytar()
+    await suratOchir(suratId)
     return { ok: false, message: 'Arizani saqlab bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
   }
 }

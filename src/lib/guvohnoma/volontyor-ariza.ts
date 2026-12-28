@@ -34,3 +34,11 @@ export function volShaxs(fd: FormData) {
 
 export const suratSaqla = async (payload: Payload, surat: Buffer): Promise<number> =>
   (await payload.create({ collection: 'membership-photos', data: {}, file: { data: surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: surat.length }, overrideAccess: true })).id
+
+/** Ariza saqlanmay qolsa, surat egasiz qolmasin */
+export async function suratOchir(id: number | undefined): Promise<void> {
+  if (!id) return
+  const { getPayload } = await import('payload')
+  const payload = await getPayload({ config: (await import('@payload-config')).default })
+  await payload.delete({ collection: 'membership-photos', id, overrideAccess: true }).catch(() => null)
+}

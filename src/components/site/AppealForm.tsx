@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from 'react'
 
 import { type AppealField, type AppealState, submitAppeal } from '@/app/(frontend)/actions/appeal'
-import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
+import { obunaYozuvi, TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 
@@ -16,6 +16,7 @@ export function AppealForm() {
   const [state, setState] = useState<AppealState | null>(null)
   const [fileName, setFileName] = useState('')
   const [son, setSon] = useState(0) // yuborilgach, Telegram bloki boshidan ochiladi
+  const [raqamsiz, setRaqamsiz] = useState(true) // bot ulangan: raqam Telegramdan olinadi
   const [pending, start] = useTransition()
   const err = (f: AppealField) => state?.errors?.[f]
 
@@ -41,7 +42,7 @@ export function AppealForm() {
         form.reset()
         setFileName('')
         setSon((n) => n + 1)
-      } else if (res.errors?.telegram && fd.get('tgToken')) setSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
+      } else if (res.errors?.telegram && fd.get('tgToken') && !obunaYozuvi(res.errors.telegram)) setSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
     })
   }
 
@@ -66,6 +67,7 @@ export function AppealForm() {
   return (
     <form ref={formRef} className="cb-form" onSubmit={onSubmit} noValidate>
       <p className="cb-form-title">Murojaat yuborish</p>
+      <TelegramTasdiq key={son} majburiy obuna="murojaat" onHolat={setRaqamsiz} err={err('telegram')} izoh="Telefon raqamingiz tasdiqlangan hisobingizdan olinadi. Murojaatga javob ham Telegramga keladi." />
 
       <fieldset
         className="cb-types"
@@ -93,12 +95,14 @@ export function AppealForm() {
         <input name="name" autoComplete="name" required maxLength={120} {...field('name')} />
         {errEl('name')}
       </label>
-      <div className="cb-row">
+      <div className={raqamsiz ? undefined : 'cb-row'}>
+        {!raqamsiz && (
         <label className="cb-field">
           <span>Telefon <i aria-hidden="true">*</i></span>
           <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="+998 90 123 45 67" onBlur={(e) => { e.target.value = telefonKorinish(e.target.value) }} {...field('phone')} />
           {errEl('phone')}
         </label>
+        )}
         <label className="cb-field">
           <span>Elektron pochta <i aria-hidden="true">*</i></span>
           <input name="email" type="email" autoComplete="email" required placeholder="nom@pochta.uz" {...field('email')} />
@@ -111,7 +115,6 @@ export function AppealForm() {
         {errEl('message')}
       </label>
 
-      <TelegramTasdiq key={son} majburiy err={err('telegram')} izoh="Telegram hisobingiz va telefon raqamingiz tasdiqlanadi. Murojaatga javob ham Telegramga keladi." />
 
       <label className={`cb-file${fileName ? ' has' : ''}`}>
         <input

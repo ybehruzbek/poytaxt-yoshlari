@@ -7,7 +7,7 @@ import { toJoriyAlifbo } from '@/lib/alifbo'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana, nuqtali, sanaTogri } from '@/lib/guvohnoma/muddat'
 import { birmaBir } from '@/lib/guvohnoma/takror'
-import { darajaXabari, volBekorXabari, volBer, VOL_TABRIK, volSora, volYubor } from '@/lib/guvohnoma/volontyor'
+import { darajaXabari, volBekorXabari, volBer, VOL_TABRIK, volSora, volYubor, YOSH_XATOSI, yoshCheklovi } from '@/lib/guvohnoma/volontyor'
 import { isVolDaraja, jamiSoat, SOAT_MAX, yetishmaydi } from '@/lib/guvohnoma/volontyor-daraja'
 import { SITE } from '@/lib/seo'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -68,6 +68,7 @@ export async function volGuvohnoma(id: number, x: { level: string; direction: st
       const kam = yetishmaydi(v)
       if (kam.length) return { ok: false, message: `Ma’lumot yetishmaydi: ${kam.join(', ')}.` }
       if (v.certNo && guvohnomaHolati(v, bugunSana()) === 'bekor') return { ok: false, message: 'Guvohnoma bekor qilingan, avval uni tiklang.' }
+      if ((await yoshCheklovi(v.birthDate)).has(direction)) return { ok: false, message: YOSH_XATOSI }
       const bor = !!v.certNo
       if (bor && v.level === level && v.direction === direction && (v.team ?? '') === team) return { ok: false, message: 'Hech narsa o‘zgarmadi.' }
       await payload.update({ collection: 'volunteers', id, data: { level, direction, team: team || null }, overrideAccess: true })

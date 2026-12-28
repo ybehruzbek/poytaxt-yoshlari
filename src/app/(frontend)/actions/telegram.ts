@@ -4,7 +4,7 @@ import { headers } from 'next/headers'
 
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
-import { type Obuna, obunaHolati } from '@/lib/tgchat/obuna'
+import { type Obuna, obunaHolati, type ObunaTuri } from '@/lib/tgchat/obuna'
 import { havolaOch, kodTekshir, tasdiqlangan, type TasdiqJavob } from '@/lib/tgchat/tasdiq'
 
 const KOP = 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta urinib ko‘ring.'
@@ -20,13 +20,13 @@ export async function tgBoshlash(): Promise<{ token: string; url: string } | { x
   }
 }
 
-/** Tasdiqlangan hisob kanalga obuna bo‘lganmi (a’zolik arizasida). Yakuniy tekshiruv ariza yuborilganda ham bajariladi. */
-export async function tgObuna(token: string): Promise<Obuna | { xato: string }> {
-  if (typeof token !== 'string') return { xato: 'Noto‘g‘ri so‘rov.' }
+/** Tasdiqlangan hisob kanalga obuna bo‘lganmi (ariza va murojaatlarda). Yakuniy tekshiruv shakl yuborilganda ham bajariladi. */
+export async function tgObuna(token: string, tur: ObunaTuri = 'ariza'): Promise<Obuna | { xato: string }> {
+  if (typeof token !== 'string' || (tur !== 'ariza' && tur !== 'murojaat')) return { xato: 'Noto‘g‘ri so‘rov.' }
   if (rateLimited(clientIp(await headers()), 'telegram')) return { xato: KOP }
   try {
     const t = await tasdiqlangan(token)
-    return t ? await obunaHolati(t.chat) : { xato: 'Tasdiqlash muddati tugagan. Iltimos, qaytadan boshlang.' }
+    return t ? await obunaHolati(t.chat, tur) : { xato: 'Tasdiqlash muddati tugagan. Iltimos, qaytadan boshlang.' }
   } catch (e) {
     logError('telegram-obuna', e)
     return { shart: false }

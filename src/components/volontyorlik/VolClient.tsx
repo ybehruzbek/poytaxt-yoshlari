@@ -2,7 +2,7 @@
 
 import { SuratField } from '@/components/azolik/Client'
 import { type Hudud, JoyMaydoni } from '@/components/azolik/Joy'
-import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
+import { obunaYozuvi, TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { createContext, useContext, useRef, useState, useTransition, type ReactNode } from 'react'
 
 import { More } from '@/components/site/MoreBtn'
@@ -240,11 +240,12 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
         start(async () => {
           const r = await safeCall(() => submitVolunteer(fd), { ok: false, message: NET_ERR })
           setState(r)
-          if (r.errors?.telegram && fd.get('tgToken')) setTgSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
+          if (r.errors?.telegram && fd.get('tgToken') && !obunaYozuvi(r.errors.telegram)) setTgSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
         })
       }}
     >
       <p className="az-form-title">Volontyorlikka ariza</p>
+      <TelegramTasdiq key={tgSon} majburiy obuna="ariza" err={err('telegram')} onHolat={setRaqamsiz} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi. Ariza natijasi va volontyor guvohnomangiz ham shu yerga keladi." />
       <ShaxsMaydonlari err={err} tozala={(k) => state?.errors?.[k] && setState({ ...state, errors: { ...state.errors, [k]: undefined } })} />
       {!raqamsiz && (
         <label className="az-field">
@@ -292,7 +293,6 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
         <textarea name="about" rows={3} maxLength={1000} />
       </label>
       <SuratField majburiy err={err('photo')} />
-      <TelegramTasdiq key={tgSon} majburiy err={err('telegram')} onHolat={setRaqamsiz} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi. Ariza natijasi va volontyor guvohnomangiz ham shu yerga keladi." />
       <input
         type="text"
         name="website"

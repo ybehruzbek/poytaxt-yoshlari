@@ -20,6 +20,7 @@ import { SITE } from '@/lib/seo'
 import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { obunaXatosi } from '@/lib/tgchat/obuna'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import { drizzle } from '@/lib/tgchat/yozish'
 import config from '@/payload.config'
@@ -72,6 +73,8 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   if (Object.keys(errors).length || !isJins(gender)) return { ok: false, errors, message: BELGILANGAN }
 
   if (rateLimited(clientIp(await headers()), 'yetakchi')) return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
+  const obuna = tg ? await obunaXatosi(tg.chat, 'ariza') : null
+  if (obuna) return { ok: false, errors: { telegram: obuna }, message: BELGILANGAN }
   if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
   const r = await navbatda(() => suratTayyorla(photo as File))
   if ('xato' in r) return { ok: false, errors: { photo: r.xato }, message: BELGILANGAN }

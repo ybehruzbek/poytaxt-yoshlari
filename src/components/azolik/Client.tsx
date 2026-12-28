@@ -241,6 +241,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
       }}
     >
       <p className="az-form-title">A’zolikka ariza</p>
+      <TelegramTasdiq majburiy obuna="ariza" err={err('telegram')} onHolat={setRaqamsiz} onTasdiq={() => setState((s) => (s?.errors?.telegram ? { ...s, errors: { ...s.errors, telegram: undefined } } : s))} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi, guvohnomangiz ham shu yerga keladi. Bitta hisob bilan bir kishiga guvohnoma beriladi." />
       {matn('lastName', 'Familiyasi', { auto: 'family-name' })}
       <div className="az-row">
         {matn('firstName', 'Ismi', { auto: 'given-name' })}
@@ -266,7 +267,6 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
       <JoyMaydoni ottlar={ottlar} err={err('place')} tozala={() => state?.errors?.place && setState({ ...state, errors: { ...state.errors, place: undefined } })} />
       {!raqamsiz && matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
       {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}
-      <TelegramTasdiq majburiy obuna err={err('telegram')} onHolat={setRaqamsiz} onTasdiq={() => setState((s) => (s?.errors?.telegram ? { ...s, errors: { ...s.errors, telegram: undefined } } : s))} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi, guvohnomangiz ham shu yerga keladi. Bitta hisob bilan bir kishiga guvohnoma beriladi." />
       <SuratField err={err('photo')} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="az-hp" aria-hidden="true" />
       <label className="az-check">

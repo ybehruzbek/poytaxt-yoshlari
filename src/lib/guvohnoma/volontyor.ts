@@ -2,17 +2,24 @@ import 'server-only'
 
 import type { Payload } from 'payload'
 
+import { getVolDirs } from '@/lib/cms/imkoniyatlar'
 import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import type { Volunteer } from '@/payload-types'
 
-import { bugunSana } from './muddat'
+import { bugunSana, yosh } from './muddat'
 import { yangiKod, yangiToken, yangiVolRaqam } from './raqam'
 import { volDarajaNomi, volMuddat, yetishmaydi } from './volontyor-daraja'
 
 const chatId = (v: Pick<Volunteer, 'tgChat'>) => (typeof v.tgChat === 'object' ? v.tgChat?.id : v.tgChat) ?? null
-export const birinchiYonalish = (v: Pick<Volunteer, 'dirs'>) => v.dirs.split('; ')[0] ?? ''
+
+/** 18 yoshga to‘lmagan volontyorga berilmaydigan yo‘nalishlar (Qonunning 12-moddasi) */
+export async function yoshCheklovi(birthDate: string | null | undefined): Promise<Set<string>> {
+  if (!birthDate || yosh(birthDate, bugunSana()) >= 18) return new Set()
+  return new Set((await getVolDirs()).filter((d) => d.age === 18).map((d) => d.t))
+}
+export const YOSH_XATOSI = 'Favqulodda vaziyatlar yo‘nalishida faqat 18 yoshdan katta volontyorlar ishtirok etadi (Qonunning 12-moddasi).'
 
 /** Shaxsiy sahifa kaliti: eski arizalarda yo‘q, birinchi kerak bo‘lganda beriladi */
 export async function volKalit(payload: Payload, v: Volunteer): Promise<string> {
@@ -31,9 +38,12 @@ export async function volBer(payload: Payload, id: number): Promise<Volunteer | 
   if (v?.status !== 'qabul' || yetishmaydi(v).length) return null
   if (v.certNo && !v.certRevokedAt) return v
   const bugun = bugunSana()
+  const taqiq = await yoshCheklovi(v.birthDate)
+  const direction = [v.direction, ...v.dirs.split('; ')].find((d) => d && !taqiq.has(d))
+  if (!direction) return null
   const data = v.certNo
     ? { certRevokedAt: null }
-    : { level: v.level ?? ('volontyor' as const), direction: v.direction || birinchiYonalish(v), certNo: await yangiVolRaqam(payload, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: volMuddat(bugun), certToken: v.certToken || yangiToken(), certCode: yangiKod() }
+    : { level: v.level ?? ('volontyor' as const), direction, certNo: await yangiVolRaqam(payload, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: volMuddat(bugun), certToken: v.certToken || yangiToken(), certCode: yangiKod() }
   return payload.update({ collection: 'volunteers', id, data, depth: 0, overrideAccess: true })
 }
 

@@ -14,6 +14,8 @@ import { amaldagiYetakchi, yetakchiKaliti } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
+import { botYoqilgan } from '@/lib/tgchat/api'
+import { obunaXatosi } from '@/lib/tgchat/obuna'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
 import config from '@/payload.config'
@@ -40,6 +42,9 @@ export async function bosqichAriza(token: string, fd: FormData): Promise<R> {
   if (!level) return xato('Bosqichni tanlang.')
 
   const payload = await getPayload({ config })
+  const chat = typeof m.tgChat === 'number' && botYoqilgan() ? await payload.findByID({ collection: 'tg-chats', id: m.tgChat, depth: 0, overrideAccess: true, disableErrors: true }) : null
+  const obuna = chat ? await obunaXatosi(chat, 'ariza') : null
+  if (obuna) return xato(obuna)
   const oy = new Date(Date.now() - 30 * 24 * 3600_000).toISOString()
   const son = await payload.count({ collection: 'level-requests', where: { and: [{ member: { equals: m.id } }, { createdAt: { greater_than: oy } }] }, overrideAccess: true })
   if (son.totalDocs >= 3) return xato('Bir oyda ko‘pi bilan 3 marta ariza berish mumkin.')

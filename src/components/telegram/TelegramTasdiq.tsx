@@ -15,20 +15,25 @@ const Belgi = () => (
   </svg>
 )
 
+/** Xato obuna haqidami: tasdiq o‘z kuchida qoladi, uni boshidan so‘rash kerak emas */
+export const obunaYozuvi = (x: string) => x.includes('kanaliga obuna')
+
 /**
  * Telegram hisobini tasdiqlash: bot ochiladi → “Start” → telefon raqami tugma orqali yuboriladi → kelgan kod shu yerga yoziladi.
  * Tasdiqlangach, shaklga `tgToken` maydoni qo‘shiladi. Bot ulanmagan bo‘lsa, hech narsa ko‘rinmaydi.
  */
-export function TelegramTasdiq({ majburiy, err, izoh, obuna, onHolat, onTasdiq }: { majburiy?: boolean; err?: string; izoh: string; obuna?: boolean; onHolat?: (yoqilgan: boolean) => void; onTasdiq?: (token: string) => void }) {
+export function TelegramTasdiq({ majburiy, err, izoh, obuna, onHolat, onTasdiq }: { majburiy?: boolean; err?: string; izoh: string; obuna?: 'ariza' | 'murojaat'; onHolat?: (yoqilgan: boolean) => void; onTasdiq?: (token: string) => void }) {
   const [yoqilgan, setYoqilgan] = useState(false)
   const [havola, setHavola] = useState<{ token: string; url: string } | null>(null)
   const [kod, setKod] = useState('')
   const [kim, setKim] = useState('')
   const [xato, setXato] = useState('')
+  const [shart, setShart] = useState<{ nom: string; url: string } | null>(null) // obuna shart bo‘lgan kanal: tasdiqdan oldin ham ko‘rinadi
   const [kanal, setKanal] = useState<{ obuna: boolean; nom: string; url: string } | null>(null)
   const [pending, start] = useTransition()
   const quti = useRef<HTMLDivElement>(null)
   const holat = useRef(onHolat)
+  const tur = useRef(obuna)
 
   // holat faqat shakl ekranga yaqinlashganda so‘raladi
   useEffect(() => {
@@ -38,10 +43,11 @@ export function TelegramTasdiq({ majburiy, err, izoh, obuna, onHolat, onTasdiq }
       (e) => {
         if (!e[0].isIntersecting) return
         io.disconnect()
-        fetch('/api/telegram')
+        fetch(`/api/telegram${tur.current ? `?tur=${tur.current}` : ''}`)
           .then((r) => r.json())
-          .then((j: { yoqilgan?: boolean }) => {
+          .then((j: { yoqilgan?: boolean; kanal?: { nom: string; url: string } | null }) => {
             setYoqilgan(!!j.yoqilgan)
+            setShart(j.kanal ?? null)
             holat.current?.(!!j.yoqilgan)
           })
           .catch(() => holat.current?.(false))
@@ -72,9 +78,9 @@ export function TelegramTasdiq({ majburiy, err, izoh, obuna, onHolat, onTasdiq }
       if (obuna) await obunaSora(havola.token)
     })
 
-  // a’zolik arizasida: hisob tasdiqlangach, kanalga obunasi ham tekshiriladi
+  // hisob tasdiqlangach, kanalga obunasi ham tekshiriladi
   const obunaSora = async (token: string, qayta = false) => {
-    const o = await safeCall(() => tgObuna(token), { xato: ALOQA })
+    const o = await safeCall(() => tgObuna(token, obuna), { xato: ALOQA })
     if ('xato' in o) return setXato(o.xato)
     setKanal(o.shart ? o : null)
     setXato(qayta && o.shart && !o.obuna ? 'Obuna topilmadi. Kanalda “Qo‘shilish” tugmasini bosib, qayta tekshiring.' : '')
@@ -108,6 +114,16 @@ export function TelegramTasdiq({ majburiy, err, izoh, obuna, onHolat, onTasdiq }
             </div>
           ) : !havola ? (
             <>
+              {shart && (
+                <p className="tg-t__avval">
+                  <span>
+                    Avval <b>{shart.nom}</b> Telegram kanalimizga obuna bo‘ling, so‘ng hisobingizni tasdiqlang.
+                  </span>
+                  <a href={shart.url} target="_blank" rel="noopener noreferrer">
+                    Kanalga o‘tish
+                  </a>
+                </p>
+              )}
               <button type="button" className="tg-t__b" onClick={boshlash} disabled={pending} data-xato={err ? '' : undefined}>
                 <Belgi />
                 {pending ? 'Tayyorlanmoqda…' : 'Telegram orqali tasdiqlash'}
@@ -162,7 +178,7 @@ export function TelegramTasdiq({ majburiy, err, izoh, obuna, onHolat, onTasdiq }
               ) : (
                 <>
                   <p>
-                    Guvohnoma olish uchun <b>{kanal.nom}</b> Telegram kanalimizga obuna bo‘ling.
+                    Davom etish uchun <b>{kanal.nom}</b> Telegram kanalimizga obuna bo‘ling.
                   </p>
                   <a className="tg-t__b" href={kanal.url} target="_blank" rel="noopener noreferrer">
                     <Belgi />
@@ -175,7 +191,7 @@ export function TelegramTasdiq({ majburiy, err, izoh, obuna, onHolat, onTasdiq }
               )}
             </div>
           )}
-          {(xato || (err && (!havola || (kim && !(kanal?.obuna && err.includes('kanaliga obuna')))))) && (
+          {(xato || (err && (!havola || (kim && !(kanal?.obuna && obunaYozuvi(err)))))) && (
             <small className="tg-t__x" role="alert">
               {xato || err}
             </small>

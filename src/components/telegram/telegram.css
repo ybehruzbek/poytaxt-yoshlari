@@ -121,6 +121,27 @@
 }
 
 /* kanalga obuna */
+.tg-t__avval {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 14px 18px;
+  border: 1.5px solid var(--yellow);
+  border-radius: 18px;
+  font: 400 15px/1.5 var(--f-body);
+  color: var(--navy);
+}
+.tg-t__avval span {
+  flex: 1 1 220px;
+}
+.tg-t__avval a {
+  font-weight: 700;
+  color: #1f7fb8;
+  text-decoration: underline;
+}
 .tg-t__kanal {
   display: grid;
   gap: 12px;

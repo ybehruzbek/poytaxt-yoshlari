@@ -21,7 +21,7 @@ import { isJins } from '@/lib/shaxs'
 import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
-import { obunaHolati } from '@/lib/tgchat/obuna'
+import { obunaXatosi } from '@/lib/tgchat/obuna'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
@@ -96,8 +96,8 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
     return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   // Telegramga so‘rov faqat to‘g‘ri to‘ldirilgan arizada ketadi
   if (tgTasdiq) {
-    const o = await obunaHolati(tgTasdiq.chat)
-    if (o.shart && !o.obuna) return { ok: false, errors: { telegram: `Guvohnoma olish uchun ${o.nom} Telegram kanaliga obuna bo‘ling.` }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+    const x = await obunaXatosi(tgTasdiq.chat, 'ariza')
+    if (x) return { ok: false, errors: { telegram: x }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
   }
   if (fd.get('suratli') === 'ha') {
     // navbatdagi har bir surat xotirada turadi — ko‘payib ketsa, keyinroq yuborish so‘raladi

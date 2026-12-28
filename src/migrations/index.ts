@@ -22,6 +22,8 @@ import * as migration_20261225_145751_yetakchi_jins_fuqarolik from './20261225_1
 import * as migration_20261225_152707_xodimlar_guruhi from './20261225_152707_xodimlar_guruhi';
 import * as migration_20261225_154151_guvohnoma_qayta from './20261225_154151_guvohnoma_qayta';
 import * as migration_20261228_070854_ariza_tekshiruvi from './20261228_070854_ariza_tekshiruvi';
+import * as migration_20261228_105226_volontyor_guvohnomasi from './20261228_105226_volontyor_guvohnomasi';
+import * as migration_20261228_105227_ismlar_shakli from './20261228_105227_ismlar_shakli';
 
 export const migrations = [
   {
@@ -142,6 +144,16 @@ export const migrations = [
   {
     up: migration_20261228_070854_ariza_tekshiruvi.up,
     down: migration_20261228_070854_ariza_tekshiruvi.down,
-    name: '20261228_070854_ariza_tekshiruvi'
+    name: '20261228_070854_ariza_tekshiruvi',
+  },
+  {
+    up: migration_20261228_105226_volontyor_guvohnomasi.up,
+    down: migration_20261228_105226_volontyor_guvohnomasi.down,
+    name: '20261228_105226_volontyor_guvohnomasi'
+  },
+  {
+    up: migration_20261228_105227_ismlar_shakli.up,
+    down: migration_20261228_105227_ismlar_shakli.down,
+    name: '20261228_105227_ismlar_shakli',
   },
 ];

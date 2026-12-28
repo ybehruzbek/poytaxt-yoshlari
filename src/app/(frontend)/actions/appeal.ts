@@ -11,6 +11,7 @@ import { logError } from '@/lib/log-error'
 import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { obunaXatosi } from '@/lib/tgchat/obuna'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 
 export type AppealField = 'type' | 'name' | 'phone' | 'email' | 'message' | 'telegram' | 'file'
@@ -39,13 +40,14 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
   const errors: AppealState['errors'] = {}
   if (!APPEAL_TYPES.some((t) => t.value === type)) errors.type = 'Murojaat turini tanlang.'
   if (name.length < 3 || name.length > 120) errors.name = 'Familiya, ism va otasining ismini to‘liq kiriting.'
-  const phoneNorm = telefonNorm(phone) ?? ''
-  if (!phoneNorm) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
+  // raqam tasdiqlangan Telegramdan olinadi; bot ulanmagan bo‘lsa, shaklda yoziladi
+  const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd, 'tgToken')).catch(() => null) : null
+  const phoneNorm = tgTasdiq?.chat.phone || telefonNorm(phone) || ''
+  if (!phoneNorm && !botYoqilgan()) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
   if (message.length < 10 || message.length > 4000) errors.message = 'Xabar kamida 10 ta belgidan iborat bo‘lsin.'
 
   // bot ulangan bo‘lsa, murojaat faqat tasdiqlangan Telegram hisobi bilan qabul qilinadi (raqam va username shu suhbatda)
-  const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd, 'tgToken')).catch(() => null) : null
   if (botYoqilgan() && !tgTasdiq) errors.telegram = 'Telegram hisobingizni tasdiqlang.'
 
   let upload: File | null = null
@@ -60,6 +62,8 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
 
   // faqat to‘g‘ri to‘ldirilgan murojaat hisobga olinadi: xatoni tuzatayotgan odam bloklanib qolmasin
   if (rateLimited(clientIp(await headers()))) return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
+  const obuna = tgTasdiq ? await obunaXatosi(tgTasdiq.chat, 'murojaat') : null
+  if (obuna) return { ok: false, errors: { telegram: obuna }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
   // tasdiq oldindan ishlatib qo‘yiladi: bitta tasdiq bilan ikkita murojaat o‘tmaydi
   if (tgTasdiq && !(await tgTasdiq.ishlat().catch(() => false)))
     return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }

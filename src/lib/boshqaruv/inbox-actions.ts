@@ -136,7 +136,7 @@ export async function deleteInboxItem(slug: string, id: number): Promise<R> {
       await payload.delete({ collection: 'appeal-files', id: file, user, overrideAccess: false }).catch(() => null)
     }
     const photo = (doc as { photo?: number | null }).photo
-    if ((kind.slug === 'memberships' || kind.slug === 'officers') && typeof photo === 'number') {
+    if ((kind.slug === 'memberships' || kind.slug === 'officers' || kind.slug === 'volunteers') && typeof photo === 'number') {
       await payload.delete({ collection: 'membership-photos', id: photo, user, overrideAccess: false }).catch(() => null)
     }
     refresh()

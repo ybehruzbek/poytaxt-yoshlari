@@ -7,6 +7,9 @@ import { BAND, JINS } from '@/lib/shaxs'
 /** Volontyorlik arizalarini faqat admin va operator köradi / özgartiradi */
 const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
 
+/** Faqat server amallari yozadi (overrideAccess): API orqali guvohnoma yoki soatni o‘zgartirib bo‘lmaydi */
+const YOPIQ = { update: () => false }
+
 /**
  * Saytdagi “Volontyorlik” sahifasi şakli orqali kelgan arizalar.
  * “Volontyorlik faoliyati töğrisida”gi Qonun (ÖRQ–585), 12-modda: 16 yoşdan, favqulodda vaziyatlar yönalişida 18 yoşdan.
@@ -86,17 +89,18 @@ export const Volunteers: CollectionConfig = {
           { name: 'team', label: 'Jamoasi', type: 'text', maxLength: 60 },
         ] },
         { type: 'row', fields: [
-          { name: 'certNo', label: 'Guvohnoma raqami', type: 'text', unique: true, admin: { readOnly: true } },
-          { name: 'certIssuedAt', label: 'Berilgan sana', type: 'text', admin: { readOnly: true } },
-          { name: 'certValidUntil', label: 'Amal qilish muddati', type: 'text', admin: { readOnly: true } },
-          { name: 'certRevokedAt', label: 'Bekor qilingan vaqti', type: 'date', admin: { readOnly: true } },
+          { name: 'certNo', label: 'Guvohnoma raqami', type: 'text', unique: true, access: YOPIQ, admin: { readOnly: true } },
+          { name: 'certIssuedAt', label: 'Berilgan sana', type: 'text', access: YOPIQ, admin: { readOnly: true } },
+          { name: 'certValidUntil', label: 'Amal qilish muddati', type: 'text', access: YOPIQ, admin: { readOnly: true } },
+          { name: 'certRevokedAt', label: 'Bekor qilingan vaqti', type: 'date', access: YOPIQ, admin: { readOnly: true } },
         ] },
-        { name: 'certToken', type: 'text', unique: true, admin: { hidden: true } },
-        { name: 'certCode', type: 'text', unique: true, admin: { hidden: true } },
+        { name: 'certToken', type: 'text', unique: true, access: YOPIQ, admin: { hidden: true } },
+        { name: 'certCode', type: 'text', unique: true, access: YOPIQ, admin: { hidden: true } },
         {
           name: 'hours',
           label: 'Tasdiqlangan soatlar',
           type: 'array',
+          access: YOPIQ,
           admin: { readOnly: true },
           fields: [
             { name: 'date', label: 'Sana', type: 'text', required: true, maxLength: 10 },

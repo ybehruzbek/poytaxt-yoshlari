@@ -3579,6 +3579,10 @@ export interface AzolikSahifa {
    * Kanal — “Ijtimoiy tarmoqlar”dagi Telegram havolasi. Bot shu kanalda administrator bo‘lishi kerak.
    */
   obunaShart?: boolean | null;
+  /**
+   * O‘chirilsa, murojaat faqat Telegram tasdig‘i bilan qabul qilinadi.
+   */
+  obunaMurojaat?: boolean | null;
   conditions?:
     | {
         k: string;
@@ -4390,6 +4394,7 @@ export interface AloqaSelect<T extends boolean = true> {
  */
 export interface AzolikSahifaSelect<T extends boolean = true> {
   obunaShart?: T;
+  obunaMurojaat?: T;
   conditions?:
     | T
     | {

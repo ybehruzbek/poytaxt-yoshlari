@@ -22,10 +22,17 @@ export const AzolikSahifa: GlobalConfig = {
   fields: [
     {
       name: 'obunaShart',
-      label: 'Guvohnoma olish uchun Telegram kanalga obuna shart',
+      label: 'Arizalar (a’zolik, volontyorlik, yetakchi guvohnomasi, bosqich) uchun Telegram kanalga obuna shart',
       type: 'checkbox',
       defaultValue: true,
       admin: { description: 'Kanal — “Ijtimoiy tarmoqlar”dagi Telegram havolasi. Bot shu kanalda administrator bo‘lishi kerak.' },
+    },
+    {
+      name: 'obunaMurojaat',
+      label: 'Murojaatlar (ariza, taklif, shikoyat) uchun ham kanalga obuna shart',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { description: 'O‘chirilsa, murojaat faqat Telegram tasdig‘i bilan qabul qilinadi.' },
     },
     {
       name: 'conditions',

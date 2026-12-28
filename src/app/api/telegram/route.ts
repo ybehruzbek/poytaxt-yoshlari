@@ -3,13 +3,19 @@ import { timingSafeEqual } from 'node:crypto'
 import { logError } from '@/lib/log-error'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { kelgan, type Update } from '@/lib/tgchat/kelgan'
+import { obunaKanali } from '@/lib/tgchat/obuna'
 import { webhookSiri } from '@/lib/tgchat/ulash'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-/** Saytdagi shakllar uchun: Telegram orqali tasdiqlash ishlayaptimi */
-export const GET = () => Response.json({ yoqilgan: botYoqilgan() }, { headers: { 'Cache-Control': 'no-store' } })
+/** Saytdagi shakllar uchun: Telegram orqali tasdiqlash ishlayaptimi va qaysi kanalga obuna shart (?tur=ariza | murojaat) */
+export async function GET(req: Request) {
+  const yoqilgan = botYoqilgan()
+  const tur = new URL(req.url).searchParams.get('tur')
+  const kanal = yoqilgan && (tur === 'ariza' || tur === 'murojaat') ? await obunaKanali(tur).catch(() => null) : null
+  return Response.json({ yoqilgan, kanal }, { headers: { 'Cache-Control': 'no-store' } })
+}
 
 /** Telegram webhook’i: faqat maxfiy sarlavhasi to‘g‘ri so‘rov qabul qilinadi */
 export async function POST(req: Request) {

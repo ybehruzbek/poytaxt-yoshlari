@@ -7,9 +7,10 @@ import { getPayload } from 'payload'
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
-import { volBer, VOL_TABRIK, volYubor } from '@/lib/guvohnoma/volontyor'
-import { suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
+import { volBer, VOL_TABRIK, volYubor, YOSH_XATOSI, yoshCheklovi } from '@/lib/guvohnoma/volontyor'
+import { suratOchir, suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
 import { birmaBir } from '@/lib/guvohnoma/takror'
+import { tekis } from '@/lib/qidir'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
@@ -27,6 +28,8 @@ export async function volontyorToldir(token: string, fd: FormData): Promise<{ ok
   const s = volShaxs(fd)
   const xato = Object.values(s.errors)[0]
   if (xato) return { ok: false, message: xato }
+  const taqiq = await yoshCheklovi(s.data.birthDate)
+  if (h.m.dirs.split('; ').every((d) => taqiq.has(d))) return { ok: false, message: YOSH_XATOSI }
   if (!(f instanceof File) || !f.size) return { ok: false, message: 'Suratingizni yuklang.' }
   if (f.size > SURAT_MAX) return { ok: false, message: 'Surat hajmi 8 MB dan oshmasin.' }
   if (navbatTola(8)) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
@@ -34,12 +37,17 @@ export async function volontyorToldir(token: string, fd: FormData): Promise<{ ok
   if ('xato' in r) return { ok: false, message: r.xato }
   if (!(await tg.ishlat().catch(() => false))) return { ok: false, message: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }
   const { id } = h.m
+  let photo: number | undefined
   try {
     const payload = await getPayload({ config })
     return await birmaBir(async () => {
       const v = await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true })
       if (v.certNo || v.status !== 'qabul' || v.tgChat !== tg.chat.id) return { ok: false, message: 'Ma’lumot to‘ldirilgan yoki havola amal qilmaydi. Sahifani yangilang.' }
-      const photo = await suratSaqla(payload, r.surat)
+      // Kengash qabul qilgan odamning o‘zimi: arizadagi ismi va tug‘ilgan yili bilan solishtiriladi
+      const eski = tekis(v.name).split(' ')
+      const mos = [s.data.lastName, s.data.firstName].some((x) => eski.includes(tekis(x)))
+      if (!mos || v.birthYear !== s.data.birthYear) return { ok: false, message: 'Ism yoki tug‘ilgan yil arizangizdagidan farq qiladi. Xato bo‘lsa, botga yozing, Kengash uni to‘g‘rilaydi.' }
+      photo = await suratSaqla(payload, r.surat)
       await payload.update({ collection: 'volunteers', id, data: { ...s.data, photo }, overrideAccess: true })
       const y = await volBer(payload, id)
       if (y) after(() => volYubor(y, VOL_TABRIK))
@@ -48,6 +56,7 @@ export async function volontyorToldir(token: string, fd: FormData): Promise<{ ok
   } catch (e) {
     logError('volontyor-toldir', e)
     await tg.qaytar()
+    await suratOchir(photo)
     return { ok: false, message: 'Saqlab bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
   }
 }
