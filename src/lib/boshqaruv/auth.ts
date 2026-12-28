@@ -8,6 +8,8 @@ import { cache } from 'react'
 
 import type { User } from '@/payload-types'
 
+import { botSessiyasi } from '@/collections/Users'
+
 import type { Role } from './menu'
 
 /**
@@ -20,6 +22,9 @@ export const getUser = cache(async (): Promise<(User & { role: Role }) | null> =
   if (!user || user.collection !== 'users') return null
   return user as User & { role: Role }
 })
+
+/** Sessiya bot ichida (parolsiz) ochilganmi: bunday sessiyada foydalanuvchilar va hisob sozlamalari o‘zgarmaydi. Belgi serverda turadi */
+export const telegramSessiya = async () => botSessiyasi(await getUser())
 
 /** Kirmagan foydalanuvçini kiriş sahifasiga qaytaradi */
 export async function requireUser() {

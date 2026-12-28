@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 
 import { logError } from '@/lib/log-error'
-import { botYoqilgan } from '@/lib/tgchat/api'
+import { botYoqilgan, TgXato } from '@/lib/tgchat/api'
 import { kelgan, type Update } from '@/lib/tgchat/kelgan'
 import { obunaKanali } from '@/lib/tgchat/obuna'
 import { webhookSiri } from '@/lib/tgchat/ulash'
@@ -33,6 +33,8 @@ export async function POST(req: Request) {
     return new Response(null)
   } catch (e) {
     logError('telegram-kelgan', e)
+    // odam botni bloklagan yoki suhbat yopilgan: qayta yuborishdan foyda yo‘q, aks holda shu xabar navbatni band qiladi
+    if (e instanceof TgXato && (e.kod === 400 || e.kod === 403)) return new Response(null)
     return new Response(null, { status: 500 }) // Telegram qayta yuboradi; takror xabar ikki marta yozilmaydi
   }
 }

@@ -81,6 +81,12 @@ export async function kodYubor(token: string, chat: TgChat): Promise<boolean> {
   return true
 }
 
+/** Havola shu odam tomonidan tasdiqlab bo‘linganmi */
+export async function tasdiqlanganmi(token: string, chat: TgChat): Promise<boolean> {
+  const l = await topish(token)
+  return !!l?.verifiedAt && (typeof l.chat === 'object' ? l.chat?.id : l.chat) === chat.id
+}
+
 export async function kodJonat({ id, token }: Pick<TgLink, 'id' | 'token'>, chat: TgChat): Promise<void> {
   const kod = String(randomInt(1_000_000)).padStart(6, '0')
   await (await db()).update({ collection: 'tg-links', id, data: { chat: chat.id, codeHash: xesh(token, kod), codeAt: new Date().toISOString() }, overrideAccess: true })
@@ -102,7 +108,7 @@ export async function kodTekshir(token: string, kod: string): Promise<TasdiqJavo
   if (l.verifiedAt) return { ok: true, kim }
   if (!c) return { ok: false, xato: 'Avval botda “Start” tugmasini bosing.' }
   if (!l.codeHash || !l.codeAt) return { ok: false, xato: `Avval botda “${TUGMA}” tugmasini bosing.` }
-  if (Date.now() - new Date(l.codeAt).getTime() > KOD_MUDDATI) return { ok: false, xato: 'Kodning muddati tugagan. Botda “Start” tugmasini qayta bosing.' }
+  if (Date.now() - new Date(l.codeAt).getTime() > KOD_MUDDATI) return { ok: false, xato: 'Kodning muddati tugagan. “Botni ochish” tugmasini qayta bosing, yangi kod keladi.' }
   // urinish kodni solishtirishdan OLDIN va bitta amal bilan sanaladi: bir vaqtda yuborilgan so‘rovlar chegarani chetlab o‘tolmaydi
   const u = await (await drizzle()).execute(
     sql`UPDATE "tg_links" SET "attempts" = COALESCE("attempts", 0) + 1 WHERE "id" = ${l.id} AND COALESCE("attempts", 0) < ${URINISH} RETURNING "id"`,

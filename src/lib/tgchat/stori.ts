@@ -13,7 +13,7 @@ export const tarmoqTugmalari = (s: Record<Net, string>): Tugma[] => NETS.filter(
 export const storiIzohi = (tur: 'azo' | 'rahbar' | 'volontyor') =>
   [
     tur === 'azo' ? 'Tabriklaymiz! Endi Siz O‘zbekiston yoshlar ittifoqi safidasiz.' : tur === 'volontyor' ? 'Tabriklaymiz! Endi Siz Kengash volontyorlari safidasiz.' : 'Yangi vakolatingiz bilan tabriklaymiz!',
-    `Bu quvonchli xabarni do‘stlaringiz bilan baham ko‘ring:\n1. Ushbu rasmni yuklab olib, Instagram Stories’ga joylang.\n2. Joylashda ${INSTAGRAM} sahifamizni belgilang (@).`,
+    `Guvohnoma rasmini ijtimoiy tarmoqda joylash tartibi:\n1. Ushbu rasmni yuklab olib, Instagram Stories’ga joylang.\n2. Joylashda ${INSTAGRAM} sahifamizni belgilang (@).`,
     'Sahifamiz: https://www.instagram.com/yoshlar.uzb',
     `Rasmda ${tur !== 'rahbar' ? 'tug‘ilgan sanangiz va ' : ''}guvohnoma raqamingiz ko‘rinadi.`,
   ].join('\n\n')

@@ -5,7 +5,8 @@ import type { TgChat } from '@/payload-types'
 import { BOSQICH_BUYRUQ, bosqichXabari } from './bosqich'
 import { type GuruhChat, guruhgaUla, guruhHuquqi, guruhKochdi, guruhSorovi } from './guruh'
 import { KABINET_BUYRUQ, kabinetXabari } from './kabinet'
-import { kodJonat, kodYubor, kutayotgan, raqamSora } from './tasdiq'
+import { PANEL_BUYRUQ, panelXabari } from './panel'
+import { kodJonat, kodYubor, kutayotgan, raqamSora, tasdiqlanganmi } from './tasdiq'
 import { oziningRaqami, raqamYozilgan } from './telefon'
 import { tg } from './api'
 import { db, matnYubor, yoz } from './yozish'
@@ -62,8 +63,8 @@ function kop(id: number) {
   if (oqim.size > 5000) for (const [k, v] of oqim) if (now - v[v.length - 1] > 60_000) oqim.delete(k)
   const l = (oqim.get(id) ?? []).filter((t) => now - t < 60_000)
   l.push(now)
-  oqim.set(id, l.slice(-31))
-  return l.length > 30
+  oqim.set(id, l.slice(-32))
+  return l.length > 30 ? (l.length === 31 ? 'ayt' : 'jim') : null
 }
 
 /** Botga kelgan yangilanish: “Start”, xabar, fayl, botni bloklash. Yozishma faqat shaxsiy suhbatdan olinadi. */
@@ -85,8 +86,11 @@ export async function kelgan(u: Update): Promise<void> {
     if (!(await xodimgaUla(m.chat, kod[1]))) await guruhgaUla(m.chat, kod[1])
     return
   }
-  if (!m?.from || m.chat.type !== 'private' || kop(m.from.id)) return
+  if (!m?.from || m.chat.type !== 'private') return
+  const ortiqcha = kop(m.from.id)
+  if (ortiqcha === 'jim') return
   const chat = await suhbat(m.from)
+  if (ortiqcha) return void (await matnYubor(chat, 'Xabarlar juda ko‘p. Iltimos, bir daqiqadan keyin davom eting: shu orada yozilganlari Kengashga yetib bormaydi.'))
 
   const start = /^\/start(?:\s+(\S+))?/.exec(m.text ?? '')
   if (start) {
@@ -94,7 +98,9 @@ export async function kelgan(u: Update): Promise<void> {
     await matnYubor(
       chat,
       start[1]
-        ? 'Tasdiqlash havolasining muddati tugagan. Iltimos, saytdagi shaklda tasdiqlashni qaytadan boshlang.'
+        ? (await tasdiqlanganmi(start[1], chat))
+          ? 'Telegram hisobingiz allaqachon tasdiqlangan. Saytga qaytib, davom eting.'
+          : 'Tasdiqlash havolasining muddati tugagan. Iltimos, saytdagi shaklda tasdiqlashni qaytadan boshlang.'
         : `Assalomu alaykum! Bu O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti. Savol yoki murojaatingizni shu yerga yozing, Kengash xodimlari javob beradi.\n\nA’zo bo‘lish: ${SITE}/uz/boglanish/azo-bolish`,
     )
     return
@@ -102,6 +108,7 @@ export async function kelgan(u: Update): Promise<void> {
 
   if (BOSQICH_BUYRUQ.test(m.text ?? '')) return bosqichXabari(chat)
   if (KABINET_BUYRUQ.test(m.text ?? '')) return kabinetXabari(chat)
+  if (PANEL_BUYRUQ.test(m.text ?? '')) return panelXabari(chat)
 
   if (m.contact) {
     const phone = oziningRaqami(m.contact, m.from.id)
@@ -134,9 +141,10 @@ export async function kelgan(u: Update): Promise<void> {
     m.text ??
     m.caption ??
     (m.contact ? `Kontakt: ${m.contact.first_name ?? ''} ${m.contact.phone_number}` : m.location ? `Joylashuv: ${m.location.latitude}, ${m.location.longitude}` : f ? '' : 'Bu turdagi xabar panelda ko‘rsatilmaydi.')
+  const oldingi = (await (await db()).find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chat.id } }, { dir: { equals: 'in' } }] }, sort: '-createdAt', limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
   const yangi = await yoz(chat.id, { dir: 'in', text: text.slice(0, 5000), fileId: f?.file_id, fileName: f?.file_name?.slice(0, 200), fileKind: kind, key: `${chat.chatId}:${m.message_id}` })
 
-  // javob kutayotgan birinchi xabarga avtomatik tasdiq (12 soatda bir marta)
-  const oldin = chat.lastAt ? Date.now() - new Date(chat.lastAt).getTime() : Infinity
+  // javob kutayotgan birinchi xabarga avtomatik tasdiq (12 soatda bir marta); botning o‘z xabarlari hisobga kirmaydi
+  const oldin = oldingi ? Date.now() - new Date(oldingi.createdAt).getTime() : Infinity
   if (yangi && oldin > 12 * 3600_000) await matnYubor(chat, 'Xabaringiz qabul qilindi. Kengash xodimlari shu yerda javob beradi.').catch(() => null)
 }

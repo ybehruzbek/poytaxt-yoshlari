@@ -14,6 +14,7 @@ import { davrStat, hozir, sozlangan } from '@/lib/statistika/cloudflare'
 import type { TgGroup } from '@/payload-types'
 
 import { botNomi, botYoqilgan, havolaBoshi, tg, TgXato } from './api'
+import { shaxsiyXabar } from './panel'
 import { boshqaVazifada, type GuruhChat } from './guruh'
 import { type Bolim, BOLIMLAR, type Hisob, hisobotMatni, isBolim, type Xabar, xabarlarniYig, xavfsiz, type Yuborish } from './xodim-matn'
 import { db, drizzle } from './yozish'
@@ -322,7 +323,7 @@ export async function xodimTekshir(): Promise<void> {
   }
   if (!och.has('tizim')) {
     const v = process.env.NODE_ENV === 'production' ? await readFile('.next/BUILD_ID', 'utf8').then((x) => x.trim(), () => '') : ''
-    if (v && (await bandQil([`versiya:${v}`])).size) navbat.push({ bolim: 'tizim', kalitlar: [`versiya:${v}`], matn: '<b>Sayt yangilandi</b>\nYangi talqin ishga tushdi.', yol: '/boshqaruv', tugma: 'Boshqaruv paneli' })
+    if (v && (await bandQil([`versiya:${v}`])).size) navbat.push({ bolim: 'tizim', kalitlar: [`versiya:${v}`], matn: '<b>Sayt yangilandi</b>\nSaytning yangi versiyasi ishga tushirildi.', yol: '/boshqaruv', tugma: 'Boshqaruv paneli' })
     if (now - yigindi > 30 * 60_000) {
       yigindi = now
       const x = xatolarniOl()
@@ -362,6 +363,11 @@ export function xodimTaymeri(): void {
       await xodimTekshir()
     } catch (e) {
       logError('telegram-xodim', e)
+    }
+    try {
+      await shaxsiyXabar(yangiXabarlar, bandQil, boshat, tk(Date.now()).getUTCHours())
+    } catch (e) {
+      logError('telegram-shaxsiy', e)
     } finally {
       band = false
     }
