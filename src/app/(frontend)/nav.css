@@ -277,9 +277,15 @@ body:has([data-head-dark]) .site-head:not(.scrolled) .burger{color:#fff;border-c
 @media (max-width:1180px){
   .head-end{margin-left:auto;margin-right:10px}
 }
-/* telefonda kabinet havolasi yon menyuda turadi */
+/* kabinet: belgi va yozuv; joy tor bo‘lsa, faqat belgi, telefonda yon menyuning boshida */
+.head-end .head-kab{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;width:auto;height:44px;padding:0 15px 0 12px;font:700 15px/1 var(--f-body);text-decoration:none;white-space:nowrap}
+.m-kab svg{flex:none}
+@media (min-width:1181px) and (max-width:1320px){
+  .head-end .head-kab{width:42px;height:42px;padding:0}
+  .head-kab span{display:none}
+}
 @media (max-width:760px){
-  .head-kab{display:none!important}
+  .head-end .head-kab{display:none}
 }
 
 
@@ -649,4 +655,78 @@ html.abc-wait body {
   background: rgba(255, 255, 255, 0.16);
   box-shadow: none;
   color: var(--yellow);
+}
+
+/* Kompyuterda kapsula eni cheklangan (1380px): menyu, kabinet va “A’zo bo‘lish” ichida qolishi uchun o‘lchamlar ixcham */
+@media (min-width: 1181px) {
+  .header {
+    gap: 10px;
+  }
+  .mnav-link {
+    padding: 0 8px;
+    font-size: 14.5px;
+  }
+  .head-end {
+    gap: 6px;
+  }
+  .head-end .head-cta {
+    padding: 0 20px;
+    font-size: 15px;
+  }
+  .head-end .head-kab {
+    padding: 0 12px 0 10px;
+    font-size: 14.5px;
+  }
+  /* tungi rejim tugmasi “Maxsus imkoniyatlar” panelida ham bor */
+  .head-end .a11y-moon {
+    display: none;
+  }
+}
+@media (min-width: 1181px) and (max-width: 1320px) {
+  .mnav-link {
+    padding: 0 5px;
+    font-size: 14px;
+  }
+  .head-end .head-cta {
+    padding: 0 14px;
+    font-size: 14.5px;
+  }
+  .head-end .head-kab {
+    padding: 0;
+  }
+}
+@media (min-width: 1321px) and (max-width: 1399px) {
+  .head-end {
+    gap: 5px;
+  }
+  .head-end .head-cta {
+    padding: 0 15px;
+  }
+}
+@media (min-width: 1321px) and (max-width: 1365px) {
+  .head-end .head-kab {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+  }
+  .head-kab span {
+    display: none;
+  }
+}
+@media (min-width: 1181px) and (max-width: 1239px) {
+  .header {
+    gap: 6px;
+  }
+  .head-end {
+    gap: 5px;
+  }
+  .head-end .head-cta {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 1441px) {
+  .mnav-link {
+    padding: 0 10px;
+  }
 }
