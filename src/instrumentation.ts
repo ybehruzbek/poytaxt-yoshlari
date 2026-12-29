@@ -16,7 +16,7 @@ export async function register() {
     // xodimlar guruhi: yangi arizalar va hisobotlar (guruh ulanmagan bo‘lsa, hech narsa qilmaydi)
     void import('./lib/tgchat/xodim').then((m) => m.xodimTaymeri())
     // raqami almashgan guvohnomalar: egasiga yangisi bir marta yuboriladi (belgilangani bo‘lmasa, hech narsa qilmaydi)
-    setTimeout(() => void import('./lib/tgchat/raqam-almashdi').then((m) => m.raqamAlmashdi()).catch((e) => console.error('raqam-almashdi', e)), 60_000)
+    setTimeout(() => void import('./lib/tgchat/raqam-almashdi').then(async (m) => (await m.raqamAlmashdi(), await m.dizaynAlmashdi())).catch((e) => console.error('raqam-almashdi', e)), 60_000)
   }
   if (process.env.NODE_ENV !== 'production' && process.env.TG_SYNC !== '1') return
   const { startExpireEvents, startTgPost } = await import('./lib/tg/auto')

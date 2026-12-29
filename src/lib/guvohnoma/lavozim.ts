@@ -24,8 +24,6 @@ export const FAKULTET_MAX = 60
 /** Fakultet yoki yangi yo‘nalish nomi botdan yetakchiga ham boradi: nuqta, “/”, “:” va “@” qabul qilinmaydi — havola yozib yuborib bo‘lmaydi */
 export const fakultetTogri = (s: string) => s.length >= 3 && s.length <= FAKULTET_MAX && /^[A-Za-z\u00C0-\u024F0-9'`´‘’ʻʼ“”",() -]+$/.test(s) && /[A-Za-z]{2}/.test(s)
 
-/** Guvohnoma foni: fakultet yo‘nalish koordinatorida ham yo‘nalish koordinatorining dizayni ishlatiladi */
-export const shablonKaliti = (v: unknown) => (v === 'fakyonalish' ? 'yonalish' : String(v))
 
 /** Login sifatida yozilgan guvohnoma raqami: “y–2026–0001” → “Y-2026-0001”. Noto‘g‘ri bo‘lsa — null */
 export const raqamOl = (x: string): string | null => {

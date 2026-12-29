@@ -22,3 +22,14 @@ export async function raqamAlmashdi(): Promise<void> {
     await d.execute(sql`UPDATE "tg_messages" SET "file_name" = replace("file_name", ${x.eski}, ${x.by.slice(6)}), "by" = NULL WHERE "chat_id" = ${x.chat_id} AND "by" = ${x.by}`)
   }
 }
+
+/** Dizayni o‘zgargan guvohnomalar (20261230_040000_fakyonalish_dizayni): eski ko‘rinishdagisi olib tashlanadi, yangisi bir marta yuboriladi */
+export async function dizaynAlmashdi(): Promise<void> {
+  const d = await drizzle()
+  // belgi avval olinadi: server qayta ishga tushsa ham, takror yuborilmaydi
+  const r = await d.execute(sql`WITH b AS (UPDATE "tg_messages" SET "by" = NULL WHERE "by" LIKE 'dizayn:%' RETURNING "chat_id") SELECT DISTINCT o."id", o."cert_no" AS raqam, b."chat_id" FROM b JOIN "officers" o ON o."tg_chat_id" = b."chat_id" AND o."post" = 'fakyonalish' AND o."status" = 'qabul' AND o."cert_revoked_at" IS NULL AND o."cert_no" IS NOT NULL`)
+  for (const x of r.rows as { id: number; raqam: string; chat_id: number }[]) {
+    await guvohnomaOchir(x.chat_id, x.raqam, 'yangilandi')
+    await guvohnomaYubor(x.id, 'Fakultet yo‘nalish koordinatorlari guvohnomasi endi alohida ko‘rinishda. Yangilangan guvohnomangiz shu yerda, raqami va ma’lumotlari o‘zgarmadi.', 'rahbar')
+  }
+}

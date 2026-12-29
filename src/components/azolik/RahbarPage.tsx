@@ -55,7 +55,7 @@ export async function RahbarPage({ L, crumbs }: { L: (h: string) => string; crum
         <div className="wrap">
           <h2 className="h2">Guvohnoma turlari</h2>
           <ul className="az-bosq">
-            {LAVOZIMLAR.filter((l) => l.v !== 'fakyonalish').map((l) => (
+            {LAVOZIMLAR.map((l) => (
               <li key={l.v}>
                 <Image src={`/img/guvohnoma/${l.v}.webp`} alt={`${l.t} guvohnomasi namunasi`} width={1000} height={631} sizes="(max-width: 760px) 92vw, 560px" />
                 <h3>{l.t}</h3>
