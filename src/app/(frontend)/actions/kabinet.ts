@@ -12,6 +12,7 @@ import { parolTogri, parolXatosi, parolXesh } from '@/lib/guvohnoma/kabinet-paro
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { yangiToken } from '@/lib/guvohnoma/raqam'
 import { birmaBir } from '@/lib/guvohnoma/takror'
+import { raqamOl } from '@/lib/guvohnoma/lavozim'
 import { kabinetBormi, kabinetMalumot, raqamEgasi } from '@/lib/kabinet/malumot'
 import { kabinetChat, kabinetOch, kabinetYop, urinishBor, urinishTozala, versiyaOshir, yangiKirgan } from '@/lib/kabinet/sessiya'
 import { havolaTozala, isYutuqTuri, KORINISH, oyTogri, TIL_DARAJASI, TILLAR, YUTUQ_MAX, type YutuqTuri } from '@/lib/kabinet/yutuq-turi'
@@ -63,10 +64,10 @@ export async function kabinetKirish(token: string): Promise<R> {
 /** Guvohnoma raqami va odam o‘zi qo‘ygan parol bilan kirish */
 export async function kabinetParol(login: string, parol: string): Promise<R> {
   if (typeof login !== 'string' || typeof parol !== 'string' || parol.length > 60) return SORAV
-  const raqam = login.trim().toUpperCase()
+  const raqam = raqamOl(login)
   if (rateLimited(await ip(), 'kabinet')) return KOP
   const XATO: R = { ok: false, message: 'Guvohnoma raqami yoki parol noto‘g‘ri. Parol qo‘ymagan yoki ko‘p marta xato yozgan bo‘lsangiz, Telegram orqali kiring.' }
-  if (!/^(V-)?\d{4}-\d{1,8}$/.test(raqam)) return XATO
+  if (!raqam) return XATO
   if (rateLimited(`${raqam}|${await ip()}`, 'kabinet-hisob')) return KOP
   try {
     const id = await raqamEgasi(raqam)

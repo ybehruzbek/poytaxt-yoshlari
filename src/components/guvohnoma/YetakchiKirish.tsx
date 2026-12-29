@@ -45,7 +45,7 @@ export function YetakchiKirish() {
         <>
           <label className="az-field">
             <span>Login (guvohnoma raqami)</span>
-            <input name="login" autoComplete="username" maxLength={20} placeholder="2026-00001" required />
+            <input name="login" autoComplete="username" maxLength={20} placeholder="Y-2026-0001" required />
           </label>
           <label className="az-field">
             <span>Parol</span>

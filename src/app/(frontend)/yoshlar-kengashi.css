@@ -129,8 +129,8 @@
 }
 .yk-s {
   overflow: hidden;
-  aspect-ratio: 5/6;
-  border-radius: 50% 50% 20px 20px / 41.7% 41.7% 20px 20px; /* tepasi to‘liq yarim doira */
+  aspect-ratio: 3/4; /* suratning o‘z nisbati: yelka kesilmaydi */
+  border-radius: 50% 50% 20px 20px / 37.5% 37.5% 20px 20px; /* tepasi to‘liq yarim doira */
   background: var(--r, #f4e6da);
 }
 .yk-s :is(img, svg) {
@@ -139,9 +139,6 @@
   height: 100%;
   object-fit: cover;
   object-position: top;
-}
-.yk-s img {
-  padding-top: 8%;
 }
 .yk-s svg {
   padding-top: 14%;
@@ -187,6 +184,10 @@
 /* fakultetlar */
 .yk-sec {
   padding-top: 0;
+}
+/* yo‘nalish koordinatorlari hali yo‘q bo‘lsa, qism to‘g‘ridan to‘g‘ri tepadagi blokdan keyin keladi */
+.yk-bosh + .yk-sec {
+  padding-top: 56px;
 }
 .yk-fk {
   display: grid;
@@ -250,7 +251,6 @@
   --n: 6;
 }
 .yk-f .yk-s {
-  aspect-ratio: 1/1.05;
   border-radius: 20px;
 }
 
@@ -298,6 +298,9 @@
   }
   .yk-ys {
     height: 390px;
+  }
+  .yk-bosh + .yk-sec {
+    padding-top: 36px;
   }
   .yk-yon {
     margin-top: -64px;

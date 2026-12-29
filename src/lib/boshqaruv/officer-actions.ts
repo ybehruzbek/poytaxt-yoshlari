@@ -8,7 +8,7 @@ import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { kabinetBer, type Kirish } from '@/lib/guvohnoma/kabinet'
 import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
-import { yangiRaqam } from '@/lib/guvohnoma/raqam'
+import { yangiRahbarRaqam } from '@/lib/guvohnoma/raqam'
 import { logError } from '@/lib/log-error'
 import { och } from '@/lib/maxfiy'
 import { SITE } from '@/lib/seo'
@@ -76,7 +76,7 @@ export async function tasdiqla(id: number, sanaIn: string, muddatIn: string, kor
     const o = await payload.update({
       collection: 'officers',
       id,
-      data: { appointedAt: sana, certNo: await yangiRaqam(payload, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: muddat, certRevokedAt: null },
+      data: { appointedAt: sana, certNo: await yangiRahbarRaqam(payload, a!.post, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: muddat, certRevokedAt: null },
       depth: 0,
       overrideAccess: true,
     })

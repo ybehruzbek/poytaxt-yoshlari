@@ -26,3 +26,9 @@ export const fakultetTogri = (s: string) => s.length >= 3 && s.length <= FAKULTE
 
 /** Guvohnoma foni: fakultet yo‘nalish koordinatorida ham yo‘nalish koordinatorining dizayni ishlatiladi */
 export const shablonKaliti = (v: unknown) => (v === 'fakyonalish' ? 'yonalish' : String(v))
+
+/** Login sifatida yozilgan guvohnoma raqami: “y–2026–0001” → “Y-2026-0001”. Noto‘g‘ri bo‘lsa — null */
+export const raqamOl = (x: string): string | null => {
+  const s = x.replace(/\s+/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').toUpperCase()
+  return /^(?:(?:V|Y|YK|FK|FYK|HK)-)?\d{4}-\d{1,8}$/.test(s) ? s : null
+}

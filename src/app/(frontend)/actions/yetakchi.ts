@@ -5,6 +5,7 @@ import { after } from 'next/server'
 
 import { parolYoz, urinishBormi, urinishTozala } from '@/lib/guvohnoma/kabinet'
 import { parolTogri, parolXatosi } from '@/lib/guvohnoma/kabinet-parol'
+import { raqamOl } from '@/lib/guvohnoma/lavozim'
 import { amaldagi, muallifByChat, yetakchiByChat, yetakchiById, yetakchiByLogin } from '@/lib/guvohnoma/rahbar'
 import { sessiyaOch, sessiyaYangi, sessiyaYetakchisi, sessiyaYop } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
@@ -52,12 +53,12 @@ export async function yetakchiTelegram(init: string): Promise<{ ok: boolean; mes
 /** Login (guvohnoma raqami) va parol bilan kirish */
 export async function yetakchiParol(login: string, parol: string): Promise<{ ok: boolean; message: string }> {
   if (typeof login !== 'string' || typeof parol !== 'string' || parol.length > 60) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
-  const raqam = login.trim()
+  const raqam = raqamOl(login)
   const KOP = { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. 10 daqiqadan keyin qayta urinib ko‘ring yoki Telegram orqali kiring.' }
   const manzil = clientIp(await headers())
   const XATO = { ok: false, message: 'Login yoki parol noto‘g‘ri. Ko‘p marta xato yozgan bo‘lsangiz, Telegram orqali kiring.' }
   if (rateLimited(manzil, 'kabinet')) return KOP
-  if (!/^\d{4}-\d{1,8}$/.test(raqam)) return XATO
+  if (!raqam) return XATO
   // manzil bilan birga sanaladi: begona odam ataylab xato yozib, yetakchini to‘sib qo‘ya olmaydi. Sutkalik umumiy chegara bazada
   if (rateLimited(`${raqam}|${manzil}`, 'kabinet-hisob')) return KOP
   try {
