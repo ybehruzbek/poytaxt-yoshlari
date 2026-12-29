@@ -10,7 +10,7 @@ export function Darvoza({ azoHref, children }: { azoHref: string; children: Reac
   return (
     <div className="az-form az-darvoza">
       <h2 className="az-form-title">Siz yoshlar yetakchisi yoki koordinatormisiz?</h2>
-      <p>Bu ariza faqat oliy ta’lim tashkilotida saylangan yoshlar yetakchilari hamda tayinlangan yo‘nalish va fakultet koordinatorlari uchun. Koordinatorning arizasini avval yoshlar yetakchisi, so‘ng Kengash tasdiqlaydi.</p>
+      <p>Bu ariza faqat oliy ta’lim tashkilotida saylangan yoshlar yetakchilari hamda yo‘nalish va fakultet koordinatorlari uchun. Koordinatorning arizasini avval yoshlar yetakchisi, so‘ng Kengash tasdiqlaydi.</p>
       <button type="button" className="btn btn-primary" onClick={() => setOchiq(true)}>
         Ha, ariza topshirish
       </button>

@@ -13,7 +13,7 @@ import { kalitYop } from '@/lib/tgchat/yop'
 import { db, drizzle } from '@/lib/tgchat/yozish'
 import type { LeaderMessage, LeaderThread, Membership, Officer, TgChat } from '@/payload-types'
 
-import { yetakchiChati } from './azolar'
+import { azoTop, yetakchiChati } from './azolar'
 
 /**
  * Yetakchi va a’zo o‘rtasidagi yozishma. Ikkalasi ham telefon raqamini ko‘rmaydi: xabarni bot yetkazadi.
@@ -118,14 +118,23 @@ export async function yozishmaOch(y: Officer, a: Membership): Promise<LeaderThre
   }
 }
 
+/**
+ * Suhbatdagi xabarni hozir kim oladi: faqat OTTning amaldagi yetakchisi. Guvohnomasi bekor qilingan yoki almashgan yetakchiga
+ * hech narsa bormaydi: yozishma yopiladi, murojaat esa yangi yetakchiga o‘tadi.
+ */
+export async function oluvchi(t: LeaderThread): Promise<number | null> {
+  const y = await amaldagiYetakchi(t.place)
+  const yc = y && yetakchiChati(y)
+  return yc && (t.kind === 'murojaat' || yc === idOl(t.leaderChat)) ? yc : null
+}
+
 /** A’zo yozdi: kabinetga tushadi va yetakchining Telegramiga boradi */
 export async function azoYozdi(t: LeaderThread, a: Membership, m: Mazmun, key: string): Promise<boolean> {
+  const kimga = await oluvchi(t)
+  if (!kimga) return false
   const x = await yoz(t, { dir: 'azo', m, key })
   if (!x) return false
-  // murojaat yetakchi almashgandan keyin ham davom etadi: xabar OTTning hozirgi yetakchisiga boradi
-  const y = await amaldagiYetakchi(t.place)
-  const kimga = t.kind === 'murojaat' && y ? yetakchiChati(y) : idOl(t.leaderChat)
-  const chat = kimga ? await chatOl(kimga) : null
+  const chat = await chatOl(kimga)
   if (!chat) return true
   const bosh = t.kind === 'murojaat' ? `<b>Murojaat: ${mavzuNomi(t.topic).toLowerCase()}</b>\n${xavfsiz(a.name)}` : `<b>Yangi xabar</b>\n${xavfsiz(a.name)}, bosqichi: ${darajaNomi(a.level)}`
   await yetkaz(chat, x, bosh, '<i>Javob berish uchun shu xabarga javob (Reply) yozing.</i>', m, [kabinetTugmasi('Kabinetda ochish', kabinetManzili(t))])
@@ -133,9 +142,11 @@ export async function azoYozdi(t: LeaderThread, a: Membership, m: Mazmun, key: s
 }
 
 /** Yetakchi yozdi (kabinetda yoki botda): a’zoga bot yetkazadi */
-export async function yetakchiYozdi(y: Officer, t: LeaderThread, m: Mazmun, key?: string): Promise<{ ok: boolean; takror?: boolean }> {
-  const chat = await chatOl(t.chat)
-  if (!chat) return { ok: false }
+export async function yetakchiYozdi(y: Officer, t: LeaderThread, m: Mazmun, key?: string): Promise<{ ok: boolean; takror?: boolean; yopiq?: boolean }> {
+  // a’zo hali shu OTTda, guvohnomasi amalda va o‘sha Telegram hisobida bo‘lsagina yoziladi
+  const a = await azoTop(y.place, idOl(t.member) ?? 0)
+  const chat = a && idOl(a.tgChat) === idOl(t.chat) ? await chatOl(t.chat) : null
+  if (!chat) return { ok: false, yopiq: true }
   const x = await yoz(t, { dir: 'yetakchi', m, key })
   if (!x) return { ok: true, takror: true }
   const kim = `<b>${xavfsiz(y.name)}, yoshlar yetakchisi</b>${t.kind === 'murojaat' ? '\nMurojaatingizga javob' : ''}`

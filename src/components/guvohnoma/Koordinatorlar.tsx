@@ -45,7 +45,7 @@ export function Koordinatorlar({ arizalar }: { arizalar: Ariza[] }) {
               malumot={[
                 ['Kursi', a.kurs],
                 ['Ta’lim yo‘nalishi', a.talim],
-                ['Tayinlangan sana', a.sana],
+                ['Saylangan sana', a.sana],
                 ['Telefon', a.telefon],
               ]}
             >

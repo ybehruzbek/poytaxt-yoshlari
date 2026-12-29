@@ -62,9 +62,9 @@ export const Memberships: CollectionConfig = {
   hooks: {
     afterDelete: [
       faylOchir('membership-photos', 'photo'),
-      // a’zo o‘chirilsa, yoshlar yetakchisi bilan yozishmasi va murojaatlari ham o‘chadi
-      ({ req, id }) => req.payload.delete({ collection: 'leader-threads', where: { member: { equals: id } }, req, overrideAccess: true }).then(() => undefined),
     ],
+    // a’zo o‘chirilsa, yoshlar yetakchisi bilan yozishmasi va murojaatlari ham o‘chadi (bog‘lanish uzilishidan oldin)
+    beforeDelete: [({ req, id }) => req.payload.delete({ collection: 'leader-threads', where: { member: { equals: id } }, req, overrideAccess: true }).then(() => undefined)],
   },
   fields: [
     {

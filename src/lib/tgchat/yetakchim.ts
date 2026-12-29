@@ -7,7 +7,7 @@ import { logError } from '@/lib/log-error'
 import { rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { azoByChat, yetakchiChati } from '@/lib/yetakchi/azolar'
-import { azoYozdi, kabinetTugmasi, type Mavzu, type Mazmun, mavzuNomi, murojaatOch, sonlar, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
+import { azoYozdi, kabinetTugmasi, type Mavzu, type Mazmun, mavzuNomi, murojaatOch, oluvchi, sonlar, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
 import type { LeaderThread, Membership, Officer, TgChat } from '@/payload-types'
 
 import { tg } from './api'
@@ -161,6 +161,11 @@ async function azoJavobi(chat: TgChat, t: LeaderThread, x: Kelgan): Promise<bool
     await ayt(chat, 'Murojaatingiz Kengashga uzatilgan. Qo‘shimchangizni shu yerga yozing, Kengash xodimlari javob beradi.')
     return true
   }
+  if (!(await oluvchi(t))) {
+    await rejimQoy(chat.id, null)
+    await ayt(chat, 'Tashkilotingiz yoshlar yetakchisi almashgan, bu suhbat yopildi. Hozirgi yetakchingizga yozish uchun /yetakchim buyrug‘ini yuboring.')
+    return true
+  }
   if (rateLimited(chat.chatId, 'azo-yetakchiga')) return (await ayt(chat, 'Xabarlar soni ko‘p. Birozdan keyin yozing.'), true)
   // ketma-ket yozilganda har safar “yuborildi” deyilmaydi
   const jim = t.lastDir === 'azo' && t.lastAt && Date.now() - new Date(t.lastAt).getTime() < 10 * 60_000
@@ -177,6 +182,6 @@ async function yetakchiJavobi(chat: TgChat, t: LeaderThread, x: Kelgan): Promise
   if (t.status === 'kengashda') return (await ayt(chat, 'Bu murojaat Kengashga uzatilgan, unga Kengash javob beradi.'), true)
   if (rateLimited(String(y.id), 'yetakchi-yozish')) return (await ayt(chat, 'Xabarlar soni ko‘p. Birozdan keyin yozing.'), true)
   const r = await yetakchiYozdi(y, t, x.m, x.key)
-  if (!r.takror) await ayt(chat, r.ok ? `Javob yuborildi: ${t.name}.` : `Javob yetkazilmadi: ${t.name} botni to‘xtatib qo‘ygan bo‘lishi mumkin.`).catch((e) => logError('yetakchim', e))
+  if (!r.takror) await ayt(chat, r.yopiq ? `Javob yuborilmadi: ${t.name} endi tashkilotingiz a’zosi emas.` : r.ok ? `Javob yuborildi: ${t.name}.` : `Javob yetkazilmadi: ${t.name} botni to‘xtatib qo‘ygan bo‘lishi mumkin.`).catch((e) => logError('yetakchim', e))
   return true
 }

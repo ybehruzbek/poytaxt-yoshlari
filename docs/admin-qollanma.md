@@ -153,7 +153,7 @@ Ariza saytdagi “Yetakchi va koordinatorlar guvohnomasi” sahifasidan keladi (
 - Yoshlar yetakchisi: arizani administrator tasdiqlaydi.
 - Hududiy koordinator: ariza orqali so‘ralmaydi, guvohnomasini Kengash o‘zi beradi.
 - Fakultet va yo‘nalish koordinatori: arizani avval shu OTTning guvohnomaga ega yoshlar yetakchisi ko‘radi, so‘ng administrator qaror qiladi. OTTda bunday yetakchi bo‘lmasa, ariza to‘g‘ridan to‘g‘ri Kengashga keladi.
-- Tasdiqlashda saylangan (tayinlangan) sana tekshiriladi. Amal qilish muddati shu sanadan boshlab ko‘pi bilan 2,5 yil, uni qisqartirish mumkin.
+- Tasdiqlashda saylangan sana tekshiriladi. Amal qilish muddati shu sanadan boshlab ko‘pi bilan 2,5 yil, uni qisqartirish mumkin.
 - Yetakchi almashsa, avvalgi yetakchining guvohnomasini “Bekor qilish” tugmasi bilan bekor qiling: QR tekshiruvida u darhol “Haqiqiy emas” deb chiqadi.
 - Operator arizalarni ko‘radi va ichki izoh yozadi, lekin tasdiqlay olmaydi.
 

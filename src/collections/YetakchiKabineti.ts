@@ -13,7 +13,8 @@ export const LeaderThreads: CollectionConfig = {
   admin: { hidden: true },
   access: yopiq,
   hooks: {
-    afterDelete: [({ req, id }) => req.payload.delete({ collection: 'leader-messages', where: { thread: { equals: id } }, req, overrideAccess: true }).then(() => undefined)],
+    // oldindan: xabarlar suhbatga majburiy bog‘langan, suhbat ulardan keyin o‘chadi
+    beforeDelete: [({ req, id }) => req.payload.delete({ collection: 'leader-messages', where: { thread: { equals: id } }, req, overrideAccess: true }).then(() => undefined)],
   },
   fields: [
     { name: 'kind', type: 'select', required: true, options: tanlov(['xabar', 'murojaat']), index: true },

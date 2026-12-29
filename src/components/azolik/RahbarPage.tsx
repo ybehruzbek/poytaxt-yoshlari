@@ -10,7 +10,7 @@ import { Darvoza } from './Darvoza'
 import { RahbarForm } from './RahbarForm'
 
 const TARTIB = [
-  { t: 'Ariza yuborish', d: 'Faoliyat turi, oliy ta’lim tashkiloti va saylangan yoki tayinlangan sana ko‘rsatiladi, 3×4 surat yuklanadi. Koordinatorlar ta’lim yo‘nalishi va kursini ham kiritadi.' },
+  { t: 'Ariza yuborish', d: 'Faoliyat turi, oliy ta’lim tashkiloti va saylangan sana ko‘rsatiladi, 3×4 surat yuklanadi. Koordinatorlar ta’lim yo‘nalishi va kursini ham kiritadi.' },
   { t: 'Yoshlar yetakchisining tasdig‘i', d: 'Fakultet va yo‘nalish koordinatorining arizasini avval oliy ta’lim tashkilotining yoshlar yetakchisi ko‘rib chiqadi.' },
   { t: 'Kengash qarori', d: 'Kengash ma’lumotlarni tekshiradi va guvohnomani rasmiylashtiradi.' },
   { t: 'Guvohnomani olish', d: 'Tayyor guvohnoma shaxsiy sahifada ochiladi, uni yuklab olish va chop etish mumkin. Haqiqiyligi QR kod orqali tekshiriladi.' },

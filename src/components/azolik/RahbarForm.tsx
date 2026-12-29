@@ -158,7 +158,7 @@ export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohn
           )}
         </div>
       )}
-      <SanaField name="appointedAt" label={post ? L.sana : 'Saylangan yoki tayinlangan sana'} yillar={YILLAR} err={err('appointedAt')} />
+      <SanaField name="appointedAt" label={post ? L.sana : 'Saylangan sana'} yillar={YILLAR} err={err('appointedAt')} />
       <div className="az-row">
         {matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
         {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}

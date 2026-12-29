@@ -72,6 +72,7 @@ export async function xabarYoz(fd: FormData): Promise<R> {
     }
     if (t.status === 'kengashda') return xato('Bu murojaat Kengashga uzatilgan, unga Kengash javob beradi.')
     const r = await yetakchiYozdi(y, t, { text, yangiFayl })
+    if (r.yopiq) return xato('Yuborilmadi: bu odam endi tashkilotingizning amaldagi a’zosi emas yoki Telegram hisobini almashtirgan.')
     return r.ok ? { ok: true, message: 'Yuborildi', id: t.id } : { ok: false, message: 'Xabar saqlandi, lekin yetkazilmadi: a’zo botni to‘xtatib qo‘ygan bo‘lishi mumkin.', id: t.id }
   })
 }
