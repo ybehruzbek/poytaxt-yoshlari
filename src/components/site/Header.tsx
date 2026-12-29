@@ -129,7 +129,8 @@ export function Header({ locale }: { locale: Locale }) {
           ref={headerRef}
           onPointerLeave={hoverClose}
           onBlur={(e) => {
-            if (!headerRef.current?.contains(e.relatedTarget as Node)) setOpen(null)
+            // Safari havola bosilganda unga fokus bermaydi (relatedTarget bo‘sh): menyu bosish yetib kelguncha yopilib qolmasin
+            if (e.relatedTarget && !headerRef.current?.contains(e.relatedTarget as Node)) setOpen(null)
           }}
         >
           <Link href={`/${locale}`} className="logo" aria-label="Bosh sahifa">
