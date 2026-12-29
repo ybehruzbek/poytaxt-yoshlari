@@ -187,6 +187,11 @@
   color: var(--navy);
   overflow-wrap: break-word;
 }
+.yk-k h3 .is-ota {
+  margin-top: 1px;
+  font-size: 14px;
+  font-weight: 700;
+}
 .yk-k h3.is-uzun {
   font-size: 14.5px;
 }

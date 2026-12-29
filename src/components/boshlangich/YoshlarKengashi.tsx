@@ -25,7 +25,7 @@ const rang = (nom: string) => RANG[(YONALISHLAR as readonly string[]).findIndex(
 const qator = (l: Azo[]) => (l.some((a) => a.ism.split(' ').slice(0, 2).some((x) => x.length > 14)) ? 'yk-g is-keng' : 'yk-g')
 
 function Karta({ a }: { a: Azo }) {
-  const [familiya, ism] = a.ism.split(' ')
+  const [familiya, ism, ...ota] = a.ism.split(' ').filter(Boolean)
   return (
     <li className="yk-k" title={[a.ism, ...a.izoh.split('\n')].filter(Boolean).join(', ')}>
       <div className="yk-s" data-rang={rang(a.nom)}>
@@ -33,7 +33,7 @@ function Karta({ a }: { a: Azo }) {
       </div>
       <div>
         <h3 className={Math.max(familiya.length, ism?.length ?? 0) > 12 ? 'is-uzun' : undefined}>
-          {familiya} <span>{ism}</span>
+          {familiya} <span>{ism}</span> {ota.length > 0 && <span className="is-ota">{ota.join(' ')}</span>}
         </h3>
         <p>{a.nom.replace(/ koordinatori$/, '')}</p>
       </div>
