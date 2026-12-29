@@ -124,10 +124,14 @@
   padding: 0;
   list-style: none;
 }
+/* juda uzun familiya bor: kartalar kengroq, so‘z o‘rtasidan bo‘linmasin */
+.yk-g.is-keng {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
 .yk-k {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   min-width: 0;
   padding: 12px;
   border-radius: 22px;
@@ -139,8 +143,8 @@
 .yk-s {
   flex: none;
   overflow: hidden;
-  width: 92px;
-  height: 118px;
+  width: 84px;
+  height: 112px;
   border-bottom: 5px solid var(--r, #dfc6b4); /* yo‘nalish rangi */
   border-radius: 16px;
   background: #fff;
@@ -179,9 +183,12 @@
 }
 .yk-k h3 {
   margin: 0;
-  font: 800 17px/1.2 var(--f-head);
+  font: 800 16px/1.2 var(--f-head);
   color: var(--navy);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+.yk-k h3.is-uzun {
+  font-size: 14.5px;
 }
 .yk-k h3 span {
   display: block;
@@ -331,5 +338,14 @@
   }
   .yk-f .yk-g {
     padding: 0 18px 18px;
+  }
+}
+@media (max-width: 360px) {
+  .yk-s {
+    width: 72px;
+    height: 96px;
+  }
+  .yk-k h3.is-uzun {
+    font-size: 13px;
   }
 }

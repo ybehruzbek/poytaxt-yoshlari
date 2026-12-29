@@ -21,6 +21,9 @@ const Soya = () => (
 const RANG = ['sariq', 'yashil', 'archa', 'olov', 'kok', 'pushti', 'kulrang']
 const rang = (nom: string) => RANG[(YONALISHLAR as readonly string[]).findIndex((y) => nom.startsWith(y))] ?? 'oddiy'
 
+/** Bitta uzun so‘z tor kartaga sig‘maydi: bunday ro‘yxat kengroq kartalarda chiqadi */
+const qator = (l: Azo[]) => (l.some((a) => a.ism.split(' ').slice(0, 2).some((x) => x.length > 14)) ? 'yk-g is-keng' : 'yk-g')
+
 function Karta({ a }: { a: Azo }) {
   const [familiya, ism] = a.ism.split(' ')
   return (
@@ -29,7 +32,7 @@ function Karta({ a }: { a: Azo }) {
         {a.surat ? <img src={a.surat} alt={a.ism} width={480} height={640} loading="lazy" /> : <Soya />}
       </div>
       <div>
-        <h3>
+        <h3 className={Math.max(familiya.length, ism?.length ?? 0) > 12 ? 'is-uzun' : undefined}>
           {familiya} <span>{ism}</span>
         </h3>
         <p>{a.nom.replace(/ koordinatori$/, '')}</p>
@@ -83,7 +86,7 @@ export function YoshlarKengashi({ o, t, crumbs, yangiliklar, asos }: { o: Otm; t
           <div className="wrap">
             <div className="yk-panel">
               <h2>{ottTuri(o.otm)} yoshlar kengashi yo‘nalish koordinatorlari</h2>
-              <ul className="yk-g">
+              <ul className={qator(t.yonalishlar)}>
                 {t.yonalishlar.map((a) => (
                   <Karta key={a.id} a={a} />
                 ))}
@@ -104,7 +107,7 @@ export function YoshlarKengashi({ o, t, crumbs, yangiliklar, asos }: { o: Otm; t
                     <h3>{f.nom}</h3>
                     <span>{f.azolar.length} nafar</span>
                   </summary>
-                  <ul className="yk-g">
+                  <ul className={qator(f.azolar)}>
                     {f.azolar.map((a) => (
                       <Karta key={a.id} a={a} />
                     ))}
