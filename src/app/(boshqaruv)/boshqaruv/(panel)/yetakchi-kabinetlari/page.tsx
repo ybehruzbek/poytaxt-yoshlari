@@ -52,7 +52,7 @@ export default async function YetakchiKabinetlari({ searchParams }: { searchPara
             <h2>{TUR[s.kind]}: {s.targetName}</h2>
             <p>{s.place}. Yetakchi: {s.leader && typeof s.leader === 'object' ? s.leader.name : ''}, {sana(s.createdAt)}</p>
             <Farqlar d={s.data} />
-            {s.photo && <p><a href={`/api/membership-photos/file/${typeof s.photo === 'object' ? s.photo.filename : ''}`} target="_blank" rel="noopener noreferrer">Yangi suratni ko‘rish</a></p>}
+            {s.photo && <p><a href={`/api/membership-photos/file/${typeof s.photo === 'object' ? s.photo.filename : ''}`} target="_blank" rel="noopener noreferrer">{s.status === 'bajarildi' ? 'Avvalgi suratni ko‘rish' : 'Yangi suratni ko‘rish'}</a></p>}
             {s.note && <p>Izohi: {s.note}</p>}
             {s.status === 'kutmoqda' ? <YetakchiSorov id={s.id} savol={SAVOL[s.kind] ?? 'Ma’lumot almashadi va yangilangan guvohnoma egasining Telegramiga yuboriladi.'} /> : <p>{s.status === 'bajarildi' ? 'Yetakchi o‘zi o‘zgartirgan' : s.status === 'qabul' ? `Tasdiqlagan: ${s.decidedBy}` : `Rad etgan: ${s.decidedBy}. Sababi: ${s.answer}`}</p>}
           </article>

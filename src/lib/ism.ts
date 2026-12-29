@@ -58,24 +58,6 @@ export function otaIsmi(xom: string, jins: Jins | null): OtaIsmi {
   return { nom: rus || OZGACHA.test(s) || !j ? s : `${s} ${j === 'erkak' ? 'o‘g‘li' : 'qizi'}` }
 }
 
-/** Ikki so‘z orasidagi harf farqi (Levenshteyn): “Hayitmurodva” va “Hayitmurodova” — 1 */
-function harfFarqi(a: string, b: string): number {
-  let q = Array.from({ length: b.length + 1 }, (_, i) => i)
-  for (let i = 1; i <= a.length; i++) {
-    const y = [i]
-    for (let j = 1; j <= b.length; j++) y[j] = Math.min(q[j] + 1, y[j - 1] + 1, q[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
-    q = y
-  }
-  return q[b.length]
-}
-type Fio = { lastName: string; firstName: string; patronymic?: string | null }
-/** Ismdagi o‘zgarish imlo tuzatishimi yoki boshqa odammi: har bir qismida ko‘pi bilan ikki harf farq qiladi. Bo‘sh otasining ismi to‘ldirilishi ham mumkin */
-export function imloTuzatishi(eski: Fio, yangi: Fio): boolean {
-  const t = (s?: string | null) => toJoriyAlifbo(s ?? '').toLocaleLowerCase('uz').replace(new RegExp(`(?:${OGLI}|${QIZI})$`, 'iu'), '').replace(/[^\p{L}]/gu, '')
-  const yaqin = (a?: string | null, b?: string | null) => harfFarqi(t(a), t(b)) <= Math.min(2, Math.floor(t(a).length / 3))
-  return yaqin(eski.lastName, yangi.lastName) && yaqin(eski.firstName, yangi.firstName) && (!t(eski.patronymic) || yaqin(eski.patronymic, yangi.patronymic))
-}
-
 /** Ism va familiya o‘rni almashganmi: “Aliyev” ism maydonida, familiya maydonida esa familiyaga o‘xshamagan so‘z */
 export const ornAlmashgan = (familiya: string, ism: string) => /\p{L}{3}[oe]va?$/iu.test(ism) && !/[oe]va?$/i.test(familiya)
 

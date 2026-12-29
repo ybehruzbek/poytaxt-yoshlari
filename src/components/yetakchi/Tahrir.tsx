@@ -6,6 +6,7 @@ import { type FormEvent, type ReactNode, useState, useTransition } from 'react'
 import { ismSora, koordinatorChiqar, koordinatorSaqla, sahifaSaqla, sahifaSora } from '@/app/(yetakchi)/amallar'
 import { muallifQil } from '@/app/(yetakchi)/material-amallar'
 import { NET_ERR, safeCall } from '@/lib/net'
+import { JINS } from '@/lib/shaxs'
 import type { SaytMalumot } from '@/lib/yetakchi/malumot'
 
 type X = { ok: boolean; message: string; k?: string }
@@ -111,7 +112,7 @@ export function IsmForma({ f, i, o, ott, ottlar }: { f: string; i: string; o: st
   )
 }
 
-export type KoordinatorT = { id: number; ism: string; familiya: string; ismi: string; otasi: string; tur: string; post: string; nom: string; yonalish: string; fakultet: string; kurs: string; talim: string; raqam: string; sana: string; surat: boolean; saytda: boolean; yoziladi: boolean; muallif: boolean; kutmoqda: string }
+export type KoordinatorT = { id: number; jins: string; saylangan: string; ism: string; familiya: string; ismi: string; otasi: string; tur: string; post: string; nom: string; yonalish: string; fakultet: string; kurs: string; talim: string; raqam: string; sana: string; surat: boolean; saytda: boolean; yoziladi: boolean; muallif: boolean; kutmoqda: string }
 /** Fakultetni ro‘yxatdan tanlash (boshqa fakultetga biriktirish) yoki nomini tuzatib yozish */
 function Fakultet({ joriy, l }: { joriy: string; l: string[] }) {
   const [yoz, setYoz] = useState(false)
@@ -160,7 +161,6 @@ export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k:
       )}
       {o === 'tahrir' && (
         <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => koordinatorSaqla(k.id, fd), () => setO('')))}>
-          <h4 className="is-keng">Darhol saqlanadi</h4>
           <M t="Kursi">
             <select name="kurs" defaultValue={k.kurs}>
               <option value="">Ko‘rsatilmagan</option>
@@ -176,9 +176,15 @@ export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k:
             </M>
           )}
           {k.post !== 'yonalish' && <Fakultet joriy={k.fakultet} l={fakultetlar} />}
-          <p className="is-keng yk-izoh">Guvohnomada yozilgani o‘zgarsa, yangilangan guvohnoma koordinatorning Telegramiga o‘zi boradi.</p>
-          <h4 className="is-keng">Kengash tasdig‘i bilan o‘zgaradi</h4>
-          <M t="Guvohnomadagi surat" izoh="Ismni butunlay boshqasiga almashtirish ham Kengash tasdig‘i bilan bo‘ladi."><input name="surat" type="file" accept="image/jpeg,image/png,image/webp" /></M>
+          <M t="Jinsi">
+            <select name="jins" defaultValue={k.jins}>
+              {!k.jins && <option value="">Ko‘rsatilmagan</option>}
+              {JINS.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}
+            </select>
+          </M>
+          <M t="Saylangan sana" izoh="Amal qilish muddati shu sanadan qayta hisoblanadi."><input name="saylangan" type="date" defaultValue={k.saylangan} required /></M>
+          <M t="Guvohnomadagi surat" izoh="O‘zgartirmasangiz, hozirgisi qoladi. Oq fonda, yuzi aniq ko‘ringan surat."><input name="surat" type="file" accept="image/jpeg,image/png,image/webp" /></M>
+          <p className="is-keng yk-izoh">Saqlansa, darhol kuchga kiradi. Guvohnomadagi ma’lumot o‘zgarsa, shu raqam ({k.raqam}) bilan yangi guvohnoma shakllanadi va koordinatorning Telegramiga o‘zi boradi.</p>
           <div className="is-keng yk-oxir">
             <button type="submit" className="yk-t" disabled={pending}>{pending ? 'Saqlanmoqda…' : 'Saqlash'}</button>
             <button type="button" className="yk-t is-oq" onClick={() => setO('')}>Bekor qilish</button>

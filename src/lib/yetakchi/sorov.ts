@@ -18,7 +18,7 @@ export async function koordinatorTop(y: Officer, id: number): Promise<Officer | 
   return o && o.place === y.place && YETAKCHI_KORADI.includes(o.post) && o.status === 'qabul' && o.certNo && guvohnomaHolati(o, bugunSana()) === 'haqiqiy' ? o : null
 }
 
-export type Koordinator = { id: number; sahifaSurati: number | null; ism: string; familiya: string; ismi: string; otasi: string; tur: string; post: string; nom: string; yonalish: string; fakultet: string; kurs: string; talim: string; raqam: string; sana: string; surat: boolean; saytda: boolean; yoziladi: boolean; muallif: boolean; kutmoqda: string }
+export type Koordinator = { id: number; jins: string; saylangan: string; sahifaSurati: number | null; ism: string; familiya: string; ismi: string; otasi: string; tur: string; post: string; nom: string; yonalish: string; fakultet: string; kurs: string; talim: string; raqam: string; sana: string; surat: boolean; saytda: boolean; yoziladi: boolean; muallif: boolean; kutmoqda: string }
 /** Guvohnomasi amaldagi koordinatorlar va ular bo‘yicha kutayotgan so‘rov */
 export async function koordinatorlarim(y: Officer): Promise<Koordinator[]> {
   const payload = await db()
@@ -32,7 +32,7 @@ export async function koordinatorlarim(y: Officer): Promise<Koordinator[]> {
     .sort((a, b) => TARTIB[a.post] - TARTIB[b.post])
     .map((o) => {
       const k = s.docs.find((x) => x.target === o.id)
-      return { id: o.id, sahifaSurati: typeof o.pagePhoto === 'number' ? o.pagePhoto : null, ism: o.name, familiya: o.lastName, ismi: o.firstName, otasi: o.patronymic ?? '', tur: lavozim(o.post).t, post: o.post, nom: o.post === 'yonalish' ? (o.direction ?? '') : qisqaNom(o), yonalish: o.direction ?? '', fakultet: o.faculty ?? '', kurs: o.course ?? '', talim: o.major ?? '', raqam: o.certNo ?? '', sana: nuqtali(o.appointedAt), surat: !!o.photo, saytda: !!o.publish, yoziladi: !!o.tgChat, muallif: !!o.muallif, kutmoqda: k ? (k.kind === 'chiqarish' ? 'Tarkibdan chiqarish so‘rovi Kengashda' : 'O‘zgartirish so‘rovi Kengashda') : '' }
+      return { id: o.id, jins: o.gender ?? '', saylangan: o.appointedAt, sahifaSurati: typeof o.pagePhoto === 'number' ? o.pagePhoto : null, ism: o.name, familiya: o.lastName, ismi: o.firstName, otasi: o.patronymic ?? '', tur: lavozim(o.post).t, post: o.post, nom: o.post === 'yonalish' ? (o.direction ?? '') : qisqaNom(o), yonalish: o.direction ?? '', fakultet: o.faculty ?? '', kurs: o.course ?? '', talim: o.major ?? '', raqam: o.certNo ?? '', sana: nuqtali(o.appointedAt), surat: !!o.photo, saytda: !!o.publish, yoziladi: !!o.tgChat, muallif: !!o.muallif, kutmoqda: k ? (k.kind === 'chiqarish' ? 'Tarkibdan chiqarish so‘rovi Kengashda' : 'O‘zgartirish so‘rovi Kengashda') : '' }
     })
 }
 
@@ -49,8 +49,8 @@ export async function sorovOch(y: Officer, target: Officer, kind: LeaderRequest[
 }
 
 /** Darhol bajarilgan o‘zgarish ham jurnalda qoladi: Kengash kim, nimani, qachon almashtirganini ko‘radi */
-export async function jurnal(y: Officer, target: Officer, kind: LeaderRequest['kind'], data: Farq[]): Promise<void> {
-  await (await db()).create({ collection: 'leader-requests', data: { kind, status: 'bajarildi', place: y.place, leader: y.id, target: target.id, targetName: target.name, data }, overrideAccess: true })
+export async function jurnal(y: Officer, target: Officer, kind: LeaderRequest['kind'], data: Farq[], eskiSurat?: number): Promise<void> {
+  await (await db()).create({ collection: 'leader-requests', data: { kind, status: 'bajarildi', place: y.place, leader: y.id, target: target.id, targetName: target.name, data, photo: eskiSurat }, overrideAccess: true })
 }
 
 export async function kutayotganSorov(target: number): Promise<LeaderRequest | null> {

@@ -87,7 +87,7 @@ export async function sorovTasdiq(id: number): Promise<R> {
       }
       if (chat) after(() => xabarBer(chat, 'Saytdagi yetakchi sahifasi Sizga biriktirildi. Uni kabinetingizdagi “Ma’lumotlarim” bo‘limida to‘ldiring.'))
     } else {
-      if (!(await qulfdaYangila('officers', o.id, yangi, sql`"status" = 'qabul' AND "cert_revoked_at" IS NULL`))) return (await ochib(id), xato('Guvohnoma shu orada bekor qilingan. Sahifani yangilang.'))
+      if (!(await qulfdaYangila('officers', o.id, yangi, sql`"status" = 'qabul' AND "cert_revoked_at" IS NULL AND "updated_at" = ${o.updatedAt}::timestamptz`))) return (await ochib(id), xato('Ma’lumot shu orada o‘zgargan yoki guvohnoma bekor qilingan. Sahifani yangilang.'))
       // saytdagi sahifada shu odam turgan bo‘lsa, ismi u yerda ham yangilanadi
       if (s.kind === 'yetakchi' && yangi.name !== o.name && !yangi.place) {
         const ott = await ottYozuvi(o.place)

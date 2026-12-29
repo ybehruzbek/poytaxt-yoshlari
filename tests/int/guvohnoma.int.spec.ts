@@ -16,7 +16,7 @@ import { hujjatKadri, suratOlchovi, suratXatosi } from '@/lib/guvohnoma/surat-ta
 import { birOdam, oxshashOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { BIR_XIL, izFarqi } from '@/lib/guvohnoma/surat-farqi'
 import { ozgarishlar, shaxsFarqi, tahrirMatni } from '@/lib/guvohnoma/tahrir-matn'
-import { imloTuzatishi, ornAlmashgan, otaIsmi } from '@/lib/ism'
+import { ornAlmashgan, otaIsmi } from '@/lib/ism'
 import royxat from '@/config/muassasalar.json'
 import { TUMANLAR } from '@/config/tumanlar'
 import { joyXatosi, muassasaNomi, ottTop } from '@/lib/joy-nomi'
@@ -207,17 +207,6 @@ describe('Telegram raqami', () => {
     expect(raqamYozilgan('+998 90 123 45 67')).toBe(true)
     expect(raqamYozilgan('901234567')).toBe(true)
     for (const x of ['Salom', '034441', 'Raqamim 901234567', '2026']) expect(raqamYozilgan(x)).toBe(false)
-  })
-})
-
-describe('yetakchi tuzatishi', () => {
-  it('imlo xatosi boshqa odamning ismidan farqlanadi', () => {
-    const a = { lastName: 'Hayitmurodova', firstName: 'Sevinch', patronymic: 'Anvar qizi' }
-    for (const y of [{ ...a, lastName: 'Xayitmurodova' }, { ...a, firstName: 'Sevinc' }, { ...a, patronymic: 'Anvor qizi' }, a]) expect(imloTuzatishi(a, y)).toBe(true)
-    expect(imloTuzatishi({ ...a, patronymic: '' }, a)).toBe(true)
-    for (const y of [{ ...a, lastName: 'Karimova' }, { ...a, firstName: 'Lola' }, { ...a, patronymic: 'Botir qizi' }, { ...a, patronymic: '' }]) expect(imloTuzatishi(a, y)).toBe(false)
-    expect(imloTuzatishi({ lastName: 'Aliyev', firstName: 'Ali' }, { lastName: 'Aliyev', firstName: 'Vali' })).toBe(true)
-    expect(imloTuzatishi({ lastName: 'Aliyev', firstName: 'Ali' }, { lastName: 'Aliyev', firstName: 'Olim' })).toBe(false)
   })
 })
 
