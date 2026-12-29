@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- suratlar o‘z yo‘limizdan kichraytirilgan holda keladi (/api/kengash) */
 import Link from 'next/link'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { Rasm } from '@/components/yangiliklar/Rasm'
 import { CATEGORY_TONE, type NewsCard } from '@/lib/news'
@@ -28,10 +28,12 @@ function Karta({ a }: { a: Azo }) {
       <div className="yk-s" data-rang={rang(a.nom)}>
         {a.surat ? <img src={a.surat} alt={a.ism} width={480} height={640} loading="lazy" /> : <Soya />}
       </div>
-      <h3>
-        {familiya} <span>{ism}</span>
-      </h3>
-      <p>{a.nom.replace(/ koordinatori$/, '')}</p>
+      <div>
+        <h3>
+          {familiya} <span>{ism}</span>
+        </h3>
+        <p>{a.nom.replace(/ koordinatori$/, '')}</p>
+      </div>
     </li>
   )
 }
@@ -81,7 +83,7 @@ export function YoshlarKengashi({ o, t, crumbs, yangiliklar, asos }: { o: Otm; t
           <div className="wrap">
             <div className="yk-panel">
               <h2>{ottTuri(o.otm)} yoshlar kengashi yo‘nalish koordinatorlari</h2>
-              <ul className="yk-g" style={{ '--n': Math.min(7, Math.max(4, yon)) } as CSSProperties}>
+              <ul className="yk-g">
                 {t.yonalishlar.map((a) => (
                   <Karta key={a.id} a={a} />
                 ))}

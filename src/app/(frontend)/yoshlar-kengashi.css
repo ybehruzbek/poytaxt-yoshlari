@@ -118,25 +118,35 @@
 }
 .yk-g {
   display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  gap: 26px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .yk-k {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--soft);
+}
+.yk-k > div:last-child {
   min-width: 0;
 }
 .yk-s {
+  flex: none;
   overflow: hidden;
-  aspect-ratio: 3/4; /* suratning o‘z nisbati: yelka kesilmaydi */
-  border-radius: 50% 50% 20px 20px / 37.5% 37.5% 20px 20px; /* tepasi to‘liq yarim doira */
-  padding: 7px; /* yo‘nalish rangidagi hoshiya */
-  background: var(--r, #dfc6b4);
+  width: 92px;
+  height: 118px;
+  border-bottom: 5px solid var(--r, #dfc6b4); /* yo‘nalish rangi */
+  border-radius: 16px;
+  background: #fff;
 }
 .yk-s :is(img, svg) {
   display: block;
-  border-radius: inherit;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -168,8 +178,8 @@
   --r: #e3dedb;
 }
 .yk-k h3 {
-  margin: 13px 0 5px;
-  font: 800 16.5px/1.2 var(--f-head);
+  margin: 0;
+  font: 800 17px/1.2 var(--f-head);
   color: var(--navy);
   overflow-wrap: anywhere;
 }
@@ -177,8 +187,8 @@
   display: block;
 }
 .yk-k p {
-  margin: 0;
-  font-size: 13.5px;
+  margin: 6px 0 0;
+  font-size: 14px;
   line-height: 1.35;
   color: var(--muted);
 }
@@ -246,14 +256,10 @@
   border-radius: var(--r-thumb);
 }
 .yk-f .yk-g {
-  --n: 3;
-  padding: 0 26px 28px;
+  padding: 0 26px 26px;
 }
-.is-bitta .yk-g {
-  --n: 6;
-}
-.yk-f .yk-s {
-  border-radius: 20px;
+.yk-f .yk-k {
+  background: #fff;
 }
 
 /* yetakchi o‘zi qo‘ygan, foni bor surat */
@@ -272,10 +278,6 @@
   }
   .yk-ys {
     height: 460px;
-  }
-  .yk-panel .yk-g,
-  .is-bitta .yk-g {
-    --n: 4 !important;
   }
 }
 @media (max-width: 860px) {
@@ -321,12 +323,6 @@
     padding: 24px 18px 26px;
     border-radius: 28px;
   }
-  .yk-panel .yk-g,
-  .is-bitta .yk-g,
-  .yk-f .yk-g {
-    --n: 2 !important;
-    gap: 22px 12px;
-  }
   .yk-f summary {
     padding: 18px;
   }
@@ -334,6 +330,6 @@
     font-size: 17px;
   }
   .yk-f .yk-g {
-    padding: 0 18px 22px;
+    padding: 0 18px 18px;
   }
 }
