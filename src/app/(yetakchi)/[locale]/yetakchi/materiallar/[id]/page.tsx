@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -6,6 +7,7 @@ import { Tarix } from '@/components/material/Tarix'
 import { MaterialTahrir, QaytarOl, TuzatishSorovi } from '@/components/yetakchi/Material'
 import { Bosh, soat, vaqt } from '@/components/yetakchi/Qism'
 import { amaldagi } from '@/lib/guvohnoma/rahbar'
+import { materialYoqilgan } from '@/lib/material/yoqilgan'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { saytHavolasi } from '@/lib/material/havola'
 import { korishlar } from '@/lib/material/korish'
@@ -18,6 +20,7 @@ export const metadata: Metadata = { title: 'Material' }
 export default async function MaterialSahifa(props: { params: Promise<{ locale: string; id: string }> }) {
   const [{ locale, id }, y] = await Promise.all([props.params, sessiyaEgasi()])
   if (!y) return null
+  if (!(await materialYoqilgan())) notFound()
   const A = `/${locale}/yetakchi`
   const m = await materialTop(Number(id))
   if (!m || m.place !== y.place) return <><Bosh t="Material" /><p className="yk-k">Material topilmadi.</p></>

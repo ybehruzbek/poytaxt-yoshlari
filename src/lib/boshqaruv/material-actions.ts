@@ -41,6 +41,17 @@ async function amal(id: number, o: { vakolat?: boolean; band?: boolean }, f: (u:
   }
 }
 
+/** Bo‘limni hamma yetakchilar uchun ochish yoki yopish: faqat brauzerda parol bilan kirgan administrator */
+export async function materialBolimi(ha: boolean): Promise<R> {
+  const u = await getUser()
+  if (u?.role !== 'admin' || (await telegramSessiya())) return xato('Bu amal faqat brauzerda parol bilan kirgan administratorga ruxsat etilgan.')
+  if (typeof ha !== 'boolean') return xato('Noto‘g‘ri so‘rov.')
+  await (await db()).updateGlobal({ slug: 'yetakchi-sozlama', data: { materiallar: ha }, overrideAccess: true })
+  revalidatePath('/boshqaruv/materiallar', 'layout')
+  revalidatePath('/[locale]/yetakchi', 'layout')
+  return { ok: true, message: ha ? 'Materiallar va reyting bo‘limi yetakchilarga ochildi.' : 'Bo‘lim yopildi. Yuborilgan va e’lon qilingan materiallar saqlanadi.' }
+}
+
 export async function materialOl(id: number): Promise<R> {
   return amal(id, { band: true }, async (u, m) => {
     if (idOl(m.reviewer) === u.id && m.status === 'korilmoqda') await jurnal(id, kim(u), 'Ko‘rib chiqishni boshladi')

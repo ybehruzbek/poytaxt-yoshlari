@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Jadval, Tarkib, vergul } from '@/components/material/Reyting'
 import { Etiroz } from '@/components/yetakchi/Etiroz'
 import { Bosh } from '@/components/yetakchi/Qism'
+import { materialYoqilgan, OCHIQ } from '@/lib/material/yoqilgan'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { blok, etirozim, etirozOxiri, reyting } from '@/lib/material/holat'
 import { DAVRLAR, davrKaliti, davrOl, ENG_KAM, isDavr, keyingi, oldingi, yoqotish } from '@/lib/material/reyting'
@@ -17,6 +18,7 @@ const HOLAT = { yangi: 'Ko‘rib chiqilmoqda', qabul: 'Qabul qilindi', rad: 'Rad
 export default async function Reyting(props: { params: Promise<{ locale: string }>; searchParams: Promise<{ davr?: string; k?: string }> }) {
   const [{ locale }, s, y] = await Promise.all([props.params, props.searchParams, sessiyaYetakchisi()])
   if (!y) return null
+  if (!(await materialYoqilgan())) return <><Bosh t="Materiallar" /><p className="yk-k">{OCHIQ}</p></>
   const A = `/${locale}/yetakchi`
   const hozir = new Date().getTime()
   const d = (s.k && davrKaliti(s.k)) || davrOl(isDavr(s.davr) ? s.davr : 'oy', hozir)

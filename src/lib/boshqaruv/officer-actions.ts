@@ -44,7 +44,7 @@ const refresh = () => {
 }
 
 /** Arizani tasdiqlash: raqam beriladi, guvohnoma ochiladi va Telegramga yuboriladi */
-export async function tasdiqla(id: number, sanaIn: string, muddatIn: string): Promise<R> {
+export async function tasdiqla(id: number, sanaIn: string, muddatIn: string, korilgan: string): Promise<R> {
   const user = await getUser()
   if (user?.role !== 'admin') return RUXSAT
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
@@ -65,12 +65,12 @@ export async function tasdiqla(id: number, sanaIn: string, muddatIn: string): Pr
     const kim = await orinBand(tx, id)
     if (kim) return { kim, rows: [] }
     const b = await tx.execute(sql`UPDATE "officers" o SET "status" = 'qabul' FROM (SELECT "id", "status" FROM "officers" WHERE "id" = ${id} FOR UPDATE) e
-    WHERE o."id" = e."id" AND e."status" <> 'qabul' AND o."cert_no" IS NULL RETURNING e."status"`)
+    WHERE o."id" = e."id" AND e."status" <> 'qabul' AND o."cert_no" IS NULL AND COALESCE(o."unit", '') = ${String(korilgan)} RETURNING e."status"`)
     return { kim: null, rows: b.rows }
   })
   if (natija.kim) return { ok: false, message: `Bu o‘rinda amaldagi guvohnoma bor: ${natija.kim}. Avval uni bekor qiling.` }
   const band = natija
-  if (!band.rows.length) return { ok: false, message: 'Bu ariza bo‘yicha guvohnoma allaqachon berilgan yoki ariza topilmadi.' }
+  if (!band.rows.length) return { ok: false, message: 'Guvohnoma allaqachon berilgan yoki koordinator yo‘nalishini shu orada to‘ldirgan. Sahifani yangilab, qayta ko‘ring.' }
   try {
     const o = await payload.update({
       collection: 'officers',

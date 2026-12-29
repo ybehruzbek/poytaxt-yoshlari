@@ -17,6 +17,7 @@ import type { TgGroup } from '@/payload-types'
 import { botNomi, botYoqilgan, havolaBoshi, tg, TgXato } from './api'
 import { shaxsiyXabar } from './panel'
 import { boshqaVazifada, type GuruhChat } from './guruh'
+import { materialYoqilgan } from '@/lib/material/yoqilgan'
 import { type Bolim, BOLIMLAR, type Hisob, hisobotMatni, isBolim, type Xabar, xabarlarniYig, xavfsiz, type Yuborish } from './xodim-matn'
 import { db, drizzle } from './yozish'
 
@@ -94,9 +95,12 @@ const panel = (yol: string, text = 'Panelda ochish') => ({ text, url: `${SITE}${
 const SHART = 'Guruh sozlamalarida “Mavzular”ni yoqing va botni “Mavzularni boshqarish” huquqi bilan administrator qiling. Shundan so‘ng bo‘limlar bir necha daqiqada o‘zi ochiladi. Hozircha xabarlar umumiy suhbatga tushadi.'
 
 /** Yetishmayotgan bo‘limlarni ochadi. Hammasi tayyor bo‘lsa — true */
+/** Materiallar bo‘limi o‘chiq bo‘lsa, guruhda uning mavzusi ochilmaydi */
+const kerakli = async () => ((await materialYoqilgan()) ? BOLIMLAR : BOLIMLAR.filter((b) => b.k !== 'material'))
+
 async function mavzularniOch(g: TgGroup): Promise<boolean> {
   const mavzu = malumot(g).mavzu ?? {}
-  for (const b of BOLIMLAR) {
+  for (const b of await kerakli()) {
     if (mavzu[b.k]) continue
     try {
       const r = await tg<{ message_thread_id: number }>('createForumTopic', { chat_id: g.chatId, name: b.t, icon_color: b.rang })
@@ -120,7 +124,7 @@ async function yopiqmi(g: TgGroup): Promise<boolean> {
 
 const kutib = new Map<string, number>()
 async function tayyorla(g: TgGroup): Promise<TgGroup> {
-  if (BOLIMLAR.every((b) => malumot(g).mavzu?.[b.k]) || Date.now() - (kutib.get(String(g.chatId)) ?? 0) < 3 * 60_000) return g
+  if ((await kerakli()).every((b) => malumot(g).mavzu?.[b.k]) || Date.now() - (kutib.get(String(g.chatId)) ?? 0) < 3 * 60_000) return g
   kutib.set(String(g.chatId), Date.now())
   const oldin = Object.keys(malumot(g).mavzu ?? {}).length
   const ok = await mavzularniOch(g)
@@ -152,7 +156,7 @@ export async function xodimgaUla(chat: GuruhChat, kod: string): Promise<boolean>
   await tg('setMyCommands', { scope: { type: 'chat', chat_id: chat.id }, commands: [{ command: 'holat', description: 'Hozirgi holat' }, { command: 'hafta', description: 'Oxirgi 7 kun' }] }).catch(() => null)
   await jonat(String(chat.id), 'Guruh saytga ulandi. Bo‘limlar ochilmoqda.')
   const y = await tayyorla(g)
-  if (!BOLIMLAR.every((b) => malumot(y).mavzu?.[b.k])) await jonat(String(chat.id), SHART)
+  if (!(await kerakli()).every((b) => malumot(y).mavzu?.[b.k])) await jonat(String(chat.id), SHART)
   return true
 }
 

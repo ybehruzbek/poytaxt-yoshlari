@@ -3,6 +3,7 @@ import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 
 import { amaldagiYetakchi, muallifByChat, yetakchiByChat } from '@/lib/guvohnoma/rahbar'
+import { materialYoqilgan } from '@/lib/material/yoqilgan'
 import { logError } from '@/lib/log-error'
 import { rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
@@ -37,7 +38,7 @@ async function yetakchiMenyu(chat: TgChat, y: Officer): Promise<void> {
   await kabinetMenyusi(chat.chatId)
   await ayt(chat, `Yoshlar yetakchisi kabineti\n${y.place}\n\n${l.length ? l.join('\n') : 'Yangi xabar va ariza yo‘q.'}`, [
     kabinetTugmasi('Kabinetni ochish'),
-    kabinetTugmasi('Yangi material', `${SITE}/uz/yetakchi/materiallar`),
+    ...((await materialYoqilgan()) ? [kabinetTugmasi('Yangi material', `${SITE}/uz/yetakchi/materiallar`)] : []),
     kabinetTugmasi('A’zolar', `${SITE}/uz/yetakchi/azolar`),
     kabinetTugmasi('Murojaatlar', `${SITE}/uz/yetakchi/murojaatlar`),
     kabinetTugmasi('E’lon yuborish', `${SITE}/uz/yetakchi/elon`),
@@ -72,7 +73,7 @@ export async function yetakchimMenyu(chat: TgChat): Promise<void> {
   await rejimQoy(chat.id, null)
   const men = await yetakchiByChat(chat.id)
   if (men) return yetakchiMenyu(chat, men)
-  if (await muallifByChat(chat.id)) await ayt(chat, 'Siz tashkilotingiz uchun material tayyorlaysiz.', [kabinetTugmasi('Materiallarni ochish', `${SITE}/uz/yetakchi/materiallar`)])
+  if ((await materialYoqilgan()) && (await muallifByChat(chat.id))) await ayt(chat, 'Siz tashkilotingiz uchun material tayyorlaysiz.', [kabinetTugmasi('Materiallarni ochish', `${SITE}/uz/yetakchi/materiallar`)])
   const j = await juftlik(chat)
   if (!j) return
   await ayt(chat, `Yoshlar yetakchingiz: ${j.y.name}\n${j.a.place}\n\nNima qilmoqchisiz?`, [

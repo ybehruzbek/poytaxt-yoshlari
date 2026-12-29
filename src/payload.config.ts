@@ -42,6 +42,7 @@ import { VolontyorlikSahifa } from './globals/Volontyorlik'
 import { Miqdorlar } from './globals/Miqdorlar'
 import { IttifoqSahifa, MarkaziyKengash } from './globals/Sahifalar'
 import { Socials } from './globals/Socials'
+import { YetakchiSozlama } from './globals/YetakchiSozlama'
 import { uz } from './i18n/admin-uz'
 
 const filename = fileURLToPath(import.meta.url)
@@ -147,7 +148,7 @@ export default buildConfig({
     Files,
     Users,
   ].map((c) => ({ ...c, admin: { ...c.admin, hideAPIURL: true } })),
-  globals: [BoshSahifa, IttifoqSahifa, MarkaziyKengash, Natijalar, VolontyorlikSahifa, Aloqa, AzolikSahifa, Miqdorlar, Socials].map((g) => ({ ...g, admin: { hidden: kontentYashirin, ...g.admin, hideAPIURL: true } })),
+  globals: [...[BoshSahifa, IttifoqSahifa, MarkaziyKengash, Natijalar, VolontyorlikSahifa, Aloqa, AzolikSahifa, Miqdorlar, Socials].map((g) => ({ ...g, admin: { hidden: kontentYashirin, ...g.admin, hideAPIURL: true } })), YetakchiSozlama],
   // sayt GraphQL ishlatmaydi; chuqur bog‘lanishli og‘ir so‘rovlar cheklanadi
   graphQL: { disable: true },
   maxDepth: 4,

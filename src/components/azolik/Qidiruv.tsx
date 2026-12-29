@@ -7,7 +7,8 @@ import { mosmi, qisqartma } from '@/lib/qidir'
 import './qidiruv.css'
 
 /** `t` — ko‘rinadigan nomi; berilmasa, qiymatning o‘zi */
-export type Variant = { v: string; t?: string; izoh?: string }
+/** `soz` — ko‘rinmaydigan, faqat qidiruvda ishlatiladigan boshqa nomlari */
+export type Variant = { v: string; t?: string; izoh?: string; soz?: string }
 type P = {
   id?: string
   /** shaklda yuboriladigan maydon nomi; saralash ro‘yxatida kerak emas */
@@ -43,7 +44,7 @@ export function Qidiruv({ id, name, variantlar, boshqa, hammasi, belgi, xato, on
     // “17” yozilsa, avval 17-maktab, keyin 117 va 170 chiqadi
     const son = RAQAM.exec(s.trim())?.[0]
     if (son) aniq.push(...variantlar.filter((x) => RAQAM.exec(nom(x))?.[0] === son && mosmi(s, nom(x))))
-    const l = [...aniq, ...variantlar.filter((x) => !aniq.includes(x) && mosmi(s, nom(x), x.izoh))].map((x) => ({ v: x.v, t: nom(x), izoh: x.izoh }))
+    const l = [...aniq, ...variantlar.filter((x) => !aniq.includes(x) && mosmi(s, nom(x), x.izoh, x.soz))].map((x) => ({ v: x.v, t: nom(x), izoh: x.izoh }))
     return [...(hammasi && !s ? [{ v: '', t: hammasi }] : []), ...l, ...(boshqa ? [{ v: 'boshqa', t: boshqa }] : [])]
   }, [s, variantlar, boshqa, hammasi])
 

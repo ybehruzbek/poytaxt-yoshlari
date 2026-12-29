@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import { YangiMaterial } from '@/components/yetakchi/Material'
 import { Bosh, vaqt } from '@/components/yetakchi/Qism'
+import { materialYoqilgan, OCHIQ } from '@/lib/material/yoqilgan'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { korishlar } from '@/lib/material/korish'
 import { HAFTALIK, haftadagi, idOl } from '@/lib/material/oqim'
@@ -23,6 +24,7 @@ const GURUH: { k: string; t: string; h: Holat[] }[] = [
 export default async function Materiallar(props: { params: Promise<{ locale: string }>; searchParams: Promise<{ holat?: string }> }) {
   const [{ locale }, { holat }, y] = await Promise.all([props.params, props.searchParams, sessiyaEgasi()])
   if (!y) return null
+  if (!(await materialYoqilgan())) return <><Bosh t="Materiallar" /><p className="yk-k">{OCHIQ}</p></>
   const A = `/${locale}/yetakchi`
   const [r, hafta] = await Promise.all([(await db()).find({ collection: 'org-materials', where: { place: { equals: y.place } }, sort: '-updatedAt', limit: 500, depth: 0, pagination: false, overrideAccess: true }), haftadagi(y.place)])
   const g = GURUH.find((x) => x.k === holat) ?? GURUH[0]

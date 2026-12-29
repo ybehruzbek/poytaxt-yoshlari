@@ -65,6 +65,7 @@ export type Rahbar = {
   surat: string | null
   sana: string
   sanaNomi: string
+  birlik: string // xodim ko‘rib turgan yo‘nalish yoki fakultet: tasdiqda shu o‘zgarmagani tekshiriladi
   muddat: string
   kabinet: { berilgan: string | null; ozi: boolean } | null // amaldagi yetakchi (faqat administratorga)
   ogoh: string[]
@@ -294,6 +295,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         surat: o.photo && typeof o.photo === 'object' ? ((o.photo as MembershipPhoto).url ?? null) : null,
         sana: o.appointedAt,
         sanaNomi: L.sana,
+        birlik: o.unit ?? '',
         muddat: vakolatOxiri(o.appointedAt),
         kabinet: isAdmin && amaldagi(o) ? { berilgan: o.kabinetAt ? nuqtali(bugunSana(new Date(o.kabinetAt))) : null, ozi: !!o.kabinetOzi } : null,
         ogoh,

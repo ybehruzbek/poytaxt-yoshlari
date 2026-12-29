@@ -12,6 +12,7 @@ import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { useKorsat, useQoralama, useTayyor, useXatogaOt } from '@/lib/shakl'
 
+import { Xatolar } from '@/components/site/Xatolar'
 import { obunaYozuvi, TelegramTasdiq } from '../telegram/TelegramTasdiq'
 import { type Hudud, JinsMaydoni, JoyMaydoni } from './Joy'
 import { suratKorish } from './surat'
@@ -290,11 +291,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
         <span>Shaxsiy ma’lumotlarimning a’zolikni rasmiylashtirish va guvohnoma berish maqsadida qayta ishlanishiga roziman.</span>
       </label>
       {err('consent') && <small className="az-err">{err('consent')}</small>}
-      {state && !state.ok && (!state.errors || Object.values(state.errors).some(Boolean)) && (
-        <p className="az-msg" role="alert">
-          {state.message}
-        </p>
-      )}
+      <Xatolar state={state} />
       <button type="submit" className="btn btn-primary" disabled={pending || !tayyor}>
         {pending ? 'Yuborilmoqda…' : 'Arizani yuborish'}
         <span className="ic">

@@ -14,7 +14,7 @@ const TARTIB = [
   { t: 'Yoshlar yetakchisining tasdig‘i', d: 'Fakultet va yo‘nalish koordinatorining arizasini avval oliy ta’lim tashkilotining yoshlar yetakchisi ko‘rib chiqadi.' },
   { t: 'Kengash qarori', d: 'Kengash ma’lumotlarni tekshiradi va guvohnomani rasmiylashtiradi.' },
   { t: 'Guvohnomani olish', d: 'Tayyor guvohnoma shaxsiy sahifada ochiladi, uni yuklab olish va chop etish mumkin. Haqiqiyligi QR kod orqali tekshiriladi.' },
-  { t: 'Yoshlar kengashi sahifasi', d: 'Fakultet va yo‘nalish koordinatorlari guvohnoma berilgach, oliy ta’lim tashkilotining yoshlar kengashi sahifasida ko‘rsatiladi.' },
+  { t: 'Boshlang‘ich tashkilot sahifasi', d: 'Fakultet va yo‘nalish koordinatorlari guvohnoma berilgach, oliy ta’lim tashkilotining yoshlar kengashi sahifasida ko‘rsatiladi.' },
 ]
 
 export async function RahbarPage({ L, crumbs }: { L: (h: string) => string; crumbs: ReactNode }) {

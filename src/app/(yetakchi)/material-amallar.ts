@@ -13,6 +13,7 @@ import { etirozOxiri, reyting } from '@/lib/material/holat'
 import { holatOt, jurnal, type Kim, materialTop, mazmunSaqla, rasmTayyorla, tashkilotga, yubor } from '@/lib/material/oqim'
 import { davrKaliti } from '@/lib/material/reyting'
 import { CHEK, ishMuddati, isTur, type Mazmun, type Rasm, tahrirlanadi } from '@/lib/material/tur'
+import { materialYoqilgan, OCHIQ } from '@/lib/material/yoqilgan'
 import { rateLimited } from '@/lib/rate-limit'
 import { db } from '@/lib/tgchat/yozish'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -27,6 +28,7 @@ async function amal(f: (y: Officer) => Promise<R>, yangilash = true): Promise<R>
   try {
     const y = await sessiyaEgasi()
     if (!y) return xato('Kabinetga qayta kiring.')
+    if (!(await materialYoqilgan())) return xato(OCHIQ)
     if (rateLimited(String(y.id), 'material')) return xato('Amallar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.')
     const r = await f(y)
     if (r.ok && yangilash) revalidatePath('/[locale]/yetakchi', 'layout')

@@ -157,7 +157,7 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, radBoldi }: P) {
       <div className="ix__guv-amal">
         {!berilgan && isAdmin && (
           <>
-            <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(() => tasdiqla(id, sana, muddat))}>
+            <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(() => tasdiqla(id, sana, muddat, r.birlik))}>
               <Icon name="check" size={16} />
               {pending ? 'Bajarilmoqda…' : 'Tasdiqlash va guvohnoma berish'}
             </button>

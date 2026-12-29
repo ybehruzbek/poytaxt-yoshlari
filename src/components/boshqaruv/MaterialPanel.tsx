@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import { Korinish, MaterialShakli, Royxat } from '@/components/material/Shakl'
-import { materialElon, materialOl, materialQaytar, materialRad, materialSaytdanOl, materialTahrir, qaytaElon, rejaniBekor, vakolatBer } from '@/lib/boshqaruv/material-actions'
+import { materialBolimi, materialElon, materialOl, materialQaytar, materialRad, materialSaytdanOl, materialTahrir, qaytaElon, rejaniBekor, vakolatBer } from '@/lib/boshqaruv/material-actions'
 import { type Baho, bahoJami, bahoTogri, type Holat, type Mazmun, type Tur } from '@/lib/material/tur'
 import { safeCall } from '@/lib/net'
 
@@ -128,6 +128,24 @@ function Ichi({ id, tur, holat, asl, org, meniki, boshqasi, huquq, baho: b0, x, 
         <section className="card mtp"><h2>Avtomatik tekshiruv</h2><Royxat tur={tur} m={m} />{asl.voyaga && <p className="mtp__og">Tasvirda 18 yoshga to‘lmaganlar bor. Ota-onasining yozma roziligi olinganini so‘rab aniqlang.</p>}</section>
       </aside>
     </div>
+  )
+}
+
+/** Bo‘limni hamma yetakchilarga ochish yoki yopish */
+export function BolimTugmasi({ ochiq }: { ochiq: boolean }) {
+  const router = useRouter()
+  const [x, setX] = useState<X | null>(null)
+  const [pending, start] = useTransition()
+  return (
+    <section className="card mtp">
+      <h2>{ochiq ? 'Bo‘lim yetakchilarga ochiq' : 'Bo‘lim hali yopiq'}</h2>
+      <p>{ochiq ? 'Yetakchilar kabinetida “Materiallar” va “Reyting” bo‘limlari ko‘rinadi.' : 'Yetakchilar kabinetida “Materiallar” va “Reyting” bo‘limlari ko‘rinmaydi. Matbuot xizmati xodimlari va vakolatlari tayyor bo‘lgach, oching.'}</p>
+      <button type="button" className={`btn btn-sm ${ochiq ? 'btn-ghost' : 'btn-primary'}`} disabled={pending} onClick={() => start(async () => {
+        setX(await safeCall(() => materialBolimi(!ochiq), XATO))
+        router.refresh()
+      })}>{ochiq ? 'Bo‘limni yopish' : 'Bo‘limni ochish'}</button>
+      {x && <p className={x.ok ? 'mtp__ok' : 'err'} role="status">{x.message}</p>}
+    </section>
   )
 }
 

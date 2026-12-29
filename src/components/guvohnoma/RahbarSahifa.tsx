@@ -15,6 +15,7 @@ import type { Officer } from '@/payload-types'
 import { Amallar } from './Amallar'
 import { KoordinatorKarta } from './KoordinatorKarta'
 import { Koordinatorlar } from './Koordinatorlar'
+import { KoordinatorSayt } from './KoordinatorSayt'
 import { ParolQoyish } from './ParolQoyish'
 import { Tavsiyalar } from './Tavsiyalar'
 import { Chiqish } from './YetakchiKirish'
@@ -94,6 +95,14 @@ export function RahbarSahifa({ locale, token, m }: { locale: string; token: stri
           )}
         </div>
       </section>
+      {YETAKCHI_KORADI.includes(m.post) && m.status !== 'rad' && holat !== 'bekor' && holat !== 'muddati' && (
+        <section className="sec gv-sec" id="sayt">
+          <div className="wrap">
+            <h2 className="h2">Boshlang‘ich tashkilot sahifasi</h2>
+            <KoordinatorSayt token={token} yoqilgan={!!m.publish} yonalish={m.post !== 'fakultet' && !m.direction} fakultet={m.post !== 'yonalish' && !m.faculty} talim={!m.major} kurs={!m.course} />
+          </div>
+        </section>
+      )}
     </div>
   )
 }

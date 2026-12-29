@@ -211,6 +211,7 @@ export interface Config {
     'azolik-sahifa': AzolikSahifa;
     miqdorlar: Miqdorlar;
     socials: Social;
+    'yetakchi-sozlama': YetakchiSozlama;
   };
   globalsSelect: {
     'bosh-sahifa': BoshSahifaSelect<false> | BoshSahifaSelect<true>;
@@ -222,6 +223,7 @@ export interface Config {
     'azolik-sahifa': AzolikSahifaSelect<false> | AzolikSahifaSelect<true>;
     miqdorlar: MiqdorlarSelect<false> | MiqdorlarSelect<true>;
     socials: SocialsSelect<false> | SocialsSelect<true>;
+    'yetakchi-sozlama': YetakchiSozlamaSelect<false> | YetakchiSozlamaSelect<true>;
   };
   locale: 'uz' | 'ru' | 'en';
   widgets: {
@@ -4345,6 +4347,16 @@ export interface Social {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "yetakchi-sozlama".
+ */
+export interface YetakchiSozlama {
+  id: number;
+  materiallar?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bosh-sahifa_select".
  */
 export interface BoshSahifaSelect<T extends boolean = true> {
@@ -5137,6 +5149,16 @@ export interface SocialsSelect<T extends boolean = true> {
   instagram?: T;
   facebook?: T;
   youtube?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "yetakchi-sozlama_select".
+ */
+export interface YetakchiSozlamaSelect<T extends boolean = true> {
+  materiallar?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -291,7 +291,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
                   <div key={x.id} className={`sx__x is-${x.dir}`}>
                     {yangiKun && <p className="sx__kun">{k}</p>}
                     <div className="sx__puf">
-                      {x.dir === 'out' && <b>{x.by ?? 'Bot, avtomatik'}</b>}
+                      {x.dir === 'out' && <b>{x.by ? 'Kengash' : 'Bot, avtomatik'}</b>}
                       <Fayl x={x} />
                       {x.text && <p>{x.text}</p>}
                       <time dateTime={x.vaqt}>{soatDaqiqa(x.vaqt)}</time>

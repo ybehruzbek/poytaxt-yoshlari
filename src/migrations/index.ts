@@ -27,6 +27,9 @@ import * as migration_20261228_105227_ismlar_shakli from './20261228_105227_isml
 import * as migration_20261228_113539_shaxsiy_kabinet from './20261228_113539_shaxsiy_kabinet';
 import * as migration_20261228_125623_audit_tuzatishlari from './20261228_125623_audit_tuzatishlari';
 import * as migration_20261228_125700_audit_matnlari from './20261228_125700_audit_matnlari';
+import * as migration_20261230_010000_yetakchi_kabineti from './20261230_010000_yetakchi_kabineti';
+import * as migration_20261229_224500_nizomiy_ganjaviy from './20261229_224500_nizomiy_ganjaviy';
+import * as migration_20261230_000000_tuzilma from './20261230_000000_tuzilma';
 
 export const migrations = [
   {
@@ -167,11 +170,26 @@ export const migrations = [
   {
     up: migration_20261228_125623_audit_tuzatishlari.up,
     down: migration_20261228_125623_audit_tuzatishlari.down,
-    name: '20261228_125623_audit_tuzatishlari'
+    name: '20261228_125623_audit_tuzatishlari',
   },
   {
     up: migration_20261228_125700_audit_matnlari.up,
     down: migration_20261228_125700_audit_matnlari.down,
     name: '20261228_125700_audit_matnlari',
+  },
+  {
+    up: migration_20261229_224500_nizomiy_ganjaviy.up,
+    down: migration_20261229_224500_nizomiy_ganjaviy.down,
+    name: '20261229_224500_nizomiy_ganjaviy',
+  },
+  {
+    up: migration_20261230_000000_tuzilma.up,
+    down: migration_20261230_000000_tuzilma.down,
+    name: '20261230_000000_tuzilma'
+  },
+  {
+    up: migration_20261230_010000_yetakchi_kabineti.up,
+    down: migration_20261230_010000_yetakchi_kabineti.down,
+    name: '20261230_010000_yetakchi_kabineti',
   },
 ];

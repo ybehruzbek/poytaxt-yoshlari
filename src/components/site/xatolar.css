@@ -1,0 +1,28 @@
+.xatolar {
+  padding: 14px 18px;
+  border: 1px solid currentColor;
+  border-radius: 13px;
+}
+.xatolar p {
+  margin: 0;
+}
+.xatolar ul {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+.xatolar button {
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  vertical-align: top;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

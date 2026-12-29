@@ -8,6 +8,7 @@ import { TgKirish } from '@/components/yetakchi/TgKirish'
 import { Yon } from '@/components/yetakchi/Yon'
 import { isLocale } from '@/i18n/config'
 import { amaldagi } from '@/lib/guvohnoma/rahbar'
+import { materialYoqilgan } from '@/lib/material/yoqilgan'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { sonlar } from '@/lib/yetakchi/suhbat'
 
@@ -34,7 +35,7 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
       <body className="yk">
         {y ? (
           <div className="yk-gr">
-            <Yon asos={`/${locale}/yetakchi`} ism={`${y.lastName} ${y.firstName}`} ott={y.place} surat={y.photo ? `/api/yetakchi/koordinator/${y.id}` : ''} n={await sonlar(y)} muallif={!amaldagi(y)} />
+            <Yon asos={`/${locale}/yetakchi`} ism={`${y.lastName} ${y.firstName}`} ott={y.place} surat={y.photo ? `/api/yetakchi/koordinator/${y.id}` : ''} n={await sonlar(y)} muallif={!amaldagi(y)} material={await materialYoqilgan()} />
             <main className="yk-m">{props.children}</main>
           </div>
         ) : (

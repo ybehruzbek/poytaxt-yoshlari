@@ -3,6 +3,7 @@
 import { useId, useMemo, useRef, useState } from 'react'
 
 import { TUMANLAR } from '@/config/tumanlar'
+import { ISH_TURI, ishJoyi, SOHALAR } from '@/lib/ish-joyi'
 import { BAND, type Band, type Jins, JINS, XORIJ } from '@/lib/shaxs'
 
 import { Qidiruv } from './Qidiruv'
@@ -12,7 +13,7 @@ export type Hudud = { hudud: string; ott: string[] }
 const MATN = {
   talaba: { hudud: 'Oliy ta’lim tashkiloti joylashgan hudud', nom: 'Oliy ta’lim tashkilotining to‘liq nomi', ph: '' },
   oquvchi: { hudud: 'Ta’lim muassasasi joylashgan hudud', nom: 'Maktab, litsey, kollej yoki texnikum nomi', ph: '17-maktab' },
-  ishlaydi: { hudud: 'Ish joyi joylashgan hudud', nom: 'Korxona yoki tashkilot nomi', ph: 'Toshkent metropoliteni' },
+  ishlaydi: { hudud: 'Ish joyi joylashgan hudud', nom: '', ph: '' },
 } as const
 
 /**
@@ -60,7 +61,7 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
     tumanTanla('')
     setTakliflar([])
     tozala()
-    if (b !== 'talaba')
+    if (b === 'oquvchi')
       fetch(`/api/joylar?tur=${b}`)
         .then((r) => r.json())
         .then((l: string[]) => Array.isArray(l) && setTakliflar(l))
@@ -160,15 +161,15 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
           />
         </div>
       )}
-      {M && (talaba || royxatli ? v === 'boshqa' : !tumanli || !!muassasa) && (
+      {band === 'ishlaydi' && <IshJoyi err={err} tozala={tozala} />}
+      {M && band !== 'ishlaydi' && (talaba || royxatli ? v === 'boshqa' : !tumanli || !!muassasa) && (
         <label className="az-field">
           <span>
             {M.nom} <i aria-hidden="true">*</i>
           </span>
           {!talaba && !royxatli && <input type="hidden" name="place" value="boshqa" />}
-          <input key={band} name="placeOther" required maxLength={200} placeholder={M.ph || undefined} list={takliflar.length ? `${id}-t` : undefined} autoComplete={band === 'ishlaydi' ? 'organization' : 'off'} aria-invalid={inv} />
+          <input key={band} name="placeOther" required maxLength={200} placeholder={M.ph || undefined} list={takliflar.length ? `${id}-t` : undefined} autoComplete="off" aria-invalid={inv} />
           {talaba && <small className="az-izoh">Nomi ro‘yxatdan topilmasa, guvohnoma ma’lumotlaringiz tekshirilgach beriladi.</small>}
-          {band === 'ishlaydi' && <small className="az-izoh">Hudud nomini emas, tashkilot nomini yozing.</small>}
           <datalist id={`${id}-t`}>
             {takliflar.map((x) => (
               <option key={x} value={x} />
@@ -178,6 +179,56 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
       )}
       {err && <small className="az-err">{err}</small>}
     </div>
+  )
+}
+
+/** Ustida qisqa nomi (guvohnomaga shu yoziladi), ostida tasniflagichdagi rasmiy nomi */
+const SOHA_VARIANT = SOHALAR.map((x) => {
+  const t = x.qisqa[0].toLocaleUpperCase('uz') + x.qisqa.slice(1)
+  return { v: x.v, t, izoh: t === x.t ? undefined : x.t, soz: `${x.seksiya} ${x.soz ?? ''}` }
+})
+/** Ish joyi: turi va sohasi tasniflagichdan tanlanadi, nomi yoziladi. Guvohnomadagi yozuv shu yerning o‘zida ko‘rinadi */
+function IshJoyi({ err, tozala }: { err?: string; tozala: () => void }) {
+  const id = useId()
+  const [tur, setTur] = useState('')
+  const [nom, setNom] = useState('')
+  const [soha, setSoha] = useState('')
+  const t = ISH_TURI.find((x) => x.v === tur)
+  const yozuv = ishJoyi(tur, nom, soha)
+  return (
+    <>
+      <div className="az-field">
+        <label htmlFor={`${id}-t`}>
+          <span>
+            Tashkilot turi <i aria-hidden="true">*</i>
+          </span>
+        </label>
+        <Qidiruv id={`${id}-t`} name="ishTuri" variantlar={ISH_TURI} belgi="Tanlang yoki yozing" xato={!!err && !tur} onTanla={(x) => (setTur(x), tozala())} />
+      </div>
+      {!t?.nomsiz && (
+        <label className="az-field">
+          <span>
+            Tashkilot nomi <i aria-hidden="true">*</i>
+          </span>
+          <input name="placeOther" required maxLength={120} value={nom} placeholder="Masalan: Toshkent metropoliteni" autoComplete="organization" aria-invalid={err && nom.trim().length < 2 ? true : undefined} onChange={(e) => (setNom(e.target.value), tozala())} />
+          <small className="az-izoh">Faqat nomini yozing, qo‘shtirnoq va turi o‘zi qo‘shiladi.</small>
+        </label>
+      )}
+      <div className="az-field">
+        <label htmlFor={`${id}-s`}>
+          <span>
+            Faoliyat sohasi <i aria-hidden="true">*</i>
+          </span>
+        </label>
+        <Qidiruv id={`${id}-s`} name="ishSohasi" variantlar={SOHA_VARIANT} belgi="Tanlang yoki yozing" xato={!!err && !soha} onTanla={(x) => (setSoha(x), tozala())} />
+      </div>
+      {yozuv && (
+        <p className="az-ishjoy" role="status">
+          <span>Guvohnomada shunday yoziladi</span>
+          <b>{yozuv}</b>
+        </p>
+      )}
+    </>
   )
 }
 

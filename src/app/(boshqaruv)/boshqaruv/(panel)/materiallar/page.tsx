@@ -1,11 +1,12 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
-import { Vakolatlar } from '@/components/boshqaruv/MaterialPanel'
+import { BolimTugmasi, Vakolatlar } from '@/components/boshqaruv/MaterialPanel'
 import { Top } from '@/components/boshqaruv/Shell'
 import { getPayloadClient, requireUser } from '@/lib/boshqaruv/auth'
 import { elonHuquqi, idOl } from '@/lib/material/oqim'
 import { type Holat, HOLATLAR, TURLAR, turi } from '@/lib/material/tur'
+import { materialYoqilgan } from '@/lib/material/yoqilgan'
 import type { Where } from 'payload'
 
 export const metadata = { title: 'Tashkilot materiallari' }
@@ -76,6 +77,7 @@ export default async function Materiallar({ searchParams }: { searchParams: Prom
         ) : (
           <div className="card empty-state">{g.k ? 'Bu yerda material yo‘q.' : 'Navbatda material yo‘q.'}</div>
         )}
+        {user.role === 'admin' && !g.k && <BolimTugmasi ochiq={await materialYoqilgan()} />}
         {user.role === 'admin' && !g.k && <Vakolatlar l={xodimlar.map((u) => ({ id: u.id, name: u.name, ha: elonHuquqi(u), muddat: u.elonMuddat ? new Date(u.elonMuddat).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' }) : '' }))} />}
       </div>
     </>

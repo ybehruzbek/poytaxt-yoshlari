@@ -24,8 +24,8 @@ const HAMMASI: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
 const ASOSIY = ['', '/materiallar', '/azolar', '/xabarlar']
 
 /** Chapdagi menyu; telefonda pastki qator va “Boshqa” ro‘yxati */
-export function Yon({ asos, ism, ott, surat, n, muallif }: { asos: string; ism: string; ott: string; surat: string; n: Son; muallif: boolean }) {
-  const L = muallif ? HAMMASI.filter((x) => x.y === '/materiallar' || x.y === '/sozlamalar') : HAMMASI
+export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: string; ism: string; ott: string; surat: string; n: Son; muallif: boolean; material: boolean }) {
+  const L = HAMMASI.filter((x) => (material || (x.y !== '/materiallar' && x.y !== '/reyting')) && (!muallif || x.y === '/materiallar' || x.y === '/sozlamalar'))
   const p = usePathname()
   const router = useRouter()
   // oyna ochiq turganda yangi xabarlar soni o‘zi yangilanadi; ko‘rinmayotgan oyna serverni band qilmaydi

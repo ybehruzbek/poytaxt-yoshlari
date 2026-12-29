@@ -14,6 +14,7 @@ import type { OrgAppeal, OrgBlock, OrgMaterial, OrgRating } from '@/payload-type
 
 import { type Davr, DAVRLAR, davrOl, guruhi, hisobla, type Natija, oldingi, orinla, tanla, type Tashkilot, type Yozuv } from './reyting'
 import { ishMuddati } from './tur'
+import { materialYoqilgan } from './yoqilgan'
 
 /* ---------- Reyting ma’lumoti ---------- */
 
@@ -132,7 +133,7 @@ export async function tezlik(bosh: number, oxir: number): Promise<{ soat: number
 /** Dushanba 9:00 dan keyin har bir yetakchiga o‘tgan hafta natijasi; ikki hafta material bo‘lmasa — eslatma */
 export async function haftalikXabar(): Promise<void> {
   const t = new Date(Date.now() + 5 * 3_600_000)
-  if (!botYoqilgan() || t.getUTCDay() !== 1 || t.getUTCHours() < 9) return
+  if (!botYoqilgan() || t.getUTCDay() !== 1 || t.getUTCHours() < 9 || !(await materialYoqilgan())) return
   const d = oldingi(davrOl('hafta', Date.now()))
   const sqlDb = await drizzle()
   const band = await sqlDb.execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${`reyting:${d.kalit}`}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "key"`)
