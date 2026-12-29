@@ -1,0 +1,209 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { type FormEvent, type ReactNode, useState, useTransition } from 'react'
+
+import { ismSora, koordinatorChiqar, koordinatorSaqla, sahifaSaqla, sahifaSora, sahifaSurati } from '@/app/(yetakchi)/amallar'
+import { NET_ERR, safeCall } from '@/lib/net'
+import type { SaytMalumot } from '@/lib/yetakchi/malumot'
+
+type X = { ok: boolean; message: string; k?: string }
+function useAmal() {
+  const router = useRouter()
+  const [x, setX] = useState<X | null>(null)
+  const [pending, start] = useTransition()
+  const bajar = (f: () => Promise<X>, keyin?: () => void) =>
+    start(async () => {
+      const r = await safeCall(f, { ok: false, message: NET_ERR } as X)
+      setX(r)
+      if (!r.ok) return
+      keyin?.()
+      router.refresh()
+    })
+  return { x, pending, bajar, xabar: x && <p className={x.ok ? 'yk-ok' : 'yk-xato'} role={x.ok ? 'status' : 'alert'}>{x.message}</p> }
+}
+const yubor = (f: (fd: FormData) => void) => (e: FormEvent<HTMLFormElement>) => (e.preventDefault(), f(new FormData(e.currentTarget)))
+
+const M = ({ t, children, keng, izoh }: { t: string; children: ReactNode; keng?: boolean; izoh?: string }) => (
+  <label className={keng ? 'is-keng' : undefined}>
+    <span>{t}</span>
+    {children}
+    {izoh && <small>{izoh}</small>}
+  </label>
+)
+
+/** Saytdagi sahifa ma’lumoti: saqlansa, darhol yangilanadi */
+export function SahifaForma({ m }: { m: SaytMalumot }) {
+  const { x, pending, bajar, xabar } = useAmal()
+  const [yutuq, setYutuq] = useState(() => (m.achievements.length ? m.achievements : ['']))
+  const xk = (k: string) => (x && !x.ok && x.k === k ? true : undefined)
+  const bitta = (k: Exclude<keyof SaytMalumot, 'achievements' | 'about'>, t: string, o: { max?: number; ph?: string; type?: string; izoh?: string } = {}) => (
+    <M t={t} izoh={o.izoh}>
+      <input name={k} defaultValue={m[k]} maxLength={o.max ?? 160} placeholder={o.ph} type={o.type ?? 'text'} aria-invalid={xk(k)} />
+    </M>
+  )
+  return (
+    <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => sahifaSaqla({ ...Object.fromEntries(fd), achievements: yutuq })))}>
+      {bitta('role', 'O‘qish yoki ish joyi', { ph: '2-kurs magistranti' })}
+      {bitta('spec', 'Mutaxassisligi')}
+      {bitta('phone', 'Telefon', { max: 32, type: 'tel', ph: '+998 90 123 45 67', izoh: 'Saytda hammaga ko‘rinadi. Shaxsiy raqamingizni yozmasangiz ham bo‘ladi.' })}
+      {bitta('email', 'Elektron pochta', { type: 'email' })}
+      {bitta('telegram', 'Telegram', { ph: '@nomingiz', max: 200 })}
+      {bitta('instagram', 'Instagram', { ph: '@nomingiz', max: 200 })}
+      {bitta('facebook', 'Facebook', { max: 200 })}
+      {bitta('reception', 'Qabul kunlari', { max: 120, ph: 'Seshanba, 14:00–16:00' })}
+      <M t="Faoliyatingiz haqida" keng>
+        <textarea name="about" rows={5} maxLength={1500} defaultValue={m.about} aria-invalid={xk('about')} />
+      </M>
+      <fieldset className="is-keng">
+        <legend>Yutuqlaringiz</legend>
+        {yutuq.map((v, i) => (
+          <div key={i} className="yk-qator">
+            <input value={v} maxLength={200} aria-label={`${i + 1}-yutuq`} onChange={(e) => setYutuq(yutuq.map((w, j) => (j === i ? e.target.value : w)))} />
+            <button type="button" className="yk-t is-oq is-kich" onClick={() => setYutuq(yutuq.filter((_, j) => j !== i))}>Olib tashlash</button>
+          </div>
+        ))}
+        {yutuq.length < 12 && <button type="button" className="yk-hav" onClick={() => setYutuq([...yutuq, ''])}>Yutuq qo‘shish</button>}
+      </fieldset>
+      <div className="is-keng yk-oxir">
+        <button type="submit" className="yk-t" disabled={pending}>{pending ? 'Saqlanmoqda…' : 'Saqlash'}</button>
+        {xabar}
+      </div>
+    </form>
+  )
+}
+
+export function SuratForma({ src }: { src: string }) {
+  const { pending, bajar, xabar } = useAmal()
+  return (
+    <div className="yk-surat">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {src ? <img src={src} alt="Saytdagi suratingiz" /> : <span>Surat yo‘q</span>}
+      <label className="yk-t is-oq is-kich">
+        {pending ? 'Yuklanmoqda…' : 'Suratni almashtirish'}
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={pending} onChange={(e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ''
+          if (!f) return
+          const fd = new FormData()
+          fd.set('surat', f)
+          bajar(() => sahifaSurati(fd))
+        }} />
+      </label>
+      <small>Oq fonda, yuz aniq ko‘ringan surat. JPG, PNG yoki WEBP, 8 MB gacha.</small>
+      {xabar}
+    </div>
+  )
+}
+
+export function BiriktirishSorovi({ kutmoqda }: { kutmoqda: boolean }) {
+  const { pending, bajar, xabar } = useAmal()
+  if (kutmoqda) return <p className="yk-kut">So‘rovingiz Kengashda ko‘rib chiqilmoqda.</p>
+  return (
+    <div className="yk-oxir">
+      <button type="button" className="yk-t" disabled={pending} onClick={() => bajar(sahifaSora)}>Sahifani menga biriktirish</button>
+      {xabar}
+    </div>
+  )
+}
+
+const Ism = ({ f, i, o }: { f: string; i: string; o: string }) => (
+  <>
+    <M t="Familiyasi"><input name="familiya" defaultValue={f} maxLength={50} required /></M>
+    <M t="Ismi"><input name="ism" defaultValue={i} maxLength={50} required /></M>
+    <M t="Otasining ismi"><input name="ota" defaultValue={o} maxLength={60} /></M>
+  </>
+)
+
+/** Guvohnomada yozilgan ma’lumot: Kengash tasdig‘i bilan */
+export function IsmForma({ f, i, o, ott, ottlar }: { f: string; i: string; o: string; ott: string; ottlar: string[] }) {
+  const { pending, bajar, xabar } = useAmal()
+  return (
+    <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => ismSora(fd)))}>
+      <Ism f={f} i={i} o={o} />
+      <M t="Oliy ta’lim tashkiloti">
+        <select name="ott" defaultValue={ott}>{[...new Set([ott, ...ottlar])].map((x) => <option key={x}>{x}</option>)}</select>
+      </M>
+      <M t="Izoh (ixtiyoriy)" keng><textarea name="izoh" rows={2} maxLength={500} placeholder="Nima sababdan o‘zgarganini yozing" /></M>
+      <div className="is-keng yk-oxir">
+        <button type="submit" className="yk-t" disabled={pending}>{pending ? 'Yuborilmoqda…' : 'Tasdiqqa yuborish'}</button>
+        {xabar}
+      </div>
+    </form>
+  )
+}
+
+export type KoordinatorT = { id: number; ism: string; familiya: string; ismi: string; otasi: string; tur: string; post: string; nom: string; yonalish: string; fakultet: string; kurs: string; talim: string; raqam: string; sana: string; surat: boolean; saytda: boolean; yoziladi: boolean; kutmoqda: string }
+/** Koordinator kartasi: tahrirlash va tarkibdan chiqarish so‘rovi */
+export function KoordinatorTahrir({ k, yonalishlar, kurslar }: { k: KoordinatorT; yonalishlar: readonly string[]; kurslar: { t: string; l: string[] }[] }) {
+  const { pending, bajar, xabar } = useAmal()
+  const [o, setO] = useState<'' | 'tahrir' | 'chiqar'>('')
+  const [sabab, setSabab] = useState('')
+  return (
+    <article className="yk-k yk-koord">
+      <div className="yk-koord-b">
+        <span className="yk-foto">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {k.surat && <img src={`/api/yetakchi/koordinator/${k.id}`} alt="" loading="lazy" />}
+        </span>
+        <div>
+          <small>{k.nom}{k.post !== 'yonalish' && k.fakultet ? `, ${k.fakultet}` : ''}</small>
+          <h3>{k.ism}</h3>
+          <p>{[k.kurs, k.talim].filter(Boolean).join(', ') || k.tur}</p>
+          <p>Guvohnoma: {k.raqam}</p>
+          {!k.saytda && <p>Saytda ko‘rsatishga rozilik bermagan</p>}
+          {k.kutmoqda && <span className="yk-n sariq">{k.kutmoqda}</span>}
+        </div>
+      </div>
+      {!o && (
+        <div className="yk-tugmalar">
+          <button type="button" className="yk-t is-kich" onClick={() => setO('tahrir')}>Tahrirlash</button>
+          {!k.kutmoqda && <button type="button" className="yk-t is-oq is-kich" onClick={() => setO('chiqar')}>Tarkibdan chiqarish</button>}
+        </div>
+      )}
+      {o === 'tahrir' && (
+        <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => koordinatorSaqla(k.id, fd), () => setO('')))}>
+          <h4 className="is-keng">Darhol saqlanadi</h4>
+          <M t="Kursi">
+            <select name="kurs" defaultValue={k.kurs}>
+              <option value="">Ko‘rsatilmagan</option>
+              {k.kurs && !kurslar.some((g) => g.l.includes(k.kurs)) && <option>{k.kurs}</option>}
+              {kurslar.map((g) => <optgroup key={g.t} label={g.t}>{g.l.map((x) => <option key={x}>{x}</option>)}</optgroup>)}
+            </select>
+          </M>
+          <M t="Ta’lim yo‘nalishi"><input name="talim" defaultValue={k.talim} maxLength={100} /></M>
+          <h4 className="is-keng">Kengash tasdig‘i bilan o‘zgaradi</h4>
+          <Ism f={k.familiya} i={k.ismi} o={k.otasi} />
+          {k.post !== 'fakultet' && (
+            <M t="Yo‘nalishi">
+              <select name="yonalish" defaultValue={k.yonalish}>{[...new Set([k.yonalish, ...yonalishlar])].map((x) => <option key={x}>{x}</option>)}</select>
+            </M>
+          )}
+          {k.post !== 'yonalish' && <M t="Fakulteti"><input name="fakultet" defaultValue={k.fakultet} maxLength={60} required /></M>}
+          <M t="Yangi surat"><input name="surat" type="file" accept="image/jpeg,image/png,image/webp" /></M>
+          <div className="is-keng yk-oxir">
+            <button type="submit" className="yk-t" disabled={pending}>{pending ? 'Saqlanmoqda…' : 'Saqlash'}</button>
+            <button type="button" className="yk-t is-oq" onClick={() => setO('')}>Bekor qilish</button>
+          </div>
+        </form>
+      )}
+      {o === 'chiqar' && (
+        <div className="yk-f">
+          <label htmlFor={`s${k.id}`}>Sababi</label>
+          <textarea id={`s${k.id}`} rows={2} maxLength={500} value={sabab} onChange={(e) => setSabab(e.target.value)} />
+          <small>Kengash tasdiqlagach, guvohnomasi bekor qilinadi va o‘ziga xabar boradi.</small>
+          <div className="yk-oxir">
+            <button type="button" className="yk-t is-kich" disabled={pending} onClick={() => bajar(() => koordinatorChiqar(k.id, sabab), () => setO(''))}>So‘rov yuborish</button>
+            <button type="button" className="yk-t is-oq is-kich" onClick={() => setO('')}>Bekor qilish</button>
+          </div>
+        </div>
+      )}
+      {xabar}
+    </article>
+  )
+}
+
+export function Nusxa({ matn, t }: { matn: string; t: string }) {
+  const [ok, setOk] = useState(false)
+  return <button type="button" className="yk-t" onClick={() => navigator.clipboard.writeText(matn).then(() => setOk(true), () => setOk(false))}>{ok ? 'Havola nusxalandi' : t}</button>
+}

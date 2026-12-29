@@ -1,0 +1,18 @@
+const D = {
+  umumiy: 'M4 11l8-7 8 7v9H4z',
+  azolar: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 6.6M18 14.4c2.1.8 3.5 2.8 3.5 5.6',
+  xabarlar: 'M4 5h16v11H9l-5 4z',
+  murojaatlar: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  elon: 'M4 10v4h3l8 4V6l-8 4zM18.5 9.5a4 4 0 010 5',
+  koordinatorlar: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
+  bosqichlar: 'M5 20V11M12 20V4M19 20v-6',
+  malumotlarim: 'M12 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM5 20c0-3.8 3-6 7-6s7 2.2 7 6',
+  sozlamalar: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+  boshqa: 'M5 12h.01M12 12h.01M19 12h.01',
+} as const
+export type BelgiNomi = keyof typeof D
+export const Belgi = ({ n }: { n: BelgiNomi }) => (
+  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth={n === 'boshqa' ? 3 : 1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={D[n]} />
+  </svg>
+)

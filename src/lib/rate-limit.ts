@@ -52,6 +52,10 @@ const CHEGARA = {
   kabinet: [20, 5_000], // kabinetga parol bilan kirish
   'kabinet-hisob': [10, 20_000], // bitta login va manzil juftligi; sutkalik chegara bazada (lib/kabinet/sessiya.ts)
   yutuq: [30, 5_000], // kabinetdagi amallar, hisob bo‘yicha
+  'yetakchi-yozish': [120, 10_000], // yetakchining xabarlari, hisob bo‘yicha
+  'yetakchi-yangi': [40, 5_000], // yetakchi o‘zi boshlagan yangi yozishmalar
+  'yetakchi-tahrir': [30, 3_000], // kabinetda ma’lumot o‘zgartirish
+  'azo-yetakchiga': [40, 10_000], // a’zoning yetakchiga xabarlari
   'xodim-kirish': [15, 2_000], // panelga kirish va parolni tiklash
 } as const
 

@@ -1,0 +1,123 @@
+'use server'
+
+import { sql } from '@payloadcms/db-postgres'
+import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
+
+import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
+import { bugunSana } from '@/lib/guvohnoma/muddat'
+import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
+import { logError } from '@/lib/log-error'
+import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+import { drizzle } from '@/lib/tgchat/yozish'
+import { birIsm, type Farq, ottYozuvi } from '@/lib/yetakchi/malumot'
+import type { LeaderRequest, Officer } from '@/payload-types'
+
+import { getPayloadClient, getUser } from './auth'
+import { isId, str } from './guard'
+import { bekorQil } from './officer-actions'
+
+type R = { ok: boolean; message: string }
+const xato = (message: string): R => ({ ok: false, message })
+const RUXSAT = xato('Bu amal faqat administratorga ruxsat etilgan.')
+const KENGASH = '/(frontend)/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/[slug]/yoshlar-kengashi'
+const idOl = (x: number | { id: number } | null | undefined) => (x && typeof x === 'object' ? x.id : (x ?? null))
+const refresh = () => {
+  revalidatePath('/boshqaruv/yetakchi-kabinetlari')
+  revalidatePath(KENGASH, 'page')
+}
+const kalit = (s: string | null | undefined) => (s ?? '').toLocaleLowerCase('uz').replace(/fakulteti/g, '').replace(/[^\p{L}\p{N}]/gu, '')
+
+/** So‘rovni bitta amal bilan band qiladi: ikki administrator bir vaqtda qaror qilmaydi */
+async function band(id: number, status: 'qabul' | 'rad', by: string, answer: string | null): Promise<boolean> {
+  const r = await (await drizzle()).execute(sql`UPDATE "leader_requests" SET "status" = ${status}::"enum_leader_requests_status", "decided_by" = ${by}, "decided_at" = now(), "answer" = ${answer}, "updated_at" = now() WHERE "id" = ${id} AND "status" = 'kutmoqda' RETURNING "id"`)
+  return r.rows.length > 0
+}
+const ochib = (id: number) => drizzle().then((d) => d.execute(sql`UPDATE "leader_requests" SET "status" = 'kutmoqda', "decided_by" = NULL, "decided_at" = NULL WHERE "id" = ${id}`))
+
+/** Yangi ma’lumot bilan shu o‘rin boshqa amaldagi guvohnoma bilan band bo‘lib qolmaydimi */
+async function orinEgasi(o: Officer, y: Partial<Officer>): Promise<string | null> {
+  const n = { ...o, ...y }
+  const r = await (await getPayloadClient()).find({ collection: 'officers', where: { and: [{ id: { not_equals: o.id } }, { place: { equals: n.place } }, { post: { equals: n.post } }, { status: { equals: 'qabul' } }] }, limit: 300, depth: 0, pagination: false, overrideAccess: true })
+  const b = r.docs.find((x) => guvohnomaHolati(x, bugunSana()) === 'haqiqiy' && kalit(x.unit) === kalit(n.unit))
+  return b ? `${b.name}, ${b.certNo}` : null
+}
+
+export async function sorovTasdiq(id: number): Promise<R> {
+  const user = await getUser()
+  if (user?.role !== 'admin') return RUXSAT
+  if (!isId(id)) return xato('Noto‘g‘ri so‘rov.')
+  const payload = await getPayloadClient()
+  const s = (await payload.findByID({ collection: 'leader-requests', id, depth: 0, overrideAccess: true, disableErrors: true })) as LeaderRequest | null
+  const target = idOl(s?.target)
+  const o = target ? await payload.findByID({ collection: 'officers', id: target, depth: 0, overrideAccess: true, disableErrors: true }) : null
+  if (!s || s.status !== 'kutmoqda') return xato('So‘rov allaqachon ko‘rib chiqilgan.')
+  if (!o?.certNo || guvohnomaHolati(o, bugunSana()) !== 'haqiqiy') return xato('Guvohnomasi amalda emas. So‘rovni rad eting.')
+  const f = (Array.isArray(s.data) ? s.data : []) as Farq[]
+  const yangi: Partial<Officer> = {}
+  if (s.kind === 'yetakchi' || s.kind === 'koordinator') {
+    // faqat shu maydonlar: bazadagi yozuvda boshqa kalit bo‘lsa ham qo‘llanmaydi
+    const mumkin = s.kind === 'yetakchi' ? ['lastName', 'firstName', 'patronymic', 'place'] : ['lastName', 'firstName', 'patronymic', 'direction', 'faculty']
+    for (const x of f) if (mumkin.includes(x.k)) Object.assign(yangi, { [x.k]: x.yangi || null })
+    if (yangi.place && !(await kengashOttlari()).includes(yangi.place)) return xato('Bunday oliy ta’lim tashkiloti ro‘yxatda yo‘q.')
+    const n = { ...o, ...yangi }
+    yangi.name = [n.lastName, n.firstName, n.patronymic].filter(Boolean).join(' ')
+    if (s.kind === 'koordinator') yangi.unit = o.post === 'yonalish' ? n.direction : o.post === 'fakultet' ? n.faculty : [n.direction, n.faculty].filter(Boolean).join(', ')
+    if (s.photo) yangi.photo = idOl(s.photo)
+    const kim = await orinEgasi(o, yangi)
+    if (kim) return xato(`Bu o‘rinda amaldagi guvohnoma bor: ${kim}. Avval uni bekor qiling.`)
+  }
+  if (!(await band(id, 'qabul', user.name, null))) return xato('So‘rov allaqachon ko‘rib chiqilgan.')
+  try {
+    const chat = idOl(o.tgChat)
+    if (s.kind === 'chiqarish') {
+      const r = await bekorQil(o.id, true)
+      if (!r.ok) return (await ochib(id), r)
+    } else if (s.kind === 'biriktirish') {
+      const ott = await ottYozuvi(o.place)
+      if (!ott) return (await ochib(id), xato('Saytda bu oliy ta’lim tashkiloti yozuvi topilmadi.'))
+      if (!birIsm(ott.leader?.name ?? '', o.name)) {
+        // avvalgi yetakchining ma’lumoti jurnalda qoladi, sahifa yangi yetakchi nomida bo‘sh ochiladi
+        await payload.update({ collection: 'leader-requests', id, data: { data: [...f, { k: 'avvalgi', t: 'Avvalgi yozuv', eski: JSON.stringify({ ...ott.leader, img: idOl(ott.leader?.img as number | { id: number } | null) }), yangi: '' }] }, overrideAccess: true })
+        const [y, m, k] = o.appointedAt.split('-')
+        await payload.update({ collection: 'otts', id: ott.id, locale: 'uz', data: { leader: { name: o.name, slug: null, img: null, role: o.course || null, spec: o.major || null, phone: null, email: null, telegram: null, instagram: null, facebook: null, about: null, elected: `${k}.${m}.${y}`, members: null, reception: null, achievements: [] } }, overrideAccess: true })
+      }
+      if (chat) after(() => xabarBer(chat, 'Saytdagi yetakchi sahifasi Sizga biriktirildi. Uni kabinetingizdagi “Ma’lumotlarim” bo‘limida to‘ldiring.'))
+    } else {
+      await payload.update({ collection: 'officers', id: o.id, data: yangi, overrideAccess: true })
+      // saytdagi sahifada shu odam turgan bo‘lsa, ismi u yerda ham yangilanadi
+      if (s.kind === 'yetakchi' && yangi.name !== o.name && !yangi.place) {
+        const ott = await ottYozuvi(o.place)
+        if (ott && birIsm(ott.leader?.name ?? '', o.name)) await payload.update({ collection: 'otts', id: ott.id, locale: 'uz', data: { leader: { ...ott.leader, img: idOl(ott.leader?.img as number | { id: number } | null), name: yangi.name } }, overrideAccess: true })
+      }
+      if (chat)
+        after(async () => {
+          await guvohnomaOchir(chat, o.certNo!, 'yangilandi')
+          await guvohnomaYubor(o.id, 'Ma’lumotlaringiz yangilandi. Guvohnoma raqamingiz o‘zgarmadi.', 'rahbar')
+        })
+    }
+    refresh()
+    return { ok: true, message: 'So‘rov tasdiqlandi' }
+  } catch (e) {
+    logError('yetakchi-sorov', e)
+    await ochib(id).catch(() => null)
+    return xato('Bajarib bo‘lmadi. Qayta urinib ko‘ring.')
+  }
+}
+
+export async function sorovRad(id: number, sababIn: string): Promise<R> {
+  const user = await getUser()
+  if (user?.role !== 'admin') return RUXSAT
+  const sabab = str(sababIn, 300).replace(/\s+/g, ' ').trim()
+  if (!isId(id)) return xato('Noto‘g‘ri so‘rov.')
+  if (sabab.length < 5) return xato('Sababini yozing: u yetakchiga yuboriladi.')
+  const payload = await getPayloadClient()
+  const s = await payload.findByID({ collection: 'leader-requests', id, depth: 1, overrideAccess: true, disableErrors: true })
+  if (!s || !(await band(id, 'rad', user.name, sabab))) return xato('So‘rov allaqachon ko‘rib chiqilgan.')
+  const photo = idOl(s.photo)
+  if (photo) await payload.delete({ collection: 'membership-photos', id: photo, overrideAccess: true }).catch(() => null)
+  const chat = s.leader && typeof s.leader === 'object' ? idOl(s.leader.tgChat) : null
+  if (chat) after(() => xabarBer(chat, `So‘rovingiz rad etildi: ${s.targetName}.\nSababi: ${sabab.replace(/\.$/, '')}.`))
+  refresh()
+  return { ok: true, message: 'So‘rov rad etildi' }
+}

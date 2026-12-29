@@ -1,0 +1,73 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect } from 'react'
+
+import { Belgi, type BelgiNomi } from './belgi'
+
+type Son = { xabar: number; murojaat: number; koordinator: number; bosqich: number }
+const L: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
+  { y: '', t: 'Umumiy', b: 'umumiy' },
+  { y: '/azolar', t: 'A’zolar', b: 'azolar' },
+  { y: '/xabarlar', t: 'Xabarlar', b: 'xabarlar', n: 'xabar' },
+  { y: '/murojaatlar', t: 'Murojaatlar', b: 'murojaatlar', n: 'murojaat' },
+  { y: '/elon', t: 'E’lon yuborish', b: 'elon' },
+  { y: '/koordinatorlar', t: 'Koordinatorlar', b: 'koordinatorlar', n: 'koordinator' },
+  { y: '/bosqichlar', t: 'Bosqich arizalari', b: 'bosqichlar', n: 'bosqich' },
+  { y: '/malumotlarim', t: 'Ma’lumotlarim', b: 'malumotlarim' },
+  { y: '/sozlamalar', t: 'Sozlamalar', b: 'sozlamalar' },
+]
+const PASTKI = 4
+
+/** Chapdagi menyu; telefonda pastki qator va “Boshqa” ro‘yxati */
+export function Yon({ asos, ism, ott, surat, n }: { asos: string; ism: string; ott: string; surat: string; n: Son }) {
+  const p = usePathname()
+  const router = useRouter()
+  // oyna ochiq turganda yangi xabarlar soni o‘zi yangilanadi; ko‘rinmayotgan oyna serverni band qilmaydi
+  useEffect(() => {
+    const t = setInterval(() => document.visibilityState === 'visible' && router.refresh(), 30_000)
+    return () => clearInterval(t)
+  }, [router])
+  const on = (y: string) => (y ? p.startsWith(`${asos}${y}`) : p === asos)
+  const band = (x: (typeof L)[number]) => (
+    <Link key={x.y} href={`${asos}${x.y}`} aria-current={on(x.y) ? 'page' : undefined} prefetch={false}>
+      <Belgi n={x.b} />
+      <span>{x.t}</span>
+      {x.n && n[x.n] > 0 && <em>{n[x.n]}</em>}
+    </Link>
+  )
+  const qolgan = L.slice(PASTKI)
+  return (
+    <>
+      <aside className="yk-yon">
+        <Link href="/uz" className="yk-logo" aria-label="Saytga o‘tish">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/img/logo-uz.webp" width={124} height={56} alt="" />
+        </Link>
+        <nav aria-label="Kabinet bo‘limlari">{L.map(band)}</nav>
+        <Link href={`${asos}/malumotlarim`} className="yk-men" prefetch={false}>
+          <span className="yk-rasm">
+            {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy surat, umumiy rasm keshiga tushmasin */}
+            {surat && <img src={surat} alt="" />}
+          </span>
+          <span>
+            <b>{ism}</b>
+            <small>{ott}</small>
+          </span>
+        </Link>
+      </aside>
+      <nav className="yk-past" aria-label="Kabinet bo‘limlari">
+        {L.slice(0, PASTKI).map(band)}
+        <details key={p}>
+          <summary aria-current={qolgan.some((x) => on(x.y)) ? 'page' : undefined}>
+            <Belgi n="boshqa" />
+            <span>Boshqa</span>
+            {n.koordinator + n.bosqich > 0 && <em>{n.koordinator + n.bosqich}</em>}
+          </summary>
+          <div>{qolgan.map(band)}</div>
+        </details>
+      </nav>
+    </>
+  )
+}

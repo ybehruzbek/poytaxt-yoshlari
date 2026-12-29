@@ -18,6 +18,7 @@ import { AppealFiles, Appeals } from './collections/Appeals'
 import { CertCounters, MembershipPhotos, Memberships } from './collections/Memberships'
 import { LevelRequests } from './collections/LevelRequests'
 import { Officers } from './collections/Officers'
+import { LeaderMessages, LeaderPosts, LeaderRequests, LeaderThreads } from './collections/YetakchiKabineti'
 import { Achievements } from './collections/Achievements'
 import { Volunteers } from './collections/Volunteers'
 import { Authors } from './collections/Authors'
@@ -127,6 +128,10 @@ export default buildConfig({
     TgGroups,
     TgNotices, TgLinks,
     TgReplies,
+    LeaderThreads,
+    LeaderMessages,
+    LeaderPosts,
+    LeaderRequests,
     Volunteers,
     Achievements,
     TextErrors,

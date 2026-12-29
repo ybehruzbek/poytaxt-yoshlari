@@ -19,7 +19,7 @@ async function profil() {
       'O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti.\n\nBu yerda ariza va murojaatingiz uchun tasdiqlash kodi hamda a’zolik guvohnomangizni olasiz, murojaatingizga Kengash xodimlaridan javob olasiz.\n\nRasmiy sayt: yoshkent.uz',
   })
   await tg('setMyShortDescription', { short_description: 'Yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti. Sayt: yoshkent.uz' })
-  await tg('setMyCommands', { commands: [{ command: 'kabinet', description: 'Shaxsiy kabinetim' }, { command: 'bosqich', description: 'Mening a’zolik bosqichim' }, { command: 'start', description: 'Botni ishga tushirish' }] })
+  await tg('setMyCommands', { commands: [{ command: 'kabinet', description: 'Shaxsiy kabinetim' }, { command: 'yetakchim', description: 'Yoshlar yetakchimga yozish' }, { command: 'bosqich', description: 'Mening a’zolik bosqichim' }, { command: 'start', description: 'Botni ishga tushirish' }] })
 }
 
 /** Serverda webhook o‘rnatiladi; lokalda (https yo‘q) xabarlar so‘rab olinadi */
@@ -28,7 +28,7 @@ export async function botniUla(): Promise<void> {
   if (!botYoqilgan() || g.__tgChat) return
   g.__tgChat = true
   void profil().catch((e) => logError('telegram-profil', e))
-  const allowed_updates = ['message', 'my_chat_member', 'chat_join_request']
+  const allowed_updates = ['message', 'callback_query', 'my_chat_member', 'chat_join_request']
   if (SITE.startsWith('https://')) {
     for (let i = 0; i < 5; i++) {
       try {

@@ -102,7 +102,7 @@ export const Appeals: CollectionConfig = {
       fields: [
         { name: 'name', label: 'Ism-familiya', type: 'text', required: true },
         { name: 'phone', label: 'Telefon', type: 'text', required: true },
-        { name: 'email', label: 'Elektron pochta', type: 'email', required: true },
+        { name: 'email', label: 'Elektron pochta', type: 'email' },
       ],
     },
     { name: 'message', label: 'Xabar', type: 'textarea', required: true },

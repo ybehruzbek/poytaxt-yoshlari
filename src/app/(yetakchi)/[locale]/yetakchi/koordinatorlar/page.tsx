@@ -1,0 +1,48 @@
+import type { Metadata } from 'next'
+
+import { Koordinatorlar } from '@/components/guvohnoma/Koordinatorlar'
+import { Bosh } from '@/components/yetakchi/Qism'
+import { KoordinatorTahrir, Nusxa } from '@/components/yetakchi/Tahrir'
+import { KURSLAR, YONALISHLAR } from '@/lib/guvohnoma/kengash-nomi'
+import { koribChiqilganlar, kutayotganlar } from '@/lib/guvohnoma/rahbar'
+import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { SITE } from '@/lib/seo'
+import { koordinatorlarim } from '@/lib/yetakchi/sorov'
+
+import '@/app/(frontend)/guvohnoma.css'
+
+export const metadata: Metadata = { title: 'Koordinatorlar' }
+
+export default async function KoordinatorlarSahifa() {
+  const y = await sessiyaYetakchisi()
+  if (!y) return null
+  const [yangi, tarkib, korilgan] = await Promise.all([kutayotganlar(y.place), koordinatorlarim(y), koribChiqilganlar(y.place)])
+  const boshqa = korilgan.filter((x) => !x.yaxshi)
+  return (
+    <>
+      <Bosh t="Koordinatorlar" izoh="Tashkilotingiz yoshlar kengashi tarkibi">
+        <Nusxa matn={`${SITE}/uz/boglanish/yetakchi-guvohnomasi`} t="Koordinator taklif qilish" />
+      </Bosh>
+      {yangi.length > 0 && (
+        <section className="yk-qism">
+          <h2>Yangi arizalar</h2>
+          <Koordinatorlar arizalar={yangi} />
+        </section>
+      )}
+      <section className="yk-qism">
+        {yangi.length > 0 && <h2>Tarkib</h2>}
+        {tarkib.length ? (
+          <div className="yk-koordlar">{tarkib.map((k) => <KoordinatorTahrir key={k.id} k={k} yonalishlar={YONALISHLAR} kurslar={KURSLAR} />)}</div>
+        ) : (
+          <p className="yk-k">Hali koordinator yo‘q. “Koordinator taklif qilish” tugmasi ariza havolasini nusxalaydi, uni nomzodga yuboring.</p>
+        )}
+      </section>
+      {boshqa.length > 0 && (
+        <section className="yk-k">
+          <h2>Kengashdagi va yakunlangan arizalar</h2>
+          <ul className="yk-l">{boshqa.map((x) => <li key={x.id}><div><b>{x.name}</b><span>{x.tur}{x.asosiy ? `: ${x.asosiy}` : ''}</span></div><span className="yk-n">{x.holat}</span></li>)}</ul>
+        </section>
+      )}
+    </>
+  )
+}

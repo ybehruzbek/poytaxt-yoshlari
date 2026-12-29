@@ -1,0 +1,44 @@
+import type { Metadata } from 'next'
+
+import { Bosh } from '@/components/yetakchi/Qism'
+import { BiriktirishSorovi, IsmForma, SahifaForma, SuratForma } from '@/components/yetakchi/Tahrir'
+import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
+import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { sahifam } from '@/lib/yetakchi/malumot'
+import { kutayotganSorov, oxirgiJavob } from '@/lib/yetakchi/sorov'
+
+export const metadata: Metadata = { title: 'Ma’lumotlarim' }
+
+export default async function Malumotlarim(props: { params: Promise<{ locale: string }> }) {
+  const [{ locale }, y] = await Promise.all([props.params, sessiyaYetakchisi()])
+  if (!y) return null
+  const [s, ottlar, kut, javob] = await Promise.all([sahifam(y), kengashOttlari(), kutayotganSorov(y.id), oxirgiJavob(y.id)])
+  return (
+    <>
+      <Bosh t="Ma’lumotlarim" izoh="Saytdagi sahifangiz shu ma’lumotlardan tuziladi">
+        {s?.ozimniki && s.slug && <a className="yk-t is-oq" href={`/${locale}/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/${s.slug}`} target="_blank" rel="noopener noreferrer">Sahifamni ko‘rish</a>}
+      </Bosh>
+      {s?.ozimniki ? (
+        <div className="yk-2 is-tahrir">
+          <section className="yk-k">
+            <h2>Saqlansa, saytda darhol yangilanadi</h2>
+            <SahifaForma m={s.m} />
+          </section>
+          <section className="yk-k"><SuratForma src={s.surat} /></section>
+        </div>
+      ) : (
+        <section className="yk-k">
+          <h2>Saytdagi sahifa hali Sizga biriktirilmagan</h2>
+          <p>{s?.ism ? `Hozir ${y.place} sahifasida ${s.ism} ko‘rsatilgan.` : `${y.place} sahifasida yetakchi ko‘rsatilmagan.`} Kengash tasdiqlagach, sahifa Sizning nomingizga o‘tadi va uni shu yerda to‘ldirasiz.</p>
+          <BiriktirishSorovi kutmoqda={!!kut} />
+        </section>
+      )}
+      <section className="yk-k">
+        <h2>Kengash tasdig‘i bilan o‘zgaradi</h2>
+        <p>Bu ma’lumotlar guvohnomada yozilgan. Tasdiqlangach, yangilangan guvohnoma Telegramga yuboriladi.</p>
+        {javob && !kut && <p className={javob.status === 'qabul' ? 'yk-ok' : 'yk-xato'}>{javob.status === 'qabul' ? 'Oxirgi so‘rovingiz tasdiqlangan.' : `Oxirgi so‘rovingiz rad etilgan. Sababi: ${javob.answer ?? ''}`}</p>}
+        {kut ? <p className="yk-kut">So‘rovingiz Kengashda ko‘rib chiqilmoqda.</p> : <IsmForma key={y.updatedAt} f={y.lastName} i={y.firstName} o={y.patronymic ?? ''} ott={y.place} ottlar={ottlar} />}
+      </section>
+    </>
+  )
+}

@@ -2,8 +2,10 @@ import 'server-only'
 
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
+import { sql } from '@payloadcms/db-postgres'
 import { cookies } from 'next/headers'
 
+import { drizzle } from '@/lib/tgchat/yozish'
 import type { Officer } from '@/payload-types'
 
 import { amaldagi, yetakchiById } from './rahbar'
@@ -15,7 +17,7 @@ import { amaldagi, yetakchiById } from './rahbar'
  */
 const NOM = 'yetakchi'
 const KUN = 30
-const imzo = (m: Officer, tugash: number) => createHmac('sha256', process.env.PAYLOAD_SECRET ?? '').update(`yetakchi:${m.id}:${tugash}:${m.certToken}:${m.kabinetHash ?? ''}`).digest('base64url')
+const imzo = (m: Officer, tugash: number) => createHmac('sha256', process.env.PAYLOAD_SECRET ?? '').update(`yetakchi:${m.id}:${tugash}:${m.certToken}:${m.kabinetHash ?? ''}:${m.kabinetVer ?? 0}`).digest('base64url')
 
 export async function sessiyaOch(m: Officer): Promise<void> {
   if (!process.env.PAYLOAD_SECRET || !m.certToken) throw new Error('sessiya ochilmadi')
@@ -23,7 +25,6 @@ export async function sessiyaOch(m: Officer): Promise<void> {
   ;(await cookies()).set(NOM, `${m.id}.${tugash}.${imzo(m, tugash)}`, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: KUN * 86_400 })
 }
 
-export const sessiyaYop = async () => void (await cookies()).delete(NOM)
 
 export async function sessiyaYetakchisi(): Promise<Officer | null> {
   const x = /^(\d{1,9})\.(\d{10})\.([\w-]{43})$/.exec((await cookies()).get(NOM)?.value ?? '')
@@ -32,6 +33,13 @@ export async function sessiyaYetakchisi(): Promise<Officer | null> {
   if (!m?.certToken || !amaldagi(m)) return null
   const k = imzo(m, Number(x[2]))
   return timingSafeEqual(Buffer.from(k), Buffer.from(x[3])) ? m : null
+}
+
+/** Chiqish: cookie nusxasi boshqa joyda qolgan bo‘lsa ham ochilmaydi */
+export async function sessiyaYop(): Promise<void> {
+  const m = await sessiyaYetakchisi()
+  if (m) await (await drizzle()).execute(sql`UPDATE "officers" SET "kabinet_ver" = COALESCE("kabinet_ver", 0) + 1 WHERE "id" = ${m.id}`)
+  ;(await cookies()).delete(NOM)
 }
 
 /** Oxirgi 10 daqiqada kirilgan sessiya (parol yoki Telegram bilan). Faqat sessiyaYetakchisi() tasdiqlagandan keyin ishonchli: muddat imzolangan. */

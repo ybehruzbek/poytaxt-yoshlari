@@ -1,0 +1,224 @@
+import 'server-only'
+
+import { sql } from '@payloadcms/db-postgres'
+
+import { APPEAL_TYPES } from '@/collections/Appeals'
+import { darajaNomi } from '@/lib/guvohnoma/daraja'
+import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
+import { logError } from '@/lib/log-error'
+import { SITE } from '@/lib/seo'
+import { botYoqilgan, tg, TgXato } from '@/lib/tgchat/api'
+import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { kalitYop } from '@/lib/tgchat/yop'
+import { db, drizzle } from '@/lib/tgchat/yozish'
+import type { LeaderMessage, LeaderThread, Membership, Officer, TgChat } from '@/payload-types'
+
+import { yetakchiChati } from './azolar'
+
+/**
+ * Yetakchi va a’zo o‘rtasidagi yozishma. Ikkalasi ham telefon raqamini ko‘rmaydi: xabarni bot yetkazadi.
+ * Suhbat Kengashning o‘z yozishmalaridan (tg-messages) alohida turadi.
+ */
+export type Mavzu = NonNullable<LeaderThread['topic']>
+export type Fayl = { id: string; nom?: string; tur: NonNullable<LeaderMessage['fileKind']> }
+export type Mazmun = { text: string; fayl?: Fayl; yangiFayl?: { data: Buffer; nom: string; mime: string; rasm: boolean } }
+export const MATN_MAX = 3000
+export const mavzuNomi = (t: unknown) => APPEAL_TYPES.find((x) => x.value === t)?.label ?? 'Murojaat'
+
+const xavfsiz = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)
+const idOl = (x: number | { id: number } | null | undefined) => (x && typeof x === 'object' ? x.id : (x ?? null))
+export const kabinetManzili = (t: Pick<LeaderThread, 'id' | 'kind'>) => `${SITE}/uz/yetakchi/${t.kind === 'murojaat' ? 'murojaatlar' : 'xabarlar'}/${t.id}`
+
+/** Suhbat shu yetakchiga ko‘rinadimi: murojaat — OTT bo‘yicha, yozishma — faqat o‘ziniki */
+const meniki = (t: LeaderThread, y: Officer) => t.place === y.place && (t.kind === 'murojaat' || idOl(t.leaderChat) === yetakchiChati(y))
+
+export async function suhbatTop(y: Officer, id: number): Promise<LeaderThread | null> {
+  if (!Number.isSafeInteger(id) || id < 1) return null
+  const t = await (await db()).findByID({ collection: 'leader-threads', id, depth: 1, overrideAccess: true, disableErrors: true })
+  return t && meniki(t, y) ? t : null
+}
+
+type Yozuv = { dir: LeaderMessage['dir']; m: Mazmun; key?: string }
+/** Xabarni bazaga yozadi. Shu Telegram xabari allaqachon yozilgan bo‘lsa — null */
+async function yoz(t: LeaderThread, { dir, m, key }: Yozuv): Promise<LeaderMessage | null> {
+  const payload = await db()
+  if (key && (await payload.count({ collection: 'leader-messages', where: { key: { equals: key } }, overrideAccess: true })).totalDocs) return null
+  const text = kalitYop(m.text).slice(0, MATN_MAX)
+  const x = await payload.create({ collection: 'leader-messages', data: { thread: t.id, dir, text, fileId: m.fayl?.id, fileName: m.fayl?.nom?.slice(0, 200) ?? m.yangiFayl?.nom, fileKind: m.fayl?.tur ?? (m.yangiFayl ? (m.yangiFayl.rasm ? 'rasm' : 'fayl') : undefined), key }, overrideAccess: true })
+  if (dir === 'tizim') return x
+  const qisqa = (text || x.fileName || 'Fayl').replace(/\s+/g, ' ').slice(0, 160)
+  // bitta amal: bir paytda kelgan xabarlarda hisob yo‘qolmaydi. Yetakchi javob bersa, murojaat “ko‘rib chiqilmoqda”ga o‘tadi
+  await (await drizzle()).execute(
+    dir === 'azo'
+      ? sql`UPDATE "leader_threads" SET "unread" = COALESCE("unread", 0) + 1, "last_text" = ${qisqa}, "last_dir" = ${dir}, "last_at" = now(), "updated_at" = now(), "status" = CASE WHEN "status" = 'yopildi' THEN 'jarayonda'::"enum_leader_threads_status" ELSE "status" END WHERE "id" = ${t.id}`
+      : sql`UPDATE "leader_threads" SET "unread" = 0, "last_text" = ${qisqa}, "last_dir" = ${dir}, "last_at" = now(), "updated_at" = now(), "status" = CASE WHEN "status" = 'yangi' THEN 'jarayonda'::"enum_leader_threads_status" ELSE "status" END WHERE "id" = ${t.id}`,
+  )
+  return x
+}
+
+type Tugma = { text: string; callback_data?: string; url?: string; web_app?: { url: string } }
+/** Kabinetning kerakli joyi Telegram ichida ochiladi (Mini App faqat https’da ishlaydi; lokalda oddiy havola) */
+export const kabinetTugmasi = (text: string, url = `${SITE}/uz/yetakchi`): Tugma => (url.startsWith('https://') ? { text, web_app: { url } } : { text, url })
+type Yuborilgan = { message_id: number; document?: { file_id: string }; photo?: { file_id: string }[] }
+const AMAL = { rasm: ['sendPhoto', 'photo'], fayl: ['sendDocument', 'document'], ovoz: ['sendVoice', 'voice'], video: ['sendVideo', 'video'] } as const
+
+/** Bot orqali yetkazadi va narigi tomondagi nusxaning raqamini yozib qo‘yadi: unga yozilgan javob shu suhbatga tushadi */
+async function yetkaz(chat: TgChat, x: LeaderMessage, bosh: string, oxir: string, m: Mazmun, tugmalar: Tugma[]): Promise<boolean> {
+  const payload = await db()
+  if (!botYoqilgan() || chat.blocked) {
+    await payload.update({ collection: 'leader-messages', id: x.id, data: { failed: true }, overrideAccess: true })
+    return false
+  }
+  const html = (max: number) => [bosh, xavfsiz(m.text.length > max ? `${m.text.slice(0, max)}…` : m.text), oxir].filter(Boolean).join('\n\n')
+  const reply_markup = tugmalar.length ? { inline_keyboard: tugmalar.map((t) => [t]) } : undefined
+  try {
+    let r: Yuborilgan
+    if (m.yangiFayl) {
+      const fd = new FormData()
+      fd.set('chat_id', chat.chatId)
+      fd.set('caption', html(700))
+      fd.set('parse_mode', 'HTML')
+      if (reply_markup) fd.set('reply_markup', JSON.stringify(reply_markup))
+      fd.set(m.yangiFayl.rasm ? 'photo' : 'document', new Blob([new Uint8Array(m.yangiFayl.data)], { type: m.yangiFayl.mime }), m.yangiFayl.nom)
+      r = await tg<Yuborilgan>(m.yangiFayl.rasm ? 'sendPhoto' : 'sendDocument', fd, 60_000)
+    } else if (m.fayl) {
+      const [amal, maydon] = AMAL[m.fayl.tur]
+      r = await tg<Yuborilgan>(amal, { chat_id: chat.chatId, [maydon]: m.fayl.id, caption: html(700), parse_mode: 'HTML', reply_markup })
+    } else r = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text: html(MATN_MAX), parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup })
+    await payload.update({ collection: 'leader-messages', id: x.id, data: { copy: `${chat.chatId}:${r.message_id}`, ...(m.yangiFayl ? { fileId: r.photo?.at(-1)?.file_id ?? r.document?.file_id } : {}) }, overrideAccess: true })
+    return true
+  } catch (e) {
+    logError('yetakchi-xabar', e)
+    await payload.update({ collection: 'leader-messages', id: x.id, data: { failed: true }, overrideAccess: true })
+    if (e instanceof TgXato && e.kod === 403) await payload.update({ collection: 'tg-chats', id: chat.id, data: { blocked: true }, overrideAccess: true }).catch(() => null)
+    return false
+  }
+}
+
+const chatOl = async (x: number | TgChat): Promise<TgChat | null> => (typeof x === 'object' ? x : (await db()).findByID({ collection: 'tg-chats', id: x, depth: 0, overrideAccess: true, disableErrors: true }))
+
+/** Yetakchi va a’zoning yagona yozishmasi: bo‘lmasa, ochiladi. Bir vaqtda ikki marta ochilmaydi (key yagona) */
+export async function yozishmaOch(y: Officer, a: Membership): Promise<LeaderThread | null> {
+  const [yc, ac] = [yetakchiChati(y), idOl(a.tgChat)]
+  if (!yc || !ac || yc === ac) return null
+  const payload = await db()
+  const key = `${yc}:${ac}`
+  const top = async () => (await payload.find({ collection: 'leader-threads', where: { key: { equals: key } }, limit: 1, depth: 1, pagination: false, overrideAccess: true })).docs[0] ?? null
+  const bor = await top()
+  if (bor) {
+    if (bor.place === y.place && bor.name === a.name && idOl(bor.member) === a.id) return bor
+    return payload.update({ collection: 'leader-threads', id: bor.id, data: { place: y.place, name: a.name, member: a.id }, depth: 1, overrideAccess: true })
+  }
+  try {
+    return await payload.create({ collection: 'leader-threads', data: { kind: 'xabar', place: y.place, leaderChat: yc, member: a.id, chat: ac, name: a.name, status: 'jarayonda', key }, depth: 1, overrideAccess: true })
+  } catch (e) {
+    const t = await top()
+    if (t) return t
+    throw e
+  }
+}
+
+/** A’zo yozdi: kabinetga tushadi va yetakchining Telegramiga boradi */
+export async function azoYozdi(t: LeaderThread, a: Membership, m: Mazmun, key: string): Promise<boolean> {
+  const x = await yoz(t, { dir: 'azo', m, key })
+  if (!x) return false
+  // murojaat yetakchi almashgandan keyin ham davom etadi: xabar OTTning hozirgi yetakchisiga boradi
+  const y = await amaldagiYetakchi(t.place)
+  const kimga = t.kind === 'murojaat' && y ? yetakchiChati(y) : idOl(t.leaderChat)
+  const chat = kimga ? await chatOl(kimga) : null
+  if (!chat) return true
+  const bosh = t.kind === 'murojaat' ? `<b>Murojaat: ${mavzuNomi(t.topic).toLowerCase()}</b>\n${xavfsiz(a.name)}` : `<b>Yangi xabar</b>\n${xavfsiz(a.name)}, bosqichi: ${darajaNomi(a.level)}`
+  await yetkaz(chat, x, bosh, '<i>Javob berish uchun shu xabarga javob (Reply) yozing.</i>', m, [kabinetTugmasi('Kabinetda ochish', kabinetManzili(t))])
+  return true
+}
+
+/** Yetakchi yozdi (kabinetda yoki botda): a’zoga bot yetkazadi */
+export async function yetakchiYozdi(y: Officer, t: LeaderThread, m: Mazmun, key?: string): Promise<{ ok: boolean; takror?: boolean }> {
+  const chat = await chatOl(t.chat)
+  if (!chat) return { ok: false }
+  const x = await yoz(t, { dir: 'yetakchi', m, key })
+  if (!x) return { ok: true, takror: true }
+  const kim = `<b>${xavfsiz(y.name)}, yoshlar yetakchisi</b>${t.kind === 'murojaat' ? '\nMurojaatingizga javob' : ''}`
+  return { ok: await yetkaz(chat, x, kim, '', m, [{ text: 'Javob yozish', callback_data: `y:t:${t.id}` }]) }
+}
+
+/** Yangi murojaat: a’zo botda turini tanlab yozadi */
+export async function murojaatOch(y: Officer, a: Membership, topic: Mavzu, m: Mazmun, key: string): Promise<LeaderThread | null> {
+  const [yc, ac] = [yetakchiChati(y), idOl(a.tgChat)]
+  if (!yc || !ac) return null
+  const payload = await db()
+  if ((await payload.count({ collection: 'leader-messages', where: { key: { equals: key } }, overrideAccess: true })).totalDocs) return null
+  const t = await payload.create({ collection: 'leader-threads', data: { kind: 'murojaat', place: y.place, leaderChat: yc, member: a.id, chat: ac, name: a.name, topic, status: 'yangi' }, depth: 1, overrideAccess: true })
+  await azoYozdi(t, a, m, key)
+  return t
+}
+
+export type SuhbatQator = { id: number; ism: string; azo: number | null; surat: boolean; oxirgi: string; men: boolean; vaqt: string; yangi: number; holat: LeaderThread['status']; mavzu: string }
+export async function suhbatlar(y: Officer, kind: LeaderThread['kind'], holat?: LeaderThread['status'], limit = 100): Promise<SuhbatQator[]> {
+  const yc = yetakchiChati(y)
+  if (kind === 'xabar' && !yc) return []
+  const r = await (await db()).find({
+    collection: 'leader-threads',
+    where: { and: [{ kind: { equals: kind } }, { place: { equals: y.place } }, ...(kind === 'xabar' ? [{ leaderChat: { equals: yc } }, { lastAt: { exists: true } }] : []), ...(holat ? [{ status: { equals: holat } }] : [])] },
+    sort: '-lastAt',
+    limit,
+    depth: 1,
+    pagination: false,
+    overrideAccess: true,
+  })
+  return r.docs.map((t) => {
+    const a = t.member && typeof t.member === 'object' ? t.member : null
+    return { id: t.id, ism: t.name, azo: a?.id ?? null, surat: !!a?.photo, oxirgi: t.lastText ?? '', men: t.lastDir === 'yetakchi', vaqt: t.lastAt ?? t.createdAt, yangi: t.unread ?? 0, holat: t.status, mavzu: mavzuNomi(t.topic) }
+  })
+}
+
+export async function xabarlar(thread: number, limit = 200): Promise<LeaderMessage[]> {
+  return (await (await db()).find({ collection: 'leader-messages', where: { thread: { equals: thread } }, sort: '-createdAt', limit, depth: 0, pagination: false, overrideAccess: true })).docs.reverse()
+}
+export const oqildi = async (id: number) => void (await (await drizzle()).execute(sql`UPDATE "leader_threads" SET "unread" = 0 WHERE "id" = ${id} AND COALESCE("unread", 0) > 0`))
+
+/** Menyudagi sonlar */
+export async function sonlar(y: Officer): Promise<{ xabar: number; murojaat: number; koordinator: number; bosqich: number }> {
+  const r = await (await drizzle()).execute(sql`SELECT
+    (SELECT count(*) FROM "leader_threads" WHERE "kind" = 'xabar' AND "leader_chat_id" = ${yetakchiChati(y) ?? 0} AND "place" = ${y.place} AND COALESCE("unread", 0) > 0) xabar,
+    (SELECT count(*) FROM "leader_threads" WHERE "kind" = 'murojaat' AND "place" = ${y.place} AND ("status" = 'yangi' OR (COALESCE("unread", 0) > 0 AND "status" <> 'yopildi'))) murojaat,
+    (SELECT count(*) FROM "officers" WHERE "place" = ${y.place} AND "status" = 'tavsiya' AND "post" IN ('fakultet', 'yonalish', 'fakyonalish')) koordinator,
+    (SELECT count(*) FROM "level_requests" WHERE "place" = ${y.place} AND "status" = 'tavsiya') bosqich`)
+  const x = r.rows[0] ?? {}
+  return { xabar: Number(x.xabar ?? 0), murojaat: Number(x.murojaat ?? 0), koordinator: Number(x.koordinator ?? 0), bosqich: Number(x.bosqich ?? 0) }
+}
+
+/** Murojaatni hal qilindi deb belgilash yoki qayta ochish; a’zoga xabar boradi */
+export async function holatQoy(y: Officer, t: LeaderThread, status: 'yopildi' | 'jarayonda'): Promise<boolean> {
+  const r = await (await drizzle()).execute(sql`UPDATE "leader_threads" SET "status" = ${status}::"enum_leader_threads_status", "unread" = 0, "updated_at" = now() WHERE "id" = ${t.id} AND "kind" = 'murojaat' AND "status" <> ${status}::"enum_leader_threads_status" AND "status" <> 'kengashda' RETURNING "id"`)
+  if (!r.rows.length) return false
+  await yoz(t, { dir: 'tizim', m: { text: status === 'yopildi' ? 'Murojaat hal qilindi deb belgilandi.' : 'Murojaat qayta ochildi.' } })
+  if (status === 'yopildi') await xabarBer(idOl(t.chat)!, `${mavzuNomi(t.topic)} bo‘yicha murojaatingiz ko‘rib chiqildi. Yoshlar yetakchisi: ${y.name}.\n\nSavolingiz qolgan bo‘lsa, uning javobi ostidagi “Javob yozish” tugmasini bosing.`)
+  return true
+}
+
+/** Kengashga uzatish: a’zoning o‘zi yozganlari paneldagi “Murojaatlar”ga tushadi, a’zoga aytiladi */
+export async function kengashga(y: Officer, t: LeaderThread, izoh: string): Promise<{ ok: boolean; message: string }> {
+  const payload = await db()
+  const a = t.member && typeof t.member === 'object' ? t.member : null
+  if (!a) return { ok: false, message: 'A’zoning yozuvi topilmadi.' }
+  // bitta amal bilan band qilinadi: tugma ikki marta bosilsa ham bitta murojaat ochiladi
+  const band = await (await drizzle()).execute(sql`UPDATE "leader_threads" SET "status" = 'kengashda', "unread" = 0, "updated_at" = now() WHERE "id" = ${t.id} AND "status" <> 'kengashda' RETURNING "id"`)
+  if (!band.rows.length) return { ok: false, message: 'Bu murojaat Kengashga allaqachon uzatilgan.' }
+  try {
+    const yozgan = (await xabarlar(t.id)).filter((x) => x.dir === 'azo' && x.text).slice(-15).map((x) => x.text)
+    const d = await payload.create({
+      collection: 'appeals',
+      data: { type: (t.topic ?? 'ariza') as never, status: 'yangi', name: a.name, phone: a.phone, email: a.email || undefined, tgChat: idOl(t.chat), message: yozgan.join('\n\n').slice(0, 5000) || 'Matn yozilmagan', note: `Yoshlar yetakchisi ${y.name} (${y.place}) uzatdi.${izoh ? `\nIzohi: ${izoh}` : ''}` },
+      overrideAccess: true,
+    })
+    await payload.update({ collection: 'leader-threads', id: t.id, data: { appeal: d.id }, overrideAccess: true })
+    await yoz(t, { dir: 'tizim', m: { text: `Kengashga uzatildi.${izoh ? ` Izoh: ${izoh}` : ''}` } })
+    await xabarBer(idOl(t.chat)!, `Murojaatingiz Toshkent shahar hududiy Kengashiga uzatildi. Javob shu yerda beriladi.\n\nUzatgan: ${y.name}, yoshlar yetakchisi.`)
+    return { ok: true, message: 'Murojaat Kengashga uzatildi.' }
+  } catch (e) {
+    logError('yetakchi-uzatish', e)
+    await payload.update({ collection: 'leader-threads', id: t.id, data: { status: t.status }, overrideAccess: true }).catch(() => null)
+    return { ok: false, message: 'Uzatib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
+  }
+}

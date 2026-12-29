@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { yetakchiByChat } from '@/lib/guvohnoma/rahbar'
 import type { TgChat } from '@/payload-types'
 
 import { BOSQICH_BUYRUQ, bosqichXabari } from './bosqich'
@@ -10,6 +11,7 @@ import { kodJonat, kodYubor, kutayotgan, raqamSora, tasdiqlanganmi } from './tas
 import { oziningRaqami, raqamYozilgan } from './telefon'
 import { tg } from './api'
 import { db, matnYubor, yoz } from './yozish'
+import { YETAKCHIM_BUYRUQ, yetakchimMenyu, yetakchimTugma, yetakchimXabari } from './yetakchim'
 import { xodimBuyrugi, xodimgaUla, xodimHuquqi, xodimKochdi } from './xodim'
 
 type User = { id: number; first_name?: string; last_name?: string; username?: string }
@@ -31,8 +33,9 @@ type Msg = {
   video_note?: Fayl
   contact?: { phone_number: string; first_name?: string; user_id?: number }
   location?: { latitude: number; longitude: number }
+  reply_to_message?: { message_id: number }
 }
-export type Update = { update_id: number; message?: Msg; my_chat_member?: { chat: GuruhChat; new_chat_member: { status: string; can_invite_users?: boolean; can_manage_topics?: boolean } }; chat_join_request?: { chat: GuruhChat; from: User } }
+export type Update = { update_id: number; message?: Msg; my_chat_member?: { chat: GuruhChat; new_chat_member: { status: string; can_invite_users?: boolean; can_manage_topics?: boolean } }; chat_join_request?: { chat: GuruhChat; from: User }; callback_query?: { id: string; from: User; data?: string; message?: { chat: GuruhChat } } }
 
 const GURUH = /^(super)?group$/
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
@@ -69,6 +72,13 @@ function kop(id: number) {
 
 /** Botga kelgan yangilanish: “Start”, xabar, fayl, botni bloklash. Yozishma faqat shaxsiy suhbatdan olinadi. */
 export async function kelgan(u: Update): Promise<void> {
+  // xabar ostidagi tugma: faqat shaxsiy suhbatda. Javob qaytmasa, tugma telefonda “aylanib” qoladi
+  if (u.callback_query) {
+    const c = u.callback_query
+    await tg('answerCallbackQuery', { callback_query_id: c.id }).catch(() => null)
+    if (c.message?.chat.type !== 'private' || !c.data?.startsWith('y:') || kop(c.from.id)) return
+    return yetakchimTugma(await suhbat(c.from), c.data.slice(0, 64))
+  }
   if (u.chat_join_request) return guruhSorovi(u.chat_join_request.chat, u.chat_join_request.from.id)
   const b = u.my_chat_member
   if (b && GURUH.test(b.chat.type)) return void (await Promise.all([guruhHuquqi(b.chat, b.new_chat_member), xodimHuquqi(b.chat, b.new_chat_member)]))
@@ -93,6 +103,7 @@ export async function kelgan(u: Update): Promise<void> {
   if (ortiqcha) return void (await matnYubor(chat, 'Xabarlar juda ko‘p. Iltimos, bir daqiqadan keyin davom eting: shu orada yozilganlari Kengashga yetib bormaydi.'))
 
   const start = /^\/start(?:\s+(\S+))?/.exec(m.text ?? '')
+  if (start?.[1] === 'yetakchim') return yetakchimMenyu(chat)
   if (start) {
     if (start[1] && (await kodYubor(start[1], chat))) return
     await matnYubor(
@@ -107,7 +118,8 @@ export async function kelgan(u: Update): Promise<void> {
   }
 
   if (BOSQICH_BUYRUQ.test(m.text ?? '')) return bosqichXabari(chat)
-  if (KABINET_BUYRUQ.test(m.text ?? '')) return kabinetXabari(chat)
+  if (YETAKCHIM_BUYRUQ.test(m.text ?? '')) return yetakchimMenyu(chat)
+  if (KABINET_BUYRUQ.test(m.text ?? '')) return (await yetakchiByChat(chat.id)) ? yetakchimMenyu(chat) : kabinetXabari(chat)
   if (PANEL_BUYRUQ.test(m.text ?? '')) return panelXabari(chat)
 
   if (m.contact) {
@@ -142,6 +154,8 @@ export async function kelgan(u: Update): Promise<void> {
     m.caption ??
     (m.contact ? `Kontakt: ${m.contact.first_name ?? ''} ${m.contact.phone_number}` : m.location ? `Joylashuv: ${m.location.latitude}, ${m.location.longitude}` : f ? '' : 'Bu turdagi xabar panelda ko‘rsatilmaydi.')
   const oldingi = (await (await db()).find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chat.id } }, { dir: { equals: 'in' } }] }, sort: '-createdAt', limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
+  // yoshlar yetakchisi bilan yozishma alohida turadi, Kengashning umumiy suhbatlariga tushmaydi
+  if (!m.contact && !m.location && (text || f) && (await yetakchimXabari(chat, { key: `${chat.chatId}:${m.message_id}`, javobga: m.reply_to_message ? `${chat.chatId}:${m.reply_to_message.message_id}` : undefined, m: { text: text.slice(0, 3000), ...(f && kind ? { fayl: { id: f.file_id, nom: f.file_name, tur: kind } } : {}) } }))) return
   const yangi = await yoz(chat.id, { dir: 'in', text: text.slice(0, 5000), fileId: f?.file_id, fileName: f?.file_name?.slice(0, 200), fileKind: kind, key: `${chat.chatId}:${m.message_id}` })
 
   // javob kutayotgan birinchi xabarga avtomatik tasdiq (12 soatda bir marta); botning o‘z xabarlari hisobga kirmaydi

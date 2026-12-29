@@ -10,7 +10,9 @@ import { sessiyaOch, sessiyaYangi, sessiyaYetakchisi, sessiyaYop } from '@/lib/g
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { initTekshir } from '@/lib/tgchat/panel'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
+import { db } from '@/lib/tgchat/yozish'
 
 /** Yetakchi sahifasiga kirish: Telegram hisobi tasdiqlangan, unga amaldagi yetakchi guvohnomasi bog‘langan bo‘lishi kerak */
 export async function yetakchiKirish(tgToken: string): Promise<{ ok: boolean; message: string }> {
@@ -29,19 +31,40 @@ export async function yetakchiKirish(tgToken: string): Promise<{ ok: boolean; me
   }
 }
 
+/** Botdagi “Kabinet” tugmasi: Telegram imzosi tekshiriladi, shu hisobga bog‘langan amaldagi yetakchi parolsiz kiradi */
+export async function yetakchiTelegram(init: string): Promise<{ ok: boolean; message: string }> {
+  if (typeof init !== 'string') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  if (rateLimited(clientIp(await headers()), 'telegram')) return { ok: false, message: 'Urinishlar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.' }
+  try {
+    const tgId = await initTekshir(init)
+    if (!tgId) return { ok: false, message: 'Kirish muddati tugagan. Oynani yoping va botdagi “Kabinet” tugmasini qayta bosing.' }
+    const c = (await (await db()).find({ collection: 'tg-chats', where: { chatId: { equals: tgId } }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
+    const m = c && (await yetakchiByChat(c.id))
+    if (!m) return { ok: false, message: 'Bu Telegram hisobiga yoshlar yetakchisining amaldagi guvohnomasi bog‘lanmagan.' }
+    await sessiyaOch(m)
+    return { ok: true, message: '' }
+  } catch (e) {
+    logError('yetakchi-telegram', e)
+    return { ok: false, message: 'Kirib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
+  }
+}
+
 /** Login (guvohnoma raqami) va parol bilan kirish */
 export async function yetakchiParol(login: string, parol: string): Promise<{ ok: boolean; message: string }> {
   if (typeof login !== 'string' || typeof parol !== 'string' || parol.length > 60) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const raqam = login.trim()
   const KOP = { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. 10 daqiqadan keyin qayta urinib ko‘ring yoki Telegram orqali kiring.' }
-  if (rateLimited(clientIp(await headers()), 'kabinet')) return KOP
-  if (!/^\d{4}-\d{1,8}$/.test(raqam)) return { ok: false, message: 'Login yoki parol noto‘g‘ri.' }
-  if (rateLimited(raqam, 'kabinet-hisob')) return KOP // bitta hisobga turli manzildan parol terib ko‘rishdan himoya
+  const manzil = clientIp(await headers())
+  const XATO = { ok: false, message: 'Login yoki parol noto‘g‘ri. Ko‘p marta xato yozgan bo‘lsangiz, Telegram orqali kiring.' }
+  if (rateLimited(manzil, 'kabinet')) return KOP
+  if (!/^\d{4}-\d{1,8}$/.test(raqam)) return XATO
+  // manzil bilan birga sanaladi: begona odam ataylab xato yozib, yetakchini to‘sib qo‘ya olmaydi. Sutkalik umumiy chegara bazada
+  if (rateLimited(`${raqam}|${manzil}`, 'kabinet-hisob')) return KOP
   try {
     const m = await yetakchiByLogin(raqam)
-    if (m && !(await urinishBormi(m.id))) return { ok: false, message: 'Xato urinishlar ko‘p bo‘lgani uchun parol bilan kirish vaqtincha yopildi. Telegram orqali kiring.' }
+    if (m && !(await urinishBormi(m.id))) return XATO
     const togri = await parolTogri(parol, m?.kabinetHash)
-    if (!m || !togri) return { ok: false, message: 'Login yoki parol noto‘g‘ri.' }
+    if (!m || !togri) return XATO
     if (!amaldagi(m)) return { ok: false, message: 'Guvohnomangiz amalda emas. Batafsil ma’lumot olish uchun Kengashga murojaat qiling.' }
     await urinishTozala(m.id)
     await sessiyaOch(m)

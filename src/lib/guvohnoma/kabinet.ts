@@ -6,6 +6,7 @@ import { logError } from '@/lib/log-error'
 import { shifrla } from '@/lib/maxfiy'
 import { SITE } from '@/lib/seo'
 import { botYoqilgan, tg } from '@/lib/tgchat/api'
+import { kabinetMenyusi } from '@/lib/tgchat/yetakchim'
 import { drizzle } from '@/lib/tgchat/yozish'
 
 import { parolXesh, yangiParol } from './kabinet-parol'
@@ -18,9 +19,9 @@ export async function parolYoz(id: number, parol: string, ozi: boolean): Promise
   await (await drizzle()).execute(sql`UPDATE "officers" SET "kabinet_hash" = ${await parolXesh(parol)}, "kabinet_secret" = ${shifrla(parol, `officer:${id}`)}, "kabinet_ozi" = ${ozi}, "kabinet_xato" = 0, "kabinet_xato_at" = NULL, "kabinet_at" = now() WHERE "id" = ${id}`)
 }
 
-const KUNLIK_XATO = 50
+const KUNLIK_XATO = 1000
 /**
- * Urinish parolni solishtirishdan OLDIN va bitta amal bilan sanaladi. Sutkada 50 ta xatodan keyin parol bilan kirish yopiladi,
+ * Urinish parolni solishtirishdan OLDIN va bitta amal bilan sanaladi. Sutkada 1000 ta xatodan keyin parol bilan kirish yopiladi,
  * Telegram orqali kirish ochiq qoladi: egasi bloklanib qolmaydi. Hisob bazada: server qayta ishga tushsa ham saqlanadi.
  */
 export async function urinishBormi(id: number): Promise<boolean> {
@@ -49,9 +50,10 @@ export async function kabinetBer(id: number): Promise<Kirish | null> {
       await tg('sendMessage', {
         chat_id: chat.chatId,
         parse_mode: 'HTML',
-        text: `Yoshlar yetakchisi kabinetingiz ochildi. Koordinatorlar arizalarini shu yerda ko‘rib chiqasiz.\n\nManzil: ${manzil}\nLogin: <code>${m.certNo}</code>\nParol: <code>${parol}</code>\n\nKirganingizdan so‘ng o‘zingizga qulay parol qo‘ying va uni hech kimga bermang. Unutsangiz, kabinetga Telegram orqali ham kira olasiz.`,
+        text: `Yoshlar yetakchisi kabinetingiz ochildi. A’zolaringiz, murojaatlar va koordinatorlar shu yerda.\n\nTelegramdan chiqmasdan ochish: yozish maydoni yonidagi “Kabinet” tugmasi yoki /yetakchim buyrug‘i, parol so‘ralmaydi.\n\nKompyuterda ochish: ${manzil}\nLogin: <code>${m.certNo}</code>\nParol: <code>${parol}</code>\n\nKirganingizdan so‘ng o‘zingizga qulay parol qo‘ying va uni hech kimga bermang. Unutsangiz, kabinetga Telegram orqali ham kira olasiz.`,
       })
       telegram = true
+      await kabinetMenyusi(chat.chatId)
     } catch (e) {
       logError('kabinet-parol', e)
     }

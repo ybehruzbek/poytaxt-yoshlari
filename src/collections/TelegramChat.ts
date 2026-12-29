@@ -26,6 +26,10 @@ export const TgChats: CollectionConfig = {
     { name: 'kabinetXatoAt', type: 'date', access: { read: () => false } },
     // “Chiqish” bosilgan sessiyalar: cookie nusxasi qolgan bo‘lsa ham ochilmaydi
     { name: 'kabinetYopiq', type: 'text', access: { read: () => false } },
+    // yoshlar yetakchisi bilan yozishma (lib/tgchat/yetakchim.ts): navbatdagi xabar qayerga borishi, e’londan voz kechgani
+    { name: 'ytRejim', type: 'text' },
+    { name: 'ytRejimAt', type: 'date' },
+    { name: 'ytElonYoq', type: 'checkbox', defaultValue: false },
     // QR orqali ochiladigan sahifa: egasi yoqadi, nima ko‘rinishini tanlaydi, havolani almashtira oladi
     { name: 'pubToken', type: 'text', unique: true, access: { read: () => false } },
     { name: 'pubOn', type: 'checkbox', defaultValue: false, access: { read: () => false } },

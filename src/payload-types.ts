@@ -106,6 +106,10 @@ export interface Config {
     'tg-notices': TgNotice;
     'tg-links': TgLink;
     'tg-replies': TgReply;
+    'leader-threads': LeaderThread;
+    'leader-messages': LeaderMessage;
+    'leader-posts': LeaderPost;
+    'leader-requests': LeaderRequest;
     volunteers: Volunteer;
     achievements: Achievement;
     'text-errors': TextError;
@@ -163,6 +167,10 @@ export interface Config {
     'tg-notices': TgNoticesSelect<false> | TgNoticesSelect<true>;
     'tg-links': TgLinksSelect<false> | TgLinksSelect<true>;
     'tg-replies': TgRepliesSelect<false> | TgRepliesSelect<true>;
+    'leader-threads': LeaderThreadsSelect<false> | LeaderThreadsSelect<true>;
+    'leader-messages': LeaderMessagesSelect<false> | LeaderMessagesSelect<true>;
+    'leader-posts': LeaderPostsSelect<false> | LeaderPostsSelect<true>;
+    'leader-requests': LeaderRequestsSelect<false> | LeaderRequestsSelect<true>;
     volunteers: VolunteersSelect<false> | VolunteersSelect<true>;
     achievements: AchievementsSelect<false> | AchievementsSelect<true>;
     'text-errors': TextErrorsSelect<false> | TextErrorsSelect<true>;
@@ -1258,7 +1266,7 @@ export interface Appeal {
   status: 'yangi' | 'jarayonda' | 'yopildi';
   name: string;
   phone: string;
-  email: string;
+  email?: string | null;
   message: string;
   file?: (number | null) | AppealFile;
   tgChat?: (number | null) | TgChat;
@@ -1304,6 +1312,9 @@ export interface TgChat {
   kabinetXato?: number | null;
   kabinetXatoAt?: string | null;
   kabinetYopiq?: string | null;
+  ytRejim?: string | null;
+  ytRejimAt?: string | null;
+  ytElonYoq?: boolean | null;
   pubToken?: string | null;
   pubOn?: boolean | null;
   pubKor?: string | null;
@@ -1406,6 +1417,7 @@ export interface Officer {
   kabinetXato?: number | null;
   kabinetXatoAt?: string | null;
   kabinetAt?: string | null;
+  kabinetVer?: number | null;
   note?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1516,6 +1528,93 @@ export interface TgLink {
 export interface TgReply {
   id: number;
   text: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leader-threads".
+ */
+export interface LeaderThread {
+  id: number;
+  kind: 'xabar' | 'murojaat';
+  place: string;
+  leaderChat: number | TgChat;
+  member?: (number | null) | Membership;
+  chat: number | TgChat;
+  name: string;
+  topic?: ('ariza' | 'taklif' | 'shikoyat') | null;
+  status: 'yangi' | 'jarayonda' | 'kengashda' | 'yopildi';
+  unread?: number | null;
+  lastText?: string | null;
+  lastDir?: string | null;
+  lastAt?: string | null;
+  appeal?: (number | null) | Appeal;
+  key?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leader-messages".
+ */
+export interface LeaderMessage {
+  id: number;
+  thread: number | LeaderThread;
+  dir: 'azo' | 'yetakchi' | 'tizim';
+  text?: string | null;
+  fileId?: string | null;
+  fileName?: string | null;
+  fileKind?: ('rasm' | 'fayl' | 'ovoz' | 'video') | null;
+  failed?: boolean | null;
+  key?: string | null;
+  copy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leader-posts".
+ */
+export interface LeaderPost {
+  id: number;
+  place: string;
+  leaderChat: number | TgChat;
+  leaderName: string;
+  text: string;
+  status: 'ketmoqda' | 'tugadi';
+  total?: number | null;
+  sent?: number | null;
+  key: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leader-requests".
+ */
+export interface LeaderRequest {
+  id: number;
+  kind: 'sahifa' | 'biriktirish' | 'yetakchi' | 'koordinator' | 'chiqarish';
+  status: 'kutmoqda' | 'bajarildi' | 'qabul' | 'rad';
+  place: string;
+  leader?: (number | null) | Officer;
+  target?: (number | null) | Officer;
+  targetName?: string | null;
+  data?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  photo?: (number | null) | MembershipPhoto;
+  note?: string | null;
+  answer?: string | null;
+  decidedBy?: string | null;
+  decidedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1816,6 +1915,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tg-replies';
         value: number | TgReply;
+      } | null)
+    | ({
+        relationTo: 'leader-threads';
+        value: number | LeaderThread;
+      } | null)
+    | ({
+        relationTo: 'leader-messages';
+        value: number | LeaderMessage;
+      } | null)
+    | ({
+        relationTo: 'leader-posts';
+        value: number | LeaderPost;
+      } | null)
+    | ({
+        relationTo: 'leader-requests';
+        value: number | LeaderRequest;
       } | null)
     | ({
         relationTo: 'volunteers';
@@ -2631,6 +2746,7 @@ export interface OfficersSelect<T extends boolean = true> {
   kabinetXato?: T;
   kabinetXatoAt?: T;
   kabinetAt?: T;
+  kabinetVer?: T;
   note?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2685,6 +2801,9 @@ export interface TgChatsSelect<T extends boolean = true> {
   kabinetXato?: T;
   kabinetXatoAt?: T;
   kabinetYopiq?: T;
+  ytRejim?: T;
+  ytRejimAt?: T;
+  ytElonYoq?: T;
   pubToken?: T;
   pubOn?: T;
   pubKor?: T;
@@ -2751,6 +2870,81 @@ export interface TgLinksSelect<T extends boolean = true> {
  */
 export interface TgRepliesSelect<T extends boolean = true> {
   text?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leader-threads_select".
+ */
+export interface LeaderThreadsSelect<T extends boolean = true> {
+  kind?: T;
+  place?: T;
+  leaderChat?: T;
+  member?: T;
+  chat?: T;
+  name?: T;
+  topic?: T;
+  status?: T;
+  unread?: T;
+  lastText?: T;
+  lastDir?: T;
+  lastAt?: T;
+  appeal?: T;
+  key?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leader-messages_select".
+ */
+export interface LeaderMessagesSelect<T extends boolean = true> {
+  thread?: T;
+  dir?: T;
+  text?: T;
+  fileId?: T;
+  fileName?: T;
+  fileKind?: T;
+  failed?: T;
+  key?: T;
+  copy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leader-posts_select".
+ */
+export interface LeaderPostsSelect<T extends boolean = true> {
+  place?: T;
+  leaderChat?: T;
+  leaderName?: T;
+  text?: T;
+  status?: T;
+  total?: T;
+  sent?: T;
+  key?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leader-requests_select".
+ */
+export interface LeaderRequestsSelect<T extends boolean = true> {
+  kind?: T;
+  status?: T;
+  place?: T;
+  leader?: T;
+  target?: T;
+  targetName?: T;
+  data?: T;
+  photo?: T;
+  note?: T;
+  answer?: T;
+  decidedBy?: T;
+  decidedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

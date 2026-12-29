@@ -4956,3 +4956,66 @@ body.pv-open .edit {
 .tgp__ok {
   color: #1f6b35;
 }
+
+/* Yetakchi kabinetlari: so‘rovlar, jurnal, yozishmalar */
+.yks {
+  display: grid;
+  gap: 14px;
+}
+.yks__n,
+.yks__t {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.yks__t :is(p, textarea) {
+  width: 100%;
+}
+.yks__k {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+}
+.yks__k h2 {
+  font-size: 17px;
+}
+.yks__f div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.yks__f dt {
+  width: 170px;
+  color: var(--muted);
+}
+.yks__f dd {
+  flex: 1;
+  min-width: 200px;
+  overflow-wrap: anywhere;
+}
+.yks__f s {
+  color: var(--muted);
+}
+.yks :is(.yks__l, .yks__x) {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.yks__l li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.yks__l span {
+  color: var(--muted);
+}
+.yks__x p,
+.yks__m {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

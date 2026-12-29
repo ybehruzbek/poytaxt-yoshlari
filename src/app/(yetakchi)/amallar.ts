@@ -1,0 +1,236 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
+
+import { toJoriyAlifbo } from '@/lib/alifbo'
+import { fakultetNomi, KURSLAR, talimTogri, YONALISHLAR } from '@/lib/guvohnoma/kengash-nomi'
+import { fakultetTogri } from '@/lib/guvohnoma/lavozim'
+import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
+import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
+import { yangiKod } from '@/lib/guvohnoma/raqam'
+import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { ismShakli } from '@/lib/ism'
+import { logError } from '@/lib/log-error'
+import { rateLimited } from '@/lib/rate-limit'
+import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { db } from '@/lib/tgchat/yozish'
+import { azoTop } from '@/lib/yetakchi/azolar'
+import { ELON_MAX, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
+import { type Farq, farqlar, sahifam, saytSaqla, saytSurati, saytTekshir } from '@/lib/yetakchi/malumot'
+import { jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
+import { holatQoy, kengashga, MATN_MAX, suhbatTop, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
+import type { Officer } from '@/payload-types'
+
+type R = { ok: boolean; message: string; id?: number; k?: string }
+const xato = (message: string, k?: string): R => ({ ok: false, message, k })
+const QAYTA = xato('Kabinetga qayta kiring.')
+const KOP = xato('Amallar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.')
+const satr = (x: unknown, max: number) => (typeof x === 'string' ? x.slice(0, max).trim() : '')
+const KENGASH = '/(frontend)/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/[slug]/yoshlar-kengashi'
+
+/** Har bir amal: sessiya, chegara va xatoni bitta joyda ushlaydi */
+async function amal(tur: 'yetakchi-yozish' | 'yetakchi-tahrir', f: (y: Officer) => Promise<R>): Promise<R> {
+  try {
+    const y = await sessiyaYetakchisi()
+    if (!y) return QAYTA
+    if (rateLimited(String(y.id), tur)) return KOP
+    const r = await f(y)
+    if (r.ok) revalidatePath('/[locale]/yetakchi', 'layout')
+    return r
+  } catch (e) {
+    logError('yetakchi-kabinet', e)
+    return xato('Amalni bajarib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.')
+  }
+}
+
+const RASM = ['image/jpeg', 'image/png', 'image/webp']
+const FAYL: Record<string, string> = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
+
+/** A’zoga xabar: mavjud suhbatga (thread) yoki a’zolar ro‘yxatidan (azo) */
+export async function xabarYoz(fd: FormData): Promise<R> {
+  return amal('yetakchi-yozish', async (y) => {
+    const text = satr(fd.get('matn'), MATN_MAX + 1)
+    if (text.length > MATN_MAX) return xato(`Xabar ${MATN_MAX} belgidan oshmasin.`)
+    const f = fd.get('fayl')
+    let yangiFayl
+    if (f instanceof File && f.size) {
+      if (f.size > 10 * 1024 * 1024) return xato('Fayl hajmi 10 MB dan oshmasin.')
+      const mime = FAYL[f.name.split('.').pop()?.toLowerCase() ?? '']
+      if (!mime) return xato('Rasm, PDF, Word yoki Excel fayl yuboring.')
+      yangiFayl = { data: Buffer.from(await f.arrayBuffer()), nom: f.name.replace(/[^\p{L}\p{N}._ -]/gu, '').slice(-80) || 'fayl', mime, rasm: RASM.includes(mime) }
+    }
+    if (!text && !yangiFayl) return xato('Xabar matnini yozing.')
+    let t = Number(fd.get('suhbat')) ? await suhbatTop(y, Number(fd.get('suhbat'))) : null
+    if (!t) {
+      const a = await azoTop(y.place, Number(fd.get('azo')))
+      if (!a) return xato('A’zo topilmadi.')
+      if (rateLimited(String(y.id), 'yetakchi-yangi')) return KOP
+      t = await yozishmaOch(y, a)
+      if (!t) return xato('Bu a’zoga yozib bo‘lmaydi: Telegrami ulanmagan.')
+    }
+    if (t.status === 'kengashda') return xato('Bu murojaat Kengashga uzatilgan, unga Kengash javob beradi.')
+    const r = await yetakchiYozdi(y, t, { text, yangiFayl })
+    return r.ok ? { ok: true, message: 'Yuborildi', id: t.id } : { ok: false, message: 'Xabar saqlandi, lekin yetkazilmadi: a’zo botni to‘xtatib qo‘ygan bo‘lishi mumkin.', id: t.id }
+  })
+}
+
+export async function murojaatHolati(id: number, status: 'yopildi' | 'jarayonda'): Promise<R> {
+  if (status !== 'yopildi' && status !== 'jarayonda') return xato('Noto‘g‘ri so‘rov.')
+  return amal('yetakchi-yozish', async (y) => {
+    const t = await suhbatTop(y, id)
+    if (!t || t.kind !== 'murojaat') return xato('Murojaat topilmadi.')
+    if (!(await holatQoy(y, t, status))) return xato('Murojaat holati shu orada o‘zgargan.')
+    return { ok: true, message: status === 'yopildi' ? 'Hal qilindi deb belgilandi, a’zoga xabar berildi.' : 'Murojaat qayta ochildi.' }
+  })
+}
+
+export async function kengashgaUzat(id: number, izoh: string): Promise<R> {
+  return amal('yetakchi-yozish', async (y) => {
+    const t = await suhbatTop(y, id)
+    return t ? kengashga(y, t, satr(izoh, 500)) : xato('Suhbat topilmadi.')
+  })
+}
+
+/** Hamma a’zolarga e’lon: kuniga bitta */
+export async function elonYubor(matn: string): Promise<R> {
+  return amal('yetakchi-yozish', async (y) => {
+    const text = satr(matn, ELON_MAX + 1)
+    if (text.length < 10) return xato('E’lon matnini to‘liqroq yozing.')
+    if (text.length > ELON_MAX) return xato(`E’lon ${ELON_MAX} belgidan oshmasin.`)
+    const e = await elonOch(y, text)
+    if (!e) return xato('Bugun e’lon yuborilgan. Keyingisini ertaga yuborishingiz mumkin.')
+    after(() => elonTarqat(e.id))
+    return { ok: true, message: `E’lon yuborilmoqda: ${e.total ?? 0} a’zo.` }
+  })
+}
+
+/* ---------- Ma’lumotlarim ---------- */
+
+/** Saytdagi sahifa: darhol yangilanadi va jurnalga yoziladi */
+export async function sahifaSaqla(x: Record<string, unknown>): Promise<R> {
+  return amal('yetakchi-tahrir', async (y) => {
+    const s = await sahifam(y)
+    if (!s?.ozimniki) return xato('Saytdagi sahifa hali Sizga biriktirilmagan.')
+    const r = saytTekshir(x ?? {})
+    if ('xato' in r) return xato(r.xato, r.k)
+    const f = farqlar(s.m, r.m)
+    if (!f.length) return xato('Hech narsa o‘zgarmadi.')
+    await saytSaqla(s.ottId, r.m)
+    await jurnal(y, y, 'sahifa', f)
+    return { ok: true, message: 'Saqlandi. Saytdagi sahifangiz yangilandi.' }
+  })
+}
+
+async function suratOl(fd: FormData): Promise<{ surat: Buffer } | R> {
+  const f = fd.get('surat')
+  if (!(f instanceof File) || !f.size) return xato('Suratni tanlang.')
+  if (f.size > SURAT_MAX) return xato('Surat hajmi 8 MB dan oshmasin.')
+  if (suratNavbatiTola()) return xato('Hozir band. Bir daqiqadan keyin qayta urinib ko‘ring.')
+  const r = await navbatda(() => suratTayyorla(f), true)
+  return 'xato' in r ? xato(r.xato) : r
+}
+
+export async function sahifaSurati(fd: FormData): Promise<R> {
+  return amal('yetakchi-tahrir', async (y) => {
+    const s = await sahifam(y)
+    if (!s?.ozimniki) return xato('Saytdagi sahifa hali Sizga biriktirilmagan.')
+    const r = await suratOl(fd)
+    if (!('surat' in r)) return r
+    await saytSurati(s.ottId, y.name, r.surat, yangiKod().toLowerCase())
+    await jurnal(y, y, 'sahifa', [{ k: 'surat', t: 'Saytdagi surat', eski: '', yangi: 'Yangi surat qo‘yildi' }])
+    return { ok: true, message: 'Surat almashtirildi.' }
+  })
+}
+
+/** Saytdagi sahifa avvalgi yetakchi nomida qolgan: Kengash tasdiqlagach, shu yetakchiga o‘tadi */
+export async function sahifaSora(): Promise<R> {
+  return amal('yetakchi-tahrir', async (y) => {
+    const s = await sahifam(y)
+    if (!s || s.ozimniki) return xato('So‘rov kerak emas.')
+    return (await sorovOch(y, y, 'biriktirish', [{ k: 'sahifa', t: 'Saytdagi sahifa', eski: s.ism || 'Yetakchi ko‘rsatilmagan', yangi: y.name }])) ? { ok: true, message: 'So‘rov Kengashga yuborildi.' } : xato('Avvalgi so‘rovingiz hali ko‘rib chiqilmagan.')
+  })
+}
+
+const bir = (s: string) => s.replace(/\s+/g, ' ').trim()
+function ismOl(fd: FormData): { familiya: string; ism: string; ota: string } | R {
+  const [familiya, ism, ota] = ['familiya', 'ism', 'ota'].map((k) => ismShakli(ismJoriy(satr(fd.get(k), 60))))
+  if (!ISM.test(familiya)) return xato('Familiyani lotin yozuvida kiriting.', 'familiya')
+  if (!ISM.test(ism)) return xato('Ismni lotin yozuvida kiriting.', 'ism')
+  if (ota && !ISM.test(ota)) return xato('Otasining ismini lotin yozuvida kiriting.', 'ota')
+  return { familiya, ism, ota }
+}
+const farq = (l: [string, string, string | null | undefined, string][]): Farq[] => l.filter(([, , a, b]) => bir(a ?? '') !== bir(b)).map(([k, t, a, b]) => ({ k, t, eski: a ?? '', yangi: b }))
+
+/** Guvohnomada yozilgan ma’lumot (ism yoki OTT): Kengash tasdig‘iga yuboriladi */
+export async function ismSora(fd: FormData): Promise<R> {
+  return amal('yetakchi-tahrir', async (y) => {
+    const i = ismOl(fd)
+    if ('ok' in i) return i
+    const place = satr(fd.get('ott'), 200)
+    if (!(await kengashOttlari()).includes(place)) return xato('Oliy ta’lim tashkilotini ro‘yxatdan tanlang.', 'ott')
+    const f = farq([['lastName', 'Familiyasi', y.lastName, i.familiya], ['firstName', 'Ismi', y.firstName, i.ism], ['patronymic', 'Otasining ismi', y.patronymic, i.ota], ['place', 'Oliy ta’lim tashkiloti', y.place, place]])
+    if (!f.length) return xato('Hech narsa o‘zgarmadi.')
+    return (await sorovOch(y, y, 'yetakchi', f, { note: satr(fd.get('izoh'), 500) })) ? { ok: true, message: 'So‘rov Kengashga yuborildi. Natijasi Telegramga keladi.' } : xato('Avvalgi so‘rovingiz hali ko‘rib chiqilmagan.')
+  })
+}
+
+/* ---------- Koordinatorlar ---------- */
+
+const KURS = KURSLAR.flatMap((k) => k.l)
+/** Kursi va ta’lim yo‘nalishi darhol, guvohnomada yozilganlari (ism, yo‘nalish, fakultet, surat) Kengash tasdig‘i bilan o‘zgaradi */
+export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
+  return amal('yetakchi-tahrir', async (y) => {
+    const o = await koordinatorTop(y, id)
+    if (!o) return xato('Koordinator topilmadi.')
+    const i = ismOl(fd)
+    if ('ok' in i) return i
+    const course = satr(fd.get('kurs'), 80)
+    const major = toJoriyAlifbo(bir(satr(fd.get('talim'), 100)))
+    if (course && !KURS.includes(course)) return xato('Kursni ro‘yxatdan tanlang.', 'kurs')
+    if (major && !talimTogri(major)) return xato('Ta’lim yo‘nalishini lotin harflarida yozing.', 'talim')
+    const direction = o.post === 'fakultet' ? '' : bir(satr(fd.get('yonalish'), 60))
+    const faculty = o.post === 'yonalish' ? '' : fakultetNomi(toJoriyAlifbo(satr(fd.get('fakultet'), 60)))
+    if (o.post !== 'fakultet' && direction !== o.direction && !(YONALISHLAR as readonly string[]).includes(direction)) return xato('Yo‘nalishni ro‘yxatdan tanlang.', 'yonalish')
+    if (o.post !== 'yonalish' && !fakultetTogri(faculty)) return xato('Fakultet nomini to‘g‘ri yozing.', 'fakultet')
+
+    const darhol = farq([['course', 'Kursi', o.course, course], ['major', 'Ta’lim yo‘nalishi', o.major, major]])
+    const tasdiq = farq([['lastName', 'Familiyasi', o.lastName, i.familiya], ['firstName', 'Ismi', o.firstName, i.ism], ['patronymic', 'Otasining ismi', o.patronymic, i.ota], ...(o.post !== 'fakultet' ? ([['direction', 'Yo‘nalishi', o.direction, direction]] as [string, string, string | null | undefined, string][]) : []), ...(o.post !== 'yonalish' ? ([['faculty', 'Fakulteti', o.faculty, faculty]] as [string, string, string | null | undefined, string][]) : [])])
+    const f = fd.get('surat')
+    let photo: number | undefined
+    const payload = await db()
+    if (f instanceof File && f.size) {
+      const r = await suratOl(fd)
+      if (!('surat' in r)) return r
+      photo = (await payload.create({ collection: 'membership-photos', data: {}, file: { data: r.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: r.surat.length }, overrideAccess: true })).id
+      tasdiq.push({ k: 'photo', t: 'Surat', eski: '', yangi: 'Yangi surat' })
+    }
+    if (!darhol.length && !tasdiq.length) return xato('Hech narsa o‘zgarmadi.')
+    if (tasdiq.length && !(await sorovOch(y, o, 'koordinator', tasdiq, { photo }))) {
+      if (photo) await payload.delete({ collection: 'membership-photos', id: photo, overrideAccess: true }).catch(() => null)
+      return xato('Bu koordinator bo‘yicha avvalgi so‘rov hali ko‘rib chiqilmagan.')
+    }
+    if (darhol.length) {
+      await payload.update({ collection: 'officers', id: o.id, data: { course: course || null, major: major || null }, overrideAccess: true })
+      await jurnal(y, o, 'koordinator', darhol)
+      revalidatePath(KENGASH, 'page')
+      // odam o‘zi haqidagi ma’lumot kim tomonidan o‘zgartirilganini biladi
+      if (typeof o.tgChat === 'number') {
+        const chat = o.tgChat
+        after(() => xabarBer(chat, `Yoshlar yetakchingiz ${y.name} Siz haqingizdagi ma’lumotni yangiladi:\n${darhol.map((d) => `${d.t}: ${d.yangi || 'olib tashlandi'}`).join('\n')}\n\nXato bo‘lsa, shu yerga yozing.`))
+      }
+    }
+    return { ok: true, message: tasdiq.length ? (darhol.length ? 'Kursi va yo‘nalishi saqlandi, qolgani Kengash tasdig‘iga yuborildi.' : 'So‘rov Kengashga yuborildi.') : 'Saqlandi.' }
+  })
+}
+
+export async function koordinatorChiqar(id: number, sabab: string): Promise<R> {
+  return amal('yetakchi-tahrir', async (y) => {
+    const o = await koordinatorTop(y, id)
+    if (!o) return xato('Koordinator topilmadi.')
+    const s = satr(sabab, 500)
+    if (s.length < 5) return xato('Sababini yozing.')
+    return (await sorovOch(y, o, 'chiqarish', [{ k: 'chiqarish', t: 'Guvohnoma', eski: o.certNo ?? '', yangi: 'Bekor qilish' }], { note: s })) ? { ok: true, message: 'So‘rov Kengashga yuborildi.' } : xato('Bu koordinator bo‘yicha avvalgi so‘rov hali ko‘rib chiqilmagan.')
+  })
+}

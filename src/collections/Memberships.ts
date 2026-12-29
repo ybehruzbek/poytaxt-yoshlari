@@ -59,7 +59,13 @@ export const Memberships: CollectionConfig = {
     update: () => false, // holat, guvohnoma va izohni faqat panel amallari o‘zgartiradi (lib/boshqaruv)
     delete: ({ req: { user } }) => user?.role === 'admin',
   },
-  hooks: { afterDelete: [faylOchir('membership-photos', 'photo')] },
+  hooks: {
+    afterDelete: [
+      faylOchir('membership-photos', 'photo'),
+      // a’zo o‘chirilsa, yoshlar yetakchisi bilan yozishmasi va murojaatlari ham o‘chadi
+      ({ req, id }) => req.payload.delete({ collection: 'leader-threads', where: { member: { equals: id } }, req, overrideAccess: true }).then(() => undefined),
+    ],
+  },
   fields: [
     {
       name: 'status',
