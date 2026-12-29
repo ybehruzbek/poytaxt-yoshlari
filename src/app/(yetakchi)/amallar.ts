@@ -27,7 +27,7 @@ import { IJRO_MATN, isNatija, NATIJA_MIN } from '@/lib/yetakchi/ijro-matn'
 import { type Farq, farqlar, sahifam, saytSaqla, saytSurati, saytTekshir } from '@/lib/yetakchi/malumot'
 import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
 import { jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
-import { GUVOHNOMADA, koordinatorTuzat } from '@/lib/yetakchi/tuzatish'
+import { GUVOHNOMADA, koordinatorTuzat, tasdiqlanganIsm } from '@/lib/yetakchi/tuzatish'
 import { holatQoy, kengashga, MATN_MAX, suhbatTop, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
 import type { Officer } from '@/payload-types'
 
@@ -280,7 +280,7 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
     if (o.post !== 'yonalish' && !fakultetTogri(faculty)) return xato('Fakultet nomini to‘g‘ri yozing.', 'fakultet')
 
     const ismi = farq([['lastName', 'Familiyasi', o.lastName, i.familiya], ['firstName', 'Ismi', o.firstName, i.ism], ['patronymic', 'Otasining ismi', o.patronymic, i.ota]])
-    const imlo = imloTuzatishi(o, { lastName: i.familiya, firstName: i.ism, patronymic: i.ota })
+    const imlo = !ismi.length || imloTuzatishi(await tasdiqlanganIsm(o), { lastName: i.familiya, firstName: i.ism, patronymic: i.ota })
     const darhol = [
       ...farq([['course', 'Kursi', o.course, course], ['major', 'Ta’lim yo‘nalishi', o.major, major], ...(o.post !== 'fakultet' ? ([['direction', 'Yo‘nalishi', o.direction, direction]] as [string, string, string | null | undefined, string][]) : []), ...(o.post !== 'yonalish' ? ([['faculty', 'Fakulteti', o.faculty, faculty]] as [string, string, string | null | undefined, string][]) : [])]),
       ...(imlo ? ismi : []),

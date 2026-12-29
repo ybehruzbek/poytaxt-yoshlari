@@ -18,6 +18,24 @@ export async function ottFakultetlari(place: string): Promise<string[]> {
   return fakultetGuruhlari(r.docs).map((x) => x.nom)
 }
 
+const ISMI = ['lastName', 'firstName', 'patronymic'] as const
+/**
+ * Kengash oxirgi marta tasdiqlagan ism. Yetakchining o‘z tuzatishlari jurnaldan orqaga qaytariladi: imlo farqi shu ismga nisbatan
+ * o‘lchanadi, aks holda har safar ikki harfdan almashtirib, guvohnomani boshqa odamga o‘tkazish mumkin bo‘lar edi.
+ */
+export async function tasdiqlanganIsm(o: Officer): Promise<{ lastName: string; firstName: string; patronymic: string }> {
+  const n = { lastName: o.lastName, firstName: o.firstName, patronymic: o.patronymic ?? '' }
+  const r = await (await db()).find({ collection: 'leader-requests', where: { and: [{ target: { equals: o.id } }, { kind: { equals: 'koordinator' } }, { status: { in: ['bajarildi', 'qabul'] } }] }, limit: 1000, depth: 0, pagination: false, overrideAccess: true })
+  const vaqt = (x: (typeof r.docs)[number]) => Date.parse((x.status === 'qabul' && x.decidedAt) || x.createdAt)
+  // yangisidan eskisiga: Kengash ismni tasdiqlagan joyda to‘xtaydi
+  for (const x of r.docs.sort((a, b) => vaqt(b) - vaqt(a) || b.id - a.id)) {
+    const f = ((Array.isArray(x.data) ? x.data : []) as { k: string; eski: string }[]).filter((d) => (ISMI as readonly string[]).includes(d.k))
+    if (x.status === 'qabul' && f.length) break
+    if (x.status === 'bajarildi') for (const d of f) n[d.k as (typeof ISMI)[number]] = d.eski
+  }
+  return n
+}
+
 // o‘rin kaliti officer-actions.ts dagi bilan bir xil: harf kattaligi, “fakulteti” so‘zi va belgilar hisobga olinmaydi
 const kalit = (x: ReturnType<typeof sql>) => sql`regexp_replace(replace(lower(coalesce(${x}, '')), 'fakulteti', ''), '[^[:alnum:]]', '', 'g')`
 
