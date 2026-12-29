@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Bosh, Bosqich, Rasm } from '@/components/yetakchi/Qism'
 import { DARAJALAR } from '@/lib/guvohnoma/daraja'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
-import { azolar, TARTIB } from '@/lib/yetakchi/azolar'
+import { azolar, isQism, QISM, type Qism, TARTIB } from '@/lib/yetakchi/azolar'
 
 export const metadata: Metadata = { title: 'A’zolar' }
 type S = Record<string, string | string[] | undefined>
@@ -15,12 +15,18 @@ export default async function Azolar(props: { params: Promise<{ locale: string }
   if (!y) return null
   const A = `/${locale}/yetakchi`
   const [q, bosqich, tartib] = [bitta(s.q), bitta(s.bosqich), bitta(s.tartib)]
-  const r = await azolar(y.place, { q, bosqich, tartib, bet: Number(bitta(s.bet)) || 1 })
-  const bet = (n: number) => `${A}/azolar?${new URLSearchParams({ ...(q && { q }), ...(bosqich && { bosqich }), ...(tartib && { tartib }), bet: String(n) })}`
+  const qism: Qism = isQism(s.qism) ? s.qism : 'azo'
+  const r = await azolar(y.place, { qism, q, bosqich, tartib, bet: Number(bitta(s.bet)) || 1 })
+  const bet = (n: number) => `${A}/azolar?${new URLSearchParams({ ...(q && { q }), ...(bosqich && { bosqich }), ...(tartib && { tartib }), ...(qism !== 'azo' && { qism }), bet: String(n) })}`
+  const qismHref = (v: Qism) => `${A}/azolar?${new URLSearchParams({ ...(q && { q }), ...(bosqich && { bosqich }), ...(tartib && { tartib }), ...(v !== 'azo' && { qism: v }) })}`.replace(/\?$/, '')
   return (
     <>
-      <Bosh t="A’zolar" izoh={`${q || bosqich ? 'Topildi' : 'Tashkilotingizda guvohnomali a’zolar'}: ${r.jami}`} />
+      <Bosh t="A’zolar" izoh={`${q || bosqich ? 'Topildi' : 'Tashkilotingizda guvohnomali a’zolar'}: ${r.sonlar.azo + r.sonlar.koordinator + r.sonlar.nomzod}`} />
+      <nav className="yk-qismlar" aria-label="A’zolar ro‘yxatlari">
+        {(Object.keys(QISM) as Qism[]).map((v) => <Link key={v} href={qismHref(v)} aria-current={v === qism ? 'page' : undefined}>{QISM[v]} <b>{r.sonlar[v]}</b></Link>)}
+      </nav>
       <form className="yk-izla" action={`${A}/azolar`}>
+        {qism !== 'azo' && <input type="hidden" name="qism" value={qism} />}
         <input name="q" type="search" defaultValue={q} maxLength={80} placeholder="Ism yoki guvohnoma raqami" aria-label="A’zoni qidirish" />
         <select name="bosqich" defaultValue={bosqich} aria-label="Bosqich">
           <option value="">Hamma bosqichlar</option>
@@ -46,7 +52,7 @@ export default async function Azolar(props: { params: Promise<{ locale: string }
             </tbody>
           </table>
         ) : (
-          <p>{q || bosqich ? 'Bunday a’zo topilmadi.' : 'Hali guvohnomali a’zo yo‘q.'}</p>
+          <p>{q || bosqich ? 'Bu ro‘yxatda bunday a’zo topilmadi.' : { azo: 'Hali guvohnomali a’zo yo‘q.', koordinator: 'A’zolar orasida hali guvohnomali koordinator yo‘q.', nomzod: 'Ko‘rib chiqilayotgan koordinatorlik arizasi yo‘q.' }[qism]}</p>
         )}
         {r.betlar > 1 && (
           <nav className="yk-bet" aria-label="Sahifalar">
@@ -56,6 +62,7 @@ export default async function Azolar(props: { params: Promise<{ locale: string }
           </nav>
         )}
       </section>
+      {qism !== 'azo' && <p className="yk-izoh">Arizalar va koordinatorlar tarkibi <Link href={`${A}/koordinatorlar`}>“Koordinatorlar” bo‘limida</Link> boshqariladi.</p>}
       <p className="yk-izoh">Telefon raqamlari ko‘rinmaydi: a’zoga “Yozish” tugmasi orqali murojaat qilinadi.</p>
     </>
   )

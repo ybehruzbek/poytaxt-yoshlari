@@ -348,6 +348,30 @@
   color: var(--muted);
 }
 /* A’zolar */
+.yk-qismlar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.yk-qismlar a {
+  padding: 10px 16px;
+  border: 1.5px solid #cbbab1;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.yk-qismlar a b {
+  margin-left: 4px;
+}
+.yk-qismlar a[aria-current] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
 .yk-izla {
   display: flex;
   gap: 10px;
