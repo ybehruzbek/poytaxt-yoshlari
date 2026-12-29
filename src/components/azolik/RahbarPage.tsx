@@ -8,7 +8,7 @@ import { kengashOttlari, yonalishlar } from '@/lib/guvohnoma/rahbar'
 import { RahbarForm } from './RahbarForm'
 
 const TARTIB = [
-  { t: 'Ariza yuborish', d: 'Lavozim, oliy ta’lim tashkiloti va saylangan yoki tayinlangan sana ko‘rsatiladi, 3×4 surat yuklanadi.' },
+  { t: 'Ariza yuborish', d: 'Lavozim, oliy ta’lim tashkiloti va saylangan sana ko‘rsatiladi, 3×4 surat yuklanadi.' },
   { t: 'Yoshlar yetakchisining tasdig‘i', d: 'Fakultet va yo‘nalish koordinatorining arizasini avval oliy ta’lim tashkilotining yoshlar yetakchisi ko‘rib chiqadi.' },
   { t: 'Kengash qarori', d: 'Kengash ma’lumotlarni tekshiradi va guvohnomani rasmiylashtiradi.' },
   { t: 'Guvohnomani olish', d: 'Tayyor guvohnoma shaxsiy sahifada ochiladi, uni yuklab olish va chop etish mumkin. Haqiqiyligi QR kod orqali tekshiriladi.' },

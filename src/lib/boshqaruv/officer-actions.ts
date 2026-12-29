@@ -29,9 +29,9 @@ export async function tasdiqla(id: number, sanaIn: string, muddatIn: string): Pr
   if (user?.role !== 'admin') return RUXSAT
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const [sana, muddat, bugun] = [str(sanaIn, 10), str(muddatIn, 10), bugunSana()]
-  if (!sanaTogri(sana) || sana > bugun) return { ok: false, message: 'Saylangan yoki tayinlangan sanani to‘g‘ri kiriting.' }
+  if (!sanaTogri(sana) || sana > bugun) return { ok: false, message: 'Saylangan sanani to‘g‘ri kiriting.' }
   if (!sanaTogri(muddat) || muddat <= bugun) return { ok: false, message: 'Amal qilish muddati bugungi kundan keyin bo‘lishi kerak.' }
-  if (muddat > vakolatOxiri(sana)) return { ok: false, message: 'Amal qilish muddati saylangan yoki tayinlangan sanadan boshlab 2,5 yildan oshmaydi.' }
+  if (muddat > vakolatOxiri(sana)) return { ok: false, message: 'Amal qilish muddati saylangan sanadan boshlab 2,5 yildan oshmaydi.' }
   const payload = await getPayloadClient()
   const db = await drizzle()
   const a = await payload.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })

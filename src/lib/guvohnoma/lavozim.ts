@@ -5,9 +5,9 @@
  */
 export const LAVOZIMLAR = [
   { v: 'yetakchi', t: 'Yoshlar yetakchisi', bosh: 'Yoshlar yetakchisi guvohnomasi', maydon: '', sana: 'Saylangan sana', d: 'Oliy ta’lim tashkilotidagi boshlang‘ich tashkilotning hisobot-saylov yig‘ilishida saylangan yoshlar yetakchisiga beriladi.' },
-  { v: 'fakultet', t: 'Fakultet koordinatori', bosh: 'Koordinator guvohnomasi', maydon: 'Fakulteti', sana: 'Tayinlangan sana', d: 'Fakultetda Ittifoq ishini tashkil etuvchi koordinatorga beriladi. Arizani avval oliy ta’lim tashkilotining yoshlar yetakchisi tasdiqlaydi.' },
-  { v: 'yonalish', t: 'Yo‘nalish koordinatori', bosh: 'Koordinator guvohnomasi', maydon: 'Yo‘nalishi', sana: 'Tayinlangan sana', d: 'Boshlang‘ich tashkilotda faoliyat yo‘nalishlaridan biriga mas’ul koordinatorga beriladi. Arizani avval oliy ta’lim tashkilotining yoshlar yetakchisi tasdiqlaydi.' },
-  { v: 'hududiy', t: 'Hududiy koordinator', bosh: 'Koordinator guvohnomasi', maydon: 'Hududiy guruhi', sana: 'Tayinlangan sana', d: 'Oliy ta’lim tashkilotlarining hududiy guruhini muvofiqlashtiruvchi yoshlar yetakchisiga beriladi.' },
+  { v: 'fakultet', t: 'Fakultet koordinatori', bosh: 'Koordinator guvohnomasi', maydon: 'Fakulteti', sana: 'Saylangan sana', d: 'Fakultetda Ittifoq ishini tashkil etuvchi koordinatorga beriladi. Arizani avval oliy ta’lim tashkilotining yoshlar yetakchisi tasdiqlaydi.' },
+  { v: 'yonalish', t: 'Yo‘nalish koordinatori', bosh: 'Koordinator guvohnomasi', maydon: 'Yo‘nalishi', sana: 'Saylangan sana', d: 'Boshlang‘ich tashkilotda faoliyat yo‘nalishlaridan biriga mas’ul koordinatorga beriladi. Arizani avval oliy ta’lim tashkilotining yoshlar yetakchisi tasdiqlaydi.' },
+  { v: 'hududiy', t: 'Hududiy koordinator', bosh: 'Koordinator guvohnomasi', maydon: 'Hududiy guruhi', sana: 'Saylangan sana', d: 'Oliy ta’lim tashkilotlarining hududiy guruhini muvofiqlashtiruvchi yoshlar yetakchisiga beriladi.' },
 ] as const
 
 export type Lavozim = (typeof LAVOZIMLAR)[number]['v']

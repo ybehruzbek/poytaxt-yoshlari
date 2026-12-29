@@ -30,7 +30,7 @@ export function Koordinatorlar({ token, arizalar }: { token: string; arizalar: A
         <p>Ko‘rib chiqilishi kerak bo‘lgan ariza yo‘q.</p>
       ) : (
         <>
-          <p>Faqat tashkilotingizda tayinlangan koordinatorlarni tasdiqlang. Yakuniy qarorni Kengash qabul qiladi.</p>
+          <p>Faqat tashkilotingizda saylangan koordinatorlarni tasdiqlang. Yakuniy qarorni Kengash qabul qiladi.</p>
           <ul className="gv-koord">
             {arizalar.map((a) => (
               <li key={a.id}>

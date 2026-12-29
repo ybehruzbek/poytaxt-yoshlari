@@ -90,7 +90,7 @@ export async function rahbarlarExcel(s: RahbarSorov): Promise<{ fayl: Buffer; so
   const r = await payload.find({ collection: 'officers', where: shart(s), sort: 'place,post', limit: 10_000, pagination: false, depth: 1, populate: CHAT, overrideAccess: true })
   const ustun = [
     ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Jinsi', 9], ['Fuqaroligi', 24], ['Lavozimi', 24], ['Fakultet, yo‘nalish yoki guruh', 30], ['Oliy ta’lim tashkiloti', 50], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
-    ['Saylangan yoki tayinlangan sana', 18], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18],
+    ['Saylangan sana', 18], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18],
   ] as const
   const fayl = xlsx(
     'Yetakchilar',

@@ -15,7 +15,7 @@ import { Karta } from './Karta'
 type P = { id: number; status: string; r: Rahbar; isAdmin: boolean; say: (t: string, bad?: boolean) => void; copy: (v: string) => void; radBoldi: (xabar: string) => void }
 
 /** Ko‘p uchraydigan sabablar: tanlangani arizachiga shu holicha yuboriladi */
-const RAD_SABABI = ['Arizadagi ma’lumotlar tasdiqlanmadi', 'Oliy ta’lim tashkiloti yoki bo‘linma noto‘g‘ri ko‘rsatilgan', 'Saylangan yoki tayinlangan sana noto‘g‘ri ko‘rsatilgan', 'Surat talabga mos emas']
+const RAD_SABABI = ['Arizadagi ma’lumotlar tasdiqlanmadi', 'Oliy ta’lim tashkiloti yoki bo‘linma noto‘g‘ri ko‘rsatilgan', 'Saylangan sana noto‘g‘ri ko‘rsatilgan', 'Surat talabga mos emas']
 const BOSHQA = 'boshqa'
 
 /** Yetakchi yoki koordinator arizasi: tasdiqlash (sana va muddat bilan), rad etish, berilgan guvohnomani bekor qilish */

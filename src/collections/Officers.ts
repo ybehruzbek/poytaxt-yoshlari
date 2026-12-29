@@ -90,7 +90,7 @@ export const Officers: CollectionConfig = {
         { name: 'place', label: 'Oliy ta’lim tashkiloti', type: 'text', required: true, index: true },
         { name: 'unit', label: 'Fakulteti, yo‘nalishi yoki hududiy guruhi', type: 'text' },
         // “YYYY-MM-DD” satri: vaqt mintaqasi sababli kun siljimasin
-        { name: 'appointedAt', label: 'Saylangan yoki tayinlangan sana', type: 'text', required: true, maxLength: 10 },
+        { name: 'appointedAt', label: 'Saylangan sana', type: 'text', required: true, maxLength: 10 },
         { name: 'photo', label: 'Surat', type: 'upload', relationTo: 'membership-photos' },
         { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
         {
