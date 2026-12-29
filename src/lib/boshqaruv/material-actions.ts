@@ -16,6 +16,7 @@ import { isId, str } from './guard'
 type R = { ok: boolean; message: string }
 const xato = (message: string): R => ({ ok: false, message })
 const kim = (u: User): Kim => ({ tomon: 'matbuot', ism: u.name })
+const ochiqXabar = (n: number) => (n ? ` Diqqat: ${n} ta rasm hali ochiq, chunki u saytning boshqa joyida ham ishlatilgan yoki o‘chirilmadi. Rasmlar kutubxonasini tekshiring.` : '')
 const VAKOLAT = xato('E’lon qilish va rad etish matbuot xizmati rahbariga ruxsat etilgan.')
 
 /** Har bir amal: rol tekshiruvi, materialni band qilish va xato bitta joyda */
@@ -71,8 +72,9 @@ export async function materialTahrir(id: number, x: Mazmun): Promise<R> {
     if (m.status !== 'elon') return { ok: true, message: 'Saqlandi. O‘zgarishlar tashkilotga ko‘rinadi.' }
     const r = await elonQil(id, kim(u), ['elon'])
     // olib tashlangan rasm havolasi orqali ham ochilmasin
-    if (r.ok) await ochiqRasmSupur()
-    return r.ok ? { ok: true, message: 'Tuzatildi, saytda ham yangilandi.' } : r
+    if (!r.ok) return r
+    const qolgan = await ochiqRasmSupur(eski.photos.filter((p) => !yangi.photos.some((q) => q.id === p.id)).map((p) => p.id))
+    return { ok: true, message: `Tuzatildi, saytda ham yangilandi.${ochiqXabar(qolgan)}` }
   })
 }
 
@@ -132,7 +134,10 @@ export async function rejaniBekor(id: number): Promise<R> {
 export async function materialSaytdanOl(id: number, sababIn: string): Promise<R> {
   const sabab = str(sababIn, 500).trim()
   if (sabab.length < 5) return xato('Sababini yozing.')
-  return amal(id, { vakolat: true }, async (u, m) => ((await saytdanOl(m, kim(u), sabab)) ? { ok: true, message: 'Material saytdan olindi.' } : xato('Material saytda emas.')))
+  return amal(id, { vakolat: true }, async (u, m) => {
+    const r = await saytdanOl(m, kim(u), sabab)
+    return r.ok ? { ok: true, message: `Material saytdan olindi.${ochiqXabar(r.ochiq)}` } : xato('Material saytda emas.')
+  })
 }
 
 export async function qaytaElon(id: number): Promise<R> {

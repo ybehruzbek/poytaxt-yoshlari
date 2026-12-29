@@ -8,6 +8,8 @@
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return
+  // tashkilot materiallari: belgilangan vaqtda e’lon qilish (bot ulanmagan bo‘lsa ham ishlaydi)
+  void import('./lib/material/oqim').then((m) => m.materialTaymeri())
   // yozishmalar boti (lib/tgchat): token bo‘lsa — serverda webhook, lokalda so‘rab olish
   if (process.env.TG_CHAT_BOT_TOKEN?.trim()) {
     void import('./lib/tgchat/ulash').then((m) => m.botniUla())

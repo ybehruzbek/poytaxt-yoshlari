@@ -237,22 +237,36 @@ async function rasmIshlatilgan(id: number): Promise<boolean> {
 }
 /**
  * Saytda turgan materialga tegishli bo‘lmagan ochiq nusxalarni o‘chiradi (maxfiy asl nusxa qoladi). Ro‘yxat har safar bazadagi
- * haqiqiy holatdan topiladi: o‘chirish uzilib qolsa, keyingi daqiqada taymer yakunlaydi.
+ * haqiqiy holatdan topiladi: o‘chirish uzilib qolsa, keyingi daqiqada taymer yakunlaydi. Qaytadi: hali ochiq qolganlari soni (saytning boshqa joyida ishlatilgan yoki o‘chmagan).
  */
-export async function ochiqRasmSupur(): Promise<void> {
-  const r = await (await drizzle()).execute(sql`SELECT p."media_id" FROM "org_photos" p WHERE p."media_id" IS NOT NULL AND NOT EXISTS (
-    SELECT 1 FROM "org_materials_photos" x JOIN "org_materials" m ON m."id" = x."_parent_id" WHERE x."photo_id" = p."id" AND m."status" = 'elon') LIMIT 100`)
+export async function ochiqRasmSupur(faqat?: number[]): Promise<number> {
+  const d = await drizzle()
   const payload = await db()
-  for (const x of r.rows) {
-    const id = Number(x.media_id)
-    // bog‘lanish (org_photos.media_id) faqat rasm haqiqatan o‘chgandan keyin baza tomonidan bo‘shatiladi
-    if (!(await rasmIshlatilgan(id))) await payload.delete({ collection: 'media', id, overrideAccess: true }).catch((e) => logError('material-rasm-ochirish', e))
+  const tanlov = faqat ? (faqat.length ? sql`AND p."id" IN (${sql.join(faqat.map((x) => sql`${x}`), sql`, `)})` : sql`AND false`) : sql``
+  let qoldi = 0
+  // raqam bo‘yicha oxirigacha yuriladi: boshqa joyda ishlatilayotgan rasmlar ko‘payib, navbatni to‘sib qo‘ymaydi
+  for (let oxirgi = 0; ; ) {
+    const r = await d.execute(sql`SELECT p."id", p."media_id" FROM "org_photos" p WHERE p."id" > ${oxirgi} AND p."media_id" IS NOT NULL ${tanlov} AND NOT EXISTS (
+      SELECT 1 FROM "org_materials_photos" x JOIN "org_materials" m ON m."id" = x."_parent_id" WHERE x."photo_id" = p."id" AND m."status" = 'elon') ORDER BY p."id" LIMIT 100`)
+    if (!r.rows.length) return qoldi
+    for (const x of r.rows) {
+      const id = Number(x.media_id)
+      oxirgi = Number(x.id)
+      try {
+        if (await rasmIshlatilgan(id)) qoldi++
+        // bog‘lanish (org_photos.media_id) faqat rasm haqiqatan o‘chgandan keyin baza tomonidan bo‘shatiladi
+        else await payload.delete({ collection: 'media', id, overrideAccess: true })
+      } catch (e) {
+        qoldi++
+        logError('material-rasm-ochirish', e)
+      }
+    }
   }
 }
-
 /** Saytdan olish: yangilik qoralamaga o‘tadi, albom va video o‘chiriladi (materialning o‘zi va tarixi qoladi) */
-export async function saytdanOl(m: OrgMaterial, kim: Kim, sabab: string): Promise<boolean> {
-  if (!(await holatOt(m.id, ['elon'], 'olindi'))) return false
+export async function saytdanOl(m: OrgMaterial, kim: Kim, sabab: string): Promise<{ ok: boolean; ochiq: number }> {
+  if (!(await holatOt(m.id, ['elon'], 'olindi'))) return { ok: false, ochiq: 0 }
+  let ochiq = 0
   const payload = await db()
   const o = { overrideAccess: true } as const
   try {
@@ -268,7 +282,7 @@ export async function saytdanOl(m: OrgMaterial, kim: Kim, sabab: string): Promis
     if (idOl(m.videoDoc)) await payload.delete({ collection: 'videos', id: idOl(m.videoDoc)!, ...o })
     await payload.update({ collection: 'org-materials', id: m.id, data: { album: null, videoDoc: null }, ...o })
     // rasmning to‘g‘ridan to‘g‘ri havolasi ham yopiladi: rozilik qaytarib olingan bo‘lishi mumkin
-    await ochiqRasmSupur()
+    ochiq = await ochiqRasmSupur(mazmunOl(m).photos.map((p) => p.id))
   } catch (e) {
     // yarim yo‘lda to‘xtasa, “olingan” deb ko‘rinib qolmaydi: xodim qaytadan bosadi
     await holatOt(m.id, ['olindi'], 'elon').catch(() => null)
@@ -276,7 +290,7 @@ export async function saytdanOl(m: OrgMaterial, kim: Kim, sabab: string): Promis
   }
   await jurnal(m.id, kim, 'Saytdan oldi', sabab)
   await tashkilotga(m, `Materialingiz saytdan olindi: “${m.title}”.\nSababi: ${sabab}`)
-  return true
+  return { ok: true, ochiq }
 }
 
 /** Natija yetakchi va material muallifining Telegramiga boradi; tugma materialni kabinetda ochadi */
@@ -302,5 +316,19 @@ export async function bahola(id: number, b: Baho): Promise<void> {
 export async function rejadagilar(): Promise<void> {
   const r = await (await drizzle()).execute(sql`SELECT "id" FROM "org_materials" WHERE "status" = 'rejada' AND "scheduled_at" <= now() ORDER BY "scheduled_at" LIMIT 10`)
   for (const x of r.rows) await elonQil(Number(x.id), { tomon: 'tizim', ism: 'Belgilangan vaqt' }, ['rejada'])
-  await ochiqRasmSupur()
+}
+
+/** Har daqiqada, Telegram botga bog‘liq bo‘lmagan holda: rejadagi e’lonlar va keraksiz ochiq rasmlar */
+export function materialTaymeri(): void {
+  const g = globalThis as { __materialTaymer?: boolean }
+  if (g.__materialTaymer) return
+  g.__materialTaymer = true
+  let ishda = false
+  setInterval(async () => {
+    if (ishda) return
+    ishda = true
+    await rejadagilar().catch((e) => logError('material-reja', e))
+    await ochiqRasmSupur().catch((e) => logError('material-rasm-ochirish', e))
+    ishda = false
+  }, 60_000)
 }

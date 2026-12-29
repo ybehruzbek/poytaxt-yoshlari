@@ -11,7 +11,6 @@ import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { logError, xatolarniOl } from '@/lib/log-error'
 import { davrStat, hozir, sozlangan } from '@/lib/statistika/cloudflare'
-import { rejadagilar } from '@/lib/material/oqim'
 import { elonDavom } from '@/lib/yetakchi/elon'
 import type { TgGroup } from '@/payload-types'
 
@@ -380,7 +379,6 @@ export function xodimTaymeri(): void {
     }
     try {
       await elonDavom()
-      await rejadagilar()
     } catch (e) {
       logError('yetakchi-elon', e)
     } finally {
