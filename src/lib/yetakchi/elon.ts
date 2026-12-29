@@ -3,6 +3,7 @@ import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 
 import { bugunSana } from '@/lib/guvohnoma/muddat'
+import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
 import { botYoqilgan, tg, TgXato } from '@/lib/tgchat/api'
 import { db, drizzle } from '@/lib/tgchat/yozish'
@@ -40,7 +41,13 @@ export async function elonTarqat(id: number): Promise<void> {
     const e = await (await db()).findByID({ collection: 'leader-posts', id, depth: 0, overrideAccess: true })
     if (e.status !== 'ketmoqda') return
     const text = `<b>${xavfsiz(e.place)} yoshlar yetakchisining e’loni</b>\n\n${xavfsiz(e.text)}\n\n${xavfsiz(e.leaderName)}`
+    let tartib = 0
     for (const c of await elonOluvchilar(e.place, typeof e.leaderChat === 'number' ? e.leaderChat : e.leaderChat.id)) {
+      // guvohnoma e’lon ketayotganda bekor qilinsa, tarqatish to‘xtaydi
+      if (tartib++ % 25 === 0) {
+        const y = await amaldagiYetakchi(e.place)
+        if (!y || yetakchiChati(y) !== (typeof e.leaderChat === 'number' ? e.leaderChat : e.leaderChat.id)) break
+      }
       const kalit = `elon:${id}:${c.id}`
       const band = await d.execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${kalit}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "key"`)
       if (!band.rows.length) continue

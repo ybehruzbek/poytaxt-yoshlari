@@ -1,5 +1,6 @@
 'use server'
 
+import { sql } from '@payloadcms/db-postgres'
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 
@@ -13,6 +14,7 @@ import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { ismShakli } from '@/lib/ism'
 import { logError } from '@/lib/log-error'
+import { qulfdaYangila } from '@/lib/qulf'
 import { rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db } from '@/lib/tgchat/yozish'
@@ -90,6 +92,8 @@ export async function murojaatHolati(id: number, status: 'yopildi' | 'jarayonda'
 export async function kengashgaUzat(id: number, izoh: string): Promise<R> {
   return amal('yetakchi-yozish', async (y) => {
     const t = await suhbatTop(y, id)
+    // oddiy yozishma uzatilsa, yetakchi va a’zo boshqa yozisholmay qolar edi
+    if (t && t.kind !== 'murojaat') return xato('Kengashga faqat murojaat uzatiladi.')
     return t ? kengashga(y, t, satr(izoh, 500)) : xato('Suhbat topilmadi.')
   })
 }
@@ -213,7 +217,7 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
       return xato('Bu koordinator bo‘yicha avvalgi so‘rov hali ko‘rib chiqilmagan.')
     }
     if (darhol.length) {
-      await payload.update({ collection: 'officers', id: o.id, data: { course: course || null, major: major || null }, overrideAccess: true })
+      if (!(await qulfdaYangila('officers', o.id, { course: course || null, major: major || null }, sql`"status" = 'qabul' AND "cert_revoked_at" IS NULL`))) return xato('Koordinator guvohnomasi shu orada o‘zgardi. Sahifani yangilang.')
       await jurnal(y, o, 'koordinator', darhol)
       revalidatePath(KENGASH, 'page')
       // odam o‘zi haqidagi ma’lumot kim tomonidan o‘zgartirilganini biladi

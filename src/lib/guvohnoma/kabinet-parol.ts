@@ -1,10 +1,11 @@
 import { randomBytes, randomInt, scrypt, timingSafeEqual } from 'node:crypto'
 
 /** Yetakchi kabinetining paroli: tizim o‘zi yaratadi, bazada faqat scrypt xeshi saqlanadi */
-// 8 ta tasodifiy raqam: “4827-1935”. Terib topishdan kirish chegaralari himoya qiladi (lib/rate-limit.ts: kabinet, kabinet-hisob)
+// 10 ta belgi: “k7mqa-4xzn2”. Adashtiradigan 0, o, 1, l, i ishlatilmaydi
+const HARF = 'abcdefghjkmnpqrstuvwxyz23456789'
 export const yangiParol = () => {
-  const n = String(randomInt(100_000_000)).padStart(8, '0')
-  return `${n.slice(0, 4)}-${n.slice(4)}`
+  const n = Array.from({ length: 10 }, () => HARF[randomInt(HARF.length)]).join('')
+  return `${n.slice(0, 5)}-${n.slice(5)}`
 }
 
 const hisob = (p: string, tuz: Buffer) => new Promise<Buffer>((ha, yoq) => scrypt(p, tuz, 32, { N: 16384, r: 8, p: 1 }, (e, k) => (e ? yoq(e) : ha(k))))

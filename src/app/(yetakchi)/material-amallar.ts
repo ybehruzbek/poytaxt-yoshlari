@@ -1,5 +1,6 @@
 'use server'
 
+import { sql } from '@payloadcms/db-postgres'
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 
@@ -14,6 +15,7 @@ import { holatOt, jurnal, type Kim, materialTop, mazmunSaqla, rasmTayyorla, tash
 import { davrKaliti } from '@/lib/material/reyting'
 import { CHEK, ishMuddati, isTur, type Mazmun, type Rasm, tahrirlanadi } from '@/lib/material/tur'
 import { materialYoqilgan, OCHIQ } from '@/lib/material/yoqilgan'
+import { qulfdaYangila } from '@/lib/qulf'
 import { rateLimited } from '@/lib/rate-limit'
 import { db } from '@/lib/tgchat/yozish'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -90,7 +92,7 @@ export async function materialYubor(id: number, x: unknown): Promise<R> {
     if (!(await mazmunSaqla(id, await mazmunQabul(y.place, id, x), ['qoralama', 'qaytarildi']))) return xato('Material shu orada yuborilgan.')
     if (!amaldagi(y)) {
       // muallif tayyorlaydi, Kengashga yetakchi yuboradi
-      await (await db()).update({ collection: 'org-materials', id, data: { ready: true }, overrideAccess: true })
+      await qulfdaYangila('org-materials', id, { ready: true }, sql`"status" IN ('qoralama', 'qaytarildi')`)
       await jurnal(id, kim(y), 'Yetakchi ko‘rigiga tayyorladi')
       const n = (await materialTop(id))!
       after(() => tashkilotga(n, `Material tayyor: “${n.title || 'Sarlavhasiz'}”.\nMuallif: ${y.name}. Ko‘rib chiqib, tasdiqlash uchun yuboring.`))
@@ -156,7 +158,7 @@ export async function muallifQil(id: number, ha: boolean): Promise<R> {
     const payload = await db()
     if (ha && !o.tgChat) return xato('Koordinatorning Telegrami ulanmagan: kabinetga Telegram orqali kiriladi.')
     if (ha && (await payload.count({ collection: 'officers', where: { and: [{ place: { equals: y.place } }, { muallif: { equals: true } }, { status: { equals: 'qabul' } }, { certRevokedAt: { exists: false } }] }, overrideAccess: true })).totalDocs >= 3) return xato('Mualliflar 3 nafardan oshmaydi. Avval birining huquqini oling.')
-    await payload.update({ collection: 'officers', id, data: { muallif: ha }, overrideAccess: true })
+    if (!(await qulfdaYangila('officers', id, { muallif: ha }, sql`"status" = 'qabul' AND "cert_revoked_at" IS NULL`))) return xato('Koordinator guvohnomasi shu orada o‘zgardi. Sahifani yangilang.')
     const chat = typeof o.tgChat === 'number' ? o.tgChat : null
     if (chat) after(() => xabarBer(chat, ha ? `Yoshlar yetakchingiz ${y.name} Sizga materiallar tayyorlash huquqini berdi. Kabinetni ochish uchun /yetakchim buyrug‘ini yuboring.` : 'Materiallar tayyorlash huquqingiz bekor qilindi.'))
     return { ok: true, message: ha ? 'Muallif qilindi.' : 'Muallif huquqi olindi.' }

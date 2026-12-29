@@ -15,10 +15,11 @@ import { SITE } from '@/lib/seo'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle, type Tx } from '@/lib/tgchat/yozish'
 
-import { getPayloadClient, getUser } from './auth'
+import { getPayloadClient, getUser, telegramSessiya } from './auth'
 import { isId, str } from './guard'
 
 type R = { ok: boolean; message: string }
+const BRAUZER: R = { ok: false, message: 'Yetakchi parolini ko‘rish va yangilash uchun panelga brauzerda parol bilan kiring.' }
 const RUXSAT: R = { ok: false, message: 'Bu amal faqat administratorga ruxsat etilgan.' }
 
 // OTT boshlang‘ich tashkiloti yoshlar kengashi sahifalari: tarkib o‘zgarishi bilan yangilanadi
@@ -148,6 +149,7 @@ export async function bekorQil(id: number, bekor: boolean): Promise<R> {
 export async function kabinetParol(id: number): Promise<R & { kirish?: Kirish }> {
   const user = await getUser()
   if (user?.role !== 'admin') return RUXSAT
+  if (await telegramSessiya()) return BRAUZER
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   try {
     const kirish = await kabinetBer(id)
@@ -165,6 +167,7 @@ export async function kabinetParol(id: number): Promise<R & { kirish?: Kirish }>
 export async function kabinetKorsat(id: number): Promise<R & { kirish?: Kirish }> {
   const user = await getUser()
   if (user?.role !== 'admin') return RUXSAT
+  if (await telegramSessiya()) return BRAUZER
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const payload = await getPayloadClient()
   const o = await payload.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })

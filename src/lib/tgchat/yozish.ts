@@ -44,11 +44,17 @@ async function bloklandi(chat: number, e: unknown) {
   if (e instanceof TgXato && e.kod === 403) await (await db()).update({ collection: 'tg-chats', id: chat, data: { blocked: true }, overrideAccess: true }).catch(() => null)
 }
 
+/** Kengash yozsa yoki “shu yerga yozing” deb so‘rasa, a’zoning yetakchi bilan ochiq suhbati yopiladi: javobi Kengashga keladi */
+const kengashga = async (chat: number, by?: string, text = '') => {
+  if (by || /shu yerga yozing/i.test(text)) await (await drizzle()).execute(sql`UPDATE "tg_chats" SET "yt_rejim" = NULL, "yt_rejim_at" = NULL WHERE "id" = ${chat} AND "yt_rejim" IS NOT NULL`)
+}
+
 /** Matn yuborish. `by` — xodim ismi; bo‘lmasa, botning avtomatik xabari. `tugmalar` — xabar ostidagi havolalar, har qatorda ikkitadan */
 export async function matnYubor(chat: TgChat, text: string, by?: string, tugmalar: Tugma[] = []): Promise<void> {
   try {
     const m = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text, link_preview_options: { is_disabled: true }, ...(tugmalar.length ? { reply_markup: { inline_keyboard: tugmalar.flatMap((_, i) => (i % 2 ? [] : [tugmalar.slice(i, i + 2)])) } } : {}) })
     await yoz(chat.id, { dir: 'out', text, by, key: `${chat.chatId}:${m.message_id}` })
+    await kengashga(chat.id, by, text)
   } catch (e) {
     await bloklandi(chat.id, e)
     throw e
@@ -72,6 +78,7 @@ export async function faylYubor(chat: TgChat, f: { data: Buffer; nom: string; tu
       by,
       key: `${chat.chatId}:${m.message_id}`,
     })
+    await kengashga(chat.id, by, izoh)
   } catch (e) {
     await bloklandi(chat.id, e)
     throw e

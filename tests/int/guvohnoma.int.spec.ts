@@ -286,7 +286,7 @@ describe('boshlang‘ich tashkilot yoshlar kengashi', () => {
 describe('yetakchi kabineti', () => {
   it('parol xeshlanadi, faqat to‘g‘ri parol o‘tadi', async () => {
     const p = yangiParol()
-    expect(p).toMatch(/^\d{4}-\d{4}$/)
+    expect(p).toMatch(/^[a-hjkmnp-z2-9]{5}-[a-hjkmnp-z2-9]{5}$/)
     const x = await parolXesh(p)
     expect(x).not.toContain(p)
     expect(await parolTogri(p, x)).toBe(true)

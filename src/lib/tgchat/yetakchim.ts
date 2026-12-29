@@ -18,10 +18,10 @@ import { db, drizzle } from './yozish'
 /**
  * A’zo botda o‘z yoshlar yetakchisiga yozadi. Navbatdagi xabar qayerga borishi `ytRejim`da turadi:
  *   yoz — yetakchiga xabar, mur:ariza | mur:taklif | mur:shikoyat — yangi murojaat, t:ID — shu suhbatga javob.
- * Rejim 12 soat yozilmasa o‘chadi: keyin yozilgani odatdagidek Kengash xodimlariga boradi.
+ * Rejim 30 daqiqa yozilmasa yoki Kengash xodimi yozsa o‘chadi (yozish.ts): keyin yozilgani odatdagidek Kengash xodimlariga boradi.
  */
 export const YETAKCHIM_BUYRUQ = /^\/yetakchim(?:@\w+)?\s*$|^(?:mening )?yetakchim(?:ga yozish)?$/i
-const MUDDAT = 12 * 3600_000
+const MUDDAT = 30 * 60_000
 const MAVZULAR: Mavzu[] = ['ariza', 'taklif', 'shikoyat']
 
 type Tugma = { text: string; callback_data?: string; url?: string; web_app?: { url: string } }
@@ -127,6 +127,11 @@ export async function yetakchimXabari(chat: TgChat, x: Kelgan): Promise<boolean>
     const n = (await payload.find({ collection: 'leader-messages', where: { copy: { equals: x.javobga } }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
     const t = n ? await payload.findByID({ collection: 'leader-threads', id: n.thread as number, depth: 1, overrideAccess: true, disableErrors: true }) : null
     if (t) return n.dir === 'azo' ? yetakchiJavobi(chat, t, x) : azoJavobi(chat, t, x)
+    // Kengash yoki botning yozib qo‘yilgan xabariga javob: yetakchiga emas, Kengashga boradi
+    if ((await payload.count({ collection: 'tg-messages', where: { and: [{ key: { equals: x.javobga } }, { dir: { equals: 'out' } }] }, overrideAccess: true })).totalDocs) {
+      if (chat.ytRejim) await rejimQoy(chat.id, null)
+      return false
+    }
   }
   // 2) a’zo tugma bilan ochgan rejim
   const r = rejimi(chat)
@@ -173,8 +178,10 @@ async function azoJavobi(chat: TgChat, t: LeaderThread, x: Kelgan): Promise<bool
   // ketma-ket yozilganda har safar “yuborildi” deyilmaydi
   const jim = t.lastDir === 'azo' && t.lastAt && Date.now() - new Date(t.lastAt).getTime() < 10 * 60_000
   const yangi = await azoYozdi(t, a, x.m, x.key)
-  await rejimQoy(chat.id, rejimi(chat) ?? `t:${t.id}`)
-  if (yangi && !jim) await ayt(chat, 'Xabar yetakchingizga yuborildi. Davom ettirib yozishingiz mumkin.', [TUGAT])
+  // bitta javob (Reply) suhbatni ochiq qoldirmaydi: faqat tugma bilan ochilgan suhbat davom etadi
+  const r = rejimi(chat)
+  if (r) await rejimQoy(chat.id, r)
+  if (yangi && !jim) await (r ? ayt(chat, 'Xabar yetakchingizga yuborildi. Davom ettirib yozishingiz mumkin.', [TUGAT]) : ayt(chat, 'Xabar yetakchingizga yuborildi.'))
   return true
 }
 

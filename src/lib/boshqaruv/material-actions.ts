@@ -7,6 +7,7 @@ import { toJoriyAlifbo } from '@/lib/alifbo'
 import { logError } from '@/lib/log-error'
 import { band, bahola, elonHuquqi, elonQil, farqOl, holatOt, idOl, jurnal, type Kim, materialTop, mazmunOl, mazmunSaqla, ochiqRasmSupur, saytdanOl, tashkilotga } from '@/lib/material/oqim'
 import { bahoTogri, CHEK, type Mazmun, tekshiriladi, tekshiruv, type Tur } from '@/lib/material/tur'
+import { qulfdaYangila } from '@/lib/qulf'
 import { db } from '@/lib/tgchat/yozish'
 import type { OrgMaterial, User } from '@/payload-types'
 
@@ -105,7 +106,7 @@ export async function materialRad(id: number, sababIn: string): Promise<R> {
   if (sabab.length < 10) return xato('Rad etish sababini yozing.')
   return amal(id, { vakolat: true, band: true }, async (u, m) => {
     if (!(await holatOt(id, ['korilmoqda'], 'rad'))) return xato('Material holati o‘zgargan.')
-    await (await db()).update({ collection: 'org-materials', id, data: { decidedBy: u.name }, overrideAccess: true })
+    await qulfdaYangila('org-materials', id, { decidedBy: u.name })
     await jurnal(id, kim(u), 'Rad etdi', sabab)
     after(() => tashkilotga(m, `Material rad etildi: “${m.title}”.\n\nSababi: ${sabab}`))
     return { ok: true, message: 'Rad etildi, sababi tashkilotga yuboriladi.' }
@@ -123,7 +124,7 @@ export async function materialElon(id: number, o: Elon): Promise<R> {
     const yoq = tekshiruv(m.kind as Tur, mazmunOl(m)).find((q) => q.shart && !q.ok)
     if (yoq) return xato(`E’lon qilib bo‘lmaydi: ${yoq.t.toLocaleLowerCase('uz')}.`)
     await bahola(id, baho, u.id)
-    await (await db()).update({ collection: 'org-materials', id, data: { onHome: o.bosh === true, toChannel: o.kanal === true, decidedBy: u.name, scheduledAt: vaqt ? new Date(vaqt).toISOString() : null }, overrideAccess: true })
+    await qulfdaYangila('org-materials', id, { onHome: o.bosh === true, toChannel: o.kanal === true, decidedBy: u.name, scheduledAt: vaqt ? new Date(vaqt).toISOString() : null })
     if (!vaqt) return elonQil(id, kim(u), ['korilmoqda'])
     if (!(await holatOt(id, ['korilmoqda'], 'rejada'))) return xato('Material holati o‘zgargan.')
     const t = new Date(vaqt).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', dateStyle: 'short', timeStyle: 'short' })
@@ -136,7 +137,7 @@ export async function materialElon(id: number, o: Elon): Promise<R> {
 export async function rejaniBekor(id: number): Promise<R> {
   return amal(id, { vakolat: true }, async (u) => {
     if (!(await holatOt(id, ['rejada'], 'korilmoqda'))) return xato('Material allaqachon e’lon qilingan.')
-    await (await db()).update({ collection: 'org-materials', id, data: { scheduledAt: null, reviewer: u.id, reviewAt: new Date().toISOString() }, overrideAccess: true })
+    await qulfdaYangila('org-materials', id, { scheduledAt: null, reviewer: u.id, reviewAt: new Date().toISOString() })
     await jurnal(id, kim(u), 'Belgilangan vaqtni bekor qildi')
     return { ok: true, message: 'Material ko‘rib chiqishga qaytdi.' }
   })

@@ -9,6 +9,8 @@ import sharp from 'sharp'
 import { boshSlug } from '@/lib/boshqaruv/docs'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
+import { materialYoqilgan } from '@/lib/material/yoqilgan'
+import { qulfdaYangila } from '@/lib/qulf'
 import { slugifyUz } from '@/lib/slugify'
 import { SITE } from '@/lib/seo'
 import { botYoqilgan, tg } from '@/lib/tgchat/api'
@@ -62,13 +64,12 @@ export function farqOl(eski: Mazmun, yangi: Mazmun): Farq[] {
 
 /** Mazmunni saqlaydi: faqat berilgan holatlarda. Shu orada holat o‘zgargan bo‘lsa — false */
 export async function mazmunSaqla(id: number, m: Mazmun, holatlar: Holat[]): Promise<boolean> {
-  const r = await (await db()).update({
-    collection: 'org-materials',
-    where: { and: [{ id: { equals: id } }, { status: { in: holatlar } }] },
-    data: { ...Object.fromEntries(MATNLI.map((k) => [k, m[k] || null])), photos: m.photos.map((p) => ({ photo: p.id, alt: p.alt })), rozi: m.rozi, huquq: m.huquq, togri: m.togri, voyaga: m.voyaga },
-    overrideAccess: true,
-  })
-  return r.docs.length > 0
+  return qulfdaYangila(
+    'org-materials',
+    id,
+    { ...Object.fromEntries(MATNLI.map((k) => [k, m[k] || null])), photos: m.photos.map((p) => ({ photo: p.id, alt: p.alt })), rozi: m.rozi, huquq: m.huquq, togri: m.togri, voyaga: m.voyaga },
+    sql`"status"::text IN (${sql.join(holatlar.map((x) => sql`${x}`), sql`, `)})`,
+  )
 }
 
 /** Holatni bitta amal bilan almashtiradi: ikki kishi bir vaqtda qaror qilmaydi */
@@ -217,7 +218,8 @@ export async function elonQil(id: number, kim: Kim, dan: Holat[] = ['navbatda', 
     const payload = await db()
     const m = (await materialTop(id))!
     const havola = await saytga(m)
-    const n = await payload.update({ collection: 'org-materials', id, data: { ...havola, publishedAt: m.publishedAt ?? new Date().toISOString(), scheduledAt: null, decidedBy: kim.tomon === 'tizim' ? m.decidedBy : kim.ism }, depth: 1, overrideAccess: true })
+    await qulfdaYangila('org-materials', id, { ...havola, publishedAt: m.publishedAt ?? new Date().toISOString(), scheduledAt: null, decidedBy: kim.tomon === 'tizim' ? m.decidedBy : kim.ism })
+    const n = (await materialTop(id))!
     await jurnal(id, kim, 'E’lon qildi')
     await tashkilotga(n, `Materialingiz e’lon qilindi: “${n.title}”.${n.quality ? `\nSifat bahosi: ${n.quality} / 100.` : ''}`)
     return { ok: true, message: 'E’lon qilindi va saytda ko‘rindi.' }
@@ -283,7 +285,7 @@ export async function saytdanOl(m: OrgMaterial, kim: Kim, sabab: string): Promis
     }
     if (idOl(m.album)) await payload.delete({ collection: 'albums', id: idOl(m.album)!, ...o })
     if (idOl(m.videoDoc)) await payload.delete({ collection: 'videos', id: idOl(m.videoDoc)!, ...o })
-    await payload.update({ collection: 'org-materials', id: m.id, data: { album: null, videoDoc: null }, ...o })
+    await qulfdaYangila('org-materials', m.id, { album: null, videoDoc: null })
     // rasmning to‘g‘ridan to‘g‘ri havolasi ham yopiladi: rozilik qaytarib olingan bo‘lishi mumkin
     ochiq = await ochiqRasmSupur(mazmunOl(m).photos.map((p) => p.id))
   } catch (e) {
@@ -313,11 +315,12 @@ export async function tashkilotga(m: OrgMaterial, text: string): Promise<void> {
 
 /** Birinchi baho: kim qo‘ygani ham yoziladi. Baho o‘zgarsa, eski ikkinchi baho bekor bo‘ladi va qayta tekshiriladi */
 export async function bahola(id: number, b: Baho, xodim: number): Promise<void> {
-  await (await db()).update({ collection: 'org-materials', id, data: { scores: b, quality: bahoJami(b), scoredBy: xodim, quality2: null, quality2By: null }, overrideAccess: true })
+  await qulfdaYangila('org-materials', id, { scores: b, quality: bahoJami(b), scoredBy: xodim, quality2: null, quality2By: null })
 }
 
 /** Har daqiqada: vaqti kelgan materiallar e’lon qilinadi */
 export async function rejadagilar(): Promise<void> {
+  if (!(await materialYoqilgan())) return // bo‘lim yopiq: reja ochilgunicha kutadi
   const r = await (await drizzle()).execute(sql`SELECT "id" FROM "org_materials" WHERE "status" = 'rejada' AND "scheduled_at" <= now() ORDER BY "scheduled_at" LIMIT 10`)
   for (const x of r.rows) await elonQil(Number(x.id), { tomon: 'tizim', ism: 'Belgilangan vaqt' }, ['rejada'])
 }

@@ -8,6 +8,7 @@ import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
+import { qulfdaYangila } from '@/lib/qulf'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
 import { birIsm, type Farq, ottYozuvi } from '@/lib/yetakchi/malumot'
@@ -84,7 +85,7 @@ export async function sorovTasdiq(id: number): Promise<R> {
       }
       if (chat) after(() => xabarBer(chat, 'Saytdagi yetakchi sahifasi Sizga biriktirildi. Uni kabinetingizdagi “Ma’lumotlarim” bo‘limida to‘ldiring.'))
     } else {
-      await payload.update({ collection: 'officers', id: o.id, data: yangi, overrideAccess: true })
+      if (!(await qulfdaYangila('officers', o.id, yangi, sql`"status" = 'qabul' AND "cert_revoked_at" IS NULL`))) return (await ochib(id), xato('Guvohnoma shu orada bekor qilingan. Sahifani yangilang.'))
       // saytdagi sahifada shu odam turgan bo‘lsa, ismi u yerda ham yangilanadi
       if (s.kind === 'yetakchi' && yangi.name !== o.name && !yangi.place) {
         const ott = await ottYozuvi(o.place)

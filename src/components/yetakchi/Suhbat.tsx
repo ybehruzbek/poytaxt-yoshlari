@@ -115,7 +115,7 @@ export function SuhbatAmal({ id, murojaat, holat }: { id: number; murojaat: bool
       ) : (
         <span>
           {murojaat && <button type="button" className="yk-t is-oq is-kich" disabled={pending} onClick={() => bajar(() => murojaatHolati(id, holat === 'yopildi' ? 'jarayonda' : 'yopildi'))}>{holat === 'yopildi' ? 'Qayta ochish' : 'Hal qilindi'}</button>}
-          {holat !== 'yopildi' && <button type="button" className="yk-t is-oq is-kich" onClick={() => setSora(true)}>Kengashga uzatish</button>}
+          {murojaat && holat !== 'yopildi' && <button type="button" className="yk-t is-oq is-kich" onClick={() => setSora(true)}>Kengashga uzatish</button>}
         </span>
       )}
       {x && <p className={x.ok ? 'yk-ok' : 'yk-xato'} role="status">{x.message}</p>}
