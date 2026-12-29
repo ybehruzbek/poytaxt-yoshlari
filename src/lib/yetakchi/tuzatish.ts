@@ -1,0 +1,44 @@
+import 'server-only'
+
+import { sql } from '@payloadcms/db-postgres'
+
+import { fakultetGuruhlari } from '@/lib/guvohnoma/kengash-nomi'
+import { bugunSana } from '@/lib/guvohnoma/muddat'
+import { db, drizzle } from '@/lib/tgchat/yozish'
+import type { Officer } from '@/payload-types'
+
+/** Yetakchi o‘zi tuzatadigan maydonlar: Kengash tasdig‘i kutilmaydi, o‘zgarish jurnalda qoladi */
+export type Tuzatish = Partial<Record<'lastName' | 'firstName' | 'patronymic' | 'direction' | 'faculty' | 'course' | 'major', string>>
+/** Guvohnomada yozilgani: o‘zgarsa, yangilangan guvohnoma egasiga qayta yuboriladi */
+export const GUVOHNOMADA: readonly string[] = ['lastName', 'firstName', 'patronymic', 'direction', 'faculty']
+
+/** Shu OTTda koordinatorlar yozgan fakultetlar: yetakchi boshqa fakultetga ro‘yxatdan biriktiradi */
+export async function ottFakultetlari(place: string): Promise<string[]> {
+  const r = await (await db()).find({ collection: 'officers', where: { and: [{ place: { equals: place } }, { status: { not_equals: 'rad' } }, { faculty: { exists: true } }] }, limit: 500, depth: 0, pagination: false, overrideAccess: true })
+  return fakultetGuruhlari(r.docs).map((x) => x.nom)
+}
+
+// o‘rin kaliti officer-actions.ts dagi bilan bir xil: harf kattaligi, “fakulteti” so‘zi va belgilar hisobga olinmaydi
+const kalit = (x: ReturnType<typeof sql>) => sql`regexp_replace(replace(lower(coalesce(${x}, '')), 'fakulteti', ''), '[^[:alnum:]]', '', 'g')`
+
+/**
+ * Bitta tranzaksiyada: OTT bo‘yicha navbat (guvohnoma berish bilan umumiy qulf), o‘rin bandligi va yozish.
+ * Bitta fakultetda ikki bosh koordinator yoki bitta yo‘nalishda ikki kishi bo‘lib qolmaydi.
+ */
+export async function koordinatorTuzat(o: Officer, t: Tuzatish): Promise<{ ok: true } | { ok: false; band?: string }> {
+  const n = { ...o, ...t }
+  const name = [n.lastName, n.firstName, n.patronymic].filter(Boolean).join(' ')
+  const unit = o.post === 'yonalish' ? n.direction : o.post === 'fakultet' ? n.faculty : [n.direction, n.faculty].filter(Boolean).join(', ')
+  return (await drizzle()).transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`officers:${o.place}`}))`)
+    if ('direction' in t || 'faculty' in t) {
+      const b = await tx.execute(sql`SELECT "name", "cert_no" FROM "officers" WHERE "id" <> ${o.id} AND "place" = ${o.place} AND "post"::text = ${o.post} AND "status" = 'qabul' AND "cert_revoked_at" IS NULL
+        AND ("cert_valid_until" IS NULL OR "cert_valid_until" >= ${bugunSana()}) AND ${kalit(sql`"unit"`)} = ${kalit(sql`${unit ?? ''}::text`)} LIMIT 1`)
+      if (b.rows[0]) return { ok: false as const, band: `${b.rows[0].name}, ${b.rows[0].cert_no}` }
+    }
+    const r = await tx.execute(sql`UPDATE "officers" SET "last_name" = ${n.lastName}, "first_name" = ${n.firstName}, "patronymic" = ${n.patronymic || null}, "name" = ${name}, "direction" = ${n.direction || null}, "faculty" = ${n.faculty || null},
+      "unit" = ${unit || null}, "course" = ${n.course || null}, "major" = ${n.major || null}, "updated_at" = now()
+      WHERE "id" = ${o.id} AND "place" = ${o.place} AND "status" = 'qabul' AND "cert_revoked_at" IS NULL AND "updated_at" = ${o.updatedAt}::timestamptz RETURNING "id"`)
+    return r.rows.length ? { ok: true as const } : { ok: false as const }
+  })
+}

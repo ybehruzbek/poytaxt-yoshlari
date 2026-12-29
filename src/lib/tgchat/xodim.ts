@@ -245,7 +245,8 @@ export async function xodimBuyrugi(chat: GuruhChat, matn: string, mavzu?: number
 async function yangiXabarlar(beri: string): Promise<Xabar[]> {
   const d = await drizzle()
   const q = async (s: ReturnType<typeof sql>) => (await d.execute(s)).rows as Record<string, string | number | null>[]
-  const [ijr, mur, azo, rah, bos, vol, suh, mat, yut, sor, mat2] = await Promise.all([
+  const [tuz, ijr, mur, azo, rah, bos, vol, suh, mat, yut, sor, mat2] = await Promise.all([
+    q(sql`SELECT "id", "target_name" AS name, "place" FROM "leader_requests" WHERE "created_at" > ${beri}::timestamptz AND "status" = 'bajarildi' AND "kind" = 'koordinator' AND "data"::text ~ '"(lastName|firstName|patronymic|direction|faculty)"' ORDER BY "id" LIMIT 100`),
     q(sql`SELECT s."id", s."kind"::text AS kind, s."appeal_id" AS murojaat, a."ijro_place" AS place FROM "appeal_steps" s JOIN "appeals" a ON a."id" = s."appeal_id" WHERE s."side" = 'yetakchi' AND s."kind" IN ('natija', 'izoh', 'qaytardi') AND s."created_at" > ${beri}::timestamptz ORDER BY s."id" LIMIT 200`),
     q(sql`SELECT "id", "type"::text AS type, "name" FROM "appeals" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 200`),
     q(sql`SELECT "id", "name", "place", "status"::text AS status, "cert_no" AS raqam FROM "memberships" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 500`),
@@ -263,6 +264,7 @@ async function yangiXabarlar(beri: string): Promise<Xabar[]> {
   const javob = (v: unknown) => (v === 'ha' ? 'OTT yetakchisi tasdiqladi' : 'OTT yetakchisi rad etdi')
   return [
     ...mur.map((x): Xabar => ({ bolim: 'murojaat', kalit: `murojaat:${x.id}`, sarlavha: 'Yangi murojaat', qatorlar: [s(x.name), `Turi: ${APPEAL_TYPE[s(x.type)]?.t ?? s(x.type)}`, `Raqami: ${x.id}`], yol: yol('murojaatlar', x.id) })),
+    ...tuz.map((x): Xabar => ({ bolim: 'yetakchi', kalit: `ytuzat:${x.id}`, sarlavha: 'Yetakchi koordinator guvohnomasini tuzatdi', qatorlar: [s(x.name), s(x.place)], yol: '/boshqaruv/yetakchi-kabinetlari?bolim=jurnal' })),
     ...ijr.map((x): Xabar => ({ bolim: 'murojaat', kalit: `ijro:${x.id}`, sarlavha: x.kind === 'natija' ? 'Yetakchi natija yubordi: qaror kerak' : x.kind === 'qaytardi' ? 'Yetakchi murojaatni Kengashga qaytardi' : 'Yetakchi izoh yozdi', qatorlar: [`Murojaat raqami: ${x.murojaat}`, s(x.place)], yol: yol('murojaatlar', x.murojaat) })),
     ...azo.map((x): Xabar => {
       const tek = x.status === 'tekshir' || x.status === 'takror'

@@ -112,8 +112,25 @@ export function IsmForma({ f, i, o, ott, ottlar }: { f: string; i: string; o: st
 }
 
 export type KoordinatorT = { id: number; ism: string; familiya: string; ismi: string; otasi: string; tur: string; post: string; nom: string; yonalish: string; fakultet: string; kurs: string; talim: string; raqam: string; sana: string; surat: boolean; saytda: boolean; yoziladi: boolean; muallif: boolean; kutmoqda: string }
+/** Fakultetni ro‘yxatdan tanlash (boshqa fakultetga biriktirish) yoki nomini tuzatib yozish */
+function Fakultet({ joriy, l }: { joriy: string; l: string[] }) {
+  const [yoz, setYoz] = useState(false)
+  return (
+    <div className="is-keng">
+      <M t="Fakulteti">
+        {yoz ? (
+          <input name="fakultet" defaultValue={joriy} maxLength={60} required />
+        ) : (
+          <select name="fakultet" defaultValue={joriy}>{[...new Set([joriy, ...l])].filter(Boolean).map((x) => <option key={x}>{x}</option>)}</select>
+        )}
+      </M>
+      <button type="button" className="yk-hav" onClick={() => setYoz(!yoz)}>{yoz ? 'Ro‘yxatdan tanlash' : 'Nomini tuzatish yoki yangisini yozish'}</button>
+    </div>
+  )
+}
+
 /** Koordinator kartasi: tahrirlash va tarkibdan chiqarish so‘rovi */
-export function KoordinatorTahrir({ k, yonalishlar, kurslar }: { k: KoordinatorT; yonalishlar: readonly string[]; kurslar: { t: string; l: string[] }[] }) {
+export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k: KoordinatorT; yonalishlar: readonly string[]; fakultetlar: string[]; kurslar: { t: string; l: string[] }[] }) {
   const { pending, bajar, xabar } = useAmal()
   const [o, setO] = useState<'' | 'tahrir' | 'chiqar'>('')
   const [sabab, setSabab] = useState('')
@@ -152,15 +169,16 @@ export function KoordinatorTahrir({ k, yonalishlar, kurslar }: { k: KoordinatorT
             </select>
           </M>
           <M t="Ta’lim yo‘nalishi"><input name="talim" defaultValue={k.talim} maxLength={100} /></M>
-          <h4 className="is-keng">Kengash tasdig‘i bilan o‘zgaradi</h4>
           <Ism f={k.familiya} i={k.ismi} o={k.otasi} />
           {k.post !== 'fakultet' && (
             <M t="Yo‘nalishi">
               <select name="yonalish" defaultValue={k.yonalish}>{[...new Set([k.yonalish, ...yonalishlar])].map((x) => <option key={x}>{x}</option>)}</select>
             </M>
           )}
-          {k.post !== 'yonalish' && <M t="Fakulteti"><input name="fakultet" defaultValue={k.fakultet} maxLength={60} required /></M>}
-          <M t="Yangi surat"><input name="surat" type="file" accept="image/jpeg,image/png,image/webp" /></M>
+          {k.post !== 'yonalish' && <Fakultet joriy={k.fakultet} l={fakultetlar} />}
+          <p className="is-keng yk-izoh">Guvohnomada yozilgani o‘zgarsa, yangilangan guvohnoma koordinatorning Telegramiga o‘zi boradi.</p>
+          <h4 className="is-keng">Kengash tasdig‘i bilan o‘zgaradi</h4>
+          <M t="Guvohnomadagi surat" izoh="Ismni butunlay boshqasiga almashtirish ham Kengash tasdig‘i bilan bo‘ladi."><input name="surat" type="file" accept="image/jpeg,image/png,image/webp" /></M>
           <div className="is-keng yk-oxir">
             <button type="submit" className="yk-t" disabled={pending}>{pending ? 'Saqlanmoqda…' : 'Saqlash'}</button>
             <button type="button" className="yk-t is-oq" onClick={() => setO('')}>Bekor qilish</button>

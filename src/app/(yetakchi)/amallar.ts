@@ -13,12 +13,12 @@ import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
-import { ismShakli, otaIsmi } from '@/lib/ism'
+import { imloTuzatishi, ismShakli, otaIsmi } from '@/lib/ism'
 import { isJins } from '@/lib/shaxs'
 import { logError } from '@/lib/log-error'
 import { qulfdaYangila } from '@/lib/qulf'
 import { rateLimited } from '@/lib/rate-limit'
-import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db } from '@/lib/tgchat/yozish'
 import { azoTop } from '@/lib/yetakchi/azolar'
 import { ELON_MAX, ELON_TUGADI, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
@@ -27,6 +27,7 @@ import { IJRO_MATN, isNatija, NATIJA_MIN } from '@/lib/yetakchi/ijro-matn'
 import { type Farq, farqlar, sahifam, saytSaqla, saytSurati, saytTekshir } from '@/lib/yetakchi/malumot'
 import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
 import { jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
+import { GUVOHNOMADA, koordinatorTuzat } from '@/lib/yetakchi/tuzatish'
 import { holatQoy, kengashga, MATN_MAX, suhbatTop, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
 import type { Officer } from '@/payload-types'
 
@@ -262,7 +263,7 @@ export async function ismSora(fd: FormData): Promise<R> {
 /* ---------- Koordinatorlar ---------- */
 
 const KURS = KURSLAR.flatMap((k) => k.l)
-/** Kursi va ta’lim yo‘nalishi darhol, guvohnomada yozilganlari (ism, yo‘nalish, fakultet, surat) Kengash tasdig‘i bilan o‘zgaradi */
+/** Tuzatishlar yetakchining vakolatida va darhol kuchga kiradi: kursi, ta’lim yo‘nalishi, fakulteti, yo‘nalishi, ismdagi imlo. Boshqa ism va surat — Kengash tasdig‘i bilan */
 export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
   return amal('yetakchi-tahrir', async (y) => {
     const o = await koordinatorTop(y, id)
@@ -278,8 +279,14 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
     if (o.post !== 'fakultet' && direction !== o.direction && !(YONALISHLAR as readonly string[]).includes(direction)) return xato('Yo‘nalishni ro‘yxatdan tanlang.', 'yonalish')
     if (o.post !== 'yonalish' && !fakultetTogri(faculty)) return xato('Fakultet nomini to‘g‘ri yozing.', 'fakultet')
 
-    const darhol = farq([['course', 'Kursi', o.course, course], ['major', 'Ta’lim yo‘nalishi', o.major, major]])
-    const tasdiq = farq([['lastName', 'Familiyasi', o.lastName, i.familiya], ['firstName', 'Ismi', o.firstName, i.ism], ['patronymic', 'Otasining ismi', o.patronymic, i.ota], ...(o.post !== 'fakultet' ? ([['direction', 'Yo‘nalishi', o.direction, direction]] as [string, string, string | null | undefined, string][]) : []), ...(o.post !== 'yonalish' ? ([['faculty', 'Fakulteti', o.faculty, faculty]] as [string, string, string | null | undefined, string][]) : [])])
+    const ismi = farq([['lastName', 'Familiyasi', o.lastName, i.familiya], ['firstName', 'Ismi', o.firstName, i.ism], ['patronymic', 'Otasining ismi', o.patronymic, i.ota]])
+    const imlo = imloTuzatishi(o, { lastName: i.familiya, firstName: i.ism, patronymic: i.ota })
+    const darhol = [
+      ...farq([['course', 'Kursi', o.course, course], ['major', 'Ta’lim yo‘nalishi', o.major, major], ...(o.post !== 'fakultet' ? ([['direction', 'Yo‘nalishi', o.direction, direction]] as [string, string, string | null | undefined, string][]) : []), ...(o.post !== 'yonalish' ? ([['faculty', 'Fakulteti', o.faculty, faculty]] as [string, string, string | null | undefined, string][]) : [])]),
+      ...(imlo ? ismi : []),
+    ]
+    // guvohnoma boshqa odamga o‘tib ketmasin: boshqa ism va guvohnomadagi surat Kengash tasdig‘i bilan almashadi
+    const tasdiq = imlo ? [] : [...ismi]
     const f = fd.get('surat')
     let photo: number | undefined
     const payload = await db()
@@ -289,22 +296,32 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
       photo = (await payload.create({ collection: 'membership-photos', data: {}, file: { data: r.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: r.surat.length }, overrideAccess: true })).id
       tasdiq.push({ k: 'photo', t: 'Surat', eski: '', yangi: 'Yangi surat' })
     }
+    const suratOchir = async () => void (photo && (await payload.delete({ collection: 'membership-photos', id: photo, overrideAccess: true }).catch(() => null)))
     if (!darhol.length && !tasdiq.length) return xato('Hech narsa o‘zgarmadi.')
-    if (tasdiq.length && !(await sorovOch(y, o, 'koordinator', tasdiq, { photo }))) {
-      if (photo) await payload.delete({ collection: 'membership-photos', id: photo, overrideAccess: true }).catch(() => null)
-      return xato('Bu koordinator bo‘yicha avvalgi so‘rov hali ko‘rib chiqilmagan.')
-    }
     if (darhol.length) {
-      if (!(await qulfdaYangila('officers', o.id, { course: course || null, major: major || null }, sql`"status" = 'qabul' AND "cert_revoked_at" IS NULL`))) return xato('Koordinator guvohnomasi shu orada o‘zgardi. Sahifani yangilang.')
+      const r = await koordinatorTuzat(o, Object.fromEntries(darhol.map((d) => [d.k, d.yangi])))
+      if (!r.ok) {
+        await suratOchir()
+        return r.band ? xato(`Bu o‘rinda koordinator bor: ${r.band}. Avval uning yo‘nalishi yoki fakultetini o‘zgartiring yoki tarkibdan chiqaring.`) : xato('Koordinator ma’lumoti shu orada o‘zgardi. Sahifani yangilang.')
+      }
       await jurnal(y, o, 'koordinator', darhol)
       revalidatePath(KENGASH, 'page')
-      // odam o‘zi haqidagi ma’lumot kim tomonidan o‘zgartirilganini biladi
+      // odam o‘zi haqidagi ma’lumot kim tomonidan o‘zgartirilganini biladi; guvohnomada yozilgani o‘zgarsa, yangisi yuboriladi
       if (typeof o.tgChat === 'number') {
         const chat = o.tgChat
-        after(() => xabarBer(chat, `Yoshlar yetakchingiz ${y.name} Siz haqingizdagi ma’lumotni yangiladi:\n${darhol.map((d) => `${d.t}: ${d.yangi || 'olib tashlandi'}`).join('\n')}\n\nXato bo‘lsa, shu yerga yozing.`))
+        const matn = `Yoshlar yetakchingiz ${y.name} Siz haqingizdagi ma’lumotni tuzatdi:\n${darhol.map((d) => `${d.t}: ${d.yangi || 'olib tashlandi'}`).join('\n')}`
+        after(async () => {
+          if (!darhol.some((d) => GUVOHNOMADA.includes(d.k))) return xabarBer(chat, `${matn}\n\nXato bo‘lsa, shu yerga yozing.`)
+          await guvohnomaOchir(chat, o.certNo!, 'yangilandi')
+          await guvohnomaYubor(o.id, `${matn}\n\nYangilangan guvohnomangiz shu yerda, raqami o‘zgarmadi. Xato bo‘lsa, shu yerga yozing.`, 'rahbar')
+        })
       }
     }
-    return { ok: true, message: tasdiq.length ? (darhol.length ? 'Kursi va yo‘nalishi saqlandi, qolgani Kengash tasdig‘iga yuborildi.' : 'So‘rov Kengashga yuborildi.') : 'Saqlandi.' }
+    if (tasdiq.length && !(await sorovOch(y, o, 'koordinator', tasdiq, { photo }))) {
+      await suratOchir()
+      return xato(`${darhol.length ? 'Qolgan o‘zgarishlar saqlandi. ' : ''}Surat yoki ism bo‘yicha avvalgi so‘rov hali ko‘rib chiqilmagan.`)
+    }
+    return { ok: true, message: tasdiq.length ? `${darhol.length ? 'Saqlandi. ' : ''}${photo && imlo ? 'Yangi surat' : photo ? 'Yangi ism va surat' : 'Yangi ism'} Kengash tasdig‘iga yuborildi.` : darhol.some((d) => GUVOHNOMADA.includes(d.k)) ? 'Saqlandi. Yangilangan guvohnoma koordinatorga yuborildi.' : 'Saqlandi.' }
   })
 }
 

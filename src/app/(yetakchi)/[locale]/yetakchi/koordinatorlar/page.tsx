@@ -8,6 +8,7 @@ import { koribChiqilganlar, kutayotganlar } from '@/lib/guvohnoma/rahbar'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { SITE } from '@/lib/seo'
 import { koordinatorlarim } from '@/lib/yetakchi/sorov'
+import { ottFakultetlari } from '@/lib/yetakchi/tuzatish'
 
 import '@/app/(frontend)/guvohnoma.css'
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: 'Koordinatorlar' }
 export default async function KoordinatorlarSahifa() {
   const y = await sessiyaYetakchisi()
   if (!y) return null
-  const [yangi, tarkib, korilgan] = await Promise.all([kutayotganlar(y.place), koordinatorlarim(y), koribChiqilganlar(y.place)])
+  const [yangi, tarkib, korilgan, fakultetlar] = await Promise.all([kutayotganlar(y.place), koordinatorlarim(y), koribChiqilganlar(y.place), ottFakultetlari(y.place)])
   const boshqa = korilgan.filter((x) => !x.yaxshi)
   return (
     <>
@@ -32,7 +33,7 @@ export default async function KoordinatorlarSahifa() {
       <section className="yk-qism">
         {yangi.length > 0 && <h2>Tarkib</h2>}
         {tarkib.length ? (
-          <div className="yk-koordlar">{tarkib.map((k) => <KoordinatorTahrir key={k.id} k={k} yonalishlar={YONALISHLAR} kurslar={KURSLAR} />)}</div>
+          <div className="yk-koordlar">{tarkib.map((k) => <KoordinatorTahrir key={k.id} k={k} yonalishlar={YONALISHLAR} fakultetlar={fakultetlar} kurslar={KURSLAR} />)}</div>
         ) : (
           <p className="yk-k">Hali koordinator yo‘q. “Koordinator taklif qilish” tugmasi ariza havolasini nusxalaydi, uni nomzodga yuboring.</p>
         )}
