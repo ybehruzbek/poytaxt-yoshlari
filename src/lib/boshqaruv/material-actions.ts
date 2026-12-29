@@ -5,7 +5,7 @@ import { after } from 'next/server'
 
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { logError } from '@/lib/log-error'
-import { band, bahola, elonHuquqi, elonQil, farqOl, holatOt, idOl, jurnal, type Kim, materialTop, mazmunOl, mazmunSaqla, ochiqRasmOchir, saytdanOl, tashkilotga } from '@/lib/material/oqim'
+import { band, bahola, elonHuquqi, elonQil, farqOl, holatOt, idOl, jurnal, type Kim, materialTop, mazmunOl, mazmunSaqla, ochiqRasmSupur, saytdanOl, tashkilotga } from '@/lib/material/oqim'
 import { bahoTogri, CHEK, type Mazmun, tekshiriladi, tekshiruv, type Tur } from '@/lib/material/tur'
 import { db } from '@/lib/tgchat/yozish'
 import type { OrgMaterial, User } from '@/payload-types'
@@ -71,7 +71,7 @@ export async function materialTahrir(id: number, x: Mazmun): Promise<R> {
     if (m.status !== 'elon') return { ok: true, message: 'Saqlandi. O‘zgarishlar tashkilotga ko‘rinadi.' }
     const r = await elonQil(id, kim(u), ['elon'])
     // olib tashlangan rasm havolasi orqali ham ochilmasin
-    if (r.ok) await ochiqRasmOchir(eski.photos.filter((p) => !yangi.photos.some((q) => q.id === p.id)).map((p) => p.id))
+    if (r.ok) await ochiqRasmSupur()
     return r.ok ? { ok: true, message: 'Tuzatildi, saytda ham yangilandi.' } : r
   })
 }
