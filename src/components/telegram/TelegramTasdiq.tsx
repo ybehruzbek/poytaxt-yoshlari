@@ -149,7 +149,7 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
                       autoComplete="one-time-code"
                       maxLength={6}
                       placeholder="000000"
-                      aria-invalid={xato ? true : undefined}
+                      aria-invalid={xato || err ? true : undefined}
                       onKeyDown={(e) => {
                         if (e.key !== 'Enter') return
                         e.preventDefault() // Enter butun shaklni yuborib qo‘ymasin
@@ -191,7 +191,7 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
               )}
             </div>
           )}
-          {(xato || (err && (!havola || (kim && !(kanal?.obuna && obunaYozuvi(err)))))) && (
+          {(xato || (err && !(kim && kanal?.obuna && obunaYozuvi(err)))) && (
             <small className="tg-t__x" role="alert">
               {xato || err}
             </small>

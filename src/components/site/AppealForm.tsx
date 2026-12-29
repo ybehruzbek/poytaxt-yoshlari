@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from 'react'
 
 import { type AppealField, type AppealState, submitAppeal } from '@/app/(frontend)/actions/appeal'
+import { Xatolar } from '@/components/site/Xatolar'
 import { obunaYozuvi, TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
@@ -61,6 +62,9 @@ export function AppealForm() {
     setState({ ...state, errors: rest })
   }
 
+  /** Tuzatilgan maydon xatosi darhol olib tashlanadi */
+  const tuzatildi = (k: AppealField) => setState((s) => (s?.errors?.[k] ? { ...s, errors: { ...s.errors, [k]: undefined } } : s))
+
   const field = (id: AppealField) => ({
     'aria-invalid': err(id) ? true : undefined,
     'aria-describedby': err(id) ? `af-${id}-err` : undefined,
@@ -73,9 +77,9 @@ export function AppealForm() {
     ) : null
 
   return (
-    <form ref={formRef} className="cb-form" method="post" onSubmit={onSubmit} noValidate>
+    <form ref={formRef} className="cb-form" method="post" onSubmit={onSubmit} onChange={(e) => tuzatildi((e.target as unknown as HTMLInputElement).name as AppealField)} noValidate>
       <p className="cb-form-title">Murojaat yuborish</p>
-      <TelegramTasdiq key={son} majburiy obuna="murojaat" onHolat={setRaqamsiz} err={err('telegram')} izoh="Telefon raqamingiz tasdiqlangan hisobingizdan olinadi. Murojaatga javob ham Telegramga keladi." />
+      <TelegramTasdiq key={son} majburiy obuna="murojaat" onHolat={setRaqamsiz} onTasdiq={() => tuzatildi('telegram')} err={err('telegram')} izoh="Telefon raqamingiz tasdiqlangan hisobingizdan olinadi. Murojaatga javob ham Telegramga keladi." />
 
       <fieldset
         className="cb-types"
@@ -155,11 +159,12 @@ export function AppealForm() {
       </button>
       <p className="cb-note"><i aria-hidden="true">*</i> — to‘ldirilishi majburiy maydonlar</p>
 
-      {state?.message && (
-        <p ref={natija} tabIndex={-1} className={`cb-msg ${state.ok ? 'ok' : 'bad'}`} role={state.ok ? 'status' : 'alert'}>
+      {state?.ok && state.message && (
+        <p ref={natija} tabIndex={-1} className="cb-msg ok" role="status">
           {state.message}
         </p>
       )}
+      <Xatolar state={state} sinf="cb-msg bad" />
     </form>
   )
 }

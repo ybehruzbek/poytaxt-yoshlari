@@ -2,6 +2,7 @@
 
 import { SuratField } from '@/components/azolik/Client'
 import { type Hudud, JoyMaydoni } from '@/components/azolik/Joy'
+import { Xatolar } from '@/components/site/Xatolar'
 import { obunaYozuvi, TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { createContext, useContext, useRef, useState, useTransition, type ReactNode } from 'react'
 
@@ -324,7 +325,7 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
         </span>
       </label>
       {err('agree') && <small className="az-err">{err('agree')}</small>}
-      {state && !state.ok && <p className="az-msg" role="alert">{state.message}</p>}
+      <Xatolar state={state} />
       <button type="submit" className="btn btn-primary" disabled={pending || !tayyor}>
         {pending ? 'Yuborilmoqda…' : 'Arizani yuborish'}
         <span className="ic">

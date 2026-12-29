@@ -10,6 +10,7 @@ import { NET_ERR, safeCall } from '@/lib/net'
 import { useKorsat, useQoralama, useTayyor, useXatogaOt } from '@/lib/shakl'
 import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 
+import { Xatolar } from '@/components/site/Xatolar'
 import { obunaYozuvi, TelegramTasdiq } from '../telegram/TelegramTasdiq'
 import { IsmKorinishi, SanaField, SuratField } from './Client'
 import { JinsMaydoni } from './Joy'
@@ -187,11 +188,7 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
         <span>Shaxsiy ma’lumotlarimning lavozimni tasdiqlash va guvohnoma berish maqsadida qayta ishlanishiga roziman.</span>
       </label>
       {err('consent') && <small className="az-err">{err('consent')}</small>}
-      {state && !state.ok && (!state.errors || Object.values(state.errors).some(Boolean)) && (
-        <p className="az-msg" role="alert">
-          {state.message}
-        </p>
-      )}
+      <Xatolar state={state} />
       <button type="submit" className="btn btn-primary" disabled={pending || !tayyor}>
         {pending ? 'Yuborilmoqda…' : 'Arizani yuborish'}
         <span className="ic">
