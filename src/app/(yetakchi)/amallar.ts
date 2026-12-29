@@ -302,6 +302,7 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
       const r = await koordinatorTuzat(o, Object.fromEntries(darhol.map((d) => [d.k, d.yangi])))
       if (!r.ok) {
         await suratOchir()
+        if (r.kutmoqda) return xato('Bu koordinator bo‘yicha so‘rovingiz Kengashda. Javob kelguncha ismini o‘zgartirib bo‘lmaydi.')
         return r.band ? xato(`Bu o‘rinda koordinator bor: ${r.band}. Avval uning yo‘nalishi yoki fakultetini o‘zgartiring yoki tarkibdan chiqaring.`) : xato('Koordinator ma’lumoti shu orada o‘zgardi. Sahifani yangilang.')
       }
       await jurnal(y, o, 'koordinator', darhol)

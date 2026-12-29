@@ -43,12 +43,18 @@ const kalit = (x: ReturnType<typeof sql>) => sql`regexp_replace(replace(lower(co
  * Bitta tranzaksiyada: OTT bo‘yicha navbat (guvohnoma berish bilan umumiy qulf), o‘rin bandligi va yozish.
  * Bitta fakultetda ikki bosh koordinator yoki bitta yo‘nalishda ikki kishi bo‘lib qolmaydi.
  */
-export async function koordinatorTuzat(o: Officer, t: Tuzatish): Promise<{ ok: true } | { ok: false; band?: string }> {
+export async function koordinatorTuzat(o: Officer, t: Tuzatish): Promise<{ ok: true } | { ok: false; band?: string; kutmoqda?: true }> {
   const n = { ...o, ...t }
   const name = [n.lastName, n.firstName, n.patronymic].filter(Boolean).join(' ')
   const unit = o.post === 'yonalish' ? n.direction : o.post === 'fakultet' ? n.faculty : [n.direction, n.faculty].filter(Boolean).join(', ')
   return (await drizzle()).transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`officers:${o.place}`}))`)
+    if (ISMI.some((k) => k in t)) {
+      // Kengash shu odamning suratini yoki ismini ko‘rib turganda ism ostidan o‘zgarib qolmasin (sorovOch bilan umumiy qulf)
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`yetakchi-sorov:${o.id}`}))`)
+      const k = await tx.execute(sql`SELECT 1 FROM "leader_requests" WHERE "target_id" = ${o.id} AND "status" = 'kutmoqda' LIMIT 1`)
+      if (k.rows.length) return { ok: false as const, kutmoqda: true as const }
+    }
     if ('direction' in t || 'faculty' in t) {
       const b = await tx.execute(sql`SELECT "name", "cert_no" FROM "officers" WHERE "id" <> ${o.id} AND "place" = ${o.place} AND "post"::text = ${o.post} AND "status" = 'qabul' AND "cert_revoked_at" IS NULL
         AND ("cert_valid_until" IS NULL OR "cert_valid_until" >= ${bugunSana()}) AND ${kalit(sql`"unit"`)} = ${kalit(sql`${unit ?? ''}::text`)} LIMIT 1`)

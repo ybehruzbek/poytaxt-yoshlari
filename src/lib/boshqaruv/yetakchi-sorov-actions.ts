@@ -59,6 +59,8 @@ export async function sorovTasdiq(id: number): Promise<R> {
   if (s.kind === 'yetakchi' || s.kind === 'koordinator') {
     // faqat shu maydonlar: bazadagi yozuvda boshqa kalit bo‘lsa ham qo‘llanmaydi
     const mumkin = s.kind === 'yetakchi' ? ['lastName', 'firstName', 'patronymic', 'place'] : ['lastName', 'firstName', 'patronymic', 'direction', 'faculty']
+    // so‘rov yuborilgandan keyin ma’lumot o‘zgargan bo‘lsa, eskirgan so‘rov tasdiqlanmaydi
+    if (f.some((x) => mumkin.includes(x.k) && (x.eski ?? '').trim() !== String(o[x.k as keyof Officer] ?? '').replace(/\s+/g, ' ').trim())) return xato('So‘rov yuborilgandan keyin ma’lumot o‘zgargan. Uni rad eting, yetakchi qayta yuboradi.')
     for (const x of f) if (mumkin.includes(x.k)) Object.assign(yangi, { [x.k]: x.yangi || null })
     if (yangi.place && !(await kengashOttlari()).includes(yangi.place)) return xato('Bunday oliy ta’lim tashkiloti ro‘yxatda yo‘q.')
     const n = { ...o, ...yangi }
