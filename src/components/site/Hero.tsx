@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { BREND } from '@/config/seo-lotin'
 import type { Locale } from '@/i18n/config'
 import { getBosh } from '@/lib/cms/sahifalar'
+import { odamNusxalari } from '@/lib/rasm-nusxa'
 import { CollageScaler } from './CollageScaler'
 import { HeroBubbles } from './HeroBubbles'
 import { ScrollCue } from './ScrollCue'
@@ -33,7 +34,7 @@ const Star2 = () => (
   </svg>
 )
 const Cut = ({ p, className }: { p: Person; className: string }) => (
-  <img className={className} src={p.src} width={p.w} height={p.h} alt="" fetchPriority="high" decoding="async" />
+  <img className={className} src={p.src} srcSet={odamNusxalari(p.src, p.w)} sizes={p === PEOPLE.qiz ? '180px' : '290px'} width={p.w} height={p.h} alt="" fetchPriority="high" decoding="async" />
 )
 
 const Wave = () => (

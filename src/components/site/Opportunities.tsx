@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- fonsiz suratlar tayyor ölçamda (WebP) */
+import { odamNusxalari } from '@/lib/rasm-nusxa'
 import Link from 'next/link'
 
 import type { Locale } from '@/i18n/config'
@@ -85,7 +86,7 @@ export async function Opportunities({ locale }: { locale: Locale }) {
                   <b>{c.name}</b>
                   <span>{lead}</span>
                 </div>
-                <img className="opp-cut" src={`/img/odamlar/${c.img}.webp`} width={c.w} height={1200} alt="" loading="lazy" decoding="async" />
+                <img className="opp-cut" src={`/img/odamlar/${c.img}.webp`} srcSet={odamNusxalari(`/img/odamlar/${c.img}.webp`, c.w)} sizes="260px" width={c.w} height={1200} alt="" loading="lazy" decoding="async" />
                 <OppInfo t={c.t} lists={lists} desc={desc} />
               </Link>
             )

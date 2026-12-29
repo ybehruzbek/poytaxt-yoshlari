@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- prototip rasmlari; CMS ulanganda next/image ga o'tadi */
+import { odamNusxalari } from '@/lib/rasm-nusxa'
 import type { Locale } from '@/i18n/config'
 
 import { getBosh } from '@/lib/cms/sahifalar'
@@ -34,7 +35,7 @@ export async function Benefits({ locale }: { locale: Locale }) {
       ))}
       {/* odam: boşi yaşil kapsuladan çiqib turadi */}
       <div className="bnf-pill bnf-pill--low"></div>
-      <div className="bnf-slot"><img className="bnf-cut" src="/img/odamlar/ittifoq-beradi.webp" width={713} height={1200} alt="" loading="lazy" decoding="async" /></div>
+      <div className="bnf-slot"><img className="bnf-cut" src="/img/odamlar/ittifoq-beradi.webp" srcSet={odamNusxalari('/img/odamlar/ittifoq-beradi.webp', 713)} sizes="320px" width={713} height={1200} alt="" loading="lazy" decoding="async" /></div>
       {/* ovoz tölqini: yuqori öngda, havorang kapsula ustida — qizning qöllarini töşmaydi */}
       <div style={{ left: "418px", top: "14px", width: "190px", height: "96px", borderRadius: "50px", background: "#fff", transform: "rotate(8deg)", boxShadow: "0 10px 30px rgba(83,40,34,.1)", display: "flex", alignItems: "center", justifyContent: "center", gap: "9px" }}>
         <i className="bar" style={{ height: "34px" }}></i><i className="bar" style={{ height: "46px" }}></i><i className="bar" style={{ height: "60px" }}></i><i className="bar" style={{ height: "46px" }}></i><i className="bar" style={{ height: "34px" }}></i>

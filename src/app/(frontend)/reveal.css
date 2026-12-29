@@ -111,13 +111,13 @@ html.rv-ready .rv.rv-in.fx-zoom {
   html:not([data-a11y-read]):not([data-lite]) .pg-head .pg-title ~ * {
     animation: ld-up var(--dur-reveal) var(--ease-out) 0.12s backwards;
   }
-  /* sarlavha ostidagi birinçi blok (birinçi ekran mazmuni) ham suzib çiqadi */
+  /* sarlavha ostidagi birinchi blok: darhol ko‘rinadi va suzib joyiga keladi (shaffoflikdan boshlansa, telefonda kech ochilgandek bo‘ladi) */
   html:not([data-a11y-read]):not([data-lite]) .pg-head + * {
-    animation: ld-up var(--dur-enter) var(--ease-out) 0.22s backwards;
+    animation: hero-lead var(--dur-enter) var(--ease-out) 0.22s backwards;
   }
   /* blok “körinmas örama” (display: contents) bölsa — animatsiya uning birinçi bölimiga qöyiladi */
   html:not([data-a11y-read]):not([data-lite]) .pg-head + :is([style*='contents'], .vx-wrap, div:not([class])) > :first-child {
-    animation: ld-up var(--dur-enter) var(--ease-out) 0.22s backwards;
+    animation: hero-lead var(--dur-enter) var(--ease-out) 0.22s backwards;
   }
   /* yangilik sahifasi boşi: yöl, orqaga tugmasi, turkum, sarlavha, qisqa matn, surat, yon ustun — navbat bilan */
   html:not([data-a11y-read]):not([data-lite]) .ar-b-sec :is(.pg-crumbs, .ar-back) {
@@ -130,10 +130,10 @@ html.rv-ready .rv.rv-in.fx-zoom {
     animation: fx-head var(--dur-enter) var(--ease-out) 0.1s backwards;
   }
   html:not([data-a11y-read]):not([data-lite]) .ar-b-main > .ar-lede {
-    animation: ld-up var(--dur-enter) var(--ease-out) 0.2s backwards;
+    animation: hero-lead var(--dur-enter) var(--ease-out) 0.2s backwards;
   }
   html:not([data-a11y-read]):not([data-lite]) .ar-b-main > .ar-sl {
-    animation: fx-zoom var(--dur-enter) var(--ease-out) 0.28s backwards;
+    animation: hero-lead var(--dur-enter) var(--ease-out) 0.1s backwards;
   }
   html:not([data-a11y-read]):not([data-lite]) .ar-b-side {
     animation: ld-up var(--dur-enter) var(--ease-out) 0.36s backwards;
@@ -146,8 +146,7 @@ html.rv-ready .rv.rv-in.fx-zoom {
     animation: fx-head var(--dur-enter) var(--ease-out) calc(0.08s + var(--i, 0) * 0.1s) backwards;
   }
   html:not([data-a11y-read]):not([data-lite]) .ith .ith-brand > :first-child {
-    animation-name: fx-pop;
-    animation-timing-function: var(--ease-spring);
+    animation-name: hero-lead;
   }
   html:not([data-a11y-read]):not([data-lite]) .ith .ith-brand > :nth-child(2) { --i: 1; }
   html:not([data-a11y-read]):not([data-lite]) .ith .ith-brand > :nth-child(3) { --i: 2; }
@@ -167,8 +166,12 @@ html.rv-ready .rv.rv-in.fx-zoom {
   html:not([data-a11y-read]):not([data-lite]) .hero .hero-slogan > span:nth-child(3) {
     animation-delay: 0.16s;
   }
-  html:not([data-a11y-read]):not([data-lite]) .hero :is(.lead, .hero-actions) {
-    animation: ld-up var(--dur-enter) var(--ease-out) 0.28s backwards;
+  /* matn boshidan ko‘rinib turadi, faqat siljiydi: ko‘rinmay kutsa, telefonda sahifa kech ochilgandek bo‘ladi */
+  html:not([data-a11y-read]):not([data-lite]) .hero .lead {
+    animation: hero-lead var(--dur-enter) var(--ease-out) backwards;
+  }
+  html:not([data-a11y-read]):not([data-lite]) .hero .hero-actions {
+    animation: ld-up var(--dur-enter) var(--ease-out) backwards;
   }
   html:not([data-a11y-read]):not([data-lite]) .hero .hero-actions {
     animation-delay: 0.36s;
@@ -190,6 +193,11 @@ html.rv-ready .rv.rv-in.fx-zoom {
 @keyframes ld-fade {
   from {
     opacity: 0;
+  }
+}
+@keyframes hero-lead {
+  from {
+    translate: 0 24px;
   }
 }
 @keyframes ld-up {

@@ -23,9 +23,9 @@ export async function About({ locale }: { locale: Locale }) {
       <h2 className="h2"><SplitWords text={A.title} /></h2>
       <div className="about-art" aria-hidden="true">
         {/* Kengaş faoliyatidan suratlar: OTT, hamkor taşkilotlar bilan tadbir, harbiy qism; ustida Kengaş logotipi va “2017” muhri */}
-        <span className="ab-card ab-card--1"><img src="/img/biz/ott.webp" alt="" loading="lazy" decoding="async" /></span>
-        <span className="ab-card ab-card--2"><img src="/img/biz/hamkor.webp" alt="" loading="lazy" decoding="async" /></span>
-        <span className="ab-card ab-card--3"><img src="/img/biz/harbiy.webp" alt="" loading="lazy" decoding="async" /></span>
+        <span className="ab-card ab-card--1"><img src="/img/biz/ott.webp" srcSet="/img/biz/ott-480.webp 480w, /img/biz/ott.webp 800w" sizes="240px" alt="" loading="lazy" decoding="async" /></span>
+        <span className="ab-card ab-card--2"><img src="/img/biz/hamkor.webp" srcSet="/img/biz/hamkor-480.webp 480w, /img/biz/hamkor.webp 800w" sizes="240px" alt="" loading="lazy" decoding="async" /></span>
+        <span className="ab-card ab-card--3"><img src="/img/biz/harbiy.webp" srcSet="/img/biz/harbiy-480.webp 480w, /img/biz/harbiy.webp 800w" sizes="240px" alt="" loading="lazy" decoding="async" /></span>
         <div className="ab-logo ab-logo--pill"><img {...logo} alt="" loading="lazy" decoding="async" /></div>
         <span className="ab-seal">
           <svg viewBox="0 0 100 100"><path d={SEAL} /></svg>

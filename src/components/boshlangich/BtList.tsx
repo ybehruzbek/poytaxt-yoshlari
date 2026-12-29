@@ -1,6 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element -- yetakçilar suratlari; CMS ulanganda next/image ga o'tadi */
+import { suratNusxalari } from '@/lib/rasm-nusxa'
 import { mosmi, qisqartma } from '@/lib/qidir'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -62,7 +63,7 @@ function Lead({ o, base, i }: { o: Otm; base: string; i: number }) {
           Boshlang‘ich tashkilot bilan tanishish
         </Link>
       </div>
-      <img className="bt-ph" src={L.img} alt={L.name} loading="lazy" />
+      <img className="bt-ph" src={L.img} srcSet={suratNusxalari(L.img, [280, 384, 560])} sizes="160px" alt={L.name} loading="lazy" />
     </article>
   )
 }

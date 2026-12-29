@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- yetakçi surati; CMS ulanganda next/image ga o'tadi */
+import { suratNusxalari } from '@/lib/rasm-nusxa'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
@@ -57,7 +58,7 @@ export function LeaderPage({ o, crumbs, list, prev, next }: P) {
       <section className="sec ld-sec">
         <div className="wrap">
           <article className="ld-hero">
-            <img className="ld-ph" src={L.img} alt={L.name} />
+            <img className="ld-ph" src={L.img} srcSet={suratNusxalari(L.img, [384, 560, 828])} sizes="300px" alt={L.name} />
             <div className="ld-main">
               <span className="ld-otm">{o.otm}</span>
               <span className="ld-type">

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- taqdimotdan olingan suratlar; CMS ulanganda next/image ga o'tadi */
+import { suratNusxalari } from '@/lib/rasm-nusxa'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { FaqBlock } from '@/components/faq/FaqBlock'
@@ -62,11 +63,11 @@ export async function IttifoqPage({ L, crumbs, siblings }: P) {
       <section className="sec">
         <div className="wrap">
           <div className="it-mosaic">
-            <img src={IMG.girls} alt="Kitob olami festivalida milliy liboslardagi qizlar" loading="lazy" decoding="async" />
-            <img src={IMG.seminar} alt="Boshlang‘ich tashkilot yetakchilari seminari" loading="lazy" decoding="async" />
-            <img src={IMG.volunteers} alt="Volontyorlar" loading="lazy" decoding="async" />
-            <img src={IMG.books} alt="Yoshlar ijod saroyida kitobxonlar" loading="lazy" decoding="async" />
-            <img src={IMG.leaders} alt="Yoshlar yetakchilari forumi ishtirokchilari" loading="lazy" decoding="async" />
+            <img src={IMG.girls} srcSet={suratNusxalari(IMG.girls, [560, 828, 1080])} sizes="(max-width: 700px) 92vw, 440px" alt="Kitob olami festivalida milliy liboslardagi qizlar" loading="lazy" decoding="async" />
+            <img src={IMG.seminar} srcSet={suratNusxalari(IMG.seminar, [560, 828, 1080])} sizes="(max-width: 700px) 92vw, 440px" alt="Boshlang‘ich tashkilot yetakchilari seminari" loading="lazy" decoding="async" />
+            <img src={IMG.volunteers} srcSet={suratNusxalari(IMG.volunteers, [560, 828, 1080])} sizes="(max-width: 700px) 92vw, 440px" alt="Volontyorlar" loading="lazy" decoding="async" />
+            <img src={IMG.books} srcSet={suratNusxalari(IMG.books, [560, 828, 1080])} sizes="(max-width: 700px) 92vw, 440px" alt="Yoshlar ijod saroyida kitobxonlar" loading="lazy" decoding="async" />
+            <img src={IMG.leaders} srcSet={suratNusxalari(IMG.leaders, [560, 828, 1080])} sizes="(max-width: 700px) 92vw, 440px" alt="Yoshlar yetakchilari forumi ishtirokchilari" loading="lazy" decoding="async" />
           </div>
           <div className="it-more">
             {MORE_STATS.map((s) => (
