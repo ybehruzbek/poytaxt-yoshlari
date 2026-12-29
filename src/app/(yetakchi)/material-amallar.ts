@@ -54,13 +54,18 @@ export async function materialOch(tur: string): Promise<R> {
 
 const satr = (x: unknown, max: number) => (typeof x === 'string' ? x.replace(/\r/g, '').slice(0, max) : '')
 /** Brauzerdan kelgan mazmun: uzunligi, alifbosi va rasmlarning shu tashkilotga tegishliligi tekshiriladi */
-async function mazmunQabul(place: string, x: unknown): Promise<Mazmun> {
+async function mazmunQabul(place: string, material: number, x: unknown): Promise<Mazmun> {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>
   const t = (k: keyof typeof CHEK) => toJoriyAlifbo(satr(o[k], CHEK[k]))
   const sana = typeof o.eventDate === 'string' && !Number.isNaN(Date.parse(o.eventDate)) ? new Date(o.eventDate).toISOString() : ''
   const xom = (Array.isArray(o.photos) ? o.photos : []).slice(0, CHEK.rasm) as Rasm[]
   const ids = xom.map((p) => Number(p?.id)).filter((n) => Number.isSafeInteger(n) && n > 0)
   const bor = new Set(ids.length ? (await (await db()).find({ collection: 'org-photos', where: { and: [{ id: { in: ids } }, { place: { equals: place } }] }, limit: 50, depth: 0, pagination: false, overrideAccess: true })).docs.map((d) => d.id) : [])
+  // rasm bitta materialga tegishli: boshqa materialnikini biriktirib bo‘lmaydi
+  if (bor.size) {
+    const boshqa = await (await db()).find({ collection: 'org-materials', where: { and: [{ id: { not_equals: material } }, { 'photos.photo': { in: [...bor] } }] }, limit: 100, depth: 0, pagination: false, overrideAccess: true })
+    for (const m of boshqa.docs) for (const p of m.photos ?? []) bor.delete(p.photo as number)
+  }
   const photos = [...new Map(xom.filter((p) => bor.has(Number(p?.id))).map((p) => [Number(p.id), { id: Number(p.id), alt: toJoriyAlifbo(satr(p.alt, CHEK.alt)) }])).values()]
   return { title: t('title').replace(/\s+/g, ' ').trimStart(), excerpt: t('excerpt'), body: t('body'), eventDate: sana, eventPlace: t('eventPlace'), albumType: satr(o.albumType, 20), video: satr(o.video, 200).trim(), authorName: t('authorName'), photos, rozi: o.rozi === true, huquq: o.huquq === true, togri: o.togri === true, voyaga: o.voyaga === true }
 }
@@ -70,7 +75,7 @@ export async function materialSaqla(id: number, x: unknown): Promise<R> {
   return amal(async (y) => {
     const m = await meniki(y, id)
     if (!m || !tahrirlanadi(m.status)) return xato('Bu material hozir tahrirlanmaydi.')
-    return (await mazmunSaqla(id, await mazmunQabul(y.place, x), ['qoralama', 'qaytarildi'])) ? { ok: true, message: 'Saqlandi' } : xato('Material shu orada yuborilgan.')
+    return (await mazmunSaqla(id, await mazmunQabul(y.place, id, x), ['qoralama', 'qaytarildi'])) ? { ok: true, message: 'Saqlandi' } : xato('Material shu orada yuborilgan.')
   }, false)
 }
 
@@ -78,7 +83,7 @@ export async function materialYubor(id: number, x: unknown): Promise<R> {
   return amal(async (y) => {
     const m = await meniki(y, id)
     if (!m || !tahrirlanadi(m.status)) return xato('Material allaqachon yuborilgan.')
-    if (!(await mazmunSaqla(id, await mazmunQabul(y.place, x), ['qoralama', 'qaytarildi']))) return xato('Material shu orada yuborilgan.')
+    if (!(await mazmunSaqla(id, await mazmunQabul(y.place, id, x), ['qoralama', 'qaytarildi']))) return xato('Material shu orada yuborilgan.')
     if (!amaldagi(y)) {
       // muallif tayyorlaydi, Kengashga yetakchi yuboradi
       await (await db()).update({ collection: 'org-materials', id, data: { ready: true }, overrideAccess: true })

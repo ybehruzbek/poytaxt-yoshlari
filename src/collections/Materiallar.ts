@@ -34,7 +34,11 @@ export const OrgMaterials: CollectionConfig = {
         await req.payload.delete({ collection: 'org-logs', where: { material: { equals: id } }, ...o })
         const rasmlar = (m.photos ?? []).flatMap((p) => (typeof p.photo === 'number' ? [p.photo] : []))
         await req.payload.update({ collection: 'org-materials', id, data: { photos: [] }, ...o })
-        for (const r of rasmlar) await req.payload.delete({ collection: 'org-photos', id: r, ...o }).catch(() => null)
+        for (const r of rasmlar) {
+          // boshqa materialda ishlatilayotgan rasmga tegilmaydi
+          const n = await req.payload.count({ collection: 'org-materials', where: { and: [{ id: { not_equals: id } }, { 'photos.photo': { equals: r } }] }, ...o })
+          if (!n.totalDocs) await req.payload.delete({ collection: 'org-photos', id: r, ...o })
+        }
       },
     ],
   },
