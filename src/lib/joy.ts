@@ -5,6 +5,7 @@ import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 
 import { TUMANLAR } from '@/config/tumanlar'
 
+import { ishJoyi, ishJoyiXatosi } from './ish-joyi'
 import { joyXatosi, muassasaNomi, ottTop } from './joy-nomi'
 import { muassasalar } from './muassasalar'
 import { type Band, isBand, XORIJ } from './shaxs'
@@ -24,6 +25,13 @@ export async function joyOqi(fd: FormData): Promise<{ joy: { band: Band; region?
     return h ? { joy: { band, region: h.hudud, place: tanlov } } : { xato: 'Oliy ta’lim tashkilotini ro‘yxatdan tanlang.' }
   }
   if (!region && band !== 'talaba') return { xato: 'Hududni tanlang.' }
+  if (band === 'ishlaydi') {
+    const [tur, soha] = [str(fd.get('ishTuri')), str(fd.get('ishSohasi'))]
+    const n = str(fd.get('placeOther'))
+    const nomi = n.length > 200 ? n : toJoriyAlifbo(n)
+    const xato = ishJoyiXatosi(tur, nomi, soha) ?? (nomi && nomi.length > 2 ? joyXatosi(band, nomi) : null)
+    return xato ? { xato } : { joy: { band, region, place: ishJoyi(tur, nomi, soha) } }
+  }
   const yozilgan = str(fd.get('placeOther'))
   let nom = yozilgan.length > 200 ? yozilgan : toJoriyAlifbo(yozilgan)
   if (band === 'oquvchi') {

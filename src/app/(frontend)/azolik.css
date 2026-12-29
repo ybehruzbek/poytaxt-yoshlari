@@ -287,6 +287,18 @@
   gap: 16px;
   min-width: 0;
 }
+.az-ishjoy {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 13px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.az-ishjoy span {
+  font-size: 13.5px;
+}
 .az-joy > .az-err {
   margin-top: -9px;
 }
