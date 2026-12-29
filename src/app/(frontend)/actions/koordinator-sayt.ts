@@ -34,7 +34,7 @@ export async function koordinatorSayt(token: string, fd: FormData): Promise<R> {
   const data: { publish: boolean; direction?: string; faculty?: string; major?: string; course?: string; unit?: string } = { publish: !olib }
   if (!olib) {
     // yo‘nalish va fakultetni faqat hali hech kim tasdiqlamagan arizada to‘ldirish mumkin: keyin uni Kengash ko‘rib chiqadi
-    if (((m.post !== 'fakultet' && !m.direction) || (m.post !== 'yonalish' && !m.faculty)) && (m.certNo || m.leaderReview)) return xato('Yo‘nalish yoki fakultet nomini Kengash to‘ldiradi. Iltimos, botga yozing.')
+    if (((m.post !== 'fakultet' && !m.direction) || (m.post !== 'yonalish' && !m.faculty)) && (m.certNo || m.leaderReview || m.status === 'qabul')) return xato('Yo‘nalish yoki fakultet nomini Kengash to‘ldiradi. Iltimos, botga yozing.')
     if (m.post !== 'fakultet' && !m.direction) {
       const y = str(fd.get('direction'))
       const nom = y === 'boshqa' ? toJoriyAlifbo(str(fd.get('directionOther')).slice(0, 80)) : y
@@ -63,7 +63,8 @@ export async function koordinatorSayt(token: string, fd: FormData): Promise<R> {
     // faqat shu ustunlar yoziladi va holat bazaning o‘zida tekshiriladi: shu payt bekor qilingan yoki tasdiqlangan yozuv qayta tiklanib qolmaydi
     const r = await (await drizzle()).execute(sql`UPDATE "officers" SET "publish" = ${data.publish}, "direction" = COALESCE("direction", ${data.direction ?? null}), "faculty" = COALESCE("faculty", ${data.faculty ?? null}),
         "major" = COALESCE("major", ${data.major ?? null}), "course" = COALESCE("course", ${data.course ?? null}), "unit" = COALESCE(${data.unit ?? null}, "unit"), "updated_at" = now()
-      WHERE "id" = ${m.id} AND "status" <> 'rad' AND "cert_revoked_at" IS NULL AND "cert_no" IS NOT DISTINCT FROM ${m.certNo ?? null} AND "leader_review" IS NOT DISTINCT FROM ${m.leaderReview ?? null}::"enum_officers_leader_review" RETURNING "id"`)
+      WHERE "id" = ${m.id} AND "status" <> 'rad' AND "cert_revoked_at" IS NULL AND "cert_no" IS NOT DISTINCT FROM ${m.certNo ?? null} AND "leader_review" IS NOT DISTINCT FROM ${m.leaderReview ?? null}::"enum_officers_leader_review"
+        ${data.direction || data.faculty ? sql`AND "status" IN ('yangi', 'tavsiya') AND "cert_no" IS NULL AND "leader_review" IS NULL` : sql``} RETURNING "id"`)
     if (!r.rows.length) {
       await tg.qaytar()
       return xato('Arizangiz holati shu orada o‘zgardi. Sahifani yangilang.')

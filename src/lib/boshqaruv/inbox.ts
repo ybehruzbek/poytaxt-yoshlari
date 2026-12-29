@@ -65,6 +65,7 @@ export type Rahbar = {
   surat: string | null
   sana: string
   sanaNomi: string
+  birlik: string // xodim ko‘rib turgan yo‘nalish yoki fakultet: tasdiqda shu o‘zgarmagani tekshiriladi
   muddat: string
   ogoh: string[]
 }
@@ -293,6 +294,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         surat: o.photo && typeof o.photo === 'object' ? ((o.photo as MembershipPhoto).url ?? null) : null,
         sana: o.appointedAt,
         sanaNomi: L.sana,
+        birlik: o.unit ?? '',
         muddat: vakolatOxiri(o.appointedAt),
         ogoh,
       },
