@@ -107,6 +107,7 @@ export async function usageOf(kind: LibKind, id: number): Promise<Usage[]> {
       })
       const label = typeof c.labels.plural === 'string' ? c.labels.plural : c.slug
       for (const d of r.docs as unknown as Any[]) {
+        if (d.id == null) continue // hujjati o‘chirilgan eski nusxa: ochiladigan sahifasi yo‘q
         const t = String(d[c.admin.useAsTitle ?? 'id'] ?? `#${d.id}`)
         const href = c.slug === 'news' ? `/boshqaruv/yangiliklar/${d.id}` : `/boshqaruv/bolim/${c.slug}/${d.id}`
         out.push({ where: label, title: t, href })
