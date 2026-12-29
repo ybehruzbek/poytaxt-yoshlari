@@ -35,7 +35,7 @@ function toArticle(p: PreviewData, locale: string): ArticleData {
     date: toYnItem({ dateISO: iso, category: p.category } as NewsCard, Date.now()).long,
     dateISO: iso,
     readMin: Math.max(1, Math.round(total / 180)),
-    hero: p.image?.url || '/og.jpg',
+    hero: p.image?.url || '/og-yoshkent.jpg',
     heroAlt: p.image?.alt || p.title,
     caption: p.caption || null,
     excerpt: p.excerpt || null,

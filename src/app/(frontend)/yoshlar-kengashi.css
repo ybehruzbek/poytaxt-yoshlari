@@ -131,10 +131,12 @@
   overflow: hidden;
   aspect-ratio: 3/4; /* suratning o‘z nisbati: yelka kesilmaydi */
   border-radius: 50% 50% 20px 20px / 37.5% 37.5% 20px 20px; /* tepasi to‘liq yarim doira */
-  background: var(--r, #f4e6da);
+  padding: 7px; /* yo‘nalish rangidagi hoshiya */
+  background: var(--r, #dfc6b4);
 }
 .yk-s :is(img, svg) {
   display: block;
+  border-radius: inherit;
   width: 100%;
   height: 100%;
   object-fit: cover;

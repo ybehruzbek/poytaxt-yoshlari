@@ -34,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // içki sahifalar: har biri alohida qidiruv natijasi (masalan, “TATU yoshlar ittifoqi”); baza vaqtinça
   // mavjud bölmasa ham qolganlari qaytariladi
   // har sahifaning rasmlari ham xaritaga yoziladi — Google Rasmlar va natijadagi kiçik suratlar uçun
-  const rasm = new Map<string, string[]>([['', ['/og.jpg']]])
+  const rasm = new Map<string, string[]>([['', ['/og-yoshkent.jpg']]])
   type Item = [string, string[]]
   for (const x of SHAXSLAR) {
     const p = `/biz-haqimizda/yetakchilik-maktabi/${x.slug}`

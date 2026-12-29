@@ -19,7 +19,7 @@ export const lotin = (s: string | null | undefined) => (s ? eskiLotin(s) : '')
 export const sarlavha = (t: string) => `${t} | ${BREND}`
 
 /** Ulashish kartasining umumiy qismi: sahifadagi openGraph layout'dagini to‘liq almashtiradi, shuning uchun har birida takrorlanadi */
-const OG = { type: 'website', siteName: NOM, locale: 'uz_UZ', images: [{ url: '/og.jpg', width: 1200, height: 630, alt: NOM }] } satisfies Metadata['openGraph']
+const OG = { type: 'website', siteName: NOM, locale: 'uz_UZ', images: [{ url: '/og-yoshkent.jpg', width: 1200, height: 630, alt: NOM }] } satisfies Metadata['openGraph']
 
 /** Menyu sahifasining metamaʼlumoti: sarlavha, tavsif, yagona manzil va ulaşiş kartasi */
 export function sahifaMeta(path: string): Metadata {
@@ -75,7 +75,7 @@ export function organizationLd(sameAs: string[]) {
         alternateName: MUQOBIL_NOMLAR,
         url: `${SITE}/uz`,
         logo: { '@type': 'ImageObject', url: abs('/icon-512.png'), width: 512, height: 512 },
-        image: abs('/og.jpg'),
+        image: abs('/og-yoshkent.jpg'),
         description: SITE_DESC,
         areaServed: { '@type': 'City', name: SAHAR },
         parentOrganization: { '@type': 'Organization', name: ITTIFOQ },
@@ -124,7 +124,7 @@ export function newsArticleLd(n: {
     mainEntityOfPage: { '@type': 'WebPage', '@id': abs(n.url) },
     headline: lotin(n.title).slice(0, 110),
     ...(n.description ? { description: lotin(n.description) } : {}),
-    image: [abs(n.image || '/og.jpg')],
+    image: [abs(n.image || '/og-yoshkent.jpg')],
     ...(n.published ? { datePublished: n.published } : {}),
     ...(n.modified || n.published ? { dateModified: n.modified || n.published } : {}),
     inLanguage: 'uz',
