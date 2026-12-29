@@ -1,94 +1,290 @@
-/* OTT boshlang‘ich tashkiloti yoshlar kengashi sahifasi */
+/* OTT boshlang‘ich tashkiloti tuzilmasi: yetakchi → yo‘nalish koordinatorlari → fakultetlar */
+.yk {
+  --chiziq: color-mix(in srgb, var(--navy) 26%, transparent);
+  --oraliq: 20px;
+}
 .yk-sec {
   padding-top: 8px;
 }
 .yk .yk-sec .h2 {
-  font-size: clamp(24px, 2.4vw, 32px);
-  margin-bottom: 22px;
+  font-size: clamp(23px, 2.3vw, 32px);
+  text-align: center;
+  text-wrap: balance;
+}
+.yk .yk-orta {
+  margin-bottom: 28px;
+}
+
+/* yetakchi */
+.yk-y {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  gap: 32px;
+  align-items: end;
+  overflow: hidden;
+  padding: 0 72px;
+  border-radius: var(--r-card);
+  background: var(--soft);
+}
+.yk-ym {
+  position: relative;
+  align-self: center;
+  padding: 56px 0;
+}
+.yk-ym p {
+  margin: 0;
+}
+.yk-ott {
+  max-width: 34ch;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--navy);
+}
+.yk-ym h2 {
+  margin: 18px 0 16px;
+  font: 800 clamp(30px, 3.9vw, 54px) / 1.08 var(--f-head);
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.yk-ym h2 span {
+  display: block;
+}
+.yk-lav {
+  display: inline-block;
+  padding: 9px 20px;
+  border-radius: var(--r-pill);
+  background: var(--navy-bg);
+  color: #fff;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.yk-ym .yk-yi {
+  margin-top: 18px;
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+.yk-yi span,
+.yk-i span {
+  display: block;
+}
+.yk-ys {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 350px);
+  margin-top: 44px;
+}
+/* sariq arka oq ramka orqasidan ko‘rinib turadi: surat foni oq ham, shaffof ham bo‘lishi mumkin */
+.yk-ys::before {
+  content: '';
+  position: absolute;
+  inset: 26px -26px 0 26px;
+  border-radius: 999px 999px 0 0;
+  background: var(--yellow);
+}
+.yk-ys img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  padding-top: 26px;
+  aspect-ratio: 5/6;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 999px 999px 0 0;
+  background: #fff;
+}
+.yk-ym .yk-t {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.yk-t a {
+  padding: 9px 18px;
+  border: 1px solid var(--chiziq);
+  border-radius: var(--r-pill);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+  transition: background var(--dur-fast);
+}
+.yk-t a:hover {
+  background: var(--yellow);
+}
+
+/* yetakchidan koordinatorlarga tushadigan chiziqlar */
+.yk-daraxt {
+  --ustun: 4;
+}
+.yk-daraxt::before,
+.yk-daraxt > .h2::after {
+  content: '';
+  display: block;
+  width: 2px;
+  height: 44px;
+  margin: 0 auto;
+  background: var(--chiziq);
+}
+.yk-daraxt > .h2 {
+  padding-top: 18px;
+  margin: 0;
+}
+.yk-daraxt > .h2::after {
+  height: 32px;
+  margin-top: 18px;
 }
 .yk-g {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  --en: calc((100% - (var(--ustun) - 1) * var(--oraliq)) / var(--ustun));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--oraliq);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .yk-k {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 18px;
-  align-items: center;
-  padding: 16px;
-  border: 1px solid var(--line);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: var(--en);
+  padding: 12px 12px 22px;
   border-radius: var(--r-thumb);
   background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line);
+  transition:
+    box-shadow var(--dur-ui),
+    transform var(--dur-ui);
+}
+.yk-k:hover {
+  box-shadow:
+    0 0 0 1px var(--yellow),
+    0 16px 34px rgba(83, 40, 34, 0.1);
+}
+.yk-daraxt .yk-k {
+  margin-top: 30px;
+}
+/* birinchi qator kartalari: tepasida tik chiziq, oralarida yotiq chiziq */
+.yk-daraxt .yk-k:nth-child(-n + 4)::before {
+  content: '';
+  position: absolute;
+  top: -31px;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 30px;
+  background: var(--chiziq);
+}
+.yk-daraxt .yk-k:nth-child(-n + 3):not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: -31px;
+  left: 50%;
+  width: calc(100% + var(--oraliq));
+  height: 2px;
+  background: var(--chiziq);
+}
+.yk-daraxt .yk-k:nth-child(n + 5) {
+  margin-top: 0;
 }
 .yk-s {
   overflow: hidden;
-  aspect-ratio: 3/4;
-  border-radius: 14px;
+  width: 100%;
+  aspect-ratio: 5/6;
+  border-radius: 22px;
   background: var(--soft);
 }
-.yk-s :is(img, svg) {
+.yk-s :is(img, svg),
+.yk-qator :is(img, svg) {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top;
 }
-.yk-s svg {
+.yk-s svg,
+.yk-qator svg {
   fill: color-mix(in srgb, var(--navy) 16%, transparent);
 }
 .yk-m {
   min-width: 0;
-  overflow-wrap: break-word;
+  width: 100%;
 }
-.yk-m p {
+.yk-m {
+  position: relative;
+  padding-top: 18px;
+}
+/* yo‘nalish nomi suratning ustiga, yuqoriga qarab o‘sadi: bir yoki ikki qator bo‘lsa ham ismlar bir chiziqda turadi */
+.yk-n {
+  position: absolute;
+  bottom: calc(100% - 18px);
+  left: 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
   margin: 0;
+  padding: 8px 15px;
+  border: 3px solid var(--bg);
+  border-radius: 20px;
+  background: var(--r, var(--soft));
+  color: #532822;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.yk-n[data-rang='sariq'] {
+  --r: #ffd25a;
+}
+.yk-n[data-rang='yashil'] {
+  --r: color-mix(in srgb, #43a574 34%, #fff);
+}
+.yk-n[data-rang='archa'] {
+  --r: color-mix(in srgb, #43a574 74%, #fff);
+}
+.yk-n[data-rang='toq'] {
+  --r: var(--silver);
+}
+.yk-n[data-rang='olov'] {
+  --r: color-mix(in srgb, #ff854b 58%, #fff);
+}
+.yk-n[data-rang='kok'] {
+  --r: color-mix(in srgb, #89c0ff 72%, #fff);
+}
+.yk-n[data-rang='pushti'] {
+  --r: color-mix(in srgb, #ff939a 70%, #fff);
+}
+.yk-n[data-rang='jigar'] {
+  --r: #532822;
+  color: #fff;
+}
+.yk-k h3 {
+  margin: 14px 12px 0;
+  font: 800 19px/1.25 var(--f-head);
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+.yk-k h3 span {
+  display: block;
+}
+.yk-i {
+  margin: 10px 12px 0;
   font-size: 14.5px;
   line-height: 1.5;
   color: var(--grey);
 }
-.yk-m .yk-n {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.yk-m h3 {
-  margin: 6px 0;
-  font: 800 18px/1.25 var(--f-head);
-  color: var(--navy);
-}
-.yk-t a {
-  display: inline-block;
-  margin: 6px 14px 0 0;
-  font-weight: 600;
-  color: var(--navy);
-  text-decoration: underline;
-  text-decoration-color: var(--yellow);
-  text-decoration-thickness: 2px;
-}
-.yk-k.is-katta {
-  grid-template-columns: 190px minmax(0, 1fr);
-  gap: 28px;
-  max-width: 760px;
-  padding: 24px;
-}
-.yk-k.is-katta h3 {
-  font-size: 28px;
-}
-.yk-k.is-katta p {
-  font-size: 16px;
-}
+
+/* fakultetlar */
 .yk-f {
   margin-bottom: 14px;
-  border: 1px solid var(--line);
   border-radius: var(--r-thumb);
+  background: var(--soft);
 }
 .yk-f summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 24px;
+  gap: 20px;
+  padding: 20px 28px;
   cursor: pointer;
   list-style: none;
 }
@@ -96,25 +292,42 @@
   display: none;
 }
 .yk-f summary h3 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   font: 800 20px/1.3 var(--f-head);
   color: var(--navy);
 }
-.yk-f summary span {
-  flex: none;
-  color: var(--muted);
+.yk-qator {
+  display: flex;
 }
-.yk-f summary span::after {
+.yk-qator > span {
+  overflow: hidden;
+  width: 46px;
+  height: 46px;
+  margin-left: -12px;
+  border: 3px solid var(--soft);
+  border-radius: 50%;
+  background: #f0e2d6;
+}
+.yk-son {
+  flex: none;
+  min-width: 104px;
+  text-align: right;
+  font-weight: 600;
+  color: var(--navy);
+}
+.yk-son::after {
   content: '';
   display: inline-block;
   width: 9px;
   height: 9px;
-  margin: 0 4px 3px 12px;
+  margin: 0 4px 3px 14px;
   border: solid var(--navy);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-.yk-f[open] summary span::after {
+.yk-f[open] .yk-son::after {
   margin-bottom: -2px;
   transform: rotate(225deg);
 }
@@ -123,24 +336,152 @@
   outline-offset: 2px;
   border-radius: var(--r-thumb);
 }
-.yk-f .yk-g {
-  padding: 0 20px 20px;
+/* fakultetda kartalar yotiq va ixcham: odam ko‘p bo‘lsa ham bir ko‘rinishda sig‘adi */
+.yk-g.is-fak {
+  --ustun: 3;
+  --oraliq: 14px;
+  justify-content: flex-start;
+  padding: 0 14px 14px;
 }
+.yk-g.is-fak .yk-k {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 10px;
+  border-radius: 24px;
+  box-shadow: none;
+}
+.yk-g.is-fak .yk-s {
+  flex: none;
+  width: 112px;
+  aspect-ratio: 5/6;
+  border-radius: 16px;
+}
+.yk-g.is-fak .yk-m {
+  padding: 0;
+}
+.yk-g.is-fak .yk-n {
+  position: static;
+  max-width: 100%;
+  margin: 0;
+  padding: 5px 12px;
+  border: 0;
+  font-size: 13px;
+}
+.yk-g.is-fak h3 {
+  margin: 9px 0 0;
+  font-size: 16.5px;
+}
+.yk-g.is-fak .yk-i {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+}
+.yk-mat {
+  margin-top: 26px;
+}
+
 @media (max-width: 1100px) {
-  .yk-g {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .yk-y {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+    padding: 0 40px;
+  }
+  .yk-g.is-fak {
+    --ustun: 2;
+  }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .yk-daraxt {
+    --ustun: 3;
+  }
+  .yk-daraxt .yk-k:nth-child(4)::before,
+  .yk-daraxt .yk-k:nth-child(3):nth-child(n)::after {
+    content: none;
+  }
+  .yk-daraxt .yk-k:nth-child(4) {
+    margin-top: 0;
+  }
+}
+@media (max-width: 1000px) {
+  .yk-daraxt h3 {
+    min-height: 3.75em; /* uch qatorli ism yonidagi kartani siljitmaydi */
   }
 }
 @media (max-width: 700px) {
-  .yk-g {
+  .yk {
+    --oraliq: 12px;
+  }
+  .yk-g.is-fak .yk-s {
+    width: 96px;
+  }
+  .yk-y {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0 24px;
+    border-radius: var(--r-thumb);
   }
-  .yk-k.is-katta {
-    grid-template-columns: 110px minmax(0, 1fr);
-    gap: 18px;
-    padding: 16px;
+  .yk-ym {
+    padding: 30px 0 0;
   }
-  .yk-k.is-katta h3 {
-    font-size: 20px;
+  .yk-ys {
+    width: 230px;
+    margin: 26px auto 0;
+  }
+  .yk-ys::before {
+    inset: 18px -18px 0 18px;
+  }
+  .yk-daraxt {
+    --ustun: 2;
+  }
+  .yk-g.is-fak {
+    --ustun: 1;
+  }
+  .yk-daraxt .yk-k:nth-child(n + 3)::before,
+  .yk-daraxt .yk-k:nth-child(n + 2):nth-child(n)::after {
+    content: none;
+  }
+  .yk-daraxt .yk-k:nth-child(n + 3) {
+    margin-top: 0;
+  }
+  .yk-daraxt .yk-k {
+    padding: 8px 8px 18px;
+    border-radius: 24px;
+  }
+  .yk-daraxt .yk-s {
+    border-radius: 17px;
+  }
+  .yk-daraxt .yk-n {
+    left: 5px;
+    max-width: calc(100% - 10px);
+    padding: 6px 11px;
+    border-radius: 16px;
+    font-size: 12.5px;
+  }
+  .yk-daraxt h3 {
+    margin: 11px 6px 0;
+    font-size: 15.5px;
+  }
+  .yk-daraxt .yk-i {
+    margin: 7px 6px 0;
+    font-size: 13px;
+  }
+  .yk-f {
+    border-radius: 26px;
+  }
+  .yk-f summary {
+    gap: 12px;
+    padding: 18px;
+  }
+  .yk-f summary h3 {
+    font-size: 17px;
+  }
+  .yk-qator {
+    display: none;
+  }
+  .yk-son {
+    min-width: 0;
+  }
+  .yk-g.is-fak {
+    --oraliq: 10px;
+    padding: 0 10px 10px;
   }
 }
