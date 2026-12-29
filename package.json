@@ -70,6 +70,13 @@
       "sharp",
       "esbuild",
       "unrs-resolver"
-    ]
+    ],
+    "overrides": {
+      "cross-spawn@7": "^7.1.1",
+      "dompurify@3": "^3.5.0",
+      "happy-dom": "^21.0.4",
+      "ws@8": "^8.23.0",
+      "@esbuild-kit/core-utils>esbuild": "^0.25.12"
+    }
   }
 }
