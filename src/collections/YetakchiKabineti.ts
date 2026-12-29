@@ -29,6 +29,7 @@ export const LeaderThreads: CollectionConfig = {
     { name: 'lastText', type: 'text' },
     { name: 'lastDir', type: 'text' },
     { name: 'lastAt', type: 'date', index: true },
+    { name: 'result', type: 'textarea' }, // yetakchi murojaatni yopganda yozgan natija: Kengash ham ko‘radi
     { name: 'appeal', type: 'relationship', relationTo: 'appeals' }, // Kengashga uzatilgan murojaat
     { name: 'key', type: 'text', unique: true }, // bitta yetakchi va bitta a’zo — bitta yozishma
   ],
@@ -51,7 +52,7 @@ export const LeaderMessages: CollectionConfig = {
   ],
 }
 
-/** Yetakchining o‘z a’zolariga e’loni: kuniga bittadan */
+/** Yetakchining o‘z a’zolariga e’loni: kuniga uchtagacha */
 export const LeaderPosts: CollectionConfig = {
   slug: 'leader-posts',
   admin: { hidden: true },
@@ -64,7 +65,7 @@ export const LeaderPosts: CollectionConfig = {
     { name: 'status', type: 'select', required: true, defaultValue: 'ketmoqda', options: tanlov(['ketmoqda', 'tugadi']), index: true },
     { name: 'total', type: 'number', defaultValue: 0 },
     { name: 'sent', type: 'number', defaultValue: 0 },
-    { name: 'key', type: 'text', unique: true, required: true }, // yetakchi + sana
+    { name: 'key', type: 'text', unique: true, required: true }, // yetakchi + sana + tartibi
   ],
 }
 

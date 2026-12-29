@@ -89,6 +89,7 @@ export function Suhbat({ suhbat, azo, l, asos, yopiq }: P) {
 export function SuhbatAmal({ id, murojaat, holat }: { id: number; murojaat: boolean; holat: string }) {
   const router = useRouter()
   const [sora, setSora] = useState(false)
+  const [yop, setYop] = useState(false)
   const [izoh, setIzoh] = useState('')
   const [x, setX] = useState<{ ok: boolean; message: string } | null>(null)
   const [pending, start] = useTransition()
@@ -96,13 +97,23 @@ export function SuhbatAmal({ id, murojaat, holat }: { id: number; murojaat: bool
     start(async () => {
       const r = await safeCall(f, { ok: false, message: NET_ERR })
       setX(r)
-      if (r.ok) setSora(false)
+      if (r.ok) (setSora(false), setYop(false))
       router.refresh()
     })
   if (holat === 'kengashda') return x && <p className="yk-ok" role="status">{x.message}</p>
   return (
     <div className="yk-samal">
-      {sora ? (
+      {yop ? (
+        <div className="yk-uzat">
+          <label htmlFor="yk-natija">Natijasi: nima qilindi va qanday javob berildi</label>
+          <textarea id="yk-natija" rows={3} maxLength={1500} value={izoh} onChange={(e) => setIzoh(e.target.value)} />
+          <small>Natija a’zoga yuboriladi va Kengashga ham ko‘rinadi.</small>
+          <span>
+            <button type="button" className="yk-t is-kich" disabled={pending || izoh.trim().length < 10} onClick={() => bajar(() => murojaatHolati(id, 'yopildi', izoh))}>Yopish</button>
+            <button type="button" className="yk-t is-oq is-kich" onClick={() => setYop(false)}>Bekor qilish</button>
+          </span>
+        </div>
+      ) : sora ? (
         <div className="yk-uzat">
           <label htmlFor="yk-izoh">Kengashga izoh (ixtiyoriy)</label>
           <textarea id="yk-izoh" rows={2} maxLength={500} value={izoh} onChange={(e) => setIzoh(e.target.value)} />
@@ -114,7 +125,8 @@ export function SuhbatAmal({ id, murojaat, holat }: { id: number; murojaat: bool
         </div>
       ) : (
         <span>
-          {murojaat && <button type="button" className="yk-t is-oq is-kich" disabled={pending} onClick={() => bajar(() => murojaatHolati(id, holat === 'yopildi' ? 'jarayonda' : 'yopildi'))}>{holat === 'yopildi' ? 'Qayta ochish' : 'Hal qilindi'}</button>}
+          {murojaat && holat === 'yopildi' && <button type="button" className="yk-t is-oq is-kich" disabled={pending} onClick={() => bajar(() => murojaatHolati(id, 'jarayonda'))}>Qayta ochish</button>}
+          {murojaat && holat !== 'yopildi' && <button type="button" className="yk-t is-oq is-kich" onClick={() => (setYop(true), setIzoh(''))}>Natija yozib yopish</button>}
           {murojaat && holat !== 'yopildi' && <button type="button" className="yk-t is-oq is-kich" onClick={() => setSora(true)}>Kengashga uzatish</button>}
         </span>
       )}

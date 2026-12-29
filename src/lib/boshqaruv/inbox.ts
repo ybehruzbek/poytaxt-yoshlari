@@ -17,6 +17,7 @@ import { amaldagi, amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { getOtts } from '@/lib/cms/biz'
 import { isBand, isJins, jinsNomi } from '@/lib/shaxs'
 import { qidiruvMatni, telefonKorinish } from '@/lib/telefon'
+import { type IjroBlokM, ijroMalumoti } from './ijro'
 import type { Achievement, Appeal, AppealFile, LevelRequest, TgChat, Membership, MembershipPhoto, Officer, TextError, Volunteer } from '@/payload-types'
 
 import { getPayloadClient } from './auth'
@@ -48,6 +49,7 @@ export type InboxItem = {
   bosqich?: BosqichArizasi
   takror?: TakrorArizasi
   suhbat?: { id: number; kim: string }
+  ijro?: IjroBlokM
   shaxs?: { jins: string; band: string }
   /** Telegrami tasdiqlangan volontyor: qabul xabari qachon yuborilgan */
   volontyor?: { yuborilgan: string | null }
@@ -218,6 +220,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       tag: APPEAL_TYPE[a.type],
       fields: [...contact(a), ...tgMaydon(a.tgChat, a.phone)],
       body: { t: 'Murojaat matni', v: a.message },
+      ijro: await ijroMalumoti(a),
       suhbat: tgSuhbat(a.tgChat),
       file: f?.url ? { name: f.filename ?? 'fayl', url: f.url, size: kb(f.filesize), mime: f.mimeType ?? '' } : undefined,
     }

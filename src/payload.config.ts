@@ -19,6 +19,7 @@ import { CertCounters, MembershipPhotos, Memberships } from './collections/Membe
 import { LevelRequests } from './collections/LevelRequests'
 import { Officers } from './collections/Officers'
 import { ContentViews, OrgAppeals, OrgBlocks, OrgLogs, OrgMaterials, OrgPhotos, OrgRatings } from './collections/Materiallar'
+import { AppealSteps } from './collections/MurojaatIjrosi'
 import { LeaderMessages, LeaderPosts, LeaderRequests, LeaderThreads } from './collections/YetakchiKabineti'
 import { Achievements } from './collections/Achievements'
 import { Volunteers } from './collections/Volunteers'
@@ -130,6 +131,7 @@ export default buildConfig({
     TgGroups,
     TgNotices, TgLinks,
     TgReplies,
+    AppealSteps,
     LeaderThreads,
     LeaderMessages,
     LeaderPosts,

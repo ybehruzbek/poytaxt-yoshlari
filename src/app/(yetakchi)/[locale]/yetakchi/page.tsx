@@ -7,6 +7,7 @@ import { tavsiyaKutayotganlar } from '@/lib/guvohnoma/bosqich'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { azolar, azoStat } from '@/lib/yetakchi/azolar'
+import { ijrolar } from '@/lib/yetakchi/ijro'
 import { koordinatorlarim } from '@/lib/yetakchi/sorov'
 import { sonlar, suhbatlar } from '@/lib/yetakchi/suhbat'
 
@@ -28,13 +29,14 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
   if (!y) return null
   if (!amaldagi(y)) redirect(`/${locale}/yetakchi/materiallar`)
   const A = `/${locale}/yetakchi`
-  const [st, n, xl, ml, kl, bl, yangi, ko] = await Promise.all([azoStat(y.place), sonlar(y), suhbatlar(y, 'xabar'), suhbatlar(y, 'murojaat'), kutayotganlar(y.place), tavsiyaKutayotganlar(y.place), azolar(y.place), koordinatorlarim(y)])
+  const [st, n, xl, ml, kl, bl, yangi, ko, ij] = await Promise.all([azoStat(y.place), sonlar(y), suhbatlar(y, 'xabar'), suhbatlar(y, 'murojaat'), kutayotganlar(y.place), tavsiyaKutayotganlar(y.place), azolar(y.place), koordinatorlarim(y), ijrolar(y)])
   const ish: Ish[] = [
     ...xl.filter((x) => x.yangi).map((x) => ({ k: `x${x.id}`, ism: x.ism, src: x.surat ? `/api/yetakchi/azo/${x.azo}` : '', t: `Xabar: ${x.oxirgi}`, href: `${A}/xabarlar/${x.id}`, b: 'Javob berish' })),
     ...ml.filter((x) => x.holat === 'yangi' || (x.yangi && x.holat === 'jarayonda')).map((x) => ({ k: `m${x.id}`, ism: x.ism, src: x.surat ? `/api/yetakchi/azo/${x.azo}` : '', t: `${x.mavzu}: ${x.oxirgi}`, href: `${A}/murojaatlar/${x.id}`, b: 'Ochish' })),
   ]
   // koordinatorlik va bosqich arizalari a’zolar yozishmasidan alohida
   const arizalar: Ish[] = [
+    ...ij.filter((x) => x.holat === 'yetakchida' || x.yangi).map((x) => ({ k: `i${x.id}`, ism: x.ism, src: '', t: `Kengashdan murojaat, № ${x.id}. ${x.kech ? 'Muddati o‘tgan' : `Muddati: ${x.muddat}`}`, href: `${A}/murojaatlar/kengash/${x.id}`, b: 'Ochish' })),
     ...kl.map((x) => ({ k: `k${x.id}`, ism: x.name, src: x.surat ? `/api/kabinet/koordinator/${x.id}` : '', t: `${x.asosiy} koordinatori bo‘lish uchun ariza`, href: `${A}/koordinatorlar`, b: 'Ko‘rib chiqish' })),
     ...bl.map((x) => ({ k: `b${x.id}`, ism: x.name, src: '', t: `“${darajaNomi(x.level)}” bosqichi uchun ariza`, href: `${A}/bosqichlar`, b: 'Ko‘rib chiqish' })),
   ]
@@ -52,7 +54,7 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
       </ul>
       {arizalar.length > 0 && (
         <section className="yk-k">
-          <h2>Ko‘rib chiqiladigan arizalar</h2>
+          <h2>Ko‘rib chiqiladigan murojaat va arizalar</h2>
           <Royxat l={arizalar} />
         </section>
       )}

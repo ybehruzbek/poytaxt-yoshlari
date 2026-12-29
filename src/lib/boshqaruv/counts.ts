@@ -4,7 +4,7 @@ import { getPayloadClient } from './auth'
 import { kutayotgan } from './inbox'
 import type { CountKey, Role } from './menu'
 
-const INBOX: Exclude<CountKey, 'tg-chats' | 'leader-requests' | 'org-materials' | 'org-appeals'>[] = ['appeals', 'memberships', 'officers', 'level-requests', 'volunteers', 'achievements', 'text-errors']
+const INBOX: Exclude<CountKey, 'ijro' | 'tg-chats' | 'leader-requests' | 'org-materials' | 'org-appeals'>[] = ['appeals', 'memberships', 'officers', 'level-requests', 'volunteers', 'achievements', 'text-errors']
 
 /** Javob kutayotgan xabarlar soni (yon menyu va bosh sahifa bir xil sonni ko‘rsatadi) — faqat ularni körişga ruxsati bor rollar uçun */
 export async function getCounts(role: Role): Promise<Partial<Record<CountKey, number>>> {
@@ -20,7 +20,9 @@ export async function getCounts(role: Role): Promise<Partial<Record<CountKey, nu
         .catch(() => 0),
     ),
   )
+  // Kengash qarorini kutayotgan natijalar
+  const ijro = await payload.count({ collection: 'appeals', where: { ijro: { equals: 'natija' } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
   const suhbat = await payload.count({ collection: 'tg-chats', where: { unread: { greater_than: 0 } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
   const sorov = role === 'admin' ? await payload.count({ collection: 'leader-requests', where: { status: { equals: 'kutmoqda' } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0) : 0
-  return { ...Object.fromEntries(INBOX.map((k, i) => [k, res[i]])), 'tg-chats': suhbat, 'leader-requests': sorov, 'org-materials': material, 'org-appeals': etiroz }
+  return { ...Object.fromEntries(INBOX.map((k, i) => [k, res[i]])), ijro, 'tg-chats': suhbat, 'leader-requests': sorov, 'org-materials': material, 'org-appeals': etiroz }
 }

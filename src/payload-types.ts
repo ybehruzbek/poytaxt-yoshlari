@@ -106,6 +106,7 @@ export interface Config {
     'tg-notices': TgNotice;
     'tg-links': TgLink;
     'tg-replies': TgReply;
+    'appeal-steps': AppealStep;
     'leader-threads': LeaderThread;
     'leader-messages': LeaderMessage;
     'leader-posts': LeaderPost;
@@ -174,6 +175,7 @@ export interface Config {
     'tg-notices': TgNoticesSelect<false> | TgNoticesSelect<true>;
     'tg-links': TgLinksSelect<false> | TgLinksSelect<true>;
     'tg-replies': TgRepliesSelect<false> | TgRepliesSelect<true>;
+    'appeal-steps': AppealStepsSelect<false> | AppealStepsSelect<true>;
     'leader-threads': LeaderThreadsSelect<false> | LeaderThreadsSelect<true>;
     'leader-messages': LeaderMessagesSelect<false> | LeaderMessagesSelect<true>;
     'leader-posts': LeaderPostsSelect<false> | LeaderPostsSelect<true>;
@@ -1301,6 +1303,13 @@ export interface Appeal {
   file?: (number | null) | AppealFile;
   tgChat?: (number | null) | TgChat;
   note?: string | null;
+  ijro?: ('yetakchida' | 'natija' | 'qabul') | null;
+  ijroPlace?: string | null;
+  ijroMuddat?: string | null;
+  ijroAt?: string | null;
+  ijroNatija?: ('hal' | 'qisman' | 'yoq') | null;
+  ijroFayl?: boolean | null;
+  ijroYangi?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1344,6 +1353,7 @@ export interface TgChat {
   kabinetYopiq?: string | null;
   ytRejim?: string | null;
   ytRejimAt?: string | null;
+  ytQoralama?: string | null;
   ytElonYoq?: boolean | null;
   pubToken?: string | null;
   pubOn?: boolean | null;
@@ -1565,6 +1575,27 @@ export interface TgReply {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "appeal-steps".
+ */
+export interface AppealStep {
+  id: number;
+  appeal: number | Appeal;
+  side: 'kengash' | 'yetakchi' | 'murojaatchi';
+  kind: 'yonaltirildi' | 'xabar' | 'izoh' | 'natija' | 'qayta' | 'qaytardi' | 'olindi' | 'qabul';
+  by?: string | null;
+  text?: string | null;
+  hujjat?: (number | null) | AppealFile;
+  fileId?: string | null;
+  fileName?: string | null;
+  fileKind?: ('rasm' | 'fayl' | 'ovoz' | 'video') | null;
+  failed?: boolean | null;
+  key?: string | null;
+  copy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leader-threads".
  */
 export interface LeaderThread {
@@ -1581,6 +1612,7 @@ export interface LeaderThread {
   lastText?: string | null;
   lastDir?: string | null;
   lastAt?: string | null;
+  result?: string | null;
   appeal?: (number | null) | Appeal;
   key?: string | null;
   updatedAt: string;
@@ -2116,6 +2148,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tg-replies';
         value: number | TgReply;
+      } | null)
+    | ({
+        relationTo: 'appeal-steps';
+        value: number | AppealStep;
       } | null)
     | ({
         relationTo: 'leader-threads';
@@ -2872,6 +2908,13 @@ export interface AppealsSelect<T extends boolean = true> {
   file?: T;
   tgChat?: T;
   note?: T;
+  ijro?: T;
+  ijroPlace?: T;
+  ijroMuddat?: T;
+  ijroAt?: T;
+  ijroNatija?: T;
+  ijroFayl?: T;
+  ijroYangi?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3042,6 +3085,7 @@ export interface TgChatsSelect<T extends boolean = true> {
   kabinetYopiq?: T;
   ytRejim?: T;
   ytRejimAt?: T;
+  ytQoralama?: T;
   ytElonYoq?: T;
   pubToken?: T;
   pubOn?: T;
@@ -3114,6 +3158,26 @@ export interface TgRepliesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "appeal-steps_select".
+ */
+export interface AppealStepsSelect<T extends boolean = true> {
+  appeal?: T;
+  side?: T;
+  kind?: T;
+  by?: T;
+  text?: T;
+  hujjat?: T;
+  fileId?: T;
+  fileName?: T;
+  fileKind?: T;
+  failed?: T;
+  key?: T;
+  copy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leader-threads_select".
  */
 export interface LeaderThreadsSelect<T extends boolean = true> {
@@ -3129,6 +3193,7 @@ export interface LeaderThreadsSelect<T extends boolean = true> {
   lastText?: T;
   lastDir?: T;
   lastAt?: T;
+  result?: T;
   appeal?: T;
   key?: T;
   updatedAt?: T;

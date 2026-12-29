@@ -9,7 +9,7 @@ import type { IconName } from '@/components/boshqaruv/Icon'
 export const COLLAPSE_COOKIE = 'bq-collapsed'
 
 export type Role = 'admin' | 'muharrir' | 'operator'
-export type CountKey = 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'achievements' | 'text-errors' | 'tg-chats' | 'leader-requests' | 'org-materials' | 'org-appeals'
+export type CountKey = 'ijro' | 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'achievements' | 'text-errors' | 'tg-chats' | 'leader-requests' | 'org-materials' | 'org-appeals'
 
 export type MenuLink = { t: string; href: string; eski?: boolean }
 export type MenuItem = MenuLink & { icon: IconName; roles?: Role[]; count?: CountKey; sub?: never }
@@ -34,6 +34,7 @@ export const MENU: MenuGroup[] = [
     roles: KIRUVCHI,
     items: [
       { t: 'Murojaatlar', href: '/boshqaruv/kiruvchi/murojaatlar', icon: 'inbox', count: 'appeals' },
+      { t: 'Murojaatlar ijrosi', href: '/boshqaruv/ijro', icon: 'flag', count: 'ijro' },
       { t: 'A’zolik arizalari', href: '/boshqaruv/kiruvchi/azolik', icon: 'user-plus', count: 'memberships' },
       { t: 'Yetakchi arizalari', href: '/boshqaruv/kiruvchi/yetakchilar', icon: 'inbox', count: 'officers' },
       { t: 'Yetakchi kabinetlari', href: '/boshqaruv/yetakchi-kabinetlari', icon: 'flag', count: 'leader-requests', roles: ['admin'] },

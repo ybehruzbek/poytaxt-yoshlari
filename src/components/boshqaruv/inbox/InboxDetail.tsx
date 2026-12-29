@@ -14,6 +14,7 @@ import { Icon } from '../Icon'
 import { xabar as say } from '../Xabar'
 import { BosqichBlok } from './BosqichBlok'
 import { GuvohnomaBlok } from './GuvohnomaBlok'
+import { IjroBlok } from './IjroBlok'
 import { RahbarBlok } from './RahbarBlok'
 import { ShaxsBlok } from './ShaxsBlok'
 import { TakrorBlok } from './TakrorBlok'
@@ -203,6 +204,8 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
           <p className="ix__body">{item.body.v}</p>
         </div>
       )}
+
+      {item.ijro && <IjroBlok key={`${item.id}-${item.ijro.holat}`} id={item.id} i={item.ijro} say={say} />}
 
       {item.bosqich && <BosqichBlok key={`${item.id}-${item.status}`} id={item.id} status={item.status} b={item.bosqich} isAdmin={isAdmin} say={say} radBoldi={(m) => yakun('rad', m)} />}
 

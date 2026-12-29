@@ -25,8 +25,8 @@ export type Mazmun = { text: string; fayl?: Fayl; yangiFayl?: { data: Buffer; no
 export const MATN_MAX = 3000
 export const mavzuNomi = (t: unknown) => APPEAL_TYPES.find((x) => x.value === t)?.label ?? 'Murojaat'
 
-const xavfsiz = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)
-const idOl = (x: number | { id: number } | null | undefined) => (x && typeof x === 'object' ? x.id : (x ?? null))
+export const xavfsiz = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)
+export const idOl = (x: number | { id: number } | null | undefined) => (x && typeof x === 'object' ? x.id : (x ?? null))
 export const kabinetManzili = (t: Pick<LeaderThread, 'id' | 'kind'>) => `${SITE}/uz/yetakchi/${t.kind === 'murojaat' ? 'murojaatlar' : 'xabarlar'}/${t.id}`
 
 /** Suhbat shu yetakchiga ko‘rinadimi: murojaat — OTT bo‘yicha, yozishma — faqat o‘ziniki */
@@ -56,46 +56,53 @@ async function yoz(t: LeaderThread, { dir, m, key }: Yozuv): Promise<LeaderMessa
   return x
 }
 
-type Tugma = { text: string; callback_data?: string; url?: string; web_app?: { url: string } }
+export type Tugma = { text: string; callback_data?: string; url?: string; web_app?: { url: string } }
 /** Kabinetning kerakli joyi Telegram ichida ochiladi (Mini App faqat https’da ishlaydi; lokalda oddiy havola) */
 export const kabinetTugmasi = (text: string, url = `${SITE}/uz/yetakchi`): Tugma => (url.startsWith('https://') ? { text, web_app: { url } } : { text, url })
 type Yuborilgan = { message_id: number; document?: { file_id: string }; photo?: { file_id: string }[] }
 const AMAL = { rasm: ['sendPhoto', 'photo'], fayl: ['sendDocument', 'document'], ovoz: ['sendVoice', 'voice'], video: ['sendVideo', 'video'] } as const
 
+/** Botdan matn yoki fayl yuboradi. Fayl bo‘lsa, matn uning izohi bo‘ladi */
+export async function botdan(chat: TgChat, bosh: string, oxir: string, m: Mazmun, tugmalar: Tugma[]): Promise<{ copy: string; fileId?: string }> {
+  const html = (max: number) => [bosh, xavfsiz(m.text.length > max ? `${m.text.slice(0, max)}…` : m.text), oxir].filter(Boolean).join('\n\n')
+  const reply_markup = tugmalar.length ? { inline_keyboard: tugmalar.map((t) => [t]) } : undefined
+  let r: Yuborilgan
+  if (m.yangiFayl) {
+    const fd = new FormData()
+    fd.set('chat_id', chat.chatId)
+    fd.set('caption', html(700))
+    fd.set('parse_mode', 'HTML')
+    if (reply_markup) fd.set('reply_markup', JSON.stringify(reply_markup))
+    fd.set(m.yangiFayl.rasm ? 'photo' : 'document', new Blob([new Uint8Array(m.yangiFayl.data)], { type: m.yangiFayl.mime }), m.yangiFayl.nom)
+    r = await tg<Yuborilgan>(m.yangiFayl.rasm ? 'sendPhoto' : 'sendDocument', fd, 60_000)
+  } else if (m.fayl) {
+    const [amal, maydon] = AMAL[m.fayl.tur]
+    r = await tg<Yuborilgan>(amal, { chat_id: chat.chatId, [maydon]: m.fayl.id, caption: html(700), parse_mode: 'HTML', reply_markup })
+  } else r = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text: html(MATN_MAX), parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup })
+  return { copy: `${chat.chatId}:${r.message_id}`, fileId: r.photo?.at(-1)?.file_id ?? r.document?.file_id }
+}
+export const botBloklandi = async (chat: number, e: unknown) => {
+  if (e instanceof TgXato && e.kod === 403) await (await db()).update({ collection: 'tg-chats', id: chat, data: { blocked: true }, overrideAccess: true }).catch(() => null)
+}
+
 /** Bot orqali yetkazadi va narigi tomondagi nusxaning raqamini yozib qo‘yadi: unga yozilgan javob shu suhbatga tushadi */
 async function yetkaz(chat: TgChat, x: LeaderMessage, bosh: string, oxir: string, m: Mazmun, tugmalar: Tugma[]): Promise<boolean> {
   const payload = await db()
-  if (!botYoqilgan() || chat.blocked) {
-    await payload.update({ collection: 'leader-messages', id: x.id, data: { failed: true }, overrideAccess: true })
-    return false
-  }
-  const html = (max: number) => [bosh, xavfsiz(m.text.length > max ? `${m.text.slice(0, max)}…` : m.text), oxir].filter(Boolean).join('\n\n')
-  const reply_markup = tugmalar.length ? { inline_keyboard: tugmalar.map((t) => [t]) } : undefined
+  const belgila = (data: Partial<LeaderMessage>) => payload.update({ collection: 'leader-messages', id: x.id, data, overrideAccess: true })
+  if (!botYoqilgan() || chat.blocked) return (await belgila({ failed: true }), false)
   try {
-    let r: Yuborilgan
-    if (m.yangiFayl) {
-      const fd = new FormData()
-      fd.set('chat_id', chat.chatId)
-      fd.set('caption', html(700))
-      fd.set('parse_mode', 'HTML')
-      if (reply_markup) fd.set('reply_markup', JSON.stringify(reply_markup))
-      fd.set(m.yangiFayl.rasm ? 'photo' : 'document', new Blob([new Uint8Array(m.yangiFayl.data)], { type: m.yangiFayl.mime }), m.yangiFayl.nom)
-      r = await tg<Yuborilgan>(m.yangiFayl.rasm ? 'sendPhoto' : 'sendDocument', fd, 60_000)
-    } else if (m.fayl) {
-      const [amal, maydon] = AMAL[m.fayl.tur]
-      r = await tg<Yuborilgan>(amal, { chat_id: chat.chatId, [maydon]: m.fayl.id, caption: html(700), parse_mode: 'HTML', reply_markup })
-    } else r = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text: html(MATN_MAX), parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup })
-    await payload.update({ collection: 'leader-messages', id: x.id, data: { copy: `${chat.chatId}:${r.message_id}`, ...(m.yangiFayl ? { fileId: r.photo?.at(-1)?.file_id ?? r.document?.file_id } : {}) }, overrideAccess: true })
+    const r = await botdan(chat, bosh, oxir, m, tugmalar)
+    await belgila({ copy: r.copy, ...(m.yangiFayl ? { fileId: r.fileId } : {}) })
     return true
   } catch (e) {
     logError('yetakchi-xabar', e)
-    await payload.update({ collection: 'leader-messages', id: x.id, data: { failed: true }, overrideAccess: true })
-    if (e instanceof TgXato && e.kod === 403) await payload.update({ collection: 'tg-chats', id: chat.id, data: { blocked: true }, overrideAccess: true }).catch(() => null)
+    await belgila({ failed: true })
+    await botBloklandi(chat.id, e)
     return false
   }
 }
 
-const chatOl = async (x: number | TgChat): Promise<TgChat | null> => (typeof x === 'object' ? x : (await db()).findByID({ collection: 'tg-chats', id: x, depth: 0, overrideAccess: true, disableErrors: true }))
+export const chatOl = async (x: number | TgChat): Promise<TgChat | null> => (typeof x === 'object' ? x : (await db()).findByID({ collection: 'tg-chats', id: x, depth: 0, overrideAccess: true, disableErrors: true }))
 
 /** Yetakchi va a’zoning yagona yozishmasi: bo‘lmasa, ochiladi. Bir vaqtda ikki marta ochilmaydi (key yagona) */
 export async function yozishmaOch(y: Officer, a: Membership): Promise<LeaderThread | null> {
@@ -192,7 +199,8 @@ export const oqildi = async (id: number) => void (await (await drizzle()).execut
 export async function sonlar(y: Officer): Promise<{ xabar: number; murojaat: number; koordinator: number; bosqich: number; material: number }> {
   const r = await (await drizzle()).execute(sql`SELECT
     (SELECT count(*) FROM "leader_threads" WHERE "kind" = 'xabar' AND "leader_chat_id" = ${yetakchiChati(y) ?? 0} AND "place" = ${y.place} AND COALESCE("unread", 0) > 0) xabar,
-    (SELECT count(*) FROM "leader_threads" WHERE "kind" = 'murojaat' AND "place" = ${y.place} AND ("status" = 'yangi' OR (COALESCE("unread", 0) > 0 AND "status" <> 'yopildi'))) murojaat,
+    (SELECT count(*) FROM "leader_threads" WHERE "kind" = 'murojaat' AND "place" = ${y.place} AND ("status" = 'yangi' OR (COALESCE("unread", 0) > 0 AND "status" <> 'yopildi')))
+      + (SELECT count(*) FROM "appeals" WHERE "ijro_place" = ${y.place} AND ("ijro" = 'yetakchida' OR COALESCE("ijro_yangi", 0) > 0)) murojaat,
     (SELECT count(*) FROM "officers" WHERE "place" = ${y.place} AND "status" = 'tavsiya' AND "post" IN ('fakultet', 'yonalish', 'fakyonalish')) koordinator,
     (SELECT count(*) FROM "level_requests" WHERE "place" = ${y.place} AND "status" = 'tavsiya') bosqich,
     (SELECT count(*) FROM "org_materials" WHERE "place" = ${y.place} AND ("status" = 'qaytarildi' OR ("status" = 'qoralama' AND "ready"))) material`)
@@ -201,11 +209,11 @@ export async function sonlar(y: Officer): Promise<{ xabar: number; murojaat: num
 }
 
 /** Murojaatni hal qilindi deb belgilash yoki qayta ochish; a’zoga xabar boradi */
-export async function holatQoy(y: Officer, t: LeaderThread, status: 'yopildi' | 'jarayonda'): Promise<boolean> {
-  const r = await (await drizzle()).execute(sql`UPDATE "leader_threads" SET "status" = ${status}::"enum_leader_threads_status", "unread" = 0, "updated_at" = now() WHERE "id" = ${t.id} AND "kind" = 'murojaat' AND "status" <> ${status}::"enum_leader_threads_status" AND "status" <> 'kengashda' RETURNING "id"`)
+export async function holatQoy(y: Officer, t: LeaderThread, status: 'yopildi' | 'jarayonda', natija = ''): Promise<boolean> {
+  const r = await (await drizzle()).execute(sql`UPDATE "leader_threads" SET "status" = ${status}::"enum_leader_threads_status", "result" = ${status === 'yopildi' ? natija : null}, "unread" = 0, "updated_at" = now() WHERE "id" = ${t.id} AND "kind" = 'murojaat' AND "status" <> ${status}::"enum_leader_threads_status" AND "status" <> 'kengashda' RETURNING "id"`)
   if (!r.rows.length) return false
-  await yoz(t, { dir: 'tizim', m: { text: status === 'yopildi' ? 'Murojaat hal qilindi deb belgilandi.' : 'Murojaat qayta ochildi.' } })
-  if (status === 'yopildi') await xabarBer(idOl(t.chat)!, `${mavzuNomi(t.topic)} bo‘yicha murojaatingiz ko‘rib chiqildi. Yoshlar yetakchisi: ${y.name}.\n\nSavolingiz qolgan bo‘lsa, uning javobi ostidagi “Javob yozish” tugmasini bosing.`)
+  await yoz(t, { dir: 'tizim', m: { text: status === 'yopildi' ? `Murojaat yopildi. Natija: ${natija}` : 'Murojaat qayta ochildi.' } })
+  if (status === 'yopildi') await xabarBer(idOl(t.chat)!, `${mavzuNomi(t.topic)} bo‘yicha murojaatingiz ko‘rib chiqildi.\n\nNatija: ${natija}\n\nYoshlar yetakchisi: ${y.name}.\n\nSavolingiz qolgan bo‘lsa, uning javobi ostidagi “Javob yozish” tugmasini bosing.`)
   return true
 }
 

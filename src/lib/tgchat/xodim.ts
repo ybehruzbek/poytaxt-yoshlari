@@ -12,6 +12,7 @@ import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { logError, xatolarniOl } from '@/lib/log-error'
 import { davrStat, hozir, sozlangan } from '@/lib/statistika/cloudflare'
 import { elonDavom } from '@/lib/yetakchi/elon'
+import { ijroEslat } from '@/lib/yetakchi/ijro'
 import type { TgGroup } from '@/payload-types'
 
 import { botNomi, botYoqilgan, havolaBoshi, tg, TgXato } from './api'
@@ -244,7 +245,8 @@ export async function xodimBuyrugi(chat: GuruhChat, matn: string, mavzu?: number
 async function yangiXabarlar(beri: string): Promise<Xabar[]> {
   const d = await drizzle()
   const q = async (s: ReturnType<typeof sql>) => (await d.execute(s)).rows as Record<string, string | number | null>[]
-  const [mur, azo, rah, bos, vol, suh, mat, yut, sor, mat2] = await Promise.all([
+  const [ijr, mur, azo, rah, bos, vol, suh, mat, yut, sor, mat2] = await Promise.all([
+    q(sql`SELECT s."id", s."kind"::text AS kind, s."appeal_id" AS murojaat, a."ijro_place" AS place FROM "appeal_steps" s JOIN "appeals" a ON a."id" = s."appeal_id" WHERE s."side" = 'yetakchi' AND s."kind" IN ('natija', 'izoh', 'qaytardi') AND s."created_at" > ${beri}::timestamptz ORDER BY s."id" LIMIT 200`),
     q(sql`SELECT "id", "type"::text AS type, "name" FROM "appeals" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 200`),
     q(sql`SELECT "id", "name", "place", "status"::text AS status, "cert_no" AS raqam FROM "memberships" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 500`),
     q(sql`SELECT "id", "name", "place", "unit", "post"::text AS post, "status"::text AS status, "leader_review"::text AS javob, "created_at" > ${beri}::timestamptz AS yangi FROM "officers" WHERE "created_at" > ${beri}::timestamptz OR ("updated_at" > ${beri}::timestamptz AND "leader_review" IS NOT NULL AND "status" = 'yangi') ORDER BY "id" LIMIT 200`),
@@ -261,6 +263,7 @@ async function yangiXabarlar(beri: string): Promise<Xabar[]> {
   const javob = (v: unknown) => (v === 'ha' ? 'OTT yetakchisi tasdiqladi' : 'OTT yetakchisi rad etdi')
   return [
     ...mur.map((x): Xabar => ({ bolim: 'murojaat', kalit: `murojaat:${x.id}`, sarlavha: 'Yangi murojaat', qatorlar: [s(x.name), `Turi: ${APPEAL_TYPE[s(x.type)]?.t ?? s(x.type)}`, `Raqami: ${x.id}`], yol: yol('murojaatlar', x.id) })),
+    ...ijr.map((x): Xabar => ({ bolim: 'murojaat', kalit: `ijro:${x.id}`, sarlavha: x.kind === 'natija' ? 'Yetakchi natija yubordi: qaror kerak' : x.kind === 'qaytardi' ? 'Yetakchi murojaatni Kengashga qaytardi' : 'Yetakchi izoh yozdi', qatorlar: [`Murojaat raqami: ${x.murojaat}`, s(x.place)], yol: yol('murojaatlar', x.murojaat) })),
     ...azo.map((x): Xabar => {
       const tek = x.status === 'tekshir' || x.status === 'takror'
       return { bolim: 'azolik', kalit: `azo:${x.id}`, sarlavha: tek ? 'A’zolik arizasi: tekshirish kerak' : 'Yangi a’zo', qatorlar: [s(x.name), s(x.place), x.raqam ? `Guvohnoma: ${x.raqam}` : ''], yol: yol('azolik', x.id) }
@@ -385,6 +388,11 @@ export function xodimTaymeri(): void {
       await elonDavom()
     } catch (e) {
       logError('yetakchi-elon', e)
+    }
+    try {
+      await ijroEslat(tk(Date.now()).getUTCHours())
+    } catch (e) {
+      logError('ijro-eslatma', e)
     } finally {
       band = false
     }

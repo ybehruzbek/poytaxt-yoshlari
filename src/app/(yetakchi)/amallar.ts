@@ -4,6 +4,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 
+import { APPEAL_FILE_TYPES } from '@/collections/Appeals'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { fakultetNomi, KURSLAR, talimTogri, YONALISHLAR } from '@/lib/guvohnoma/kengash-nomi'
 import { fakultetTogri } from '@/lib/guvohnoma/lavozim'
@@ -20,7 +21,9 @@ import { rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db } from '@/lib/tgchat/yozish'
 import { azoTop } from '@/lib/yetakchi/azolar'
-import { ELON_MAX, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
+import { ELON_MAX, ELON_TUGADI, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
+import { ijroKengashga, ijroNatija, ijroQaytar, ijroTop, ijroYozish } from '@/lib/yetakchi/ijro'
+import { IJRO_MATN, isNatija, NATIJA_MIN } from '@/lib/yetakchi/ijro-matn'
 import { type Farq, farqlar, sahifam, saytSaqla, saytSurati, saytTekshir } from '@/lib/yetakchi/malumot'
 import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
 import { jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
@@ -52,19 +55,26 @@ async function amal(tur: 'yetakchi-yozish' | 'yetakchi-tahrir', f: (y: Officer) 
 const RASM = ['image/jpeg', 'image/png', 'image/webp']
 const FAYL: Record<string, string> = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
 
+/** Biriktirilgan fayl: yo‘q bo‘lsa — null, yaroqsiz bo‘lsa — xato */
+async function faylBuf(f: File) {
+  const mime = FAYL[f.name.split('.').pop()?.toLowerCase() ?? '']
+  return { data: Buffer.from(await f.arrayBuffer()), nom: f.name.replace(/[^\p{L}\p{N}._ -]/gu, '').slice(-80) || 'fayl', mime, rasm: RASM.includes(mime) }
+}
+async function faylOl(fd: FormData): Promise<Awaited<ReturnType<typeof faylBuf>> | R | null> {
+  const f = fd.get('fayl')
+  if (!(f instanceof File) || !f.size) return null
+  if (f.size > 10 * 1024 * 1024) return xato('Fayl hajmi 10 MB dan oshmasin.')
+  return FAYL[f.name.split('.').pop()?.toLowerCase() ?? ''] ? faylBuf(f) : xato('Rasm, PDF, Word yoki Excel fayl yuboring.')
+}
+
 /** A’zoga xabar: mavjud suhbatga (thread) yoki a’zolar ro‘yxatidan (azo) */
 export async function xabarYoz(fd: FormData): Promise<R> {
   return amal('yetakchi-yozish', async (y) => {
     const text = satr(fd.get('matn'), MATN_MAX + 1)
     if (text.length > MATN_MAX) return xato(`Xabar ${MATN_MAX} belgidan oshmasin.`)
-    const f = fd.get('fayl')
-    let yangiFayl
-    if (f instanceof File && f.size) {
-      if (f.size > 10 * 1024 * 1024) return xato('Fayl hajmi 10 MB dan oshmasin.')
-      const mime = FAYL[f.name.split('.').pop()?.toLowerCase() ?? '']
-      if (!mime) return xato('Rasm, PDF, Word yoki Excel fayl yuboring.')
-      yangiFayl = { data: Buffer.from(await f.arrayBuffer()), nom: f.name.replace(/[^\p{L}\p{N}._ -]/gu, '').slice(-80) || 'fayl', mime, rasm: RASM.includes(mime) }
-    }
+    const f = await faylOl(fd)
+    if (f && 'ok' in f) return f
+    const yangiFayl = f ?? undefined
     if (!text && !yangiFayl) return xato('Xabar matnini yozing.')
     let t = Number(fd.get('suhbat')) ? await suhbatTop(y, Number(fd.get('suhbat'))) : null
     if (!t) {
@@ -81,13 +91,36 @@ export async function xabarYoz(fd: FormData): Promise<R> {
   })
 }
 
-export async function murojaatHolati(id: number, status: 'yopildi' | 'jarayonda'): Promise<R> {
+export async function murojaatHolati(id: number, status: 'yopildi' | 'jarayonda', natijaIn = ''): Promise<R> {
   if (status !== 'yopildi' && status !== 'jarayonda') return xato('Noto‘g‘ri so‘rov.')
   return amal('yetakchi-yozish', async (y) => {
     const t = await suhbatTop(y, id)
     if (!t || t.kind !== 'murojaat') return xato('Murojaat topilmadi.')
-    if (!(await holatQoy(y, t, status))) return xato('Murojaat holati shu orada o‘zgargan.')
+    const natija = satr(natijaIn, 1500)
+    if (status === 'yopildi' && natija.length < 10) return xato('Natijani yozing: nima qilindi va qanday javob berildi.')
+    if (!(await holatQoy(y, t, status, natija))) return xato('Murojaat holati shu orada o‘zgargan.')
     return { ok: true, message: status === 'yopildi' ? 'Hal qilindi deb belgilandi, a’zoga xabar berildi.' : 'Murojaat qayta ochildi.' }
+  })
+}
+
+/** Kengashdan kelgan murojaat bo‘yicha amal: murojaatchiga xabar, Kengashga izoh, natija yoki qaytarish */
+export async function ijroAmal(fd: FormData): Promise<R> {
+  return amal('yetakchi-yozish', async (y) => {
+    const a = await ijroTop(y, Number(fd.get('id')))
+    if (!a) return xato('Murojaat topilmadi yoki uni Kengash o‘ziga olgan.')
+    const text = satr(fd.get('matn'), IJRO_MATN + 1)
+    if (text.length > IJRO_MATN) return xato(`Matn ${IJRO_MATN} belgidan oshmasin.`)
+    const tur = fd.get('amal')
+    if (tur === 'izoh') return text.length < 2 ? xato('Izohni yozing.') : ijroKengashga(y, a, text)
+    if (tur === 'qaytar') return text.length < 10 ? xato('Qaytarish sababini to‘liqroq yozing.') : ijroQaytar(y, a, text)
+    const f = await faylOl(fd)
+    if (f && 'ok' in f) return f
+    if (f && !APPEAL_FILE_TYPES.includes(f.mime)) return xato('Rasm, PDF yoki Word fayl biriktiring.')
+    if (tur === 'xabar') return text.length < 2 && !f ? xato('Xabar matnini yozing.') : ijroYozish(y, a, { text, yangiFayl: f ?? undefined })
+    const natija = fd.get('natija')
+    if (tur !== 'natija' || !isNatija(natija)) return xato('Natija turini tanlang.')
+    if (text.length < NATIJA_MIN) return xato('Natijani to‘liqroq yozing: nima qilindi, kim bilan gaplashildi, nima natija bo‘ldi.')
+    return ijroNatija(y, a, natija, text, f ?? undefined)
   })
 }
 
@@ -100,14 +133,14 @@ export async function kengashgaUzat(id: number, izoh: string): Promise<R> {
   })
 }
 
-/** Hamma a’zolarga e’lon: kuniga bitta */
+/** Hamma a’zolarga e’lon: kuniga uchtagacha */
 export async function elonYubor(matn: string): Promise<R> {
   return amal('yetakchi-yozish', async (y) => {
     const text = satr(matn, ELON_MAX + 1)
     if (text.length < 10) return xato('E’lon matnini to‘liqroq yozing.')
     if (text.length > ELON_MAX) return xato(`E’lon ${ELON_MAX} belgidan oshmasin.`)
     const e = await elonOch(y, text)
-    if (!e) return xato('Bugun e’lon yuborilgan. Keyingisini ertaga yuborishingiz mumkin.')
+    if (!e) return xato(ELON_TUGADI)
     after(() => elonTarqat(e.id))
     return { ok: true, message: `E’lon yuborilmoqda: ${e.total ?? 0} a’zo.` }
   })

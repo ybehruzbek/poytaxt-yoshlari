@@ -12,7 +12,7 @@ export function ElonForma({ soni, max, bugun }: { soni: number; max: number; bug
   const [sora, setSora] = useState(false)
   const [x, setX] = useState<{ ok: boolean; message: string } | null>(null)
   const [pending, start] = useTransition()
-  if (bugun && !x?.ok) return <p className="yk-yopiq">Bugungi e’lon yuborilgan. Keyingisini ertaga yuborishingiz mumkin.</p>
+  if (bugun && !x?.ok) return <p className="yk-yopiq">Bugungi xabarlar soni tugadi. Keyingisini ertaga yuborishingiz mumkin.</p>
   return (
     <form
       method="post"

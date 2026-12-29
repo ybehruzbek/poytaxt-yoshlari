@@ -5004,6 +5004,75 @@ body.pv-open .edit {
   gap: 8px;
   list-style: none;
 }
+.ij,
+.ij__o,
+.ij__m,
+.ij__q,
+.ij__q li {
+  display: grid;
+  gap: 10px;
+}
+.ij__m {
+  gap: 6px;
+  font-weight: 600;
+}
+.ij__o {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.ij small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.ij__t {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ij__c {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ij__q {
+  gap: 14px;
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+}
+.ij__q li {
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 3px solid var(--line);
+}
+.ij__q li[data-tomon='yetakchi'] {
+  border-color: #ffd25a;
+}
+.ij__q li[data-tomon='murojaatchi'] {
+  border-color: #89c0ff;
+}
+.ij__q a {
+  color: var(--navy, #532822);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.ij__q :is(span, time) {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ij__j {
+  overflow-x: auto;
+}
+.ij__j table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ij__j :is(th, td) {
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
 .yks__l li {
   display: flex;
   flex-wrap: wrap;

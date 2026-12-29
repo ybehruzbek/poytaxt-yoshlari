@@ -847,6 +847,47 @@
   width: 100%;
   accent-color: var(--navy);
 }
+.yk-matn {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.yk-ijro h2 {
+  margin-top: 14px;
+}
+.yk-radio {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+}
+.yk-tarix {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+}
+.yk-tarix li {
+  display: grid;
+  gap: 4px;
+  padding-left: 14px;
+  border-left: 3px solid #e3dedb;
+}
+.yk-tarix li[data-tomon='kengash'] {
+  border-color: var(--navy);
+}
+.yk-tarix li[data-tomon='yetakchi'] {
+  border-color: var(--yellow);
+}
+.yk-tarix li[data-tomon='murojaatchi'] {
+  border-color: var(--sky);
+}
+.yk-tarix a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+.yk-tarix :is(span, time, small) {
+  color: var(--muted);
+  font-size: 14px;
+}
 .yk-elonlar {
   display: grid;
   gap: 14px;

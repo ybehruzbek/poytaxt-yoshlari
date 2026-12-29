@@ -46,6 +46,8 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
   try {
     const e = (await payload.findByID({ collection: kind.slug, id, depth: 0, overrideAccess: true })) as { status?: string | null; tgChat?: number | null }
     if (e.status === status) return { ok: true, message: `Holat: ${st.t}` }
+    const ijro = kind.slug === 'appeals' ? (e as { ijro?: string | null }).ijro : null
+    if (ijro === 'yetakchida' || ijro === 'natija') return { ok: false, message: 'Murojaat yetakchi ijrosida. Natijasini qabul qiling yoki uni Kengashga qaytarib oling.' }
     const chat = typeof e.tgChat === 'number' ? e.tgChat : null
     let xabar = ''
     /** Natija odamga ham aytiladi; Telegrami bo‘lmasa, xodim buni biladi */

@@ -2,6 +2,7 @@ import type { Access, CollectionConfig } from 'payload'
 import { murojaatYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
 
+import { IJRO_MAYDONLARI } from '@/collections/MurojaatIjrosi'
 import { faylOchir, maxfiySarlavha } from '@/lib/fayl-egasiz'
 import { notifyOnCreate } from '@/lib/notify'
 
@@ -53,6 +54,14 @@ export const Appeals: CollectionConfig = {
   slug: 'appeals',
   labels: { singular: 'Murojaat', plural: 'Murojaatlar' },
   hooks: {
+    // oldindan: qadamlar murojaatga majburiy bog‘langan, natijaga biriktirilgan maxfiy fayllar ham o‘chadi
+    beforeDelete: [
+      async ({ req, id }) => {
+        const q = await req.payload.find({ collection: 'appeal-steps', where: { appeal: { equals: id } }, depth: 0, limit: 1000, pagination: false, req, overrideAccess: true })
+        await req.payload.delete({ collection: 'appeal-steps', where: { appeal: { equals: id } }, req, overrideAccess: true })
+        for (const x of q.docs) if (typeof x.hujjat === 'number') await req.payload.delete({ collection: 'appeal-files', id: x.hujjat, req, overrideAccess: true })
+      },
+    ],
     afterDelete: [faylOchir('appeal-files', 'file')],
     afterChange: [
       notifyOnCreate({
@@ -109,6 +118,7 @@ export const Appeals: CollectionConfig = {
     { name: 'file', label: 'Biriktirilgan fayl', type: 'upload', relationTo: 'appeal-files' },
     { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
     { name: 'note', label: 'Ichki izoh (faqat xodimlar uchun)', type: 'textarea' },
+    ...IJRO_MAYDONLARI,
   ],
   timestamps: true,
 }

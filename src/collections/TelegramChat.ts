@@ -29,6 +29,7 @@ export const TgChats: CollectionConfig = {
     // yoshlar yetakchisi bilan yozishma (lib/tgchat/yetakchim.ts): navbatdagi xabar qayerga borishi, e’londan voz kechgani
     { name: 'ytRejim', type: 'text' },
     { name: 'ytRejimAt', type: 'date' },
+    { name: 'ytQoralama', type: 'textarea' }, // yetakchi botda yozgan, hali yuborilmagan e’lon
     { name: 'ytElonYoq', type: 'checkbox', defaultValue: false },
     // QR orqali ochiladigan sahifa: egasi yoqadi, nima ko‘rinishini tanlaydi, havolani almashtira oladi
     { name: 'pubToken', type: 'text', unique: true, access: { read: () => false } },

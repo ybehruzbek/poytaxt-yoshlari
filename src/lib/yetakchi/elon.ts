@@ -12,19 +12,26 @@ import type { LeaderPost, Officer } from '@/payload-types'
 import { elonOluvchilar, yetakchiChati } from './azolar'
 
 export const ELON_MAX = 1500
+/** E’lon sarlavhasi: a’zo e’longa javob (Reply) yozsa, xabar yetakchiga borishi shundan bilinadi */
+export const ELON_BELGI = 'yoshlar yetakchisining e’loni'
 const xavfsiz = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)
 
-/** Kuniga bitta e’lon: ikki marta bosilsa yoki ikki oynadan yuborilsa ham kalit yagona */
+/** Kuniga uchtagacha: a’zolar botni bezor bo‘lib to‘xtatib qo‘ymasin. Bir vaqtda ikki marta bosilsa, kalit yagona bo‘lgani uchun bittasi o‘tadi */
+export const ELON_KUNIGA = 3
+export const ELON_TUGADI = 'Bugungi xabarlar soni tugadi. Keyingisini ertaga yuborishingiz mumkin.'
 export async function elonOch(y: Officer, text: string): Promise<LeaderPost | null> {
   const yc = yetakchiChati(y)
   if (!yc) return null
-  const key = `${yc}:${bugunSana()}`
+  const n = (await db()).count({ collection: 'leader-posts', where: { key: { like: `${yc}:${bugunSana()}` } }, overrideAccess: true })
+  const soni = (await n).totalDocs
+  if (soni >= ELON_KUNIGA) return null
+  const key = `${yc}:${bugunSana()}${soni ? `:${soni + 1}` : ''}`
   const r = await (await drizzle()).execute(sql`INSERT INTO "leader_posts" ("place", "leader_chat_id", "leader_name", "text", "status", "total", "sent", "key", "updated_at", "created_at")
     VALUES (${y.place}, ${yc}, ${y.name}, ${text}, 'ketmoqda', ${(await elonOluvchilar(y.place, yc)).length}, 0, ${key}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "id"`)
   return r.rows.length ? (await db()).findByID({ collection: 'leader-posts', id: Number(r.rows[0].id), depth: 0, overrideAccess: true }) : null
 }
 export const elonlar = async (y: Officer) => (await (await db()).find({ collection: 'leader-posts', where: { and: [{ place: { equals: y.place } }, { leaderChat: { equals: yetakchiChati(y) ?? 0 } }] }, sort: '-createdAt', limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs
-export const bugunYuborilgan = (l: LeaderPost[]) => l.some((x) => x.key.endsWith(`:${bugunSana()}`))
+export const bugunYuborilgan = (l: LeaderPost[]) => l.filter((x) => x.key.includes(`:${bugunSana()}`)).length
 
 const g = globalThis as { __elon?: Set<number> }
 const ketmoqda = (g.__elon ??= new Set())
@@ -40,7 +47,7 @@ export async function elonTarqat(id: number): Promise<void> {
     const d = await drizzle()
     const e = await (await db()).findByID({ collection: 'leader-posts', id, depth: 0, overrideAccess: true })
     if (e.status !== 'ketmoqda') return
-    const text = `<b>${xavfsiz(e.place)} yoshlar yetakchisining e’loni</b>\n\n${xavfsiz(e.text)}\n\n${xavfsiz(e.leaderName)}`
+    const text = `<b>${xavfsiz(e.place)} ${ELON_BELGI}</b>\n\n${xavfsiz(e.text)}\n\n${xavfsiz(e.leaderName)}`
     let tartib = 0
     for (const c of await elonOluvchilar(e.place, typeof e.leaderChat === 'number' ? e.leaderChat : e.leaderChat.id)) {
       // guvohnoma e’lon ketayotganda bekor qilinsa, tarqatish to‘xtaydi

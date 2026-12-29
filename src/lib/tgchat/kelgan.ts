@@ -8,6 +8,7 @@ import { type GuruhChat, guruhgaUla, guruhHuquqi, guruhKochdi, guruhSorovi } fro
 import { KABINET_BUYRUQ, kabinetXabari } from './kabinet'
 import { PANEL_BUYRUQ, panelXabari } from './panel'
 import { kodJonat, kodYubor, kutayotgan, raqamSora, tasdiqlanganmi } from './tasdiq'
+import { ELON_BELGI } from '@/lib/yetakchi/elon'
 import { oziningRaqami, raqamYozilgan } from './telefon'
 import { tg } from './api'
 import { db, matnYubor, yoz } from './yozish'
@@ -33,7 +34,7 @@ type Msg = {
   video_note?: Fayl
   contact?: { phone_number: string; first_name?: string; user_id?: number }
   location?: { latitude: number; longitude: number }
-  reply_to_message?: { message_id: number }
+  reply_to_message?: { message_id: number; text?: string; from?: { is_bot?: boolean } }
 }
 export type Update = { update_id: number; message?: Msg; my_chat_member?: { chat: GuruhChat; new_chat_member: { status: string; can_invite_users?: boolean; can_manage_topics?: boolean } }; chat_join_request?: { chat: GuruhChat; from: User }; callback_query?: { id: string; from: User; data?: string; message?: { chat: GuruhChat } } }
 
@@ -155,7 +156,7 @@ export async function kelgan(u: Update): Promise<void> {
     (m.contact ? `Kontakt: ${m.contact.first_name ?? ''} ${m.contact.phone_number}` : m.location ? `Joylashuv: ${m.location.latitude}, ${m.location.longitude}` : f ? '' : 'Bu turdagi xabar panelda ko‘rsatilmaydi.')
   const oldingi = (await (await db()).find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chat.id } }, { dir: { equals: 'in' } }] }, sort: '-createdAt', limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
   // yoshlar yetakchisi bilan yozishma alohida turadi, Kengashning umumiy suhbatlariga tushmaydi
-  if (!m.contact && !m.location && (text || f) && (await yetakchimXabari(chat, { key: `${chat.chatId}:${m.message_id}`, javobga: m.reply_to_message ? `${chat.chatId}:${m.reply_to_message.message_id}` : undefined, m: { text: text.slice(0, 3000), ...(f && kind ? { fayl: { id: f.file_id, nom: f.file_name, tur: kind } } : {}) } }))) return
+  if (!m.contact && !m.location && (text || f) && (await yetakchimXabari(chat, { key: `${chat.chatId}:${m.message_id}`, javobga: m.reply_to_message ? `${chat.chatId}:${m.reply_to_message.message_id}` : undefined, elonga: !!m.reply_to_message?.from?.is_bot && !!m.reply_to_message.text?.split('\n')[0].endsWith(ELON_BELGI), m: { text: text.slice(0, 3000), ...(f && kind ? { fayl: { id: f.file_id, nom: f.file_name, tur: kind } } : {}) } }))) return
   const yangi = await yoz(chat.id, { dir: 'in', text: text.slice(0, 5000), fileId: f?.file_id, fileName: f?.file_name?.slice(0, 200), fileKind: kind, key: `${chat.chatId}:${m.message_id}` })
 
   // javob kutayotgan birinchi xabarga avtomatik tasdiq (12 soatda bir marta); botning o‘z xabarlari hisobga kirmaydi
