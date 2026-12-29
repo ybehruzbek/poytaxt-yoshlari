@@ -20,7 +20,7 @@ export const Aloqa: GlobalConfig = {
   },
   access: sahifa,
   versions: { max: 30 },
-  hooks: yangilashGlobal(['/'], true),
+  hooks: yangilashGlobal(),
   fields: [
     {
       type: 'tabs',

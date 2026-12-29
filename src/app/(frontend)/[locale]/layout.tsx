@@ -41,17 +41,15 @@ import { organizationLd, SITE_DESC, SITE_NAME, SITE_TITLE } from '@/lib/seo'
 import { JsonLd } from '@/components/site/JsonLd'
 
 // Shriftlar build paytida yuklab olinadi va o'z serverimizdan beriladi (Google'ga so'rov ketmaydi).
-// `subsets` — faqat OLDINDAN yuklanadigan qismlar: latin va latin-ext (Ö Ğ Ş Ç ʼ, yangi alifbo).
-// Kirill qismi CSS da bor (unicode-range), lekin faqat ruşça matn çiqqan sahifada yuklanadi —
-// özbekça sahifalar 40 KB ortiqça şriftni kutmaydi.
+// `subsets` — faqat OLDINDAN yuklanadigan qism: joriy alifboga latin yetadi. Yangi alifbo harflari (latin-ext, 130 KB) kerak bo‘lganda o‘zi yuklanadi
 const head = Montserrat({
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin'],
   weight: ['500', '600', '700', '800'],
   variable: '--f-head',
   display: 'swap',
 })
 const body = Inter({
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--f-body',
   display: 'swap',
@@ -79,6 +77,9 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image' },
 }
+
+/** Ochiq sahifalar xotirada 60 soniya turadi: paneldagi o‘zgarish ko‘pi bilan bir daqiqada ko‘rinadi */
+export const revalidate = 60
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }))

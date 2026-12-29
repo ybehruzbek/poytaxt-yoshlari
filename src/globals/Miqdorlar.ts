@@ -20,7 +20,7 @@ export const Miqdorlar: GlobalConfig = {
   },
   access: sahifa,
   versions: { max: 30 },
-  hooks: yangilashGlobal(['/'], true),
+  hooks: yangilashGlobal(),
   fields: [
     {
       name: 'bhm',

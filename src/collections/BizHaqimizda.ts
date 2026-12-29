@@ -35,7 +35,7 @@ export const Otts: CollectionConfig = {
     hidden: kontentYashirin,
   },
   access: kontent,
-  hooks: { ...yangilash([BT, '/biz-haqimizda', '/boglanish/azo-bolish', '/boglanish/yetakchi-guvohnomasi', '/'], true), beforeChange: [leaderSlug] },
+  hooks: { ...yangilash(), beforeChange: [leaderSlug] },
   fields: [
     qator(
       matn('otm', 'Oliy ta’lim tashkiloti nomi', { majburiy: true, kenglik: '70%' }),
@@ -104,7 +104,7 @@ export const Partners: CollectionConfig = {
     hidden: kontentYashirin,
   },
   access: kontent,
-  hooks: yangilash(['/biz-haqimizda/hamkorlar', '/'], false),
+  hooks: yangilash(),
   fields: [
     matn('name', 'Tashkilotning rasmiy nomi', { majburiy: true }),
     qator(
@@ -132,7 +132,7 @@ export const Departments: CollectionConfig = {
     hidden: kontentYashirin,
   },
   access: kontent,
-  hooks: yangilash(['/biz-haqimizda/hududiy-kengash', '/boglanish'], true),
+  hooks: yangilash(),
   fields: [
     matn('short', 'Qisqa nomi', { majburiy: true, namuna: 'Axborot xizmati' }),
     uzunMatn('t', 'Rasmiy to‘liq nomi', { majburiy: true, qator: 2 }),
@@ -157,7 +157,7 @@ export const Staff: CollectionConfig = {
     hidden: kontentYashirin,
   },
   access: kontent,
-  hooks: yangilash(['/biz-haqimizda/hududiy-kengash', '/boglanish'], true),
+  hooks: yangilash(),
   fields: [
     qator(matn('name', 'Familiya, ism, otasining ismi', { majburiy: true, tilli: false, kenglik: '60%' }), matn('role', 'Lavozimi', { majburiy: true, kenglik: '40%' })),
     qator(

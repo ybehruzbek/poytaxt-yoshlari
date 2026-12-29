@@ -35,8 +35,8 @@ ENV NEXT_PUBLIC_SERVER_URL=$NEXT_PUBLIC_SERVER_URL NEXT_PUBLIC_WWWUZ_ID=$NEXT_PU
 #    eng tez variant, sahifalar keşdan beriladi. Secret image qatlamlariga, tarixiga va jurnalga yozilmaydi
 #    (build arg'dan farqli). Faqat öqiş huquqli alohida baza foydalanuvçisi tavsiya etiladi.
 #      docker build --secret id=database_url,env=DATABASE_URL .
-#  – BERILMASA: bazasiz yiğiş (compile), sahifalar har sörovda serverda tayyorlanadi; katta sahifalar
-#    maʼlumoti server keşida saqlanadi (lib/cms/sahifalar.ts), şuning uçun bu rejim ham tez işlaydi.
+#  – BERILMASA: bazasiz yiğiş (compile), ochiq sahifalar birinchi kirishda chiziladi va server xotirasida 60 soniya
+#    saqlanadi (scripts/isr/yoq.mjs). Kabinet, guvohnoma va boshqa shaxsiy sahifalar keshlanmaydi.
 # PAYLOAD_SECRET faqat yiğiş uçun vaqtinçalik; haqiqiysi runtime env'dan keladi.
 # Xotira: keşsiz bazasiz yiğiş ~500 MB işlatdi (ölçangan); 2 GB çegara 4 GB serverni himoya qiladi.
 # `actions_key` BUILD SECRET: server amallarining raqamlari har yig‘ishda bir xil qoladi. Bo‘lmasa, sayt yangilanganda ochiq turgan
@@ -48,7 +48,7 @@ RUN --mount=type=secret,id=database_url,required=false --mount=type=secret,id=ac
     echo "next build ${MODE:-(oldindan yiğiş bilan)}"; \
     PAYLOAD_SECRET=build-time-only DATABASE_URL="$DB" \
     NODE_OPTIONS="--no-deprecation --max-old-space-size=2048" \
-    pnpm exec next build $MODE
+    pnpm exec next build $MODE && node scripts/isr/yoq.mjs
 
 # ═══ 3. Işga tuşiriş ═══
 FROM node:24-alpine AS runner

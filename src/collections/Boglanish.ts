@@ -22,7 +22,7 @@ export const Faqs: CollectionConfig = {
     hidden: kontentYashirin,
   },
   access: kontent,
-  hooks: yangilash(['/'], true),
+  hooks: yangilash(),
   fields: [
     matn('q', 'Savol', { majburiy: true }),
     tanlov('cat', 'Mavzu', FAQ_CATS.map((c) => ({ label: c.t, value: c.k })), { majburiy: true }),

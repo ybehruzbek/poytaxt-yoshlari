@@ -4,38 +4,34 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterC
 import { locales } from '@/i18n/config'
 
 /**
- * Admin panelda saqlanganda saytdagi tegişli sahifalar darhol yangilanadi (60 soniya kutilmaydi).
- * `paths` — til qöşimçasisiz yöllar ('/faoliyat/grantlar'); '/' — bosh sahifa. `layout: true` bölsa,
- * yöl ostidagi barça sahifalar (masalan, /faoliyat/loyihalar/[slug]) ham yangilanadi.
- * Next.js söröv konteksti taşqarisida (seed skripti, taymer) revalidatePath xato beradi — e'tiborsiz qoldiriladi.
+ * Panelda saqlangan o‘zgarish saytda darhol ko‘rinadi: ochiq sahifalarning keshi butunlay bo‘shatiladi va har bir sahifa
+ * keyingi kirishda bazadan qayta chiziladi. Sahifalar bitta-bitta sanab chiqilmaydi: bitta yozuv (masalan, savol-javob yoki aloqa
+ * raqami) ko‘p sahifada chiqadi va ro‘yxatdan tushib qolgani eski holicha turib qolardi.
+ * So‘rovdan tashqarida (seed skripti, taymer) Next xato beradi: sahifa 60 soniyalik muddati bo‘yicha o‘zi yangilanadi.
  */
-function run(paths: string[], layout: boolean) {
-  for (const l of locales) {
-    for (const p of paths) {
-      try {
-        revalidatePath(`/${l}${p === '/' ? '' : p}`, layout ? 'layout' : 'page')
-      } catch {
-        /* söröv taşqarisida — sahifa `revalidate` muddati böyiça yangilanadi */
-      }
-    }
+export function saytniYangila() {
+  try {
+    revalidatePath('/(frontend)/[locale]', 'layout')
+  } catch {
+    /* so‘rovdan tashqarida */
   }
 }
 
 /** Töplam uçun: saqlaş va öçirişda */
-export function yangilash(paths: string[], layout = false) {
+export function yangilash() {
   const afterChange: CollectionAfterChangeHook = ({ doc }) => {
-    run(paths, layout)
+    saytniYangila()
     return doc
   }
   const afterDelete: CollectionAfterDeleteHook = ({ doc }) => {
-    run(paths, layout)
+    saytniYangila()
     return doc
   }
   return { afterChange: [afterChange], afterDelete: [afterDelete] }
 }
 
 /** Yagona sahifa (global) uçun */
-export function yangilashGlobal(paths: string[], layout = false) {
+export function yangilashGlobal() {
   const afterChange: GlobalAfterChangeHook = ({ doc, global }) => {
     // server keşidagi maʼlumot (lib/cms/sahifalar.ts) — keyingi sörovda bazadan qayta olinadi
     try {
@@ -43,7 +39,7 @@ export function yangilashGlobal(paths: string[], layout = false) {
     } catch {
       /* söröv taşqarisida — keş bir soatda özi yangilanadi */
     }
-    run(paths, layout)
+    saytniYangila()
     return doc
   }
   return { afterChange: [afterChange] }

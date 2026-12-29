@@ -38,7 +38,7 @@ const base = (slug: string, sing: string, plural: string, path: string, desc: st
     hidden: kontentYashirin,
   },
   access: kontent,
-  hooks: yangilash([path, '/'], false),
+  hooks: yangilash(),
 })
 
 /* ---------- Grantlar ---------- */

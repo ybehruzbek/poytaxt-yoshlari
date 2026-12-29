@@ -19,8 +19,8 @@ import '@/components/telegram/telegram.css'
 import '@/components/material/material.css'
 import '../../yetakchi.css'
 
-const head = Montserrat({ subsets: ['latin', 'latin-ext'], weight: ['600', '700', '800'], variable: '--f-head', display: 'swap' })
-const body = Inter({ subsets: ['latin', 'latin-ext'], weight: ['400', '500', '600', '700'], variable: '--f-body', display: 'swap' })
+const head = Montserrat({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--f-head', display: 'swap' })
+const body = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--f-body', display: 'swap' })
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: { template: '%s — Yoshlar yetakchisi kabineti', default: 'Yoshlar yetakchisi kabineti' }, robots: { index: false, follow: false }, referrer: 'no-referrer', icons: { icon: '/favicon.ico' } }

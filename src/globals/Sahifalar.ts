@@ -27,7 +27,7 @@ export const MarkaziyKengash: GlobalConfig = {
   },
   access: sahifa,
   versions: { max: 30 },
-  hooks: yangilashGlobal(['/biz-haqimizda/markaziy-kengash']),
+  hooks: yangilashGlobal(),
   fields: [
     {
       type: 'tabs',
@@ -138,7 +138,7 @@ export const IttifoqSahifa: GlobalConfig = {
   },
   access: sahifa,
   versions: { max: 30 },
-  hooks: yangilashGlobal(['/biz-haqimizda/ittifoq', '/']),
+  hooks: yangilashGlobal(),
   fields: [
     {
       type: 'tabs',

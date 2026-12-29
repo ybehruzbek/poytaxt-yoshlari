@@ -1,3 +1,4 @@
+import { saytniYangila } from '@/lib/revalidate'
 import { APIError, type CollectionBeforeChangeHook, type CollectionConfig, slugField, type Where } from 'payload'
 import { isEditor, kontentYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
@@ -41,6 +42,9 @@ export const News: CollectionConfig = {
   versions: { drafts: true },
   hooks: {
     beforeChange: [havolalarTekshir],
+    // saytda turgan (yoki saytdan olingan) yangilik o‘zgarsa, sahifalar darhol yangilanadi; qoralama saqlanishi saytga ta’sir qilmaydi
+    afterChange: [({ doc, previousDoc }) => ([doc._status, previousDoc?._status].includes('published') ? saytniYangila() : undefined)],
+    afterDelete: [() => saytniYangila()],
     // baho va reaksiyalar yangiliksiz qolmaydi: aks holda baza yangilikni o‘chirtirmaydi
     beforeDelete: [
       async ({ id, req }) => {

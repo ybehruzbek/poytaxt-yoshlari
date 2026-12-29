@@ -16,7 +16,7 @@ export const Natijalar: GlobalConfig = {
   },
   access: sahifa,
   versions: { drafts: false, max: 30 },
-  hooks: yangilashGlobal(['/faoliyat/natijalar']),
+  hooks: yangilashGlobal(),
   fields: [
     {
       name: 'report',

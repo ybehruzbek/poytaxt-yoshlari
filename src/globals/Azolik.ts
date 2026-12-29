@@ -18,7 +18,7 @@ export const AzolikSahifa: GlobalConfig = {
   },
   access: sahifa,
   versions: { max: 30 },
-  hooks: yangilashGlobal(['/boglanish/azo-bolish']),
+  hooks: yangilashGlobal(),
   fields: [
     {
       name: 'obunaShart',

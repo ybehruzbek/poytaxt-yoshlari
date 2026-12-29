@@ -17,7 +17,7 @@ export const VolontyorlikSahifa: GlobalConfig = {
   },
   access: sahifa,
   versions: { max: 30 },
-  hooks: yangilashGlobal(['/faoliyat/volontyorlik']),
+  hooks: yangilashGlobal(),
   fields: [
     {
       type: 'tabs',

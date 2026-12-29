@@ -24,7 +24,7 @@ export const BoshSahifa: GlobalConfig = {
   },
   access: sahifa,
   versions: { max: 30 },
-  hooks: yangilashGlobal(['/']),
+  hooks: yangilashGlobal(),
   fields: [
     {
       type: 'tabs',

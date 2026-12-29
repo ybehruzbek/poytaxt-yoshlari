@@ -27,7 +27,7 @@ export const Albums: CollectionConfig = {
   },
   defaultSort: '-date',
   access: kontent,
-  hooks: yangilash([AX], true),
+  hooks: yangilash(),
   fields: [
     matn('title', 'Albom nomi', { majburiy: true }),
     qator(
@@ -56,7 +56,7 @@ export const Videos: CollectionConfig = {
   },
   defaultSort: '-date',
   access: kontent,
-  hooks: yangilash([`${AX}/videogalereya`, `${AX}/press-relizlar`], true),
+  hooks: yangilash(),
   fields: [
     matn('title', 'Video nomi', { majburiy: true }),
     qator(
@@ -88,7 +88,7 @@ export const Press: CollectionConfig = {
   defaultSort: '-date',
   access: qoralamali,
   versions: { drafts: true, maxPerDoc: 30 },
-  hooks: yangilash([`${AX}/press-relizlar`], true),
+  hooks: yangilash(),
   fields: [
     matn('title', 'Sarlavha', { majburiy: true }),
     qator(tanlov('kind', 'Turi', opts(PRESS_KINDS), { majburiy: true, kenglik: '50%' }), { ...sana('date', 'E’lon qilingan sana', { majburiy: true }), admin: { width: '50%', date: kun } }),
@@ -126,7 +126,7 @@ export const Oav: CollectionConfig = {
   },
   defaultSort: '-date',
   access: kontent,
-  hooks: yangilash([`${AX}/oav`]),
+  hooks: yangilash(),
   fields: [
     matn('title', 'Material sarlavhasi', { majburiy: true }),
     qator(matn('outlet', 'Nashr yoki sayt nomi', { majburiy: true, kenglik: '50%' }), kod('domain', 'Domen', { kenglik: '25%', namuna: 'gov.uz' }), { ...sana('date', 'Sana', { majburiy: true }), admin: { width: '25%', date: kun } }),

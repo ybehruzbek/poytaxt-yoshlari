@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   // Docker image uçun: server.js va faqat kerakli node_modules (.next/standalone) — Dockerfile'ga qarang
   output: 'standalone',
   poweredByHeader: false,
+  // sahifa keshi faqat xotirada (50 MB): ortig‘i eskisidan boshlab chiqariladi
+  cacheHandler: path.resolve(dirname, 'scripts/isr/xotira.cjs'),
   experimental: {
     // murojaat shaklidagi fayl (10 MB gacha) uchun
     serverActions: { bodySizeLimit: '11mb' },
@@ -59,6 +61,12 @@ const nextConfig: NextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
         ],
       },
+      // Ochiq sahifalar serverda keshlanadi (scripts/isr), brauzer esa har safar yangisini so‘raydi (o‘zgarmagan bo‘lsa, 304). Aks holda Next
+      // `stale-while-revalidate` ni bir yilga qo‘yadi va qayta kirgan odamga brauzeridagi eski sahifa ko‘rsatiladi. Shaxsiy sahifalar o‘zining `no-store` ida qoladi.
+      ...[`/:locale(${locales.join('|')})`, `/:locale(${locales.join('|')})/((?!kabinet|yetakchi|guvohnoma|portfolio|tekshiruv|korish).*)`].map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'private, no-cache' }],
+      })),
       {
         // public/ dagi rasmlar: bir kun keşdan olinadi, keyin fonda tekşiriladi (deploy'da yangilangan rasm bir kun içida körinadi)
         source: '/img/:path*',
@@ -105,4 +113,13 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+const sozlama = withPayload(nextConfig, { devBundleServerPackages: false })
+
+/**
+ * Payload butun saytga `Critical-CH: Sec-CH-Prefers-Color-Scheme` qo‘shadi (faqat eski /admin mavzusi uchun kerak). Shu sarlavha tufayli
+ * brauzer birinchi javobni tashlab, sahifani ikkinchi marta so‘raydi: har bir yangi mehmon 0,2–1 soniya ortiqcha kutadi. Faqat /admin da qoldiriladi.
+ */
+const barcha = sozlama.headers!
+sozlama.headers = async () => (await barcha()).map((h) => (h.headers.some((x) => x.key === 'Critical-CH') ? { ...h, source: '/admin/:path*' } : h))
+
+export default sozlama

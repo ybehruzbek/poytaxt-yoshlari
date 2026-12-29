@@ -1,0 +1,1339 @@
+{
+ "next": "16.4.6",
+ "manifest": 4,
+ "dynamicRoutes": {
+  "/[locale]": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)(?:/)?$",
+   "dataRoute": "/[locale].rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/axborot-xizmati/fotogalereya": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/axborot\\-xizmati/fotogalereya(?:/)?$",
+   "dataRoute": "/[locale]/axborot-xizmati/fotogalereya.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/axborot\\-xizmati/fotogalereya\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/axborot-xizmati/oav": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/axborot\\-xizmati/oav(?:/)?$",
+   "dataRoute": "/[locale]/axborot-xizmati/oav.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/axborot\\-xizmati/oav\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/axborot-xizmati/press-relizlar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/axborot\\-xizmati/press\\-relizlar(?:/)?$",
+   "dataRoute": "/[locale]/axborot-xizmati/press-relizlar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/axborot\\-xizmati/press\\-relizlar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/axborot-xizmati/press-relizlar/[slug]": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/axborot\\-xizmati/press\\-relizlar/([^/]+?)(?:/)?$",
+   "dataRoute": "/[locale]/axborot-xizmati/press-relizlar/[slug].rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/axborot\\-xizmati/press\\-relizlar/([^/]+?)\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/axborot-xizmati/videogalereya": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/axborot\\-xizmati/videogalereya(?:/)?$",
+   "dataRoute": "/[locale]/axborot-xizmati/videogalereya.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/axborot\\-xizmati/videogalereya\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/biz-haqimizda/boshlangich-tashkilotlar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/biz\\-haqimizda/boshlangich\\-tashkilotlar(?:/)?$",
+   "dataRoute": "/[locale]/biz-haqimizda/boshlangich-tashkilotlar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/biz\\-haqimizda/boshlangich\\-tashkilotlar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/biz-haqimizda/boshlangich-tashkilotlar/harbiy": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/biz\\-haqimizda/boshlangich\\-tashkilotlar/harbiy(?:/)?$",
+   "dataRoute": "/[locale]/biz-haqimizda/boshlangich-tashkilotlar/harbiy.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/biz\\-haqimizda/boshlangich\\-tashkilotlar/harbiy\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/biz\\-haqimizda/boshlangich\\-tashkilotlar/oliy\\-talim(?:/)?$",
+   "dataRoute": "/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/biz\\-haqimizda/boshlangich\\-tashkilotlar/oliy\\-talim\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/[slug]": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/biz\\-haqimizda/boshlangich\\-tashkilotlar/oliy\\-talim/([^/]+?)(?:/)?$",
+   "dataRoute": "/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/[slug].rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/biz\\-haqimizda/boshlangich\\-tashkilotlar/oliy\\-talim/([^/]+?)\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/[slug]/yoshlar-kengashi": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/biz\\-haqimizda/boshlangich\\-tashkilotlar/oliy\\-talim/([^/]+?)/yoshlar\\-kengashi(?:/)?$",
+   "dataRoute": "/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/[slug]/yoshlar-kengashi.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/biz\\-haqimizda/boshlangich\\-tashkilotlar/oliy\\-talim/([^/]+?)/yoshlar\\-kengashi\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/biz-haqimizda/hamkorlar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/biz\\-haqimizda/hamkorlar(?:/)?$",
+   "dataRoute": "/[locale]/biz-haqimizda/hamkorlar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/biz\\-haqimizda/hamkorlar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/biz-haqimizda/hududiy-kengash": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/biz\\-haqimizda/hududiy\\-kengash(?:/)?$",
+   "dataRoute": "/[locale]/biz-haqimizda/hududiy-kengash.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/biz\\-haqimizda/hududiy\\-kengash\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/biz-haqimizda/ittifoq": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/biz\\-haqimizda/ittifoq(?:/)?$",
+   "dataRoute": "/[locale]/biz-haqimizda/ittifoq.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/biz\\-haqimizda/ittifoq\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/biz-haqimizda/markaziy-kengash": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/biz\\-haqimizda/markaziy\\-kengash(?:/)?$",
+   "dataRoute": "/[locale]/biz-haqimizda/markaziy-kengash.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/biz\\-haqimizda/markaziy\\-kengash\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/biz-haqimizda/yetakchilik-maktabi": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/biz\\-haqimizda/yetakchilik\\-maktabi(?:/)?$",
+   "dataRoute": "/[locale]/biz-haqimizda/yetakchilik-maktabi.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/biz\\-haqimizda/yetakchilik\\-maktabi\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/biz-haqimizda/yetakchilik-maktabi/[slug]": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/biz\\-haqimizda/yetakchilik\\-maktabi/([^/]+?)(?:/)?$",
+   "dataRoute": "/[locale]/biz-haqimizda/yetakchilik-maktabi/[slug].rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/biz\\-haqimizda/yetakchilik\\-maktabi/([^/]+?)\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/boglanish/aloqa": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/boglanish/aloqa(?:/)?$",
+   "dataRoute": "/[locale]/boglanish/aloqa.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/boglanish/aloqa\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/boglanish/azo-bolish": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/boglanish/azo\\-bolish(?:/)?$",
+   "dataRoute": "/[locale]/boglanish/azo-bolish.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/boglanish/azo\\-bolish\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/boglanish/murojaat": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/boglanish/murojaat(?:/)?$",
+   "dataRoute": "/[locale]/boglanish/murojaat.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/boglanish/murojaat\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/boglanish/savollar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/boglanish/savollar(?:/)?$",
+   "dataRoute": "/[locale]/boglanish/savollar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/boglanish/savollar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/boglanish/yetakchi-guvohnomasi": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/boglanish/yetakchi\\-guvohnomasi(?:/)?$",
+   "dataRoute": "/[locale]/boglanish/yetakchi-guvohnomasi.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/boglanish/yetakchi\\-guvohnomasi\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/davlat-mukofotlari": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/davlat\\-mukofotlari(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/davlat-mukofotlari.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/davlat\\-mukofotlari\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/elonlar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/elonlar(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/elonlar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/elonlar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/grantlar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/grantlar(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/grantlar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/grantlar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/imtiyozlar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/imtiyozlar(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/imtiyozlar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/imtiyozlar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/loyihalar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/loyihalar(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/loyihalar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/loyihalar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/loyihalar/[slug]": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/loyihalar/([^/]+?)(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/loyihalar/[slug].rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/loyihalar/([^/]+?)\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/natijalar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/natijalar(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/natijalar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/natijalar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/stipendiyalar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/stipendiyalar(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/stipendiyalar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/stipendiyalar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/tadbirlar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/tadbirlar(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/tadbirlar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/tadbirlar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/tanlovlar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/tanlovlar(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/tanlovlar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/tanlovlar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/volontyorlik": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/volontyorlik(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/volontyorlik.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/volontyorlik\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/yonalishlar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/yonalishlar(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/yonalishlar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/yonalishlar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/faoliyat/yonalishlar/[slug]": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/faoliyat/yonalishlar/([^/]+?)(?:/)?$",
+   "dataRoute": "/[locale]/faoliyat/yonalishlar/[slug].rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/faoliyat/yonalishlar/([^/]+?)\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/hujjatlar/kengash": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/hujjatlar/kengash(?:/)?$",
+   "dataRoute": "/[locale]/hujjatlar/kengash.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/hujjatlar/kengash\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/hujjatlar/namunalar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/hujjatlar/namunalar(?:/)?$",
+   "dataRoute": "/[locale]/hujjatlar/namunalar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/hujjatlar/namunalar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/hujjatlar/normativ": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/hujjatlar/normativ(?:/)?$",
+   "dataRoute": "/[locale]/hujjatlar/normativ.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/hujjatlar/normativ\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/hujjatlar/normativ/ustav": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/hujjatlar/normativ/ustav(?:/)?$",
+   "dataRoute": "/[locale]/hujjatlar/normativ/ustav.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/hujjatlar/normativ/ustav\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/yangiliklar": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/yangiliklar(?:/)?$",
+   "dataRoute": "/[locale]/yangiliklar.rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/yangiliklar\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/yangiliklar/teg/[teg]": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/yangiliklar/teg/([^/]+?)(?:/)?$",
+   "dataRoute": "/[locale]/yangiliklar/teg/[teg].rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/yangiliklar/teg/([^/]+?)\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/yangiliklar/[slug]": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/yangiliklar/([^/]+?)(?:/)?$",
+   "dataRoute": "/[locale]/yangiliklar/[slug].rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/yangiliklar/([^/]+?)\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  },
+  "/[locale]/[...slug]": {
+   "routeType": "page",
+   "response": "empty",
+   "compute": "blocking",
+   "experimentalBypassFor": [
+    {
+     "type": "header",
+     "key": "next-action"
+    },
+    {
+     "type": "header",
+     "key": "content-type",
+     "value": "multipart/form-data;.*"
+    }
+   ],
+   "routeRegex": "^/([^/]+?)/(.+?)(?:/)?$",
+   "dataRoute": "/[locale]/[...slug].rsc",
+   "fallback": null,
+   "fallbackRootParams": [],
+   "fallbackRouteParams": [],
+   "dataRouteRegex": "^/([^/]+?)/(.+?)\\.rsc$",
+   "prefetchDataRoute": null,
+   "allowHeader": [
+    "host",
+    "x-matched-path",
+    "x-prerender-revalidate",
+    "x-prerender-revalidate-if-generated",
+    "x-next-revalidated-tags",
+    "x-next-revalidate-tag-token"
+   ]
+  }
+ }
+}

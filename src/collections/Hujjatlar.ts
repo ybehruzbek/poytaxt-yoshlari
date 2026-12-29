@@ -21,7 +21,7 @@ export const ActGroups: CollectionConfig = {
     hidden: kontentYashirin,
   },
   access: kontent,
-  hooks: yangilash(['/hujjatlar/normativ']),
+  hooks: yangilash(),
   fields: [matn('t', 'Guruh nomi', { majburiy: true }), uzunMatn('lead', 'Qisqa izoh', { qator: 2 }), manzilNomi('t')],
 }
 
@@ -39,7 +39,7 @@ export const Acts: CollectionConfig = {
     hidden: kontentYashirin,
   },
   access: kontent,
-  hooks: yangilash(['/hujjatlar/normativ']),
+  hooks: yangilash(),
   fields: [
     qator(
       { ...boglanma('grp', 'Guruh', 'act-groups', { majburiy: true }), admin: { width: '50%' } },
@@ -91,7 +91,7 @@ export const KengashDocs: CollectionConfig = {
   },
   defaultSort: '-date',
   access: kontent,
-  hooks: yangilash(['/hujjatlar/kengash']),
+  hooks: yangilash(),
   fields: [
     matn('t', 'Hujjat nomi', { majburiy: true }),
     qator(
@@ -117,7 +117,7 @@ export const Templates: CollectionConfig = {
     hidden: kontentYashirin,
   },
   access: kontent,
-  hooks: yangilash(['/hujjatlar/namunalar']),
+  hooks: yangilash(),
   fields: [
     matn('t', 'Namuna nomi', { majburiy: true, namuna: 'Ittifoqqa a’zo bo‘lish uchun ariza namunasi' }),
     tanlov('cat', 'Toifa', [

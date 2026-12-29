@@ -28,7 +28,7 @@ export const Directions: CollectionConfig = {
     hidden: kontentYashirin,
   },
   access: kontent,
-  hooks: yangilash(['/faoliyat', '/boglanish/yetakchi-guvohnomasi', '/'], true),
+  hooks: yangilash(),
   fields: [
     matn('title', 'Rasmiy nomi', { majburiy: true, namuna: 'Yoshlarning intellektual salohiyatini oshirish' }),
     matn('short', 'Qisqa nomi', { majburiy: true, izoh: 'Saralash tugmalari va kartalarda ko‘rinadi.', namuna: 'Intellektual salohiyat' }),
@@ -58,7 +58,7 @@ export const Projects: CollectionConfig = {
   },
   access: qoralamali,
   versions: { drafts: true, maxPerDoc: 30 },
-  hooks: yangilash(['/faoliyat', '/'], true),
+  hooks: yangilash(),
   fields: [
     {
       type: 'tabs',
@@ -144,7 +144,7 @@ export const Events: CollectionConfig = {
   },
   defaultSort: '-date',
   access: kontent,
-  hooks: yangilash(['/faoliyat', '/'], true),
+  hooks: yangilash(),
   fields: [
     matn('title', 'Tadbir nomi', { majburiy: true }),
     qator(
