@@ -59,7 +59,7 @@ function Lead({ o, base, i }: { o: Otm; base: string; i: number }) {
           <More />
         </Link>
         <Link href={`${base}/${L.slug}/yoshlar-kengashi`} className="bt-yk" prefetch={false}>
-          Yoshlar kengashi bilan tanishish
+          Boshlang‘ich tashkilot bilan tanishish
         </Link>
       </div>
       <img className="bt-ph" src={L.img} alt={L.name} loading="lazy" />

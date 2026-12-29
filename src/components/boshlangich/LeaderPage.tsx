@@ -69,7 +69,7 @@ export function LeaderPage({ o, crumbs, list, prev, next }: P) {
                 <Field t="Mutaxassisligi" v={L.spec} />
               </dl>
               <Link href={`${list}/${L.slug}/yoshlar-kengashi`} className="more-btn">
-                <More>Yoshlar kengashi bilan tanishish</More>
+                <More>Boshlang‘ich tashkilot bilan tanishish</More>
               </Link>
             </div>
           </article>
