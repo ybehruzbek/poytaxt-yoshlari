@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- suratlar o‘z yo‘limizdan kichraytirilgan holda keladi (/api/kengash) */
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import { Rasm } from '@/components/yangiliklar/Rasm'
 import { CATEGORY_TONE, type NewsCard } from '@/lib/news'
@@ -18,38 +18,20 @@ const Soya = () => (
 )
 
 /** Har bir yo‘nalishning o‘z rangi bor: universitet va fakultet koordinatorlari bir qarashda bog‘lanadi */
-const RANG = ['sariq', 'yashil', 'archa', 'olov', 'kok', 'pushti', 'toq']
-const rang = (nom: string) => {
-  if (/^bosh /i.test(nom)) return 'jigar'
-  const i = (YONALISHLAR as readonly string[]).findIndex((y) => nom.startsWith(y))
-  return i < 0 ? 'oddiy' : RANG[i]
-}
-
-const Surat = ({ a, w = 360 }: { a: Azo; w?: number }) => (a.surat ? <img src={a.surat} alt="" width={w} height={Math.round((w * 4) / 3)} loading="lazy" /> : <Soya />)
+const RANG = ['sariq', 'yashil', 'archa', 'olov', 'kok', 'pushti', 'kulrang']
+const rang = (nom: string) => RANG[(YONALISHLAR as readonly string[]).findIndex((y) => nom.startsWith(y))] ?? 'oddiy'
 
 function Karta({ a }: { a: Azo }) {
-  // familiyasi alohida qatorda: kartalar bo‘yi va yozuvlar bir chiziqda turadi
-  const [familiya, ...ism] = a.ism.split(' ')
+  const [familiya, ism] = a.ism.split(' ')
   return (
-    <li className="yk-k">
-      <div className="yk-s">
-        <Surat a={a} />
+    <li className="yk-k" title={[a.ism, ...a.izoh.split('\n')].filter(Boolean).join(', ')}>
+      <div className="yk-s" data-rang={rang(a.nom)}>
+        {a.surat ? <img src={a.surat} alt={a.ism} width={480} height={640} loading="lazy" /> : <Soya />}
       </div>
-      <div className="yk-m">
-        <p className="yk-n" data-rang={rang(a.nom)}>
-          {a.nom.replace(/ koordinatori$/, '')}
-        </p>
-        <h3>
-          {familiya} <span>{ism.join(' ')}</span>
-        </h3>
-        {a.izoh && (
-          <p className="yk-i">
-            {a.izoh.split('\n').map((x) => (
-              <span key={x}>{x}</span>
-            ))}
-          </p>
-        )}
-      </div>
+      <h3>
+        {familiya} <span>{ism}</span>
+      </h3>
+      <p>{a.nom.replace(/ koordinatori$/, '')}</p>
     </li>
   )
 }
@@ -64,21 +46,17 @@ export function YoshlarKengashi({ o, t, crumbs, yangiliklar, asos }: { o: Otm; t
   const { length: fak } = t.fakultetlar
   return (
     <div className="bt yk">
-      <header className="pg-head">
+      <header className={yon ? 'yk-bosh' : 'yk-bosh is-yolgiz'}>
         <div className="wrap">
           {crumbs}
-          <h1 className="h2 pg-title">Boshlang‘ich tashkilot yoshlar kengashi</h1>
-        </div>
-      </header>
-      <section className="sec yk-sec">
-        <div className="wrap">
-          <article className="yk-y">
+          <div className="yk-y">
             <div className="yk-ym">
-              <p className="yk-ott">{o.otm}</p>
+              <h1>Boshlang‘ich tashkilot yoshlar kengashi</h1>
+              <p className="yk-lav">Yoshlar yetakchisi</p>
               <h2>
                 {familiya} <span>{ism.join(' ')}</span>
               </h2>
-              <p className="yk-lav">Yoshlar yetakchisi</p>
+              <p className="yk-ott">{o.otm}</p>
               <p className="yk-yi">
                 {[L.role, L.spec, L.elected && `Saylangan sana: ${L.elected}`].filter(Boolean).map((x) => (
                   <span key={x}>{x}</span>
@@ -94,46 +72,44 @@ export function YoshlarKengashi({ o, t, crumbs, yangiliklar, asos }: { o: Otm; t
                 </p>
               )}
             </div>
-            <div className="yk-ys">
-              <img src={L.img} alt={L.name} width={460} height={613} />
-            </div>
-          </article>
-          {yon > 0 && (
-            <div className="yk-daraxt">
-              <h2 className="h2">{ottTuri(o.otm)} yoshlar kengashi yo‘nalish koordinatorlari</h2>
-              <ul className="yk-g">
+            <img className="yk-ys" src={L.img} alt={L.name} width={520} height={693} />
+          </div>
+        </div>
+      </header>
+      {yon > 0 && (
+        <section className="yk-yon">
+          <div className="wrap">
+            <div className="yk-panel">
+              <h2>{ottTuri(o.otm)} yoshlar kengashi yo‘nalish koordinatorlari</h2>
+              <ul className="yk-g" style={{ '--n': Math.min(7, Math.max(4, yon)) } as CSSProperties}>
                 {t.yonalishlar.map((a) => (
                   <Karta key={a.id} a={a} />
                 ))}
               </ul>
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
       {fak > 0 && (
         <section className="sec yk-sec">
           <div className="wrap">
-            <h2 className="h2 yk-orta">Fakultet yoshlar kengashi yo‘nalish koordinatorlari</h2>
-            {t.fakultetlar.map((f, i) => (
-              <details key={f.nom} className="yk-f" open={i === 0}>
-                <summary>
-                  <h3>{f.nom}</h3>
-                  <span className="yk-qator" aria-hidden="true">
-                    {f.azolar.slice(0, 4).map((a) => (
-                      <span key={a.id}>
-                        <Surat a={a} w={96} />
-                      </span>
+            <h2 className="h2">Fakultet yoshlar kengashi yo‘nalish koordinatorlari</h2>
+            <div className={fak === 1 ? 'yk-fk is-bitta' : 'yk-fk'}>
+              {t.fakultetlar.map((f, i) => (
+                // fakultet ko‘p bo‘lsa, birinchi to‘rttasi ochiq turadi, qolgani bosilganda ochiladi
+                <details key={f.nom} className="yk-f" open={fak <= 6 || i < 4}>
+                  <summary>
+                    <h3>{f.nom}</h3>
+                    <span>{f.azolar.length} nafar</span>
+                  </summary>
+                  <ul className="yk-g">
+                    {f.azolar.map((a) => (
+                      <Karta key={a.id} a={a} />
                     ))}
-                  </span>
-                  <span className="yk-son">{f.azolar.length} nafar</span>
-                </summary>
-                <ul className="yk-g is-fak">
-                  {f.azolar.map((a) => (
-                    <Karta key={a.id} a={a} />
-                  ))}
-                </ul>
-              </details>
-            ))}
+                  </ul>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
       )}
