@@ -216,7 +216,7 @@ export function ProjC({ f, p, listHref }: { f: Faoliyat; p: Project; listHref: s
           </div>
         )}
         {p.milestones.length > 0 && (
-          <ol className="vc-htl">
+          <ol className="vc-htl" tabIndex={0} aria-label="Loyiha bosqichlari">
             {p.milestones.map((m) => (
               <li key={`${m.date}-${m.text}`}>
                 <time dateTime={m.date}>{fmtDate(m.date)}</time>

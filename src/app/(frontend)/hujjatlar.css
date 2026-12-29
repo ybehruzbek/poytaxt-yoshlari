@@ -85,13 +85,13 @@
   --kt: color-mix(in srgb, var(--navy) 10%, var(--bg));
 }
 [data-kind='Farmon'] {
-  --k: #b07a00;
-  --kb: #b07a00;
+  --k: #8a5f00;
+  --kb: #8a5f00;
   --kt: color-mix(in srgb, var(--yellow) 40%, var(--bg));
 }
 [data-kind='Ustav'] {
-  --k: var(--green);
-  --kb: var(--green);
+  --k: #2b7a52;
+  --kb: #2b7a52;
   --kt: color-mix(in srgb, var(--green) 22%, var(--bg));
 }
 [data-kind='Qaror'] {

@@ -124,6 +124,7 @@
 
 
 .mk .gr-cat{display:none}
+.tn-ilm .gr-cat{background:color-mix(in srgb,var(--green) 78%,#fff)}
 /* töq blok: çapda pul mukofoti va faktlar, öngda medal (PNG yoki ramziy tasvir) */
 .mk .mk-ph{display:flex;align-items:center;padding:24px 44% 24px 28px;overflow:hidden}
 .mk-ph-info{display:grid;gap:14px;align-content:center}

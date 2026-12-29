@@ -522,7 +522,7 @@
 .ld-ch .empty b {
   font-weight: 500;
   font-style: italic;
-  color: color-mix(in srgb, var(--muted) 70%, transparent);
+  color: var(--muted);
 }
 
 .ld-grid {
