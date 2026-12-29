@@ -26,7 +26,7 @@ export default async function Sozlamalar() {
         <p>Raqami: <b>{y.certNo}</b>. Amal qilish muddati: {nuqtali(y.certValidUntil)}</p>
         {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
         <img className="yk-guv" src={`${asos}/old.webp?v=${encodeURIComponent(y.updatedAt)}`} width={1712} height={1080} alt="Guvohnomaning old tomoni" />
-        <Amallar asos={asos} raqam={y.certNo ?? ''} rahbar />
+        <Amallar asos={asos} raqam={y.certNo ?? ''} rahbar kabinet />
       </section>
       <section className="yk-k">
         <h2>Telegram</h2>

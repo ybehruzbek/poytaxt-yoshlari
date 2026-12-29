@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 
-/** Yuklab olish, storiga ulashish va sahifa havolasidan nusxa olish */
-export function Amallar({ asos, raqam, rahbar }: { asos: string; raqam: string; rahbar?: boolean }) {
+/** Yuklab olish, storiga ulashish va sahifa havolasidan nusxa olish. `kabinet`: yetakchi kabinetida sahifa havolasi yo‘q, tugmalar kabinet uslubida */
+export function Amallar({ asos, raqam, rahbar, kabinet }: { asos: string; raqam: string; rahbar?: boolean; kabinet?: boolean }) {
+  const [asosiy, oddiy] = kabinet ? ['yk-t', 'yk-t is-oq'] : ['btn btn-primary', 'btn btn-ghost']
   const [holat, setHolat] = useState<'' | 'tayyor' | 'nusxa' | 'xato'>('')
 
   /** Telefonda ulashish oynasi ochiladi (Instagram, Telegram), kompyuterda rasm yuklab olinadi */
@@ -43,18 +44,20 @@ export function Amallar({ asos, raqam, rahbar }: { asos: string; raqam: string; 
   return (
     <div className="gv-amal">
       <div className="gv-tugma">
-        <a className="btn btn-primary" href={`${asos}/guvohnoma.pdf?yuklash`} download>
+        <a className={asosiy} href={`${asos}/guvohnoma.pdf?yuklash`} download>
           Karta uchun PDF
         </a>
-        <a className="btn btn-primary" href={`${asos}/guvohnoma-a4.pdf?yuklash`} download>
+        <a className={asosiy} href={`${asos}/guvohnoma-a4.pdf?yuklash`} download>
           A4 varaq uchun PDF
         </a>
-        <button type="button" className="btn btn-ghost" onClick={stori} disabled={holat === 'tayyor'}>
+        <button type="button" className={oddiy} onClick={stori} disabled={holat === 'tayyor'}>
           {holat === 'tayyor' ? 'Tayyorlanmoqda…' : 'Stories uchun rasm'}
         </button>
-        <button type="button" className="btn btn-ghost" onClick={nusxa}>
-          {holat === 'nusxa' ? 'Havola nusxalandi' : 'Sahifa havolasidan nusxa olish'}
-        </button>
+        {!kabinet && (
+          <button type="button" className={oddiy} onClick={nusxa}>
+            {holat === 'nusxa' ? 'Havola nusxalandi' : 'Sahifa havolasidan nusxa olish'}
+          </button>
+        )}
       </div>
       {holat === 'xato' && (
         <p className="gv-xato" role="alert">
@@ -65,7 +68,7 @@ export function Amallar({ asos, raqam, rahbar }: { asos: string; raqam: string; 
         Karta uchun PDF bosmaxonada yoki karta printerida, A4 varaq uchun PDF esa oddiy printerda chop etiladi. A4 varaqni 100% o‘lchamda, imkon bo‘lsa qalin qog‘ozda chop eting, belgilar bo‘yicha qirqing va o‘rtasidan buking.
       </p>
       <p>Stories uchun rasmda {rahbar ? '' : 'tug‘ilgan sanangiz va '}guvohnoma raqamingiz ko‘rinadi. Uni ijtimoiy tarmoqqa joylashdan oldin shuni inobatga oling.</p>
-      <p>Bu sahifa faqat sizga tegishli. Havolasini saqlab qo‘ying va begonalarga bermang: guvohnomangizni keyinchalik ham shu yerdan yuklab olasiz.</p>
+      {!kabinet && <p>Bu sahifa faqat sizga tegishli. Havolasini saqlab qo‘ying va begonalarga bermang: guvohnomangizni keyinchalik ham shu yerdan yuklab olasiz.</p>}
     </div>
   )
 }

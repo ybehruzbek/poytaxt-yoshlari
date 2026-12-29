@@ -55,7 +55,7 @@ export function YetakchiKirish() {
             <input type="checkbox" checked={korinsin} onChange={(e) => setKorinsin(e.target.checked)} />
             <span>Parolni ko‘rsatish</span>
           </label>
-          <button type="submit" className="btn btn-primary" disabled={pending}>
+          <button type="submit" className="yk-t" disabled={pending}>
             {pending ? 'Tekshirilmoqda…' : 'Kirish'}
           </button>
         </>
@@ -67,7 +67,7 @@ export function YetakchiKirish() {
       )}
       <button
         type="button"
-        className="kb-havola"
+        className="yk-hav"
         onClick={() => {
           setTg(!tg)
           setXabar('')
