@@ -5,6 +5,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { amaldagi, amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
+import { rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { botYoqilgan, tg } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -35,7 +36,7 @@ async function qadamYoz(appeal: number, x: Yangi): Promise<AppealStep | null> {
     overrideAccess: true,
   })
 }
-async function yetkaz(chat: TgChat | null, q: AppealStep, bosh: string, oxir: string, m: Mazmun, tugmalar: Tugma[] = []): Promise<boolean> {
+async function yetkaz(chat: TgChat | null, q: Pick<AppealStep, 'id'>, bosh: string, oxir: string, m: Mazmun, tugmalar: Tugma[] = []): Promise<boolean> {
   const payload = await db()
   const belgila = (data: Partial<AppealStep>) => payload.update({ collection: 'appeal-steps', id: q.id, data: data as never, overrideAccess: true })
   if (!chat || chat.blocked || !botYoqilgan()) return (await belgila({ failed: true }), false)
@@ -71,9 +72,14 @@ export async function ijroUzat(id: number, o: { place: string; muddat: string; i
   if (!a) return xato('Murojaat topilmadi.')
   if (!y || !yetakchiChati(y)) return xato('Bu tashkilotda kabinetga ulangan yetakchi yo‘q. Boshqa tashkilotni tanlang yoki murojaatni o‘zingiz ko‘rib chiqing.')
   if (yetakchiChati(y) === idOl(a.tgChat)) return xato('Murojaatni shu yetakchining o‘zi yuborgan. Uni o‘ziga yo‘naltirib bo‘lmaydi.')
-  const ok = await otkaz(id, [null, 'qabul'], sql`"ijro" = 'yetakchida', "ijro_place" = ${o.place}, "ijro_muddat" = ${o.muddat}, "ijro_fayl" = ${o.fayl && !!a.file}, "ijro_natija" = NULL, "ijro_yangi" = 1, "status" = 'jarayonda'`)
-  if (!ok) return xato('Murojaat allaqachon yo‘naltirilgan. Sahifani yangilang.')
-  const q = (await qadamYoz(id, { side: 'kengash', kind: 'yonaltirildi', by: o.kim, text: [`${o.place}: ${y.name}. Muddati: ${nuqtali(o.muddat)}.`, o.izoh].filter(Boolean).join('\n') }))!
+  // bitta SQL amali: tashkilot almashishi va yo‘naltirish qadami birga yoziladi. Aks holda yangi yetakchiga bir lahza avvalgi tarix ochilib qolar edi (joriyBosh)
+  const matn = kalitYop([`${o.place}: ${y.name}. Muddati: ${nuqtali(o.muddat)}.`, o.izoh].filter(Boolean).join('\n')).slice(0, 5000)
+  const r = await (await drizzle()).execute(sql`WITH u AS (
+      UPDATE "appeals" SET "ijro" = 'yetakchida', "ijro_place" = ${o.place}, "ijro_muddat" = ${o.muddat}, "ijro_fayl" = ${o.fayl && !!a.file}, "ijro_natija" = NULL, "ijro_yangi" = 1, "status" = 'jarayonda', "ijro_at" = now(), "updated_at" = now()
+      WHERE "id" = ${id} AND ("ijro" IS NULL OR "ijro"::text = 'qabul') RETURNING "id"
+    ) INSERT INTO "appeal_steps" ("appeal_id", "side", "kind", "by", "text", "updated_at", "created_at") SELECT u."id", 'kengash', 'yonaltirildi', ${o.kim}, ${matn}, now(), now() FROM u RETURNING "id"`)
+  if (!r.rows.length) return xato('Murojaat allaqachon yo‘naltirilgan. Sahifani yangilang.')
+  const q = { id: Number(r.rows[0].id) }
   const ketdi = await yetkaz(
     await yetakchiga(y),
     q,
@@ -201,6 +207,7 @@ export async function murojaatchiYozdi(chat: TgChat, id: number, m: Mazmun, key:
 export async function ijroJavobi(chat: TgChat, javobga: string, m: Mazmun, key: string, y: Officer | null): Promise<R | true | null> {
   const q = (await (await db()).find({ collection: 'appeal-steps', where: { copy: { equals: javobga } }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
   if (!q || typeof q.appeal !== 'number') return null
+  if (rateLimited(q.side === 'yetakchi' ? chat.chatId : String(y?.id ?? chat.chatId), q.side === 'yetakchi' ? 'azo-yetakchiga' : 'yetakchi-yozish')) return xato('Xabarlar soni ko‘p. Birozdan keyin yozing.')
   if (q.side === 'yetakchi') return (await murojaatchiYozdi(chat, q.appeal, m, key)) || null
   if (!y || !amaldagi(y)) return null
   const a = await ijroTop(y, q.appeal)

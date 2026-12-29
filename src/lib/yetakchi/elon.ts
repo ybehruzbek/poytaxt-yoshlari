@@ -22,10 +22,11 @@ export const ELON_TUGADI = 'Bugungi xabarlar soni tugadi. Keyingisini ertaga yub
 export async function elonOch(y: Officer, text: string): Promise<LeaderPost | null> {
   const yc = yetakchiChati(y)
   if (!yc) return null
-  const n = (await db()).count({ collection: 'leader-posts', where: { key: { like: `${yc}:${bugunSana()}` } }, overrideAccess: true })
-  const soni = (await n).totalDocs
+  // aniq kalitlar bo‘yicha sanaladi: “5:…” qidirilganda “15:…” hisobga qo‘shilib ketmasin
+  const kalitlar = Array.from({ length: ELON_KUNIGA }, (_, i) => `${yc}:${bugunSana()}${i ? `:${i + 1}` : ''}`)
+  const soni = (await (await db()).count({ collection: 'leader-posts', where: { key: { in: kalitlar } }, overrideAccess: true })).totalDocs
   if (soni >= ELON_KUNIGA) return null
-  const key = `${yc}:${bugunSana()}${soni ? `:${soni + 1}` : ''}`
+  const key = kalitlar[soni]
   const r = await (await drizzle()).execute(sql`INSERT INTO "leader_posts" ("place", "leader_chat_id", "leader_name", "text", "status", "total", "sent", "key", "updated_at", "created_at")
     VALUES (${y.place}, ${yc}, ${y.name}, ${text}, 'ketmoqda', ${(await elonOluvchilar(y.place, yc)).length}, 0, ${key}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "id"`)
   return r.rows.length ? (await db()).findByID({ collection: 'leader-posts', id: Number(r.rows[0].id), depth: 0, overrideAccess: true }) : null
