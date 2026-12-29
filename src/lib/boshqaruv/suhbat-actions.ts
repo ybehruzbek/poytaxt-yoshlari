@@ -13,7 +13,7 @@ const RUXSAT: R = { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
 const FAYL_MAX = 10 * 1024 * 1024
 const KENGAYTMA = /\.(pdf|jpe?g|png|webp|docx?|xlsx?|pptx?)$/i
 
-/** Xodimning javobi: matn, fayl yoki ikkalasi. Odamga bot nomidan boradi, panelda xodim ismi saqlanadi. */
+/** Xodimning javobi: matn, fayl yoki ikkalasi. Odamga bot nomidan boradi, suhbatda “Kengash” deb ko‘rinadi. Kim yozgani faqat bazada qoladi. */
 export async function javobYubor(fd: FormData): Promise<R> {
   const user = await suhbatXodimi()
   if (!user) return RUXSAT
