@@ -225,15 +225,53 @@ export async function elonQil(id: number, kim: Kim, dan: Holat[] = ['navbatda', 
   }
 }
 
+let bogliq: Promise<{ jadval: string; ustun: string }[]> | null = null
+/** Rasm saytning boshqa joyida ham ishlatilganmi (matbuot xizmati uni kutubxonadan boshqa yangilikka qo‘ygan bo‘lishi mumkin) */
+async function rasmIshlatilgan(id: number): Promise<boolean> {
+  const d = await drizzle()
+  bogliq ??= d
+    .execute(sql`SELECT c.conrelid::regclass::text jadval, a.attname ustun FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1] WHERE c.contype = 'f' AND c.confrelid = 'public.media'::regclass`)
+    .then((r) => r.rows.map((x) => ({ jadval: String(x.jadval).replace(/"/g, ''), ustun: String(x.ustun) })).filter((x) => /^[a-z0-9_]+$/.test(x.jadval) && /^[a-z0-9_]+$/.test(x.ustun) && !/^(_|media_)/.test(x.jadval) && x.jadval !== 'org_photos'))
+  for (const x of await bogliq.catch((e) => ((bogliq = null), Promise.reject(e)))) if ((await d.execute(sql`SELECT 1 FROM ${sql.identifier(x.jadval)} WHERE ${sql.identifier(x.ustun)} = ${id} LIMIT 1`)).rows.length) return true
+  return false
+}
+/** Ochiq kutubxonadagi nusxani o‘chiradi. Maxfiy asl nusxa qoladi: qayta e’lon qilinsa, yana ko‘chiriladi */
+export async function ochiqRasmOchir(ids: number[]): Promise<void> {
+  if (!ids.length) return
+  const payload = await db()
+  const l = await payload.find({ collection: 'org-photos', where: { and: [{ id: { in: ids } }, { media: { exists: true } }] }, limit: 100, depth: 0, pagination: false, overrideAccess: true })
+  for (const p of l.docs) {
+    const id = idOl(p.media)
+    if (!id || (await rasmIshlatilgan(id))) continue
+    await payload.update({ collection: 'org-photos', id: p.id, data: { media: null }, overrideAccess: true })
+    await payload.delete({ collection: 'media', id, overrideAccess: true })
+  }
+}
+
 /** Saytdan olish: yangilik qoralamaga o‘tadi, albom va video o‘chiriladi (materialning o‘zi va tarixi qoladi) */
 export async function saytdanOl(m: OrgMaterial, kim: Kim, sabab: string): Promise<boolean> {
   if (!(await holatOt(m.id, ['elon'], 'olindi'))) return false
   const payload = await db()
   const o = { overrideAccess: true } as const
-  if (idOl(m.news)) await payload.update({ collection: 'news', id: idOl(m.news)!, data: { _status: 'draft' }, locale: 'uz', ...o })
-  if (idOl(m.album)) await payload.delete({ collection: 'albums', id: idOl(m.album)!, ...o })
-  if (idOl(m.videoDoc)) await payload.delete({ collection: 'videos', id: idOl(m.videoDoc)!, ...o })
-  await payload.update({ collection: 'org-materials', id: m.id, data: { album: null, videoDoc: null }, ...o })
+  try {
+    const news = idOl(m.news)
+    if (news) {
+      await payload.update({ collection: 'news', id: news, data: { _status: 'draft' }, locale: 'uz', ...o })
+      // qoralamadagi yangilik rasmni ushlab turmaydi; qayta e’londa rasm yana qo‘yiladi
+      const d = await drizzle()
+      await d.execute(sql`UPDATE "news" SET "image_id" = NULL WHERE "id" = ${news} AND "_status" = 'draft'`)
+      await d.execute(sql`DELETE FROM "news_rels" WHERE "parent_id" = ${news} AND "path" = 'gallery'`)
+    }
+    if (idOl(m.album)) await payload.delete({ collection: 'albums', id: idOl(m.album)!, ...o })
+    if (idOl(m.videoDoc)) await payload.delete({ collection: 'videos', id: idOl(m.videoDoc)!, ...o })
+    await payload.update({ collection: 'org-materials', id: m.id, data: { album: null, videoDoc: null }, ...o })
+    // rasmning to‘g‘ridan to‘g‘ri havolasi ham yopiladi: rozilik qaytarib olingan bo‘lishi mumkin
+    await ochiqRasmOchir(mazmunOl(m).photos.map((p) => p.id))
+  } catch (e) {
+    // yarim yo‘lda to‘xtasa, “olingan” deb ko‘rinib qolmaydi: xodim qaytadan bosadi
+    await holatOt(m.id, ['olindi'], 'elon').catch(() => null)
+    throw e
+  }
   await jurnal(m.id, kim, 'Saytdan oldi', sabab)
   await tashkilotga(m, `Materialingiz saytdan olindi: “${m.title}”.\nSababi: ${sabab}`)
   return true

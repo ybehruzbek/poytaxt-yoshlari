@@ -5,12 +5,12 @@ import { after } from 'next/server'
 
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { logError } from '@/lib/log-error'
-import { band, bahola, elonHuquqi, elonQil, farqOl, holatOt, idOl, jurnal, type Kim, materialTop, mazmunOl, mazmunSaqla, saytdanOl, tashkilotga } from '@/lib/material/oqim'
+import { band, bahola, elonHuquqi, elonQil, farqOl, holatOt, idOl, jurnal, type Kim, materialTop, mazmunOl, mazmunSaqla, ochiqRasmOchir, saytdanOl, tashkilotga } from '@/lib/material/oqim'
 import { bahoTogri, CHEK, type Mazmun, tekshiriladi, tekshiruv, type Tur } from '@/lib/material/tur'
 import { db } from '@/lib/tgchat/yozish'
 import type { OrgMaterial, User } from '@/payload-types'
 
-import { getUser } from './auth'
+import { getUser, telegramSessiya } from './auth'
 import { isId, str } from './guard'
 
 type R = { ok: boolean; message: string }
@@ -70,6 +70,8 @@ export async function materialTahrir(id: number, x: Mazmun): Promise<R> {
     await jurnal(id, kim(u), m.status === 'elon' ? 'E’lon qilinganini tuzatdi' : 'Tahrirladi', undefined, f)
     if (m.status !== 'elon') return { ok: true, message: 'Saqlandi. O‘zgarishlar tashkilotga ko‘rinadi.' }
     const r = await elonQil(id, kim(u), ['elon'])
+    // olib tashlangan rasm havolasi orqali ham ochilmasin
+    if (r.ok) await ochiqRasmOchir(eski.photos.filter((p) => !yangi.photos.some((q) => q.id === p.id)).map((p) => p.id))
     return r.ok ? { ok: true, message: 'Tuzatildi, saytda ham yangilandi.' } : r
   })
 }
@@ -141,13 +143,15 @@ export async function qaytaElon(id: number): Promise<R> {
 export async function vakolatBer(userId: number, ha: boolean, muddat: string): Promise<R> {
   const u = await getUser()
   if (u?.role !== 'admin') return xato('Vakolatni faqat administrator beradi.')
+  // xodimlar huquqi bot ichida, parolsiz ochilgan panelda o‘zgarmaydi (users-actions.ts bilan bir qoida)
+  if (await telegramSessiya()) return xato('Vakolat berish uchun panelga brauzerda parol bilan kiring.')
   if (!isId(userId) || typeof ha !== 'boolean') return xato('Noto‘g‘ri so‘rov.')
   const t = typeof muddat === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(muddat) ? new Date(`${muddat}T23:59:59+05:00`) : null
   if (ha && t && t.getTime() < Date.now()) return xato('Muddat bugundan keyin bo‘lsin.')
   const payload = await db()
   const x = await payload.findByID({ collection: 'users', id: userId, depth: 0, overrideAccess: true, disableErrors: true })
   if (x?.role !== 'muharrir') return xato('Vakolat muharrir roli bor xodimga beriladi.')
-  await payload.update({ collection: 'users', id: userId, data: { elonVakolat: ha, elonMuddat: ha && t ? t.toISOString() : null }, overrideAccess: true })
+  await payload.update({ collection: 'users', id: userId, data: { elonVakolat: ha, elonMuddat: ha && t ? t.toISOString() : null }, user: u, overrideAccess: false })
   payload.logger.info(`[material] vakolat ${ha ? 'berildi' : 'olindi'}: xodim #${userId}, bergan #${u.id}`)
   revalidatePath('/boshqaruv/materiallar')
   return { ok: true, message: ha ? 'Vakolat berildi.' : 'Vakolat olindi.' }

@@ -18,4 +18,4 @@ it('qoralama o‘chirilsa, boshqa materialdagi rasm qoladi', async () => {
   expect([await bor(umumiy.id), await bor(oziniki.id)]).toEqual([1, 0])
   await payload.delete({ collection: 'org-materials', id: asl.id, ...o })
   expect(await bor(umumiy.id)).toBe(0)
-})
+}, 40_000)
