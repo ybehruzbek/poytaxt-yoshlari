@@ -1,11 +1,20 @@
 import 'server-only'
 
+import config from '@payload-config'
+import { getPayload } from 'payload'
+
 import { clientIp, rateLimited } from './rate-limit'
 
 type Ctx = { params: Promise<{ slug?: string[] }> }
 type H = (req: Request, ctx: Ctx) => Promise<Response>
 
-const kirgan = (req: Request) => /(?:^|;\s*)payload-token=/.test(req.headers.get('cookie') ?? '') || req.headers.has('authorization')
+/** Token borligi yetmaydi, haqiqiyligi tekshiriladi: soxta cookie bilan cheklovdan o‘tib bo‘lmaydi */
+const kirgan = async (req: Request) => {
+  if (!/(?:^|;\s*)payload-token=/.test(req.headers.get('cookie') ?? '') && !req.headers.has('authorization')) return false
+  return Boolean((await (await getPayload({ config })).auth({ headers: req.headers })).user)
+}
+/** POST orqali yuborilgan o‘qish so‘rovi (Payload shunday ruxsat beradi): kirmagan odamga kerak emas */
+const yashirinOqish = (req: Request) => req.headers.has('x-payload-http-method-override') || req.headers.has('x-http-method-override')
 const rad = (status: number, message: string) => Response.json({ errors: [{ message }] }, { status, headers: { 'Cache-Control': 'no-store' } })
 
 /** Lokal ishlab chiqishda proksi yo‘q, hamma bitta “unknown” manzilda: u yerda sanalmaydi */
@@ -17,8 +26,8 @@ const kirishCheklangan = (req: Request) => {
 /** Kirmagan odam REST orqali butun to‘plamni bitta og‘ir so‘rov bilan ko‘chira olmaydi: 100 tadan va bir pog‘ona bog‘lanish bilan */
 export const ochiqOqish =
   (f: H): H =>
-  (req, ctx) => {
-    if (kirgan(req)) return f(req, ctx)
+  async (req, ctx) => {
+    if (await kirgan(req)) return f(req, ctx)
     const u = new URL(req.url)
     if (u.pathname.includes('/file/')) return f(req, ctx)
     const chek = (k: string, max: number) => {
@@ -35,8 +44,9 @@ export const ochiqOqish =
 export const ochiqYozish =
   (f: H): H =>
   async (req, ctx) => {
-    const yol = ((await ctx.params).slug ?? []).join('/')
-    if (/^users\/(login|forgot-password|reset-password|unlock)$/.test(yol) && kirishCheklangan(req)) return rad(429, 'Urinishlar ko‘p. Birozdan keyin qayta urinib ko‘ring.')
-    if (!kirgan(req) && !(Number(req.headers.get('content-length') ?? Infinity) <= 100_000)) return rad(401, 'Avval tizimga kiring.')
+    const yol = ((await ctx.params).slug ?? []).filter(Boolean).join('/')
+    if (/^users\/(login|forgot-password|reset-password|unlock)$/i.test(yol) && kirishCheklangan(req)) return rad(429, 'Urinishlar ko‘p. Birozdan keyin qayta urinib ko‘ring.')
+    const katta = !(Number(req.headers.get('content-length') ?? Infinity) <= 100_000)
+    if ((katta || yashirinOqish(req)) && !(await kirgan(req))) return rad(401, 'Avval tizimga kiring.')
     return f(req, ctx)
   }

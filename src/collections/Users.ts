@@ -28,6 +28,9 @@ export const Users: CollectionConfig = {
   // 5 marta notöğri parol kiritilsa, hisob 15 daqiqaga bloklanadi (parolni terib topişning oldi olinadi)
   auth: { maxLoginAttempts: 5, lockTime: 15 * 60 * 1000, cookies: { secure: process.env.NODE_ENV === 'production', sameSite: 'Lax' } },
   hooks: {
+    // Parol almashsa (panelda yoki pochta orqali tiklanganda) hamma sessiyalar yopiladi va Telegram uziladi: eski egalik bilan
+    // panelga qaytib bo‘lmaydi. Pochta orqali tiklashda Payload bu ilgakni `originalDoc`siz chaqiradi
+    beforeValidate: [({ data, operation, originalDoc }) => (operation === 'update' && data && (data.password || !originalDoc) ? Object.assign(data, { sessions: [], tgId: null, tgName: null, tgAt: null }) : data)],
     // Birinchi yaratilgan foydalanuvchi har doim admin bo'ladi
     beforeChange: [
       async ({ data, operation, req, originalDoc }) => {
