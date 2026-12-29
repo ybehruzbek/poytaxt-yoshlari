@@ -69,6 +69,8 @@ export const OrgMaterials: CollectionConfig = {
     { name: 'reviewAt', type: 'date' }, // muharrirning oxirgi harakati: 30 daqiqadan keyin boshqasi olishi mumkin
     { name: 'scores', type: 'json' },
     { name: 'quality', type: 'number' },
+    // bahoni amalda kim qo‘ygani: ko‘rib chiqishga olgan xodimdan boshqa bo‘lishi mumkin
+    { name: 'scoredBy', type: 'relationship', relationTo: 'users' },
     // tanlab qayta baholash: boshqa xodim qo‘yadi, farq 20 balldan oshsa — ko‘rib chiqiladi
     { name: 'quality2', type: 'number' },
     { name: 'quality2By', type: 'text' },

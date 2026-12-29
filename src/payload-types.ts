@@ -1712,6 +1712,7 @@ export interface OrgMaterial {
     | boolean
     | null;
   quality?: number | null;
+  scoredBy?: (number | null) | User;
   quality2?: number | null;
   quality2By?: string | null;
   onHome?: boolean | null;
@@ -3237,6 +3238,7 @@ export interface OrgMaterialsSelect<T extends boolean = true> {
   reviewAt?: T;
   scores?: T;
   quality?: T;
+  scoredBy?: T;
   quality2?: T;
   quality2By?: T;
   onHome?: T;

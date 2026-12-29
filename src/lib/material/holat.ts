@@ -10,9 +10,9 @@ import { botYoqilgan, tg } from '@/lib/tgchat/api'
 import { db, drizzle } from '@/lib/tgchat/yozish'
 import { yetakchiChati } from '@/lib/yetakchi/azolar'
 import { kabinetTugmasi } from '@/lib/yetakchi/suhbat'
-import type { OrgAppeal, OrgBlock, OrgRating } from '@/payload-types'
+import type { OrgAppeal, OrgBlock, OrgMaterial, OrgRating } from '@/payload-types'
 
-import { type Davr, davrOl, guruhi, hisobla, type Natija, oldingi, orinla, type Tashkilot, type Yozuv } from './reyting'
+import { type Davr, DAVRLAR, davrOl, guruhi, hisobla, type Natija, oldingi, orinla, tanla, type Tashkilot, type Yozuv } from './reyting'
 import { ishMuddati } from './tur'
 
 /* ---------- Reyting ma’lumoti ---------- */
@@ -64,17 +64,46 @@ export const ETIROZ_KUN = 5
 export const etirozOxiri = (yakun: OrgRating) => ishMuddati(new Date(yakun.closedAt), ETIROZ_KUN * 9)
 export const etirozim = async (davr: string, place: string): Promise<OrgAppeal | null> => (await (await db()).find({ collection: 'org-appeals', where: { key: { equals: `${davr}:${place}` } }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0] ?? null
 
-/** Qabul qilingan e’tiroz: tashkilot balli qayta hisoblanadi, lekin hech qachon pasaymaydi. Boshqalarning balli o‘zgarmaydi */
-export async function qaytaHisob(d: Davr, place: string): Promise<{ eski: number | null; yangi: number | null }> {
-  const payload = await db()
-  const { l, yakun } = await reyting(d)
-  const eski = l.find((x) => x.place === place)
-  if (!yakun || !eski) return { eski: null, yangi: null }
-  const [t, y] = await Promise.all([tashkilotlar(), yozuvlar(d.bosh, d.oxir)])
-  const x = hisobla(d, t, y, d.oxir).find((n) => n.place === place)
-  const yangi = x && x.ball !== null && x.ball > (eski.ball ?? -1) ? { ...x, guruh: eski.guruh } : eski
-  if (yangi !== eski) await payload.update({ collection: 'org-ratings', id: yakun.id, data: { results: orinla(l.map((n) => (n.place === place ? yangi : n))) }, overrideAccess: true })
-  return { eski: eski.ball, yangi: yangi.ball }
+/**
+ * E’tirozga javob. Qabul qilinsa, tashkilot balli qayta hisoblanadi, lekin hech qachon pasaymaydi; boshqalarning balli o‘zgarmaydi.
+ * E’tiroz holati va natija bitta tranzaksiyada yoziladi, davr qatori qulflanadi: ikki xodim birdan javob bersa ham biri ikkinchisinikini o‘chirmaydi.
+ */
+export async function etirozYop(id: number, d: Davr, place: string, ha: boolean, javob: string, by: string): Promise<{ eski: number | null; yangi: number | null } | null> {
+  const [t, y] = ha ? await Promise.all([tashkilotlar(), yozuvlar(d.bosh, d.oxir)]) : [[], []]
+  return (await drizzle()).transaction(async (tx) => {
+    const band = await tx.execute(sql`UPDATE "org_appeals" SET "status" = ${ha ? 'qabul' : 'rad'}::"enum_org_appeals_status", "answer" = ${javob}, "answered_by" = ${by}, "updated_at" = now() WHERE "id" = ${id} AND "status" = 'yangi' RETURNING "id"`)
+    if (!band.rows.length) return null
+    if (!ha) return { eski: null, yangi: null }
+    const r = await tx.execute(sql`SELECT "id", "results" FROM "org_ratings" WHERE "key" = ${d.kalit} FOR UPDATE`)
+    const l = (r.rows[0]?.results ?? []) as Natija[]
+    const eski = l.find((x) => x.place === place)
+    if (!eski) return { eski: null, yangi: null }
+    const x = hisobla(d, t, y, d.oxir).find((n) => n.place === place)
+    if (!x || x.ball === null || x.ball <= (eski.ball ?? -1)) return { eski: eski.ball, yangi: eski.ball }
+    const natija = orinla(l.map((n) => (n.place === place ? { ...x, guruh: eski.guruh } : n)))
+    await tx.execute(sql`UPDATE "org_ratings" SET "results" = ${JSON.stringify(natija)}::jsonb, "updated_at" = now() WHERE "id" = ${Number(r.rows[0].id)}`)
+    return { eski: eski.ball, yangi: x.ball }
+  })
+}
+
+/* ---------- Qayta baholash ---------- */
+
+/** Material hafta, oy, chorak yoki yil bo‘yicha 10 foizlik tanlovga tushganmi (panel ham shu tanlovni ko‘rsatadi) */
+export async function tanlovda(m: OrgMaterial): Promise<boolean> {
+  if (!m.firstSentAt) return false
+  const t = Date.parse(m.firstSentAt)
+  const d = await drizzle()
+  for (const { v } of DAVRLAR) {
+    const x = davrOl(v, t)
+    const r = await d.execute(sql`SELECT "id" FROM "org_materials" WHERE "quality" IS NOT NULL AND "first_sent_at" >= ${new Date(x.bosh).toISOString()}::timestamptz AND "first_sent_at" < ${new Date(x.oxir).toISOString()}::timestamptz`)
+    if (tanla(r.rows.map((q) => ({ id: Number(q.id) }))).some((q) => q.id === m.id)) return true
+  }
+  return false
+}
+/** Shart bazaning o‘zida tekshiriladi: birinchi baho o‘zgargan yoki boshqa xodim ulgurgan bo‘lsa, yozilmaydi */
+export async function ikkinchiBaho(id: number, birinchi: number, n: number, u: { id: number; name: string }): Promise<boolean> {
+  const r = await (await drizzle()).execute(sql`UPDATE "org_materials" SET "quality2" = ${n}, "quality2_by" = ${u.name}, "updated_at" = now() WHERE "id" = ${id} AND "quality2" IS NULL AND "quality" = ${birinchi} AND "scored_by_id" <> ${u.id} RETURNING "id"`)
+  return r.rows.length > 0
 }
 
 /* ---------- Bloklash ---------- */

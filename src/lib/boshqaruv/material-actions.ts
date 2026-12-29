@@ -111,7 +111,7 @@ export async function materialElon(id: number, o: Elon): Promise<R> {
   return amal(id, { vakolat: true, band: true }, async (u, m) => {
     const yoq = tekshiruv(m.kind as Tur, mazmunOl(m)).find((q) => q.shart && !q.ok)
     if (yoq) return xato(`E’lon qilib bo‘lmaydi: ${yoq.t.toLocaleLowerCase('uz')}.`)
-    await bahola(id, baho)
+    await bahola(id, baho, u.id)
     await (await db()).update({ collection: 'org-materials', id, data: { onHome: o.bosh === true, toChannel: o.kanal === true, decidedBy: u.name, scheduledAt: vaqt ? new Date(vaqt).toISOString() : null }, overrideAccess: true })
     if (!vaqt) return elonQil(id, kim(u), ['korilmoqda'])
     if (!(await holatOt(id, ['korilmoqda'], 'rejada'))) return xato('Material holati o‘zgargan.')

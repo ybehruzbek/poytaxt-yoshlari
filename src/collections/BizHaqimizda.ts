@@ -1,6 +1,6 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 
-import { kontent, kontentYashirin } from '@/admin/access'
+import { isEditor, kontent, kontentYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
 import { bandlar, boglanma, havola, kod, manzilNomi, matn, qator, rasm, son, tanlov, uzunMatn } from '@/fields'
 import { DIRS as P_DIRS, GROUPS as P_GROUPS, REGIONS as P_REGIONS } from '@/components/hamkorlar/data'
@@ -45,7 +45,7 @@ export const Otts: CollectionConfig = {
         { label: 'Nodavlat', value: 'nodavlat' },
       ], { majburiy: true, kenglik: '30%' }),
     ),
-    { name: 'students', label: 'Talabalar soni', type: 'number', min: 0, admin: { description: 'Rasmiy ma’lumot bo‘yicha. Boshlang‘ich tashkilotlar reytingida OTTlar shunga qarab guruhlarga ajratiladi, saytda ko‘rinmaydi.' } },
+    { name: 'students', label: 'Talabalar soni', type: 'number', min: 0, access: { read: ({ req: { user } }) => isEditor(user) }, admin: { description: 'Rasmiy ma’lumot bo‘yicha. Boshlang‘ich tashkilotlar reytingida OTTlar shunga qarab guruhlarga ajratiladi, saytda ko‘rinmaydi.' } },
     {
       name: 'leader',
       label: 'Yoshlar yetakchisi',

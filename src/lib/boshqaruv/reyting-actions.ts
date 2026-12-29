@@ -5,7 +5,7 @@ import { after } from 'next/server'
 
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
-import { blok, qaytaHisob, tashkilotlar, yakunla } from '@/lib/material/holat'
+import { blok, etirozYop, ikkinchiBaho, tanlovda, tashkilotlar, yakunla } from '@/lib/material/holat'
 import { bahola, elonHuquqi, idOl, jurnal, materialTop } from '@/lib/material/oqim'
 import { bahoJami, bahoTogri } from '@/lib/material/tur'
 import { davrKaliti } from '@/lib/material/reyting'
@@ -61,10 +61,9 @@ export async function etirozJavob(id: number, ha: boolean, javobIn: string): Pro
     const e = await payload.findByID({ collection: 'org-appeals', id, depth: 0, overrideAccess: true, disableErrors: true })
     const d = e && davrKaliti(e.period)
     if (!e || !d || e.status !== 'yangi') return xato('E’tiroz allaqachon ko‘rib chiqilgan.')
-    const band = await payload.update({ collection: 'org-appeals', where: { and: [{ id: { equals: id } }, { status: { equals: 'yangi' } }] }, data: { status: ha ? 'qabul' : 'rad', answer: javob, answeredBy: u.name }, overrideAccess: true })
-    if (!band.docs.length) return xato('E’tiroz allaqachon ko‘rib chiqilgan.')
-    const b = ha ? await qaytaHisob(d, e.place) : null
-    const ball = b && b.yangi !== null ? (b.yangi === b.eski ? `Ball o‘zgarmadi: ${b.yangi}.` : `Yangi ball: ${b.yangi} (avval ${b.eski ?? 'berilmagan'}).`) : ''
+    const b = await etirozYop(id, d, e.place, ha, javob, u.name)
+    if (!b) return xato('E’tiroz allaqachon ko‘rib chiqilgan.')
+    const ball = ha && b.yangi !== null ? (b.yangi === b.eski ? `Ball o‘zgarmadi: ${b.yangi}.` : `Yangi ball: ${b.yangi} (avval ${b.eski ?? 'berilmagan'}).`) : ''
     after(() => yetakchiga(e.place, `Reyting bo‘yicha e’tirozingiz ${ha ? 'qabul qilindi' : 'rad etildi'}. Davr: ${d.nom}.\n${ball ? `${ball}\n` : ''}\nJavob: ${javob}`))
     return { ok: true, message: ha ? `E’tiroz qabul qilindi. ${ball}` : 'E’tiroz rad etildi.' }
   })
@@ -78,7 +77,7 @@ export async function bahoOzgartir(id: number, baho: unknown, izohIn: string): P
   return amal(true, async (u) => {
     const m = await materialTop(id)
     if (!m || m.quality == null || !['elon', 'olindi', 'rejada'].includes(m.status)) return xato('Material hali baholanmagan.')
-    await bahola(id, baho)
+    await bahola(id, baho, u.id)
     await jurnal(id, { tomon: 'matbuot', ism: u.name }, 'Sifat bahosini o‘zgartirdi', izoh, [{ k: 'baho', t: 'Sifat bahosi', eski: String(m.quality), yangi: String(bahoJami(baho)) }])
     return { ok: true, message: `Baho yangilandi: ${bahoJami(baho)}. Yakunlangan davr natijasi faqat e’tiroz orqali o‘zgaradi.` }
   })
@@ -89,10 +88,13 @@ export async function qaytaBahola(id: number, baho: unknown): Promise<R> {
   if (!isId(id) || !bahoTogri(baho)) return xato('Hamma mezonni belgilang.')
   return amal(false, async (u) => {
     const m = await materialTop(id)
-    if (!m || m.quality == null || m.quality2 != null) return xato('Material allaqachon qayta baholangan.')
-    if (idOl(m.reviewer) === u.id) return xato('Birinchi bahoni o‘zingiz qo‘ygansiz. Qayta baholashni boshqa xodim bajaradi.')
+    if (!m || m.quality == null || m.quality2 != null || !['elon', 'olindi', 'rejada'].includes(m.status)) return xato('Material allaqachon qayta baholangan yoki hali baholanmagan.')
+    const birinchi = idOl(m.scoredBy)
+    if (!birinchi) return xato('Birinchi bahoni kim qo‘ygani noma’lum, shuning uchun qayta baholab bo‘lmaydi.')
+    if (birinchi === u.id) return xato('Birinchi bahoni o‘zingiz qo‘ygansiz. Qayta baholashni boshqa xodim bajaradi.')
     const n = bahoJami(baho)
-    await (await db()).update({ collection: 'org-materials', id, data: { quality2: n, quality2By: u.name }, overrideAccess: true })
+    if (!(await tanlovda(m))) return xato('Bu material qayta baholash uchun tanlanmagan.')
+    if (!(await ikkinchiBaho(id, m.quality, n, u))) return xato('Baho shu orada o‘zgargan. Sahifani yangilang.')
     const farq = Math.abs(n - m.quality)
     await jurnal(id, { tomon: 'matbuot', ism: u.name }, 'Qayta baholadi', farq > 20 ? `Farq ${farq} ball: birgalikda ko‘rib chiqish kerak.` : undefined, [{ k: 'baho2', t: 'Ikkinchi baho', eski: String(m.quality), yangi: String(n) }])
     return { ok: true, message: farq > 20 ? `Ikkinchi baho: ${n}. Farq ${farq} ball, birinchi baholovchi bilan birga ko‘rib chiqing.` : `Ikkinchi baho: ${n}. Farq me’yorda.` }

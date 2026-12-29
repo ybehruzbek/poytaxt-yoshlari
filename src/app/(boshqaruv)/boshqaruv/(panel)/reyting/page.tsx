@@ -29,7 +29,7 @@ export default async function Reyting({ searchParams }: { searchParams: Promise<
     tezlik(d.bosh, d.oxir),
     bloklar(),
     payload.find({ collection: 'org-appeals', where: { status: { equals: 'yangi' } }, sort: 'dueAt', limit: 50, depth: 0, ...o }).then((r) => r.docs),
-    payload.find({ collection: 'org-materials', where: { and: [{ firstSentAt: { greater_than_equal: new Date(d.bosh).toISOString() } }, { firstSentAt: { less_than: new Date(d.oxir).toISOString() } }, { quality: { exists: true } }] }, limit: 1000, depth: 0, ...o }).then((r) => r.docs),
+    payload.find({ collection: 'org-materials', where: { and: [{ firstSentAt: { greater_than_equal: new Date(d.bosh).toISOString() } }, { firstSentAt: { less_than: new Date(d.oxir).toISOString() } }, { quality: { exists: true } }] }, limit: 20_000, depth: 0, ...o }).then((r) => r.docs),
   ])
   const huquq = elonHuquqi(user)
   const tanlangan = (Array.isArray(s.t) ? s.t : s.t ? [s.t] : []).filter((x) => l.some((n) => n.place === x)).slice(0, 4)
@@ -118,7 +118,7 @@ export default async function Reyting({ searchParams }: { searchParams: Promise<
             <article key={m.id} className="ry-e">
               <h3><Link href={`/boshqaruv/materiallar/${m.id}`} target="_blank">{m.title}</Link></h3>
               <p>{m.place}. Birinchi baho qayta baholangandan keyin ko‘rinadi.</p>
-              {idOl(m.reviewer) === user.id ? <small>Birinchi bahoni o‘zingiz qo‘ygansiz, buni boshqa xodim baholaydi.</small> : <details><summary>Qayta baholash</summary><QaytaBaho id={m.id} /></details>}
+              {idOl(m.scoredBy) === user.id ? <small>Birinchi bahoni o‘zingiz qo‘ygansiz, buni boshqa xodim baholaydi.</small> : <details><summary>Qayta baholash</summary><QaytaBaho id={m.id} /></details>}
             </article>
           ))}
           {!qayta.length && <p>Qayta baholash kutayotgan material yo‘q.</p>}

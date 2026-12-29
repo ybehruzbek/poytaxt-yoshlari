@@ -311,8 +311,9 @@ export async function tashkilotga(m: OrgMaterial, text: string): Promise<void> {
   }
 }
 
-export async function bahola(id: number, b: Baho): Promise<void> {
-  await (await db()).update({ collection: 'org-materials', id, data: { scores: b, quality: bahoJami(b) }, overrideAccess: true })
+/** Birinchi baho: kim qo‘ygani ham yoziladi. Baho o‘zgarsa, eski ikkinchi baho bekor bo‘ladi va qayta tekshiriladi */
+export async function bahola(id: number, b: Baho, xodim: number): Promise<void> {
+  await (await db()).update({ collection: 'org-materials', id, data: { scores: b, quality: bahoJami(b), scoredBy: xodim, quality2: null, quality2By: null }, overrideAccess: true })
 }
 
 /** Har daqiqada: vaqti kelgan materiallar e’lon qilinadi */
