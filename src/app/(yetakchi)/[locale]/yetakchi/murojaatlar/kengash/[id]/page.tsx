@@ -5,7 +5,7 @@ import { IjroAmal } from '@/components/yetakchi/Ijro'
 import { Bosh, vaqt } from '@/components/yetakchi/Qism'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
-import { ijroOqildi, ijroTop, qadamlar } from '@/lib/yetakchi/ijro'
+import { ijroOqildi, ijroTop, joriyBosh, qadamlar } from '@/lib/yetakchi/ijro'
 import { IJRO, QADAM, TOMON } from '@/lib/yetakchi/ijro-matn'
 import { mavzuNomi } from '@/lib/yetakchi/suhbat'
 import type { AppealFile } from '@/payload-types'
@@ -19,7 +19,7 @@ export default async function KengashMurojaati(props: { params: Promise<{ locale
   const orqa = <Link className="yk-t is-oq" href={`/${locale}/yetakchi/murojaatlar?manba=kengash`}>Ro‘yxatga qaytish</Link>
   if (!a) return <><Bosh t="Murojaat">{orqa}</Bosh><p className="yk-k">Murojaat topilmadi yoki uni Kengash o‘ziga olgan.</p></>
   if (a.ijroYangi) await ijroOqildi(a.id)
-  const q = await qadamlar(a.id)
+  const q = await qadamlar(a.id, await joriyBosh(a.id))
   const kech = a.ijro === 'yetakchida' && (a.ijroMuddat ?? '9') < bugunSana()
   const fayl = a.ijroFayl && a.file && typeof a.file === 'object' ? (a.file as AppealFile) : null
   return (

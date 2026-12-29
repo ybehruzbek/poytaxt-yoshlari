@@ -6,7 +6,7 @@ import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
 import { tgFayl } from '@/lib/tgchat/api'
 import { db } from '@/lib/tgchat/yozish'
-import { ijroTop } from '@/lib/yetakchi/ijro'
+import { ijroTop, joriyBosh } from '@/lib/yetakchi/ijro'
 import type { AppealFile } from '@/payload-types'
 
 export const runtime = 'nodejs'
@@ -35,6 +35,7 @@ export async function GET(_: Request, ctx: { params: Promise<{ tur: string; id: 
   const y = xodim ? null : await sessiyaYetakchisi()
   const a = y ? await ijroTop(y, murojaat) : null
   if (!xodim && (!a || (tur === 'murojaat' && !a.ijroFayl))) return yoq(404)
+  if (!xodim && q && q.id < (await joriyBosh(murojaat))) return yoq(404) // avvalgi tashkilot bilan yozishmadagi fayl
   try {
     if (q?.fileId && !q.hujjat) {
       const r = await tgFayl(q.fileId)

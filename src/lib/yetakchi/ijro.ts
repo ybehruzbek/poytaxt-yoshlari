@@ -210,8 +210,14 @@ export async function ijroJavobi(chat: TgChat, javobga: string, m: Mazmun, key: 
   return r.takror ? true : r
 }
 
-export async function qadamlar(id: number): Promise<Qadam[]> {
-  const r = await (await db()).find({ collection: 'appeal-steps', where: { appeal: { equals: id } }, sort: 'createdAt', limit: 500, depth: 0, pagination: false, overrideAccess: true })
+/** Oxirgi yo‘naltirish qadami: yetakchi faqat shundan keyingi tarixni ko‘radi, avval ishlagan boshqa tashkilotning yozishmasi unga ochilmaydi */
+export async function joriyBosh(appeal: number): Promise<number> {
+  const r = await (await db()).find({ collection: 'appeal-steps', where: { and: [{ appeal: { equals: appeal } }, { kind: { equals: 'yonaltirildi' } }] }, sort: '-id', limit: 1, depth: 0, pagination: false, overrideAccess: true })
+  return r.docs[0]?.id ?? Number.MAX_SAFE_INTEGER
+}
+/** `dan` — shu qadamdan boshlab (yetakchiga); berilmasa, to‘liq tarix (Kengashga) */
+export async function qadamlar(id: number, dan = 0): Promise<Qadam[]> {
+  const r = await (await db()).find({ collection: 'appeal-steps', where: { and: [{ appeal: { equals: id } }, { id: { greater_than_equal: dan } }] }, sort: 'createdAt', limit: 500, depth: 0, pagination: false, overrideAccess: true })
   return r.docs.map((x) => ({ id: x.id, tomon: x.side, tur: x.kind, kim: x.by ?? '', matn: x.text ?? '', vaqt: x.createdAt, fayl: x.hujjat || x.fileId ? (x.fileName ?? 'Fayl') : '', rasm: x.fileKind === 'rasm', xato: !!x.failed }))
 }
 
