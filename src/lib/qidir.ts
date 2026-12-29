@@ -40,7 +40,7 @@ const LAQAB: Record<string, string> = {
   tsue: 'toshkent davlat iqtisodiyot', tgeu: 'toshkent davlat iqtisodiyot', narxoz: 'toshkent davlat iqtisodiyot',
   tma: 'toshkent davlat tibbiyot', tta: 'toshkent davlat tibbiyot', tashmi: 'toshkent davlat tibbiyot', toshmi: 'toshkent davlat tibbiyot',
   jidu: 'jahon iqtisodiyoti va diplomatiya', uwed: 'jahon iqtisodiyoti va diplomatiya', umed: 'jahon iqtisodiyoti va diplomatiya',
-  tdpu: 'nizomiy nomidagi', npuu: 'nizomiy nomidagi',
+  tdpu: 'nizomiy ganjaviy', npuu: 'nizomiy ganjaviy',
   ttpu: 'turin politexnika', polito: 'turin politexnika', politex: 'islom karimov nomidagi toshkent davlat texnika', tstu: 'islom karimov nomidagi toshkent davlat texnika',
   samisi: 'samarqand iqtisodiyot va servis', samtu: 'samarqand davlat tibbiyot', sammi: 'samarqand davlat tibbiyot',
   ttysi: 'toshkent toqimachilik', ttesi: 'toshkent toqimachilik', tashfarmi: 'toshkent farmatsevtika', toshfarmi: 'toshkent farmatsevtika',

@@ -274,7 +274,7 @@ export const OTMS: Otm[] = [
     },
   },
   {
-    otm: 'Nizomiy nomidagi O‘zbekiston milliy pedagogika universiteti',
+    otm: 'Nizomiy Ganjaviy nomidagi O‘zbekiston milliy pedagogika universiteti',
     type: 'davlat',
     leader: {
       slug: 'abdulatipov-azamat',
