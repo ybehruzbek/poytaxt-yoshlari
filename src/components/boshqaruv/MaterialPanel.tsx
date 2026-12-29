@@ -5,8 +5,10 @@ import { useState, useTransition } from 'react'
 
 import { Korinish, MaterialShakli, Royxat } from '@/components/material/Shakl'
 import { materialElon, materialOl, materialQaytar, materialRad, materialSaytdanOl, materialTahrir, qaytaElon, rejaniBekor, vakolatBer } from '@/lib/boshqaruv/material-actions'
-import { type Baho, bahoJami, bahoTogri, type Holat, type Mazmun, MEZONLAR, type Tur } from '@/lib/material/tur'
+import { type Baho, bahoJami, bahoTogri, type Holat, type Mazmun, type Tur } from '@/lib/material/tur'
 import { safeCall } from '@/lib/net'
+
+import { BahoTuzat, Mezonlar } from './ReytingPanel'
 
 type X = { ok: boolean; message: string }
 const XATO: X = { ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }
@@ -72,12 +74,7 @@ function Ichi({ id, tur, holat, asl, org, meniki, boshqasi, huquq, baho: b0, x, 
           <>
             <section className="card mtp">
               <h2>Sifat bahosi{toliq ? `: ${bahoJami(baho as Baho)}` : ''}</h2>
-              {MEZONLAR.map(({ k, t }) => (
-                <div key={k} className="mtp__b" role="radiogroup" aria-label={t}>
-                  <span>{t}</span>
-                  <span>{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={baho[k] === n} aria-label={`${t}: ${n}`} className={(baho[k] ?? 0) >= n ? 'on' : undefined} onClick={() => setBaho({ ...baho, [k]: n })}>{n}</button>)}</span>
-                </div>
-              ))}
+              <Mezonlar baho={baho} set={setBaho} />
             </section>
             <section className="card mtp">
               <h2>Qaror</h2>
@@ -126,6 +123,7 @@ function Ichi({ id, tur, holat, asl, org, meniki, boshqasi, huquq, baho: b0, x, 
             )}
           </section>
         )}
+        {['elon', 'olindi', 'rejada'].includes(holat) && huquq && b0 && <section className="card mtp"><h2>Sifat bahosi: {bahoJami(b0)}</h2><BahoTuzat key={bahoJami(b0)} id={id} asl={b0} /></section>}
         {holat === 'olindi' && huquq && <section className="card mtp"><h2>Saytdan olingan</h2><button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(() => qaytaElon(id))}>Qayta e’lon qilish</button></section>}
         <section className="card mtp"><h2>Avtomatik tekshiruv</h2><Royxat tur={tur} m={m} />{asl.voyaga && <p className="mtp__og">Tasvirda 18 yoshga to‘lmaganlar bor. Ota-onasining yozma roziligi olinganini so‘rab aniqlang.</p>}</section>
       </aside>

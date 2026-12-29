@@ -18,6 +18,7 @@ import type { Farq } from '@/lib/yetakchi/malumot'
 import { kabinetTugmasi } from '@/lib/yetakchi/suhbat'
 import type { OrgLog, OrgMaterial, User } from '@/payload-types'
 
+import { blok, haftalikXabar } from './holat'
 import { maqola } from './lexical'
 import { type Baho, bahoJami, type Holat, ishMuddati, MAYDON, type Mazmun, oxshashlik, type Rasm, tekshiruv, turi, type Tur, youtubeId } from './tur'
 
@@ -87,6 +88,8 @@ export async function yubor(m: OrgMaterial, kim: Kim): Promise<string | null> {
   const x = mazmunOl(m)
   const yoq = tekshiruv(m.kind as Tur, x).find((t) => t.shart && !t.ok)
   if (yoq) return `Yuborib bo‘lmaydi: ${yoq.t.toLocaleLowerCase('uz')}.`
+  const b = await blok(m.place)
+  if (b) return `Material yuborish ${new Date(b.until).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' })} gacha to‘xtatilgan. Sababi: ${b.reason}`
   const d = await drizzle()
   const hozir = new Date()
   const due = ishMuddati(hozir, turi(m.kind).soat)
@@ -329,6 +332,7 @@ export function materialTaymeri(): void {
     ishda = true
     await rejadagilar().catch((e) => logError('material-reja', e))
     await ochiqRasmSupur().catch((e) => logError('material-rasm-ochirish', e))
+    await haftalikXabar().catch((e) => logError('reyting-xabar', e))
     ishda = false
   }, 60_000)
 }

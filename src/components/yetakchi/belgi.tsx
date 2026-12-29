@@ -7,6 +7,7 @@ const D = {
   elon: 'M4 10v4h3l8 4V6l-8 4zM18.5 9.5a4 4 0 010 5',
   koordinatorlar: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
   bosqichlar: 'M5 20V11M12 20V4M19 20v-6',
+  ariza: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z',
   malumotlarim: 'M12 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM5 20c0-3.8 3-6 7-6s7 2.2 7 6',
   sozlamalar: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   boshqa: 'M5 12h.01M12 12h.01M19 12h.01',

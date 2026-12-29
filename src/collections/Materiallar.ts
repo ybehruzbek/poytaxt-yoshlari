@@ -69,6 +69,9 @@ export const OrgMaterials: CollectionConfig = {
     { name: 'reviewAt', type: 'date' }, // muharrirning oxirgi harakati: 30 daqiqadan keyin boshqasi olishi mumkin
     { name: 'scores', type: 'json' },
     { name: 'quality', type: 'number' },
+    // tanlab qayta baholash: boshqa xodim qo‘yadi, farq 20 balldan oshsa — ko‘rib chiqiladi
+    { name: 'quality2', type: 'number' },
+    { name: 'quality2By', type: 'text' },
     { name: 'onHome', type: 'checkbox', defaultValue: false },
     { name: 'toChannel', type: 'checkbox', defaultValue: false },
     { name: 'scheduledAt', type: 'date', index: true },
@@ -103,5 +106,51 @@ export const ContentViews: CollectionConfig = {
   fields: [
     { name: 'key', type: 'text', required: true, unique: true }, // “news:12”
     { name: 'total', type: 'number', required: true, defaultValue: 0 },
+  ],
+}
+
+/** Yakunlangan davr natijasi: muhrlanadi, keyingi o‘zgarishlar unga ta’sir qilmaydi */
+export const OrgRatings: CollectionConfig = {
+  slug: 'org-ratings',
+  admin: { hidden: true },
+  access: yopiq,
+  fields: [
+    { name: 'key', type: 'text', required: true, unique: true }, // “2026-12”
+    { name: 'results', type: 'json', required: true },
+    { name: 'by', type: 'text', required: true },
+    { name: 'closedAt', type: 'date', required: true },
+  ],
+}
+
+/** Reyting natijasiga e’tiroz: 5 ish kuni ichida beriladi, ball pasaytirilmaydi */
+export const OrgAppeals: CollectionConfig = {
+  slug: 'org-appeals',
+  admin: { hidden: true },
+  access: yopiq,
+  fields: [
+    { name: 'key', type: 'text', required: true, unique: true }, // davr + tashkilot: bitta davrga bitta e’tiroz
+    { name: 'period', type: 'text', required: true, index: true },
+    { name: 'place', type: 'text', required: true, index: true },
+    { name: 'text', type: 'textarea', required: true },
+    { name: 'by', type: 'text' },
+    { name: 'status', type: 'select', required: true, defaultValue: 'yangi', options: tanlov(['yangi', 'qabul', 'rad']), index: true },
+    { name: 'answer', type: 'textarea' },
+    { name: 'answeredBy', type: 'text' },
+    { name: 'dueAt', type: 'date' },
+  ],
+}
+
+/** Tashkilotning material yuborishini vaqtincha to‘xtatish. Yozuv o‘chirilmaydi: kim, nega, qachongacha */
+export const OrgBlocks: CollectionConfig = {
+  slug: 'org-blocks',
+  admin: { hidden: true },
+  access: yopiq,
+  fields: [
+    { name: 'place', type: 'text', required: true, index: true },
+    { name: 'reason', type: 'textarea', required: true },
+    { name: 'until', type: 'date', required: true, index: true },
+    { name: 'by', type: 'text', required: true },
+    { name: 'liftedAt', type: 'date' },
+    { name: 'liftedBy', type: 'text' },
   ],
 }

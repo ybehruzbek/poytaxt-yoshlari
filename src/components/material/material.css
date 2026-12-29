@@ -524,3 +524,246 @@
     padding: 12px;
   }
 }
+
+/* Reyting: kabinet va panel */
+.ry-t,
+.ry-ms,
+.ry-son,
+.ry-yo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ry-t {
+  display: grid;
+  gap: 14px;
+}
+.ry-t li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 14px;
+  align-items: end;
+}
+.ry-t b,
+.ry-t small {
+  display: block;
+}
+.ry-t small {
+  font-size: 13.5px;
+  color: var(--muted, #6e6662);
+}
+.ry-t i {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 8px;
+  background: #f0e7e0;
+  overflow: hidden;
+}
+.ry-t u {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: #532822;
+}
+.ry-t em {
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ry-kat {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+}
+.ry-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+.ry-ms {
+  display: grid;
+  gap: 12px;
+}
+.ry-ms :is(b, span) {
+  display: block;
+}
+.ry-dv,
+.ry-n {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ry-mt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ry-o {
+  overflow-x: auto;
+}
+.ry-j {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+.ry-j :is(th, td) {
+  padding: 10px 8px;
+  border-top: 1px solid #f0e7e0;
+  text-align: right;
+  vertical-align: top;
+}
+.ry-j thead th {
+  border-top: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted, #6e6662);
+}
+.ry-j :is(th, td):nth-child(2),
+.ry-taq :is(th, td):first-child {
+  text-align: left;
+}
+.ry-j:not(.ry-taq) :is(th, td):first-child {
+  text-align: center;
+  font-weight: 700;
+}
+.ry-j:not(.ry-taq) thead th:nth-child(n + 3) {
+  width: 86px;
+}
+.ry-j:not(.ry-taq) thead th:first-child {
+  width: 56px;
+}
+.ry-t,
+.ry-ms + p {
+  margin-top: 14px;
+}
+.ry-e summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ry-e details[open] summary {
+  margin-bottom: 10px;
+}
+.ry-j td:nth-child(2) b {
+  font-weight: 600;
+}
+.ry-taq td:nth-child(2) {
+  text-align: right;
+}
+.ry-taq thead th:not(:first-child) {
+  min-width: 150px;
+  text-align: right;
+}
+.ry-j .is-men td {
+  background: #fff3d2;
+}
+.ry-b {
+  font-size: 16px;
+}
+.ry-son {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.ry-son li {
+  padding: 14px 16px;
+}
+.ry-son :is(b, span) {
+  display: block;
+}
+.ry-son b {
+  font-size: 21px;
+}
+.ry-son span {
+  color: var(--muted, #6e6662);
+}
+.ry-e {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid #f0e7e0;
+}
+.ry-e :is(h3, p) {
+  margin: 0;
+}
+.ry-yo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 20px;
+  margin-top: 10px;
+}
+.ry .ry-tan {
+  flex: 1 1 260px;
+  width: auto;
+}
+.ry .mtp__f {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  justify-items: start;
+}
+.ry .mtp__f :is(textarea, select, input) {
+  width: 100%;
+}
+.ry .mtp__f .mtp__b {
+  width: 100%;
+}
+@media (max-width: 860px) {
+  .ry-2,
+  .ry-yo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ry-son {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* telefonda jadval kartochkalarga aylanadi: yonga surish kerak bo‘lmaydi */
+  .ry-j:not(.ry-taq) thead {
+    display: none;
+  }
+  .ry-j:not(.ry-taq) tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 14px;
+    padding: 12px 8px;
+    border-top: 1px solid #f0e7e0;
+  }
+  .ry-j:not(.ry-taq) td {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 0;
+    border: 0;
+    text-align: left;
+  }
+  .ry-j td[data-t]::before {
+    content: attr(data-t);
+    color: var(--muted, #6e6662);
+  }
+  .ry-j:not(.ry-taq) td:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+    justify-content: start;
+    text-align: left;
+  }
+  .ry-j:not(.ry-taq) td:first-child::after {
+    content: '-o‘rin';
+    margin-left: -8px;
+  }
+  .ry-j .is-men {
+    background: #fff3d2;
+    border-radius: 13px;
+  }
+}
+@media print {
+  .shell > aside,
+  .side,
+  .ry-n,
+  .ry-yoq,
+  .top :is(.btn, nav) {
+    display: none !important;
+  }
+  .ry .card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}

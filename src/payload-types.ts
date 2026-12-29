@@ -113,6 +113,9 @@ export interface Config {
     'org-photos': OrgPhoto;
     'org-materials': OrgMaterial;
     'org-logs': OrgLog;
+    'org-ratings': OrgRating;
+    'org-appeals': OrgAppeal;
+    'org-blocks': OrgBlock;
     'content-views': ContentView;
     volunteers: Volunteer;
     achievements: Achievement;
@@ -178,6 +181,9 @@ export interface Config {
     'org-photos': OrgPhotosSelect<false> | OrgPhotosSelect<true>;
     'org-materials': OrgMaterialsSelect<false> | OrgMaterialsSelect<true>;
     'org-logs': OrgLogsSelect<false> | OrgLogsSelect<true>;
+    'org-ratings': OrgRatingsSelect<false> | OrgRatingsSelect<true>;
+    'org-appeals': OrgAppealsSelect<false> | OrgAppealsSelect<true>;
+    'org-blocks': OrgBlocksSelect<false> | OrgBlocksSelect<true>;
     'content-views': ContentViewsSelect<false> | ContentViewsSelect<true>;
     volunteers: VolunteersSelect<false> | VolunteersSelect<true>;
     achievements: AchievementsSelect<false> | AchievementsSelect<true>;
@@ -256,6 +262,10 @@ export interface Ott {
   _order?: string | null;
   otm: string;
   type: 'davlat' | 'xorijiy' | 'nodavlat';
+  /**
+   * Rasmiy ma’lumot bo‘yicha. Boshlang‘ich tashkilotlar reytingida OTTlar shunga qarab guruhlarga ajratiladi, saytda ko‘rinmaydi.
+   */
+  students?: number | null;
   /**
    * Shaxsiy ma’lumotlar (pasport, manzil, tug‘ilgan sana, shaxsiy telefon) yozilmaydi.
    */
@@ -1702,6 +1712,8 @@ export interface OrgMaterial {
     | boolean
     | null;
   quality?: number | null;
+  quality2?: number | null;
+  quality2By?: string | null;
   onHome?: boolean | null;
   toChannel?: boolean | null;
   scheduledAt?: string | null;
@@ -1767,6 +1779,60 @@ export interface OrgLog {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-ratings".
+ */
+export interface OrgRating {
+  id: number;
+  key: string;
+  results:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  by: string;
+  closedAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-appeals".
+ */
+export interface OrgAppeal {
+  id: number;
+  key: string;
+  period: string;
+  place: string;
+  text: string;
+  by?: string | null;
+  status: 'yangi' | 'qabul' | 'rad';
+  answer?: string | null;
+  answeredBy?: string | null;
+  dueAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-blocks".
+ */
+export interface OrgBlock {
+  id: number;
+  place: string;
+  reason: string;
+  until: string;
+  by: string;
+  liftedAt?: string | null;
+  liftedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2076,6 +2142,18 @@ export interface PayloadLockedDocument {
         value: number | OrgLog;
       } | null)
     | ({
+        relationTo: 'org-ratings';
+        value: number | OrgRating;
+      } | null)
+    | ({
+        relationTo: 'org-appeals';
+        value: number | OrgAppeal;
+      } | null)
+    | ({
+        relationTo: 'org-blocks';
+        value: number | OrgBlock;
+      } | null)
+    | ({
         relationTo: 'content-views';
         value: number | ContentView;
       } | null)
@@ -2157,6 +2235,7 @@ export interface OttsSelect<T extends boolean = true> {
   _order?: T;
   otm?: T;
   type?: T;
+  students?: T;
   leader?:
     | T
     | {
@@ -3158,6 +3237,8 @@ export interface OrgMaterialsSelect<T extends boolean = true> {
   reviewAt?: T;
   scores?: T;
   quality?: T;
+  quality2?: T;
+  quality2By?: T;
   onHome?: T;
   toChannel?: T;
   scheduledAt?: T;
@@ -3180,6 +3261,49 @@ export interface OrgLogsSelect<T extends boolean = true> {
   act?: T;
   note?: T;
   data?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-ratings_select".
+ */
+export interface OrgRatingsSelect<T extends boolean = true> {
+  key?: T;
+  results?: T;
+  by?: T;
+  closedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-appeals_select".
+ */
+export interface OrgAppealsSelect<T extends boolean = true> {
+  key?: T;
+  period?: T;
+  place?: T;
+  text?: T;
+  by?: T;
+  status?: T;
+  answer?: T;
+  answeredBy?: T;
+  dueAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-blocks_select".
+ */
+export interface OrgBlocksSelect<T extends boolean = true> {
+  place?: T;
+  reason?: T;
+  until?: T;
+  by?: T;
+  liftedAt?: T;
+  liftedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

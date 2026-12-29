@@ -45,6 +45,7 @@ export const Otts: CollectionConfig = {
         { label: 'Nodavlat', value: 'nodavlat' },
       ], { majburiy: true, kenglik: '30%' }),
     ),
+    { name: 'students', label: 'Talabalar soni', type: 'number', min: 0, admin: { description: 'Rasmiy ma’lumot bo‘yicha. Boshlang‘ich tashkilotlar reytingida OTTlar shunga qarab guruhlarga ajratiladi, saytda ko‘rinmaydi.' } },
     {
       name: 'leader',
       label: 'Yoshlar yetakchisi',

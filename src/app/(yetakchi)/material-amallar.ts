@@ -9,8 +9,10 @@ import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { sessiyaEgasi, sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
+import { etirozOxiri, reyting } from '@/lib/material/holat'
 import { holatOt, jurnal, type Kim, materialTop, mazmunSaqla, rasmTayyorla, tashkilotga, yubor } from '@/lib/material/oqim'
-import { CHEK, isTur, type Mazmun, type Rasm, tahrirlanadi } from '@/lib/material/tur'
+import { davrKaliti } from '@/lib/material/reyting'
+import { CHEK, ishMuddati, isTur, type Mazmun, type Rasm, tahrirlanadi } from '@/lib/material/tur'
 import { rateLimited } from '@/lib/rate-limit'
 import { db } from '@/lib/tgchat/yozish'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -156,5 +158,26 @@ export async function muallifQil(id: number, ha: boolean): Promise<R> {
     const chat = typeof o.tgChat === 'number' ? o.tgChat : null
     if (chat) after(() => xabarBer(chat, ha ? `Yoshlar yetakchingiz ${y.name} Sizga materiallar tayyorlash huquqini berdi. Kabinetni ochish uchun /yetakchim buyrug‘ini yuboring.` : 'Materiallar tayyorlash huquqingiz bekor qilindi.'))
     return { ok: true, message: ha ? 'Muallif qilindi.' : 'Muallif huquqi olindi.' }
+  })
+}
+
+/** Yakunlangan davr natijasiga e’tiroz: faqat yetakchi, bir marta, 5 ish kuni ichida */
+export async function reytingEtirozi(kalit: string, matnIn: string): Promise<R> {
+  const y = await sessiyaYetakchisi()
+  if (!y) return xato('Kabinetga qayta kiring.')
+  return amal(async () => {
+    const d = davrKaliti(satr(kalit, 20))
+    const text = toJoriyAlifbo(satr(matnIn, 1000)).trim()
+    if (!d) return xato('Davr noto‘g‘ri.')
+    if (text.length < 20) return xato('Qaysi material yoki ko‘rsatkich bo‘yicha rozi emasligingizni batafsilroq yozing.')
+    const { yakun } = await reyting(d)
+    if (!yakun) return xato('Bu davr hali yakunlanmagan. E’tiroz yakuniy natijaga bildiriladi.')
+    if (etirozOxiri(yakun).getTime() < Date.now()) return xato('E’tiroz bildirish muddati tugagan.')
+    const key = `${d.kalit}:${y.place}`
+    const payload = await db()
+    if ((await payload.count({ collection: 'org-appeals', where: { key: { equals: key } }, overrideAccess: true })).totalDocs) return xato('Bu davr bo‘yicha e’tiroz allaqachon yuborilgan.')
+    // javob muddati: 3 ish kuni
+    await payload.create({ collection: 'org-appeals', data: { key, period: d.kalit, place: y.place, text, by: y.name, status: 'yangi', dueAt: ishMuddati(new Date(), 27).toISOString() }, overrideAccess: true })
+    return { ok: true, message: 'E’tirozingiz yuborildi.' }
   })
 }

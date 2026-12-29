@@ -10,16 +10,18 @@ type Son = { xabar: number; murojaat: number; koordinator: number; bosqich: numb
 const HAMMASI: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
   { y: '', t: 'Umumiy', b: 'umumiy' },
   { y: '/materiallar', t: 'Materiallar', b: 'materiallar', n: 'material' },
+  { y: '/reyting', t: 'Reyting', b: 'bosqichlar' },
   { y: '/azolar', t: 'A’zolar', b: 'azolar' },
   { y: '/xabarlar', t: 'Xabarlar', b: 'xabarlar', n: 'xabar' },
   { y: '/murojaatlar', t: 'Murojaatlar', b: 'murojaatlar', n: 'murojaat' },
   { y: '/elon', t: 'E’lon yuborish', b: 'elon' },
   { y: '/koordinatorlar', t: 'Koordinatorlar', b: 'koordinatorlar', n: 'koordinator' },
-  { y: '/bosqichlar', t: 'Bosqich arizalari', b: 'bosqichlar', n: 'bosqich' },
+  { y: '/bosqichlar', t: 'Bosqich arizalari', b: 'ariza', n: 'bosqich' },
   { y: '/malumotlarim', t: 'Ma’lumotlarim', b: 'malumotlarim' },
   { y: '/sozlamalar', t: 'Sozlamalar', b: 'sozlamalar' },
 ]
-const PASTKI = 4
+/** Telefonda pastki qatorda turadigan bo‘limlar */
+const ASOSIY = ['', '/materiallar', '/azolar', '/xabarlar']
 
 /** Chapdagi menyu; telefonda pastki qator va “Boshqa” ro‘yxati */
 export function Yon({ asos, ism, ott, surat, n, muallif }: { asos: string; ism: string; ott: string; surat: string; n: Son; muallif: boolean }) {
@@ -39,7 +41,8 @@ export function Yon({ asos, ism, ott, surat, n, muallif }: { asos: string; ism: 
       {x.n && n[x.n] > 0 && <em>{n[x.n]}</em>}
     </Link>
   )
-  const qolgan = L.slice(PASTKI)
+  const pastda = muallif ? L : L.filter((x) => ASOSIY.includes(x.y))
+  const qolgan = L.filter((x) => !pastda.includes(x))
   return (
     <>
       <aside className="yk-yon">
@@ -60,12 +63,12 @@ export function Yon({ asos, ism, ott, surat, n, muallif }: { asos: string; ism: 
         </Link>
       </aside>
       <nav className="yk-past" aria-label="Kabinet bo‘limlari">
-        {L.slice(0, PASTKI).map(band)}
+        {pastda.map(band)}
         {qolgan.length > 0 && <details key={p}>
           <summary aria-current={qolgan.some((x) => on(x.y)) ? 'page' : undefined}>
             <Belgi n="boshqa" />
             <span>Boshqa</span>
-            {n.koordinator + n.bosqich > 0 && <em>{n.koordinator + n.bosqich}</em>}
+            {n.koordinator + n.bosqich + n.murojaat > 0 && <em>{n.koordinator + n.bosqich + n.murojaat}</em>}
           </summary>
           <div>{qolgan.map(band)}</div>
         </details>}

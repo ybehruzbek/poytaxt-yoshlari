@@ -18,7 +18,7 @@ import { AppealFiles, Appeals } from './collections/Appeals'
 import { CertCounters, MembershipPhotos, Memberships } from './collections/Memberships'
 import { LevelRequests } from './collections/LevelRequests'
 import { Officers } from './collections/Officers'
-import { ContentViews, OrgLogs, OrgMaterials, OrgPhotos } from './collections/Materiallar'
+import { ContentViews, OrgAppeals, OrgBlocks, OrgLogs, OrgMaterials, OrgPhotos, OrgRatings } from './collections/Materiallar'
 import { LeaderMessages, LeaderPosts, LeaderRequests, LeaderThreads } from './collections/YetakchiKabineti'
 import { Achievements } from './collections/Achievements'
 import { Volunteers } from './collections/Volunteers'
@@ -136,6 +136,9 @@ export default buildConfig({
     OrgPhotos,
     OrgMaterials,
     OrgLogs,
+    OrgRatings,
+    OrgAppeals,
+    OrgBlocks,
     ContentViews,
     Volunteers,
     Achievements,
