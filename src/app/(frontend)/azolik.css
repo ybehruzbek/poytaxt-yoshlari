@@ -379,14 +379,14 @@ fieldset.az-field > legend {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
-.az-namuna svg {
+.az-namuna img {
   display: block;
   width: 100%;
   height: auto;
   border: 2px solid #c2410c;
   border-radius: 12px;
 }
-.az-namuna .is-ok svg {
+.az-namuna .is-ok img {
   border-color: #2c7d55;
 }
 .az-namuna b {
