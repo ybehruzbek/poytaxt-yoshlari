@@ -26,7 +26,7 @@ import { panelYoli } from '@/lib/boshqaruv/panel-yoli'
 import { havolaTozala, korinishOqi, yutuqIzohi } from '@/lib/kabinet/yutuq-turi'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { qidiruvMatni, telefonKorinish, telefonNorm } from '@/lib/telefon'
-import { fakultetNomi, ismShakli, KURSLAR, ottTuri, qisqaNom, talimNomi, talimTogri, toliqNom } from '@/lib/guvohnoma/kengash-nomi'
+import { fakultetGuruhlari, fakultetNomi, ismShakli, KURSLAR, ottTuri, qisqaNom, talimNomi, talimTogri, toliqNom } from '@/lib/guvohnoma/kengash-nomi'
 import { och, shifrla } from '@/lib/maxfiy'
 import { parolTogri, parolXatosi, parolXesh, yangiParol } from '@/lib/guvohnoma/kabinet-parol'
 import { hisobotMatni, xabarlarniYig } from '@/lib/tgchat/xodim-matn'
@@ -333,6 +333,15 @@ describe('xodimlar guruhi', () => {
     expect(m).toContain('1\u00a0250 (+250)')
     expect(m).toContain('Telegram suhbatlari: 2')
     expect(m).not.toContain('Murojaatlar: 0\nYetakchi arizalari')
+  })
+})
+
+describe('fakultet nomi', () => {
+  it('turlicha yozilgan bitta fakultet bitta guruh bo‘ladi', () => {
+    const l = ['Dizayn fakulteti', 'Dizayn Fakulteti', 'dizayn  fakulteti', 'Dizayn fakulteti', 'Iqtisodiyot fakulteti', null].map((faculty) => ({ faculty }))
+    expect(fakultetGuruhlari(l).map((x) => [x.nom, x.azolar.length])).toEqual([['Dizayn fakulteti', 4], ['Iqtisodiyot fakulteti', 1]])
+    expect(fakultetNomi('Dizayn Fakulteti')).toBe('Dizayn fakulteti')
+    expect(fakultetNomi('Tabiiy fanlar oliy maktabi')).toBe('Tabiiy fanlar oliy maktabi')
   })
 })
 

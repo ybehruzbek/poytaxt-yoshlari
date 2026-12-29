@@ -3,8 +3,22 @@ export const YONALISHLAR = ['Intellektual loyihalar', 'Besh tashabbus loyihalari
 
 /** “Menejment” → “Menejment fakulteti” */
 export const fakultetNomi = (s: string) => {
-  const t = s.trim().replace(/\s+/g, ' ')
-  return !t || /fakultet|institut|bo‘lim|kafedra/i.test(t) ? t : `${t} fakulteti`
+  const t = s.trim().replace(/\s+/g, ' ').replace(/(?<=\S )(fakulteti?)$/i, (x) => x.toLowerCase())
+  return !t || /fakultet|institut|bo‘lim|kafedra|oliy maktab/i.test(t) ? t : `${t} fakulteti`
+}
+/** Bitta fakultet turlicha yozilgan bo‘lishi mumkin (“Dizayn Fakulteti”, “dizayn  fakulteti”): harf kattaligi va belgilar hisobga olinmaydi */
+const kalit = (s: string) => s.toLocaleLowerCase('uz').replace(/[^\p{L}\p{N}]/gu, '').replace(/fakulteti?$/, '')
+/** Fakultetlar bo‘yicha guruhlar; nomi — eng ko‘p uchraydigan yozuvi */
+export function fakultetGuruhlari<T extends { faculty?: string | null }>(l: T[]): { nom: string; azolar: T[] }[] {
+  const g = new Map<string, T[]>()
+  for (const o of l) if (o.faculty?.trim()) g.set(kalit(o.faculty), [...(g.get(kalit(o.faculty)) ?? []), o])
+  return [...g.values()]
+    .map((azolar) => {
+      const son = new Map<string, number>()
+      for (const o of azolar) son.set(fakultetNomi(o.faculty!), (son.get(fakultetNomi(o.faculty!)) ?? 0) + 1)
+      return { nom: [...son].sort((a, b) => b[1] - a[1])[0][0], azolar }
+    })
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'uz'))
 }
 const kichik = (s: string) => s.replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLocaleLowerCase('uz'))
 

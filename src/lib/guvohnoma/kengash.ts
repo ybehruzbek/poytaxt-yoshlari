@@ -6,7 +6,7 @@ import { getPayload } from 'payload'
 import type { Officer } from '@/payload-types'
 
 import { guvohnomaHolati } from './daraja'
-import { qisqaNom, talimNomi, YONALISHLAR } from './kengash-nomi'
+import { fakultetGuruhlari, qisqaNom, talimNomi, YONALISHLAR } from './kengash-nomi'
 import { bugunSana, nuqtali } from './muddat'
 
 /** Saytda ko‘rinadigan ma’lumot: telefon va pochta bu yerga OLINMAYDI */
@@ -38,9 +38,8 @@ export async function yoshlarKengashi(place: string): Promise<YoshlarKengashi> {
   const orin = (o: Officer) => (o.post === 'fakultet' ? -1 : ((YONALISHLAR as readonly string[]).indexOf(o.direction ?? '') + 1 || 99))
   const tartibli = (x: Officer[]) => x.sort((a, b) => orin(a) - orin(b)).map(azo)
   const fak = l.filter((o) => o.post === 'fakultet' || o.post === 'fakyonalish')
-  const nomlar = [...new Set(fak.map((o) => o.faculty ?? ''))].sort((a, b) => a.localeCompare(b, 'uz'))
   return {
     yonalishlar: tartibli(l.filter((o) => o.post === 'yonalish')),
-    fakultetlar: nomlar.map((nom) => ({ nom, azolar: tartibli(fak.filter((o) => o.faculty === nom)) })).filter((f) => f.nom && f.azolar.length),
+    fakultetlar: fakultetGuruhlari(fak).map((f) => ({ nom: f.nom, azolar: tartibli(f.azolar) })),
   }
 }
