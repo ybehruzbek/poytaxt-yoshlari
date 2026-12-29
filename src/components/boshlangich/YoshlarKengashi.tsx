@@ -1,5 +1,9 @@
 /* eslint-disable @next/next/no-img-element -- suratlar o‘z yo‘limizdan kichraytirilgan holda keladi (/api/kengash) */
+import Link from 'next/link'
 import type { ReactNode } from 'react'
+
+import { Rasm } from '@/components/yangiliklar/Rasm'
+import { CATEGORY_TONE, type NewsCard } from '@/lib/news'
 
 import { ottTuri } from '@/lib/guvohnoma/kengash-nomi'
 import type { Azo, YoshlarKengashi as Tarkib } from '@/lib/guvohnoma/kengash'
@@ -37,7 +41,7 @@ function Karta({ a, katta }: { a: Azo; katta?: boolean }) {
 }
 
 /** OTT boshlang‘ich tashkiloti yoshlar kengashi: yetakchi, yo‘nalish va fakultet koordinatorlari. Faqat tasdiqlanganlar chiqadi, bo‘sh o‘rin ko‘rsatilmaydi */
-export function YoshlarKengashi({ o, t, crumbs }: { o: Otm; t: Tarkib; crumbs: ReactNode }) {
+export function YoshlarKengashi({ o, t, crumbs, yangiliklar, asos }: { o: Otm; t: Tarkib; crumbs: ReactNode; yangiliklar: NewsCard[]; asos: string }) {
   const L = o.leader!
   // yetakchi haqidagi ma’lumot faqat Kengash kiritgan yozuvdan: guvohnoma arizasi uni o‘zgartirmaydi
   const yetakchi: Azo = {
@@ -91,6 +95,27 @@ export function YoshlarKengashi({ o, t, crumbs }: { o: Otm; t: Tarkib; crumbs: R
                 </div>
               </details>
             ))}
+          </div>
+        </section>
+      )}
+      {yangiliklar.length > 0 && (
+        <section className="sec yk-sec">
+          <div className="wrap">
+            <h2 className="h2">Tashkilot materiallari</h2>
+            <ul className="ar-rel-grid yk-mat">
+              {yangiliklar.map((n) => (
+                <li key={n.id}>
+                  <Link href={`${asos}/${n.slug}`}>
+                    <Rasm src={n.image} eni={n.eni} alt="" nisbat={n.nisbat} sizes="(max-width: 760px) 92vw, 380px" className="ar-rel-img" />
+                    <span className="ar-rel-meta">
+                      <span className={`chip ${CATEGORY_TONE[n.category]}`}>{n.categoryLabel}</span>
+                      <time dateTime={n.dateISO}>{n.date}</time>
+                    </span>
+                    <b>{n.title}</b>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}

@@ -13,6 +13,7 @@ import { More } from '@/components/site/MoreBtn'
 import { Svg } from '@/components/site/SocialIcon'
 import { type Card, prepareContent } from '@/lib/havola-korinish'
 import { NET_LABEL, type Net } from '@/lib/socials'
+import { son } from '@/lib/tgchat/xodim-matn'
 
 import { Rasm } from './Rasm'
 import { BackBtn, Reactions, RateStars, Share, Slider } from './ArticleClient'
@@ -38,6 +39,9 @@ export type ArticleData = {
   url: string
   id: number
   author?: { name: string; position?: string | null; photo?: string | null } | null
+  /** boshlang‘ich tashkilotdan kelgan material: nomi va sahifasi */
+  org?: { name: string; href: string | null } | null
+  views?: number
   tags: string[]
   rating: RatingStats
   reactions: ReactionCounts
@@ -69,6 +73,12 @@ function Meta({ a }: { a: ArticleData }) {
       <time dateTime={a.dateISO}>{a.date}</time>
       <span aria-hidden="true">·</span>
       <span>{a.readMin} daqiqada o‘qiladi</span>
+      {a.views !== undefined && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span>{son(a.views)} marta ko‘rildi</span>
+        </>
+      )}
     </div>
   )
 }
@@ -177,6 +187,7 @@ function ArticleFoot({ a }: { a: ArticleData }) {
             <span>
               <b>{a.author.name}</b>
               {a.author.position && <small>{a.author.position}</small>}
+              {a.org && <small>{a.org.href ? <Link href={a.org.href}>{a.org.name}</Link> : a.org.name}</small>}
             </span>
           </div>
         ) : (

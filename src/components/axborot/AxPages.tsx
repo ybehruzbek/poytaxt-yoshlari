@@ -119,6 +119,7 @@ function FotoStack({ albums: ALBUMS }: { albums: Album[] }) {
                   <small>
                     <Pin /> {a.place}
                   </small>
+                  {a.manba && <small>{a.manba.org}</small>}
                 </span>
               </button>
             </li>

@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Locale } from '@/i18n/config'
 import type { News as NewsDoc } from '@/payload-types'
-import { NEWS_AND_GREETINGS, NEWS_CARD_SELECT, NEWS_PAGE_SIZE, saytda, toNewsCard } from '@/lib/news'
+import { BOSH_SAHIFADA, NEWS_AND_GREETINGS, NEWS_CARD_SELECT, NEWS_PAGE_SIZE, saytda, toNewsCard } from '@/lib/news'
 import { getBosh } from '@/lib/cms/sahifalar'
 import { NewsRotator } from './NewsRotator'
 
@@ -21,7 +21,7 @@ export async function News({ locale }: { locale: Locale }) {
     select: NEWS_CARD_SELECT,
     sort: '-publishedAt',
     depth: 1,
-    where: { and: [saytda(), NEWS_AND_GREETINGS] },
+    where: { and: [saytda(), NEWS_AND_GREETINGS, BOSH_SAHIFADA] },
   })
   if (!res.totalDocs) return null
   const { heads } = await getBosh(locale)

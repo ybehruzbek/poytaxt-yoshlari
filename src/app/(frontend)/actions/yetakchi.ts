@@ -5,7 +5,7 @@ import { after } from 'next/server'
 
 import { parolYoz, urinishBormi, urinishTozala } from '@/lib/guvohnoma/kabinet'
 import { parolTogri, parolXatosi } from '@/lib/guvohnoma/kabinet-parol'
-import { amaldagi, yetakchiByChat, yetakchiById, yetakchiByLogin } from '@/lib/guvohnoma/rahbar'
+import { amaldagi, muallifByChat, yetakchiByChat, yetakchiById, yetakchiByLogin } from '@/lib/guvohnoma/rahbar'
 import { sessiyaOch, sessiyaYangi, sessiyaYetakchisi, sessiyaYop } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
@@ -21,7 +21,7 @@ export async function yetakchiKirish(tgToken: string): Promise<{ ok: boolean; me
   try {
     const t = await tasdiqlangan(tgToken)
     if (!t || !(await t.ishlat())) return { ok: false, message: 'Tasdiqlash muddati tugagan. Iltimos, qaytadan boshlang.' }
-    const m = await yetakchiByChat(t.chat.id)
+    const m = (await yetakchiByChat(t.chat.id)) ?? (await muallifByChat(t.chat.id))
     if (!m) return { ok: false, message: 'Bu Telegram hisobiga yoshlar yetakchisining amaldagi guvohnomasi bog‘lanmagan. Ariza topshirgan Telegram hisobingizdan kiring.' }
     await sessiyaOch(m)
     return { ok: true, message: 'Sahifangiz ochilmoqda…' }
@@ -39,8 +39,8 @@ export async function yetakchiTelegram(init: string): Promise<{ ok: boolean; mes
     const tgId = await initTekshir(init)
     if (!tgId) return { ok: false, message: 'Kirish muddati tugagan. Oynani yoping va botdagi “Kabinet” tugmasini qayta bosing.' }
     const c = (await (await db()).find({ collection: 'tg-chats', where: { chatId: { equals: tgId } }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
-    const m = c && (await yetakchiByChat(c.id))
-    if (!m) return { ok: false, message: 'Bu Telegram hisobiga yoshlar yetakchisining amaldagi guvohnomasi bog‘lanmagan.' }
+    const m = c && ((await yetakchiByChat(c.id)) ?? (await muallifByChat(c.id)))
+    if (!m) return { ok: false, message: 'Bu Telegram hisobida kabinetga kirish huquqi yo‘q: u amaldagi yetakchi yoki muallifga ochiladi.' }
     await sessiyaOch(m)
     return { ok: true, message: '' }
   } catch (e) {

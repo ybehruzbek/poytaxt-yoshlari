@@ -55,6 +55,8 @@ const CHEGARA = {
   'yetakchi-yozish': [120, 10_000], // yetakchining xabarlari, hisob bo‘yicha
   'yetakchi-yangi': [40, 5_000], // yetakchi o‘zi boshlagan yangi yozishmalar
   'yetakchi-tahrir': [30, 3_000], // kabinetda ma’lumot o‘zgartirish
+  material: [400, 20_000], // tashkilot materiallari: avtomatik saqlash ham sanaladi
+  korish: [120, 100_000], // ko‘rishlar hisobi
   'azo-yetakchiga': [40, 10_000], // a’zoning yetakchiga xabarlari
   'xodim-kirish': [15, 2_000], // panelga kirish va parolni tiklash
 } as const

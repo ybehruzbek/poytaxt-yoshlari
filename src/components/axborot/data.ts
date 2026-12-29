@@ -48,12 +48,18 @@ export const ALBUM_TYPES: Record<AlbumType, string> = {
   sport: 'Sport',
 }
 
+export type Manba = { doc: number; muallif: string; org: string; korish: number }
+/** Material ostidagi yozuv: muallif, tashkilot va ko‘rishlar soni */
+export const manbaYozuvi = (m: Manba) => `Muallif: ${m.muallif}, ${m.org} boshlang‘ich tashkiloti. ${m.korish} marta ko‘rildi`
+
 export type Album = {
   id: number
   title: string
   date: string
   type: AlbumType
   place: string
+  /** boshlang‘ich tashkilotdan kelgan bo‘lsa: muallifi, tashkiloti va ko‘rishlar soni */
+  manba?: Manba
   /** suratlar soni */
   n: number
   /** suratlar manzillari (admin panel → Fotoalbomlar); bölmasa — /img/axborot/foto/{id}/{i}.webp */
@@ -182,6 +188,7 @@ export type Video = {
   type?: VideoType
   /** körsatuv turkumi (playlist) */
   series?: string
+  manba?: Manba
 }
 
 export const VIDEOS: Video[] = [

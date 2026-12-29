@@ -6,6 +6,7 @@ import { PageCrumbs } from '@/components/site/PageCrumbs'
 import type { Locale } from '@/i18n/config'
 import { getOtts } from '@/lib/cms/biz'
 import { yoshlarKengashi } from '@/lib/guvohnoma/kengash'
+import { tashkilotMateriallari } from '@/lib/material/tashkilot'
 import { ichkiMeta } from '@/lib/seo'
 
 import '../../../../../../boshlangich.css'
@@ -15,7 +16,7 @@ const LIST = '/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim'
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
 
 // guvohnoma berilganda yoki bekor qilinganda darhol yangilanadi (officer-actions.ts); muddati tugaganlar soatiga bir tekshiriladi
-export const revalidate = 3600
+export const revalidate = 300
 export const generateStaticParams = () => [] // birinchi ochilishda yig‘iladi
 
 const ottTop = async (locale: string, slug: string) => (await getOtts(locale)).find((x) => x.leader?.slug === slug)
@@ -39,6 +40,8 @@ export default async function YoshlarKengashiRoute(props: Props) {
     <YoshlarKengashi
       o={o}
       t={await yoshlarKengashi(uz.otm)}
+      yangiliklar={await tashkilotMateriallari(uz.otm)}
+      asos={`/${locale}/yangiliklar`}
       crumbs={<PageCrumbs locale={locale} path={LIST} extra={[{ label: o.leader!.name, href: `${LIST}/${slug}` }, { label: 'Yoshlar kengashi' }]} />}
     />
   )

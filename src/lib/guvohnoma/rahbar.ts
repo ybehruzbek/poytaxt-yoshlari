@@ -66,6 +66,13 @@ export async function kutayotganlar(place: string) {
 const TO_LIQ = { depth: 1, pagination: false, overrideAccess: true } as const
 export const yetakchiById = async (id: number): Promise<Officer | null> => (await (await db()).find({ collection: 'officers', where: { id: { equals: id } }, limit: 1, ...TO_LIQ })).docs[0] ?? null
 
+/** Kabinetga kira oladigan muallif: yetakchi ruxsat bergan, guvohnomasi amaldagi koordinator. U faqat material tayyorlaydi */
+export const amaldagiMuallif = (m: Officer) => YETAKCHI_KORADI.includes(m.post) && !!m.muallif && m.status === 'qabul' && !!m.certNo && guvohnomaHolati(m, bugunSana()) === 'haqiqiy'
+export async function muallifByChat(chat: number): Promise<Officer | null> {
+  const r = await (await db()).find({ collection: 'officers', where: { and: [{ tgChat: { equals: chat } }, { muallif: { equals: true } }, { status: { equals: 'qabul' } }] }, sort: '-certIssuedAt', limit: 10, ...TO_LIQ })
+  return r.docs.find(amaldagiMuallif) ?? null
+}
+
 /** Telegram hisobiga bog‘langan amaldagi yetakchi */
 export async function yetakchiByChat(chat: number): Promise<Officer | null> {
   const r = await (await db()).find({ collection: 'officers', where: { and: [{ tgChat: { equals: chat } }, { post: { equals: 'yetakchi' } }, { status: { equals: 'qabul' } }] }, sort: '-certIssuedAt', limit: 10, ...TO_LIQ })

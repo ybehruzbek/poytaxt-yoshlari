@@ -6,9 +6,10 @@ import { useEffect } from 'react'
 
 import { Belgi, type BelgiNomi } from './belgi'
 
-type Son = { xabar: number; murojaat: number; koordinator: number; bosqich: number }
-const L: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
+type Son = { xabar: number; murojaat: number; koordinator: number; bosqich: number; material: number }
+const HAMMASI: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
   { y: '', t: 'Umumiy', b: 'umumiy' },
+  { y: '/materiallar', t: 'Materiallar', b: 'materiallar', n: 'material' },
   { y: '/azolar', t: 'A’zolar', b: 'azolar' },
   { y: '/xabarlar', t: 'Xabarlar', b: 'xabarlar', n: 'xabar' },
   { y: '/murojaatlar', t: 'Murojaatlar', b: 'murojaatlar', n: 'murojaat' },
@@ -21,7 +22,8 @@ const L: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
 const PASTKI = 4
 
 /** Chapdagi menyu; telefonda pastki qator va “Boshqa” ro‘yxati */
-export function Yon({ asos, ism, ott, surat, n }: { asos: string; ism: string; ott: string; surat: string; n: Son }) {
+export function Yon({ asos, ism, ott, surat, n, muallif }: { asos: string; ism: string; ott: string; surat: string; n: Son; muallif: boolean }) {
+  const L = muallif ? HAMMASI.filter((x) => x.y === '/materiallar' || x.y === '/sozlamalar') : HAMMASI
   const p = usePathname()
   const router = useRouter()
   // oyna ochiq turganda yangi xabarlar soni o‘zi yangilanadi; ko‘rinmayotgan oyna serverni band qilmaydi
@@ -46,7 +48,7 @@ export function Yon({ asos, ism, ott, surat, n }: { asos: string; ism: string; o
           <img src="/img/logo-uz.webp" width={124} height={56} alt="" />
         </Link>
         <nav aria-label="Kabinet bo‘limlari">{L.map(band)}</nav>
-        <Link href={`${asos}/malumotlarim`} className="yk-men" prefetch={false}>
+        <Link href={`${asos}/${muallif ? 'sozlamalar' : 'malumotlarim'}`} className="yk-men" prefetch={false}>
           <span className="yk-rasm">
             {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy surat, umumiy rasm keshiga tushmasin */}
             {surat && <img src={surat} alt="" />}
@@ -59,14 +61,14 @@ export function Yon({ asos, ism, ott, surat, n }: { asos: string; ism: string; o
       </aside>
       <nav className="yk-past" aria-label="Kabinet bo‘limlari">
         {L.slice(0, PASTKI).map(band)}
-        <details key={p}>
+        {qolgan.length > 0 && <details key={p}>
           <summary aria-current={qolgan.some((x) => on(x.y)) ? 'page' : undefined}>
             <Belgi n="boshqa" />
             <span>Boshqa</span>
             {n.koordinator + n.bosqich > 0 && <em>{n.koordinator + n.bosqich}</em>}
           </summary>
           <div>{qolgan.map(band)}</div>
-        </details>
+        </details>}
       </nav>
     </>
   )

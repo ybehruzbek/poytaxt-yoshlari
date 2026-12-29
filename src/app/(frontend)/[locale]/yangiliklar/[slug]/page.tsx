@@ -10,6 +10,9 @@ import type { Author, Media, News } from '@/payload-types'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
 import { Article, type ArticleData, type MiniNews } from '@/components/yangiliklar/Article'
 import { toYnItem } from '@/components/yangiliklar/data'
+import { Korildi } from '@/components/site/Korildi'
+import { getOtts } from '@/lib/cms/biz'
+import { korishlar } from '@/lib/material/korish'
 import { reactionCounts, ratingStats } from '@/lib/news-votes'
 import { JsonLd } from '@/components/site/JsonLd'
 import { ichkiMeta, lotin, newsArticleLd } from '@/lib/seo'
@@ -83,9 +86,11 @@ export default async function NewsPage(props: Props) {
   // öxşaş (şu turkumdan) va sönggi yangiliklar, baho va reaksiyalar — bir vaqtda söraladi
   const payload = await getPayload({ config })
   const base = { collection: 'news' as const, locale, depth: 1, sort: '-publishedAt', select: NEWS_CARD_SELECT }
-  const [rating, reactions, same, last] = await Promise.all([
+  const [rating, reactions, korish, tashkilot, same, last] = await Promise.all([
     ratingStats(doc.id),
     reactionCounts(doc.id),
+    korishlar([`news:${doc.id}`]).then((k) => k.get(`news:${doc.id}`) ?? 0),
+    doc.org ? getOtts('uz').then((l) => l.find((o) => o.otm === doc.org)?.leader?.slug ?? null) : null,
     payload.find({ ...base, limit: 3, where: { and: [saytda(), { category: { equals: doc.category } }, { id: { not_equals: doc.id } }, NEWS_AND_GREETINGS] } }),
     payload.find({ ...base, limit: 7, where: { and: [saytda(), { id: { not_equals: doc.id } }, NEWS_AND_GREETINGS] } }),
   ])
@@ -112,7 +117,10 @@ export default async function NewsPage(props: Props) {
     source: doc.source,
     url: `/${locale}/yangiliklar/${slug}`,
     id: doc.id,
+    org: doc.org ? { name: `${doc.org} boshlang‘ich tashkiloti`, href: tashkilot ? `/${locale}/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/${tashkilot}` : null } : null,
+    views: korish,
     author: (() => {
+      if (doc.org && doc.orgAuthor) return { name: doc.orgAuthor, position: null, photo: null }
       const au = doc.author && typeof doc.author === 'object' ? (doc.author as Author) : null
       if (!au) return null
       const ph = media(au.photo as News['image'])
@@ -144,6 +152,7 @@ export default async function NewsPage(props: Props) {
           author: a.author?.name,
         })}
       />
+      <Korildi t="news" id={doc.id} />
       <Article
       a={a}
       crumbs={<PageCrumbs locale={locale} path="/yangiliklar" extra={[{ label: doc.title }]} />}

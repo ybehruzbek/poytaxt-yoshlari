@@ -3,6 +3,7 @@ export const BOLIMLAR = [
   { k: 'murojaat', t: '📥 Murojaatlar', rang: 7322096, d: 'Saytdan kelgan murojaatlar' },
   { k: 'azolik', t: '🪪 A’zolik', rang: 9367192, d: 'Yangi a’zolar va tekshirish kerak bo‘lgan arizalar' },
   { k: 'yetakchi', t: '🚩 Yetakchi va koordinatorlar', rang: 16766590, d: 'Guvohnoma arizalari va yetakchilarning javoblari' },
+  { k: 'material', t: '📰 Tashkilot materiallari', rang: 7322096, d: 'Tekshiruvni kutayotgan va muddati o‘tgan materiallar' },
   { k: 'bosqich', t: '⭐ A’zolik bosqichi', rang: 13338331, d: 'Bosqichini oshirish uchun arizalar' },
   { k: 'volontyor', t: '🤝 Volontyorlik', rang: 16749490, d: 'Volontyorlikka arizalar' },
   { k: 'suhbat', t: '💬 Telegram suhbatlari', rang: 7322096, d: 'Botga yozganlar: javob kutayotgan suhbatlar' },

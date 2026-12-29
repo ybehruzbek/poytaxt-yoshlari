@@ -37,6 +37,8 @@ export const Albums: CollectionConfig = {
     ),
     rasmlar('photos', 'Suratlar', { majburiy: true, izoh: 'Tartibni sudrab o‘zgartirish mumkin. Birinchi uchta surat albom kartasida ko‘rinadi.' }),
     son('post', 'Kanal posti raqami', { yonda: true, izoh: 'Telegram kanaldagi asl post (bo‘lsa).' }),
+    { name: 'org', label: 'Boshlang‘ich tashkilot', type: 'text', index: true, admin: { readOnly: true } },
+    { name: 'orgAuthor', label: 'Muallif (tashkilotdan)', type: 'text', admin: { readOnly: true } },
   ],
 }
 
@@ -67,6 +69,8 @@ export const Videos: CollectionConfig = {
       tanlov('series', 'Turkum', SERIES.map((s) => ({ label: s.title, value: s.key })), { kenglik: '35%' }),
       son('sec', 'Davomiyligi (soniya)', { kenglik: '30%' }),
     ),
+    { name: 'org', label: 'Boshlang‘ich tashkilot', type: 'text', index: true, admin: { readOnly: true } },
+    { name: 'orgAuthor', label: 'Muallif (tashkilotdan)', type: 'text', admin: { readOnly: true } },
   ],
 }
 

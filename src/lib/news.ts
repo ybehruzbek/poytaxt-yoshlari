@@ -26,6 +26,7 @@ const CATEGORY_LABEL: Record<News['category'], string> = {
   boshlangich: 'Boshlang‘ich tashkilotlar',
   imkoniyat: 'Imkoniyatlar',
   tadbir: 'Tadbir',
+  maqola: 'Maqolalar',
 }
 export const CATEGORY_TONE: Record<News['category'] | 'tabrik', 'o' | 'g' | 'b' | 'y'> = {
   tabrik: 'y',
@@ -33,6 +34,7 @@ export const CATEGORY_TONE: Record<News['category'] | 'tabrik', 'o' | 'g' | 'b' 
   boshlangich: 'g',
   imkoniyat: 'y',
   tadbir: 'b',
+  maqola: 'o',
 }
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
@@ -118,4 +120,6 @@ export const saytda = (hozir = new Date()): Where => ({
 export const NEWS_PAGE_SIZE = 5
 
 /** Yangiliklar va tabriklar — hamma ro‘yxatda sana bo‘yicha birga (eʼlon va kelgusi tadbirlar alohida bo‘limlarda) */
+/** Bosh sahifaga tashkilot materiallaridan faqat matbuot xizmati tanlagani chiqadi */
+export const BOSH_SAHIFADA: Where = { or: [{ org: { exists: false } }, { onHome: { equals: true } }] }
 export const NEWS_AND_GREETINGS = { kind: { in: ['yangilik', 'tabrik'] } }

@@ -117,6 +117,7 @@ export const Officers: CollectionConfig = {
         { name: 'kabinetXato', type: 'number', defaultValue: 0, admin: { hidden: true } }, // oxirgi sutkadagi xato urinishlar
         { name: 'kabinetXatoAt', type: 'date', admin: { hidden: true } },
         { name: 'kabinetAt', type: 'date', admin: { hidden: true } },
+        { name: 'muallif', type: 'checkbox', defaultValue: false, admin: { hidden: true } }, // yetakchi ruxsat bergan: kabinetda faqat material tayyorlaydi
         { name: 'kabinetVer', type: 'number', defaultValue: 0, access: { read: () => false }, admin: { hidden: true } }, // “Chiqish” bosilganda oshadi: hamma ochiq sessiyalar yopiladi
       ] as Field[]
     ).map(qulf),

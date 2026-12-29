@@ -4,9 +4,11 @@ import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import config from '@payload-config'
-import type { Album, Short, Video } from '@/components/axborot/data'
+import type { Album, Manba, Short, Video } from '@/components/axborot/data'
 import type { MediaItem } from '@/components/axborot/oav'
 import type { PressItem } from '@/components/axborot/press'
+
+import { korishlar } from '@/lib/material/korish'
 
 import { iso, mediaUrl, type Rel } from './util'
 
@@ -42,10 +44,22 @@ const albumOf = (a: Doc): Album => {
   }
 }
 
-export const getAlbums = cache(async (locale = 'uz'): Promise<Album[]> => (await list('albums', locale, '-date')).map(albumOf))
+/** Tashkilotdan kelgan albom va videolarning muallifi va ko‘rishlar soni */
+async function manbalar(tur: 'albums' | 'videos', docs: Doc[]) {
+  const l = docs.filter((d) => str(d.org))
+  const k = await korishlar(l.map((d) => `${tur}:${d.id}`))
+  return new Map(l.map((d): [number, Manba] => [Number(d.id), { doc: Number(d.id), muallif: str(d.orgAuthor), org: str(d.org), korish: k.get(`${tur}:${d.id}`) ?? 0 }]))
+}
+
+export const getAlbums = cache(async (locale = 'uz'): Promise<Album[]> => {
+  const docs = await list('albums', locale, '-date')
+  const m = await manbalar('albums', docs)
+  return docs.map((d) => ({ ...albumOf(d), manba: m.get(Number(d.id)) }))
+})
 
 export const getVideoArchive = cache(async (locale = 'uz'): Promise<{ videos: Video[]; shorts: Short[] }> => {
   const docs = await list('videos', locale, '-date', 0)
+  const m = await manbalar('videos', docs)
   return {
     videos: docs
       .filter((v) => !v.short)
@@ -56,6 +70,7 @@ export const getVideoArchive = cache(async (locale = 'uz'): Promise<{ videos: Vi
         ...(v.sec ? { sec: Number(v.sec) } : {}),
         ...(v.type ? { type: v.type as Video['type'] } : {}),
         ...(v.series ? { series: str(v.series) } : {}),
+        ...(m.has(Number(v.id)) ? { manba: m.get(Number(v.id)) } : {}),
       })),
     shorts: docs.filter((v) => v.short).map((v) => ({ id: str(v.youtubeId), title: str(v.title) })),
   }

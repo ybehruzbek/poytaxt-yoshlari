@@ -9,7 +9,7 @@ import type { IconName } from '@/components/boshqaruv/Icon'
 export const COLLAPSE_COOKIE = 'bq-collapsed'
 
 export type Role = 'admin' | 'muharrir' | 'operator'
-export type CountKey = 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'achievements' | 'text-errors' | 'tg-chats' | 'leader-requests'
+export type CountKey = 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'achievements' | 'text-errors' | 'tg-chats' | 'leader-requests' | 'org-materials'
 
 export type MenuLink = { t: string; href: string; eski?: boolean }
 export type MenuItem = MenuLink & { icon: IconName; roles?: Role[]; count?: CountKey; sub?: never }
@@ -49,6 +49,7 @@ export const MENU: MenuGroup[] = [
     roles: KONTENT,
     items: [
       { t: 'Yangiliklar', href: '/boshqaruv/yangiliklar', icon: 'news' },
+      { t: 'Tashkilot materiallari', href: '/boshqaruv/materiallar', icon: 'inbox', count: 'org-materials' },
       {
         t: 'Faoliyat',
         icon: 'flag',

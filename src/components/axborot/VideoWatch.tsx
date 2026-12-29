@@ -3,8 +3,10 @@
 /* eslint-disable @next/next/no-img-element -- video muqovalari statik webp */
 import { useState } from 'react'
 
+import { Korildi } from '@/components/site/Korildi'
+
 import { InlinePlayer } from './AxClient'
-import { dur, fullDate, thumb, type Video, VIDEO_TYPES } from './data'
+import { dur, fullDate, manbaYozuvi, thumb, type Video, VIDEO_TYPES } from './data'
 
 /** C varianti: çapda pleyer va tavsif, öngda navbatdagi videolar (tanlangani belgilanadi) */
 export function VideoWatch({ videos }: { videos: Video[] }) {
@@ -21,6 +23,8 @@ export function VideoWatch({ videos }: { videos: Video[] }) {
           {fullDate(v.date)}
           {v.sec ? ` · ${dur(v.sec)}` : ''}
         </p>
+        {v.manba && <p className="ax-watch-meta">{manbaYozuvi(v.manba)}</p>}
+        {v.manba && <Korildi key={v.id} t="videos" id={v.manba.doc} />}
       </div>
       <ol className="ax-watch-list" aria-label="Videolar ro‘yxati">
         {videos.map((x) => (

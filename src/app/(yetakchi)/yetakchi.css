@@ -135,6 +135,12 @@
 .yk-izoh {
   color: var(--muted);
 }
+.yk-amal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
 .yk-k {
   min-width: 0;
   padding: 20px 22px;

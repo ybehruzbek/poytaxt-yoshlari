@@ -4,9 +4,10 @@
 import { mosmi } from '@/lib/qidir'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { Korildi } from '@/components/site/Korildi'
 import { MoreToggle } from '@/components/site/MoreToggle'
 
-import { type Album, fullDate, photo, thumb } from './data'
+import { type Album, fullDate, manbaYozuvi, photo, thumb } from './data'
 import { smoothScroll } from '@/lib/scroll'
 
 /* ============================================================
@@ -70,6 +71,8 @@ export function Lightbox({ albums: ALBUMS }: { albums: Album[] }) {
               <p className="ax-lb-meta">
                 {fullDate(album.date)} · {album.place}
               </p>
+              {album.manba && <p className="ax-lb-meta">{manbaYozuvi(album.manba)}</p>}
+              {album.manba && <Korildi t="albums" id={album.manba.doc} />}
               <h2>{album.title}</h2>
             </div>
             <button type="button" className="ax-lb-x" onClick={() => dlg.current?.close()} aria-label="Yopish">

@@ -4,22 +4,23 @@ import { ParolQoyish } from '@/components/guvohnoma/ParolQoyish'
 import { Chiqish } from '@/components/guvohnoma/YetakchiKirish'
 import { Amallar } from '@/components/guvohnoma/Amallar'
 import { Bosh } from '@/components/yetakchi/Qism'
+import { amaldagi } from '@/lib/guvohnoma/rahbar'
 import { nuqtali } from '@/lib/guvohnoma/muddat'
-import { sessiyaYangi, sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { sessiyaYangi, sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
 
 import '@/app/(frontend)/guvohnoma.css'
 
 export const metadata: Metadata = { title: 'Sozlamalar' }
 
 export default async function Sozlamalar() {
-  const y = await sessiyaYetakchisi()
+  const y = await sessiyaEgasi()
   if (!y) return null
   const chat = y.tgChat && typeof y.tgChat === 'object' ? y.tgChat : null
   const asos = `/api/guvohnoma/${y.certToken}`
   return (
     <>
       <Bosh t="Sozlamalar" />
-      <section className="yk-k"><ParolQoyish login={y.certNo ?? ''} birinchi={!y.kabinetOzi} joriyKerak={!(await sessiyaYangi())} /></section>
+      {amaldagi(y) && <section className="yk-k"><ParolQoyish login={y.certNo ?? ''} birinchi={!y.kabinetOzi} joriyKerak={!(await sessiyaYangi())} /></section>}
       <section className="yk-k">
         <h2>Guvohnoma</h2>
         <p>Raqami: <b>{y.certNo}</b>. Amal qilish muddati: {nuqtali(y.certValidUntil)}</p>

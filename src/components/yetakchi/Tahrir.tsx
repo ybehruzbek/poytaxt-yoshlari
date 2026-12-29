@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { type FormEvent, type ReactNode, useState, useTransition } from 'react'
 
 import { ismSora, koordinatorChiqar, koordinatorSaqla, sahifaSaqla, sahifaSora, sahifaSurati } from '@/app/(yetakchi)/amallar'
+import { muallifQil } from '@/app/(yetakchi)/material-amallar'
 import { NET_ERR, safeCall } from '@/lib/net'
 import type { SaytMalumot } from '@/lib/yetakchi/malumot'
 
@@ -133,7 +134,7 @@ export function IsmForma({ f, i, o, ott, ottlar }: { f: string; i: string; o: st
   )
 }
 
-export type KoordinatorT = { id: number; ism: string; familiya: string; ismi: string; otasi: string; tur: string; post: string; nom: string; yonalish: string; fakultet: string; kurs: string; talim: string; raqam: string; sana: string; surat: boolean; saytda: boolean; yoziladi: boolean; kutmoqda: string }
+export type KoordinatorT = { id: number; ism: string; familiya: string; ismi: string; otasi: string; tur: string; post: string; nom: string; yonalish: string; fakultet: string; kurs: string; talim: string; raqam: string; sana: string; surat: boolean; saytda: boolean; yoziladi: boolean; muallif: boolean; kutmoqda: string }
 /** Koordinator kartasi: tahrirlash va tarkibdan chiqarish so‘rovi */
 export function KoordinatorTahrir({ k, yonalishlar, kurslar }: { k: KoordinatorT; yonalishlar: readonly string[]; kurslar: { t: string; l: string[] }[] }) {
   const { pending, bajar, xabar } = useAmal()
@@ -152,12 +153,14 @@ export function KoordinatorTahrir({ k, yonalishlar, kurslar }: { k: KoordinatorT
           <p>{[k.kurs, k.talim].filter(Boolean).join(', ') || k.tur}</p>
           <p>Guvohnoma: {k.raqam}</p>
           {!k.saytda && <p>Saytda ko‘rsatishga rozilik bermagan</p>}
+          {k.muallif && <span className="yk-n yashil">Material tayyorlaydi</span>}
           {k.kutmoqda && <span className="yk-n sariq">{k.kutmoqda}</span>}
         </div>
       </div>
       {!o && (
         <div className="yk-tugmalar">
           <button type="button" className="yk-t is-kich" onClick={() => setO('tahrir')}>Tahrirlash</button>
+          {k.yoziladi && <button type="button" className="yk-t is-oq is-kich" disabled={pending} onClick={() => bajar(() => muallifQil(k.id, !k.muallif))}>{k.muallif ? 'Mualliflikdan olish' : 'Muallif qilish'}</button>}
           {!k.kutmoqda && <button type="button" className="yk-t is-oq is-kich" onClick={() => setO('chiqar')}>Tarkibdan chiqarish</button>}
         </div>
       )}

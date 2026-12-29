@@ -10,6 +10,7 @@ export const NEWS_CATEGORIES = [
   { label: 'Boshlang‘ich tashkilotlar', value: 'boshlangich' },
   { label: 'Imkoniyatlar', value: 'imkoniyat' },
   { label: 'Tadbir', value: 'tadbir' },
+  { label: 'Maqolalar', value: 'maqola' },
 ] as const
 
 /** Matndagi havola faqat oddiy manzil bo‘ladi: javascript:, data: va “//begona” ko‘rinishidagilari saqlanmaydi */
@@ -152,6 +153,10 @@ export const News: CollectionConfig = {
         { name: 'eventPlace', label: 'Tadbir joyi', type: 'text', admin: { condition: (d) => d?.kind === 'tadbir' }, hooks: { beforeChange: [imloMatn] } },
       ],
     },
+    // boshlang‘ich tashkilotdan kelgan material (lib/material): muallifi, tashkiloti va bosh sahifaga chiqishi
+    { name: 'org', label: 'Boshlang‘ich tashkilot', type: 'text', index: true, admin: { readOnly: true, description: 'Material tashkilotdan kelgan bo‘lsa, o‘zi to‘ldiriladi' } },
+    { name: 'orgAuthor', label: 'Muallif (tashkilotdan)', type: 'text', admin: { readOnly: true } },
+    { name: 'onHome', label: 'Bosh sahifada ham ko‘rsatish', type: 'checkbox', defaultValue: false, admin: { condition: (d) => !!d?.org } },
     {
       name: 'tgId',
       label: 'Telegram post raqami',

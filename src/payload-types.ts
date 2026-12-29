@@ -110,6 +110,10 @@ export interface Config {
     'leader-messages': LeaderMessage;
     'leader-posts': LeaderPost;
     'leader-requests': LeaderRequest;
+    'org-photos': OrgPhoto;
+    'org-materials': OrgMaterial;
+    'org-logs': OrgLog;
+    'content-views': ContentView;
     volunteers: Volunteer;
     achievements: Achievement;
     'text-errors': TextError;
@@ -171,6 +175,10 @@ export interface Config {
     'leader-messages': LeaderMessagesSelect<false> | LeaderMessagesSelect<true>;
     'leader-posts': LeaderPostsSelect<false> | LeaderPostsSelect<true>;
     'leader-requests': LeaderRequestsSelect<false> | LeaderRequestsSelect<true>;
+    'org-photos': OrgPhotosSelect<false> | OrgPhotosSelect<true>;
+    'org-materials': OrgMaterialsSelect<false> | OrgMaterialsSelect<true>;
+    'org-logs': OrgLogsSelect<false> | OrgLogsSelect<true>;
+    'content-views': ContentViewsSelect<false> | ContentViewsSelect<true>;
     volunteers: VolunteersSelect<false> | VolunteersSelect<true>;
     achievements: AchievementsSelect<false> | AchievementsSelect<true>;
     'text-errors': TextErrorsSelect<false> | TextErrorsSelect<true>;
@@ -920,7 +928,7 @@ export interface News {
    */
   generateSlug?: boolean | null;
   slug: string;
-  category: 'kengash' | 'boshlangich' | 'imkoniyat' | 'tadbir';
+  category: 'kengash' | 'boshlangich' | 'imkoniyat' | 'tadbir' | 'maqola';
   publishedAt: string;
   image: number | Media;
   imageCaption?: string | null;
@@ -952,6 +960,12 @@ export interface News {
   kind: 'yangilik' | 'elon' | 'tadbir' | 'tabrik';
   eventDate?: string | null;
   eventPlace?: string | null;
+  /**
+   * Material tashkilotdan kelgan bo‘lsa, o‘zi to‘ldiriladi
+   */
+  org?: string | null;
+  orgAuthor?: string | null;
+  onHome?: boolean | null;
   /**
    * Kanaldan avtomatik olingan yangilik
    */
@@ -1173,6 +1187,8 @@ export interface Album {
    * Telegram kanaldagi asl post (bo‘lsa).
    */
   post?: number | null;
+  org?: string | null;
+  orgAuthor?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1194,6 +1210,8 @@ export interface Video {
   type?: ('korsatuv' | 'reportaj' | 'tadbir') | null;
   series?: ('istiqlol' | 'forum' | 'tadbir') | null;
   sec?: number | null;
+  org?: string | null;
+  orgAuthor?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1417,6 +1435,7 @@ export interface Officer {
   kabinetXato?: number | null;
   kabinetXatoAt?: string | null;
   kabinetAt?: string | null;
+  muallif?: boolean | null;
   kabinetVer?: number | null;
   note?: string | null;
   updatedAt: string;
@@ -1620,6 +1639,150 @@ export interface LeaderRequest {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-photos".
+ */
+export interface OrgPhoto {
+  id: number;
+  place: string;
+  media?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-materials".
+ */
+export interface OrgMaterial {
+  id: number;
+  kind: 'yangilik' | 'elon' | 'maqola' | 'tadbir' | 'albom' | 'video';
+  status: 'qoralama' | 'navbatda' | 'korilmoqda' | 'qaytarildi' | 'rad' | 'rejada' | 'elon' | 'olindi';
+  place: string;
+  createdBy?: (number | null) | Officer;
+  ready?: boolean | null;
+  title?: string | null;
+  excerpt?: string | null;
+  body?: string | null;
+  eventDate?: string | null;
+  eventPlace?: string | null;
+  albumType?: string | null;
+  video?: string | null;
+  authorName?: string | null;
+  photos?:
+    | {
+        photo: number | OrgPhoto;
+        alt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  togri?: boolean | null;
+  huquq?: boolean | null;
+  rozi?: boolean | null;
+  voyaga?: boolean | null;
+  firstSentAt?: string | null;
+  sentAt?: string | null;
+  dueAt?: string | null;
+  reviewer?: (number | null) | User;
+  reviewAt?: string | null;
+  scores?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  quality?: number | null;
+  onHome?: boolean | null;
+  toChannel?: boolean | null;
+  scheduledAt?: string | null;
+  publishedAt?: string | null;
+  decidedBy?: string | null;
+  news?: (number | null) | News;
+  album?: (number | null) | Album;
+  videoDoc?: (number | null) | Video;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name: string;
+  role: 'admin' | 'muharrir' | 'operator';
+  elonVakolat?: boolean | null;
+  elonMuddat?: string | null;
+  tgId?: string | null;
+  tgName?: string | null;
+  tgAt?: string | null;
+  tgXabar?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-logs".
+ */
+export interface OrgLog {
+  id: number;
+  material: number | OrgMaterial;
+  side: 'tashkilot' | 'matbuot' | 'tizim';
+  by?: string | null;
+  act: string;
+  note?: string | null;
+  data?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-views".
+ */
+export interface ContentView {
+  id: number;
+  key: string;
+  total: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "volunteers".
  */
 export interface Volunteer {
@@ -1703,38 +1866,6 @@ export interface TextError {
   status?: ('yangi' | 'tuzatildi' | 'rad') | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name: string;
-  role: 'admin' | 'muharrir' | 'operator';
-  tgId?: string | null;
-  tgName?: string | null;
-  tgAt?: string | null;
-  tgXabar?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1931,6 +2062,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'leader-requests';
         value: number | LeaderRequest;
+      } | null)
+    | ({
+        relationTo: 'org-photos';
+        value: number | OrgPhoto;
+      } | null)
+    | ({
+        relationTo: 'org-materials';
+        value: number | OrgMaterial;
+      } | null)
+    | ({
+        relationTo: 'org-logs';
+        value: number | OrgLog;
+      } | null)
+    | ({
+        relationTo: 'content-views';
+        value: number | ContentView;
       } | null)
     | ({
         relationTo: 'volunteers';
@@ -2400,6 +2547,9 @@ export interface NewsSelect<T extends boolean = true> {
   kind?: T;
   eventDate?: T;
   eventPlace?: T;
+  org?: T;
+  orgAuthor?: T;
+  onHome?: T;
   tgId?: T;
   tgSend?: T;
   tgText?: T;
@@ -2554,6 +2704,8 @@ export interface AlbumsSelect<T extends boolean = true> {
   place?: T;
   photos?: T;
   post?: T;
+  org?: T;
+  orgAuthor?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2569,6 +2721,8 @@ export interface VideosSelect<T extends boolean = true> {
   type?: T;
   series?: T;
   sec?: T;
+  org?: T;
+  orgAuthor?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2746,6 +2900,7 @@ export interface OfficersSelect<T extends boolean = true> {
   kabinetXato?: T;
   kabinetXatoAt?: T;
   kabinetAt?: T;
+  muallif?: T;
   kabinetVer?: T;
   note?: T;
   updatedAt?: T;
@@ -2950,6 +3105,96 @@ export interface LeaderRequestsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-photos_select".
+ */
+export interface OrgPhotosSelect<T extends boolean = true> {
+  place?: T;
+  media?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-materials_select".
+ */
+export interface OrgMaterialsSelect<T extends boolean = true> {
+  kind?: T;
+  status?: T;
+  place?: T;
+  createdBy?: T;
+  ready?: T;
+  title?: T;
+  excerpt?: T;
+  body?: T;
+  eventDate?: T;
+  eventPlace?: T;
+  albumType?: T;
+  video?: T;
+  authorName?: T;
+  photos?:
+    | T
+    | {
+        photo?: T;
+        alt?: T;
+        id?: T;
+      };
+  togri?: T;
+  huquq?: T;
+  rozi?: T;
+  voyaga?: T;
+  firstSentAt?: T;
+  sentAt?: T;
+  dueAt?: T;
+  reviewer?: T;
+  reviewAt?: T;
+  scores?: T;
+  quality?: T;
+  onHome?: T;
+  toChannel?: T;
+  scheduledAt?: T;
+  publishedAt?: T;
+  decidedBy?: T;
+  news?: T;
+  album?: T;
+  videoDoc?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-logs_select".
+ */
+export interface OrgLogsSelect<T extends boolean = true> {
+  material?: T;
+  side?: T;
+  by?: T;
+  act?: T;
+  note?: T;
+  data?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-views_select".
+ */
+export interface ContentViewsSelect<T extends boolean = true> {
+  key?: T;
+  total?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "volunteers_select".
  */
 export interface VolunteersSelect<T extends boolean = true> {
@@ -3109,6 +3354,8 @@ export interface FilesSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  elonVakolat?: T;
+  elonMuddat?: T;
   tgId?: T;
   tgName?: T;
   tgAt?: T;

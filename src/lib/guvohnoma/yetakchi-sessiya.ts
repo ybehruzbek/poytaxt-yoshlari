@@ -8,7 +8,7 @@ import { cookies } from 'next/headers'
 import { drizzle } from '@/lib/tgchat/yozish'
 import type { Officer } from '@/payload-types'
 
-import { amaldagi, yetakchiById } from './rahbar'
+import { amaldagi, amaldagiMuallif, yetakchiById } from './rahbar'
 
 /**
  * Yetakchi kabinetining sessiyasi (parol yoki Telegram tasdig‘idan keyin). Cookie’da guvohnoma kaliti emas, imzolangan yozuv turadi:
@@ -26,18 +26,25 @@ export async function sessiyaOch(m: Officer): Promise<void> {
 }
 
 
-export async function sessiyaYetakchisi(): Promise<Officer | null> {
+/** Kabinetga kirgan odam: yetakchi yoki muallif. Muallifga faqat materiallar bo‘limi ochiq */
+export async function sessiyaEgasi(): Promise<Officer | null> {
   const x = /^(\d{1,9})\.(\d{10})\.([\w-]{43})$/.exec((await cookies()).get(NOM)?.value ?? '')
   if (!x || !process.env.PAYLOAD_SECRET || Number(x[2]) * 1000 < Date.now()) return null
   const m = await yetakchiById(Number(x[1]))
-  if (!m?.certToken || !amaldagi(m)) return null
+  if (!m?.certToken || !(amaldagi(m) || amaldagiMuallif(m))) return null
   const k = imzo(m, Number(x[2]))
   return timingSafeEqual(Buffer.from(k), Buffer.from(x[3])) ? m : null
 }
 
+/** Faqat yetakchi: a’zolar, yozishmalar va boshqa hamma amal shu tekshiruvdan o‘tadi */
+export async function sessiyaYetakchisi(): Promise<Officer | null> {
+  const m = await sessiyaEgasi()
+  return m && amaldagi(m) ? m : null
+}
+
 /** Chiqish: cookie nusxasi boshqa joyda qolgan bo‘lsa ham ochilmaydi */
 export async function sessiyaYop(): Promise<void> {
-  const m = await sessiyaYetakchisi()
+  const m = await sessiyaEgasi()
   if (m) await (await drizzle()).execute(sql`UPDATE "officers" SET "kabinet_ver" = COALESCE("kabinet_ver", 0) + 1 WHERE "id" = ${m.id}`)
   ;(await cookies()).delete(NOM)
 }

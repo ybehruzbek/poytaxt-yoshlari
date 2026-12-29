@@ -1,17 +1,19 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 
 import { Bosh, Rasm, vaqt } from '@/components/yetakchi/Qism'
-import { kutayotganlar } from '@/lib/guvohnoma/rahbar'
+import { amaldagi, kutayotganlar } from '@/lib/guvohnoma/rahbar'
 import { tavsiyaKutayotganlar } from '@/lib/guvohnoma/bosqich'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
-import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { azolar, azoStat } from '@/lib/yetakchi/azolar'
 import { koordinatorlarim } from '@/lib/yetakchi/sorov'
 import { sonlar, suhbatlar } from '@/lib/yetakchi/suhbat'
 
 export default async function Umumiy(props: { params: Promise<{ locale: string }> }) {
-  const [{ locale }, y] = await Promise.all([props.params, sessiyaYetakchisi()])
+  const [{ locale }, y] = await Promise.all([props.params, sessiyaEgasi()])
   if (!y) return null
+  if (!amaldagi(y)) redirect(`/${locale}/yetakchi/materiallar`)
   const A = `/${locale}/yetakchi`
   const [st, n, xl, ml, kl, bl, yangi, ko] = await Promise.all([azoStat(y.place), sonlar(y), suhbatlar(y, 'xabar'), suhbatlar(y, 'murojaat'), kutayotganlar(y.place), tavsiyaKutayotganlar(y.place), azolar(y.place), koordinatorlarim(y)])
   const ish = [
@@ -20,6 +22,7 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
     ...kl.map((x) => ({ k: `k${x.id}`, ism: x.name, src: x.surat ? `/api/kabinet/koordinator/${x.id}` : '', t: `${x.asosiy} koordinatori bo‘lish uchun ariza`, href: `${A}/koordinatorlar`, b: 'Ko‘rib chiqish' })),
     ...bl.map((x) => ({ k: `b${x.id}`, ism: x.name, src: '', t: `“${darajaNomi(x.level)}” bosqichi uchun ariza`, href: `${A}/bosqichlar`, b: 'Ko‘rib chiqish' })),
   ]
+  if (n.material) ish.unshift({ k: 'mt', ism: 'Materiallar', src: '', t: `E’tiboringizni kutayotgan material: ${n.material}`, href: `${A}/materiallar?holat=ish`, b: 'Ochish' })
   const eng = Math.max(1, ...st.osish.map((o) => o.n))
   return (
     <>

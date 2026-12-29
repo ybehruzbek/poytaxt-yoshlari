@@ -69,6 +69,9 @@ export const Users: CollectionConfig = {
       // Rolni faqat admin o'zgartira oladi
       access: { update: ({ req: { user } }) => user?.role === 'admin' },
     },
+    // Matbuot xizmati rahbari yoki o‘rinbosari: tashkilot materiallarini e’lon qiladi va rad etadi. Muddati bo‘lsa, o‘tgach o‘zi tugaydi
+    { name: 'elonVakolat', label: 'Tashkilot materiallarini e’lon qilish vakolati', type: 'checkbox', defaultValue: false, saveToJWT: false, access: { update: ({ req: { user } }) => user?.role === 'admin' } },
+    { name: 'elonMuddat', label: 'Vakolat muddati (o‘rinbosar uchun)', type: 'date', access: { update: ({ req: { user } }) => user?.role === 'admin' } },
     // Panelni bot ichida ochish: xodimning Telegram hisobi. Faqat “Hisobim” bo‘limida, joriy parol va bot kodi bilan bog‘lanadi
     { name: 'tgId', type: 'text', unique: true, access: { update: () => false }, admin: { hidden: true } },
     { name: 'tgName', type: 'text', access: { update: () => false }, admin: { hidden: true } },

@@ -1,0 +1,265 @@
+import 'server-only'
+
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+
+import { sql } from '@payloadcms/db-postgres'
+import sharp from 'sharp'
+
+import { boshSlug } from '@/lib/boshqaruv/docs'
+import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
+import { logError } from '@/lib/log-error'
+import { slugifyUz } from '@/lib/slugify'
+import { SITE } from '@/lib/seo'
+import { botYoqilgan, tg } from '@/lib/tgchat/api'
+import { db, drizzle } from '@/lib/tgchat/yozish'
+import { yetakchiChati } from '@/lib/yetakchi/azolar'
+import type { Farq } from '@/lib/yetakchi/malumot'
+import { kabinetTugmasi } from '@/lib/yetakchi/suhbat'
+import type { OrgLog, OrgMaterial, User } from '@/payload-types'
+
+import { maqola } from './lexical'
+import { type Baho, bahoJami, type Holat, ishMuddati, MAYDON, type Mazmun, oxshashlik, type Rasm, tekshiruv, turi, type Tur, youtubeId } from './tur'
+
+export const RASM_PAPKA = path.join(process.cwd(), 'private-uploads/materiallar')
+export const HAFTALIK = 2 // e’londan tashqari
+const QULF = 30 * 60_000
+export const idOl = (x: number | { id: number } | null | undefined) => (x && typeof x === 'object' ? x.id : (x ?? null))
+
+export type Kim = { tomon: OrgLog['side']; ism: string }
+export async function jurnal(material: number, kim: Kim, act: string, note?: string, data?: Farq[]): Promise<void> {
+  await (await db()).create({ collection: 'org-logs', data: { material, side: kim.tomon, by: kim.ism, act, note: note || undefined, data: data?.length ? data : undefined }, overrideAccess: true })
+}
+export const tarix = async (material: number) => (await (await db()).find({ collection: 'org-logs', where: { material: { equals: material } }, sort: '-createdAt', limit: 200, depth: 0, pagination: false, overrideAccess: true })).docs
+
+export async function materialTop(id: number): Promise<OrgMaterial | null> {
+  return Number.isSafeInteger(id) && id > 0 ? (await db()).findByID({ collection: 'org-materials', id, depth: 1, overrideAccess: true, disableErrors: true }) : null
+}
+
+export const mazmunOl = (m: OrgMaterial): Mazmun => ({
+  title: m.title ?? '',
+  excerpt: m.excerpt ?? '',
+  body: m.body ?? '',
+  eventDate: m.eventDate ?? '',
+  eventPlace: m.eventPlace ?? '',
+  albumType: m.albumType ?? '',
+  video: m.video ?? '',
+  authorName: m.authorName ?? '',
+  photos: (m.photos ?? []).flatMap((p): Rasm[] => (idOl(p.photo) ? [{ id: idOl(p.photo)!, alt: p.alt ?? '' }] : [])),
+  rozi: !!m.rozi,
+  huquq: !!m.huquq,
+  togri: !!m.togri,
+  voyaga: !!m.voyaga,
+})
+const MATNLI = ['title', 'excerpt', 'body', 'eventDate', 'eventPlace', 'albumType', 'video', 'authorName'] as const
+export function farqOl(eski: Mazmun, yangi: Mazmun): Farq[] {
+  const r: Farq[] = MATNLI.filter((k) => eski[k] !== yangi[k]).map((k) => ({ k, t: MAYDON[k], eski: eski[k], yangi: yangi[k] }))
+  const rasm = (m: Mazmun) => m.photos.map((p) => `${p.id}:${p.alt}`).join('|')
+  if (rasm(eski) !== rasm(yangi)) r.push({ k: 'photos', t: 'Rasmlar', eski: `${eski.photos.length} ta`, yangi: `${yangi.photos.length} ta` })
+  return r
+}
+
+/** Mazmunni saqlaydi: faqat berilgan holatlarda. Shu orada holat o‘zgargan bo‘lsa — false */
+export async function mazmunSaqla(id: number, m: Mazmun, holatlar: Holat[]): Promise<boolean> {
+  const r = await (await db()).update({
+    collection: 'org-materials',
+    where: { and: [{ id: { equals: id } }, { status: { in: holatlar } }] },
+    data: { ...Object.fromEntries(MATNLI.map((k) => [k, m[k] || null])), photos: m.photos.map((p) => ({ photo: p.id, alt: p.alt })), rozi: m.rozi, huquq: m.huquq, togri: m.togri, voyaga: m.voyaga },
+    overrideAccess: true,
+  })
+  return r.docs.length > 0
+}
+
+/** Holatni bitta amal bilan almashtiradi: ikki kishi bir vaqtda qaror qilmaydi */
+export async function holatOt(id: number, dan: Holat[], ga: Holat): Promise<boolean> {
+  const r = await (await drizzle()).execute(sql`UPDATE "org_materials" SET "status" = ${ga}::"enum_org_materials_status", "updated_at" = now() WHERE "id" = ${id} AND "status"::text IN (${sql.join(dan.map((x) => sql`${x}`), sql`, `)}) RETURNING "id"`)
+  return r.rows.length > 0
+}
+
+/** Shu haftada birinchi marta yuborilgan materiallar (e’londan tashqari): dushanbadan, Toshkent vaqti */
+export async function haftadagi(place: string): Promise<number> {
+  const r = await (await drizzle()).execute(sql`SELECT count(*) n FROM "org_materials" WHERE "place" = ${place} AND "kind" <> 'elon' AND "first_sent_at" >= date_trunc('week', now() AT TIME ZONE 'Asia/Tashkent') AT TIME ZONE 'Asia/Tashkent'`)
+  return Number(r.rows[0]?.n ?? 0)
+}
+
+/** Yuborish: tekshiruv ro‘yxati serverda qayta o‘tkaziladi */
+export async function yubor(m: OrgMaterial, kim: Kim): Promise<string | null> {
+  const x = mazmunOl(m)
+  const yoq = tekshiruv(m.kind as Tur, x).find((t) => t.shart && !t.ok)
+  if (yoq) return `Yuborib bo‘lmaydi: ${yoq.t.toLocaleLowerCase('uz')}.`
+  const d = await drizzle()
+  const hozir = new Date()
+  const due = ishMuddati(hozir, turi(m.kind).soat)
+  // chegara va yuborish bitta qulf ostida: ikki oynadan birdan yuborib, chegaradan o‘tib bo‘lmaydi
+  const r = await d.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`material:${m.place}`}))`)
+    if (m.kind !== 'elon' && !m.firstSentAt && (await haftadagi(m.place)) >= HAFTALIK) return 'chegara'
+    const u = await tx.execute(sql`UPDATE "org_materials" SET "status" = 'navbatda', "ready" = false, "sent_at" = now(), "first_sent_at" = COALESCE("first_sent_at", now()), "due_at" = ${due.toISOString()}::timestamptz, "reviewer_id" = NULL, "review_at" = NULL, "updated_at" = now() WHERE "id" = ${m.id} AND "status" IN ('qoralama', 'qaytarildi') RETURNING "id"`)
+    return u.rows.length ? 'ok' : 'holat'
+  })
+  if (r === 'chegara') return `Bu hafta ${HAFTALIK} ta material yuborilgan. Keyingisini dushanbadan yuborishingiz mumkin (e’lonlar cheklanmaydi).`
+  if (r === 'holat') return 'Material shu orada yuborilgan yoki o‘zgargan. Sahifani yangilang.'
+  await jurnal(m.id, kim, m.status === 'qaytarildi' ? 'Tuzatib, qayta yubordi' : 'Tekshiruvga yubordi')
+  return null
+}
+
+export type Oxshash = { id: number; title: string; org: string; foiz: number; href: string }
+/** Oxirgi 90 kundagi yangilik va materiallar orasidan o‘xshashi: sarlavha va mazmun bo‘yicha */
+export async function oxshashlar(m: { id: number; title?: string | null; excerpt?: string | null }): Promise<Oxshash[]> {
+  if ((m.title ?? '').trim().length < 10) return []
+  const d = await drizzle()
+  const [n, o] = await Promise.all([
+    d.execute(sql`SELECT n."id", l."title", l."excerpt", n."org", n."slug" FROM "news" n JOIN "news_locales" l ON l."_parent_id" = n."id" AND l."_locale" = 'uz' WHERE n."published_at" > now() - interval '90 days' AND n."_status" = 'published' ORDER BY n."published_at" DESC LIMIT 400`),
+    d.execute(sql`SELECT "id", "title", "excerpt", "place" FROM "org_materials" WHERE "id" <> ${m.id} AND "status" IN ('navbatda', 'korilmoqda', 'rejada') AND "title" IS NOT NULL LIMIT 200`),
+  ])
+  const oz = idOl((await materialTop(m.id))?.news)
+  const ball = (t: unknown, e: unknown) => Math.max(oxshashlik(m.title!, String(t ?? '')), oxshashlik(`${m.title} ${m.excerpt ?? ''}`, `${t ?? ''} ${e ?? ''}`))
+  return [
+    ...n.rows.filter((x) => Number(x.id) !== oz).map((x) => ({ id: Number(x.id), title: String(x.title), org: String(x.org ?? 'Kengash'), foiz: ball(x.title, x.excerpt), href: `/uz/yangiliklar/${x.slug}` })),
+    ...o.rows.map((x) => ({ id: Number(x.id), title: String(x.title), org: String(x.place), foiz: ball(x.title, x.excerpt), href: `/boshqaruv/materiallar/${x.id}` })),
+  ]
+    .filter((x) => x.foiz >= 0.45)
+    .sort((a, b) => b.foiz - a.foiz)
+    .slice(0, 4)
+    .map((x) => ({ ...x, foiz: Math.round(x.foiz * 100) }))
+}
+
+/** Rasmni qayta yaratadi: joylashuv va qurilma ma’lumoti (EXIF) o‘chadi, zararli qo‘shimcha qolmaydi */
+export async function rasmTayyorla(f: File): Promise<Buffer | null> {
+  try {
+    const im = sharp(Buffer.from(await f.arrayBuffer()), { limitInputPixels: 50_000_000, failOn: 'error' })
+    const x = await im.metadata()
+    if (!['jpeg', 'png', 'webp'].includes(x.format ?? '') || Math.min(x.width ?? 0, x.height ?? 0) < 400) return null
+    return await im.rotate().resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }).webp({ quality: 86 }).toBuffer()
+  } catch {
+    return null
+  }
+}
+
+/* ---------- Matbuot xizmati ---------- */
+
+/** E’lon qilish va rad etish vakolati: administrator, matbuot xizmati rahbari yoki muddati tugamagan o‘rinbosar */
+export const elonHuquqi = (u: Pick<User, 'role' | 'elonVakolat' | 'elonMuddat'> | null | undefined) => u?.role === 'admin' || (u?.role === 'muharrir' && !!u.elonVakolat && (!u.elonMuddat || new Date(u.elonMuddat).getTime() > Date.now()))
+
+/** Muharrir materialni o‘ziga oladi. Boshqasi 30 daqiqa ichida ishlagan bo‘lsa — uning ismi qaytadi */
+export async function band(id: number, user: Pick<User, 'id'>): Promise<{ ok: boolean; kim?: string }> {
+  const r = await (await drizzle()).execute(sql`UPDATE "org_materials" SET "status" = 'korilmoqda', "reviewer_id" = ${user.id}, "review_at" = now() WHERE "id" = ${id} AND "status" IN ('navbatda', 'korilmoqda')
+    AND ("reviewer_id" IS NULL OR "reviewer_id" = ${user.id} OR "review_at" < ${new Date(Date.now() - QULF).toISOString()}::timestamptz) RETURNING "id"`)
+  if (r.rows.length) return { ok: true }
+  const m = await materialTop(id)
+  return { ok: false, kim: m?.reviewer && typeof m.reviewer === 'object' ? m.reviewer.name : undefined }
+}
+
+const kunlik = (s?: string | null) => (s ? new Date(s).toISOString() : new Date().toISOString())
+
+/** Tekshiruvdagi rasmni ochiq kutubxonaga ko‘chiradi; avval ko‘chirilgan bo‘lsa, o‘sha ishlatiladi */
+async function ochiqRasm(p: Rasm, zaxira: string): Promise<number> {
+  const payload = await db()
+  const r = await payload.findByID({ collection: 'org-photos', id: p.id, depth: 0, overrideAccess: true })
+  const alt = p.alt.trim() || zaxira
+  if (idOl(r.media) && (await payload.findByID({ collection: 'media', id: idOl(r.media)!, depth: 0, overrideAccess: true, disableErrors: true }))) {
+    await payload.update({ collection: 'media', id: idOl(r.media)!, data: { alt }, locale: 'uz', overrideAccess: true })
+    return idOl(r.media)!
+  }
+  const data = await readFile(path.join(RASM_PAPKA, path.basename(r.filename!)))
+  const f = await payload.create({ collection: 'media', data: { alt }, locale: 'uz', file: { data, mimetype: 'image/webp', name: `tashkilot-${r.filename}`, size: data.length }, overrideAccess: true })
+  await payload.update({ collection: 'org-photos', id: p.id, data: { media: f.id }, overrideAccess: true })
+  return f.id
+}
+
+/** Saytning tegishli bo‘limida yaratadi yoki yangilaydi */
+async function saytga(m: OrgMaterial): Promise<Partial<OrgMaterial>> {
+  const payload = await db()
+  const x = mazmunOl(m)
+  const o = { locale: 'uz', overrideAccess: true } as const
+  const tashkilot = { org: m.place, orgAuthor: x.authorName }
+  const rasmlar: number[] = []
+  for (const p of x.photos) rasmlar.push(await ochiqRasm(p, x.title))
+  if (m.kind === 'albom') {
+    const data = { title: x.title, date: kunlik(m.eventDate), type: (x.albumType || 'uchrashuv') as never, place: x.eventPlace, photos: rasmlar, ...tashkilot }
+    const id = idOl(m.album)
+    return { album: id ? (await payload.update({ collection: 'albums', id, data, ...o })).id : (await payload.create({ collection: 'albums', data, ...o })).id }
+  }
+  if (m.kind === 'video') {
+    const data = { title: x.title, youtubeId: youtubeId(x.video)!, short: /\/shorts\//.test(x.video), date: kunlik(m.publishedAt), type: 'reportaj' as never, ...tashkilot }
+    const id = idOl(m.videoDoc)
+    return { videoDoc: id ? (await payload.update({ collection: 'videos', id, data, ...o })).id : (await payload.create({ collection: 'videos', data, ...o })).id }
+  }
+  const data = {
+    title: x.title,
+    category: (m.kind === 'maqola' ? 'maqola' : m.kind === 'tadbir' ? 'tadbir' : 'boshlangich') as never,
+    kind: (m.kind === 'elon' ? 'elon' : m.kind === 'tadbir' ? 'tadbir' : 'yangilik') as never,
+    image: rasmlar[0],
+    imageCaption: x.photos[0]?.alt ?? '',
+    excerpt: x.excerpt,
+    content: maqola(x.body),
+    gallery: rasmlar.slice(1, 25),
+    eventDate: m.kind === 'tadbir' ? m.eventDate : null,
+    eventPlace: m.kind === 'tadbir' ? x.eventPlace : null,
+    onHome: !!m.onHome,
+    tgSend: !!m.toChannel,
+    ...tashkilot,
+    _status: 'published' as const,
+  }
+  const id = idOl(m.news)
+  if (id) return { news: (await payload.update({ collection: 'news', id, data, ...o })).id }
+  return { news: (await payload.create({ collection: 'news', data: { ...data, publishedAt: new Date().toISOString(), slug: await boshSlug(payload, 'news', slugifyUz(x.title)) }, ...o })).id }
+}
+
+/** “E’lon qilish”: bir marta bajariladi, xato bo‘lsa avvalgi holatiga qaytadi */
+export async function elonQil(id: number, kim: Kim, dan: Holat[] = ['navbatda', 'korilmoqda', 'rejada', 'olindi']): Promise<{ ok: boolean; message: string }> {
+  const oldin = await materialTop(id)
+  if (!oldin || !(await holatOt(id, dan, 'elon'))) return { ok: false, message: 'Material shu orada o‘zgargan. Sahifani yangilang.' }
+  try {
+    const payload = await db()
+    const m = (await materialTop(id))!
+    const havola = await saytga(m)
+    const n = await payload.update({ collection: 'org-materials', id, data: { ...havola, publishedAt: m.publishedAt ?? new Date().toISOString(), scheduledAt: null, decidedBy: kim.tomon === 'tizim' ? m.decidedBy : kim.ism }, depth: 1, overrideAccess: true })
+    await jurnal(id, kim, 'E’lon qildi')
+    await tashkilotga(n, `Materialingiz e’lon qilindi: “${n.title}”.${n.quality ? `\nSifat bahosi: ${n.quality} / 100.` : ''}`)
+    return { ok: true, message: 'E’lon qilindi va saytda ko‘rindi.' }
+  } catch (e) {
+    logError('material-elon', e)
+    await holatOt(id, ['elon'], oldin.status as Holat).catch(() => null)
+    return { ok: false, message: 'E’lon qilib bo‘lmadi. Qayta urinib ko‘ring.' }
+  }
+}
+
+/** Saytdan olish: yangilik qoralamaga o‘tadi, albom va video o‘chiriladi (materialning o‘zi va tarixi qoladi) */
+export async function saytdanOl(m: OrgMaterial, kim: Kim, sabab: string): Promise<boolean> {
+  if (!(await holatOt(m.id, ['elon'], 'olindi'))) return false
+  const payload = await db()
+  const o = { overrideAccess: true } as const
+  if (idOl(m.news)) await payload.update({ collection: 'news', id: idOl(m.news)!, data: { _status: 'draft' }, locale: 'uz', ...o })
+  if (idOl(m.album)) await payload.delete({ collection: 'albums', id: idOl(m.album)!, ...o })
+  if (idOl(m.videoDoc)) await payload.delete({ collection: 'videos', id: idOl(m.videoDoc)!, ...o })
+  await payload.update({ collection: 'org-materials', id: m.id, data: { album: null, videoDoc: null }, ...o })
+  await jurnal(m.id, kim, 'Saytdan oldi', sabab)
+  await tashkilotga(m, `Materialingiz saytdan olindi: “${m.title}”.\nSababi: ${sabab}`)
+  return true
+}
+
+/** Natija yetakchi va material muallifining Telegramiga boradi; tugma materialni kabinetda ochadi */
+export async function tashkilotga(m: OrgMaterial, text: string): Promise<void> {
+  if (!botYoqilgan()) return
+  try {
+    const y = await amaldagiYetakchi(m.place)
+    const a = m.createdBy && typeof m.createdBy === 'object' ? m.createdBy : null
+    const ids = new Set([y && yetakchiChati(y), a && a.place === m.place && a.muallif && !a.certRevokedAt ? idOl(a.tgChat) : null].filter((x): x is number => !!x))
+    if (!ids.size) return
+    const l = (await (await db()).find({ collection: 'tg-chats', where: { id: { in: [...ids] } }, limit: 5, depth: 0, pagination: false, overrideAccess: true })).docs
+    for (const c of l) if (!c.blocked) await tg('sendMessage', { chat_id: c.chatId, text: text.slice(0, 3500), link_preview_options: { is_disabled: true }, reply_markup: { inline_keyboard: [[kabinetTugmasi('Kabinetda ochish', `${SITE}/uz/yetakchi/materiallar/${m.id}`)]] } }).catch((e) => logError('material-xabar', e))
+  } catch (e) {
+    logError('material-xabar', e)
+  }
+}
+
+export async function bahola(id: number, b: Baho): Promise<void> {
+  await (await db()).update({ collection: 'org-materials', id, data: { scores: b, quality: bahoJami(b) }, overrideAccess: true })
+}
+
+/** Har daqiqada: vaqti kelgan materiallar e’lon qilinadi */
+export async function rejadagilar(): Promise<void> {
+  const r = await (await drizzle()).execute(sql`SELECT "id" FROM "org_materials" WHERE "status" = 'rejada' AND "scheduled_at" <= now() ORDER BY "scheduled_at" LIMIT 10`)
+  for (const x of r.rows) await elonQil(Number(x.id), { tomon: 'tizim', ism: 'Belgilangan vaqt' }, ['rejada'])
+}

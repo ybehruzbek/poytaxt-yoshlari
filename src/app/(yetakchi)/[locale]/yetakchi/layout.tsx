@@ -7,13 +7,15 @@ import { YetakchiKirish } from '@/components/guvohnoma/YetakchiKirish'
 import { TgKirish } from '@/components/yetakchi/TgKirish'
 import { Yon } from '@/components/yetakchi/Yon'
 import { isLocale } from '@/i18n/config'
-import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { amaldagi } from '@/lib/guvohnoma/rahbar'
+import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { sonlar } from '@/lib/yetakchi/suhbat'
 
 import '@/app/(frontend)/styles.css'
 import '@/app/(frontend)/buttons.css'
 import '@/app/(frontend)/azolik.css'
 import '@/components/telegram/telegram.css'
+import '@/components/material/material.css'
 import '../../yetakchi.css'
 
 const head = Montserrat({ subsets: ['latin', 'latin-ext'], weight: ['600', '700', '800'], variable: '--f-head', display: 'swap' })
@@ -26,13 +28,13 @@ export const metadata: Metadata = { title: { template: '%s — Yoshlar yetakchis
 export default async function YetakchiLayout(props: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await props.params
   if (!isLocale(locale)) notFound()
-  const y = await sessiyaYetakchisi()
+  const y = await sessiyaEgasi()
   return (
     <html lang={locale} className={`${head.variable} ${body.variable}`}>
       <body className="yk">
         {y ? (
           <div className="yk-gr">
-            <Yon asos={`/${locale}/yetakchi`} ism={`${y.lastName} ${y.firstName}`} ott={y.place} surat={y.photo ? `/api/yetakchi/koordinator/${y.id}` : ''} n={await sonlar(y)} />
+            <Yon asos={`/${locale}/yetakchi`} ism={`${y.lastName} ${y.firstName}`} ott={y.place} surat={y.photo ? `/api/yetakchi/koordinator/${y.id}` : ''} n={await sonlar(y)} muallif={!amaldagi(y)} />
             <main className="yk-m">{props.children}</main>
           </div>
         ) : (
