@@ -9,7 +9,7 @@ import { YangiliklarPage } from '@/components/yangiliklar/YangiliklarPage'
 import { type Locale, isLocale } from '@/i18n/config'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import type { News } from '@/payload-types'
-import { NEWS_CARD_SELECT, NEWS_AND_GREETINGS, saytda, toNewsCard } from '@/lib/news'
+import { NEWS_CARD_SELECT, saytda, toNewsCard } from '@/lib/news'
 import { ichkiMeta } from '@/lib/seo'
 
 import '../../../../yangiliklar.css'
@@ -55,8 +55,9 @@ export default async function TagRoute(props: Props) {
     select: NEWS_CARD_SELECT,
     sort: '-publishedAt',
     depth: 1,
-    where: { and: [saytda(), { tags: { contains: tag } }, NEWS_AND_GREETINGS] },
+    where: { and: [saytda(), { tags: { contains: tag } }] },
   })
+  // e’lon va tadbirlar ham chiqadi: ularning ostidagi teg havolasi ham shu sahifaga olib keladi
   // yangiligi yo'q teg — bo'sh sahifa emas, 404 (qidiruv tizimlari bo'sh sahifani past baholaydi)
   if (!res.docs.length) notFound()
   return (
