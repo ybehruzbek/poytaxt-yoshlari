@@ -110,9 +110,9 @@ export function BiriktirishSorovi({ kutmoqda }: { kutmoqda: boolean }) {
 
 const Ism = ({ f, i, o }: { f: string; i: string; o: string }) => (
   <>
-    <M t="Familiyasi"><input name="familiya" defaultValue={f} maxLength={50} required /></M>
-    <M t="Ismi"><input name="ism" defaultValue={i} maxLength={50} required /></M>
-    <M t="Otasining ismi"><input name="ota" defaultValue={o} maxLength={60} /></M>
+    <M t="Familiyasi"><input name="familiya" defaultValue={f} placeholder="Masalan: Aliyev" maxLength={50} required /></M>
+    <M t="Ismi"><input name="ism" defaultValue={i} placeholder="Masalan: Vali" maxLength={50} required /></M>
+    <M t="Otasining ismi"><input name="ota" defaultValue={o} placeholder="Masalan: Anvar o‘g‘li" maxLength={60} /></M>
   </>
 )
 

@@ -7,7 +7,7 @@ import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
 import { bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 import { toJoriyAlifbo } from '@/lib/alifbo'
-import { ismShakli, otaIsmi } from '@/lib/ism'
+import { ismNamuna, ismShakli, OTA_IZOH, otaIsmi } from '@/lib/ism'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { useKorsat, useQoralama, useTayyor, useXatogaOt } from '@/lib/shakl'
@@ -200,6 +200,8 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
     </label>
   )
 
+  const namuna = ismNamuna(jins ?? taxmin)
+
   if (state?.ok)
     return (
       <div className="az-result" role="status" ref={natija} tabIndex={-1}>
@@ -248,12 +250,12 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
     >
       <p className="az-form-title">A’zolikka ariza</p>
       <TelegramTasdiq key={tgSon} majburiy obuna="ariza" err={err('telegram')} onHolat={setRaqamsiz} onTasdiq={() => setState((s) => (s?.errors?.telegram ? { ...s, errors: { ...s.errors, telegram: undefined } } : s))} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi, guvohnomangiz ham shu yerga keladi. Bitta hisob bilan bir kishiga guvohnoma beriladi." />
-      {matn('lastName', 'Familiyasi', { auto: 'family-name' })}
+      {matn('lastName', 'Familiyasi', { auto: 'family-name', ph: namuna.lastName })}
       <div className="az-row">
-        {matn('firstName', 'Ismi', { auto: 'given-name' })}
-        {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', ph: 'Abdulaziz' })}
+        {matn('firstName', 'Ismi', { auto: 'given-name', ph: namuna.firstName })}
+        {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', ph: namuna.patronymic })}
       </div>
-      <p className="az-izoh">Faqat otangizning ismini yozing: “o‘g‘li” yoki “qizi” jinsingizga qarab o‘zi qo‘shiladi. Hujjatingizda “Karimovich” yoki “Karimovna” shaklida bo‘lsa, shunday yozing.</p>
+      <p className="az-izoh">{OTA_IZOH}</p>
       <SanaField err={yoshXato ?? err('birthDate')} azoYoshi={setYoshXato} />
       <JinsMaydoni taxmin={taxmin} err={taxmin ? undefined : err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} onTanla={setJins} />
       <IsmKorinishi fio={fio} jins={jins ?? taxmin} />

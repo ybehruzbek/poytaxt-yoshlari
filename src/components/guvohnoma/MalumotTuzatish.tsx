@@ -8,6 +8,7 @@ import { type Hudud, JoyMaydoni } from '@/components/azolik/Joy'
 import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import type { TahrirMalumot } from '@/lib/guvohnoma/tahrir-matn'
 import { NET_ERR, safeCall } from '@/lib/net'
+import { ismNamuna, OTA_IZOH } from '@/lib/ism'
 import { type Jins, JINS } from '@/lib/shaxs'
 
 /** `kabinet` — shaxsiy kabinetda: egasi hozirgina kirgan, Telegram qayta so‘ralmaydi. A’zo guvohnomasidagi xatoni o‘zi tuzatadi: o‘qish joyi va pochta darhol, ism va sana Kengash tasdig‘idan keyin o‘zgaradi */
@@ -35,7 +36,7 @@ export function MalumotTuzatish({ token, m, ottlar, kabinet }: { token: string; 
   const ism = (i: number, name: string, label: string) => (
     <label className="az-field">
       <span>{label}</span>
-      <input name={name} required maxLength={50} value={fio[i]} onChange={(e) => setFio(fio.map((x, k) => (k === i ? e.target.value : x)))} />
+      <input name={name} required maxLength={50} placeholder={Object.values(ismNamuna((jins || null) as Jins | null))[i]} value={fio[i]} onChange={(e) => setFio(fio.map((x, k) => (k === i ? e.target.value : x)))} />
     </label>
   )
   return (
@@ -63,6 +64,7 @@ export function MalumotTuzatish({ token, m, ottlar, kabinet }: { token: string; 
         {ism(1, 'firstName', 'Ismi')}
         {ism(2, 'patronymic', 'Otasining ismi')}
       </div>
+      <p className="az-izoh">{OTA_IZOH}</p>
       <IsmKorinishi fio={fio} jins={(jins || null) as Jins | null} />
       <div className="az-row">
         <label className="az-field">

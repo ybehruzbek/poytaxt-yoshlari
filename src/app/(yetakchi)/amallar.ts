@@ -12,7 +12,8 @@ import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
-import { ismShakli } from '@/lib/ism'
+import { ismShakli, otaIsmi } from '@/lib/ism'
+import { isJins } from '@/lib/shaxs'
 import { logError } from '@/lib/log-error'
 import { qulfdaYangila } from '@/lib/qulf'
 import { rateLimited } from '@/lib/rate-limit'
@@ -159,19 +160,21 @@ export async function sahifaSora(): Promise<R> {
 }
 
 const bir = (s: string) => s.replace(/\s+/g, ' ').trim()
-function ismOl(fd: FormData): { familiya: string; ism: string; ota: string } | R {
+function ismOl(fd: FormData, jins: string | null | undefined): { familiya: string; ism: string; ota: string } | R {
   const [familiya, ism, ota] = ['familiya', 'ism', 'ota'].map((k) => ismShakli(ismJoriy(satr(fd.get(k), 60))))
   if (!ISM.test(familiya)) return xato('Familiyani lotin yozuvida kiriting.', 'familiya')
   if (!ISM.test(ism)) return xato('Ismni lotin yozuvida kiriting.', 'ism')
-  if (ota && !ISM.test(ota)) return xato('Otasining ismini lotin yozuvida kiriting.', 'ota')
-  return { familiya, ism, ota }
+  if (!ota) return { familiya, ism, ota }
+  const t = otaIsmi(ota, isJins(jins) ? jins : null) // “o‘g‘li” yoki “qizi” yozilmagan bo‘lsa, qo‘shiladi
+  if (!ISM.test(t.nom)) return xato('Otasining ismini lotin yozuvida kiriting.', 'ota')
+  return t.xato ? xato(t.xato, 'ota') : { familiya, ism, ota: t.nom }
 }
 const farq = (l: [string, string, string | null | undefined, string][]): Farq[] => l.filter(([, , a, b]) => bir(a ?? '') !== bir(b)).map(([k, t, a, b]) => ({ k, t, eski: a ?? '', yangi: b }))
 
 /** Guvohnomada yozilgan ma’lumot (ism yoki OTT): Kengash tasdig‘iga yuboriladi */
 export async function ismSora(fd: FormData): Promise<R> {
   return amal('yetakchi-tahrir', async (y) => {
-    const i = ismOl(fd)
+    const i = ismOl(fd, y.gender)
     if ('ok' in i) return i
     const place = satr(fd.get('ott'), 200)
     if (!(await kengashOttlari()).includes(place)) return xato('Oliy ta’lim tashkilotini ro‘yxatdan tanlang.', 'ott')
@@ -189,7 +192,7 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
   return amal('yetakchi-tahrir', async (y) => {
     const o = await koordinatorTop(y, id)
     if (!o) return xato('Koordinator topilmadi.')
-    const i = ismOl(fd)
+    const i = ismOl(fd, o.gender)
     if ('ok' in i) return i
     const course = satr(fd.get('kurs'), 80)
     const major = toJoriyAlifbo(bir(satr(fd.get('talim'), 100)))

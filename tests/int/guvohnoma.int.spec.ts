@@ -340,6 +340,9 @@ describe('arizadagi ism va joy', () => {
   it('otasining ismiga qo‘shimcha bir marta qo‘shiladi', () => {
     for (const x of ['Karim', 'Karim o‘g‘li', 'karim ogli', "KARIM O'G'LI", 'Karimo‘g‘li', 'Karim ugli', 'Karim o‘g‘li o‘g‘li']) expect(otaIsmi(x, 'erkak')).toEqual({ nom: 'Karim o‘g‘li' })
     for (const x of ['Karim', 'Karim Qizi', 'Karimqizi', 'karim kizi']) expect(otaIsmi(x, 'ayol')).toEqual({ nom: 'Karim qizi' })
+    // qo‘shimchani odam o‘zi yozsa ham, ikki marta chiqmaydi
+    for (const x of ['Abdulaziz', 'Abdulaziz o‘g‘li', 'abdulaziz o`g`li', 'Abdulaziz ogli', 'ABDULAZIZ UGLI', 'Abdulaziz  o‘g‘li ', 'Abdulaziz o‘g‘li o‘g‘li']) expect(otaIsmi(x, 'erkak')).toEqual({ nom: 'Abdulaziz o‘g‘li' })
+    expect(otaIsmi(otaIsmi('Abdulaziz', 'erkak').nom, 'erkak').nom).toBe('Abdulaziz o‘g‘li')
     expect(otaIsmi('Karimovich', 'erkak').nom).toBe('Karimovich')
     expect(otaIsmi('Baxtiyar uli', 'erkak').nom).toBe('Baxtiyar uli')
     for (const [x, j] of [['Karim qizi', 'erkak'], ['Karimovna', 'erkak'], ['Karimov', 'erkak'], ['o‘g‘li', 'erkak']] as const) expect(otaIsmi(x, j).xato).toBeTruthy()

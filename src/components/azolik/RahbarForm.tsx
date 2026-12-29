@@ -9,6 +9,7 @@ import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { useKorsat, useQoralama, useTayyor, useXatogaOt } from '@/lib/shakl'
+import { ismNamuna, OTA_IZOH } from '@/lib/ism'
 import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 
 import { Xatolar } from '@/components/site/Xatolar'
@@ -57,6 +58,8 @@ export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohn
     quti(name, label, <input name={name} type={o.type ?? 'text'} autoComplete={o.auto} maxLength={o.max ?? 50} placeholder={o.ph} onBlur={o.type === 'tel' ? (e) => { e.target.value = telefonKorinish(e.target.value) } : undefined} aria-invalid={err(name) ? true : undefined} />, o.majburiy !== false, o.izoh)
   const tozala = (f: OfficerField) => setState((x) => (x?.errors?.[f] ? { ...x, errors: { ...x.errors, [f]: undefined } } : x))
 
+  const namuna = ismNamuna(jins ?? taxmin)
+
   if (state?.ok)
     return (
       <div className="az-result" role="status" ref={natija} tabIndex={-1}>
@@ -103,11 +106,12 @@ export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohn
       <p className="az-form-title">Guvohnoma uchun ariza</p>
       <TelegramTasdiq key={tgSon} majburiy obuna="ariza" err={err('telegram')} izoh="Telegram hisobingiz va telefon raqamingiz tasdiqlanadi. Ariza natijasi va guvohnomangiz ham Telegramga keladi." />
       <FaoliyatTuri post={post} setPost={setPost} err={err} tozala={tozala} />
-      {matn('lastName', 'Familiyasi', { auto: 'family-name' })}
+      {matn('lastName', 'Familiyasi', { auto: 'family-name', ph: namuna.lastName })}
       <div className="az-row">
-        {matn('firstName', 'Ismi', { auto: 'given-name' })}
-        {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', ph: 'Abdulaziz' })}
+        {matn('firstName', 'Ismi', { auto: 'given-name', ph: namuna.firstName })}
+        {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', ph: namuna.patronymic })}
       </div>
+      <p className="az-izoh">{OTA_IZOH}</p>
       <JinsMaydoni taxmin={taxmin} err={taxmin ? undefined : err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} onTanla={setJins} />
       <IsmKorinishi fio={fio} jins={jins ?? taxmin} />
       {quti(

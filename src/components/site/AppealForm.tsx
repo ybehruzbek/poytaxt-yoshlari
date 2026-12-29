@@ -104,7 +104,7 @@ export function AppealForm() {
 
       <label className="cb-field">
         <span>Familiya, ism, otasining ismi <i aria-hidden="true">*</i></span>
-        <input name="name" autoComplete="name" required maxLength={120} {...field('name')} />
+        <input name="name" autoComplete="name" required maxLength={120} placeholder="Masalan: Aliyev Vali Anvar o‘g‘li" {...field('name')} />
         {errEl('name')}
       </label>
       <div className={raqamsiz ? undefined : 'cb-row'}>

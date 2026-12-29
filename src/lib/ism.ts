@@ -26,6 +26,13 @@ const RUSCHA = /(?:(ovich|evich|ich)|(ovna|evna|ichna))$/i
 /** qoraqalpoq va ozarbayjoncha shakllar o‘z holicha qoladi */
 const OZGACHA = /\s(uli|oglu)$/i
 
+/** Shakllardagi namuna: qaysi maydonga nima yozilishi ko‘rinib tursin. Jinsi ma’lum bo‘lsa, shunga mos */
+export const ismNamuna = (j: Jins | null) =>
+  j === 'ayol'
+    ? { lastName: 'Masalan: Aliyeva', firstName: 'Masalan: Lola', patronymic: 'Masalan: Anvar qizi' }
+    : { lastName: 'Masalan: Aliyev', firstName: 'Masalan: Vali', patronymic: 'Masalan: Anvar o‘g‘li' }
+export const OTA_IZOH = 'Otangizning ismini “o‘g‘li” yoki “qizi” bilan yozing, masalan: “Anvar o‘g‘li” yoki “Anvar qizi”. Hujjatingizda “Karimovich” yoki “Karimovna” shaklida bo‘lsa, shunday yozing.'
+
 export type OtaIsmi = { nom: string; xato?: string }
 
 /**
