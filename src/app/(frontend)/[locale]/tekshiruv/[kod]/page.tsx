@@ -44,7 +44,7 @@ export default async function TekshiruvRoute(props: { params: Promise<{ locale: 
                 ['Tasdiqlangan soatlari', `${jamiSoat(h.m.hours)} soat`],
               ] as [string, string][])
             : ([
-              ['Lavozimi', lavozim(h.m.post).t],
+              ['Faoliyat turi', lavozim(h.m.post).t],
               ['Oliy ta’lim tashkiloti', toJoriyAlifbo(h.m.place)],
               ...(h.m.unit ? [[lavozim(h.m.post).maydon, toJoriyAlifbo(h.m.unit)]] : []),
             ] as [string, string][])),

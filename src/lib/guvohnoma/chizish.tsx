@@ -12,7 +12,7 @@ import type { Membership, Officer, Volunteer } from '@/payload-types'
 
 import { type Daraja, FUQAROLIK, isDaraja } from './daraja'
 import type { Hujjat } from './hujjat'
-import { lavozim } from './lavozim'
+import { lavozim, shablonKaliti } from './lavozim'
 import { nuqtali } from './muddat'
 import { a4Pdf, kartaPdf } from './pdf'
 import { qrKod } from './qr'
@@ -185,7 +185,7 @@ async function rahbarOld(m: Officer, Z = EKRAN): Promise<Buffer> {
     </Varaq>,
     Z,
   )
-  return sharp(shablon('rahbar', m.post, Z))
+  return sharp(shablon('rahbar', shablonKaliti(m.post), Z))
     .composite([...(surat ? [{ input: surat, left: Math.round(jS.x * Z), top: Math.round(jS.y * Z) }] : []), { input: matn }])
     .png({ compressionLevel: 1 })
     .toBuffer()
@@ -238,7 +238,7 @@ async function orqa({ tur, m }: Hujjat, Z = EKRAN): Promise<Buffer> {
     </Varaq>,
     Z,
   )
-  return sharp(tur === 'azo' ? shablon('orqa', darajasi(m), Z) : tur === 'volontyor' ? shablon('volorqa', volDarajasi(m), Z) : shablon('rahbarorqa', m.post, Z))
+  return sharp(tur === 'azo' ? shablon('orqa', darajasi(m), Z) : tur === 'volontyor' ? shablon('volorqa', volDarajasi(m), Z) : shablon('rahbarorqa', shablonKaliti(m.post), Z))
     .composite([...(tur === 'volontyor' ? [] : [{ input: qrRasm(m.certCode ?? '', Math.round(j.qr.w * Z)), left: Math.round(j.qr.x * Z), top: Math.round(j.qr.y * Z) }]), { input: matn }])
     .png({ compressionLevel: 1 })
     .toBuffer()
@@ -246,7 +246,7 @@ async function orqa({ tur, m }: Hujjat, Z = EKRAN): Promise<Buffer> {
 
 /** Stori plakati, 1080 × 1920: guvohnomaning old tomoni o‘zgarishsiz markazda */
 async function plakat(h0: Hujjat): Promise<Buffer> {
-  const [tur, nom] = h0.tur === 'azo' ? ['plakat', darajasi(h0.m)] : h0.tur === 'volontyor' ? ['volplakat', volDarajasi(h0.m)] : ['rahbarplakat', h0.m.post]
+  const [tur, nom] = h0.tur === 'azo' ? ['plakat', darajasi(h0.m)] : h0.tur === 'volontyor' ? ['volplakat', volDarajasi(h0.m)] : ['rahbarplakat', shablonKaliti(h0.m.post)]
   const j = J[tur].karta
   const w = Math.round(j.w)
   const h = Math.round(j.h)

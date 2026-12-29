@@ -27,7 +27,7 @@ export async function BoshlangichPage({ crumbs, base, locale = 'uz' }: { crumbs:
               <dd>{LED}</dd>
             </div>
             <div>
-              <dt>Yetakchi lavozimi vakant</dt>
+              <dt>Yetakchi saylanmagan</dt>
               <dd>{OTMS.length - LED}</dd>
             </div>
           </dl>

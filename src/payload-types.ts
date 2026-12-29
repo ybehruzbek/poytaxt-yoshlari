@@ -1375,7 +1375,7 @@ export interface Officer {
   id: number;
   status: 'yangi' | 'tavsiya' | 'qabul' | 'rad';
   leaderReview?: ('ha' | 'yoq') | null;
-  post: 'yetakchi' | 'fakultet' | 'yonalish' | 'hududiy';
+  post: 'yetakchi' | 'fakultet' | 'yonalish' | 'fakyonalish' | 'hududiy';
   name: string;
   lastName: string;
   firstName: string;
@@ -1387,6 +1387,11 @@ export interface Officer {
   place: string;
   unit?: string | null;
   appointedAt: string;
+  direction?: string | null;
+  faculty?: string | null;
+  major?: string | null;
+  course?: string | null;
+  publish?: boolean | null;
   photo?: (number | null) | MembershipPhoto;
   tgChat?: (number | null) | TgChat;
   certNo?: string | null;
@@ -2601,6 +2606,11 @@ export interface OfficersSelect<T extends boolean = true> {
   place?: T;
   unit?: T;
   appointedAt?: T;
+  direction?: T;
+  faculty?: T;
+  major?: T;
+  course?: T;
+  publish?: T;
   photo?: T;
   tgChat?: T;
   certNo?: T;

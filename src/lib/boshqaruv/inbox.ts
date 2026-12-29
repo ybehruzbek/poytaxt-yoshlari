@@ -3,6 +3,7 @@ import 'server-only'
 import type { Where } from 'payload'
 
 import { type Daraja, darajaNomi, FUQAROLIK, guvohnomaHolati, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
+import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
 import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { getVolDirs } from '@/lib/cms/imkoniyatlar'
 import { isVolDaraja, type Soat, type VolDaraja, yetishmaydi } from '@/lib/guvohnoma/volontyor-daraja'
@@ -275,7 +276,9 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         ...(o.gender ? [{ t: 'Jinsi', v: jinsNomi(o.gender) }] : []),
         ...(o.citizenship ? [{ t: 'Fuqaroligi', v: FUQAROLIK.find((f) => f.v === o.citizenship)?.t ?? '' }] : []),
         { t: 'Oliy ta’lim tashkiloti', v: o.place },
-        ...(o.unit ? [{ t: L.maydon, v: o.unit }] : []),
+        { t: 'Faoliyat turi', v: toliqNom(o) },
+        ...(o.course ? [{ t: 'Kursi', v: o.course }] : []),
+        ...(o.major ? [{ t: 'Ta’lim yo‘nalishi', v: o.major }] : []),
         { t: L.sana, v: nuqtali(o.appointedAt) },
         ...(o.leaderReview ? [{ t: 'OTT yetakchisining javobi', v: o.leaderReview === 'ha' ? 'Tasdiqladi' : 'Rad etdi' }] : []),
         ...(o.certNo ? [{ t: 'Amal qilish muddati', v: nuqtali(o.certValidUntil) }] : []),

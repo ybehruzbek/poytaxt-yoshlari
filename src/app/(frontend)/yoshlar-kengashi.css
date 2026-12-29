@@ -1,0 +1,325 @@
+/* OTT boshlang‘ich tashkiloti tuzilmasi: yetakchi bosh qismda, yo‘nalish koordinatorlari uning ustiga chiqib turgan panelda, tagida fakultetlar */
+.yk-bosh {
+  position: relative;
+  padding: 150px 0 0;
+  background: var(--soft);
+  overflow: clip;
+}
+.yk-y {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+  gap: 32px;
+  align-items: start;
+  min-height: 560px;
+}
+.yk-bosh.is-yolgiz .yk-y {
+  min-height: 0;
+}
+.yk-bosh.is-yolgiz .yk-ym {
+  padding-bottom: 48px;
+}
+.yk-bosh.is-yolgiz .yk-ys {
+  object-fit: cover;
+  height: 480px;
+}
+/* pastdagi joy: panel shu qismning ustiga chiqib turadi, uzun ism uning ostida qolmasin */
+.yk-ym {
+  padding: 40px 0 124px;
+}
+.yk-ym p {
+  margin: 0;
+}
+.yk-ym h1 {
+  font: 700 18px/1.4 var(--f-head);
+  color: var(--navy);
+}
+.yk-ym .yk-lav {
+  width: fit-content;
+  margin-top: 20px;
+  padding: 9px 22px;
+  border-radius: var(--r-pill);
+  background: var(--yellow);
+  color: #532822;
+  font-size: 16px;
+  font-weight: 600;
+}
+.yk-ym h2 {
+  margin: 18px 0 16px;
+  font: 800 clamp(32px, 4.3vw, 58px) / 1.1 var(--f-head);
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.yk-ym h2 span {
+  display: block;
+}
+.yk-ott {
+  max-width: 40ch;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--navy);
+}
+.yk-ym .yk-yi {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.yk-yi span {
+  display: block;
+}
+.yk-ys {
+  display: block;
+  width: 100%;
+  align-self: end;
+  height: 540px;
+  margin-top: 12px;
+  object-fit: contain;
+  object-position: top;
+  mix-blend-mode: multiply;
+}
+.yk-ym .yk-t {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.yk-t a {
+  padding: 8px 18px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+  transition: background var(--dur-fast);
+}
+.yk-t a:hover {
+  background: var(--yellow);
+}
+
+/* yo‘nalish koordinatorlari */
+.yk-yon {
+  position: relative;
+  z-index: 1;
+  margin-top: -92px;
+  padding-bottom: 56px;
+}
+.yk-panel {
+  padding: 32px 34px 36px;
+  border-radius: 36px;
+  background: var(--bg);
+  box-shadow: 0 22px 60px rgba(83, 40, 34, 0.13);
+}
+.yk-panel > h2,
+.yk .yk-sec .h2 {
+  margin: 0 0 24px;
+  font: 800 clamp(20px, 2vw, 26px) / 1.25 var(--f-head);
+  color: var(--navy);
+  text-wrap: balance;
+}
+.yk-g {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 26px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.yk-k {
+  min-width: 0;
+}
+.yk-s {
+  overflow: hidden;
+  aspect-ratio: 5/6;
+  border-radius: 50% 50% 20px 20px / 41.7% 41.7% 20px 20px; /* tepasi to‘liq yarim doira */
+  background: var(--r, #f4e6da);
+}
+.yk-s :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.yk-s img {
+  padding-top: 8%;
+}
+.yk-s svg {
+  padding-top: 14%;
+  fill: color-mix(in srgb, #532822 20%, transparent);
+}
+.yk-s[data-rang='sariq'] {
+  --r: #ffd25a;
+}
+.yk-s[data-rang='yashil'] {
+  --r: #b4dac7;
+}
+.yk-s[data-rang='archa'] {
+  --r: #8ac7aa;
+}
+.yk-s[data-rang='olov'] {
+  --r: #ffbea0;
+}
+.yk-s[data-rang='kok'] {
+  --r: #b0d5ff;
+}
+.yk-s[data-rang='pushti'] {
+  --r: #ffb9be;
+}
+.yk-s[data-rang='kulrang'] {
+  --r: #e3dedb;
+}
+.yk-k h3 {
+  margin: 13px 0 5px;
+  font: 800 16.5px/1.2 var(--f-head);
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+.yk-k h3 span {
+  display: block;
+}
+.yk-k p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* fakultetlar */
+.yk-sec {
+  padding-top: 0;
+}
+.yk-fk {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.yk-fk.is-bitta {
+  grid-template-columns: minmax(0, 1fr);
+}
+.yk-f {
+  border-radius: var(--r-thumb);
+  background: var(--soft);
+}
+.yk-f summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 26px;
+  cursor: pointer;
+  list-style: none;
+}
+.yk-f summary::-webkit-details-marker {
+  display: none;
+}
+.yk-f summary h3 {
+  margin: 0;
+  font: 800 19px/1.3 var(--f-head);
+  color: var(--navy);
+}
+.yk-f summary span {
+  flex: none;
+  font-size: 15px;
+  color: var(--muted);
+}
+.yk-f summary span::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 3px 3px 12px;
+  border: solid var(--navy);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.yk-f[open] summary span::after {
+  margin-bottom: -2px;
+  transform: rotate(225deg);
+}
+.yk-f summary:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+  border-radius: var(--r-thumb);
+}
+.yk-f .yk-g {
+  --n: 3;
+  padding: 0 26px 28px;
+}
+.is-bitta .yk-g {
+  --n: 6;
+}
+.yk-f .yk-s {
+  aspect-ratio: 1/1.05;
+  border-radius: 20px;
+}
+
+@media (max-width: 1100px) {
+  .yk-y {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    min-height: 480px;
+  }
+  .yk-ys {
+    height: 460px;
+  }
+  .yk-panel .yk-g,
+  .is-bitta .yk-g {
+    --n: 4 !important;
+  }
+}
+@media (max-width: 860px) {
+  .yk-fk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .yk-bosh {
+    padding-top: 118px;
+  }
+  .yk-y,
+  .yk-bosh.is-yolgiz .yk-y {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-height: 0;
+  }
+  .yk-ym,
+  .yk-bosh.is-yolgiz .yk-ym {
+    padding: 20px 0 0;
+  }
+  .yk-ym h1 {
+    font-size: 16px;
+  }
+  .yk-ym .yk-lav {
+    margin-top: 14px;
+    font-size: 15px;
+  }
+  .yk-ott {
+    font-size: 16.5px;
+  }
+  .yk-ys {
+    height: 390px;
+  }
+  .yk-yon {
+    margin-top: -64px;
+    padding-bottom: 36px;
+  }
+  .yk-panel {
+    padding: 24px 18px 26px;
+    border-radius: 28px;
+  }
+  .yk-panel .yk-g,
+  .is-bitta .yk-g,
+  .yk-f .yk-g {
+    --n: 2 !important;
+    gap: 22px 12px;
+  }
+  .yk-f summary {
+    padding: 18px;
+  }
+  .yk-f summary h3 {
+    font-size: 17px;
+  }
+  .yk-f .yk-g {
+    padding: 0 18px 22px;
+  }
+}

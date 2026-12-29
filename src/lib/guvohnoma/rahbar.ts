@@ -4,7 +4,6 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { getOtts } from '@/lib/cms/biz'
-import { getFaoliyat } from '@/lib/cms/faoliyat'
 import type { Officer } from '@/payload-types'
 
 import { guvohnomaHolati } from './daraja'
@@ -16,9 +15,6 @@ const db = () => getPayload({ config })
 
 /** Kengash qamrovidagi OTTlar (boshqaruv panelidagi ro‘yxat): yetakchi va koordinator arizasida bir xil nom tanlanadi */
 export const kengashOttlari = async () => [...new Set((await getOtts()).map((o) => o.otm))].sort((a, b) => a.localeCompare(b, 'uz'))
-/** Koordinatorlar uchun faoliyat yo‘nalishlari */
-export const yonalishlar = async () => (await getFaoliyat('uz')).directions.map((d) => d.short)
-
 /** OTTning amaldagi guvohnomaga ega yoshlar yetakchisi */
 export async function amaldagiYetakchi(place: string): Promise<Officer | null> {
   const r = await (await db()).find({

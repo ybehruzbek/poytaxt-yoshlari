@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { More } from '@/components/site/MoreBtn'
 import { IC } from '@/components/hududiy/team'
 
 import { type Leader, type Otm, TYPE_LABEL } from './data'
@@ -64,9 +65,12 @@ export function LeaderPage({ o, crumbs, list, prev, next }: P) {
               </span>
               <h1 className="ld-name">{L.name}</h1>
               <dl className="ld-facts">
-                <Field t="Lavozimi / kursi" v={L.role} />
+                <Field t="Kursi yoki ish joyi" v={L.role} />
                 <Field t="Mutaxassisligi" v={L.spec} />
               </dl>
+              <Link href={`${list}/${L.slug}/yoshlar-kengashi`} className="more-btn">
+                <More>Boshlang‘ich tashkilot bilan tanishish</More>
+              </Link>
             </div>
           </article>
 

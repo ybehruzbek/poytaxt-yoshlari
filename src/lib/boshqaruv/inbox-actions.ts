@@ -163,6 +163,7 @@ export async function deleteInboxItem(slug: string, id: number): Promise<R> {
         await guvohnomaOchir(tgChat, certNo)
         await xabarBer(tgChat, `${certNo}-raqamli guvohnomangiz bekor qilindi. Savolingiz bo‘lsa, shu yerga yozing.`)
       })
+    if (kind.slug === 'officers') revalidatePath('/(frontend)/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/[slug]/yoshlar-kengashi', 'page')
     refresh()
     return { ok: true, message: 'O‘chirildi' }
   } catch {

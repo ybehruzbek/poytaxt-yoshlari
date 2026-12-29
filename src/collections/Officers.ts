@@ -63,7 +63,7 @@ export const Officers: CollectionConfig = {
             { label: 'Rad etdi', value: 'yoq' },
           ],
         },
-        { name: 'post', label: 'Lavozimi', type: 'select', required: true, options: LAVOZIMLAR.map((l) => ({ label: l.t, value: l.v })) },
+        { name: 'post', label: 'Faoliyat turi', type: 'select', required: true, options: LAVOZIMLAR.map((l) => ({ label: l.t, value: l.v })) },
         { name: 'name', label: 'Familiya, ism, otasining ismi', type: 'text', required: true },
         {
           type: 'row',
@@ -91,6 +91,11 @@ export const Officers: CollectionConfig = {
         { name: 'unit', label: 'Fakulteti, yo‘nalishi yoki hududiy guruhi', type: 'text' },
         // “YYYY-MM-DD” satri: vaqt mintaqasi sababli kun siljimasin
         { name: 'appointedAt', label: 'Saylangan sana', type: 'text', required: true, maxLength: 10 },
+        { name: 'direction', label: 'Yo‘nalishi', type: 'text' },
+        { name: 'faculty', label: 'Fakulteti', type: 'text' },
+        { name: 'major', label: 'Ta’lim yo‘nalishi', type: 'text' },
+        { name: 'course', label: 'Kursi', type: 'text' },
+        { name: 'publish', label: 'Yoshlar kengashi sahifasida ko‘rsatish', type: 'checkbox', defaultValue: false },
         { name: 'photo', label: 'Surat', type: 'upload', relationTo: 'membership-photos' },
         { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
         {

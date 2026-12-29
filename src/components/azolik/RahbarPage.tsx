@@ -3,19 +3,20 @@ import Image from 'next/image'
 import type { ReactNode } from 'react'
 
 import { LAVOZIMLAR } from '@/lib/guvohnoma/lavozim'
-import { kengashOttlari, yonalishlar } from '@/lib/guvohnoma/rahbar'
+import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 
 import { RahbarForm } from './RahbarForm'
 
 const TARTIB = [
-  { t: 'Ariza yuborish', d: 'Lavozim, oliy ta’lim tashkiloti va saylangan sana ko‘rsatiladi, 3×4 surat yuklanadi.' },
+  { t: 'Ariza yuborish', d: 'Faoliyat turi, oliy ta’lim tashkiloti va saylangan sana ko‘rsatiladi, 3×4 surat yuklanadi. Koordinatorlar ta’lim yo‘nalishi va kursini ham kiritadi.' },
   { t: 'Yoshlar yetakchisining tasdig‘i', d: 'Fakultet va yo‘nalish koordinatorining arizasini avval oliy ta’lim tashkilotining yoshlar yetakchisi ko‘rib chiqadi.' },
   { t: 'Kengash qarori', d: 'Kengash ma’lumotlarni tekshiradi va guvohnomani rasmiylashtiradi.' },
   { t: 'Guvohnomani olish', d: 'Tayyor guvohnoma shaxsiy sahifada ochiladi, uni yuklab olish va chop etish mumkin. Haqiqiyligi QR kod orqali tekshiriladi.' },
+  { t: 'Boshlang‘ich tashkilot sahifasi', d: 'Fakultet va yo‘nalish koordinatorlari guvohnoma berilgach, oliy ta’lim tashkilotining yoshlar kengashi sahifasida ko‘rsatiladi.' },
 ]
 
 export async function RahbarPage({ L, crumbs }: { L: (h: string) => string; crumbs: ReactNode }) {
-  const [ottlar, yon] = await Promise.all([kengashOttlari(), yonalishlar()])
+  const ottlar = await kengashOttlari()
   return (
     <div className="az">
       <header className="pg-head">
@@ -41,7 +42,7 @@ export async function RahbarPage({ L, crumbs }: { L: (h: string) => string; crum
             </ol>
           </div>
           <div className="az-f">
-            <RahbarForm ottlar={ottlar} yonalishlar={yon} guvohnomaHref={L('/guvohnoma')} />
+            <RahbarForm ottlar={ottlar} guvohnomaHref={L('/guvohnoma')} />
           </div>
         </div>
       </section>
@@ -49,7 +50,7 @@ export async function RahbarPage({ L, crumbs }: { L: (h: string) => string; crum
         <div className="wrap">
           <h2 className="h2">Guvohnoma turlari</h2>
           <ul className="az-bosq">
-            {LAVOZIMLAR.map((l) => (
+            {LAVOZIMLAR.filter((l) => l.v !== 'fakyonalish').map((l) => (
               <li key={l.v}>
                 <Image src={`/img/guvohnoma/${l.v}.webp`} alt={`${l.t} guvohnomasi namunasi`} width={1000} height={631} sizes="(max-width: 760px) 92vw, 560px" />
                 <h3>{l.t}</h3>

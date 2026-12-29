@@ -11,7 +11,8 @@ import type { Tugma } from './stori'
 import { kalitYop } from './yop'
 
 export const db = () => getPayload({ config })
-export const drizzle = async () => ((await db()).db as unknown as { drizzle: { execute: (q: unknown) => Promise<{ rows: Record<string, unknown>[] }> } }).drizzle
+export type Tx = { execute: (q: unknown) => Promise<{ rows: Record<string, unknown>[] }> }
+export const drizzle = async () => ((await db()).db as unknown as { drizzle: Tx & { transaction: <T>(f: (tx: Tx) => Promise<T>) => Promise<T> } }).drizzle
 
 type Kind = NonNullable<TgMessage['fileKind']>
 type Yozuv = { dir: 'in' | 'out' | 'tizim'; text?: string; fileId?: string; fileName?: string; fileKind?: Kind; by?: string; key?: string }
