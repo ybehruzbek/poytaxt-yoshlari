@@ -16,6 +16,7 @@ const HAMMASI: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
   { y: '/murojaatlar', t: 'Murojaatlar', b: 'murojaatlar', n: 'murojaat' },
   { y: '/elon', t: 'E’lon yuborish', b: 'elon' },
   { y: '/koordinatorlar', t: 'Koordinatorlar', b: 'koordinatorlar', n: 'koordinator' },
+  { y: '/sahifa', t: 'Sahifa ko‘rinishi', b: 'malumotlarim' },
   { y: '/bosqichlar', t: 'Bosqich arizalari', b: 'ariza', n: 'bosqich' },
   { y: '/malumotlarim', t: 'Ma’lumotlarim', b: 'malumotlarim' },
   { y: '/sozlamalar', t: 'Sozlamalar', b: 'sozlamalar' },

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import type { Rahbar } from '@/lib/boshqaruv/inbox'
-import { bekorQil, kabinetKorsat, kabinetParol, radEt, tasdiqla } from '@/lib/boshqaruv/officer-actions'
+import { bekorQil, kabinetKorsat, kabinetParol, radEt, sahifaSuratiOlib, tasdiqla } from '@/lib/boshqaruv/officer-actions'
 import type { Kirish } from '@/lib/guvohnoma/kabinet'
 import { HOLAT } from '@/lib/guvohnoma/daraja'
 import { vakolatOxiri } from '@/lib/guvohnoma/muddat'
@@ -129,6 +129,21 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, radBoldi }: P) {
               </div>
             </>
           )}
+        </div>
+      )}
+
+      {r.sahifaSurati && (
+        <div className="ix__guv-bosh">
+          {/* eslint-disable-next-line @next/next/no-img-element -- maxfiy fayl, faqat xodim sessiyasi bilan ochiladi */}
+          <img src={r.sahifaSurati} alt="Yoshlar kengashi sahifasidagi surat" width={84} height={112} />
+          <div>
+            <p>Yetakchi yoshlar kengashi sahifasiga shu suratni qo‘ygan.</p>
+            {isAdmin && (
+              <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => bajar(() => sahifaSuratiOlib(id))}>
+                Olib tashlash
+              </button>
+            )}
+          </div>
         </div>
       )}
 

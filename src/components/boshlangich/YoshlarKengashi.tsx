@@ -72,7 +72,7 @@ export function YoshlarKengashi({ o, t, crumbs, yangiliklar, asos }: { o: Otm; t
                 </p>
               )}
             </div>
-            <img className="yk-ys" src={L.img} alt={L.name} width={520} height={693} />
+            <img className={L.img.includes('yetakchi-kabinet-') ? 'yk-ys is-ramka' : 'yk-ys'} src={L.img} alt={L.name} width={520} height={693} />
           </div>
         </div>
       </header>

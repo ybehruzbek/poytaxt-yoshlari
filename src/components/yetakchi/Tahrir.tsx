@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { type FormEvent, type ReactNode, useState, useTransition } from 'react'
 
-import { ismSora, koordinatorChiqar, koordinatorSaqla, sahifaSaqla, sahifaSora, sahifaSurati } from '@/app/(yetakchi)/amallar'
+import { ismSora, koordinatorChiqar, koordinatorSaqla, sahifaSaqla, sahifaSora } from '@/app/(yetakchi)/amallar'
 import { muallifQil } from '@/app/(yetakchi)/material-amallar'
 import { NET_ERR, safeCall } from '@/lib/net'
 import type { SaytMalumot } from '@/lib/yetakchi/malumot'
@@ -71,29 +71,6 @@ export function SahifaForma({ m }: { m: SaytMalumot }) {
         {xabar}
       </div>
     </form>
-  )
-}
-
-export function SuratForma({ src }: { src: string }) {
-  const { pending, bajar, xabar } = useAmal()
-  return (
-    <div className="yk-surat">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src ? <img src={src} alt="Saytdagi suratingiz" /> : <span>Surat yo‘q</span>}
-      <label className="yk-t is-oq is-kich">
-        {pending ? 'Yuklanmoqda…' : 'Suratni almashtirish'}
-        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={pending} onChange={(e) => {
-          const f = e.target.files?.[0]
-          e.target.value = ''
-          if (!f) return
-          const fd = new FormData()
-          fd.set('surat', f)
-          bajar(() => sahifaSurati(fd))
-        }} />
-      </label>
-      <small>Oq fonda, yuz aniq ko‘ringan surat. JPG, PNG yoki WEBP, 8 MB gacha.</small>
-      {xabar}
-    </div>
   )
 }
 

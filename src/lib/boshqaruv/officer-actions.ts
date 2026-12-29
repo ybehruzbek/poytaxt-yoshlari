@@ -111,6 +111,18 @@ export async function radEt(id: number, sababIn: string): Promise<R> {
   return { ok: true, message: 'Ariza rad etildi' }
 }
 
+/** Yetakchi sahifaga qo‘ygan suratni olib tashlash: saytda yana guvohnomadagi rasmiy surat chiqadi */
+export async function sahifaSuratiOlib(id: number): Promise<R> {
+  const user = await getUser()
+  if (user?.role !== 'admin') return RUXSAT
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  const r = await (await drizzle()).execute(sql`UPDATE "officers" o SET "page_photo_id" = NULL, "updated_at" = now() FROM (SELECT "id", "page_photo_id" FROM "officers" WHERE "id" = ${id} FOR UPDATE) e WHERE o."id" = e."id" AND e."page_photo_id" IS NOT NULL RETURNING e."page_photo_id" AS eski`)
+  if (!r.rows.length) return { ok: false, message: 'Bu yerda almashtirilgan surat yo‘q.' }
+  await (await getPayloadClient()).delete({ collection: 'membership-photos', id: Number(r.rows[0].eski), overrideAccess: true }).catch((e) => logError('surat', e))
+  refresh()
+  return { ok: true, message: 'Surat olib tashlandi. Saytda rasmiy surat ko‘rinadi.' }
+}
+
 /** Guvohnomani bekor qilish yoki tiklash: QR tekshiruvida darhol ko‘rinadi */
 export async function bekorQil(id: number, bekor: boolean): Promise<R> {
   const user = await getUser()

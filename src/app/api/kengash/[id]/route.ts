@@ -21,11 +21,13 @@ export async function GET(_: Request, ctx: { params: Promise<{ id: string }> }) 
   if (navbatTola()) return xato(503)
   try {
     const o = await (await getPayload({ config })).findByID({ collection: 'officers', id, depth: 1, overrideAccess: true, disableErrors: true })
-    const f = o && saytda(o) && o.photo && typeof o.photo === 'object' ? o.photo.filename : null
+    // yetakchi sahifa uchun ijodiy surat qo‘ygan bo‘lsa, shu chiqadi; guvohnomadagi surat o‘zgarmaydi
+    const s = o && saytda(o) ? (o.pagePhoto ?? o.photo) : null
+    const f = s && typeof s === 'object' ? s.filename : null
     if (!f) return xato(404)
     const fayl = path.join(SURATLAR, path.basename(f))
     // surat o‘z foni bilan chiqadi: foni olinsa, soch atrofida dog‘ va devor qoldig‘i qolar edi
-    const b = await navbatda(() => sharp(fayl).rotate().resize(480, 640, { fit: 'cover', position: 'top' }).webp({ quality: 84 }).toBuffer())
+    const b = await navbatda(() => sharp(fayl).rotate().resize(600, 800, { fit: 'cover', position: 'top' }).webp({ quality: 84 }).toBuffer())
     return new Response(new Uint8Array(b), { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=600' } })
   } catch (e) {
     logError('kengash-surat', e)

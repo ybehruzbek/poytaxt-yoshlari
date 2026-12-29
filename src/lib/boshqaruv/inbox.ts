@@ -63,6 +63,7 @@ export type Rahbar = {
   sahifa: string | null // shaxsiy havola faqat administratorga beriladi
   tekshiruv: string
   surat: string | null
+  sahifaSurati: string | null // yetakchi qo‘ygan ijodiy surat
   sana: string
   sanaNomi: string
   birlik: string // xodim ko‘rib turgan yo‘nalish yoki fakultet: tasdiqda shu o‘zgarmagani tekshiriladi
@@ -293,6 +294,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         sahifa: isAdmin ? `/uz/guvohnoma/${o.certToken}` : null,
         tekshiruv: `/uz/tekshiruv/${o.certCode}`,
         surat: o.photo && typeof o.photo === 'object' ? ((o.photo as MembershipPhoto).url ?? null) : null,
+        sahifaSurati: o.pagePhoto && typeof o.pagePhoto === 'object' ? (o.pagePhoto.url ?? null) : null,
         sana: o.appointedAt,
         sanaNomi: L.sana,
         birlik: o.unit ?? '',

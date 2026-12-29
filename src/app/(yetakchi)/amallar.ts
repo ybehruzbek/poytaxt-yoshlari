@@ -22,6 +22,7 @@ import { db } from '@/lib/tgchat/yozish'
 import { azoTop } from '@/lib/yetakchi/azolar'
 import { ELON_MAX, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
 import { type Farq, farqlar, sahifam, saytSaqla, saytSurati, saytTekshir } from '@/lib/yetakchi/malumot'
+import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
 import { jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
 import { holatQoy, kengashga, MATN_MAX, suhbatTop, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
 import type { Officer } from '@/payload-types'
@@ -138,15 +139,56 @@ async function suratOl(fd: FormData): Promise<{ surat: Buffer } | R> {
   return 'xato' in r ? xato(r.xato) : r
 }
 
-export async function sahifaSurati(fd: FormData): Promise<R> {
+/** Yoshlar kengashi sahifasidagi ijodiy surat: o‘ziniki — OTT yozuvida, koordinatorniki — alohida maydonda. Guvohnomadagi surat o‘zgarmaydi */
+export async function sahifadaSurat(id: number, fd: FormData): Promise<R> {
   return amal('yetakchi-tahrir', async (y) => {
-    const s = await sahifam(y)
-    if (!s?.ozimniki) return xato('Saytdagi sahifa hali Sizga biriktirilmagan.')
-    const r = await suratOl(fd)
-    if (!('surat' in r)) return r
-    await saytSurati(s.ottId, y.name, r.surat, yangiKod().toLowerCase())
-    await jurnal(y, y, 'sahifa', [{ k: 'surat', t: 'Saytdagi surat', eski: '', yangi: 'Yangi surat qo‘yildi' }])
-    return { ok: true, message: 'Surat almashtirildi.' }
+    const f = fd.get('surat')
+    if (!(f instanceof File) || !f.size) return xato('Suratni tanlang.')
+    if (f.size > SURAT_MAX) return xato('Surat hajmi 8 MB dan oshmasin.')
+    const s = id === y.id ? await sahifam(y) : null
+    const o = id === y.id ? null : await koordinatorTop(y, id)
+    if (id === y.id && !s?.ozimniki) return xato('Saytdagi sahifa hali Sizga biriktirilmagan.')
+    if (id !== y.id && !o?.publish) return xato(o ? 'Koordinator saytda ko‘rsatishga rozilik bermagan.' : 'Koordinator topilmadi.')
+    if (suratNavbatiTola()) return xato('Hozir band. Bir daqiqadan keyin qayta urinib ko‘ring.')
+    const r = await navbatda(() => sahifaSuratiTayyorla(f), true)
+    if ('xato' in r) return xato(r.xato)
+    const yozuv: Farq[] = [{ k: 'surat', t: 'Saytdagi surat', eski: '', yangi: 'Yangi surat qo‘yildi' }]
+    if (s) {
+      await saytSurati(s.ottId, y.name, r.surat, yangiKod().toLowerCase())
+      await jurnal(y, y, 'sahifa', yozuv)
+    } else if (o) {
+      const payload = await db()
+      const yangi = (await payload.create({ collection: 'membership-photos', data: {}, file: { data: r.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: r.surat.length }, overrideAccess: true })).id
+      if (!(await koordinatorSurati(o, yangi))) {
+        await payload.delete({ collection: 'membership-photos', id: yangi, overrideAccess: true }).catch(() => null)
+        return xato('Koordinator guvohnomasi shu orada o‘zgardi. Sahifani yangilang.')
+      }
+      await jurnal(y, o, 'koordinator', yozuv)
+      if (typeof o.tgChat === 'number') {
+        const chat = o.tgChat
+        after(() => xabarBer(chat, `Yoshlar yetakchingiz ${y.name} yoshlar kengashi sahifasidagi suratingizni almashtirdi. Guvohnomangizdagi surat o‘zgarmadi.\n\nRozi bo‘lmasangiz, shu yerga yozing.`))
+      }
+    }
+    revalidatePath(KENGASH, 'page')
+    return { ok: true, message: 'Surat saytga qo‘yildi.' }
+  })
+}
+
+/** Koordinatorning sahifadagi suratini almashtiradi (`null` — guvohnomadagisiga qaytaradi), eskisini o‘chiradi */
+async function koordinatorSurati(o: Officer, yangi: number | null): Promise<boolean> {
+  const ok = await qulfdaYangila('officers', o.id, { pagePhoto: yangi }, sql`"status" = 'qabul' AND "cert_revoked_at" IS NULL AND "publish"`)
+  if (ok && typeof o.pagePhoto === 'number') await (await db()).delete({ collection: 'membership-photos', id: o.pagePhoto, overrideAccess: true }).catch(() => null)
+  return ok
+}
+
+export async function sahifaSuratiQaytar(id: number): Promise<R> {
+  return amal('yetakchi-tahrir', async (y) => {
+    const o = await koordinatorTop(y, id)
+    if (!o?.pagePhoto) return xato('Bu yerda almashtirilgan surat yo‘q.')
+    if (!(await koordinatorSurati(o, null))) return xato('Koordinator guvohnomasi shu orada o‘zgardi. Sahifani yangilang.')
+    await jurnal(y, o, 'koordinator', [{ k: 'surat', t: 'Saytdagi surat', eski: '', yangi: 'Rasmiy suratga qaytarildi' }])
+    revalidatePath(KENGASH, 'page')
+    return { ok: true, message: 'Rasmiy surat qaytarildi.' }
   })
 }
 

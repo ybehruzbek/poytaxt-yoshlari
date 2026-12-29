@@ -35,7 +35,7 @@ export const Officers: CollectionConfig = {
     update: () => false, // faqat panel amallari (lib/boshqaruv/officer-actions.ts)
     delete: ({ req: { user } }) => user?.role === 'admin',
   },
-  hooks: { afterDelete: [faylOchir('membership-photos', 'photo')] },
+  hooks: { afterDelete: [faylOchir('membership-photos', 'photo'), faylOchir('membership-photos', 'pagePhoto')] },
   fields: [
     ...(
       [
@@ -97,6 +97,7 @@ export const Officers: CollectionConfig = {
         { name: 'course', label: 'Kursi', type: 'text' },
         { name: 'publish', label: 'Yoshlar kengashi sahifasida ko‘rsatish', type: 'checkbox', defaultValue: false },
         { name: 'photo', label: 'Surat', type: 'upload', relationTo: 'membership-photos' },
+        { name: 'pagePhoto', label: 'Yoshlar kengashi sahifasidagi surat', type: 'upload', relationTo: 'membership-photos' },
         { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
         {
           type: 'row',

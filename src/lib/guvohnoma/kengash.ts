@@ -17,12 +17,15 @@ export type YoshlarKengashi = { yonalishlar: Azo[]; fakultetlar: { nom: string; 
 /** Saytda ko‘rsatiladigan yozuv: roziligi bor va guvohnomasi amalda */
 export const saytda = (o: Officer) => o.post !== 'yetakchi' && !!o.publish && o.status === 'qabul' && !!o.certNo && guvohnomaHolati(o, bugunSana()) === 'haqiqiy'
 
+/** Surat almashganda manzili ham o‘zgaradi: brauzerda eskisi qolib ketmaydi */
+const rasmId = (x: Officer['photo']) => (x && typeof x === 'object' ? x.id : x)
+
 const azo = (o: Officer): Azo => ({
   id: o.id,
   ism: o.name,
   nom: qisqaNom(o),
   izoh: [o.course, talimNomi(o.major, o.course)].filter(Boolean).join('\n'),
-  surat: o.photo ? `/api/kengash/${o.id}` : null,
+  surat: o.pagePhoto || o.photo ? `/api/kengash/${o.id}?v=${rasmId(o.pagePhoto ?? o.photo)}` : null,
   sana: nuqtali(o.appointedAt),
   tarmoq: [],
 })

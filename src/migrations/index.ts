@@ -29,6 +29,7 @@ import * as migration_20261228_125623_audit_tuzatishlari from './20261228_125623
 import * as migration_20261228_125700_audit_matnlari from './20261228_125700_audit_matnlari';
 import * as migration_20261230_010000_yetakchi_kabineti from './20261230_010000_yetakchi_kabineti';
 import * as migration_20261230_020000_rahbar_raqamlari from './20261230_020000_rahbar_raqamlari';
+import * as migration_20261230_030000_sahifa_surati from './20261230_030000_sahifa_surati';
 import * as migration_20261229_224500_nizomiy_ganjaviy from './20261229_224500_nizomiy_ganjaviy';
 import * as migration_20261230_000000_tuzilma from './20261230_000000_tuzilma';
 
@@ -197,5 +198,10 @@ export const migrations = [
     up: migration_20261230_020000_rahbar_raqamlari.up,
     down: migration_20261230_020000_rahbar_raqamlari.down,
     name: '20261230_020000_rahbar_raqamlari',
+  },
+  {
+    up: migration_20261230_030000_sahifa_surati.up,
+    down: migration_20261230_030000_sahifa_surati.down,
+    name: '20261230_030000_sahifa_surati',
   },
 ];
