@@ -43,23 +43,27 @@ function Name3({ n, className }: { n: string; className: string }) {
   )
 }
 
-/** Yetakçili OTT kartasi — butun karta yetakçi sahifasiga olib boradi */
+/** Yetakçili OTT kartasi — butun karta yetakçi sahifasiga, pastdagi havola yoshlar kengashi tarkibiga olib boradi */
 function Lead({ o, base, i }: { o: Otm; base: string; i: number }) {
   const L = o.leader!
   // keyin yuklangan kartalar ekranga kirganda köterilib çiqadi (BtList dagi kuzatuvçi)
   return (
-    <Link href={`${base}/${L.slug}`} className={i >= STEP ? 'bt-card bt-late' : 'bt-card'}>
+    <article className={i >= STEP ? 'bt-card is-lead bt-late' : 'bt-card is-lead'}>
       <div className="bt-txt">
         <span className="bt-otm" title={o.otm}>
           {o.otm}
         </span>
         <Name3 n={L.name} className="bt-name" />
-        <span className="more-btn">
+        {/* birinchi havola butun kartani qoplaydi, ikkinchisi uning ustida turadi */}
+        <Link href={`${base}/${L.slug}`} className="more-btn bt-link" aria-label={`Batafsil: ${L.name}`}>
           <More />
-        </span>
+        </Link>
+        <Link href={`${base}/${L.slug}/yoshlar-kengashi`} className="bt-yk" prefetch={false}>
+          Yoshlar kengashi bilan tanishish
+        </Link>
       </div>
       <img className="bt-ph" src={L.img} alt={L.name} loading="lazy" />
-    </Link>
+    </article>
   )
 }
 
@@ -70,8 +74,7 @@ function Vac({ o }: { o: Otm }) {
       <div className="bt-txt">
         <span className="bt-type">{TYPE_LABEL[o.type]}</span>
         <h3 className="bt-vac-otm">{o.otm}</h3>
-        <span className="bt-badge">Vakant</span>
-        <p className="bt-role">Yoshlar yetakchisi lavozimi bo‘sh</p>
+        <p className="bt-role">Yoshlar yetakchisi saylanmagan</p>
       </div>
       <Ghost className="bt-ghost" />
     </article>
@@ -188,7 +191,7 @@ export function BtList({ otms, base }: { otms: Otm[]; base: string }) {
       {!more && vac.length > 0 && (
         <>
           <h2 className="bt-vac-h">
-            Yetakchi lavozimi vakant bo‘lgan oliy ta’lim tashkilotlari <span>{vac.length}</span>
+            Yoshlar yetakchisi saylanmagan oliy ta’lim tashkilotlari <span>{vac.length}</span>
           </h2>
           <div className="bt-grid">
             {vac.map((o) => (

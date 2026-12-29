@@ -63,7 +63,7 @@ export const Officers: CollectionConfig = {
             { label: 'Rad etdi', value: 'yoq' },
           ],
         },
-        { name: 'post', label: 'Lavozimi', type: 'select', required: true, options: LAVOZIMLAR.map((l) => ({ label: l.t, value: l.v })) },
+        { name: 'post', label: 'Faoliyat turi', type: 'select', required: true, options: LAVOZIMLAR.map((l) => ({ label: l.t, value: l.v })) },
         { name: 'name', label: 'Familiya, ism, otasining ismi', type: 'text', required: true },
         {
           type: 'row',
@@ -91,6 +91,11 @@ export const Officers: CollectionConfig = {
         { name: 'unit', label: 'Fakulteti, yo‘nalishi yoki hududiy guruhi', type: 'text' },
         // “YYYY-MM-DD” satri: vaqt mintaqasi sababli kun siljimasin
         { name: 'appointedAt', label: 'Saylangan yoki tayinlangan sana', type: 'text', required: true, maxLength: 10 },
+        { name: 'direction', label: 'Yo‘nalishi', type: 'text' },
+        { name: 'faculty', label: 'Fakulteti', type: 'text' },
+        { name: 'major', label: 'Ta’lim yo‘nalishi', type: 'text' },
+        { name: 'course', label: 'Kursi', type: 'text' },
+        { name: 'publish', label: 'Yoshlar kengashi sahifasida ko‘rsatish', type: 'checkbox', defaultValue: false },
         { name: 'photo', label: 'Surat', type: 'upload', relationTo: 'membership-photos' },
         { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
         {
@@ -105,6 +110,13 @@ export const Officers: CollectionConfig = {
         // kalit egasi yetakchi nomidan koordinatorlarga javob bera oladi — operatorga ko‘rsatilmaydi
         { name: 'certToken', type: 'text', unique: true, access: { read: admin }, admin: { hidden: true } },
         { name: 'certCode', type: 'text', unique: true, admin: { hidden: true } },
+        // yetakchi kabineti: parolning scrypt xeshi hech bir API orqali o‘qilmaydi
+        { name: 'kabinetHash', type: 'text', access: { read: () => false }, admin: { hidden: true } },
+        { name: 'kabinetSecret', type: 'text', access: { read: () => false }, admin: { hidden: true } }, // parol, shifrlangan (lib/maxfiy.ts)
+        { name: 'kabinetOzi', type: 'checkbox', defaultValue: false, admin: { hidden: true } }, // parolni yetakchining o‘zi qo‘ygan
+        { name: 'kabinetXato', type: 'number', defaultValue: 0, admin: { hidden: true } }, // oxirgi sutkadagi xato urinishlar
+        { name: 'kabinetXatoAt', type: 'date', admin: { hidden: true } },
+        { name: 'kabinetAt', type: 'date', admin: { hidden: true } },
       ] as Field[]
     ).map(qulf),
     { name: 'note', label: 'Ichki izoh (faqat xodimlar uchun)', type: 'textarea' },

@@ -3,7 +3,8 @@
 import { type ReactNode, useId, useMemo, useRef, useState, useTransition } from 'react'
 
 import { type OfficerField, type OfficerState, submitOfficer } from '@/app/(frontend)/actions/officer'
-import { FAKULTET_MAX, GURUHLAR, type Lavozim, LAVOZIMLAR, lavozim } from '@/lib/guvohnoma/lavozim'
+import { KURSLAR } from '@/lib/guvohnoma/kengash-nomi'
+import { type Lavozim, lavozim } from '@/lib/guvohnoma/lavozim'
 import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
@@ -13,14 +14,15 @@ import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 import { obunaYozuvi, TelegramTasdiq } from '../telegram/TelegramTasdiq'
 import { IsmKorinishi, SanaField, SuratField } from './Client'
 import { JinsMaydoni } from './Joy'
+import { FaoliyatTuri } from './FaoliyatTuri'
 import { Qidiruv } from './Qidiruv'
 
 const YIL = new Date().getFullYear()
 const YILLAR = [YIL, YIL - 1, YIL - 2, YIL - 3]
 
 /** Yoshlar yetakchisi va koordinator guvohnomasiga ariza */
-export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: string[]; yonalishlar: string[]; guvohnomaHref: string }) {
-  const [post, setPost] = useState<Lavozim>('yetakchi')
+export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohnomaHref: string }) {
+  const [post, setPost] = useState<Lavozim | ''>('')
   const [state, setState] = useState<OfficerState | null>(null)
   const [pending, start] = useTransition()
   const [xatolik, setXatolik] = useState(0)
@@ -30,6 +32,7 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
   const form = useRef<HTMLFormElement>(null)
   const err = (f: OfficerField) => state?.errors?.[f]
   const L = lavozim(post)
+  const koordinator = !!post && post !== 'yetakchi'
   const joyId = useId()
   const joylar = useMemo(() => ottlar.map((v) => ({ v })), [ottlar])
 
@@ -37,34 +40,21 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
   const tayyor = useTayyor()
   const natija = useKorsat<HTMLDivElement>(state?.ok)
   useXatogaOt(form, xatolik)
-  const tozala = useQoralama(form, 'rahbar', ['lastName', 'firstName', 'patronymic', 'phone', 'email'])
+  const qoralamaTozala = useQoralama(form, 'rahbar', ['lastName', 'firstName', 'patronymic', 'phone', 'email'])
 
-  const quti = (name: OfficerField, label: string, ich: ReactNode, majburiy = true) => (
+  const quti = (name: OfficerField, label: string, ich: ReactNode, majburiy = true, izoh?: string) => (
     <label className="az-field">
       <span>
         {label} {majburiy && <i aria-hidden="true">*</i>}
       </span>
       {ich}
+      {izoh && <small className="az-izoh">{izoh}</small>}
       {err(name) && <small className="az-err">{err(name)}</small>}
     </label>
   )
-  const matn = (name: OfficerField, label: string, o: { majburiy?: boolean; auto?: string; type?: string; max?: number; ph?: string } = {}) =>
-    quti(name, label, <input name={name} type={o.type ?? 'text'} autoComplete={o.auto} maxLength={o.max ?? 50} placeholder={o.ph} onBlur={o.type === 'tel' ? (e) => { e.target.value = telefonKorinish(e.target.value) } : undefined} aria-invalid={err(name) ? true : undefined} />, o.majburiy !== false)
-  const tanlov = (name: OfficerField, label: string, l: readonly string[]) =>
-    quti(
-      name,
-      label,
-      <select key={post} name={name} defaultValue="" aria-invalid={err(name) ? true : undefined}>
-        <option value="" disabled>
-          Tanlang
-        </option>
-        {l.map((x) => (
-          <option key={x} value={x}>
-            {x}
-          </option>
-        ))}
-      </select>,
-    )
+  const matn = (name: OfficerField, label: string, o: { majburiy?: boolean; auto?: string; type?: string; max?: number; ph?: string; izoh?: string } = {}) =>
+    quti(name, label, <input name={name} type={o.type ?? 'text'} autoComplete={o.auto} maxLength={o.max ?? 50} placeholder={o.ph} onBlur={o.type === 'tel' ? (e) => { e.target.value = telefonKorinish(e.target.value) } : undefined} aria-invalid={err(name) ? true : undefined} />, o.majburiy !== false, o.izoh)
+  const tozala = (f: OfficerField) => setState((x) => (x?.errors?.[f] ? { ...x, errors: { ...x.errors, [f]: undefined } } : x))
 
   if (state?.ok)
     return (
@@ -100,7 +90,7 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
         start(async () => {
           const r = await safeCall(() => submitOfficer(fd), { ok: false, message: NET_ERR })
           setState(r)
-          if (r.ok) tozala()
+          if (r.ok) qoralamaTozala()
           if (r.errors?.telegram && fd.get('tgToken') && !obunaYozuvi(r.errors.telegram)) setTgSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
           if (!r.ok) setXatolik((n) => n + 1)
           // to‘liq yuklash bilan o‘tiladi: shaxsiy havola statistika hisoblagichiga tushmaydi (CfBeacon)
@@ -111,17 +101,7 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
     >
       <p className="az-form-title">Guvohnoma uchun ariza</p>
       <TelegramTasdiq key={tgSon} majburiy obuna="ariza" err={err('telegram')} izoh="Telegram hisobingiz va telefon raqamingiz tasdiqlanadi. Ariza natijasi va guvohnomangiz ham Telegramga keladi." />
-      {quti(
-        'post',
-        'Faoliyat turi',
-        <select name="post" value={post} onChange={(e) => setPost(e.target.value as Lavozim)} aria-invalid={err('post') ? true : undefined}>
-          {LAVOZIMLAR.map((l) => (
-            <option key={l.v} value={l.v}>
-              {l.t}
-            </option>
-          ))}
-        </select>,
-      )}
+      <FaoliyatTuri post={post} setPost={setPost} err={err} tozala={tozala} />
       {matn('lastName', 'Familiyasi', { auto: 'family-name' })}
       <div className="az-row">
         {matn('firstName', 'Ismi', { auto: 'given-name' })}
@@ -155,27 +135,30 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
         />
         {err('place') && <small className="az-err">{err('place')}</small>}
       </div>
-      {post === 'fakultet' && matn('unit', L.maydon, { max: FAKULTET_MAX, ph: 'Dasturiy injiniring' })}
-      {post === 'yonalish' && (
-        <div className="az-field" data-maydon="unit">
-          <label htmlFor={`${joyId}-y`}>
-            <span>
-              {L.maydon} <i aria-hidden="true">*</i>
-            </span>
-          </label>
-          <Qidiruv
-            id={`${joyId}-y`}
-            name="unit"
-            variantlar={yonalishlar.map((v) => ({ v }))}
-            belgi="Tanlang yoki nomini yozing"
-            xato={!!err('unit')}
-            onTanla={() => state?.errors?.unit && setState({ ...state, errors: { ...state.errors, unit: undefined } })}
-          />
-          {err('unit') && <small className="az-err">{err('unit')}</small>}
+      {koordinator && (
+        <div className="az-row">
+          {matn('major', 'Ta’lim yo‘nalishi', { max: 100, ph: 'Menejment', izoh: 'Nomini qisqartirmasdan, “yo‘nalishi” so‘zisiz to‘liq va to‘g‘ri yozing.' })}
+          {quti(
+            'course',
+            'Kursi',
+            <select name="course" defaultValue="" aria-invalid={err('course') ? true : undefined}>
+              <option value="" disabled>
+                Tanlang
+              </option>
+              {KURSLAR.map((g) => (
+                <optgroup key={g.t} label={g.t}>
+                  {g.l.map((k) => (
+                    <option key={k} value={k}>
+                      {k.replace(' talabasi', '')}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>,
+          )}
         </div>
       )}
-      {post === 'hududiy' && tanlov('unit', L.maydon, GURUHLAR)}
-      <SanaField name="appointedAt" label={L.sana} yillar={YILLAR} err={err('appointedAt')} />
+      <SanaField name="appointedAt" label={post ? L.sana : 'Saylangan yoki tayinlangan sana'} yillar={YILLAR} err={err('appointedAt')} />
       <div className="az-row">
         {matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
         {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}
@@ -183,8 +166,8 @@ export function RahbarForm({ ottlar, yonalishlar, guvohnomaHref }: { ottlar: str
       <SuratField majburiy err={err('photo')} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="az-hp" aria-hidden="true" />
       <label className="az-check">
-        <input type="checkbox" name="consent" aria-invalid={err('consent') ? true : undefined} />
-        <span>Shaxsiy ma’lumotlarimning lavozimni tasdiqlash va guvohnoma berish maqsadida qayta ishlanishiga roziman.</span>
+        <input key={String(koordinator)} type="checkbox" name="consent" aria-invalid={err('consent') ? true : undefined} />
+        <span>Shaxsiy ma’lumotlarimning faoliyat turimni tasdiqlash va guvohnoma berish maqsadida qayta ishlanishiga{koordinator && ', ismim, suratim, faoliyat turim, kursim va ta’lim yo‘nalishim saytdagi yoshlar kengashi sahifasida ko‘rsatilishiga'} roziman.</span>
       </label>
       {err('consent') && <small className="az-err">{err('consent')}</small>}
       {state && !state.ok && (!state.errors || Object.values(state.errors).some(Boolean)) && (

@@ -10,7 +10,8 @@ import { yuqoriBosqichlar } from '@/lib/guvohnoma/bosqich'
 import { darajaNomi, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
-import { amaldagiYetakchi, yetakchiKaliti } from '@/lib/guvohnoma/rahbar'
+import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
+import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
@@ -66,7 +67,7 @@ export async function bosqichAriza(token: string, fd: FormData): Promise<R> {
     })
     after(async () => {
       if (typeof m.tgChat === 'number') await xabarBer(m.tgChat, `“${darajaNomi(level)}” bosqichiga arizangiz qabul qilindi. ${yetakchi ? 'Uni avval oliy ta’lim tashkilotingizning yoshlar yetakchisi, so‘ng Kengash ko‘rib chiqadi.' : 'Uni Kengash ko‘rib chiqadi.'} Natija shu yerga keladi.`)
-      if (typeof yetakchi?.tgChat === 'number') await xabarBer(yetakchi.tgChat, `“${darajaNomi(level)}” bosqichiga yangi ariza: ${m.name}. Tavsiyangiz kerak.`, [{ text: 'Ko‘rib chiqish', url: `${SITE}/uz/guvohnoma/${yetakchi.certToken}#bosqichlar` }])
+      if (typeof yetakchi?.tgChat === 'number') await xabarBer(yetakchi.tgChat, `“${darajaNomi(level)}” bosqichiga yangi ariza: ${m.name}. Tavsiyangiz kerak.`, [{ text: 'Ko‘rib chiqish', url: `${SITE}/uz/yetakchi?bolim=bosqichlar` }])
     })
     return { ok: true, message: 'Arizangiz qabul qilindi.' }
   } catch (e) {
@@ -80,12 +81,12 @@ export async function bosqichAriza(token: string, fd: FormData): Promise<R> {
 }
 
 /** OTT yetakchisining tavsiyasi. Yakuniy qarorni Kengash qabul qiladi, shuning uchun ikkala javobda ham ariza Kengashga o‘tadi. */
-export async function bosqichTavsiya(token: string, id: number, ha: boolean, izohIn: string): Promise<R> {
-  if (typeof token !== 'string' || !Number.isSafeInteger(id) || typeof ha !== 'boolean' || typeof izohIn !== 'string') return xato('Noto‘g‘ri so‘rov.')
+export async function bosqichTavsiya(id: number, ha: boolean, izohIn: string): Promise<R> {
+  if (!Number.isSafeInteger(id) || typeof ha !== 'boolean' || typeof izohIn !== 'string') return xato('Noto‘g‘ri so‘rov.')
   const izoh = izohIn.trim().slice(0, 500)
   if (!ha && izoh.length < 5) return xato('Tavsiya bermaslik sababini yozing.')
   try {
-    const y = await yetakchiKaliti(token)
+    const y = await sessiyaYetakchisi()
     if (!y) return xato('Bu amal faqat amaldagi yoshlar yetakchisiga ruxsat etilgan.')
     const r = await (await drizzle()).execute(sql`UPDATE "level_requests" SET "status" = 'yangi', "leader_review" = ${ha ? 'ha' : 'yoq'}::"enum_level_requests_leader_review", "leader_note" = ${izoh || null}, "updated_at" = now()
       WHERE "id" = ${id} AND "status" = 'tavsiya' AND "place" = ${y.place} RETURNING "id"`)

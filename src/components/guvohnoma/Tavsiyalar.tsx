@@ -9,14 +9,14 @@ import { NET_ERR, safeCall } from '@/lib/net'
 type Ariza = { id: number; name: string; bosqich: string; text: string; files: { n: number; nom: string }[] }
 
 /** Yetakchi o‘z OTTidagi a’zoning bosqich arizasiga tavsiya beradi yoki bermaydi */
-export function Tavsiyalar({ token, arizalar }: { token: string; arizalar: Ariza[] }) {
+export function Tavsiyalar({ arizalar }: { arizalar: Ariza[] }) {
   const router = useRouter()
   const [izoh, setIzoh] = useState<Record<number, string>>({})
   const [xabar, setXabar] = useState<{ t: string; ok: boolean } | null>(null)
   const [pending, start] = useTransition()
   const javob = (id: number, ha: boolean) =>
     start(async () => {
-      const r = await safeCall(() => bosqichTavsiya(token, id, ha, izoh[id] ?? ''), { ok: false, message: NET_ERR })
+      const r = await safeCall(() => bosqichTavsiya(id, ha, izoh[id] ?? ''), { ok: false, message: NET_ERR })
       setXabar({ t: r.message, ok: r.ok })
       if (r.ok) router.refresh()
     })
@@ -44,7 +44,7 @@ export function Tavsiyalar({ token, arizalar }: { token: string; arizalar: Ariza
                   <p>
                     Dalillar:{' '}
                     {a.files.map((f) => (
-                      <a key={f.n} href={`/api/guvohnoma/${token}/ariza/${a.id}/${f.n}`} target="_blank" rel="noopener noreferrer">
+                      <a key={f.n} href={`/api/kabinet/ariza/${a.id}/${f.n}`} target="_blank" rel="noopener noreferrer">
                         {f.nom}
                       </a>
                     ))}

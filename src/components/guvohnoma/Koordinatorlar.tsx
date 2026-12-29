@@ -6,50 +6,78 @@ import { useState, useTransition } from 'react'
 import { koordinatorJavob } from '@/app/(frontend)/actions/officer'
 import { NET_ERR, safeCall } from '@/lib/net'
 
-type Ariza = { id: number; name: string; lavozim: string }
+import { KoordinatorKarta, type KoordinatorMalumot } from './KoordinatorKarta'
+
+type Ariza = KoordinatorMalumot & { id: number; kurs: string; talim: string; telefon: string; sana: string; surat: boolean }
 
 /** Yetakchi o‘z tashkilotidagi koordinatorlarning arizasini tasdiqlaydi yoki rad etadi */
-export function Koordinatorlar({ token, arizalar }: { token: string; arizalar: Ariza[] }) {
+export function Koordinatorlar({ arizalar }: { arizalar: Ariza[] }) {
   const router = useRouter()
   const [xabar, setXabar] = useState<{ t: string; ok: boolean } | null>(null)
+  const [rad, setRad] = useState<number | null>(null)
+  const [band, setBand] = useState<number | null>(null)
   const [pending, start] = useTransition()
-  const javob = (id: number, ha: boolean) =>
+  const javob = (id: number, ha: boolean) => {
+    setBand(id)
     start(async () => {
-      const r = await safeCall(() => koordinatorJavob(token, id, ha), { ok: false, message: NET_ERR })
+      const r = await safeCall(() => koordinatorJavob(id, ha), { ok: false, message: NET_ERR })
       setXabar({ t: r.message, ok: r.ok })
+      setRad(null)
       router.refresh()
     })
+  }
   return (
     <div>
       {xabar && (
-        <p className={xabar.ok ? 'gv-xabar' : 'gv-xabar is-xato'} role="status">
+        <p className={xabar.ok ? 'kb-xabar' : 'kb-xabar is-xato'} role="status">
           {xabar.t}
         </p>
       )}
       {arizalar.length === 0 ? (
-        <p>Ko‘rib chiqilishi kerak bo‘lgan ariza yo‘q.</p>
+        <p className="kb-bosh">Ko‘rib chiqilishi kerak bo‘lgan ariza yo‘q. Yangi ariza kelganda Telegram orqali xabar beramiz.</p>
       ) : (
-        <>
-          <p>Faqat tashkilotingizda tayinlangan koordinatorlarni tasdiqlang. Yakuniy qarorni Kengash qabul qiladi.</p>
-          <ul className="gv-koord">
-            {arizalar.map((a) => (
-              <li key={a.id}>
-                <div>
-                  <b>{a.name}</b>
-                  <span>{a.lavozim}</span>
-                </div>
-                <div className="gv-tugma">
-                  <button type="button" className="btn btn-primary" disabled={pending} onClick={() => javob(a.id, true)}>
-                    Tasdiqlash
+        <div className="kb-l">
+          {arizalar.map((a) => (
+            <KoordinatorKarta
+              key={a.id}
+              a={a}
+              surat={a.surat ? `/api/kabinet/koordinator/${a.id}` : undefined}
+              malumot={[
+                ['Kursi', a.kurs],
+                ['Ta’lim yo‘nalishi', a.talim],
+                ['Tayinlangan sana', a.sana],
+                ['Telefon', a.telefon],
+              ]}
+            >
+              {rad === a.id ? (
+                <>
+                  <p>Ariza rad etilsinmi?</p>
+                  <button type="button" className="kb-t is-rad-ha" disabled={pending} onClick={() => javob(a.id, false)}>
+                    Ha, rad etish
                   </button>
-                  <button type="button" className="btn btn-ghost" disabled={pending} onClick={() => javob(a.id, false)}>
+                  <button type="button" className="kb-t is-oddiy" disabled={pending} onClick={() => setRad(null)}>
+                    Bekor qilish
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button type="button" className="kb-t is-ha" disabled={pending} onClick={() => javob(a.id, true)}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m5 12.5 4.5 4.5L19 7.5" />
+                    </svg>
+                    {pending && band === a.id ? 'Yuborilmoqda…' : 'Tasdiqlash'}
+                  </button>
+                  <button type="button" className="kb-t is-rad" disabled={pending} onClick={() => setRad(a.id)}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+                      <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+                    </svg>
                     Rad etish
                   </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </>
+                </>
+              )}
+            </KoordinatorKarta>
+          ))}
+        </div>
       )}
     </div>
   )

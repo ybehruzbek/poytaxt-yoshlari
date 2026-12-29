@@ -3,6 +3,7 @@ import 'server-only'
 import type { Where } from 'payload'
 
 import { type Daraja, darajaNomi, FUQAROLIK, guvohnomaHolati, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
+import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
 import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { getVolDirs } from '@/lib/cms/imkoniyatlar'
 import { isVolDaraja, type Soat, type VolDaraja, yetishmaydi } from '@/lib/guvohnoma/volontyor-daraja'
@@ -12,7 +13,7 @@ import { malumotOl, type TahrirMalumot } from '@/lib/guvohnoma/tahrir-matn'
 import { TUZATISH } from '@/lib/guvohnoma/takror'
 import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
-import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
+import { amaldagi, amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { getOtts } from '@/lib/cms/biz'
 import { isBand, isJins, jinsNomi } from '@/lib/shaxs'
 import { qidiruvMatni, telefonKorinish } from '@/lib/telefon'
@@ -65,6 +66,7 @@ export type Rahbar = {
   sana: string
   sanaNomi: string
   muddat: string
+  kabinet: { berilgan: string | null; ozi: boolean } | null // amaldagi yetakchi (faqat administratorga)
   ogoh: string[]
 }
 /** Avval guvohnoma olgan bo‘lishi mumkin bo‘lgan odamning arizasi: ikkala yozuvni solishtirish */
@@ -275,7 +277,9 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         ...(o.gender ? [{ t: 'Jinsi', v: jinsNomi(o.gender) }] : []),
         ...(o.citizenship ? [{ t: 'Fuqaroligi', v: FUQAROLIK.find((f) => f.v === o.citizenship)?.t ?? '' }] : []),
         { t: 'Oliy ta’lim tashkiloti', v: o.place },
-        ...(o.unit ? [{ t: L.maydon, v: o.unit }] : []),
+        { t: 'Faoliyat turi', v: toliqNom(o) },
+        ...(o.course ? [{ t: 'Kursi', v: o.course }] : []),
+        ...(o.major ? [{ t: 'Ta’lim yo‘nalishi', v: o.major }] : []),
         { t: L.sana, v: nuqtali(o.appointedAt) },
         ...(o.leaderReview ? [{ t: 'OTT yetakchisining javobi', v: o.leaderReview === 'ha' ? 'Tasdiqladi' : 'Rad etdi' }] : []),
         ...(o.certNo ? [{ t: 'Amal qilish muddati', v: nuqtali(o.certValidUntil) }] : []),
@@ -291,6 +295,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         sana: o.appointedAt,
         sanaNomi: L.sana,
         muddat: vakolatOxiri(o.appointedAt),
+        kabinet: isAdmin && amaldagi(o) ? { berilgan: o.kabinetAt ? nuqtali(bugunSana(new Date(o.kabinetAt))) : null, ozi: !!o.kabinetOzi } : null,
         ogoh,
       },
     }

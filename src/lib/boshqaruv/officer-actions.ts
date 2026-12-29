@@ -5,12 +5,15 @@ import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
+import { kabinetBer, type Kirish } from '@/lib/guvohnoma/kabinet'
 import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { yangiRaqam } from '@/lib/guvohnoma/raqam'
 import { logError } from '@/lib/log-error'
+import { och } from '@/lib/maxfiy'
+import { SITE } from '@/lib/seo'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
-import { drizzle } from '@/lib/tgchat/yozish'
+import { drizzle, type Tx } from '@/lib/tgchat/yozish'
 
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
@@ -18,7 +21,24 @@ import { isId, str } from './guard'
 type R = { ok: boolean; message: string }
 const RUXSAT: R = { ok: false, message: 'Bu amal faqat administratorga ruxsat etilgan.' }
 
+// OTT boshlang‘ich tashkiloti yoshlar kengashi sahifalari: tarkib o‘zgarishi bilan yangilanadi
+const KENGASH = '/(frontend)/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/[slug]/yoshlar-kengashi'
+
+// o‘rin kaliti: “Menejment”, “menejment  fakulteti” va “Menejment fakulteti” bitta o‘rin (tinish belgisi va bo‘shliq hisobga olinmaydi)
+const kalit = (t: 'a' | 'b') => sql.raw(`regexp_replace(replace(lower(coalesce(${t}."unit", '')), 'fakulteti', ''), '[^[:alnum:]]', '', 'g')`)
+
+/** Shu o‘rindagi boshqa amaldagi guvohnoma egasi (hududiy koordinator bir nechta bo‘lishi mumkin). Tranzaksiya ichida chaqiriladi. */
+async function orinBand(tx: Tx, id: number): Promise<string | null> {
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('officers:' || "place")) FROM "officers" WHERE "id" = ${id}`)
+  const r = await tx.execute(sql`SELECT b."name", b."cert_no" FROM "officers" a JOIN "officers" b
+    ON b."id" <> a."id" AND b."place" = a."place" AND b."post" = a."post" AND ${kalit('b')} = ${kalit('a')}
+    WHERE a."id" = ${id} AND a."post" <> 'hududiy' AND b."status" = 'qabul' AND b."cert_revoked_at" IS NULL AND (b."cert_valid_until" IS NULL OR b."cert_valid_until" >= ${bugunSana()}) LIMIT 1`)
+  const b = r.rows[0]
+  return b ? [b.name, b.cert_no].filter(Boolean).join(', ') : null
+}
+
 const refresh = () => {
+  revalidatePath(KENGASH, 'page')
   revalidatePath('/boshqaruv/kiruvchi', 'layout')
   revalidatePath('/boshqaruv')
 }
@@ -40,8 +60,16 @@ export async function tasdiqla(id: number, sanaIn: string, muddatIn: string): Pr
     if (bor) return { ok: false, message: `Bu odamda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${bor.certNo}. Avval uni bekor qiling yoki bu arizani rad eting.` }
   }
   // bitta amal bilan band qilinadi: tugma ikki marta bosilsa ham bitta raqam beriladi
-  const band = await db.execute(sql`UPDATE "officers" o SET "status" = 'qabul' FROM (SELECT "id", "status" FROM "officers" WHERE "id" = ${id} FOR UPDATE) e
+  // va bitta o‘ringa ikki kishi tasdiqlanmaydi: OTT bo‘yicha navbat (qulf) bilan tekshiriladi
+  const natija = await db.transaction(async (tx) => {
+    const kim = await orinBand(tx, id)
+    if (kim) return { kim, rows: [] }
+    const b = await tx.execute(sql`UPDATE "officers" o SET "status" = 'qabul' FROM (SELECT "id", "status" FROM "officers" WHERE "id" = ${id} FOR UPDATE) e
     WHERE o."id" = e."id" AND e."status" <> 'qabul' AND o."cert_no" IS NULL RETURNING e."status"`)
+    return { kim: null, rows: b.rows }
+  })
+  if (natija.kim) return { ok: false, message: `Bu o‘rinda amaldagi guvohnoma bor: ${natija.kim}. Avval uni bekor qiling.` }
+  const band = natija
   if (!band.rows.length) return { ok: false, message: 'Bu ariza bo‘yicha guvohnoma allaqachon berilgan yoki ariza topilmadi.' }
   try {
     const o = await payload.update({
@@ -51,7 +79,11 @@ export async function tasdiqla(id: number, sanaIn: string, muddatIn: string): Pr
       depth: 0,
       overrideAccess: true,
     })
-    after(() => guvohnomaYubor(id, `Arizangiz tasdiqlandi. ${lavozim(o.post).bosh} tayyor.`, 'rahbar'))
+    after(async () => {
+      await guvohnomaYubor(id, `Arizangiz tasdiqlandi. ${lavozim(o.post).bosh} tayyor.`, 'rahbar')
+      // yetakchiga kabinet logini va paroli o‘zi yaratiladi va faqat uning Telegramiga boradi
+      if (o.post === 'yetakchi' && typeof o.tgChat === 'number') await kabinetBer(id).catch((e) => logError('kabinet-parol', e))
+    })
     refresh()
     return { ok: true, message: `Guvohnoma berildi: ${o.certNo}` }
   } catch (e) {
@@ -84,8 +116,20 @@ export async function bekorQil(id: number, bekor: boolean): Promise<R> {
   if (user?.role !== 'admin') return RUXSAT
   if (!isId(id) || typeof bekor !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const payload = await getPayloadClient()
-  const r = await payload.update({ collection: 'officers', where: { and: [{ id: { equals: id } }, { status: { equals: 'qabul' } }] }, data: { certRevokedAt: bekor ? new Date().toISOString() : null }, depth: 0, overrideAccess: true })
-  const o = r.docs[0]
+  if (!bekor) {
+    // tekshiruv va tiklash bitta qulf ostida: shu payt o‘ringa boshqa odam tasdiqlanib qolmaydi
+    const t = await (await drizzle()).transaction(async (tx) => {
+      const kim = await orinBand(tx, id)
+      if (kim) return { kim, soni: 0 }
+      const x = await tx.execute(sql`UPDATE "officers" SET "cert_revoked_at" = NULL, "updated_at" = now() WHERE "id" = ${id} AND "status" = 'qabul' RETURNING "id"`)
+      return { kim: null, soni: x.rows.length }
+    })
+    if (t.kim) return { ok: false, message: `Bu o‘rinda amaldagi guvohnoma bor: ${t.kim}. Avval uni bekor qiling.` }
+    if (!t.soni) return { ok: false, message: 'Guvohnoma topilmadi.' }
+  }
+  const o = bekor
+    ? (await payload.update({ collection: 'officers', where: { and: [{ id: { equals: id } }, { status: { equals: 'qabul' } }] }, data: { certRevokedAt: new Date().toISOString() }, depth: 0, overrideAccess: true })).docs[0]
+    : await payload.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })
   if (!o) return { ok: false, message: 'Guvohnoma topilmadi.' }
   if (typeof o.tgChat === 'number') {
     const suhbat = o.tgChat
@@ -98,4 +142,34 @@ export async function bekorQil(id: number, bekor: boolean): Promise<R> {
   }
   refresh()
   return { ok: true, message: bekor ? 'Guvohnoma bekor qilindi' : 'Guvohnoma tiklandi' }
+}
+
+/** Yetakchi kabinetiga yangi login-parol: eskisi bekor bo‘ladi */
+export async function kabinetParol(id: number): Promise<R & { kirish?: Kirish }> {
+  const user = await getUser()
+  if (user?.role !== 'admin') return RUXSAT
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  try {
+    const kirish = await kabinetBer(id)
+    if (!kirish) return { ok: false, message: 'Kabinet faqat amaldagi yoshlar yetakchisiga ochiladi.' }
+    ;(await getPayloadClient()).logger.info(`[yetakchilar] kabinet paroli yangilandi: xodim #${user.id}, yetakchi #${id}`)
+    refresh()
+    return { ok: true, message: kirish.telegram ? 'Yangi parol yetakchining Telegramiga yuborildi' : 'Yangi parol yaratildi. Uni yetakchiga o‘zingiz yetkazing.', kirish }
+  } catch (e) {
+    logError('kabinet-parol', e)
+    return { ok: false, message: 'Parol yaratib bo‘lmadi. Qayta urinib ko‘ring.' }
+  }
+}
+
+/** Yetakchi kabinetining hozirgi login-paroli: faqat administrator so‘raganda ochiladi, har ochish jurnalga yoziladi */
+export async function kabinetKorsat(id: number): Promise<R & { kirish?: Kirish }> {
+  const user = await getUser()
+  if (user?.role !== 'admin') return RUXSAT
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  const payload = await getPayloadClient()
+  const o = await payload.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })
+  const parol = och(o?.kabinetSecret, `officer:${id}`)
+  if (!o?.certNo || !parol) return { ok: false, message: 'Parol topilmadi. Yangi parol yarating.' }
+  payload.logger.info(`[yetakchilar] kabinet paroli ko‘rildi: xodim #${user.id}, yetakchi #${id}`)
+  return { ok: true, message: 'Login va parol ko‘rsatildi', kirish: { login: o.certNo, parol, manzil: `${SITE}/uz/yetakchi`, telegram: false } }
 }

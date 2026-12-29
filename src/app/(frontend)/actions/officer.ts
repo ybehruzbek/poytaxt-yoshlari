@@ -7,12 +7,15 @@ import { getPayload } from 'payload'
 
 import { FUQAROLIK, type Fuqarolik, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
-import { FAKULTET_MAX, fakultetTogri, GURUHLAR, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { fakultetNomi, KURSLAR, talimTogri, toliqNom, YONALISHLAR } from '@/lib/guvohnoma/kengash-nomi'
+import { FAKULTET_MAX, fakultetTogri, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
-import { amaldagiYetakchi, kengashOttlari, yetakchiKaliti, yonalishlar } from '@/lib/guvohnoma/rahbar'
+import { amaldagiYetakchi, kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { yangiKod, yangiToken } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { toJoriyAlifbo } from '@/lib/alifbo'
+import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
 import { isJins } from '@/lib/shaxs'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
@@ -25,10 +28,11 @@ import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import { drizzle } from '@/lib/tgchat/yozish'
 import config from '@/payload.config'
 
-export type OfficerField = 'post' | 'lastName' | 'firstName' | 'patronymic' | 'gender' | 'citizenship' | 'phone' | 'email' | 'place' | 'unit' | 'appointedAt' | 'telegram' | 'photo' | 'consent'
+export type OfficerField = 'post' | 'direction' | 'faculty' | 'major' | 'course' | 'lastName' | 'firstName' | 'patronymic' | 'gender' | 'citizenship' | 'phone' | 'email' | 'place' | 'appointedAt' | 'telegram' | 'photo' | 'consent'
 export type OfficerState = { ok: boolean; message: string; errors?: Partial<Record<OfficerField, string>>; token?: string }
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '')
+const nomJoriy = (s: string) => (s.length > FAKULTET_MAX ? s : toJoriyAlifbo(s))
 const BELGILANGAN = 'Iltimos, belgilangan maydonlarni tekshiring.'
 
 /** Yoshlar yetakchisi yoki koordinator guvohnomasiga ariza. Guvohnoma faqat tasdiqlangach beriladi. */
@@ -36,9 +40,10 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   if (str(fd.get('website'))) return { ok: true, message: 'Arizangiz qabul qilindi.' }
 
   const post = str(fd.get('post'))
-  if (!isLavozim(post)) return { ok: false, errors: { post: 'Faoliyat turingizni tanlang.' }, message: BELGILANGAN }
+  // hududiy koordinator guvohnomasini Kengash o‘zi beradi: ariza orqali so‘ralmaydi
+  if (!isLavozim(post) || post === 'hududiy') return { ok: false, errors: { post: 'Faoliyat turingizni tanlang.' }, message: BELGILANGAN }
   const L = lavozim(post)
-  const [familiya, ism, otasi, phone, email, place, unit, appointedAt] = ['lastName', 'firstName', 'patronymic', 'phone', 'email', 'place', 'unit', 'appointedAt'].map((k) => str(fd.get(k)))
+  const [familiya, ism, otasi, phone, email, place, talim, course, appointedAt] = ['lastName', 'firstName', 'patronymic', 'phone', 'email', 'place', 'major', 'course', 'appointedAt'].map((k) => str(fd.get(k)))
   const [lastName, firstName] = [familiya, ism].map((x) => ismShakli(ismJoriy(x)))
   const gender = str(fd.get('gender'))
   const ota = otaIsmi(otasi.slice(0, 60), isJins(gender) ? gender : null)
@@ -55,20 +60,33 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   else if (ota.xato) errors.patronymic = ota.xato
   if (!isJins(gender)) errors.gender = 'Jinsingizni tanlang.'
   if (!FUQAROLIK.some((f) => f.v === citizenship)) errors.citizenship = 'Fuqaroligingizni tanlang.'
+  const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
+  if (botYoqilgan() && !tg) errors.telegram = fd.get('tgToken') ? 'Tasdiq muddati tugagan yoki ariza allaqachon yuborilgan. Botni tekshiring: javob kelgan bo‘lishi mumkin. Kelmagan bo‘lsa, hisobingizni qaytadan tasdiqlang.' : 'Telegram hisobingizni tasdiqlang.'
   const phoneNorm = telefonNorm(phone) ?? ''
   if (!phoneNorm) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
   if (!(await kengashOttlari()).includes(place)) errors.place = 'Oliy ta’lim tashkilotini ro‘yxatdan tanlang.'
-  if (post === 'fakultet' && !fakultetTogri(unit)) errors.unit = `Fakultet nomini lotin yozuvida, nuqta va havolasiz kiriting (${FAKULTET_MAX} belgigacha).`
-  if (post === 'yonalish' && !(await yonalishlar()).includes(unit)) errors.unit = 'Yo‘nalishingizni tanlang.'
-  if (post === 'hududiy' && !GURUHLAR.includes(unit)) errors.unit = 'Hududiy guruhingizni tanlang.'
+
+  // yo‘nalish: ro‘yxatdan yoki “Boshqa” (nomi yoziladi); fakultet nomi yoziladi, ta’lim yo‘nalishi va kurs faqat koordinatordan so‘raladi
+  const koordinator = post !== 'yetakchi'
+  const yonalishli = post === 'yonalish' || post === 'fakyonalish'
+  const fakultetli = post === 'fakultet' || post === 'fakyonalish'
+  const tanlangan = str(fd.get('direction'))
+  const asosiy = (YONALISHLAR as readonly string[]).includes(tanlangan)
+  const direction = !yonalishli ? '' : asosiy ? tanlangan : tanlangan === 'boshqa' ? nomJoriy(str(fd.get('directionOther'))) : ''
+  if (yonalishli && !asosiy && !fakultetTogri(direction)) errors.direction = tanlangan === 'boshqa' ? `Yo‘nalish nomini lotin yozuvida, nuqta va havolasiz kiriting (${FAKULTET_MAX} belgigacha).` : 'Yo‘nalishingizni tanlang.'
+  const faculty = fakultetli ? fakultetNomi(nomJoriy(str(fd.get('faculty')))) : ''
+  if (fakultetli && !fakultetTogri(faculty)) errors.faculty = `Fakultet nomini lotin yozuvida, nuqta va havolasiz kiriting (${FAKULTET_MAX} belgigacha).`
+  const major = talim.length > 100 ? talim : toJoriyAlifbo(talim)
+  if (koordinator && !talimTogri(major)) errors.major = 'Ta’lim yo‘nalishi nomini lotin yozuvida, nuqta va havolasiz to‘liq kiriting (100 belgigacha).'
+  if (koordinator && !KURSLAR.some((k) => k.l.includes(course))) errors.course = 'Kursingizni ro‘yxatdan tanlang.'
+  const unit = [direction, faculty].filter(Boolean).join(', ')
+
   if (!sanaTogri(appointedAt)) errors.appointedAt = `${L.sana}ni to‘liq kiriting.`
   else if (appointedAt > bugun) errors.appointedAt = 'Sana bugungi kundan keyin bo‘lishi mumkin emas.'
   else if (vakolatOxiri(appointedAt) <= bugun) errors.appointedAt = 'Ko‘rsatilgan sanadan boshlab 2,5 yillik vakolat muddati tugagan.'
   if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang.'
   else if (photo.size > SURAT_MAX) errors.photo = 'Surat hajmi 8 MB dan oshmasin.'
-  const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
-  if (botYoqilgan() && !tg) errors.telegram = fd.get('tgToken') ? 'Tasdiq muddati tugagan yoki ariza allaqachon yuborilgan. Botni tekshiring: javob kelgan bo‘lishi mumkin. Kelmagan bo‘lsa, hisobingizni qaytadan tasdiqlang.' : 'Telegram hisobingizni tasdiqlang.'
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
   if (Object.keys(errors).length || !isJins(gender)) return { ok: false, errors, message: BELGILANGAN }
 
@@ -111,8 +129,13 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
         phone: phoneNorm,
         email,
         place,
-        unit: post === 'yetakchi' ? undefined : unit,
+        unit: unit || undefined,
+        direction: direction || undefined,
+        faculty: faculty || undefined,
+        major: koordinator ? major : undefined,
+        course: koordinator ? course : undefined,
         appointedAt,
+        publish: koordinator,
         photo: suratId,
         tgChat: tg?.chat.id,
         certToken: token,
@@ -122,7 +145,7 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
     })
     after(async () => {
       if (tg) await xabarBer(tg.chat.id, `Arizangiz qabul qilindi: ${L.t.toLowerCase()} guvohnomasi. ${yetakchi ? 'Uni avval oliy ta’lim tashkilotingizning yoshlar yetakchisi, so‘ng Kengash ko‘rib chiqadi.' : 'Uni Kengash ko‘rib chiqadi.'}\n\nAriza holati: ${SITE}/uz/guvohnoma/${token}\n\nHavola shaxsiy, uni boshqalarga bermang.`)
-      if (typeof yetakchi?.tgChat === 'number') await xabarBer(yetakchi.tgChat, `Koordinatorlikka yangi ariza: ${name}. ${L.t}, ${unit}.\n\nKo‘rib chiqish: ${SITE}/uz/guvohnoma/${yetakchi.certToken}#koordinatorlar`)
+      if (typeof yetakchi?.tgChat === 'number') await xabarBer(yetakchi.tgChat, `Koordinatorlikka yangi ariza: ${name}. ${toliqNom({ post, place, direction, faculty })}.\n\nKo‘rib chiqish: ${SITE}/uz/yetakchi`)
     })
     return { ok: true, token, message: 'Arizangiz qabul qilindi.' }
   } catch (err) {
@@ -134,14 +157,14 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
 }
 
 /** OTT yetakchisi o‘z koordinatorining arizasini tasdiqlaydi yoki rad etadi. Yakuniy qarorni administrator qabul qiladi. */
-export async function koordinatorJavob(token: string, id: number, ha: boolean): Promise<{ ok: boolean; message: string }> {
-  if (typeof token !== 'string' || !Number.isSafeInteger(id) || typeof ha !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+export async function koordinatorJavob(id: number, ha: boolean): Promise<{ ok: boolean; message: string }> {
+  if (!Number.isSafeInteger(id) || typeof ha !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   try {
-    const y = await yetakchiKaliti(token)
-    if (!y) return { ok: false, message: 'Bu amal faqat amaldagi yoshlar yetakchisiga ruxsat etilgan.' }
+    const y = await sessiyaYetakchisi()
+    if (!y) return { ok: false, message: 'Kabinetga qayta kiring: bu amal faqat amaldagi yoshlar yetakchisiga ruxsat etilgan.' }
     // bitta amal: shu payt administrator qaror qilib ulgurgan bo‘lsa, uning qarori o‘zgarmaydi
     const r = await (await drizzle()).execute(sql`UPDATE "officers" SET "status" = 'yangi', "leader_review" = ${ha ? 'ha' : 'yoq'}::"enum_officers_leader_review", "updated_at" = now()
-      WHERE "id" = ${id} AND "status" = 'tavsiya' AND "place" = ${y.place} AND "post" IN ('fakultet', 'yonalish') AND "cert_no" IS NULL RETURNING "id"`)
+      WHERE "id" = ${id} AND "status" = 'tavsiya' AND "place" = ${y.place} AND "post" IN ('fakultet', 'yonalish', 'fakyonalish') AND "cert_no" IS NULL RETURNING "id"`)
     if (!r.rows.length) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
     return { ok: true, message: ha ? 'Ariza tasdiqlandi va Kengashga yuborildi.' : 'Ariza bo‘yicha rad javobingiz Kengashga yuborildi.' }
   } catch (err) {

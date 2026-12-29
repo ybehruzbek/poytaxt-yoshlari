@@ -5,7 +5,7 @@ import Script from 'next/script'
 
 import { CF_BEACON_TOKEN } from '@/config/statistika'
 
-const GUVOHNOMA = /^\/[a-z]{2}\/guvohnoma\//
+const GUVOHNOMA = /^\/[a-z]{2}\/(guvohnoma\/|yetakchi(\/|$))/
 
 const BELGI = 'gv-shaxsiy'
 

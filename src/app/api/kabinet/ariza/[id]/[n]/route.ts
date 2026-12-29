@@ -4,7 +4,7 @@ import path from 'node:path'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { yetakchiKaliti } from '@/lib/guvohnoma/rahbar'
+import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 
@@ -14,13 +14,13 @@ export const dynamic = 'force-dynamic'
 const xato = (status: number) => new Response(null, { status, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } })
 
 /** Bosqich arizasiga biriktirilgan dalil: faqat shu OTTning amaldagi yetakchisi, tavsiyasi kutilayotgan paytda ochadi */
-export async function GET(req: Request, ctx: { params: Promise<{ token: string; id: string; n: string }> }) {
+export async function GET(req: Request, ctx: { params: Promise<{ id: string; n: string }> }) {
   const p = await ctx.params
   const [id, n] = [Number(p.id), Number(p.n)]
   if (!Number.isSafeInteger(id) || id < 1 || ![0, 1, 2].includes(n)) return xato(404)
   if (rateLimited(clientIp(req.headers), 'guvohnoma')) return xato(429)
   try {
-    const y = await yetakchiKaliti(p.token)
+    const y = await sessiyaYetakchisi()
     if (!y) return xato(404)
     const a = await (await getPayload({ config })).findByID({ collection: 'level-requests', id, depth: 1, overrideAccess: true, disableErrors: true })
     const f = a?.status === 'tavsiya' && a.place === y.place ? a.files?.[n] : null

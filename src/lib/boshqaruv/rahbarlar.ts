@@ -80,7 +80,7 @@ export async function rahbarlar(s: RahbarSorov) {
     topildi: r.totalDocs,
     joylar: joylar.rows as { t: string; n: number }[],
     yetakchisiz: q ? yoq.filter((o) => o.toLowerCase().includes(q.replace(/_/g, '‘'))) : yoq,
-    jami: { yetakchi: son('yetakchi'), fakultet: son('fakultet'), yonalish: son('yonalish'), hududiy: son('hududiy'), yaqin: a.filter((x) => x.yaqin).length, ott: ottlar.length, yetakchisiz: yoq.length },
+    jami: { yetakchi: son('yetakchi'), fakultet: son('fakultet') + son('fakyonalish'), yonalish: son('yonalish'), hududiy: son('hududiy'), yaqin: a.filter((x) => x.yaqin).length, ott: ottlar.length, yetakchisiz: yoq.length },
   }
 }
 
@@ -89,7 +89,7 @@ export async function rahbarlarExcel(s: RahbarSorov): Promise<{ fayl: Buffer; so
   const payload = await getPayloadClient()
   const r = await payload.find({ collection: 'officers', where: shart(s), sort: 'place,post', limit: 10_000, pagination: false, depth: 1, populate: CHAT, overrideAccess: true })
   const ustun = [
-    ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Jinsi', 9], ['Fuqaroligi', 24], ['Lavozimi', 24], ['Fakultet, yo‘nalish yoki guruh', 30], ['Oliy ta’lim tashkiloti', 50], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
+    ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Jinsi', 9], ['Fuqaroligi', 24], ['Faoliyat turi', 24], ['Fakultet, yo‘nalish yoki guruh', 30], ['Oliy ta’lim tashkiloti', 50], ['Kursi', 18], ['Ta’lim yo‘nalishi', 30], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
     ['Saylangan yoki tayinlangan sana', 18], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18],
   ] as const
   const fayl = xlsx(
@@ -97,7 +97,7 @@ export async function rahbarlarExcel(s: RahbarSorov): Promise<{ fayl: Buffer; so
     ustun.map(([t, eni]) => ({ t, eni })),
     r.docs.map((o, i) => {
       const x = qator(o)
-      return [String(i + 1), x.ism, jinsNomi(o.gender), FUQAROLIK.find((f) => f.v === o.citizenship)?.t ?? '', x.lavozim, x.birlik, x.ott, x.telefon, o.email ?? '', telefonKorinish(chat(o)?.phone), x.username, nuqtali(o.appointedAt), x.raqam, nuqtali(o.certIssuedAt), x.muddat, HOLAT[x.holat].t]
+      return [String(i + 1), x.ism, jinsNomi(o.gender), FUQAROLIK.find((f) => f.v === o.citizenship)?.t ?? '', x.lavozim, x.birlik, x.ott, o.course ?? '', o.major ?? '', x.telefon, o.email ?? '', telefonKorinish(chat(o)?.phone), x.username, nuqtali(o.appointedAt), x.raqam, nuqtali(o.certIssuedAt), x.muddat, HOLAT[x.holat].t]
     }),
   )
   return { fayl, soni: r.docs.length }

@@ -28,7 +28,7 @@ const dirsOf = (OTMS: Otm[], LED = OTMS.filter((o) => o.leader)): Dir[] => [
     stats: [
       { v: String(OTMS.length), t: 'Oliy ta’lim tashkiloti' },
       { v: String(LED.length), t: 'Yoshlar yetakchisi' },
-      { v: String(OTMS.length - LED.length), t: 'Yetakchi lavozimi vakant', accent: true },
+      { v: String(OTMS.length - LED.length), t: 'Yetakchi saylanmagan', accent: true },
     ],
     faces: LED.map((o) => o.leader!.img),
   },

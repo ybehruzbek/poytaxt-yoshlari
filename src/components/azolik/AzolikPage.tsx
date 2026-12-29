@@ -3,12 +3,12 @@
  * öngda onlayn ariza şakli. Ariza Kengaşga yuboriladi (admin: “Aʼzolik arizalari”), arizachiga esa a’zolik
  * guvohnomasi darhol beriladi (/guvohnoma/{kalit}). Pastda — a’zolik bosqichlari.
  */
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { getAzolik } from '@/lib/cms/sahifalar'
 
+import { ArizaTuri } from './ArizaTuri'
 import { OnlineForm } from './Client'
 import { Bosqichlar, Conditions, Steps } from './Parts'
 
@@ -24,6 +24,7 @@ export async function AzolikPage({ L, crumbs }: P) {
         <div className="wrap">
           {crumbs}
           <h1 className="h2 pg-title">A’zo bo‘lish</h1>
+          <ArizaTuri L={L} joriy="azo" />
         </div>
       </header>
       <section className="sec az-sec">
@@ -46,22 +47,6 @@ export async function AzolikPage({ L, crumbs }: P) {
         <div className="wrap">
           <h2 className="h2">A’zolik bosqichlari</h2>
           <Bosqichlar />
-        </div>
-      </section>
-      <section className="sec az-sec">
-        <div className="wrap az-rahbar">
-          <div>
-            <h2 className="h2">Yetakchi va koordinatorlar</h2>
-            <p>Yoshlar yetakchilari, fakultet, yo‘nalish va hududiy koordinatorlarga alohida guvohnoma beriladi. Ariza Kengash tomonidan tasdiqlanadi.</p>
-          </div>
-          <Link href={L('/boglanish/yetakchi-guvohnomasi')} className="btn btn-primary">
-            Guvohnoma olish
-            <span className="ic">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </span>
-          </Link>
         </div>
       </section>
     </div>

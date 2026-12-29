@@ -150,15 +150,25 @@ Boshqaruv panelidagi “A’zolar bazasi” sahifasida guvohnoma olgan hamma a�
 
 Ariza saytdagi “Yetakchi va koordinatorlar guvohnomasi” sahifasidan keladi (“A’zo bo‘lish” sahifasi oxiridagi havola). Boshqaruv panelida u “Yetakchilar” bo‘limida ko‘rinadi. Guvohnoma faqat administrator tasdiqlagach beriladi.
 
-- Yoshlar yetakchisi va hududiy koordinator: arizani administrator tasdiqlaydi.
+- Yoshlar yetakchisi: arizani administrator tasdiqlaydi.
+- Hududiy koordinator: ariza orqali so‘ralmaydi, guvohnomasini Kengash o‘zi beradi.
 - Fakultet va yo‘nalish koordinatori: arizani avval shu OTTning guvohnomaga ega yoshlar yetakchisi ko‘radi, so‘ng administrator qaror qiladi. OTTda bunday yetakchi bo‘lmasa, ariza to‘g‘ridan to‘g‘ri Kengashga keladi.
 - Tasdiqlashda saylangan (tayinlangan) sana tekshiriladi. Amal qilish muddati shu sanadan boshlab ko‘pi bilan 2,5 yil, uni qisqartirish mumkin.
 - Yetakchi almashsa, avvalgi yetakchining guvohnomasini “Bekor qilish” tugmasi bilan bekor qiling: QR tekshiruvida u darhol “Haqiqiy emas” deb chiqadi.
 - Operator arizalarni ko‘radi va ichki izoh yozadi, lekin tasdiqlay olmaydi.
 
+## Boshlang‘ich tashkilot yoshlar kengashi
+
+- Koordinator arizada yo‘nalishini (7 ta asosiy yo‘nalish yoki “Boshqa”), fakultet koordinatori esa fakultetini va bosh yoki yo‘nalish koordinatori ekanini ko‘rsatadi, ta’lim yo‘nalishi va kursini kiritadi.
+- Bitta o‘ringa bitta guvohnoma beriladi. O‘rin band bo‘lsa, panel kimda ekanini aytadi: avval o‘sha guvohnoma bekor qilinadi.
+- Guvohnomasi tasdiqlangach, koordinator saytdagi “Boshlang‘ich tashkilot yoshlar kengashi” sahifasida ismi, surati, faoliyat turi, kursi va ta’lim yo‘nalishi bilan o‘zi paydo bo‘ladi. Guvohnoma bekor qilinsa yoki muddati tugasa, olib tashlanadi. Telefon va pochta saytda ko‘rinmaydi.
+- Yoshlar yetakchisining ma’lumoti va surati “Biz haqimizda” bo‘limidagi OTT yozuvidan olinadi: guvohnoma arizasi uni o‘zgartirmaydi.
+- Yetakchining kabineti: yoshkent.uz/uz/yetakchi. Bu manzilga saytning ochiq sahifalarida havola yo‘q. Guvohnomasi tasdiqlanganda login (guvohnoma raqami) va parol o‘zi yaratiladi va faqat uning Telegramiga boradi. Parolni unutgan yetakchi Telegram orqali kiradi. Birinchi kirishdan keyin yetakchi parolini o‘zi qo‘yadi. Administrator hozirgi parolni arizadagi “Login va parolni ko‘rsatish” bilan ko‘radi (har ko‘rish jurnalga yoziladi) yoki “Yangi parol yaratish” bilan yangilaydi: eskisi ishlamay qoladi. Bir sutkada 50 ta xato urinishdan keyin parol bilan kirish yopiladi, Telegram orqali kirish ochiq qoladi. `PAYLOAD_SECRET` almashtirilsa, eski parollar ko‘rinmaydi, lekin kirish ishlayveradi.
+- Kabinetda yetakchi faqat o‘z OTTidagi koordinatorlar arizalarini ko‘radi, tasdiqlaydi yoki rad etadi. Guvohnomasi bekor qilingan yetakchi kira olmaydi.
+
 ## Yetakchilar bazasi
 
-“Yetakchilar bazasi” sahifasida guvohnoma olgan yoshlar yetakchilari va koordinatorlar alohida turadi: lavozimi, OTTi, telefoni, raqami, muddati va holati. OTT, lavozim va holat bo‘yicha saralanadi, administrator Excel’ga yuklaydi. “Yetakchisi yo‘q OTTlar” bo‘limida guvohnomaga ega yetakchisi bo‘lmagan OTTlar ro‘yxati bor. Yangi arizalar esa “Kiruvchi xabarlar → Yetakchi arizalari”da ko‘riladi.
+“Yetakchilar bazasi” sahifasida guvohnoma olgan yoshlar yetakchilari va koordinatorlar alohida turadi: faoliyat turi, OTTi, telefoni, raqami, muddati va holati. OTT, faoliyat turi va holat bo‘yicha saralanadi, administrator Excel’ga yuklaydi. “Yetakchisi yo‘q OTTlar” bo‘limida guvohnomaga ega yetakchisi bo‘lmagan OTTlar ro‘yxati bor. Yangi arizalar esa “Kiruvchi xabarlar → Yetakchi arizalari”da ko‘riladi.
 
 ## Bosqich arizalari (Faol, Tashabbuskor, Peshqadam)
 

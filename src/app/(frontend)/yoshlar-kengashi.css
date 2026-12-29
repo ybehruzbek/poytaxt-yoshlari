@@ -1,0 +1,146 @@
+/* OTT boshlang‘ich tashkiloti yoshlar kengashi sahifasi */
+.yk-sec {
+  padding-top: 8px;
+}
+.yk .yk-sec .h2 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  margin-bottom: 22px;
+}
+.yk-g {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.yk-k {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-thumb);
+  background: var(--bg);
+}
+.yk-s {
+  overflow: hidden;
+  aspect-ratio: 3/4;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.yk-s :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.yk-s svg {
+  fill: color-mix(in srgb, var(--navy) 16%, transparent);
+}
+.yk-m {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.yk-m p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--grey);
+}
+.yk-m .yk-n {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.yk-m h3 {
+  margin: 6px 0;
+  font: 800 18px/1.25 var(--f-head);
+  color: var(--navy);
+}
+.yk-t a {
+  display: inline-block;
+  margin: 6px 14px 0 0;
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 2px;
+}
+.yk-k.is-katta {
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 28px;
+  max-width: 760px;
+  padding: 24px;
+}
+.yk-k.is-katta h3 {
+  font-size: 28px;
+}
+.yk-k.is-katta p {
+  font-size: 16px;
+}
+.yk-f {
+  margin-bottom: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-thumb);
+}
+.yk-f summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  cursor: pointer;
+  list-style: none;
+}
+.yk-f summary::-webkit-details-marker {
+  display: none;
+}
+.yk-f summary h3 {
+  margin: 0;
+  font: 800 20px/1.3 var(--f-head);
+  color: var(--navy);
+}
+.yk-f summary span {
+  flex: none;
+  color: var(--muted);
+}
+.yk-f summary span::after {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin: 0 4px 3px 12px;
+  border: solid var(--navy);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.yk-f[open] summary span::after {
+  margin-bottom: -2px;
+  transform: rotate(225deg);
+}
+.yk-f summary:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+  border-radius: var(--r-thumb);
+}
+.yk-f .yk-g {
+  padding: 0 20px 20px;
+}
+@media (max-width: 1100px) {
+  .yk-g {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .yk-g {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .yk-k.is-katta {
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 18px;
+    padding: 16px;
+  }
+  .yk-k.is-katta h3 {
+    font-size: 20px;
+  }
+}

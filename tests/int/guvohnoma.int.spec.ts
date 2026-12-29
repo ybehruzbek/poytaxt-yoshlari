@@ -26,6 +26,9 @@ import { panelYoli } from '@/lib/boshqaruv/panel-yoli'
 import { havolaTozala, korinishOqi, yutuqIzohi } from '@/lib/kabinet/yutuq-turi'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { qidiruvMatni, telefonKorinish, telefonNorm } from '@/lib/telefon'
+import { fakultetNomi, ismShakli, KURSLAR, ottTuri, qisqaNom, talimNomi, talimTogri, toliqNom } from '@/lib/guvohnoma/kengash-nomi'
+import { och, shifrla } from '@/lib/maxfiy'
+import { parolTogri, parolXatosi, parolXesh, yangiParol } from '@/lib/guvohnoma/kabinet-parol'
 import { hisobotMatni, xabarlarniYig } from '@/lib/tgchat/xodim-matn'
 import { xlsx } from '@/lib/xlsx'
 
@@ -254,6 +257,54 @@ describe('Excel fayl', () => {
     expect(x).toContain('t="inlineStr"><is><t xml:space="preserve">=1+1 &lt;b&gt;</t>')
     expect(x).toContain('>Ali</t>')
     expect(x).not.toContain('<f>')
+  })
+})
+
+describe('boshlang‘ich tashkilot yoshlar kengashi', () => {
+  it('sahifadagi nomlar', () => {
+    expect(qisqaNom({ post: 'yonalish', direction: 'Media' })).toBe('Media koordinatori')
+    expect(qisqaNom({ post: 'fakultet' })).toBe('Bosh koordinator')
+    expect(toliqNom({ post: 'fakyonalish', place: 'X', faculty: fakultetNomi('Menejment'), direction: 'Talaba qizlar' })).toBe('Menejment fakulteti talaba qizlar yo‘nalishi koordinatori')
+    expect(KURSLAR.flatMap((k) => k.l)).toHaveLength(9)
+    expect(talimNomi('Menejment', KURSLAR[0].l[3])).toBe('Menejment yo‘nalishi')
+    expect(talimNomi('Menejment', KURSLAR[1].l[0])).toBe('Menejment mutaxassisligi')
+    expect(talimNomi('Iqtisodiyot (tarmoqlar va sohalar bo‘yicha)', '')).toBe('Iqtisodiyot (tarmoqlar va sohalar bo‘yicha)')
+    expect(ottTuri('Toshkent davlat iqtisodiyot universiteti')).toBe('Universitet')
+    expect(ottTuri('TEAM University')).toBe('Universitet')
+    expect(ottTuri('Xalqaro moda akademiyasi')).toBe('Akademiya')
+  })
+  it('ta’lim yo‘nalishiga havola yoki begona belgi yozilmaydi', () => {
+    for (const x of ['Menejment', 'Iqtisodiyot (tarmoqlar va sohalar bo‘yicha)', 'Xorijiy til va adabiyoti: '.replace(': ', '')]) expect(talimTogri(x)).toBe(true)
+    for (const x of ['kazino.com', 'https://x', '@kanal', 'ab', 'Менежмент', 'Mene\u202Ejment', 'a'.repeat(101)]) expect(talimTogri(x)).toBe(false)
+  })
+  it('bosh harflarda yozilgan ism to‘g‘rilanadi', () => {
+    expect(ismShakli('SHOMA’RUF O‘G‘LI')).toBe('Shoma’ruf o‘g‘li')
+    expect(ismShakli('Vali-Ali')).toBe('Vali-Ali')
+  })
+})
+
+describe('yetakchi kabineti', () => {
+  it('parol xeshlanadi, faqat to‘g‘ri parol o‘tadi', async () => {
+    const p = yangiParol()
+    expect(p).toMatch(/^\d{4}-\d{4}$/)
+    const x = await parolXesh(p)
+    expect(x).not.toContain(p)
+    expect(await parolTogri(p, x)).toBe(true)
+    expect(await parolTogri(p.replace('-', ' '), x)).toBe(true)
+    expect(await parolTogri(`${p}1`, x)).toBe(false)
+    for (const yoq of [null, undefined, '', 's1.x.y']) expect(await parolTogri('', yoq)).toBe(false)
+  })
+  it('oson topiladigan parol qabul qilinmaydi', () => {
+    for (const x of ['12345678', '11111111', '12052005', '12.05.2005', '20050512', 'parol123', 'abc12', '2026-00015', '90 123 45 67']) expect(parolXatosi(x, ['2026-00015', '+998901234567']), x).not.toBeNull()
+    for (const x of ['lola daryo 77', 'Chinor-2718', '48271935']) expect(parolXatosi(x, ['2026-00015']), x).toBeNull()
+  })
+  it('administratorga ko‘rinadigan nusxa shifrlangan, boshqa yozuvda ochilmaydi', () => {
+    process.env.PAYLOAD_SECRET ||= 'sinov'
+    const s = shifrla('Chinor-2718', 'officer:1')
+    expect(s).not.toContain('Chinor')
+    expect(och(s, 'officer:1')).toBe('Chinor-2718')
+    expect(och(s, 'officer:2')).toBeNull()
+    expect(och(null, 'officer:1')).toBeNull()
   })
 })
 

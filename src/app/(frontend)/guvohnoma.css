@@ -269,6 +269,330 @@
   justify-self: start;
 }
 
+/* yetakchi sahifasi: bo‘limlar va koordinator arizasi */
+.gv-bolim {
+  margin-top: 20px;
+}
+
+/* ---------- yetakchi kabineti ---------- */
+.kb-kirish {
+  max-width: 480px;
+}
+.kb-kirish > p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--grey);
+}
+.kb-kirish .btn-primary {
+  align-self: stretch;
+  justify-content: center;
+  padding: 0 28px;
+}
+.kb-havola {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 15px/1.4 var(--f-body);
+  color: var(--navy);
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.kb-bosh-q {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  margin-top: 22px;
+  padding: 22px 28px;
+  border-radius: 28px;
+  background: var(--soft);
+}
+.kb-bosh-q > div b {
+  display: block;
+  font: 800 21px/1.3 var(--f-head);
+  color: var(--navy);
+}
+.kb-bosh-q > div span {
+  color: var(--grey);
+}
+.kb-bosh-q ul {
+  display: flex;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kb-bosh-q li b {
+  display: block;
+  font: 800 30px/1.1 var(--f-head);
+  color: var(--navy);
+}
+.kb-bosh-q li span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.kb-l {
+  display: grid;
+  gap: 16px;
+}
+.kb-k {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) 220px;
+  gap: 28px;
+  align-items: center;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--bg);
+}
+.kb-s {
+  overflow: hidden;
+  aspect-ratio: 3/4;
+  border-radius: 18px;
+  background: var(--soft);
+}
+.kb-s img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kb-tur {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 99px;
+  font: 700 13.5px/1.3 var(--f-body);
+  color: var(--navy);
+  background: var(--yellow);
+}
+.kb-tur.is-bosh {
+  background: var(--navy-bg);
+  color: #fff;
+}
+.kb-tur.is-fakultet {
+  background: var(--sky);
+}
+.kb-m :is(h3, p) {
+  margin: 0;
+}
+.kb-m h3 {
+  margin-top: 12px;
+  font: 800 23px/1.25 var(--f-head);
+  color: var(--navy);
+}
+.kb-m .kb-fak {
+  margin-top: 4px;
+  font-weight: 600;
+  color: var(--grey);
+}
+.kb-m .kb-ism {
+  margin-top: 10px;
+  font: 600 17px/1.4 var(--f-body);
+  color: var(--navy);
+}
+.kb-m dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 14px 0 0;
+}
+.kb-m dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.kb-m dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.kb-amal {
+  display: grid;
+  gap: 10px;
+}
+.kb-amal p {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+.kb-t {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 20px;
+  border: 1.5px solid transparent;
+  border-radius: 99px;
+  font: 700 16px/1.2 var(--f-head);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.kb-t svg {
+  width: 20px;
+  height: 20px;
+}
+.kb-t:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.kb-t.is-ha {
+  background: #1f7a4d;
+  color: #fff;
+}
+.kb-t.is-ha:hover:not(:disabled) {
+  background: #17603c;
+}
+.kb-t.is-rad {
+  border-color: #b4361a;
+  background: transparent;
+  color: #b4361a;
+}
+.kb-t:is(.is-rad:hover, .is-rad-ha):not(:disabled) {
+  background: #b4361a;
+  color: #fff;
+}
+.kb-t.is-oddiy {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--navy);
+}
+.kb-xabar,
+.kb-bosh {
+  margin: 0 0 18px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: #e4f3ea;
+  font-weight: 600;
+  color: #1f6a45;
+}
+.kb-xabar.is-xato {
+  background: #fdeae5;
+  color: #b4361a;
+}
+.kb-bosh {
+  background: var(--soft);
+  font-weight: 400;
+  color: var(--grey);
+}
+.gv .gv-sec .gv-korilgan-h {
+  margin-top: 52px;
+}
+.is-ixcham .kb-k {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 18px 24px;
+}
+.is-ixcham .kb-s,
+.is-ixcham dl {
+  display: none;
+}
+.is-ixcham .kb-m h3 {
+  margin-top: 8px;
+  font-size: 18px;
+}
+.is-ixcham .kb-m .kb-ism {
+  margin-top: 4px;
+  font-size: 15.5px;
+}
+.kb-holat {
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: var(--soft);
+  font: 600 14px/1.3 var(--f-body);
+  color: var(--navy);
+}
+.kb-holat.is-yaxshi {
+  background: #e4f3ea;
+  color: #1f6a45;
+}
+@media (max-width: 900px) {
+  .kb-k {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    padding: 18px;
+  }
+  .kb-amal {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+  }
+  .kb-amal p {
+    grid-column: 1 / -1;
+  }
+  .kb-m h3 {
+    font-size: 19px;
+  }
+  .kb-m dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .is-ixcham .kb-k {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .is-ixcham .kb-amal {
+    justify-content: start;
+    grid-template-columns: auto;
+  }
+  .kb-bosh-q {
+    padding: 18px 20px;
+  }
+  .kb-bosh-q ul {
+    gap: 20px;
+  }
+  .kb-t {
+    padding: 0 12px;
+    font-size: 15px;
+  }
+}
+
+/* yetakchi parolini o‘zi qo‘yadi */
+.kb-parol {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+  padding: 26px 28px;
+  border: 1.5px solid var(--yellow);
+  border-radius: 28px;
+}
+.kb-parol h2 {
+  margin: 0;
+  font: 800 22px/1.3 var(--f-head);
+  color: var(--navy);
+}
+.kb-parol p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--grey);
+}
+.kb-parol .kb-xabar {
+  margin-top: 6px;
+  color: #1f6a45;
+}
+.kb-parol .kb-xabar.is-xato {
+  color: #b4361a;
+}
+.kb-parol-q {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 14px;
+  align-items: end;
+  margin-top: 6px;
+}
+@media (max-width: 640px) {
+  .kb-parol {
+    padding: 20px;
+  }
+  .kb-parol-q {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------- volontyor daftarchasi ---------- */
 .gv-soat-jami {
   margin: 12px 0 0;

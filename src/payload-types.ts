@@ -1375,7 +1375,7 @@ export interface Officer {
   id: number;
   status: 'yangi' | 'tavsiya' | 'qabul' | 'rad';
   leaderReview?: ('ha' | 'yoq') | null;
-  post: 'yetakchi' | 'fakultet' | 'yonalish' | 'hududiy';
+  post: 'yetakchi' | 'fakultet' | 'yonalish' | 'fakyonalish' | 'hududiy';
   name: string;
   lastName: string;
   firstName: string;
@@ -1387,6 +1387,11 @@ export interface Officer {
   place: string;
   unit?: string | null;
   appointedAt: string;
+  direction?: string | null;
+  faculty?: string | null;
+  major?: string | null;
+  course?: string | null;
+  publish?: boolean | null;
   photo?: (number | null) | MembershipPhoto;
   tgChat?: (number | null) | TgChat;
   certNo?: string | null;
@@ -1395,6 +1400,12 @@ export interface Officer {
   certRevokedAt?: string | null;
   certToken?: string | null;
   certCode?: string | null;
+  kabinetHash?: string | null;
+  kabinetSecret?: string | null;
+  kabinetOzi?: boolean | null;
+  kabinetXato?: number | null;
+  kabinetXatoAt?: string | null;
+  kabinetAt?: string | null;
   note?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2601,6 +2612,11 @@ export interface OfficersSelect<T extends boolean = true> {
   place?: T;
   unit?: T;
   appointedAt?: T;
+  direction?: T;
+  faculty?: T;
+  major?: T;
+  course?: T;
+  publish?: T;
   photo?: T;
   tgChat?: T;
   certNo?: T;
@@ -2609,6 +2625,12 @@ export interface OfficersSelect<T extends boolean = true> {
   certRevokedAt?: T;
   certToken?: T;
   certCode?: T;
+  kabinetHash?: T;
+  kabinetSecret?: T;
+  kabinetOzi?: T;
+  kabinetXato?: T;
+  kabinetXatoAt?: T;
+  kabinetAt?: T;
   note?: T;
   updatedAt?: T;
   createdAt?: T;

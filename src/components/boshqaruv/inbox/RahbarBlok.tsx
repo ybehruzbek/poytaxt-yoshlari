@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import type { Rahbar } from '@/lib/boshqaruv/inbox'
-import { bekorQil, radEt, tasdiqla } from '@/lib/boshqaruv/officer-actions'
+import { bekorQil, kabinetKorsat, kabinetParol, radEt, tasdiqla } from '@/lib/boshqaruv/officer-actions'
+import type { Kirish } from '@/lib/guvohnoma/kabinet'
 import { HOLAT } from '@/lib/guvohnoma/daraja'
 import { vakolatOxiri } from '@/lib/guvohnoma/muddat'
 
@@ -27,6 +28,7 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, radBoldi }: P) {
   const [sabab, setSabab] = useState('')
   const [matn, setMatn] = useState('')
   const radSababi = (sabab === BOSHQA ? matn : sabab).replace(/\s+/g, ' ').trim()
+  const [kirish, setKirish] = useState<Kirish | null>(null)
   const [pending, start] = useTransition()
   const bajar = (f: () => Promise<{ ok: boolean; message: string }>, keyin?: (xabar: string) => void) =>
     start(async () => {
@@ -35,6 +37,12 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, radBoldi }: P) {
       say(x.message, !x.ok)
       if (x.ok || !keyin) setSora(false)
       router.refresh()
+    })
+  const kabinet = (f: typeof kabinetParol) =>
+    start(async () => {
+      const x = await f(id).catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.', kirish: undefined }))
+      say(x.message, !x.ok)
+      if (x.kirish) setKirish(x.kirish)
     })
   const berilgan = status === 'qabul' && !!r.raqam
   const tasdiqSora = (savol: string, ha: string, f: () => Promise<{ ok: boolean; message: string }>) => (
@@ -70,6 +78,59 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, radBoldi }: P) {
           {!isAdmin && <p>Guvohnomani administrator tasdiqlaydi va bekor qiladi.</p>}
         </div>
       </div>
+
+      {r.kabinet && (
+        <div className="ix__kabinet">
+          <h4>Yetakchi kabineti</h4>
+          {kirish ? (
+            <>
+              <dl>
+                <div>
+                  <dt>Manzil</dt>
+                  <dd>{kirish.manzil}</dd>
+                </div>
+                <div>
+                  <dt>Login</dt>
+                  <dd>{kirish.login}</dd>
+                </div>
+                <div>
+                  <dt>Parol</dt>
+                  <dd>{kirish.parol}</dd>
+                </div>
+              </dl>
+              <p>{kirish.telegram ? 'Yetakchining Telegramiga ham yuborildi.' : 'Parolni faqat yetakchining o‘ziga bering.'}</p>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => copy(`${kirish.manzil}\nLogin: ${kirish.login}\nParol: ${kirish.parol}`)}>
+                <Icon name="copy" size={16} />
+                Nusxa olish
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setKirish(null)}>
+                Yashirish
+              </button>
+            </>
+          ) : (
+            <>
+              <p>
+                {r.kabinet.berilgan
+                  ? r.kabinet.ozi
+                    ? `Parolni yetakchi o‘zi qo‘ygan: ${r.kabinet.berilgan}.`
+                    : `Login va parol berilgan: ${r.kabinet.berilgan}. Yetakchi hali o‘z parolini qo‘ymagan.`
+                  : 'Login va parol hali berilmagan.'}
+              </p>
+              <div className="ix__guv-amal">
+                {r.kabinet.berilgan && (
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => kabinet(kabinetKorsat)}>
+                    <Icon name="eye" size={16} />
+                    Login va parolni ko‘rsatish
+                  </button>
+                )}
+                <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => kabinet(kabinetParol)}>
+                  {r.kabinet.berilgan ? 'Yangi parol yaratish' : 'Login va parol yaratish'}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {berilgan && <Karta tur="rahbar" id={id} v={r.raqam!} bekor={r.bekor} />}
 
