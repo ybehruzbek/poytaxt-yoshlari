@@ -103,10 +103,11 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   if (koordinatormi(post)) {
     // bir vaqtda bitta koordinatorlik: o‘rni o‘zgargan odam qayta ariza bermaydi, yetakchisi uni kabinetida almashtiradi
     const k = { chat: tg?.chat.id ?? null, phone: phoneNorm }
+    const BOSHQA_HISOB = 'Bu raqam boshqa Telegram hisobi orqali koordinatorlik bilan bog‘langan. O‘sha hisobingizdan foydalaning yoki botga yozing.'
     const kutmoqda = await koordinatorligi(k, 'kutmoqda')
-    if (kutmoqda) return { ok: false, errors: kutmoqda.ozi ? { telegram: `Sizda koordinatorlikka ariza bor: ${kutmoqda.unit}. Bir vaqtda bitta koordinatorlikka ariza beriladi. Ma’lumotni o‘zgartirish kerak bo‘lsa, yoshlar yetakchingizga yozing, u arizangizni o‘zi tuzatadi.` } : { phone: 'Bu telefon raqami bilan koordinatorlikka ariza berilgan. Bir vaqtda bitta koordinatorlikka ariza beriladi.' }, message: BELGILANGAN }
+    if (kutmoqda) return { ok: false, errors: kutmoqda.ozi ? { telegram: `Sizda koordinatorlikka ariza bor: ${kutmoqda.unit}. Bir vaqtda bitta koordinatorlikka ariza beriladi. Ma’lumotni o‘zgartirish kerak bo‘lsa, yoshlar yetakchingizga yozing, u arizangizni o‘zi tuzatadi.` } : { phone: BOSHQA_HISOB }, message: BELGILANGAN }
     const amalda = await koordinatorligi(k, 'amalda', { kun: bugunSana(new Date(Date.now() + 30 * 86_400_000)) })
-    if (amalda) return { ok: false, errors: amalda.ozi ? { telegram: `Siz allaqachon koordinatorsiz: ${amalda.certNo}, ${amalda.unit}. Bir vaqtda bitta koordinatorlik mumkin. Yo‘nalishingiz yoki fakultetingiz o‘zgargan bo‘lsa, yoshlar yetakchingizga yozing, u guvohnomangizni o‘zi yangilaydi.` } : { phone: 'Bu telefon raqami egasida koordinator guvohnomasi bor. Bir vaqtda bitta koordinatorlik mumkin.' }, message: BELGILANGAN }
+    if (amalda) return { ok: false, errors: amalda.ozi ? { telegram: `Siz allaqachon koordinatorsiz: ${amalda.certNo}, ${amalda.unit}. Bir vaqtda bitta koordinatorlik mumkin. Yo‘nalishingiz yoki fakultetingiz o‘zgargan bo‘lsa, yoshlar yetakchingizga yozing, u guvohnomangizni o‘zi yangilaydi.` } : { phone: BOSHQA_HISOB }, message: BELGILANGAN }
   } else if (tg) {
     // bitta odamga bir faoliyat turi bo‘yicha bitta ariza va bitta amaldagi guvohnoma; muddati tugashiga bir oy qolsa, yangisi olinadi
     const bor = (await (await getPayload({ config })).find({ collection: 'officers', where: { and: [{ tgChat: { equals: tg.chat.id } }, { post: { equals: post } }, { status: { in: ['yangi', 'tavsiya', 'qabul'] } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs

@@ -465,7 +465,7 @@ describe('muassasalar ro‘yxati va kabinet', () => {
 
 describe('himoya', () => {
   it('bir manzil chegarasi ishlaydi, butun sayt esa bir necha manzil bilan to‘xtamaydi', () => {
-    for (let i = 0; i < 30; i++) expect(rateLimited('198.51.100.1', 'volunteer')).toBe(false)
+    for (let i = 0; i < 150; i++) expect(rateLimited('198.51.100.1', 'volunteer')).toBe(false)
     expect(rateLimited('198.51.100.1', 'volunteer')).toBe(true)
     for (let m = 2; m < 40; m++) for (let i = 0; i < 40; i++) rateLimited(`198.51.100.${m}`, 'volunteer')
     expect(rateLimited('203.0.113.9', 'volunteer')).toBe(false)

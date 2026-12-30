@@ -16,7 +16,7 @@ import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { yoriqnomaBer } from '@/lib/tgchat/orin'
 import { drizzle, type Tx } from '@/lib/tgchat/yozish'
-import { koordinatorligi, koordinatormi } from '@/lib/yetakchi/bitta'
+import { koordinatorligi, koordinatormi, odamQulfi } from '@/lib/yetakchi/bitta'
 import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
 
 /**
@@ -53,10 +53,7 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
   if (a && muddat > rahbarMuddati(a.post, sana, bugun)) return { ok: false, message: 'Amal qilish muddati joriy 2,5 yillik muddatdan oshmaydi.' }
   const tosiq = a && !a.certNo ? tasdiqTosigi(a) : null
   if (tosiq) return { ok: false, message: tosiq }
-  if (a && koordinatormi(a.post)) {
-    const bor = await koordinatorligi({ chat: typeof a.tgChat === 'number' ? a.tgChat : null, phone: a.phone, bundan: id }, 'amalda')
-    if (bor) return { ok: false, message: `Bu odam allaqachon koordinator: ${bor.certNo}, ${bor.unit}. Bir vaqtda bitta koordinatorlik mumkin. Ma’lumoti o‘zgargan bo‘lsa, o‘sha guvohnoma tahrirlanadi, bu ariza rad etiladi.` }
-  } else if (typeof a?.tgChat === 'number') {
+  if (typeof a?.tgChat === 'number' && !koordinatormi(a.post)) {
     const bor = (await payload.find({ collection: 'officers', where: { and: [{ id: { not_equals: id } }, { tgChat: { equals: a.tgChat } }, { post: { equals: a.post } }, { status: { equals: 'qabul' } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs.find((o) => o.certNo && guvohnomaHolati(o, bugun) === 'haqiqiy')
     if (bor) return { ok: false, message: `Bu odamda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${bor.certNo}. Avval uni bekor qiling yoki bu arizani rad eting.` }
   }
@@ -64,13 +61,20 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
   // va bitta OTTda ikki yetakchi bo‘lib qolmaydi: OTT bo‘yicha navbat (qulf) bilan tekshiriladi
   const natija = await db.transaction(async (tx) => {
     const band = await orinBand(tx, id)
-    if (band) return { kim: band, rows: [] }
+    if (band) return { kim: band, bor: null, rows: [] }
+    if (a && koordinatormi(a.post)) {
+      const chat = typeof a.tgChat === 'number' ? a.tgChat : null
+      await odamQulfi(tx, chat, id)
+      const bor = await koordinatorligi({ chat, phone: a.phone, bundan: id }, 'amalda', { tx })
+      if (bor) return { kim: null, bor, rows: [] }
+    }
     const b = await tx.execute(sql`UPDATE "officers" o SET "status" = 'qabul' FROM (SELECT "id", "status" FROM "officers" WHERE "id" = ${id} FOR UPDATE) e
     WHERE o."id" = e."id" AND e."status" <> 'qabul' AND o."cert_no" IS NULL AND COALESCE(o."unit", '') = ${String(korilgan)}
       AND (o."post" NOT IN ('fakultet', 'yonalish', 'fakyonalish') OR o."leader_review" = 'ha') RETURNING e."status"`)
-    return { kim: null, rows: b.rows }
+    return { kim: null, bor: null, rows: b.rows }
   })
   if (natija.kim) return { ok: false, message: `Bu OTTda amaldagi yetakchi bor: ${natija.kim}. Avval uning guvohnomasini bekor qiling.` }
+  if (natija.bor) return { ok: false, message: `Bu odam allaqachon koordinator: ${[natija.bor.certNo, natija.bor.unit].filter(Boolean).join(', ')}. Bir vaqtda bitta koordinatorlik mumkin. Ma’lumoti o‘zgargan bo‘lsa, o‘sha guvohnoma tahrirlanadi, bu ariza rad etiladi.` }
   const band = natija
   if (!band.rows.length) return { ok: false, message: 'Guvohnoma allaqachon berilgan yoki koordinator yo‘nalishini shu orada to‘ldirgan. Sahifani yangilab, qayta ko‘ring.' }
   try {
