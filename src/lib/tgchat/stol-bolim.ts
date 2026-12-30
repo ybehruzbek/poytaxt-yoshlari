@@ -54,7 +54,7 @@ export type StolBolimi = {
 }
 
 const X = xavfsiz
-const q = (t: string, v: string | null | undefined) => (v ? `${t}: <b>${X(v)}</b>` : false)
+const q = (t: string, v: string | null | undefined): string | false => (v ? `${t}: <b>${X(v)}</b>` : false)
 const qisqart = (s: string | null | undefined, n: number) => {
   const x = (s ?? '').trim()
   return x.length > n ? `${x.slice(0, n)}… (davomi panelda)` : x
@@ -140,8 +140,12 @@ const tahrirlash: StolBolimi = {
     const a = await payload.findByID({ collection: 'memberships', id: raqam(id), ...ol })
     if (!a || a.status !== 'tekshir' || a.certNo) return null
     const eskiId = a.dupOf && typeof a.dupOf === 'object' ? a.dupOf.id : a.dupOf
-    const e = eskiId ? await payload.findByID({ collection: 'memberships', id: eskiId, depth: 0, overrideAccess: true, disableErrors: true }) : null
+    const e = eskiId ? await payload.findByID({ collection: 'memberships', id: eskiId, ...ol }) : null
     const tuzatish = a.checkReason === TUZATISH
+    const tg = (x: typeof a) => (x.tgChat && typeof x.tgChat === 'object' ? x.tgChat : null)
+    const hisob = (x: typeof a) => [telefonKorinish(x.phone), tg(x)?.username ? `@${tg(x)!.username}` : (tg(x)?.name ?? 'Telegrami yo‘q')].filter(Boolean).join(', ')
+    // guvohnoma boshqa Telegram hisobiga o‘tadigan qaror botda qabul qilinmaydi: ikki yozuv suratlari bilan panelda solishtiriladi
+    const boshqaHisob = !!e && tg(a)?.id !== tg(e)?.id
     return {
       nom: a.name,
       matn: yig(
@@ -150,20 +154,23 @@ const tahrirlash: StolBolimi = {
         q('Tug‘ilgan sanasi', nuqtali(a.birthDate)),
         '',
         a.checkReason ? X(qisqart(a.checkReason, 400)) : false,
-        ...(e ? [q('Amaldagi guvohnoma', [e.name, e.certNo].filter(Boolean).join(', ')), ...farqMatni(ozgarishlar(e, a))] : []),
+        a.note ? X(qisqart(a.note, 400)) : false,
+        q('Ariza bergan hisob', hisob(a)),
+        ...(e ? ['', q('Amaldagi guvohnoma', [e.name, e.certNo].filter(Boolean).join(', ')), q('Uning hisobi', hisob(e)), ...farqMatni(ozgarishlar(e, a))] : []),
+        boshqaHisob && '\n<b>Diqqat: Telegram hisoblari har xil.</b> “O‘sha odam” qarori guvohnomani boshqa hisobga o‘tkazadi, shuning uchun u faqat panelda, suratlarni solishtirib qabul qilinadi.',
         '',
         kutdi(a.createdAt),
       ),
       surat: tuzatish ? null : await suratOl(a.photo),
       amallar: tuzatish
-        ? [{ k: 'osha', t: 'Tasdiqlash' }, { k: 'rad1', t: 'Rad etish', sora: 'So‘rov rad etilsinmi? Guvohnoma o‘zgarmaydi, a’zoga xabar boradi.' }]
+        ? [...(boshqaHisob ? [] : [{ k: 'osha', t: 'Tasdiqlash' }]), { k: 'rad1', t: 'Rad etish', sora: 'So‘rov rad etilsinmi? Guvohnoma o‘zgarmaydi, a’zoga xabar boradi.' }]
         : [
-            ...(e ? [{ k: 'osha', t: 'O‘sha odam', sora: 'Bu o‘sha odam: eski guvohnoma shu arizadagi ma’lumot bilan yangilansinmi? Raqami o‘zgarmaydi.' }] : []),
+            ...(e && !boshqaHisob ? [{ k: 'osha', t: 'O‘sha odam', sora: 'Bu o‘sha odam: eski guvohnoma shu arizadagi ma’lumot bilan yangilansinmi? Raqami o‘zgarmaydi.' }] : []),
             { k: 'boshqa', t: 'Boshqa odam', sora: 'Bu boshqa odam: unga yangi raqamli guvohnoma berilsinmi?' },
             { k: 'rad1', t: 'Rad etish', sora: 'Ariza rad etilsinmi? Arizachiga xabar boradi.' },
           ],
       yol: HAMMASI('azolik', a.id),
-      iz: izi([a.updatedAt, e?.updatedAt, e?.id]),
+      iz: izi([a.updatedAt, e?.updatedAt, e?.id, tg(a)?.id, tg(e ?? a)?.id]),
     }
   },
   async bajar(id, amal, matn) {
@@ -284,6 +291,13 @@ const suhbat: StolBolimi = {
     const c = await payload.findByID({ collection: 'tg-chats', id: raqam(id), depth: 0, overrideAccess: true, disableErrors: true })
     if (!c?.kutAt || c.closed) return null
     const l = (await payload.find({ collection: 'tg-messages', where: { and: [{ chat: { equals: c.id } }, { dir: { not_equals: 'tizim' } }] }, sort: '-createdAt', limit: 8, depth: 0, pagination: false, overrideAccess: true })).docs.reverse()
+    // Telegram xabari 4096 belgidan oshmaydi: eng yangi xabarlar sig‘guncha olinadi
+    const sigdi: string[] = []
+    for (const m of [...l].reverse()) {
+      const x = `<b>${m.dir === 'in' ? 'U' : m.by && !m.by.startsWith('raqam:') ? 'Kengash' : 'Bot'}:</b> ${[m.fileKind ? `[${FAYL[m.fileKind]}, panelda ochiladi]` : '', X(qisqart(m.text, m.dir === 'in' ? 900 : 160))].filter(Boolean).join(' ')}`
+      if (sigdi.join('\n').length + x.length > 3000) break
+      sigdi.unshift(x)
+    }
     const nom = c.name || (c.username ? `@${c.username}` : 'Telegram foydalanuvchisi')
     return {
       nom,
@@ -291,7 +305,7 @@ const suhbat: StolBolimi = {
         `<b>${X(nom)}</b>${c.username ? `, @${X(c.username)}` : ''}`,
         c.blocked ? 'Foydalanuvchi botni to‘xtatgan: javob yetib bormaydi' : false,
         '',
-        ...l.map((m) => `<b>${m.dir === 'in' ? 'U' : m.by && !m.by.startsWith('raqam:') ? 'Kengash' : 'Bot'}:</b> ${[m.fileKind ? `[${FAYL[m.fileKind]}, panelda ochiladi]` : '', X(qisqart(m.text, m.dir === 'in' ? 700 : 160))].filter(Boolean).join(' ')}`),
+        ...sigdi,
         '',
         kutdi(c.kutAt),
       ),
