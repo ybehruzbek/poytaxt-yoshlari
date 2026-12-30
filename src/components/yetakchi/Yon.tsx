@@ -25,6 +25,8 @@ const HAMMASI: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
   { y: '/malumotlarim', t: 'Mening sahifam', b: 'malumotlarim' },
   { y: '/sozlamalar', t: 'Sozlamalar', b: 'sozlamalar' },
 ]
+/** A’zolikdagi shaxsiy kabinet: guvohnomalar, portfolio, yutuqlar */
+const SHAXSIY = '/uz/kabinet'
 /** Telefonda pastki qatorda turadigan bo‘limlar */
 const ASOSIY = ['', '/koordinatorlar', '/murojaatlar', '/xabarlar']
 const QISQA: Record<string, string> = { '/koordinatorlar': 'Koordinator' }
@@ -48,6 +50,12 @@ export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: str
       {x.n && n[x.n] > 0 && <em>{n[x.n]}</em>}
     </Link>
   )
+  const shaxsiy = (
+    <Link href={SHAXSIY} prefetch={false}>
+      <Belgi n="malumotlarim" />
+      <span>Shaxsiy kabinetim</span>
+    </Link>
+  )
   const pastda = muallif ? L : L.filter((x) => ASOSIY.includes(x.y))
   const qolgan = L.filter((x) => !pastda.includes(x))
   const boshqada = qolgan.reduce((s, x) => s + (x.n ? n[x.n] : 0), 0)
@@ -60,6 +68,7 @@ export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: str
         </Link>
         <nav aria-label="Kabinet bo‘limlari">
           {L.map((x) => band(x))}
+          {shaxsiy}
           <Chiq amal={yetakchiChiqish} izoh="Kabinet hamma qurilmalarda yopiladi." />
         </nav>
         <Link href={`${asos}/${muallif ? 'sozlamalar' : 'malumotlarim'}`} className="yk-men" prefetch={false}>
@@ -83,6 +92,7 @@ export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: str
           </summary>
           <div>
             {qolgan.map((x) => band(x))}
+            {shaxsiy}
             <Chiq amal={yetakchiChiqish} izoh="Kabinet hamma qurilmalarda yopiladi." />
           </div>
         </details>

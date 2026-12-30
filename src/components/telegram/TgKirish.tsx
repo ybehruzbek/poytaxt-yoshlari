@@ -13,7 +13,7 @@ const telegramda = () => /tgWebAppData=/.test(window.location.hash)
 /** Sahifa haqiqatan Telegram ichida ochilgan: bu obyektni Telegram ilovasining o‘zi qo‘yadi, uni havola orqali yasab bo‘lmaydi */
 const ilovada = () => 'TelegramWebviewProxy' in window
 
-type Tg = { WebApp?: { initDataUnsafe?: { user?: { first_name?: string; username?: string } }; initData?: string; ready?: () => void; expand?: () => void } }
+type Tg = { WebApp?: { initDataUnsafe?: { user?: { first_name?: string; username?: string } }; initData?: string; ready?: () => void; expand?: () => void; disableVerticalSwipes?: () => void } }
 
 /**
  * Kabinet (a’zoniki ham, yetakchiniki ham) botdagi tugma bilan ochilsa, parol so‘ralmaydi: Telegram imzosi tekshiriladi. Oddiy brauzerda hech narsa qilmaydi.
@@ -37,6 +37,7 @@ export function TgKirish({ amal, ochiq = false }: { amal: (init: string) => Prom
     boldi.current = true
     w.ready?.()
     w.expand?.()
+    w.disableVerticalSwipes?.() // uzun sahifani surganda oyna yopilib ketmasin
     setHolat({ kutish: !ochiq, xato: '' })
     const r = await safeCall(() => amal(w.initData!), { ok: false, message: NET_ERR })
     setHolat({ kutish: false, xato: r.ok ? '' : r.message })

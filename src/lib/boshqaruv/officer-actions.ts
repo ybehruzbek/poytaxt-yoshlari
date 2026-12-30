@@ -17,6 +17,7 @@ import { ruxsatYoq } from './ruxsat'
 import { qayd } from './jurnal'
 import { koordinatorligi, koordinatormi, koordinatorQulfi } from '@/lib/yetakchi/bitta'
 import { orinBand, radYadro, tasdiqlaYadro } from '@/lib/guvohnoma/rahbar-qaror'
+import { kabinetMenyusi, menyuTikla } from '@/lib/tgchat/yetakchim'
 import { azolikMuddatiniMosla } from '@/lib/guvohnoma/saylangan'
 
 type R = { ok: boolean; message: string }
@@ -119,6 +120,10 @@ export async function bekorQil(id: number, bekor: boolean): Promise<R> {
     const suhbat = o.tgChat
     const raqam = o.certNo
     after(async () => {
+      if (o.post === 'yetakchi') {
+        const c = await payload.findByID({ collection: 'tg-chats', id: suhbat, depth: 0, overrideAccess: true, disableErrors: true })
+        if (c) await (bekor ? menyuTikla : kabinetMenyusi)(c.chatId)
+      }
       if (!bekor) return void (await guvohnomaYubor(id, 'Guvohnomangiz qayta tiklandi.', 'rahbar'))
       if (raqam) await guvohnomaOchir(suhbat, raqam)
       await xabarBer(suhbat, `${raqam}-raqamli guvohnomangiz bekor qilindi. Savolingiz bo‘lsa, shu yerga yozing.`)

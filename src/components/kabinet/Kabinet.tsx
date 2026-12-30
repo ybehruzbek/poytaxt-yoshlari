@@ -80,6 +80,11 @@ function Umumiy({ L, m }: { L: (h: string) => string; m: KabinetMalumot }) {
           <Link className="kbn-kich" href={L('/kabinet/qr-sahifam')}>
             QR sahifam{m.chat.pubOn ? ': ochiq' : ''}
           </Link>
+          {m.amal.rahbar?.post === 'yetakchi' && (
+            <a className="kbn-kich" href={L('/yetakchi')}>
+              Yetakchi kabineti
+            </a>
+          )}
         </div>
       </section>
       {/* yangi a’zoda hammasi nol: bo‘sh sonlar o‘rniga pastdagi keyingi qadamlar birinchi ko‘rinadi */}

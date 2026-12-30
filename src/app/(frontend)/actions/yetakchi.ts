@@ -7,7 +7,8 @@ import { parolYoz, urinishBormi, urinishTozala } from '@/lib/guvohnoma/kabinet'
 import { parolTogri, parolXatosi } from '@/lib/guvohnoma/kabinet-parol'
 import { raqamOl } from '@/lib/guvohnoma/lavozim'
 import { amaldagi, muallifByChat, yetakchiByChat, yetakchiById, yetakchiByLogin } from '@/lib/guvohnoma/rahbar'
-import { sessiyaOch, sessiyaYangi, sessiyaYetakchisi, sessiyaYop } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { sessiyaOch, sessiyaYangi, sessiyaUnut, sessiyaYetakchisi, sessiyaYop } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { kabinetOch } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -41,8 +42,13 @@ export async function yetakchiTelegram(init: string): Promise<{ ok: boolean; mes
     if (!tgId) return { ok: false, message: 'Kirish muddati tugagan. Oynani yoping va botdagi “Kabinet” tugmasini qayta bosing.' }
     const c = (await (await db()).find({ collection: 'tg-chats', where: { chatId: { equals: tgId } }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
     const m = c && ((await yetakchiByChat(c.id)) ?? (await muallifByChat(c.id)))
-    if (!m) return { ok: false, message: 'Bu Telegram hisobida kabinetga kirish huquqi yo‘q: u amaldagi yetakchi yoki muallifga ochiladi.' }
+    if (!m) {
+      // shu telefonda oldin boshqa hisobning kabineti ochilgan bo‘lsa, ko‘rinib qolmaydi
+      await sessiyaUnut()
+      return { ok: false, message: 'Bu Telegram hisobida kabinetga kirish huquqi yo‘q: u amaldagi yetakchi yoki muallifga ochiladi.' }
+    }
     await sessiyaOch(m)
+    await kabinetOch(c.id) // shaxsiy kabinetiga ham shu yerdan, qayta kirmasdan o‘tadi
     return { ok: true, message: '' }
   } catch (e) {
     logError('yetakchi-telegram', e)

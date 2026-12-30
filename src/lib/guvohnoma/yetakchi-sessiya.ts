@@ -49,6 +49,9 @@ export async function sessiyaYop(): Promise<void> {
   ;(await cookies()).delete(NOM)
 }
 
+/** Faqat shu qurilmada unutiladi: boshqa qurilmalardagi kabinet ochiq qoladi */
+export const sessiyaUnut = async (): Promise<void> => void (await cookies()).delete(NOM)
+
 /** Oxirgi 10 daqiqada kirilgan sessiya (parol yoki Telegram bilan). Faqat sessiyaYetakchisi() tasdiqlagandan keyin ishonchli: muddat imzolangan. */
 export async function sessiyaYangi(): Promise<boolean> {
   const tugash = Number((await cookies()).get(NOM)?.value.split('.')[1])

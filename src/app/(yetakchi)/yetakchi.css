@@ -1093,11 +1093,11 @@
   .yk-jadval td:nth-child(4) {
     display: none;
   }
-  .yk-jadval td:first-child {
-    grid-row: span 2;
-  }
+  /* ism va bosqich birinchi qatorda, tugmalar ostida: uzun ism tugma bilan ustma-ust tushmaydi */
   .yk-jadval td:last-child {
-    grid-column: 2;
+    grid-column: 1 / -1;
+    padding-top: 6px;
+    text-align: left;
   }
   .yk-mur li {
     grid-template-columns: auto minmax(0, 1fr);

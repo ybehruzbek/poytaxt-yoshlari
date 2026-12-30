@@ -11,6 +11,8 @@ import { toJoriyAlifbo } from '@/lib/alifbo'
 import { parolTogri, parolXatosi, parolXesh } from '@/lib/guvohnoma/kabinet-parol'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { yangiToken } from '@/lib/guvohnoma/raqam'
+import { yetakchiByChat } from '@/lib/guvohnoma/rahbar'
+import { sessiyaOch, sessiyaUnut } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { birmaBir } from '@/lib/guvohnoma/takror'
 import { raqamOl } from '@/lib/guvohnoma/lavozim'
 import { kabinetBormi, kabinetMalumot, raqamEgasi } from '@/lib/kabinet/malumot'
@@ -76,6 +78,9 @@ export async function kabinetTelegram(init: string): Promise<R> {
       return { ok: false, message: 'Bu Telegram hisobi bilan hali ariza berilmagan. Avval a’zo bo‘ling: botda “A’zo bo‘lish” tugmasini bosing.' }
     }
     await kabinetOch(c.id)
+    const y = await yetakchiByChat(c.id)
+    if (!y) await sessiyaUnut()
+    else await sessiyaOch(y) // yetakchi o‘z kabinetiga qayta kirmasdan o‘tadi
     return { ok: true, message: '' }
   } catch (e) {
     logError('kabinet-telegram', e)

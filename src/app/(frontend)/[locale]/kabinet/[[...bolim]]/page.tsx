@@ -6,6 +6,7 @@ import { Kabinet } from '@/components/kabinet/Kabinet'
 import { Kirish } from '@/components/kabinet/Kirish'
 import { BOLIMLAR } from '@/components/kabinet/bolimlar'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
+import { TgFayl } from '@/components/telegram/TgFayl'
 import { TgKirish } from '@/components/telegram/TgKirish'
 import type { Locale } from '@/i18n/config'
 import { kabinetMalumot } from '@/lib/kabinet/malumot'
@@ -14,6 +15,7 @@ import { kabinetChat, yangiKirgan } from '@/lib/kabinet/sessiya'
 import '../../../azolik.css'
 import '../../../guvohnoma.css'
 import '../../../kabinet.css'
+import '@/components/telegram/telegram.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: { absolute: 'Shaxsiy kabinet' }, robots: { index: false, follow: false }, referrer: 'no-referrer' }
@@ -35,6 +37,7 @@ export default async function KabinetRoute(props: { params: Promise<{ locale: Lo
       <section className="sec gv-sec">
         <div className="wrap">
           <TgKirish amal={kabinetTelegram} ochiq={!!chat} />
+          <TgFayl />
           {chat ? <Kabinet locale={locale} b={b.v} m={await kabinetMalumot(chat)} yangi={await yangiKirgan()} /> : <Kirish locale={locale} />}
         </div>
       </section>

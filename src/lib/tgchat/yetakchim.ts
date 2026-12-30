@@ -59,6 +59,12 @@ export async function kabinetMenyusi(chatId: string): Promise<void> {
   await tg('setChatMenuButton', { chat_id: chatId, menu_button: { type: 'web_app', text: 'Kabinet', web_app: { url: `${SITE}/uz/yetakchi` } } }).catch((e) => logError('yetakchim', e))
 }
 
+/** Yetakchi guvohnomasi bekor qilinsa, tugma umumiysiga — a’zo kabinetiga qaytadi */
+export async function menyuTikla(chatId: string): Promise<void> {
+  if (!SITE.startsWith('https://') || (await xodimTop(chatId))) return
+  await tg('setChatMenuButton', { chat_id: chatId, menu_button: { type: 'default' } }).catch((e) => logError('yetakchim', e))
+}
+
 /** A’zo (yoki a’zoligi yo‘q koordinator) va uning yetakchisi; topilmasa — odamga sababi aytiladi. Murojaat faqat a’zo nomidan ochiladi */
 async function juftlik(chat: TgChat, faqatAzo = false): Promise<{ a: Odam; y: Officer } | null> {
   const o = await odamByChat(chat.id)

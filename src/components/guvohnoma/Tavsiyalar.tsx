@@ -55,10 +55,10 @@ export function Tavsiyalar({ arizalar }: { arizalar: Ariza[] }) {
                   <textarea rows={2} maxLength={500} value={izoh[a.id] ?? ''} onChange={(e) => setIzoh({ ...izoh, [a.id]: e.target.value })} />
                 </label>
                 <div className="gv-tugma">
-                  <button type="button" className="btn btn-primary" disabled={pending} onClick={() => javob(a.id, true)}>
+                  <button type="button" className="yk-t" disabled={pending} onClick={() => javob(a.id, true)}>
                     Tavsiya beraman
                   </button>
-                  <button type="button" className="btn btn-ghost" disabled={pending} onClick={() => javob(a.id, false)}>
+                  <button type="button" className="yk-t is-oq" disabled={pending} onClick={() => javob(a.id, false)}>
                     Tavsiya bermayman
                   </button>
                 </div>

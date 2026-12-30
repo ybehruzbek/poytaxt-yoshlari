@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 
 import { YetakchiKirish } from '@/components/guvohnoma/YetakchiKirish'
 import { yetakchiTelegram } from '@/app/(frontend)/actions/yetakchi'
+import { TgFayl } from '@/components/telegram/TgFayl'
 import { TgKirish } from '@/components/telegram/TgKirish'
 import { Yon } from '@/components/yetakchi/Yon'
 import { isLocale } from '@/i18n/config'
@@ -38,7 +39,11 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
         {y ? (
           <div className="yk-gr">
             <Yon asos={`/${locale}/yetakchi`} ism={`${y.lastName} ${y.firstName}`} ott={y.place} surat={y.photo ? `/api/yetakchi/koordinator/${y.id}` : ''} n={await sonlar(y)} muallif={!amaldagi(y)} material={await materialYoqilgan()} />
-            <main className="yk-m">{props.children}</main>
+            <main className="yk-m">
+              <TgKirish amal={yetakchiTelegram} ochiq />
+              {props.children}
+            </main>
+            <TgFayl />
           </div>
         ) : (
           <main className="yk-kirish">
