@@ -279,7 +279,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       ...(o.post === 'yetakchi' && yetakchi ? [`Bu OTTda amaldagi guvohnoma bor: ${yetakchi.name}, ${yetakchi.certNo}. Yetakchi almashgan bo‘lsa, avvalgi guvohnomani bekor qiling.`] : []),
       ...(o.post === 'yetakchi' && ochiq ? [saytda ? `Saytda ko‘rsatilgan yetakchi: ${saytda}.` : 'Saytda bu OTT uchun yetakchi ko‘rsatilmagan.'] : []),
       ...(o.status === 'tavsiya' ? ['OTT yetakchisi hali javob bermagan. Zarur bo‘lsa, uning javobini kutmasdan qaror qabul qilish mumkin.'] : []),
-      ...(o.status === 'yangi' && YETAKCHI_KORADI.includes(o.post) && !o.leaderReview ? ['Ariza berilganda bu OTTda guvohnomaga ega yetakchi bo‘lmagan, ariza to‘g‘ridan to‘g‘ri Kengashga kelgan.'] : []),
+      ...(o.status === 'yangi' && YETAKCHI_KORADI.includes(o.post) && !o.leaderReview ? ['Bu OTTda hali guvohnomaga ega yetakchi yo‘q, shu sababli ariza Kengashda turibdi. Yetakchiga guvohnoma berilsa, ariza uning kabinetiga o‘tadi. Zarur bo‘lsa, buni kutmasdan qaror qabul qilish mumkin.'] : []),
     ]
     return {
       ...base,

@@ -14,6 +14,7 @@ import { och } from '@/lib/maxfiy'
 import { SITE } from '@/lib/seo'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle, type Tx } from '@/lib/tgchat/yozish'
+import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
 
 import { getPayloadClient, getUser, telegramSessiya } from './auth'
 import { isId, str } from './guard'
@@ -84,6 +85,8 @@ export async function tasdiqla(id: number, sanaIn: string, muddatIn: string, kor
       await guvohnomaYubor(id, `Arizangiz tasdiqlandi. ${lavozim(o.post).bosh} tayyor.`, 'rahbar')
       // yetakchiga kabinet logini va paroli o‘zi yaratiladi va faqat uning Telegramiga boradi
       if (o.post === 'yetakchi' && typeof o.tgChat === 'number') await kabinetBer(id).catch((e) => logError('kabinet-parol', e))
+      // undan oldin berilgan koordinatorlik arizalari ham uning kabinetiga tushadi
+      if (o.post === 'yetakchi') await arizalarniOtkaz().catch((e) => logError('ariza-otkazish', e))
     })
     refresh()
     return { ok: true, message: `Guvohnoma berildi: ${o.certNo}` }

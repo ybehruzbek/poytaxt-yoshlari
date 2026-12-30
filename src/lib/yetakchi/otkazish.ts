@@ -1,0 +1,26 @@
+import 'server-only'
+
+import { sql } from '@payloadcms/db-postgres'
+
+import { bugunSana } from '@/lib/guvohnoma/muddat'
+import { SITE } from '@/lib/seo'
+import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { drizzle } from '@/lib/tgchat/yozish'
+
+/**
+ * Yetakchi guvohnoma olguncha berilgan koordinatorlik arizalari Kengashda turadi. OTTda amaldagi yetakchi paydo bo‘lishi bilan
+ * ular uning kabinetiga o‘tadi. Yetakchi javob bergan va Kengash qaror qilgan arizalarga tegilmaydi; Kengash yetakchi javobini
+ * kutmasdan ham qaror qabul qila oladi. Bitta amal: ikki marta chaqirilsa ham ariza va xabar takrorlanmaydi.
+ */
+export async function arizalarniOtkaz(): Promise<number> {
+  const r = await (await drizzle()).execute(sql`UPDATE "officers" o SET "status" = 'tavsiya', "updated_at" = now()
+    FROM (SELECT DISTINCT ON ("place") "place", "tg_chat_id" FROM "officers"
+      WHERE "post" = 'yetakchi' AND "status" = 'qabul' AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL AND ("cert_valid_until" IS NULL OR "cert_valid_until" >= ${bugunSana()})
+      ORDER BY "place", "cert_issued_at" DESC, "id" DESC) y
+    WHERE o."place" = y."place" AND o."status" = 'yangi' AND o."leader_review" IS NULL AND o."cert_no" IS NULL AND o."post" IN ('fakultet', 'yonalish', 'fakyonalish')
+    RETURNING y."tg_chat_id" AS chat`)
+  const son = new Map<number, number>()
+  for (const x of r.rows) if (x.chat) son.set(Number(x.chat), (son.get(Number(x.chat)) ?? 0) + 1)
+  for (const [chat, n] of son) await xabarBer(chat, `Siz guvohnoma olguningizcha yuborilgan ${n} ta koordinatorlik arizasi kabinetingizga o‘tkazildi. Har birini tasdiqlang yoki rad eting, yakuniy qarorni Kengash qabul qiladi.\n\nKo‘rib chiqish: ${SITE}/uz/yetakchi`)
+  return r.rows.length
+}

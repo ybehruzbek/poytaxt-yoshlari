@@ -13,6 +13,7 @@ import { logError, xatolarniOl } from '@/lib/log-error'
 import { davrStat, hozir, sozlangan } from '@/lib/statistika/cloudflare'
 import { elonDavom } from '@/lib/yetakchi/elon'
 import { ijroEslat } from '@/lib/yetakchi/ijro'
+import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
 import type { TgGroup } from '@/payload-types'
 
 import { botNomi, botYoqilgan, havolaBoshi, tg, TgXato } from './api'
@@ -385,6 +386,11 @@ export function xodimTaymeri(): void {
       await shaxsiyXabar(yangiXabarlar, bandQil, boshat, tk(Date.now()).getUTCHours())
     } catch (e) {
       logError('telegram-shaxsiy', e)
+    }
+    try {
+      await arizalarniOtkaz()
+    } catch (e) {
+      logError('ariza-otkazish', e)
     }
     try {
       await elonDavom()
