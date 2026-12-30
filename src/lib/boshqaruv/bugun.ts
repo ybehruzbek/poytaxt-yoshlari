@@ -49,7 +49,7 @@ export async function bugungiIshlar(role: Role): Promise<Ish[]> {
     q('suh', 'Botda javob kutayotgan suhbatlar', '/boshqaruv/suhbatlar', kiruvchi),
     q('natija', 'Yetakchi natijasi bo‘yicha qaror', '/boshqaruv/ijro?bolim=natija', kiruvchi),
     q('yet', 'Yetakchi arizalari', `${K}/yetakchilar?faoliyat=yetakchi`, admin),
-    q('koo', 'Koordinator arizalari', `${K}/yetakchilar?faoliyat=koordinator`, admin, [Number(r.koo_ha) > 0 ? `${r.koo_ha} tasini yetakchi tasdiqlagan` : '', beri(r.koo_v)].filter(Boolean).join(', ')),
+    q('koo', 'Koordinator arizalari', `${K}/yetakchilar?faoliyat=koordinator${Number(r.koo_ha) > 0 ? '&korik=ha' : ''}`, admin, [Number(r.koo_ha) > 0 ? `${r.koo_ha} tasini yetakchi tasdiqlagan` : '', beri(r.koo_v)].filter(Boolean).join(', ')),
     q('azo', 'Tekshirish kerak bo‘lgan a’zolik arizalari', `${K}/azolik`, admin),
     q('bos', 'A’zolik bosqichi arizalari', `${K}/bosqichlar`, admin),
     q('vol', 'Volontyorlik arizalari', `${K}/volontyorlik`, kiruvchi),

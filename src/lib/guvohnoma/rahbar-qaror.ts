@@ -7,7 +7,7 @@ import { isId, str } from '@/lib/boshqaruv/guard'
 import { qayd } from '@/lib/boshqaruv/jurnal'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { kabinetBer } from '@/lib/guvohnoma/kabinet'
-import { lavozim } from '@/lib/guvohnoma/lavozim'
+import { lavozim, tasdiqTosigi } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { yangiRahbarRaqam } from '@/lib/guvohnoma/raqam'
 import { logError } from '@/lib/log-error'
@@ -48,6 +48,8 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
   const payload = await getPayloadClient()
   const db = await drizzle()
   const a = await payload.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })
+  const tosiq = a && !a.certNo ? tasdiqTosigi(a) : null
+  if (tosiq) return { ok: false, message: tosiq }
   if (typeof a?.tgChat === 'number') {
     const bor = (await payload.find({ collection: 'officers', where: { and: [{ id: { not_equals: id } }, { tgChat: { equals: a.tgChat } }, { post: { equals: a.post } }, { status: { equals: 'qabul' } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs.find((o) => o.certNo && guvohnomaHolati(o, bugun) === 'haqiqiy')
     if (bor) return { ok: false, message: `Bu odamda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${bor.certNo}. Avval uni bekor qiling yoki bu arizani rad eting.` }
@@ -58,7 +60,8 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
     const band = await orinBand(tx, id)
     if (band) return { kim: band, rows: [] }
     const b = await tx.execute(sql`UPDATE "officers" o SET "status" = 'qabul' FROM (SELECT "id", "status" FROM "officers" WHERE "id" = ${id} FOR UPDATE) e
-    WHERE o."id" = e."id" AND e."status" <> 'qabul' AND o."cert_no" IS NULL AND COALESCE(o."unit", '') = ${String(korilgan)} RETURNING e."status"`)
+    WHERE o."id" = e."id" AND e."status" <> 'qabul' AND o."cert_no" IS NULL AND COALESCE(o."unit", '') = ${String(korilgan)}
+      AND (o."post" NOT IN ('fakultet', 'yonalish', 'fakyonalish') OR o."leader_review" = 'ha') RETURNING e."status"`)
     return { kim: null, rows: b.rows }
   })
   if (natija.kim) return { ok: false, message: `Bu o‘rinda amaldagi guvohnoma bor: ${natija.kim}. Avval uni bekor qiling.` }

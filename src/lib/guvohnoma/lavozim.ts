@@ -18,6 +18,17 @@ export const lavozim = (v: unknown) => LAVOZIMLAR.find((l) => l.v === v) ?? LAVO
 /** Arizasini avval OTT yetakchisi ko‘rib chiqadigan lavozimlar */
 export const YETAKCHI_KORADI: readonly Lavozim[] = ['fakultet', 'yonalish', 'fakyonalish']
 
+/**
+ * Koordinatorga guvohnoma faqat OTT yetakchisi tasdiqlagach beriladi (2026-12-30 qarori). Qaytadi: nega hozir berib
+ * bo‘lmasligi yoki null. Panel, bot va birga tasdiqlash shu qoidadan o‘tadi, bazada ham tekshiriladi (rahbar-qaror.ts).
+ */
+export function tasdiqTosigi(o: { post: string; status?: string | null; leaderReview?: string | null }): string | null {
+  if (!YETAKCHI_KORADI.includes(o.post as Lavozim) || o.leaderReview === 'ha') return null
+  if (o.leaderReview === 'yoq') return 'OTT yetakchisi bu arizani rad etgan, guvohnoma berilmaydi. Arizani sababi bilan rad eting.'
+  if (o.status === 'tavsiya') return 'Ariza hozir OTT yetakchisida. Guvohnoma u tasdiqlagandan keyin beriladi.'
+  return 'Bu OTTda guvohnomali yetakchi yo‘q. Avval yetakchiga guvohnoma bering: ariza uning kabinetiga o‘zi o‘tadi va u tasdiqlagach shu yerga qaytadi.'
+}
+
 /** Hududiy koordinatorlar instituti: 9 ta hududiy guruh */
 export const GURUHLAR = Array.from({ length: 9 }, (_, i) => `${i + 1}-guruh`)
 export const FAKULTET_MAX = 60

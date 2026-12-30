@@ -4,7 +4,7 @@ import type { Where } from 'payload'
 
 import { type Daraja, darajaNomi, FUQAROLIK, guvohnomaHolati, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
 import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
-import { isLavozim, LAVOZIMLAR, type Lavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { isLavozim, LAVOZIMLAR, type Lavozim, lavozim, tasdiqTosigi, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { getVolDirs } from '@/lib/cms/imkoniyatlar'
 import { isVolDaraja, type Soat, type VolDaraja, yetishmaydi } from '@/lib/guvohnoma/volontyor-daraja'
 import { yutuqIzohi, yutuqTuriNomi } from '@/lib/kabinet/yutuq-turi'
@@ -39,7 +39,7 @@ export function kutSharti(slug: InboxSlug): Where {
 }
 
 /** `kun` — necha kundan beri qaror kutmoqda; `guv` — guvohnoma berilgan (holati birdaniga o‘zgartirilmaydi) */
-export type InboxRow = { id: number; title: string; sub: string; when: string; status: string; tag?: { t: string; tone: Tone }; kun: number; guv: boolean; yetakchi?: boolean; /** OTT yetakchisining javobi */ korik?: 'ha' | 'yoq' }
+export type InboxRow = { id: number; title: string; sub: string; when: string; status: string; tag?: { t: string; tone: Tone }; kun: number; guv: boolean; yetakchi?: boolean; /** OTT yetakchisining javobi */ korik?: 'ha' | 'yoq' | 'kim' }
 export type Field = { t: string; v: string; href?: string; copy?: boolean }
 export type InboxItem = {
   id: number
@@ -79,6 +79,8 @@ export type Rahbar = {
   sahifaSurati: string | null // yetakchi qo‘ygan ijodiy surat
   /** Qaror uchun kerak bo‘ladigan ma’lumot: ariza boshida ko‘rinadi */
   qisqa: Field[]
+  /** guvohnomani hozir berib bo‘lmaslik sababi: yetakchi tasdiqlamagan */
+  tosiq: string | null
   sana: string
   sanaNomi: string
   birlik: string // xodim ko‘rib turgan yo‘nalish yoki fakultet: tasdiqda shu o‘zgarmagani tekshiriladi
@@ -131,7 +133,7 @@ function toRow(slug: InboxSlug, d: Record<string, unknown>): InboxRow {
     case 'memberships':
       return { ...base, title: String(d.name), sub: oneLine(d.place) }
     case 'officers':
-      return { ...base, title: String(d.name), sub: oneLine([d.unit, d.place].filter(Boolean).join(', ')), tag: { t: lavozim(d.post).t, tone: d.post === 'yetakchi' ? 'yellow' : 'brown' }, yetakchi: d.post === 'yetakchi', korik: d.leaderReview === 'ha' ? 'ha' : d.leaderReview === 'yoq' ? 'yoq' : undefined }
+      return { ...base, title: String(d.name), sub: oneLine([d.unit, d.place].filter(Boolean).join(', ')), tag: { t: lavozim(d.post).t, tone: d.post === 'yetakchi' ? 'yellow' : 'brown' }, yetakchi: d.post === 'yetakchi', korik: d.leaderReview === 'ha' ? 'ha' : d.leaderReview === 'yoq' ? 'yoq' : status === 'yangi' && YETAKCHI_KORADI.includes(d.post as Lavozim) ? 'kim' : undefined }
     case 'level-requests':
       return { ...base, title: String(d.name), sub: oneLine(d.place), tag: { t: darajaNomi(d.level), tone: 'brown' } }
     case 'achievements':
@@ -143,11 +145,21 @@ function toRow(slug: InboxSlug, d: Record<string, unknown>): InboxRow {
   }
 }
 
+const yetakchiJavobi = (o: Pick<Officer, 'leaderReview' | 'leaderReviewAt' | 'leaderNote'>) =>
+  `${o.leaderReview === 'ha' ? 'Tasdiqladi' : 'Rad etdi'}${o.leaderReviewAt ? `, ${sanaVaqt(o.leaderReviewAt)}` : ''}${o.leaderReview === 'yoq' && o.leaderNote ? `. Sababi: ${o.leaderNote}` : ''}`
+
+/** Koordinator arizasida OTT yetakchisining javobi bo‘yicha saralash; “kim” — OTTda guvohnomali yetakchi yo‘q */
+const KORIK: Record<string, Where> = {
+  ha: { leaderReview: { equals: 'ha' } },
+  yoq: { leaderReview: { equals: 'yoq' } },
+  kim: { and: [{ leaderReview: { exists: false } }, { status: { equals: 'yangi' } }, { post: { in: [...YETAKCHI_KORADI] } }] },
+}
+
 /** Yetakchi va koordinatorlar arizasi: faoliyat turi bo‘yicha saralash; “koordinator” — yetakchidan boshqa hammasi */
 const faoliyatSharti = (v?: string): Where | null => (v === 'koordinator' ? { post: { not_equals: 'yetakchi' } } : isLavozim(v) ? { post: { equals: v } } : null)
 
 /** Röyxat: holat (“kut” — qaror kutayotganlar), qidiruv, tartib, sahifalaş; har bir holat böyiça son */
-export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string; sahifa?: string; jins?: string; band?: string; faoliyat?: string; tartib?: string }) {
+export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string; sahifa?: string; jins?: string; band?: string; faoliyat?: string; tartib?: string; korik?: string }) {
   const payload = await getPayloadClient()
   const and: Where[] = []
   const q = qidiruvMatni(p.q ?? '')
@@ -161,17 +173,23 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
   const qidiruv = [...and]
   const faoliyat = kind.slug === 'officers' ? faoliyatSharti(p.faoliyat) : null
   if (faoliyat) and.push(faoliyat)
+  // faqat ro‘yxatni toraytiradi: varaqlar va javoblar soni o‘zgarmaydi
+  const korik: Where[] = kind.slug === 'officers' && p.holat === 'kut' && p.korik && Object.hasOwn(KORIK, p.korik) ? [KORIK[p.korik]] : []
   const holat = p.holat === 'kut' || kind.statuses.some((s) => s.v === p.holat) ? p.holat! : null
   const page = Math.max(1, Number.parseInt(p.sahifa ?? '1', 10) || 1)
 
   const holatSharti: Where[] = holat ? [holat === 'kut' ? kutSharti(kind.slug) : { status: { equals: holat } }] : []
   // har bir faoliyat turidan shu holatda nechta borligi: tanlangan turdan qat’i nazar ko‘rinadi
   const turlar = kind.slug === 'officers' ? Promise.all(LAVOZIMLAR.map(async (l) => [l.v, (await payload.count({ collection: 'officers', where: { and: [...qidiruv, ...holatSharti, { post: { equals: l.v } }] }, overrideAccess: true })).totalDocs] as const)) : null
+  const javoblar =
+    kind.slug === 'officers' && holat === 'kut'
+      ? Promise.all(Object.entries(KORIK).map(async ([k, w]) => [k, (await payload.count({ collection: 'officers', where: { and: [...and, ...holatSharti, w] }, overrideAccess: true })).totalDocs] as const))
+      : null
   const kutmoqda = payload.count({ collection: kind.slug, where: { and: [...and, kutSharti(kind.slug)] }, overrideAccess: true })
   const [res, ...counts] = await Promise.all([
     payload.find({
       collection: kind.slug,
-      where: { and: [...and, ...holatSharti] },
+      where: { and: [...and, ...holatSharti, ...korik] },
       sort: p.tartib === 'eski' ? 'createdAt' : '-createdAt',
       page,
       limit: INBOX_PER_PAGE,
@@ -184,6 +202,7 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
   const son = Object.fromEntries(kind.statuses.map((s, i) => [s.v, counts[i + 1].totalDocs])) as Record<string, number>
   return {
     faoliyat: turlar ? (Object.fromEntries(await turlar) as Record<Lavozim, number>) : null,
+    javoblar: javoblar ? (Object.fromEntries(await javoblar) as Record<'ha' | 'yoq' | 'kim', number>) : null,
     rows: res.docs.map((d) => toRow(kind.slug, d as unknown as Record<string, unknown>)),
     page: res.page ?? 1,
     totalPages: res.totalPages,
@@ -292,8 +311,6 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
     const ogoh = [
       ...(o.post === 'yetakchi' && yetakchi ? [`Bu OTTda amaldagi guvohnoma bor: ${yetakchi.name}, ${yetakchi.certNo}. Yetakchi almashgan bo‘lsa, avvalgi guvohnomani bekor qiling.`] : []),
       ...(o.post === 'yetakchi' && ochiq ? [saytda ? `Saytda ko‘rsatilgan yetakchi: ${saytda}.` : 'Saytda bu OTT uchun yetakchi ko‘rsatilmagan.'] : []),
-      ...(o.status === 'tavsiya' ? ['OTT yetakchisi hali javob bermagan. Zarur bo‘lsa, uning javobini kutmasdan qaror qabul qilish mumkin.'] : []),
-      ...(o.status === 'yangi' && YETAKCHI_KORADI.includes(o.post) && !o.leaderReview ? ['Bu OTTda hali guvohnomaga ega yetakchi yo‘q, shu sababli ariza Kengashda turibdi. Yetakchiga guvohnoma berilsa, ariza uning kabinetiga o‘tadi. Zarur bo‘lsa, buni kutmasdan qaror qabul qilish mumkin.'] : []),
     ]
     return {
       ...base,
@@ -310,7 +327,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         ...(o.course ? [{ t: 'Kursi', v: o.course }] : []),
         ...(o.major ? [{ t: 'Ta’lim yo‘nalishi', v: o.major }] : []),
         { t: L.sana, v: nuqtali(o.appointedAt) },
-        ...(o.leaderReview ? [{ t: 'OTT yetakchisining javobi', v: o.leaderReview === 'ha' ? 'Tasdiqladi' : `Rad etdi${o.leaderNote ? `. Sababi: ${o.leaderNote}` : ''}` }] : []),
+        ...(o.leaderReview ? [{ t: 'OTT yetakchisining javobi', v: yetakchiJavobi(o) }] : []),
         ...(o.certNo ? [{ t: 'Amal qilish muddati', v: nuqtali(o.certValidUntil) }] : []),
       ],
       suhbat: tgSuhbat(o.tgChat),
@@ -322,10 +339,11 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         tekshiruv: `/uz/tekshiruv/${o.certCode}`,
         surat: o.photo && typeof o.photo === 'object' ? ((o.photo as MembershipPhoto).url ?? null) : null,
         sahifaSurati: o.pagePhoto && typeof o.pagePhoto === 'object' ? (o.pagePhoto.url ?? null) : null,
+        tosiq: o.certNo ? null : tasdiqTosigi(o),
         qisqa: [
           { t: 'Oliy ta’lim tashkiloti', v: o.place },
           ...(o.post === 'yetakchi' ? [] : [{ t: 'Yo‘nalishi yoki fakulteti', v: o.unit || 'Ko‘rsatilmagan' }]),
-          ...(o.leaderReview ? [{ t: 'OTT yetakchisining javobi', v: o.leaderReview === 'ha' ? 'Tasdiqladi' : `Rad etdi${o.leaderNote ? `. Sababi: ${o.leaderNote}` : ''}` }] : []),
+          ...(o.leaderReview ? [{ t: 'OTT yetakchisining javobi', v: yetakchiJavobi(o) }] : []),
         ],
         sana: o.appointedAt,
         sanaNomi: L.sana,

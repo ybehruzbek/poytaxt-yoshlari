@@ -19,6 +19,9 @@ const TASDIQ: StatusOpt = { v: 'birga-tasdiq', t: 'Tasdiqlash va guvohnoma beris
 
 type Qator = InboxRow & { href: string }
 
+/** OTT yetakchisining javobi: “kim” — u OTTda guvohnomali yetakchi hali yo‘q */
+const KORIK = { ha: ['green', 'Yetakchi tasdiqlagan'], yoq: ['pink', 'Yetakchi rad etgan'], kim: ['orange', 'Yetakchisi yo‘q'] } as const
+
 /** Kiruvchi xabarlar ro‘yxati: J va K tugmalari bilan yurish, belgilab bir nechtasiga birdan holat berish */
 export function Royxat({ slug, rows, id, statuses, isAdmin }: { slug: InboxSlug; rows: Qator[]; id: number; statuses: StatusOpt[]; isAdmin: boolean }) {
   const router = useRouter()
@@ -114,7 +117,7 @@ export function Royxat({ slug, rows, id, statuses, isAdmin }: { slug: InboxSlug;
                 <div className="irow__tags">
                   {r.tag && <span className={`pill no-dot t-${r.tag.tone}`}>{r.tag.t}</span>}
                   {st && <span className={`pill t-${st.tone}`}>{st.t}</span>}
-                  {r.korik && !r.guv && <span className={`pill no-dot t-${r.korik === 'ha' ? 'green' : 'pink'}`}>{r.korik === 'ha' ? 'Yetakchi tasdiqlagan' : 'Yetakchi rad etgan'}</span>}
+                  {r.korik && !r.guv && <span className={`pill no-dot t-${KORIK[r.korik][0]}`}>{KORIK[r.korik][1]}</span>}
                   {r.kun > 0 && (
                     <span className="irow__kun">
                       <Icon name="history" size={13} />

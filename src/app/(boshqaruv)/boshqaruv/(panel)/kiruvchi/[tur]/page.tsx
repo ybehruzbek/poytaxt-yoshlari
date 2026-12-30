@@ -16,7 +16,7 @@ import { BAND, JINS } from '@/lib/shaxs'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { guruhHolati } from '@/lib/tgchat/guruh'
 
-type SP = { faoliyat?: string; tartib?: string; jins?: string; band?: string; holat?: string; q?: string; sahifa?: string; id?: string }
+type SP = { faoliyat?: string; korik?: string; tartib?: string; jins?: string; band?: string; holat?: string; q?: string; sahifa?: string; id?: string }
 type P = { params: Promise<{ tur: string }>; searchParams: Promise<SP> }
 
 export async function generateMetadata({ params }: P) {
@@ -71,7 +71,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
           {volontyorlik && <GuruhBlok guruh={guruh} isAdmin={user.role === 'admin'} />}
           <nav className="seg" aria-label="Holat">
             {tabs.map((t) => (
-              <Link key={t.v} href={href({ holat: t.v === 'kut' ? undefined : t.v, sahifa: undefined, id: undefined })} className={ochiq === t.v ? 'is-act' : undefined} scroll={false}>
+              <Link key={t.v} href={href({ holat: t.v === 'kut' ? undefined : t.v, korik: undefined, sahifa: undefined, id: undefined })} className={ochiq === t.v ? 'is-act' : undefined} scroll={false}>
                 {t.t} <em>{list.counts[t.v]}</em>
               </Link>
             ))}
@@ -83,10 +83,21 @@ export default async function Kiruvchi({ params, searchParams }: P) {
                 { v: 'yetakchi', t: 'Yetakchilar', n: turlar.yetakchi },
                 { v: 'koordinator', t: 'Koordinatorlar', n: turSoni - turlar.yetakchi },
               ].map((x) => (
-                <Link key={x.v} href={href({ faoliyat: x.v || undefined, sahifa: undefined, id: undefined })} className={guruhi === x.v ? 'is-act' : undefined} aria-current={guruhi === x.v ? 'true' : undefined} scroll={false}>
+                <Link key={x.v} href={href({ faoliyat: x.v || undefined, korik: undefined, sahifa: undefined, id: undefined })} className={guruhi === x.v ? 'is-act' : undefined} aria-current={guruhi === x.v ? 'true' : undefined} scroll={false}>
                   {x.t} <em>{x.n}</em>
                 </Link>
               ))}
+            </nav>
+          )}
+          {list.javoblar && guruhi !== 'yetakchi' && Object.values(list.javoblar).some(Boolean) && (
+            <nav className="ix__korik" aria-label="OTT yetakchisining javobi">
+              {([['ha', 'Yetakchi tasdiqlagan'], ['yoq', 'Yetakchi rad etgan'], ['kim', 'Yetakchisi yo‘q']] as const)
+                .filter(([v]) => list.javoblar![v] > 0 || sp.korik === v)
+                .map(([v, t]) => (
+                  <Link key={v} href={href({ korik: sp.korik === v ? undefined : v, sahifa: undefined, id: undefined })} className={`is-${v}`} aria-current={sp.korik === v ? 'true' : undefined} scroll={false}>
+                    {t} <em>{list.javoblar![v]}</em>
+                  </Link>
+                ))}
             </nav>
           )}
           <SearchBox q={sp.q ?? ''} placeholder={kind.searchHint} />
@@ -118,7 +129,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
               )}
             </div>
           ) : (
-            <Royxat key={`${p.holat}-${list.page}-${sp.tartib ?? ''}-${sp.faoliyat ?? ''}`} slug={kind.slug} rows={list.rows.map((r) => ({ ...r, href: href({ id: String(r.id) }) }))} id={id} statuses={kind.statuses} isAdmin={user.role === 'admin'} />
+            <Royxat key={`${p.holat}-${list.page}-${sp.tartib ?? ''}-${sp.faoliyat ?? ''}-${sp.korik ?? ''}`} slug={kind.slug} rows={list.rows.map((r) => ({ ...r, href: href({ id: String(r.id) }) }))} id={id} statuses={kind.statuses} isAdmin={user.role === 'admin'} />
           )}
 
           {list.totalPages > 1 && (

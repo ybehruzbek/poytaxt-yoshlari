@@ -152,11 +152,13 @@ async function navbatKorsat(u: User, b: StolBolimi, keyin?: string, natija = '')
     await holatQoy(u, { kor: { b: b.k, ...l[i] } })
     return kartaKorsat(u, b, l[i].id, k, `${i + 1} / ${l.length}`, natija)
   }
+  const izoh = b.izoh ? await b.izoh() : ''
+  const yana = izoh ? `\n\n${xavfsiz(izoh)}` : ''
   return korsat(
     u,
     l.length
-      ? { matn: `${kursiv(natija)}<b>Navbat oxiriga yetdingiz</b>\n${b.t}: ko‘rib chiqilmagan ${l.length} ta.`, tugmalar: [[cb('Boshidan ko‘rish', b.k)], [MENYU]] }
-      : { matn: `${kursiv(natija)}<b>Hammasi ko‘rib chiqildi</b>\n${b.t}: kutayotgan yozuv yo‘q.`, tugmalar: [[MENYU]] },
+      ? { matn: `${kursiv(natija)}<b>Navbat oxiriga yetdingiz</b>\n${b.t}: ko‘rib chiqilmagan ${l.length} ta.${yana}`, tugmalar: [[cb('Boshidan ko‘rish', b.k)], [MENYU]] }
+      : { matn: `${kursiv(natija)}<b>Hammasi ko‘rib chiqildi</b>\n${b.t}: kutayotgan yozuv yo‘q.${yana}`, tugmalar: [[MENYU]] },
   )
 }
 /** Shu arizaning o‘zi qaytadan chiqadi; navbatdan chiqqan bo‘lsa, keyingisi ochiladi */

@@ -5442,3 +5442,50 @@ body.pv-open .edit {
     text-align: left;
   }
 }
+
+/* guvohnomani hozir berib bo‘lmaslik sababi */
+.ix__guv-bosh p.ix__tosiq {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #ffeec2;
+  color: #5c3d00;
+  font-weight: 600;
+}
+
+/* koordinator arizalari: OTT yetakchisining javobi bo‘yicha tez saralash (qayta bosilsa, hammasi) */
+.ix__korik {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ix__korik a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 99px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ix__korik em {
+  font-style: normal;
+  font-weight: 700;
+}
+.ix__korik .is-ha {
+  background: #dff3e8;
+  color: #1c6143;
+}
+.ix__korik .is-yoq {
+  background: #fde4e1;
+  color: #98301f;
+}
+.ix__korik .is-kim {
+  background: #ffeec2;
+  color: #6b4700;
+}
+.ix__korik a[aria-current] {
+  background: var(--brown);
+  color: #fff;
+}

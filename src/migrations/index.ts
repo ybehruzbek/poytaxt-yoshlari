@@ -40,6 +40,7 @@ import * as migration_20261230_090725_savollar_bot from './20261230_090725_savol
 import * as migration_20261230_093739_bot_sozlama from './20261230_093739_bot_sozlama';
 import * as migration_20261230_101500_savollar_bosqich from './20261230_101500_savollar_bosqich';
 import * as migration_20261230_103000_iiv_akademiyasi from './20261230_103000_iiv_akademiyasi';
+import * as migration_20261230_110446_yetakchi_javobi_vaqti from './20261230_110446_yetakchi_javobi_vaqti';
 
 export const migrations = [
   {
@@ -240,16 +241,21 @@ export const migrations = [
   {
     up: migration_20261230_093739_bot_sozlama.up,
     down: migration_20261230_093739_bot_sozlama.down,
-    name: '20261230_093739_bot_sozlama'
+    name: '20261230_093739_bot_sozlama',
   },
   {
     up: migration_20261230_101500_savollar_bosqich.up,
     down: migration_20261230_101500_savollar_bosqich.down,
-    name: '20261230_101500_savollar_bosqich'
+    name: '20261230_101500_savollar_bosqich',
   },
   {
     up: migration_20261230_103000_iiv_akademiyasi.up,
     down: migration_20261230_103000_iiv_akademiyasi.down,
-    name: '20261230_103000_iiv_akademiyasi'
+    name: '20261230_103000_iiv_akademiyasi',
+  },
+  {
+    up: migration_20261230_110446_yetakchi_javobi_vaqti.up,
+    down: migration_20261230_110446_yetakchi_javobi_vaqti.down,
+    name: '20261230_110446_yetakchi_javobi_vaqti'
   },
 ];

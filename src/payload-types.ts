@@ -1437,6 +1437,7 @@ export interface Officer {
   id: number;
   status: 'yangi' | 'tavsiya' | 'qabul' | 'rad';
   leaderReview?: ('ha' | 'yoq') | null;
+  leaderReviewAt?: string | null;
   leaderNote?: string | null;
   post: 'yetakchi' | 'fakultet' | 'yonalish' | 'fakyonalish' | 'hududiy';
   name: string;
@@ -3068,6 +3069,7 @@ export interface MembershipPhotosSelect<T extends boolean = true> {
 export interface OfficersSelect<T extends boolean = true> {
   status?: T;
   leaderReview?: T;
+  leaderReviewAt?: T;
   leaderNote?: T;
   post?: T;
   name?: T;

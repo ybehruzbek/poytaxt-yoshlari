@@ -63,6 +63,7 @@ export const Officers: CollectionConfig = {
             { label: 'Rad etdi', value: 'yoq' },
           ],
         },
+        { name: 'leaderReviewAt', label: 'Yetakchi javob bergan vaqt', type: 'date', admin: { readOnly: true } },
         {
           name: 'leaderNote',
           label: 'Yetakchi rad etish sababi',

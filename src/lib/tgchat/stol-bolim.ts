@@ -18,7 +18,7 @@ import { sorovRad, sorovTasdiq } from '@/lib/boshqaruv/yetakchi-sorov-actions'
 import { SURATLAR } from '@/lib/guvohnoma/chizish'
 import { darajaNomi, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
-import { lavozim } from '@/lib/guvohnoma/lavozim'
+import { lavozim, tasdiqTosigi } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { TUZATISH } from '@/lib/guvohnoma/takror'
@@ -46,6 +46,8 @@ export type StolBolimi = {
   admin: boolean
   yol: string
   navbat: () => Promise<{ id: string; at: string }[]>
+  /** navbatga kirmagan yozuvlar haqida: oxirgi ekranda ko‘rinadi */
+  izoh?: () => Promise<string>
   karta: (id: string) => Promise<Karta | null>
   bajar: (id: string, amal: string, matn: string) => Promise<R>
   sabablar?: string[]
@@ -84,16 +86,22 @@ const yetakchi: StolBolimi = {
   admin: true,
   yol: '/boshqaruv/kiruvchi/yetakchilar',
   sabablar: ['Arizadagi ma’lumotlar tasdiqlanmadi', 'Oliy ta’lim tashkiloti yoki bo‘linma noto‘g‘ri ko‘rsatilgan', 'Saylangan sana noto‘g‘ri ko‘rsatilgan', 'Surat talabga mos emas'],
-  navbat: () => royxat(sql`SELECT "id", ${AT('created_at')} FROM "officers" WHERE "status" = 'yangi' AND "cert_no" IS NULL ORDER BY "created_at", "id"`),
+  navbat: () => royxat(sql`SELECT "id", ${AT('created_at')} FROM "officers" WHERE "status" = 'yangi' AND "cert_no" IS NULL AND ("post" NOT IN ('fakultet', 'yonalish', 'fakyonalish') OR "leader_review" IS NOT NULL) ORDER BY "created_at", "id"`),
+  // yetakchisi yo‘q OTTlarning arizalari bo‘yicha hozir qaror qilib bo‘lmaydi: navbatga kirmaydi, soni aytiladi
+  async izoh() {
+    const n = Number((await (await drizzle()).execute(sql`SELECT count(*)::int AS n FROM "officers" WHERE "status" = 'yangi' AND "cert_no" IS NULL AND "post" IN ('fakultet', 'yonalish', 'fakyonalish') AND "leader_review" IS NULL`)).rows[0]?.n)
+    return n > 0 ? `Yana ${n} ta koordinator arizasi OTTida guvohnomali yetakchi yo‘qligi uchun kutmoqda. Yetakchiga guvohnoma berilgach, ular unga o‘zi o‘tadi.` : ''
+  },
   async karta(id) {
     const o = await (await db()).findByID({ collection: 'officers', id: raqam(id), ...ol })
     if (!o || o.status !== 'yangi' || o.certNo) return null
-    const javob = !o.leaderReview ? (o.post === 'yetakchi' ? false : 'Bu OTTda hali guvohnomali yetakchi yo‘q') : q('OTT yetakchisining javobi', o.leaderReview === 'ha' ? 'tasdiqladi' : `rad etdi${o.leaderNote ? `, sababi: ${o.leaderNote}` : ''}`)
+    const tosiq = tasdiqTosigi(o)
+    const javob = !o.leaderReview ? false : q('OTT yetakchisining javobi', o.leaderReview === 'ha' ? `tasdiqladi${o.leaderReviewAt ? `, ${sanaVaqt(o.leaderReviewAt)}` : ''}` : `rad etdi${o.leaderNote ? `, sababi: ${o.leaderNote}` : ''}`)
     return {
       nom: o.name,
-      matn: yig(`<b>${X(o.name)}</b>`, X(toliqNom(o)), '', q(lavozim(o.post).sana, nuqtali(o.appointedAt)), q('Amal qilish muddati', nuqtali(vakolatOxiri(o.appointedAt))), q('Kursi', o.course), q('Ta’lim yo‘nalishi', o.major), javob, !o.photo && 'Surati yo‘q: tasdiqlash uchun panelda ko‘rib chiqing', '', kutdi(o.createdAt)),
+      matn: yig(`<b>${X(o.name)}</b>`, X(toliqNom(o)), '', q(lavozim(o.post).sana, nuqtali(o.appointedAt)), q('Amal qilish muddati', nuqtali(vakolatOxiri(o.appointedAt))), q('Kursi', o.course), q('Ta’lim yo‘nalishi', o.major), javob, tosiq ? `\n${X(tosiq)}` : !o.photo && 'Surati yo‘q: tasdiqlash uchun panelda ko‘rib chiqing', '', kutdi(o.createdAt)),
       surat: await suratOl(o.photo),
-      amallar: [...(o.photo ? [{ k: 'ha', t: 'Tasdiqlash' }] : []), { k: 'rad', t: 'Rad etish', rad: true }],
+      amallar: [...(o.photo && !tosiq ? [{ k: 'ha', t: 'Tasdiqlash' }] : []), { k: 'rad', t: 'Rad etish', rad: true }],
       yol: HAMMASI('yetakchilar', o.id),
       iz: izi([o.name, o.post, o.place, o.unit, o.direction, o.appointedAt, o.course, o.major, o.leaderReview, o.leaderNote, o.photo && typeof o.photo === 'object' ? o.photo.id : o.photo]),
     }

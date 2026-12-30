@@ -8,7 +8,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { APPEAL_TYPE } from '@/lib/boshqaruv/inbox-config'
 import { bugunBoshi, oyNomi } from '@/lib/boshqaruv/vaqt'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
-import { lavozim } from '@/lib/guvohnoma/lavozim'
+import { lavozim, tasdiqTosigi } from '@/lib/guvohnoma/lavozim'
 import { logError, xatolarniOl } from '@/lib/log-error'
 import { davrStat, hozir, sozlangan } from '@/lib/statistika/cloudflare'
 import { elonDavom } from '@/lib/yetakchi/elon'
@@ -284,7 +284,7 @@ async function yangiXabarlar(beri: string): Promise<Xabar[]> {
       return { bolim: 'azolik', ...(x.status === 'tekshir' ? { qaror: 'tah' } : {}), kalit: `azo:${x.id}`, sarlavha: tek ? 'A’zolik arizasi: tekshirish kerak' : 'Yangi a’zo', qatorlar: [s(x.name), s(x.place), x.raqam ? `Guvohnoma: ${x.raqam}` : ''], yol: yol('azolik', x.id) }
     }),
     ...rah.flatMap((x): Xabar[] => [
-      ...(x.yangi ? [{ bolim: 'yetakchi' as const, ...(x.status === 'yangi' && !x.javob ? { qaror: 'yet' as const } : {}), kalit: `rahbar:${x.id}`, sarlavha: 'Yangi guvohnoma arizasi', qatorlar: [s(x.name), [lavozim(x.post).t, x.unit].filter(Boolean).join(': '), s(x.place), x.status === 'tavsiya' ? 'Avval OTT yetakchisi ko‘rib chiqadi' : 'Kengash qarori kutilmoqda'], yol: yol('yetakchilar', x.id) }] : []),
+      ...(x.yangi ? [{ bolim: 'yetakchi' as const, ...(x.status === 'yangi' && !tasdiqTosigi({ post: String(x.post) }) ? { qaror: 'yet' as const } : {}), kalit: `rahbar:${x.id}`, sarlavha: 'Yangi guvohnoma arizasi', qatorlar: [s(x.name), [lavozim(x.post).t, x.unit].filter(Boolean).join(': '), s(x.place), x.status === 'tavsiya' ? 'Avval OTT yetakchisi ko‘rib chiqadi' : tasdiqTosigi({ post: String(x.post) }) && !x.javob ? 'OTTda guvohnomali yetakchi yo‘q' : 'Kengash qarori kutilmoqda'], yol: yol('yetakchilar', x.id) }] : []),
       ...(x.javob && x.status === 'yangi' ? [{ bolim: 'yetakchi' as const, qaror: 'yet' as const, kalit: `rahbar:${x.id}:javob`, sarlavha: 'Kengash qarori kutilmoqda', qatorlar: [s(x.name), [lavozim(x.post).t, x.unit].filter(Boolean).join(': '), s(x.place), javob(x.javob)], yol: yol('yetakchilar', x.id) }] : []),
     ]),
     ...bos.flatMap((x): Xabar[] => [

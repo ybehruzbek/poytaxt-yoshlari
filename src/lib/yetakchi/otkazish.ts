@@ -9,8 +9,8 @@ import { drizzle } from '@/lib/tgchat/yozish'
 
 /**
  * Yetakchi guvohnoma olguncha berilgan koordinatorlik arizalari Kengashda turadi. OTTda amaldagi yetakchi paydo bo‘lishi bilan
- * ular uning kabinetiga o‘tadi. Yetakchi javob bergan va Kengash qaror qilgan arizalarga tegilmaydi; Kengash yetakchi javobini
- * kutmasdan ham qaror qabul qila oladi. Bitta amal: ikki marta chaqirilsa ham ariza va xabar takrorlanmaydi.
+ * ular uning kabinetiga o‘tadi. Yetakchi javob bergan va Kengash qaror qilgan arizalarga tegilmaydi. Yetakchi
+ * tasdiqlamagan arizaga guvohnoma berilmaydi (lavozim.ts, tasdiqTosigi). Bitta amal: ikki marta chaqirilsa ham ariza va xabar takrorlanmaydi.
  */
 export async function arizalarniOtkaz(): Promise<number> {
   const r = await (await drizzle()).execute(sql`UPDATE "officers" o SET "status" = 'tavsiya', "updated_at" = now()
