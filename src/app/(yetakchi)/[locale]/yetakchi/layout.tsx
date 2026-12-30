@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Alifbo } from '@/components/site/Alifbo'
 import { EskiOyna } from '@/components/site/EskiOyna'
 import { Inter, Montserrat } from 'next/font/google'
 import { notFound } from 'next/navigation'
@@ -12,6 +13,7 @@ import { isLocale } from '@/i18n/config'
 import { amaldagi } from '@/lib/guvohnoma/rahbar'
 import { materialYoqilgan } from '@/lib/material/yoqilgan'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { ALIFBO_GATE, TG_GATE } from '@/lib/inline-scripts'
 import { sonlar } from '@/lib/yetakchi/suhbat'
 
 import '@/app/(frontend)/styles.css'
@@ -33,7 +35,11 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
   if (!isLocale(locale)) notFound()
   const y = await sessiyaEgasi()
   return (
-    <html lang={locale} className={`${head.variable} ${body.variable}`}>
+    <html lang={locale} className={`${head.variable} ${body.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TG_GATE }} />
+        {locale === 'uz' && <script dangerouslySetInnerHTML={{ __html: ALIFBO_GATE }} />}
+      </head>
       <body className="yk">
         {y ? (
           <div className="yk-gr">
@@ -54,6 +60,7 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
           </main>
         )}
         <EskiOyna />
+        {locale === 'uz' && <Alifbo />}
       </body>
     </html>
   )

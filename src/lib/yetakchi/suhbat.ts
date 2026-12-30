@@ -7,6 +7,7 @@ import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
+import { ozSozi } from '@/lib/tgchat/alifbo'
 import { botYoqilgan, tg, TgXato } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { xodimdami } from '@/lib/tgchat/savol'
@@ -67,7 +68,7 @@ const AMAL = { rasm: ['sendPhoto', 'photo'], fayl: ['sendDocument', 'document'],
 
 /** Botdan matn yoki fayl yuboradi. Fayl bo‘lsa, matn uning izohi bo‘ladi */
 export async function botdan(chat: TgChat, bosh: string, oxir: string, m: Mazmun, tugmalar: Tugma[]): Promise<{ copy: string; fileId?: string }> {
-  const html = (max: number) => [bosh, xavfsiz(m.text.length > max ? `${m.text.slice(0, max)}…` : m.text), oxir].filter(Boolean).join('\n\n')
+  const html = (max: number) => [bosh, m.text && ozSozi(xavfsiz(m.text.length > max ? `${m.text.slice(0, max)}…` : m.text)), oxir].filter(Boolean).join('\n\n')
   const reply_markup = tugmalar.length ? { inline_keyboard: tugmalar.map((t) => [t]) } : undefined
   let r: Yuborilgan
   if (m.yangiFayl) {

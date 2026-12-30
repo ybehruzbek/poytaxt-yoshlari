@@ -4,6 +4,8 @@ import { useEffect } from 'react'
 
 import { toYangiAlifbo } from '@/lib/alifbo'
 
+import './alifbo.css'
+
 /**
  * Alifbo almashtirgichi (faqat o'zbekcha sahifalarda). Sayt matni joriy lotin alifbosida keladi;
  * tashrif buyuruvchi “Yangi alifbo”ni tanlasa, sahifadagi barcha matn shu yerda — brauzerda —
@@ -18,7 +20,9 @@ export const ALIFBO_KEY = 'alifbo'
 export const ALIFBO_EVENT = 'alifbo-change'
 export type AlifboTur = 'joriy' | 'yangi'
 
+/** Telegram ichida yozuv doim yangi alifboda, saytda esa tanlov odamniki */
 export function getAlifbo(): AlifboTur {
+  if ('TelegramWebviewProxy' in window) return 'yangi'
   try {
     return localStorage.getItem(ALIFBO_KEY) === 'yangi' ? 'yangi' : 'joriy'
   } catch {
@@ -37,7 +41,7 @@ export function setAlifbo(v: AlifboTur) {
 }
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'CODE', 'PRE', 'NOSCRIPT'])
-const ATTRS = ['alt', 'title', 'placeholder', 'aria-label', 'aria-description']
+const ATTRS = ['alt', 'title', 'placeholder', 'aria-label', 'aria-description', 'label']
 
 /** Tugunning joriy alifbodagi asl matni va unga mos o'girilgan matn */
 type Asl = { joriy: string; yangi: string }
@@ -56,6 +60,9 @@ function convText(node: Text) {
   if (prev && cur === prev.yangi) return
   const yangi = toYangiAlifbo(cur)
   if (yangi === cur) return
+  // qiymati yozilmagan variantda qiymat — matnning o‘zi: shaklda joriy alifbodagisi yuborilaveradi
+  const p = node.parentElement
+  if (p instanceof HTMLOptionElement && !p.hasAttribute('value')) p.setAttribute('value', p.value)
   textAsl.set(node, { joriy: cur, yangi })
   touched.add(node)
   node.data = yangi

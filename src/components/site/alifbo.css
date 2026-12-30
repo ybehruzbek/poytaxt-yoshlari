@@ -1,0 +1,37 @@
+/* Alifbo: hamma ildiz sahifada (sayt, kabinetlar, boshqaruv paneli) bir xil ishlaydi */
+/* yangi alifbo tanlangan, matn hali o'girilmagan: sahifa bir lahza yashirin (JS ishlamasa 1,5 soniyadan keyin baribir ko'rinadi) */
+html.abc-wait body {
+  opacity: 0;
+  animation: abc-show 0s 1.5s forwards;
+}
+@keyframes abc-show {
+  to {
+    opacity: 1;
+  }
+}
+.abc-tan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f3ece6;
+}
+.abc-tan button {
+  min-height: 38px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #532822;
+  font: 600 14px/1 var(--f-body);
+  cursor: pointer;
+}
+.abc-tan button[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(83, 40, 34, 0.12);
+}
+/* Telegram ichida yozuv doim yangi alifboda */
+html[data-tg] .abc-tan {
+  display: none;
+}

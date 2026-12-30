@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
 import { yetakchiChiqish } from '@/app/(frontend)/actions/yetakchi'
+import { AlifboTanlov } from '@/components/site/AlifboTanlov'
 import { Chiq } from '@/components/kabinet/Chiq'
 
 import { Belgi, type BelgiNomi } from './belgi'
@@ -71,6 +72,7 @@ export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: str
           {shaxsiy}
           <Chiq amal={yetakchiChiqish} izoh="Kabinet hamma qurilmalarda yopiladi." />
         </nav>
+        <AlifboTanlov />
         <Link href={`${asos}/${muallif ? 'sozlamalar' : 'malumotlarim'}`} className="yk-men" prefetch={false}>
           <span className="yk-rasm">
             {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy surat, umumiy rasm keshiga tushmasin */}
@@ -94,6 +96,7 @@ export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: str
             {qolgan.map((x) => band(x))}
             {shaxsiy}
             <Chiq amal={yetakchiChiqish} izoh="Kabinet hamma qurilmalarda yopiladi." />
+            <AlifboTanlov />
           </div>
         </details>
       </nav>

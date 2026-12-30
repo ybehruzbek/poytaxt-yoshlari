@@ -401,7 +401,7 @@ svg.i {
 }
 
 /* yiğilgan menyu: faqat ikonkalar */
-.bq[data-collapsed='1'] :is(.brand__t, .nav__t, .nav__lbl, .cnt, .chev, .eski, .search span, .search kbd, .pin span:not(.letter), .me__t, .me form, .sub) {
+.bq[data-collapsed='1'] :is(.abc-tan, .brand__t, .nav__t, .nav__lbl, .cnt, .chev, .eski, .search span, .search kbd, .pin span:not(.letter), .me__t, .me form, .sub) {
   display: none;
 }
 .bq[data-collapsed='1'] .brand {
@@ -1039,7 +1039,7 @@ a.news:hover {
     transform: none;
     box-shadow: 0 0 0 100vmax rgba(40, 20, 16, 0.4);
   }
-  .bq[data-collapsed='1'] :is(.brand__t, .nav__t, .nav__lbl, .cnt, .chev, .search span, .search kbd, .pin span:not(.letter), .me__t, .me form) {
+  .bq[data-collapsed='1'] :is(.abc-tan, .brand__t, .nav__t, .nav__lbl, .cnt, .chev, .search span, .search kbd, .pin span:not(.letter), .me__t, .me form) {
     display: revert;
   }
   .collapse {

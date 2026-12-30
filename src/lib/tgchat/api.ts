@@ -2,6 +2,8 @@ import 'server-only'
 
 import net from 'node:net'
 
+import { yangiAlifboda } from './alifbo'
+
 /**
  * Yozishmalar boti (Telegram Bot API). Kanalga yangilik yuboradigan botdan (TG_BOT_TOKEN) alohida:
  *   TG_CHAT_BOT_TOKEN — @BotFather bergan token. Bo‘lmasa, Telegram qismi saytda ko‘rinmaydi, qolgani ishlayveradi.
@@ -60,9 +62,10 @@ export async function sekin(): Promise<void> {
 
 /** Bot API amali. Xato matnida token bo‘lmaydi. */
 export async function tg<T = unknown>(amal: string, body?: Record<string, unknown> | FormData, kutish = 20_000): Promise<T> {
+  const b = yangiAlifboda(body)
   for (let i = 1; ; i++) {
     try {
-      return await birMarta<T>(amal, body, kutish)
+      return await birMarta<T>(amal, b, kutish)
     } catch (e) {
       if (!(e instanceof TgXato) || e.kod !== 429 || i >= URINISH || e.kut > 60) throw e
       toxtat = Math.max(toxtat, Date.now() + e.kut * 1000)

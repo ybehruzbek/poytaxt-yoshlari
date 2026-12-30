@@ -27,7 +27,7 @@ export const LOAD_GATE = `(function(){if(document.visibilityState!=='hidden')ret
  * o'girilguncha sahifa bir lahza yashiriladi (“abc-wait”) — joriy alifbodagi matn ko'rinib qolmaydi.
  * Faqat o'zbekcha sahifalarda qo'yiladi. JS ishlamasa yoki xato bo'lsa CSS 1,5 soniyadan keyin baribir ko'rsatadi.
  */
-export const ALIFBO_GATE = `try{if(localStorage.getItem('alifbo')==='yangi'){var d=document.documentElement;d.classList.add('abc-wait');d.setAttribute('data-alifbo','yangi')}}catch(e){}`
+export const ALIFBO_GATE = `try{if('TelegramWebviewProxy' in window||localStorage.getItem('alifbo')==='yangi'){var d=document.documentElement;d.classList.add('abc-wait');d.setAttribute('data-alifbo','yangi')}}catch(e){}`
 
 /**
  * Yangi yil bezagi (components/qish): muddat ichida <html data-qish> qo'yiladi. Oxirgi kun — 2027-yil 15-yanvar

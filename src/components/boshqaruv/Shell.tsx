@@ -11,6 +11,7 @@ import { qidir, type Topilma } from '@/lib/boshqaruv/qidiruv-actions'
 import { chiqish } from '@/lib/boshqaruv/session'
 
 import { Icon } from './Icon'
+import { AlifboTanlov } from '@/components/site/AlifboTanlov'
 import { otsaBoladi } from './Saqlanmagan'
 import { Xabar } from './Xabar'
 
@@ -165,6 +166,8 @@ export function Shell({ initialCollapsed, menu, pinned, counts, user, children }
             </>
           )}
         </nav>
+
+        <AlifboTanlov />
 
         <div className="me">
           <span className="ava">{user.initials}</span>

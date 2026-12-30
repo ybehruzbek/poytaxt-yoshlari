@@ -1391,3 +1391,12 @@
   width: 18px;
   height: 18px;
 }
+
+/* alifbo tugmasi: kompyuterda menyu ostida, telefonda “Boshqa” ichida */
+.yk-yon .abc-tan {
+  flex: none;
+  margin: 14px 0;
+}
+.yk-past .abc-tan {
+  margin-top: 8px;
+}

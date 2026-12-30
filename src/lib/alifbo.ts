@@ -75,7 +75,9 @@ const HIMOYA = new RegExp(
     String.raw`https?:\/\/\S+`,
     String.raw`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`,
     String.raw`@[\w.]+`,
-    String.raw`\b[\w-]+(?:\.[\w-]+)*\.(?:uz|com|org|net|ru|me|io|gov)\b`,
+    String.raw`\b[\w-]+(?:\.[\w-]+)*\.(?:uz|com|org|net|ru|me|io|gov)\b(?:\/[\w\/?=&#%.-]*)?`,
+    // bot buyruqlari: /boshla
+    String.raw`(?<!\S)\/[a-z_]+`,
     String.raw`\b(?:${XORIJIY.join('|')})\b`,
     // turkcha nomlar o‘z yozuvida qoladi (İ, ı)
     'TİKA|MÜSİAD|Türkiye Bursları',

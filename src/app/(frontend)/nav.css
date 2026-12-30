@@ -627,20 +627,6 @@ body:has([data-head-dark]) .site-head:not(.scrolled) .lx-btn {
   }
 }
 
-/* =====================================================================
-   ALIFBO TANLOVI (LangSwitch.tsx → Alifbo.tsx): til ro'yxati ostida “Joriy / Yangi”.
-   html.abc-wait — yangi alifbo tanlangan, matn hali o'girilmagan: sahifa bir lahza yashirin
-   (JS ishlamasa 1,5 soniyadan keyin baribir ko'rinadi).
-   ===================================================================== */
-html.abc-wait body {
-  opacity: 0;
-  animation: abc-show 0s 1.5s forwards;
-}
-@keyframes abc-show {
-  to {
-    opacity: 1;
-  }
-}
 .lx-abc {
   margin-top: 6px;
   padding: 12px 12px 6px;
