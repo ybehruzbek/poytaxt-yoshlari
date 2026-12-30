@@ -13,6 +13,7 @@ import { pubHavola } from '@/lib/kabinet/ochiq'
 import type { ArizaQator, KabinetMalumot, Rang } from '@/lib/kabinet/malumot'
 import { telefonKorinish } from '@/lib/telefon'
 
+import { AzoBelgi } from './AzoBelgi'
 import { Belgi, type Bolim, BOLIMLAR, YUKLA } from './bolimlar'
 import { QrSahifa } from './QrSahifa'
 import { Sozlamalar } from './Sozlamalar'
@@ -48,6 +49,14 @@ function Umumiy({ L, m }: { L: (h: string) => string; m: KabinetMalumot }) {
   ]
     .sort((a, b) => b.sana.localeCompare(a.sana))
     .slice(0, 5)
+  const sonlar = (
+    [
+      [m.soatlar.length, 'Qatnashgan tadbirlar', 'faoliyatim'],
+      [son(m.jami), 'Volontyorlik soati', 'faoliyatim'],
+      [tasdiq, 'Tasdiqlangan ma’lumotlar', 'yutuqlarim'],
+      [m.ochiq, 'Ko‘rib chiqilayotgan ariza', 'arizalarim'],
+    ] as const
+  ).filter(([n]) => n !== 0 && n !== '0')
   return (
     <>
       <section className="kbn-k kbn-shaxs">
@@ -72,19 +81,15 @@ function Umumiy({ L, m }: { L: (h: string) => string; m: KabinetMalumot }) {
           </Link>
         </div>
       </section>
-      <div className="kbn-sonlar">
-        {[
-          [m.soatlar.length, 'Qatnashgan tadbirlar', 'faoliyatim'],
-          [son(m.jami), 'Volontyorlik soati', 'faoliyatim'],
-          [tasdiq, 'Tasdiqlangan ma’lumotlar', 'yutuqlarim'],
-          [m.ochiq, 'Ko‘rib chiqilayotgan ariza', 'arizalarim'],
-        ].map(([n, t, h]) => (
+      {/* yangi a’zoda hammasi nol: bo‘sh sonlar o‘rniga pastdagi keyingi qadamlar birinchi ko‘rinadi */}
+      {sonlar.length > 0 && <div className="kbn-sonlar">
+        {sonlar.map(([n, t, h]) => (
           <Link key={t} href={L(`/kabinet/${h}`)} className="kbn-son">
             <b>{n}</b>
             <span>{t}</span>
           </Link>
         ))}
-      </div>
+      </div>}
       {(m.amal.azo || !m.azoKutmoqda || (!m.amal.vol && !m.volKutmoqda)) && (
         <div className="kbn-ikki">
           {m.amal.azo && (
@@ -274,6 +279,7 @@ export function Kabinet({ locale, b, m, yangi }: P) {
   const L = (h: string) => `/${locale}${h}`
   return (
     <div className="kbn-gr">
+      <AzoBelgi bor={!!m.amal.azo} />
       <nav className="kbn-nav" aria-label="Kabinet bo‘limlari">
         {BOLIMLAR.map((x) => (
           <Link key={x.v} href={L(`/kabinet${x.v ? `/${x.v}` : ''}`)} aria-current={x.v === b ? 'page' : undefined} scroll={false}>

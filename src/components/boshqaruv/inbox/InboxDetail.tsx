@@ -130,13 +130,16 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
 
       {/* guvohnomasi bor a’zo umumiy tugma bilan rad etilmaydi: bekor qilish pastda, tasdiq va xabar bilan */}
       {!item.rahbar && !item.bosqich && !item.takror && !item.guvohnoma && <div className="ix__status" role="radiogroup" aria-label="Holati">
-        {statuses.filter((s) => s.v !== 'tekshir' && !(item.slug === 'memberships' && s.v === 'qabul')).map((s) => (
+        {statuses.filter((s) => s.v !== 'tekshir' && !(item.slug === 'appeals' && s.v === 'yopildi' && status !== 'yopildi') && !(item.slug === 'memberships' && s.v === 'qabul')).map((s) => (
           <button key={s.v} type="button" role="radio" aria-checked={status === s.v} className={status === s.v ? `is-act t-${s.tone}` : undefined} disabled={pending} onClick={() => changeStatus(s.v)}>
             {status === s.v && <Icon name="check" size={14} />}
             {s.t}
           </button>
         ))}
       </div>}
+
+      {/* qaror kutayotgan ariza: surat, asosiy ma’lumot va tugmalar birinchi ekranda turadi, tafsiloti pastda */}
+      {item.rahbar && !item.rahbar.raqam && <RahbarBlok key={`${item.id}-${item.status}-${item.rahbar.bekor}`} id={item.id} status={item.status} r={item.rahbar} isAdmin={isAdmin} say={say} copy={copy} tugadi={yakun} />}
 
       {item.fields.length > 0 && (
         <dl className="ix__fields">
@@ -168,6 +171,9 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
             <Icon name="chat" size={16} />
             <span>Telegramda javob berish: {item.suhbat.kim}</span>
           </Link>
+          <Link className="btn btn-ghost btn-sm" href={`/boshqaruv/shaxs/${item.suhbat.id}`} prefetch={false}>
+            Shaxs kartasi
+          </Link>
         </div>
       )}
 
@@ -196,7 +202,8 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
 
       {item.volGuvohnoma && <VolontyorBlok key={`${item.id}-${item.status}-${item.volGuvohnoma.raqam}-${item.volGuvohnoma.holat}`} id={item.id} g={item.volGuvohnoma} isAdmin={isAdmin} say={say} copy={copy} />}
 
-      {item.rahbar && <RahbarBlok key={`${item.id}-${item.status}-${item.rahbar.bekor}`} id={item.id} status={item.status} r={item.rahbar} isAdmin={isAdmin} say={say} copy={copy} radBoldi={(m) => yakun('rad', m)} />}
+
+      {item.rahbar?.raqam && <RahbarBlok key={`${item.id}-${item.status}-${item.rahbar.bekor}`} id={item.id} status={item.status} r={item.rahbar} isAdmin={isAdmin} say={say} copy={copy} tugadi={yakun} />}
 
       {item.body && (
         <div className="ix__block">
@@ -205,7 +212,7 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
         </div>
       )}
 
-      {item.ijro && <IjroBlok key={`${item.id}-${item.ijro.holat}`} id={item.id} i={item.ijro} say={say} />}
+      {item.ijro && <IjroBlok key={`${item.id}-${item.ijro.holat}`} id={item.id} i={item.ijro} say={say} yopildi={(m) => yakun('yopildi', m)} />}
 
       {item.bosqich && <BosqichBlok key={`${item.id}-${item.status}`} id={item.id} status={item.status} b={item.bosqich} isAdmin={isAdmin} say={say} radBoldi={(m) => yakun('rad', m)} />}
 

@@ -17,7 +17,7 @@ import { drizzle, type Tx } from '@/lib/tgchat/yozish'
 import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
 
 import { getPayloadClient, getUser, telegramSessiya } from './auth'
-import { isId, str } from './guard'
+import { ids, isId, str } from './guard'
 import { ruxsatYoq } from './ruxsat'
 import { qayd } from './jurnal'
 
@@ -98,6 +98,31 @@ export async function tasdiqla(id: number, sanaIn: string, muddatIn: string, kor
     await db.execute(sql`UPDATE "officers" SET "status" = ${band.rows[0].status}::"enum_officers_status" WHERE "id" = ${id} AND "cert_no" IS NULL`).catch(() => {})
     return { ok: false, message: 'Guvohnomani berib bo‘lmadi. Qayta urinib ko‘ring.' }
   }
+}
+
+/**
+ * Yetakchisi tasdiqlagan arizalarni birga tasdiqlash. Har biri `tasdiqla` dan o‘tadi: band o‘rin, takroriy guvohnoma va muddat
+ * tekshiruvi to‘liq ishlaydi. Surati yo‘q yoki yetakchi tasdiqlamagan ariza o‘tkazib yuboriladi.
+ */
+export async function birgaTasdiqla(royxat: number[]): Promise<R> {
+  const user = await getUser()
+  if (user?.role !== 'admin') return ruxsat()
+  const l = [...new Set(ids(royxat))].slice(0, 25)
+  if (!l.length) return { ok: false, message: 'Hech narsa tanlanmagan.' }
+  const payload = await getPayloadClient()
+  const xatolar: string[] = []
+  let n = 0
+  for (const id of l) {
+    const o = await payload.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })
+    const r: R =
+      !o || o.status !== 'yangi' || o.certNo ? { ok: false, message: 'allaqachon ko‘rib chiqilgan' }
+      : o.leaderReview !== 'ha' ? { ok: false, message: 'OTT yetakchisi tasdiqlamagan' }
+      : !o.photo ? { ok: false, message: 'surati yo‘q' }
+      : await tasdiqla(id, o.appointedAt, vakolatOxiri(o.appointedAt), o.unit ?? '')
+    if (r.ok) n++
+    else xatolar.push(`${o?.name ?? `№ ${id}`}: ${r.message}`)
+  }
+  return { ok: xatolar.length === 0, message: [`${n} ta guvohnoma berildi`, ...(xatolar.length ? [`${xatolar.length} tasi qoldi. ${xatolar.slice(0, 3).join(' ')}`] : [])].join('. ') }
 }
 
 /** Arizani sababi bilan rad etish (guvohnoma berilgunga qadar). Berilgan guvohnoma bekor qilinadi. */

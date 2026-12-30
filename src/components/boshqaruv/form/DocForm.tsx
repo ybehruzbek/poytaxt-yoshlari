@@ -13,6 +13,7 @@ import { SaqlashXato, type SaqlashXatosi } from '../SaqlashXato'
 import { Saqlanmagan } from '../Saqlanmagan'
 import { xabar as say } from '../Xabar'
 import { Fields, type PickReq, type RelOpts } from './Fields'
+import { type Nusxa, nusxaOchir, nusxaOl, nusxaYoz } from './nusxa'
 
 type Any = Record<string, unknown>
 type Props = {
@@ -63,6 +64,22 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
   )
   const [main, side] = split(schema.fields)
 
+  // saqlanmagan matn shu brauzerda turadi: oyna yopilib qolsa, keyingi ochilishda tiklash taklif qilinadi
+  const kalit = `${schema.slug}:${id0 ?? 'yangi'}`
+  const [nusxa, setNusxa] = useState<Nusxa | null>(null)
+  const [tiklash, setTiklash] = useState(0) // muharrirlar boshlang‘ich qiymatni bir marta oladi: tiklangach qayta chiziladi
+  useEffect(() => {
+    const n = nusxaOl(kalit)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- brauzer xotirasi faqat sahifa ochilgach o‘qiladi
+    if (n && JSON.stringify(n.v) !== JSON.stringify(init)) setNusxa(n)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- faqat ochilganda
+  }, [])
+  useEffect(() => {
+    if (!dirty) return
+    const t = window.setTimeout(() => nusxaYoz(kalit, v), 1000)
+    return () => window.clearTimeout(t)
+  }, [dirty, v, kalit])
+
   const onChange = useCallback((nv: Any) => {
     setV(nv)
     setDirty(true)
@@ -88,6 +105,8 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
       }
       setXatosi(null)
       setErrors({})
+      if (vRef.current === yuborilgan) nusxaOchir(kalit)
+      setNusxa(null)
       if (vRef.current === yuborilgan) setDirty(false) // saqlash paytida yozilgani hali saqlanmagan
       setStatus(r.status)
       setSavedAt(r.updatedAt)
@@ -97,7 +116,7 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
         router.replace(`/boshqaruv/bolim/${schema.slug}/${r.id}`)
       } else router.refresh()
     },
-    [saving, schema, id, router, savedAt],
+    [saving, schema, id, router, savedAt, kalit],
   )
 
   useEffect(() => {
@@ -115,6 +134,7 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
     if (!id) return
     const r = await deleteDoc(schema.slug, id).catch(xato)
     if (r.ok) {
+      nusxaOchir(kalit)
       setDirty(false)
       say(r.message)
       router.replace(backHref)
@@ -164,6 +184,33 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
       </div>
 
       <SaqlashXato x={xatosi} band={!!saving} ustiga={() => save(rejim, true)} />
+      {nusxa && !dirty && (
+        <div className="note nusxa" role="status">
+          <Icon name="history" size={18} />
+          <p>Saqlanmay qolgan matn bor: {nusxa.vaqt}.</p>
+          <button
+            type="button"
+            className="btn btn-sm btn-primary"
+            onClick={() => {
+              onChange(nusxa.v)
+              setTiklash((n) => n + 1)
+              setNusxa(null)
+            }}
+          >
+            Tiklash
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-ghost"
+            onClick={() => {
+              nusxaOchir(kalit)
+              setNusxa(null)
+            }}
+          >
+            Kerak emas
+          </button>
+        </div>
+      )}
       {errCount > 0 && (
         <p className="err form-err" role="alert">
           <Icon name="alert" size={18} />
@@ -174,13 +221,13 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
 
       <div className={side.length || id ? 'edit' : 'edit edit--one'}>
         <section className="card edit-main">
-          <Fields fields={main} value={v} onChange={onChange} path="" ctx={ctx} />
+          <Fields key={tiklash} fields={main} value={v} onChange={onChange} path="" ctx={ctx} />
         </section>
         {(side.length > 0 || (id && isAdmin)) && (
           <aside className="aside">
             {side.length > 0 && (
               <section className="card">
-                <Fields fields={side} value={v} onChange={onChange} path="" ctx={ctx} />
+                <Fields key={tiklash} fields={side} value={v} onChange={onChange} path="" ctx={ctx} />
               </section>
             )}
             {id && (oldHref || isAdmin) && (

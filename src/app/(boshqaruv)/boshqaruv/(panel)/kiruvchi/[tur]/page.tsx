@@ -65,7 +65,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
 
   return (
     <>
-      <Top title={kind.t} crumbs={[{ t: 'Kiruvchi xabarlar' }, { t: kind.t }]} />
+      <Top title={kind.t} crumbs={[{ t: 'Ish navbati' }, { t: kind.t }]} />
       <div className={item ? 'content inbox has-item' : 'content inbox'}>
         <section className="inbox__list card">
           {volontyorlik && <GuruhBlok guruh={guruh} isAdmin={user.role === 'admin'} />}
@@ -118,7 +118,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
               )}
             </div>
           ) : (
-            <Royxat key={`${p.holat}-${list.page}-${sp.tartib ?? ''}-${sp.faoliyat ?? ''}`} slug={kind.slug} rows={list.rows.map((r) => ({ ...r, href: href({ id: String(r.id) }) }))} id={id} statuses={kind.statuses} />
+            <Royxat key={`${p.holat}-${list.page}-${sp.tartib ?? ''}-${sp.faoliyat ?? ''}`} slug={kind.slug} rows={list.rows.map((r) => ({ ...r, href: href({ id: String(r.id) }) }))} id={id} statuses={kind.statuses} isAdmin={user.role === 'admin'} />
           )}
 
           {list.totalPages > 1 && (

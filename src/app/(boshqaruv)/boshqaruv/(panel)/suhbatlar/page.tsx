@@ -24,7 +24,7 @@ export default async function SuhbatlarRoute({ searchParams }: { searchParams: P
   ])
   return (
     <>
-      <Top title="Telegram suhbatlari" crumbs={[{ t: 'Kiruvchi xabarlar' }, { t: 'Telegram suhbatlari' }]} />
+      <Top title="Telegram suhbatlari" crumbs={[{ t: 'Ish navbati' }, { t: 'Telegram suhbatlari' }]} />
       <Suhbatlar tur={tur} boshlangich={royxat} jami={jami} tanlangan={Number.isInteger(id) && id > 0 ? id : null} tayyor={tayyor.docs.map((d) => ({ id: d.id, text: d.text }))} ulangan={botYoqilgan()} />
     </>
   )

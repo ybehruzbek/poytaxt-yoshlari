@@ -1,7 +1,6 @@
 /**
- * Yangi boşqaruv paneli menyusi. Guruhlar xodimning işi böyiça: kiruvçi xabarlar, sayt kontenti, sahifa matnlari, tizim.
- * Yangi panelda hali qurilmagan bölimlar vaqtinça eski panelga (/admin) oçiladi — `eski: true`.
- * `roles` — bandni köradigan rollar; berilmasa, hamma körinadi.
+ * Boshqaruv paneli menyusi xodimning ish tartibida: avval navbat, keyin odamlar va tashkilotlar, so‘ng sayt va tizim.
+ * `roles` — bandni ko‘radigan rollar; berilmasa, hamma ko‘radi.
  */
 import type { IconName } from '@/components/boshqaruv/Icon'
 
@@ -11,8 +10,8 @@ export const COLLAPSE_COOKIE = 'bq-collapsed'
 export type Role = 'admin' | 'muharrir' | 'operator'
 export type CountKey = 'ijro' | 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'achievements' | 'text-errors' | 'tg-chats' | 'leader-requests' | 'org-materials' | 'org-appeals'
 
-export type MenuLink = { t: string; href: string; eski?: boolean }
-export type MenuItem = MenuLink & { icon: IconName; roles?: Role[]; count?: CountKey; sub?: never }
+export type MenuLink = { t: string; href: string; eski?: boolean; count?: CountKey; roles?: Role[] }
+export type MenuItem = MenuLink & { icon: IconName; sub?: never }
 export type MenuFolder = { t: string; icon: IconName; roles?: Role[]; sub: MenuLink[]; href?: never }
 export type MenuGroup = { t?: string; roles?: Role[]; items: (MenuItem | MenuFolder)[] }
 
@@ -21,40 +20,47 @@ const KIRUVCHI: Role[] = ['admin', 'operator']
 
 
 export const MENU: MenuGroup[] = [
+  { items: [{ t: 'Bugungi ishlar', href: '/boshqaruv', icon: 'home' }] },
   {
-    items: [
-      { t: 'Boshqaruv paneli', href: '/boshqaruv', icon: 'home' },
-      { t: 'Statistika', href: '/boshqaruv/statistika', icon: 'chart' },
-      { t: 'A’zolar bazasi', href: '/boshqaruv/azolar', icon: 'users', roles: KIRUVCHI },
-      { t: 'Yetakchilar bazasi', href: '/boshqaruv/yetakchilar', icon: 'flag', roles: KIRUVCHI },
-    ],
-  },
-  {
-    t: 'Kiruvchi xabarlar',
+    t: 'Ish navbati',
     roles: KIRUVCHI,
     items: [
-      { t: 'Murojaatlar', href: '/boshqaruv/kiruvchi/murojaatlar', icon: 'inbox', count: 'appeals' },
-      { t: 'Murojaatlar ijrosi', href: '/boshqaruv/ijro', icon: 'flag', count: 'ijro' },
-      { t: 'A’zolik arizalari', href: '/boshqaruv/kiruvchi/azolik', icon: 'user-plus', count: 'memberships' },
-      { t: 'Yetakchi arizalari', href: '/boshqaruv/kiruvchi/yetakchilar', icon: 'inbox', count: 'officers' },
-      { t: 'Yetakchi kabinetlari', href: '/boshqaruv/yetakchi-kabinetlari', icon: 'flag', count: 'leader-requests', roles: ['admin'] },
-      { t: 'Bosqich arizalari', href: '/boshqaruv/kiruvchi/bosqichlar', icon: 'star', count: 'level-requests' },
+      {
+        t: 'Arizalar',
+        icon: 'inbox',
+        sub: [
+          { t: 'Yetakchi arizalari', href: '/boshqaruv/kiruvchi/yetakchilar', count: 'officers' },
+          { t: 'A’zolik', href: '/boshqaruv/kiruvchi/azolik', count: 'memberships' },
+          { t: 'A’zolik bosqichi', href: '/boshqaruv/kiruvchi/bosqichlar', count: 'level-requests' },
+          { t: 'Volontyorlik', href: '/boshqaruv/kiruvchi/volontyorlik', count: 'volunteers' },
+          { t: 'Yutuqlar', href: '/boshqaruv/kiruvchi/yutuqlar', count: 'achievements' },
+        ],
+      },
+      { t: 'Murojaatlar', href: '/boshqaruv/kiruvchi/murojaatlar', icon: 'send', count: 'appeals' },
+      { t: 'Yetakchilar ijrosi', href: '/boshqaruv/ijro', icon: 'check', count: 'ijro' },
       { t: 'Telegram suhbatlari', href: '/boshqaruv/suhbatlar', icon: 'chat', count: 'tg-chats' },
-      { t: 'Volontyorlik arizalari', href: '/boshqaruv/kiruvchi/volontyorlik', icon: 'heart', count: 'volunteers' },
-      { t: 'Yutuqlar', href: '/boshqaruv/kiruvchi/yutuqlar', icon: 'star', count: 'achievements' },
-      { t: 'Matn xatolari', href: '/boshqaruv/kiruvchi/matn-xatolari', icon: 'type', count: 'text-errors' },
     ],
   },
   {
-    t: 'Sayt kontenti',
-    roles: KONTENT,
+    t: 'Odamlar va tashkilotlar',
+    roles: KIRUVCHI,
     items: [
-      { t: 'Yangiliklar', href: '/boshqaruv/yangiliklar', icon: 'news' },
-      { t: 'Tashkilot materiallari', href: '/boshqaruv/materiallar', icon: 'inbox', count: 'org-materials' },
-      { t: 'Reyting va monitoring', href: '/boshqaruv/reyting', icon: 'chart', count: 'org-appeals' },
+      { t: 'A’zolar', href: '/boshqaruv/azolar', icon: 'users' },
+      { t: 'Yetakchilar', href: '/boshqaruv/yetakchilar', icon: 'flag' },
+      { t: 'Tashkilotlar', href: '/boshqaruv/tashkilotlar', icon: 'folder' },
+      { t: 'Yetakchi kabinetlari', href: '/boshqaruv/yetakchi-kabinetlari', icon: 'lock', count: 'leader-requests', roles: ['admin'] },
+    ],
+  },
+  {
+    t: 'Sayt',
+    items: [
+      { t: 'Yangiliklar', href: '/boshqaruv/yangiliklar', icon: 'news', roles: KONTENT },
+      { t: 'Tashkilot materiallari', href: '/boshqaruv/materiallar', icon: 'upload', count: 'org-materials', roles: KONTENT },
+      { t: 'Reyting va monitoring', href: '/boshqaruv/reyting', icon: 'star', count: 'org-appeals', roles: KONTENT },
       {
         t: 'Faoliyat',
-        icon: 'flag',
+        roles: KONTENT,
+        icon: 'calendar',
         sub: [
           { t: 'Yo‘nalishlar', href: '/boshqaruv/bolim/directions' },
           { t: 'Loyihalar', href: '/boshqaruv/bolim/projects' },
@@ -69,6 +75,7 @@ export const MENU: MenuGroup[] = [
       },
       {
         t: 'Axborot xizmati',
+        roles: KONTENT,
         icon: 'image',
         sub: [
           { t: 'Fotoalbomlar', href: '/boshqaruv/bolim/albums' },
@@ -79,9 +86,10 @@ export const MENU: MenuGroup[] = [
       },
       {
         t: 'Biz haqimizda',
-        icon: 'users',
+        roles: KONTENT,
+        icon: 'layout',
         sub: [
-          { t: 'OTT boshlang‘ich tashkilotlari', href: '/boshqaruv/bolim/otts' },
+          { t: 'Saytdagi OTT sahifalari', href: '/boshqaruv/bolim/otts' },
           { t: 'Kengash bo‘limlari', href: '/boshqaruv/bolim/departments' },
           { t: 'Kengash xodimlari', href: '/boshqaruv/bolim/staff' },
           { t: 'Hamkorlar', href: '/boshqaruv/bolim/partners' },
@@ -89,6 +97,7 @@ export const MENU: MenuGroup[] = [
       },
       {
         t: 'Hujjatlar',
+        roles: KONTENT,
         icon: 'file',
         sub: [
           { t: 'Normativ hujjatlar', href: '/boshqaruv/bolim/acts' },
@@ -97,17 +106,10 @@ export const MENU: MenuGroup[] = [
           { t: 'Hujjat namunalari', href: '/boshqaruv/bolim/templates' },
         ],
       },
-      { t: 'Savol va javoblar', href: '/boshqaruv/bolim/faqs', icon: 'help' },
-      { t: 'Mualliflar', href: '/boshqaruv/bolim/authors', icon: 'pen' },
-    ],
-  },
-  {
-    t: 'Sahifa matnlari',
-    roles: KONTENT,
-    items: [
       {
-        t: 'Sahifalar',
-        icon: 'layout',
+        t: 'Sahifa matnlari',
+        roles: KONTENT,
+        icon: 'type',
         sub: [
           { t: 'Bosh sahifa', href: '/boshqaruv/sahifa/bosh-sahifa' },
           { t: 'Ittifoq haqida', href: '/boshqaruv/sahifa/ittifoq-sahifa' },
@@ -118,7 +120,8 @@ export const MENU: MenuGroup[] = [
         ],
       },
       {
-        t: 'Sayt sozlamalari',
+        t: 'Sayt ma’lumotlari',
+        roles: KONTENT,
         icon: 'settings',
         sub: [
           { t: 'Aloqa ma’lumotlari', href: '/boshqaruv/sahifa/aloqa' },
@@ -126,15 +129,20 @@ export const MENU: MenuGroup[] = [
           { t: 'Miqdorlar (BHM, stipendiya)', href: '/boshqaruv/sahifa/miqdorlar' },
         ],
       },
+      { t: 'Savol va javoblar', href: '/boshqaruv/bolim/faqs', icon: 'help', roles: KONTENT },
+      { t: 'Mualliflar', href: '/boshqaruv/bolim/authors', icon: 'pen', roles: KONTENT },
+      { t: 'Rasmlar', href: '/boshqaruv/kutubxona', icon: 'image', roles: KONTENT },
+      { t: 'Hujjat fayllari', href: '/boshqaruv/kutubxona?tur=fayl', icon: 'file', roles: KONTENT },
+      { t: 'Matn xatolari', href: '/boshqaruv/kiruvchi/matn-xatolari', icon: 'alert', count: 'text-errors', roles: KIRUVCHI },
+      { t: 'Statistika', href: '/boshqaruv/statistika', icon: 'chart' },
     ],
   },
   {
     t: 'Tizim',
+    roles: ['admin'],
     items: [
-      { t: 'Rasmlar', href: '/boshqaruv/kutubxona', icon: 'folder', roles: KONTENT },
-      { t: 'Hujjat fayllari', href: '/boshqaruv/kutubxona?tur=fayl', icon: 'file', roles: KONTENT },
-      { t: 'Telegram guruhi', href: '/boshqaruv/telegram-guruh', icon: 'chat', roles: ['admin'] },
-      { t: 'Foydalanuvchilar', href: '/boshqaruv/foydalanuvchilar', icon: 'shield', roles: ['admin'] },
+      { t: 'Foydalanuvchilar', href: '/boshqaruv/foydalanuvchilar', icon: 'shield' },
+      { t: 'Telegram guruhi', href: '/boshqaruv/telegram-guruh', icon: 'settings' },
     ],
   },
 ]
@@ -144,7 +152,7 @@ const ok = (roles: Role[] | undefined, role: Role) => !roles || roles.includes(r
 /** Foydalanuvçi roliga mos menyu: körinmaydigan band va böş guruhlar olib taşlanadi */
 export function menuFor(role: Role): MenuGroup[] {
   return MENU.filter((grp) => ok(grp.roles, role))
-    .map((grp) => ({ ...grp, items: grp.items.filter((it) => ok(it.roles, role)) }))
+    .map((grp) => ({ ...grp, items: grp.items.filter((it) => ok(it.roles, role)).map((it) => (it.sub ? { ...it, sub: it.sub.filter((x) => ok(x.roles, role)) } : it)) }))
     .filter((grp) => grp.items.length > 0)
 }
 
@@ -154,13 +162,11 @@ export const ROLE_LABEL: Record<Role, string> = {
   operator: 'Operator',
 }
 
-/** Menyu ostidagi “Mahkamlangan” bandlar: eng köp oçiladigan sahifalar, rangli harf belgisi bilan */
+/** Menyu ostidagi “Mahkamlangan” bandlar */
 export type Pinned = MenuLink & { color: 'yellow' | 'orange' | 'green' | 'pink' | 'blue'; roles?: Role[] }
 export const PINNED: Pinned[] = [
   { t: 'Bosh sahifa matnlari', href: '/boshqaruv/sahifa/bosh-sahifa', color: 'yellow', roles: KONTENT },
   { t: 'Tadbirlar', href: '/boshqaruv/bolim/events', color: 'green', roles: KONTENT },
-  { t: 'Aloqa ma’lumotlari', href: '/boshqaruv/sahifa/aloqa', color: 'blue', roles: KONTENT },
-  { t: 'Murojaatlar', href: '/boshqaruv/kiruvchi/murojaatlar', color: 'orange', roles: ['operator'] },
 ]
 export const pinnedFor = (role: Role) => PINNED.filter((p) => ok(p.roles, role))
 

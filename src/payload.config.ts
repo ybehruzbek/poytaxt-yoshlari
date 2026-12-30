@@ -26,6 +26,7 @@ import { Volunteers } from './collections/Volunteers'
 import { Authors } from './collections/Authors'
 import { NewsRatings } from './collections/NewsRatings'
 import { NewsReactions } from './collections/NewsReactions'
+import { TashkilotIshi } from './collections/TashkilotIshi'
 import { XodimJurnali } from './collections/XodimJurnali'
 import { TgChats, TgGroups, TgNotices, TgLinks, TgMessages, TgReplies } from './collections/TelegramChat'
 import { TextErrors } from './collections/TextErrors'
@@ -129,6 +130,7 @@ export default buildConfig({
     LevelRequests,
     TgChats,
     XodimJurnali,
+    TashkilotIshi,
     TgMessages,
     TgGroups,
     TgNotices, TgLinks,

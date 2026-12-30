@@ -4,10 +4,11 @@ import { revalidatePath } from 'next/cache'
 
 import { bugunSana, sanaTogri } from '@/lib/guvohnoma/muddat'
 import { logError } from '@/lib/log-error'
-import { ijroIzoh, ijroOl, ijroQabul, ijroQayta, ijroUzat } from '@/lib/yetakchi/ijro'
+import { ijroIzoh, ijroOl, ijroQabul, ijroQayta, ijroUzat, javobsizYop, kengashJavobi } from '@/lib/yetakchi/ijro'
 
 import { getUser } from './auth'
 import { isId, str } from './guard'
+import { qayd } from './jurnal'
 import { ruxsatYoq } from './ruxsat'
 
 type R = { ok: boolean; message: string }
@@ -53,4 +54,22 @@ export async function natijaniQaytar(id: number, text: string, muddat: string): 
 export async function natijaniQabulQil(id: number, javob: string): Promise<R> {
   const t = matn(javob, 3000)
   return t.length < 10 ? xato('Murojaatchiga boradigan javobni yozing.') : amal(id, (kim) => ijroQabul(id, t, kim))
+}
+export async function murojaatgaJavob(id: number, javob: string, yop: boolean): Promise<R> {
+  const t = matn(javob, 3000)
+  if (t.length < 10) return xato('Murojaatchiga boradigan javobni yozing.')
+  return amal(id, async (kim) => {
+    const r = await kengashJavobi(id, t, yop === true, kim)
+    if (r.ok) await qayd('appeals', id, yop ? 'Javob berildi va yopildi' : 'Javob berildi')
+    return r
+  })
+}
+export async function murojaatniJavobsizYop(id: number, sabab: string): Promise<R> {
+  const t = matn(sabab, 500)
+  if (t.length < 5) return xato('Javobsiz yopish sababini yozing.')
+  return amal(id, async (kim) => {
+    const r = await javobsizYop(id, t, kim)
+    if (r.ok) await qayd('appeals', id, 'Javobsiz yopildi', t)
+    return r
+  })
 }

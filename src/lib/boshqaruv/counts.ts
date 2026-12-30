@@ -14,8 +14,11 @@ export async function getCounts(role: Role): Promise<Partial<Record<CountKey, nu
   const material = role === 'operator' ? 0 : await payload.count({ collection: 'org-materials', where: { status: { in: ['navbatda', 'korilmoqda'] } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
   const etiroz = role === 'operator' ? 0 : await payload.count({ collection: 'org-appeals', where: { status: { equals: 'yangi' } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
   if (role !== 'admin' && role !== 'operator') return { 'org-materials': material, 'org-appeals': etiroz }
+  // bu arizalar bo‘yicha qarorni faqat administrator qabul qiladi: operatorga “kutmoqda” deb ko‘rsatilmaydi
+  const FAQAT_ADMIN: string[] = ['memberships', 'officers', 'level-requests']
   const res = await Promise.all(
     INBOX.map((collection) =>
+      role === 'operator' && FAQAT_ADMIN.includes(collection) ? 0 :
       payload
         .count({ collection, where: kutSharti(collection), overrideAccess: true })
         .then((r) => r.totalDocs)

@@ -2,75 +2,21 @@ import Link from 'next/link'
 import type { Payload, Where } from 'payload'
 
 import { Icon } from '@/components/boshqaruv/Icon'
-import { InboxCard, type InboxItem, type InboxTab } from '@/components/boshqaruv/InboxCard'
 import { Top } from '@/components/boshqaruv/Shell'
 import { NEWS_CATEGORIES } from '@/collections/News'
 import type { Media } from '@/payload-types'
 import { getPayloadClient, requireUser } from '@/lib/boshqaruv/auth'
-import { getCounts } from '@/lib/boshqaruv/counts'
-import { kutSharti } from '@/lib/boshqaruv/inbox'
-import { inboxHref, type InboxSlug } from '@/lib/boshqaruv/inbox-config'
-import type { Role } from '@/lib/boshqaruv/menu'
-import { bugunBoshi, bugunSarlavha, kunOldin, oyChegaralari, oyNomi, qisqaVaqt, sanaVaqt } from '@/lib/boshqaruv/vaqt'
-import { lavozim } from '@/lib/guvohnoma/lavozim'
+import { bugungiIshlar } from '@/lib/boshqaruv/bugun'
+import { bugunSarlavha, kunOldin, oyChegaralari, oyNomi, qisqaVaqt, sanaVaqt } from '@/lib/boshqaruv/vaqt'
 
 export const metadata = { title: { absolute: 'Boshqaruv paneli' } }
 
 const CAT = Object.fromEntries(NEWS_CATEGORIES.map((c) => [c.value, c.label])) as Record<string, string>
-const APPEAL_TYPE: Record<string, { t: string; c: string }> = {
-  ariza: { t: 'Ariza', c: 't-orange' },
-  taklif: { t: 'Taklif', c: 't-blue' },
-  shikoyat: { t: 'Shikoyat', c: 't-pink' },
-}
-
 const thumb = (img: unknown) => {
   const m = img as Media | null | undefined
   return m && typeof m === 'object' ? (m.sizes?.thumb?.url ?? m.url ?? null) : null
 }
 const safeCount = (p: Promise<{ totalDocs: number }>) => p.then((r) => r.totalDocs).catch(() => 0)
-
-/** Kiruvçi xabarlar: har bir tur böyiça oxirgi 5 ta javob kutayotgani. Sonlar yon menyudagi bilan bir manbadan (getCounts) */
-async function inbox(payload: Payload, role: Role): Promise<{ tabs: InboxTab[]; today: number }> {
-  const q = (slug: InboxSlug) => ({ where: kutSharti(slug), sort: '-createdAt', limit: 5, depth: 0, overrideAccess: true, pagination: false }) as const
-  const [son, a, m, o, b, v, y, e, t, today] = await Promise.all([
-    getCounts(role),
-    payload.find({ collection: 'appeals', ...q('appeals'), select: { name: true, type: true, message: true, createdAt: true } }),
-    payload.find({ collection: 'memberships', ...q('memberships'), select: { name: true, place: true, status: true, createdAt: true } }),
-    payload.find({ collection: 'officers', ...q('officers'), select: { name: true, post: true, place: true, createdAt: true } }),
-    payload.find({ collection: 'level-requests', ...q('level-requests'), select: { name: true, place: true, createdAt: true } }),
-    payload.find({ collection: 'volunteers', ...q('volunteers'), select: { name: true, dirs: true, createdAt: true } }),
-    payload.find({ collection: 'achievements', ...q('achievements'), select: { name: true, title: true, createdAt: true } }),
-    payload.find({ collection: 'text-errors', ...q('text-errors'), select: { text: true, page: true, createdAt: true } }),
-    payload.find({ collection: 'tg-chats', where: { and: [{ kutAt: { exists: true } }, { closed: { not_equals: true } }] }, sort: 'kutAt', limit: 5, depth: 0, overrideAccess: true, pagination: false, select: { name: true, username: true, lastText: true, lastAt: true, createdAt: true } }),
-    safeCount(payload.count({ collection: 'appeals', where: { and: [{ status: { equals: 'yangi' } }, { createdAt: { greater_than_equal: bugunBoshi() } }] }, overrideAccess: true })),
-  ])
-  const tab = <D extends { id: number; createdAt: string }>(slug: InboxSlug, t: string, docs: D[], f: (d: D) => Pick<InboxItem, 'name' | 'text' | 'tag' | 'noAva'>): InboxTab => ({
-    key: slug,
-    t,
-    total: son[slug] ?? 0,
-    href: inboxHref(slug),
-    items: docs.map((d) => ({ id: d.id, when: qisqaVaqt(d.createdAt), href: inboxHref(slug, d.id), ...f(d) })),
-  })
-  return {
-    today,
-    tabs: [
-      tab('appeals', 'Murojaatlar', a.docs, (d) => ({ name: d.name, text: d.message, tag: APPEAL_TYPE[d.type] })),
-      tab('memberships', 'A’zolik', m.docs, (d) => ({ name: d.name, text: d.place, tag: d.status === 'tekshir' ? { t: 'Tekshirish kerak', c: 't-yellow' } : undefined })),
-      tab('officers', 'Yetakchilar', o.docs, (d) => ({ name: d.name, text: `${lavozim(d.post).t}, ${d.place}` })),
-      tab('level-requests', 'Bosqichlar', b.docs, (d) => ({ name: d.name, text: d.place })),
-      {
-        key: 'tg-chats',
-        t: 'Telegram',
-        total: son['tg-chats'] ?? 0,
-        href: '/boshqaruv/suhbatlar',
-        items: t.docs.map((d) => ({ id: d.id, name: d.name || (d.username ? `@${d.username}` : 'Nomsiz'), text: d.lastText, when: qisqaVaqt(d.lastAt ?? d.createdAt), href: `/boshqaruv/suhbatlar?id=${d.id}` })),
-      },
-      tab('volunteers', 'Volontyorlik', v.docs, (d) => ({ name: d.name, text: d.dirs })),
-      tab('achievements', 'Yutuqlar', y.docs, (d) => ({ name: d.name, text: d.title })),
-      tab('text-errors', 'Matn xatolari', e.docs, (d) => ({ name: `“${d.text.slice(0, 60)}”`, text: d.page, noAva: true })),
-    ],
-  }
-}
 
 async function content(payload: Payload) {
   const { oy, prevOy, kun, start, prev, prevSame } = oyChegaralari()
@@ -97,13 +43,11 @@ async function content(payload: Payload) {
 export default async function Dashboard() {
   const user = await requireUser()
   const payload = await getPayloadClient()
-  const isInbox = user.role === 'admin' || user.role === 'operator'
   const isContent = user.role === 'admin' || user.role === 'muharrir'
-  const [ib, ct] = await Promise.all([isInbox ? inbox(payload, user.role) : null, isContent ? content(payload) : null])
+  const [ishlar, ct] = await Promise.all([bugungiIshlar(user.role), isContent ? content(payload) : null])
 
   const first = user.name.split(/\s+/)[0]
-  const son = (k: string) => ib?.tabs.find((t) => t.key === k)?.total ?? 0
-  const pending = ib ? ib.tabs.reduce((s, t) => s + t.total, 0) : 0
+  const jami = ishlar.reduce((n, x) => n + x.n, 0)
   const hozir = new Date().toISOString()
   const diff = ct ? ct.thisMonth - ct.lastMonth : 0
 
@@ -115,7 +59,7 @@ export default async function Dashboard() {
             Xush kelibsiz, <span>{first}</span>
           </>
         }
-        sub={ib ? `${bugunSarlavha()} · ${pending > 0 ? `javob kutayotgan ${pending} ta xabar bor` : 'barcha xabarlar ko‘rib chiqilgan'}` : bugunSarlavha()}
+        sub={`${bugunSarlavha()}, ${jami > 0 ? `kutayotgan ishlar: ${jami}` : 'kutayotgan ish yo‘q'}`}
       >
         <a className="btn btn-ghost" href="/uz" target="_blank" rel="noopener noreferrer">
           <Icon name="ext" size={18} />
@@ -130,35 +74,33 @@ export default async function Dashboard() {
       </Top>
 
       <div className="content">
+        <div className={ct ? 'grid-dash' : 'stack'}>
+          <div className="stack">
+            <section className="card">
+              <div className="card__head">
+                <h2>Bugungi ishlar</h2>
+              </div>
+              {ishlar.length === 0 ? (
+                <p className="empty">Kutayotgan ish yo‘q</p>
+              ) : (
+                <ul className="ish">
+                  {ishlar.map((x) => (
+                    <li key={x.kalit}>
+                      <Link href={x.href} prefetch={false}>
+                        <span className="ish__n">{x.n}</span>
+                        <span>
+                          <b>{x.t}</b>
+                          {x.izoh && <small>{x.izoh}</small>}
+                        </span>
+                        {x.shoshilinch ? <span className="pill no-dot t-pink">Shoshilinch</span> : <Icon name="chev" size={16} />}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+            {ct && (
         <div className="stats">
-          {ib && (
-            <>
-              <Link className="stat" href="/boshqaruv/kiruvchi/murojaatlar" prefetch={false}>
-                <span className="stat__ic ic-orange">
-                  <Icon name="inbox" size={24} />
-                </span>
-                <div>
-                  <b>{son('appeals')}</b>
-                  <span>Javob kutayotgan murojaatlar</span>
-                  <small>{ib.today > 0 ? <em>+{ib.today} bugun</em> : 'bugun yangi murojaat yo‘q'}</small>
-                </div>
-              </Link>
-              <Link className="stat" href="/boshqaruv/kiruvchi/azolik" prefetch={false}>
-                <span className="stat__ic ic-blue">
-                  <Icon name="user-plus" size={24} />
-                </span>
-                <div>
-                  <b>{son('memberships') + son('officers') + son('level-requests') + son('volunteers')}</b>
-                  <span>Ko‘rib chiqilmagan arizalar</span>
-                  <small>
-                    A’zolik: {son('memberships')}, yetakchi: {son('officers')}, bosqich: {son('level-requests')}, volontyorlik: {son('volunteers')}
-                  </small>
-                </div>
-              </Link>
-            </>
-          )}
-          {ct && (
-            <>
               <Link className="stat" href="/boshqaruv/yangiliklar" prefetch={false}>
                 <span className="stat__ic ic-green">
                   <Icon name="news" size={24} />
@@ -193,37 +135,8 @@ export default async function Dashboard() {
                   </small>
                 </div>
               </Link>
-            </>
-          )}
-          {ib && !ct && (
-            <>
-              <Link className="stat" href="/boshqaruv/kiruvchi/volontyorlik" prefetch={false}>
-                <span className="stat__ic ic-green">
-                  <Icon name="heart" size={24} />
-                </span>
-                <div>
-                  <b>{son('volunteers')}</b>
-                  <span>Volontyorlik arizalari</span>
-                  <small>holati “yangi”</small>
-                </div>
-              </Link>
-              <Link className="stat" href="/boshqaruv/kiruvchi/matn-xatolari" prefetch={false}>
-                <span className="stat__ic ic-yellow">
-                  <Icon name="type" size={24} />
-                </span>
-                <div>
-                  <b>{son('text-errors')}</b>
-                  <span>Saytdagi matn xatolari</span>
-                  <small>foydalanuvchilar xabar bergan</small>
-                </div>
-              </Link>
-            </>
-          )}
         </div>
-
-        <div className={ib && ct ? 'grid-dash' : 'stack'}>
-          <div className="stack">
-            {ib && <InboxCard tabs={ib.tabs} />}
+            )}
             {ct && (
               <section className="card">
                 <div className="card__head">

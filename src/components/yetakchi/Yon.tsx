@@ -16,13 +16,13 @@ const HAMMASI: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
   { y: '/murojaatlar', t: 'Murojaatlar', b: 'murojaatlar', n: 'murojaat' },
   { y: '/elon', t: 'E’lon yuborish', b: 'elon' },
   { y: '/koordinatorlar', t: 'Koordinatorlar', b: 'koordinatorlar', n: 'koordinator' },
-  { y: '/sahifa', t: 'Sahifa ko‘rinishi', b: 'malumotlarim' },
   { y: '/bosqichlar', t: 'Bosqich arizalari', b: 'ariza', n: 'bosqich' },
-  { y: '/malumotlarim', t: 'Ma’lumotlarim', b: 'malumotlarim' },
+  { y: '/malumotlarim', t: 'Mening sahifam', b: 'malumotlarim' },
   { y: '/sozlamalar', t: 'Sozlamalar', b: 'sozlamalar' },
 ]
 /** Telefonda pastki qatorda turadigan bo‘limlar */
-const ASOSIY = ['', '/materiallar', '/azolar', '/xabarlar']
+const ASOSIY = ['', '/koordinatorlar', '/murojaatlar', '/xabarlar']
+const QISQA: Record<string, string> = { '/koordinatorlar': 'Koordinator' }
 
 /** Chapdagi menyu; telefonda pastki qator va “Boshqa” ro‘yxati */
 export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: string; ism: string; ott: string; surat: string; n: Son; muallif: boolean; material: boolean }) {
@@ -34,16 +34,18 @@ export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: str
     const t = setInterval(() => document.visibilityState === 'visible' && router.refresh(), 30_000)
     return () => clearInterval(t)
   }, [router])
-  const on = (y: string) => (y ? p.startsWith(`${asos}${y}`) : p === asos)
-  const band = (x: (typeof L)[number]) => (
+  // “Suratlar” — “Mening sahifam” ichidagi varaq
+  const on = (y: string) => (y ? p.startsWith(`${asos}${y}`) || (y === '/malumotlarim' && p.startsWith(`${asos}/sahifa`)) : p === asos)
+  const band = (x: (typeof L)[number], qisqa = false) => (
     <Link key={x.y} href={`${asos}${x.y}`} aria-current={on(x.y) ? 'page' : undefined} prefetch={false}>
       <Belgi n={x.b} />
-      <span>{x.t}</span>
+      <span>{(qisqa && QISQA[x.y]) || x.t}</span>
       {x.n && n[x.n] > 0 && <em>{n[x.n]}</em>}
     </Link>
   )
   const pastda = muallif ? L : L.filter((x) => ASOSIY.includes(x.y))
   const qolgan = L.filter((x) => !pastda.includes(x))
+  const boshqada = qolgan.reduce((s, x) => s + (x.n ? n[x.n] : 0), 0)
   return (
     <>
       <aside className="yk-yon">
@@ -51,7 +53,7 @@ export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: str
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/img/logo-uz.webp" width={124} height={56} alt="" />
         </Link>
-        <nav aria-label="Kabinet bo‘limlari">{L.map(band)}</nav>
+        <nav aria-label="Kabinet bo‘limlari">{L.map((x) => band(x))}</nav>
         <Link href={`${asos}/${muallif ? 'sozlamalar' : 'malumotlarim'}`} className="yk-men" prefetch={false}>
           <span className="yk-rasm">
             {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy surat, umumiy rasm keshiga tushmasin */}
@@ -64,14 +66,14 @@ export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: str
         </Link>
       </aside>
       <nav className="yk-past" aria-label="Kabinet bo‘limlari">
-        {pastda.map(band)}
+        {pastda.map((x) => band(x, true))}
         {qolgan.length > 0 && <details key={p}>
           <summary aria-current={qolgan.some((x) => on(x.y)) ? 'page' : undefined}>
             <Belgi n="boshqa" />
             <span>Boshqa</span>
-            {n.koordinator + n.bosqich + n.murojaat > 0 && <em>{n.koordinator + n.bosqich + n.murojaat}</em>}
+            {boshqada > 0 && <em>{boshqada}</em>}
           </summary>
-          <div>{qolgan.map(band)}</div>
+          <div>{qolgan.map((x) => band(x))}</div>
         </details>}
       </nav>
     </>

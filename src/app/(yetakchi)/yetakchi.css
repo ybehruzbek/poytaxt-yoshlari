@@ -114,6 +114,7 @@
 }
 .yk-m {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* uzun ism telefonda sahifani kengaytirib yubormaydi */
   align-content: start;
   gap: 16px;
   width: 100%;
@@ -1123,4 +1124,54 @@
   .yk-x > div {
     max-width: 88%;
   }
+}
+
+/* birinchi qadamlar */
+.yk-qadam {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.yk-qadam li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.yk-qadam li > div {
+  flex: 1;
+  min-width: 0;
+}
+.yk-qadam :is(b, span) {
+  display: block;
+}
+.yk-qadam i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f3ece6;
+  font: 700 14px/1 var(--f-head);
+  font-style: normal;
+}
+.yk-qadam .is-bor i {
+  background: #dff1e7;
+  color: #2e7d55;
+}
+.yk-qadam .is-bor b {
+  font-weight: 500;
+  color: var(--muted);
+}
+.kb-l textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font: inherit;
+  font-size: 16px;
 }

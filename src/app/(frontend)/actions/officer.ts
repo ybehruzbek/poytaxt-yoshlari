@@ -157,13 +157,15 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
 }
 
 /** OTT yetakchisi o‘z koordinatorining arizasini tasdiqlaydi yoki rad etadi. Yakuniy qarorni administrator qabul qiladi. */
-export async function koordinatorJavob(id: number, ha: boolean): Promise<{ ok: boolean; message: string }> {
+export async function koordinatorJavob(id: number, ha: boolean, sababIn = ''): Promise<{ ok: boolean; message: string }> {
+  const sabab = ha || typeof sababIn !== 'string' ? '' : sababIn.replace(/\s+/g, ' ').trim().slice(0, 300)
   if (!Number.isSafeInteger(id) || typeof ha !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  if (!ha && sabab.length < 5) return { ok: false, message: 'Rad etish sababini yozing: uni Kengash ko‘radi.' }
   try {
     const y = await sessiyaYetakchisi()
     if (!y) return { ok: false, message: 'Kabinetga qayta kiring: bu amal faqat amaldagi yoshlar yetakchisiga ruxsat etilgan.' }
     // bitta amal: shu payt administrator qaror qilib ulgurgan bo‘lsa, uning qarori o‘zgarmaydi
-    const r = await (await drizzle()).execute(sql`UPDATE "officers" SET "status" = 'yangi', "leader_review" = ${ha ? 'ha' : 'yoq'}::"enum_officers_leader_review", "updated_at" = now()
+    const r = await (await drizzle()).execute(sql`UPDATE "officers" SET "status" = 'yangi', "leader_review" = ${ha ? 'ha' : 'yoq'}::"enum_officers_leader_review", "leader_note" = ${sabab || null}, "updated_at" = now()
       WHERE "id" = ${id} AND "status" = 'tavsiya' AND "place" = ${y.place} AND "post" IN ('fakultet', 'yonalish', 'fakyonalish') AND "cert_no" IS NULL RETURNING "id"`)
     if (!r.rows.length) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
     return { ok: true, message: ha ? 'Ariza tasdiqlandi va Kengashga yuborildi.' : 'Ariza bo‘yicha rad javobingiz Kengashga yuborildi.' }

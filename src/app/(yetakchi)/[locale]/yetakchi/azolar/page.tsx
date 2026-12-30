@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { AzoQidiruv } from '@/components/yetakchi/AzoQidiruv'
 import { Bosh, Bosqich, Rasm } from '@/components/yetakchi/Qism'
 import { DARAJALAR } from '@/lib/guvohnoma/daraja'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
@@ -25,7 +26,7 @@ export default async function Azolar(props: { params: Promise<{ locale: string }
       <nav className="yk-qismlar" aria-label="A’zolar ro‘yxatlari">
         {(Object.keys(QISM) as Qism[]).map((v) => <Link key={v} href={qismHref(v)} aria-current={v === qism ? 'page' : undefined}>{QISM[v]} <b>{r.sonlar[v]}</b></Link>)}
       </nav>
-      <form className="yk-izla" action={`${A}/azolar`}>
+      <AzoQidiruv>
         {qism !== 'azo' && <input type="hidden" name="qism" value={qism} />}
         <input name="q" type="search" defaultValue={q} maxLength={80} placeholder="Ism yoki guvohnoma raqami" aria-label="A’zoni qidirish" />
         <select name="bosqich" defaultValue={bosqich} aria-label="Bosqich">
@@ -34,7 +35,7 @@ export default async function Azolar(props: { params: Promise<{ locale: string }
         </select>
         <select name="tartib" defaultValue={tartib} aria-label="Tartib">{Object.entries(TARTIB).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
         <button className="yk-t" type="submit">Qidirish</button>
-      </form>
+      </AzoQidiruv>
       <section className="yk-k">
         {r.l.length ? (
           <table className="yk-jadval">

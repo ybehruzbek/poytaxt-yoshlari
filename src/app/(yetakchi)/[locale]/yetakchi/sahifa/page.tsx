@@ -2,12 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Bosh } from '@/components/yetakchi/Qism'
+import { SahifamVaraqlari } from '@/components/yetakchi/SahifamVaraqlari'
 import { SuratKadr } from '@/components/yetakchi/SuratKadr'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { sahifam } from '@/lib/yetakchi/malumot'
 import { koordinatorlarim } from '@/lib/yetakchi/sorov'
 
-export const metadata: Metadata = { title: 'Sahifa ko‘rinishi' }
+export const metadata: Metadata = { title: 'Koordinatorlar surati' }
 
 /** Yoshlar kengashi sahifasidagi suratlar: yetakchi koordinatorlarnikini almashtiradi, o‘zinikini Kengash qo‘yadi. Guvohnomadagi suratga tegilmaydi */
 export default async function SahifaKorinishi(props: { params: Promise<{ locale: string }> }) {
@@ -18,9 +19,10 @@ export default async function SahifaKorinishi(props: { params: Promise<{ locale:
   const yoq = hammasi.length - saytda.length
   return (
     <>
-      <Bosh t="Sahifa ko‘rinishi" izoh="Boshlang‘ich tashkilotingiz yoshlar kengashi sahifasidagi suratlar">
+      <Bosh t="Mening sahifam" izoh="Boshlang‘ich tashkilotingiz yoshlar kengashi sahifasidagi suratlar">
         {s?.slug && <a className="yk-t is-oq" href={`/${locale}/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/${s.slug}/yoshlar-kengashi`} target="_blank" rel="noopener noreferrer">Sahifani ko‘rish</a>}
       </Bosh>
+      <SahifamVaraqlari asos={`/${locale}/yetakchi`} joriy="surat" />
       <p className="yk-izoh">Bu yerda ijodiy yoki tadbirda olingan suratni qo‘yish mumkin: u saytda darhol ko‘rinadi, guvohnomadagi rasmiy surat o‘zgarmaydi. Suratni uning egasi roziligi bilan joylang.</p>
       <p className="yk-izoh">Yetakchining saytdagi suratini Kengash qo‘yadi. Uni almashtirish kerak bo‘lsa, Kengashga yozing.</p>
       <div className="yk-skl">

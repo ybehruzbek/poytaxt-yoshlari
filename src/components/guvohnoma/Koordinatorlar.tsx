@@ -17,12 +17,13 @@ export function Koordinatorlar({ arizalar }: { arizalar: Ariza[] }) {
   const [rad, setRad] = useState<number | null>(null)
   const [band, setBand] = useState<number | null>(null)
   const [pending, start] = useTransition()
+  const [sabab, setSabab] = useState('')
   const javob = (id: number, ha: boolean) => {
     setBand(id)
     start(async () => {
-      const r = await safeCall(() => koordinatorJavob(id, ha), { ok: false, message: NET_ERR })
+      const r = await safeCall(() => koordinatorJavob(id, ha, sabab), { ok: false, message: NET_ERR })
       setXabar({ t: r.message, ok: r.ok })
-      setRad(null)
+      if (r.ok) setRad(null)
       router.refresh()
     })
   }
@@ -51,8 +52,11 @@ export function Koordinatorlar({ arizalar }: { arizalar: Ariza[] }) {
             >
               {rad === a.id ? (
                 <>
-                  <p>Ariza rad etilsinmi?</p>
-                  <button type="button" className="kb-t is-rad-ha" disabled={pending} onClick={() => javob(a.id, false)}>
+                  <label>
+                    Rad etish sababi (Kengash ko‘radi)
+                    <textarea value={sabab} maxLength={300} onChange={(e) => setSabab(e.target.value)} placeholder="Masalan: bu yo‘nalishga boshqa koordinator saylangan" />
+                  </label>
+                  <button type="button" className="kb-t is-rad-ha" disabled={pending || sabab.trim().length < 5} onClick={() => javob(a.id, false)}>
                     Ha, rad etish
                   </button>
                   <button type="button" className="kb-t is-oddiy" disabled={pending} onClick={() => setRad(null)}>
@@ -67,7 +71,7 @@ export function Koordinatorlar({ arizalar }: { arizalar: Ariza[] }) {
                     </svg>
                     {pending && band === a.id ? 'Yuborilmoqda…' : 'Tasdiqlash'}
                   </button>
-                  <button type="button" className="kb-t is-rad" disabled={pending} onClick={() => setRad(a.id)}>
+                  <button type="button" className="kb-t is-rad" disabled={pending} onClick={() => (setSabab(''), setRad(a.id))}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
                       <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
                     </svg>

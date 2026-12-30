@@ -402,86 +402,8 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
         </div>
 
         <aside className="aside">
-          <section className="card">
-            <h3>E’lon qilish</h3>
-            <div className="f">
-              <label className="lbl" htmlFor="f-date">
-                Sana va vaqt <span className="req">*</span>
-              </label>
-              <SanaVaqt id="f-date" time invalid={!!errors.publishedAt} value={mounted ? toLocal(d.publishedAt) : ''} onChange={(v) => set('publishedAt', fromLocal(v))} />
-              {err('publishedAt') ?? (mounted && kelajak(d.publishedAt) ? <p className="help">{`Yangilik saytda ${sanaVaqt(d.publishedAt)} da ko‘rinadi${d.tgSend && init.tg.enabled ? ', kanalga ham shu vaqtda yuboriladi' : ''}.`}</p> : null)}
-            </div>
-            <div className="f">
-              <label className="lbl" htmlFor="f-author">
-                Muallif
-              </label>
-              <Tanlov
-                id="f-author"
-                value={d.author == null ? '' : String(d.author)}
-                onChange={(v) => set('author', v ? Number(v) : null)}
-                empty="Ko‘rsatilmagan"
-                options={authors.map((a) => ({ v: String(a.id), t: a.name, hint: a.position || undefined }))}
-              />
-            </div>
-            {id && (
-              <div className="pub-meta">
-                <span>
-                  <Icon name="history" size={16} />
-                  {versions} ta saqlangan versiya
-                </span>
-                {oldAdminHref && (
-                  <a href={`${oldAdminHref}/versions`} target="_blank" rel="noopener noreferrer">
-                    Tarix
-                  </a>
-                )}
-              </div>
-            )}
-            {id && (elon || isAdmin) && (
-              <div className="pub-danger">
-                {elon && (
-                  <button type="button" onClick={unpublish}>
-                    {rejada ? 'Rejadan olish' : 'Saytdan olish'}
-                  </button>
-                )}
-                {isAdmin &&
-                  (confirmDel ? (
-                    <span className="pub-confirm">
-                      O‘chirilsinmi?
-                      <button type="button" className="is-red" onClick={remove}>
-                        Ha, o‘chirish
-                      </button>
-                      <button type="button" onClick={() => setConfirmDel(false)}>
-                        Yo‘q
-                      </button>
-                    </span>
-                  ) : (
-                    <button type="button" className="is-red" onClick={() => setConfirmDel(true)}>
-                      <Icon name="trash" size={16} />
-                      O‘chirish
-                    </button>
-                  ))}
-              </div>
-            )}
-          </section>
-          <TgCard
-            id={id}
-            status={elon ? 'published' : 'draft'}
-            init={init.tg}
-            last={tgLast}
-            send={d.tgSend}
-            text={d.tgText}
-            title={d.title}
-            excerpt={d.excerpt}
-            publishedAt={d.publishedAt}
-            hasImage={!!image}
-            dirty={dirty}
-            onSend={(v) => set('tgSend', v)}
-            onText={(v) => set('tgText', v)}
-            say={say}
-            onSaqlandi={setSavedAt}
-          />
-
-          <section className="card">
+          {/* e’lon uchun majburiylari tepada: rasm va turkum */}
+          <section className="card is-rasm">
             <h3>
               Asosiy rasm <span className="req">*</span>
             </h3>
@@ -590,6 +512,85 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
               </div>
             </div>
           </section>
+
+          <section className="card">
+            <h3>E’lon qilish</h3>
+            <div className="f">
+              <label className="lbl" htmlFor="f-date">
+                Sana va vaqt <span className="req">*</span>
+              </label>
+              <SanaVaqt id="f-date" time invalid={!!errors.publishedAt} value={mounted ? toLocal(d.publishedAt) : ''} onChange={(v) => set('publishedAt', fromLocal(v))} />
+              {err('publishedAt') ?? (mounted && kelajak(d.publishedAt) ? <p className="help">{`Yangilik saytda ${sanaVaqt(d.publishedAt)} da ko‘rinadi${d.tgSend && init.tg.enabled ? ', kanalga ham shu vaqtda yuboriladi' : ''}.`}</p> : null)}
+            </div>
+            <div className="f">
+              <label className="lbl" htmlFor="f-author">
+                Muallif
+              </label>
+              <Tanlov
+                id="f-author"
+                value={d.author == null ? '' : String(d.author)}
+                onChange={(v) => set('author', v ? Number(v) : null)}
+                empty="Ko‘rsatilmagan"
+                options={authors.map((a) => ({ v: String(a.id), t: a.name, hint: a.position || undefined }))}
+              />
+            </div>
+            {id && (
+              <div className="pub-meta">
+                <span>
+                  <Icon name="history" size={16} />
+                  {versions} ta saqlangan versiya
+                </span>
+                {oldAdminHref && (
+                  <a href={`${oldAdminHref}/versions`} target="_blank" rel="noopener noreferrer">
+                    Tarix
+                  </a>
+                )}
+              </div>
+            )}
+            {id && (elon || isAdmin) && (
+              <div className="pub-danger">
+                {elon && (
+                  <button type="button" onClick={unpublish}>
+                    {rejada ? 'Rejadan olish' : 'Saytdan olish'}
+                  </button>
+                )}
+                {isAdmin &&
+                  (confirmDel ? (
+                    <span className="pub-confirm">
+                      O‘chirilsinmi?
+                      <button type="button" className="is-red" onClick={remove}>
+                        Ha, o‘chirish
+                      </button>
+                      <button type="button" onClick={() => setConfirmDel(false)}>
+                        Yo‘q
+                      </button>
+                    </span>
+                  ) : (
+                    <button type="button" className="is-red" onClick={() => setConfirmDel(true)}>
+                      <Icon name="trash" size={16} />
+                      O‘chirish
+                    </button>
+                  ))}
+              </div>
+            )}
+          </section>
+          <TgCard
+            id={id}
+            status={elon ? 'published' : 'draft'}
+            init={init.tg}
+            last={tgLast}
+            send={d.tgSend}
+            text={d.tgText}
+            title={d.title}
+            excerpt={d.excerpt}
+            publishedAt={d.publishedAt}
+            hasImage={!!image}
+            dirty={dirty}
+            onSend={(v) => set('tgSend', v)}
+            onText={(v) => set('tgText', v)}
+            say={say}
+            onSaqlandi={setSavedAt}
+          />
 
           <section className="card">
             <h3>Havola va manba</h3>

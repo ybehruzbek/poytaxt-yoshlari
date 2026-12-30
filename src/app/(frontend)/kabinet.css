@@ -612,3 +612,16 @@
     margin-left: 56px;
   }
 }
+
+/* sahifa kirish animatsiyasi pastki menyuni bir soniyaga ekran o‘rtasiga ko‘chirardi: kabinetda u ishlamaydi */
+.kbn .gv-sec {
+  translate: none !important;
+  transform: none !important;
+  animation: none !important;
+}
+/* telefonda kabinet ostida saytning katta pastki menyusi chiqmaydi, faqat rasmiy ma’lumot qatori qoladi */
+@media (max-width: 1000px) {
+  body:has(.kbn .kbn-past) footer .fw-top {
+    display: none;
+  }
+}

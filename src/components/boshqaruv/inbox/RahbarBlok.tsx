@@ -13,14 +13,15 @@ import { xato } from '../amal'
 import { Icon } from '../Icon'
 import { Karta } from './Karta'
 
-type P = { id: number; status: string; r: Rahbar; isAdmin: boolean; say: (t: string, bad?: boolean) => void; copy: (v: string) => void; radBoldi: (xabar: string) => void }
+type P = { id: number; status: string; r: Rahbar; isAdmin: boolean; say: (t: string, bad?: boolean) => void; copy: (v: string) => void; /** qaror qabul qilindi: yozuv ochiq varaqdan ketsa, keyingisi ochiladi */
+  tugadi: (status: string, xabar: string) => void }
 
 /** Ko‘p uchraydigan sabablar: tanlangani arizachiga shu holicha yuboriladi */
 const RAD_SABABI = ['Arizadagi ma’lumotlar tasdiqlanmadi', 'Oliy ta’lim tashkiloti yoki bo‘linma noto‘g‘ri ko‘rsatilgan', 'Saylangan sana noto‘g‘ri ko‘rsatilgan', 'Surat talabga mos emas']
 const BOSHQA = 'boshqa'
 
 /** Yetakchi yoki koordinator arizasi: tasdiqlash (sana va muddat bilan), rad etish, berilgan guvohnomani bekor qilish */
-export function RahbarBlok({ id, status, r, isAdmin, say, copy, radBoldi }: P) {
+export function RahbarBlok({ id, status, r, isAdmin, say, copy, tugadi }: P) {
   const router = useRouter()
   const [sana, setSana] = useState(r.sana)
   const [muddat, setMuddat] = useState(r.muddat)
@@ -59,7 +60,7 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, radBoldi }: P) {
 
   return (
     <div className="ix__block ix__guv">
-      <h3>Guvohnoma</h3>
+      <h3>{berilgan ? 'Guvohnoma' : 'Qaror'}</h3>
       <div className="ix__guv-bosh">
         {/* eslint-disable-next-line @next/next/no-img-element -- maxfiy fayl, faqat xodim sessiyasi bilan ochiladi */}
         {r.surat && <img src={r.surat} alt="Arizachining surati" width={84} height={112} />}
@@ -71,6 +72,16 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, radBoldi }: P) {
             </>
           ) : (
             <span className={`pill t-${status === 'rad' ? 'pink' : 'orange'}`}>{status === 'rad' ? 'Rad etilgan' : 'Berilmagan'}</span>
+          )}
+          {!berilgan && (
+            <dl className="ix__qisqa">
+              {r.qisqa.map((x) => (
+                <div key={x.t}>
+                  <dt>{x.t}</dt>
+                  <dd>{x.v}</dd>
+                </div>
+              ))}
+            </dl>
           )}
           {r.ogoh.map((o) => (
             <p key={o}>{o}</p>
@@ -172,7 +183,7 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, radBoldi }: P) {
       <div className="ix__guv-amal">
         {!berilgan && isAdmin && (
           <>
-            <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(() => tasdiqla(id, sana, muddat, r.birlik))}>
+            <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(() => tasdiqla(id, sana, muddat, r.birlik), (m) => tugadi('qabul', m))}>
               <Icon name="check" size={16} />
               {pending ? 'Bajarilmoqda…' : 'Tasdiqlash va guvohnoma berish'}
             </button>
@@ -224,7 +235,7 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, radBoldi }: P) {
             <option value={BOSHQA}>Boshqa sabab</option>
           </select>
           {sabab === BOSHQA && <input className="inp" aria-label="Sabab matni" placeholder="Sababni yozing" maxLength={200} value={matn} onChange={(e) => setMatn(e.target.value)} />}
-          <button type="button" className="btn btn-sm btn-red" disabled={pending || radSababi.length < 5} onClick={() => bajar(() => radEt(id, radSababi), radBoldi)}>
+          <button type="button" className="btn btn-sm btn-red" disabled={pending || radSababi.length < 5} onClick={() => bajar(() => radEt(id, radSababi), (m) => tugadi('rad', m))}>
             {pending ? 'Bajarilmoqda…' : 'Rad etish va sababini yuborish'}
           </button>
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSora(false)}>

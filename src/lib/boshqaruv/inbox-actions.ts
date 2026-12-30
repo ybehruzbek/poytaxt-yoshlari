@@ -50,6 +50,7 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
     if (e.status === status) return { ok: true, message: `Holat: ${st.t}` }
     const ijro = kind.slug === 'appeals' ? (e as { ijro?: string | null }).ijro : null
     if (ijro === 'yetakchida' || ijro === 'natija') return { ok: false, message: 'Murojaat yetakchi ijrosida. Natijasini qabul qiling yoki uni Kengashga qaytarib oling.' }
+    if (kind.slug === 'appeals' && status === 'yopildi') return { ok: false, message: 'Murojaat javob bilan yopiladi: “Javob berish” tugmasini bosing.' }
     const chat = typeof e.tgChat === 'number' ? e.tgChat : null
     let xabar = ''
     /** Natija odamga ham aytiladi; Telegrami bo‘lmasa, xodim buni biladi */
@@ -81,7 +82,6 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
     }
 
     await ustunYoz(kind.slug, id, 'status', status)
-    if (kind.slug === 'appeals' && status === 'yopildi') ayt('Murojaatchiga', `${id}-raqamli murojaatingiz ko‘rib chiqildi va yopildi. Savolingiz bo‘lsa, shu yerga yozing.`)
     if (kind.slug === 'volunteers') {
       const v = e as unknown as Volunteer
       if (status === 'qabul') {

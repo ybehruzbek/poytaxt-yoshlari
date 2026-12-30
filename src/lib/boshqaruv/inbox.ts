@@ -39,7 +39,7 @@ export function kutSharti(slug: InboxSlug): Where {
 }
 
 /** `kun` — necha kundan beri qaror kutmoqda; `guv` — guvohnoma berilgan (holati birdaniga o‘zgartirilmaydi) */
-export type InboxRow = { id: number; title: string; sub: string; when: string; status: string; tag?: { t: string; tone: Tone }; kun: number; guv: boolean; yetakchi?: boolean }
+export type InboxRow = { id: number; title: string; sub: string; when: string; status: string; tag?: { t: string; tone: Tone }; kun: number; guv: boolean; yetakchi?: boolean; /** OTT yetakchisining javobi */ korik?: 'ha' | 'yoq' }
 export type Field = { t: string; v: string; href?: string; copy?: boolean }
 export type InboxItem = {
   id: number
@@ -77,6 +77,8 @@ export type Rahbar = {
   tekshiruv: string
   surat: string | null
   sahifaSurati: string | null // yetakchi qo‘ygan ijodiy surat
+  /** Qaror uchun kerak bo‘ladigan ma’lumot: ariza boshida ko‘rinadi */
+  qisqa: Field[]
   sana: string
   sanaNomi: string
   birlik: string // xodim ko‘rib turgan yo‘nalish yoki fakultet: tasdiqda shu o‘zgarmagani tekshiriladi
@@ -129,7 +131,7 @@ function toRow(slug: InboxSlug, d: Record<string, unknown>): InboxRow {
     case 'memberships':
       return { ...base, title: String(d.name), sub: oneLine(d.place) }
     case 'officers':
-      return { ...base, title: String(d.name), sub: oneLine([d.unit, d.place].filter(Boolean).join(', ')), tag: { t: lavozim(d.post).t, tone: d.post === 'yetakchi' ? 'yellow' : 'brown' }, yetakchi: d.post === 'yetakchi' }
+      return { ...base, title: String(d.name), sub: oneLine([d.unit, d.place].filter(Boolean).join(', ')), tag: { t: lavozim(d.post).t, tone: d.post === 'yetakchi' ? 'yellow' : 'brown' }, yetakchi: d.post === 'yetakchi', korik: d.leaderReview === 'ha' ? 'ha' : d.leaderReview === 'yoq' ? 'yoq' : undefined }
     case 'level-requests':
       return { ...base, title: String(d.name), sub: oneLine(d.place), tag: { t: darajaNomi(d.level), tone: 'brown' } }
     case 'achievements':
@@ -308,7 +310,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         ...(o.course ? [{ t: 'Kursi', v: o.course }] : []),
         ...(o.major ? [{ t: 'Ta’lim yo‘nalishi', v: o.major }] : []),
         { t: L.sana, v: nuqtali(o.appointedAt) },
-        ...(o.leaderReview ? [{ t: 'OTT yetakchisining javobi', v: o.leaderReview === 'ha' ? 'Tasdiqladi' : 'Rad etdi' }] : []),
+        ...(o.leaderReview ? [{ t: 'OTT yetakchisining javobi', v: o.leaderReview === 'ha' ? 'Tasdiqladi' : `Rad etdi${o.leaderNote ? `. Sababi: ${o.leaderNote}` : ''}` }] : []),
         ...(o.certNo ? [{ t: 'Amal qilish muddati', v: nuqtali(o.certValidUntil) }] : []),
       ],
       suhbat: tgSuhbat(o.tgChat),
@@ -320,6 +322,11 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         tekshiruv: `/uz/tekshiruv/${o.certCode}`,
         surat: o.photo && typeof o.photo === 'object' ? ((o.photo as MembershipPhoto).url ?? null) : null,
         sahifaSurati: o.pagePhoto && typeof o.pagePhoto === 'object' ? (o.pagePhoto.url ?? null) : null,
+        qisqa: [
+          { t: 'Oliy ta’lim tashkiloti', v: o.place },
+          ...(o.post === 'yetakchi' ? [] : [{ t: 'Yo‘nalishi yoki fakulteti', v: o.unit || 'Ko‘rsatilmagan' }]),
+          ...(o.leaderReview ? [{ t: 'OTT yetakchisining javobi', v: o.leaderReview === 'ha' ? 'Tasdiqladi' : `Rad etdi${o.leaderNote ? `. Sababi: ${o.leaderNote}` : ''}` }] : []),
+        ],
         sana: o.appointedAt,
         sanaNomi: L.sana,
         birlik: o.unit ?? '',

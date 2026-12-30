@@ -70,7 +70,7 @@ export default async function Yetakchilar({ searchParams }: { searchParams: Prom
             <Link href="/boshqaruv/yetakchilar" className={ottlar ? undefined : 'is-act'}>
               Guvohnoma olganlar
             </Link>
-            <Link href="/boshqaruv/yetakchilar?guruh=yetakchisiz" className={ottlar ? 'is-act' : undefined}>
+            <Link href="/boshqaruv/tashkilotlar?tur=yetakchisiz" className={ottlar ? 'is-act' : undefined}>
               Yetakchisi yo‘q OTTlar <em>{j.yetakchisiz}</em>
             </Link>
           </nav>

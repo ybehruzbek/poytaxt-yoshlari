@@ -53,7 +53,7 @@ export default async function Reyting({ searchParams }: { searchParams: Promise<
   ]
   return (
     <>
-      <Top title="Reyting va monitoring" crumbs={[{ t: 'Reyting va monitoring' }]}>
+      <Top keng title="Reyting va monitoring" crumbs={[{ t: 'Reyting va monitoring' }]}>
         <Chop />
         <a className="btn btn-primary" href={`/api/reyting?k=${d.kalit}`} download>Excel’ga yuklash</a>
       </Top>

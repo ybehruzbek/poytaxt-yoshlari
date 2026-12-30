@@ -102,6 +102,7 @@ export interface Config {
     'level-requests': LevelRequest;
     'tg-chats': TgChat;
     'xodim-jurnali': XodimJurnali;
+    'tashkilot-ishi': TashkilotIshi;
     'tg-messages': TgMessage;
     'tg-groups': TgGroup;
     'tg-notices': TgNotice;
@@ -172,6 +173,7 @@ export interface Config {
     'level-requests': LevelRequestsSelect<false> | LevelRequestsSelect<true>;
     'tg-chats': TgChatsSelect<false> | TgChatsSelect<true>;
     'xodim-jurnali': XodimJurnaliSelect<false> | XodimJurnaliSelect<true>;
+    'tashkilot-ishi': TashkilotIshiSelect<false> | TashkilotIshiSelect<true>;
     'tg-messages': TgMessagesSelect<false> | TgMessagesSelect<true>;
     'tg-groups': TgGroupsSelect<false> | TgGroupsSelect<true>;
     'tg-notices': TgNoticesSelect<false> | TgNoticesSelect<true>;
@@ -1429,6 +1431,7 @@ export interface Officer {
   id: number;
   status: 'yangi' | 'tavsiya' | 'qabul' | 'rad';
   leaderReview?: ('ha' | 'yoq') | null;
+  leaderNote?: string | null;
   post: 'yetakchi' | 'fakultet' | 'yonalish' | 'fakyonalish' | 'hududiy';
   name: string;
   lastName: string;
@@ -1512,6 +1515,20 @@ export interface XodimJurnali {
   izoh?: string | null;
   kim: string;
   xodim?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tashkilot-ishi".
+ */
+export interface TashkilotIshi {
+  id: number;
+  place: string;
+  holat?: string | null;
+  masul?: string | null;
+  izoh?: string | null;
+  kim?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2150,6 +2167,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'xodim-jurnali';
         value: number | XodimJurnali;
+      } | null)
+    | ({
+        relationTo: 'tashkilot-ishi';
+        value: number | TashkilotIshi;
       } | null)
     | ({
         relationTo: 'tg-messages';
@@ -3017,6 +3038,7 @@ export interface MembershipPhotosSelect<T extends boolean = true> {
 export interface OfficersSelect<T extends boolean = true> {
   status?: T;
   leaderReview?: T;
+  leaderNote?: T;
   post?: T;
   name?: T;
   lastName?: T;
@@ -3127,6 +3149,19 @@ export interface XodimJurnaliSelect<T extends boolean = true> {
   izoh?: T;
   kim?: T;
   xodim?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tashkilot-ishi_select".
+ */
+export interface TashkilotIshiSelect<T extends boolean = true> {
+  place?: T;
+  holat?: T;
+  masul?: T;
+  izoh?: T;
+  kim?: T;
   updatedAt?: T;
   createdAt?: T;
 }

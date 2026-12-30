@@ -255,6 +255,9 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
                       @{s.suhbat.username}
                     </a>
                   )}
+                  <Link href={`/boshqaruv/shaxs/${s.suhbat.id}`} prefetch={false}>
+                    Shaxs kartasi
+                  </Link>
                   {s.suhbat.telefon && <a href={`tel:${s.suhbat.telefon.replace(/[^\d+]/g, '')}`}>{s.suhbat.telefon}</a>}
                 </p>
               </div>

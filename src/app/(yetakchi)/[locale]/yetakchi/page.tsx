@@ -7,7 +7,9 @@ import { tavsiyaKutayotganlar } from '@/lib/guvohnoma/bosqich'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { azolar, azoStat } from '@/lib/yetakchi/azolar'
+import { elonlar } from '@/lib/yetakchi/elon'
 import { ijrolar } from '@/lib/yetakchi/ijro'
+import { sahifam } from '@/lib/yetakchi/malumot'
 import { koordinatorlarim } from '@/lib/yetakchi/sorov'
 import { sonlar, suhbatlar } from '@/lib/yetakchi/suhbat'
 
@@ -30,6 +32,15 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
   if (!amaldagi(y)) redirect(`/${locale}/yetakchi/materiallar`)
   const A = `/${locale}/yetakchi`
   const [st, n, xl, ml, kl, bl, yangi, ko, ij] = await Promise.all([azoStat(y.place), sonlar(y), suhbatlar(y, 'xabar'), suhbatlar(y, 'murojaat'), kutayotganlar(y.place), tavsiyaKutayotganlar(y.place), azolar(y.place), koordinatorlarim(y), ijrolar(y)])
+  const [s, yuborilgan] = await Promise.all([sahifam(y), elonlar(y)])
+  // yangi yetakchiga yo‘l: hammasi bajarilgach, blok o‘zi yo‘qoladi
+  const qadamlar = [
+    { t: 'O‘z parolingizni qo‘ying', d: 'Bot yuborgan vaqtinchalik parol o‘rniga', bor: !!y.kabinetOzi, h: '/sozlamalar' },
+    { t: 'Saytdagi sahifangizni to‘ldiring', d: 'Faoliyatingiz va aloqa ma’lumotlari', bor: !!s?.ozimniki && !!s.m.about, h: '/malumotlarim' },
+    { t: 'Koordinatorlarni yig‘ing', d: 'Taklif havolasini yuboring, arizalarini ko‘rib chiqing', bor: ko.length > 0, h: '/koordinatorlar' },
+    { t: 'A’zolarga birinchi e’lonni yuboring', d: 'E’lon ularning Telegramiga boradi', bor: yuborilgan.length > 0, h: '/elon' },
+  ]
+  const qolgan = qadamlar.filter((x) => !x.bor).length
   const ish: Ish[] = [
     ...xl.filter((x) => x.yangi).map((x) => ({ k: `x${x.id}`, ism: x.ism, src: x.surat ? `/api/yetakchi/azo/${x.azo}` : '', t: `Xabar: ${x.oxirgi}`, href: `${A}/xabarlar/${x.id}`, b: 'Javob berish' })),
     ...ml.filter((x) => x.holat === 'yangi' || (x.yangi && x.holat === 'jarayonda')).map((x) => ({ k: `m${x.id}`, ism: x.ism, src: x.surat ? `/api/yetakchi/azo/${x.azo}` : '', t: `${x.mavzu}: ${x.oxirgi}`, href: `${A}/murojaatlar/${x.id}`, b: 'Ochish' })),
@@ -52,6 +63,20 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
           <li key={t}><Link href={A + h}><b>{s}</b><span>{t}</span></Link></li>
         ))}
       </ul>
+      {qolgan > 0 && (
+        <section className="yk-k">
+          <h2>Birinchi qadamlar: {qadamlar.length - qolgan} / {qadamlar.length}</h2>
+          <ol className="yk-qadam">
+            {qadamlar.map((x, i) => (
+              <li key={x.h} className={x.bor ? 'is-bor' : undefined}>
+                <i aria-hidden="true">{x.bor ? '✓' : i + 1}</i>
+                <div><b>{x.t}</b>{!x.bor && <span>{x.d}</span>}</div>
+                {x.bor ? <span className="yk-yashirin">Bajarilgan</span> : <Link className="yk-t is-oq is-kich" href={A + x.h}>Boshlash</Link>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       {arizalar.length > 0 && (
         <section className="yk-k">
           <h2>Ko‘rib chiqiladigan murojaat va arizalar</h2>

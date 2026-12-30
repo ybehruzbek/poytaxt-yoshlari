@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 
 import type { InboxRow } from '@/lib/boshqaruv/inbox'
 import type { InboxSlug, StatusOpt } from '@/lib/boshqaruv/inbox-config'
+import { birgaTasdiqla } from '@/lib/boshqaruv/officer-actions'
 
 import { xato } from '../amal'
 import { Icon } from '../Icon'
@@ -13,17 +14,21 @@ import { xabar } from '../Xabar'
 import { ommaviyHolat } from './ommaviy'
 import { OMMAVIY } from './ommaviy-holat'
 
+/** Holat emas, qaror: yetakchisi tasdiqlagan arizalarga birga guvohnoma beriladi */
+const TASDIQ: StatusOpt = { v: 'birga-tasdiq', t: 'Tasdiqlash va guvohnoma berish', tone: 'green' }
+
 type Qator = InboxRow & { href: string }
 
 /** Kiruvchi xabarlar ro‘yxati: J va K tugmalari bilan yurish, belgilab bir nechtasiga birdan holat berish */
-export function Royxat({ slug, rows, id, statuses }: { slug: InboxSlug; rows: Qator[]; id: number; statuses: StatusOpt[] }) {
+export function Royxat({ slug, rows, id, statuses, isAdmin }: { slug: InboxSlug; rows: Qator[]; id: number; statuses: StatusOpt[]; isAdmin: boolean }) {
   const router = useRouter()
   const [tanlov, setTanlov] = useState<number[]>([])
   const [sora, setSora] = useState<StatusOpt | null>(null)
   const [pending, start] = useTransition()
   const el = useRef<HTMLUListElement>(null)
-  const amallar = statuses.filter((s) => OMMAVIY[slug]?.includes(s.v))
-  const mumkin = (r: Qator) => !r.guv && (slug === 'appeals' || slug === 'text-errors' || !['qabul', 'rad', 'tekshir'].includes(r.status))
+  const birga = slug === 'officers' && isAdmin
+  const amallar = birga ? [TASDIQ] : statuses.filter((s) => OMMAVIY[slug]?.includes(s.v))
+  const mumkin = (r: Qator) => (birga ? r.status === 'yangi' && r.korik === 'ha' && !r.guv : !r.guv && (slug === 'appeals' || slug === 'text-errors' || !['qabul', 'rad', 'tekshir'].includes(r.status)))
   const belgilanadigan = amallar.length ? rows.filter(mumkin).map((r) => r.id) : []
   // boshqa varaq yoki sahifaga o‘tilganda ko‘rinmay qolgan qatorlar tanlovda turmaydi
   const sel = tanlov.filter((x) => belgilanadigan.includes(x))
@@ -50,7 +55,7 @@ export function Royxat({ slug, rows, id, statuses }: { slug: InboxSlug; rows: Qa
 
   const bajar = (s: StatusOpt) =>
     start(async () => {
-      const r = await ommaviyHolat(slug, sel, s.v).catch(xato)
+      const r = await (s === TASDIQ ? birgaTasdiqla(sel) : ommaviyHolat(slug, sel, s.v)).catch(xato)
       xabar(r.message, !r.ok)
       setSora(null)
       setTanlov([])
@@ -63,12 +68,12 @@ export function Royxat({ slug, rows, id, statuses }: { slug: InboxSlug; rows: Qa
         <div className={sel.length ? 'ommaviy is-on' : 'ommaviy'} role="group" aria-label="Tanlanganlar bilan amallar">
           <label>
             <input type="checkbox" className="chk" checked={sel.length === belgilanadigan.length} onChange={() => setTanlov(sel.length === belgilanadigan.length ? [] : belgilanadigan)} />
-            {sel.length ? `${sel.length} ta tanlandi` : 'Barchasini tanlash'}
+            {sel.length ? `${sel.length} ta tanlandi` : birga ? `Yetakchisi tasdiqlaganlarni tanlash (${belgilanadigan.length})` : 'Barchasini tanlash'}
           </label>
           {sel.length > 0 &&
             (sora ? (
               <span className="pub-confirm">
-                {sel.length} ta yozuvning holati “{sora.t}” bo‘lsinmi?{slug === 'appeals' && sora.v === 'yopildi' && ' Telegrami ulangan murojaatchilarga bu haqda xabar boradi.'}
+                {sora === TASDIQ ? `Yetakchisi tasdiqlagan ${sel.length} ta arizaga guvohnoma berilsinmi? Har biriga Telegramda yuboriladi.` : `${sel.length} ta yozuvning holati “${sora.t}” bo‘lsinmi?`}
                 <button type="button" className="btn btn-sm btn-primary" disabled={pending} onClick={() => bajar(sora)}>
                   {pending ? 'Bajarilmoqda…' : 'Ha'}
                 </button>
@@ -109,6 +114,7 @@ export function Royxat({ slug, rows, id, statuses }: { slug: InboxSlug; rows: Qa
                 <div className="irow__tags">
                   {r.tag && <span className={`pill no-dot t-${r.tag.tone}`}>{r.tag.t}</span>}
                   {st && <span className={`pill t-${st.tone}`}>{st.t}</span>}
+                  {r.korik && !r.guv && <span className={`pill no-dot t-${r.korik === 'ha' ? 'green' : 'pink'}`}>{r.korik === 'ha' ? 'Yetakchi tasdiqlagan' : 'Yetakchi rad etgan'}</span>}
                   {r.kun > 0 && (
                     <span className="irow__kun">
                       <Icon name="history" size={13} />

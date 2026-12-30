@@ -10,7 +10,7 @@ import { SITE } from '@/lib/seo'
 import { botYoqilgan, tg } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { kalitYop } from '@/lib/tgchat/yop'
-import { db, drizzle } from '@/lib/tgchat/yozish'
+import { db, drizzle, matnYubor } from '@/lib/tgchat/yozish'
 import type { Appeal, AppealStep, Officer, TgChat } from '@/payload-types'
 
 import { yetakchiChati } from './azolar'
@@ -130,6 +130,37 @@ export async function ijroQabul(id: number, javob: string, kim: string): Promise
   const yc = await yetakchiga(await amaldagiYetakchi(a.ijroPlace))
   if (yc) await xabarBer(yc.id, `Kengash natijangizni qabul qildi: ${raqam(a)} yopildi.`)
   return { ok: true, message: chat ? 'Natija qabul qilindi, murojaatchiga javob yuborildi' : 'Natija qabul qilindi. Murojaatchining Telegrami yo‘q: javobni telefon yoki pochta orqali bering' }
+}
+
+/**
+ * Kengash murojaatga o‘zi javob beradi (yetakchi ijrosida bo‘lmagan murojaat). Javob murojaat tarixida qoladi; `yop` bo‘lsa,
+ * murojaat yopiladi. Telegrami yo‘q odamga xodim javobni telefon yoki pochta orqali yetkazadi, matni baribir saqlanadi.
+ */
+export async function kengashJavobi(id: number, javob: string, yop: boolean, kim: string): Promise<R> {
+  const a = await topish(id)
+  if (!a) return xato('Murojaat topilmadi.')
+  if (a.ijro === 'yetakchida' || a.ijro === 'natija') return xato('Murojaat yetakchi ijrosida. Natijasini qabul qiling yoki uni Kengashga qaytarib oling.')
+  const holat = yop ? 'yopildi' : 'jarayonda'
+  // bitta amal: tugma ikki marta bosilsa yoki murojaat shu orada yopilsa, javob ikkinchi marta ketmaydi
+  const r = await (await drizzle()).execute(sql`UPDATE "appeals" SET "status" = ${holat}::"enum_appeals_status", "updated_at" = now() WHERE "id" = ${id} AND "status" <> 'yopildi' AND ("ijro" IS NULL OR "ijro"::text = 'qabul') RETURNING "id"`)
+  if (!r.rows.length) return xato('Murojaat allaqachon yopilgan. Sahifani yangilang.')
+  const q = (await qadamYoz(id, { side: 'kengash', kind: 'xabar', by: kim, text: javob }))!
+  const chat = a.tgChat && typeof a.tgChat === 'object' ? a.tgChat : null
+  if (!chat) return { ok: true, message: `Javob saqlandi${yop ? ', murojaat yopildi' : ''}. Murojaatchining Telegrami yo‘q: javobni telefon yoki pochta orqali yetkazing` }
+  try {
+    await matnYubor(chat, `${id}-raqamli murojaatingizga javob:\n\n${javob}\n\n${yop ? 'Murojaat ko‘rib chiqildi va yopildi. Savolingiz bo‘lsa, shu yerga yozing.' : 'Murojaat ko‘rib chiqilmoqda.'}`, kim)
+    return { ok: true, message: `Javob yuborildi${yop ? ', murojaat yopildi' : ''}` }
+  } catch {
+    await (await db()).update({ collection: 'appeal-steps', id: q.id, data: { failed: true } as never, overrideAccess: true }).catch(() => null)
+    return { ok: true, message: `Javob saqlandi${yop ? ', murojaat yopildi' : ''}, lekin Telegramga bormadi. Uni telefon yoki pochta orqali yetkazing` }
+  }
+}
+/** Mazmuni yo‘q yoki takroriy murojaat javobsiz yopiladi: sababi faqat xodimlarga ko‘rinadi */
+export async function javobsizYop(id: number, sabab: string, kim: string): Promise<R> {
+  const r = await (await drizzle()).execute(sql`UPDATE "appeals" SET "status" = 'yopildi', "updated_at" = now() WHERE "id" = ${id} AND "status" <> 'yopildi' AND ("ijro" IS NULL OR "ijro"::text = 'qabul') RETURNING "id"`)
+  if (!r.rows.length) return xato('Murojaat yetakchi ijrosida yoki allaqachon yopilgan.')
+  await qadamYoz(id, { side: 'kengash', kind: 'izoh', by: kim, text: `Javobsiz yopildi. Sababi: ${sabab}` })
+  return { ok: true, message: 'Murojaat javobsiz yopildi, murojaatchiga xabar yuborilmadi' }
 }
 
 /* ---------- yetakchi ---------- */

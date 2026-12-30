@@ -86,7 +86,7 @@ export async function sorovTasdiq(id: number): Promise<R> {
         const [y, m, k] = o.appointedAt.split('-')
         await payload.update({ collection: 'otts', id: ott.id, locale: 'uz', data: { leader: { name: o.name, slug: null, img: null, role: o.course || null, spec: o.major || null, phone: null, email: null, telegram: null, instagram: null, facebook: null, about: null, elected: `${k}.${m}.${y}`, members: null, reception: null, achievements: [] } }, overrideAccess: true })
       }
-      if (chat) after(() => xabarBer(chat, 'Saytdagi yetakchi sahifasi Sizga biriktirildi. Uni kabinetingizdagi “Ma’lumotlarim” bo‘limida to‘ldiring.'))
+      if (chat) after(() => xabarBer(chat, 'Saytdagi yetakchi sahifasi Sizga biriktirildi. Uni kabinetingizdagi “Mening sahifam” bo‘limida to‘ldiring.'))
     } else {
       if (!(await qulfdaYangila('officers', o.id, yangi, sql`"status" = 'qabul' AND "cert_revoked_at" IS NULL AND "updated_at" = ${o.updatedAt}::timestamptz`))) return (await ochib(id), xato('Ma’lumot shu orada o‘zgargan yoki guvohnoma bekor qilingan. Sahifani yangilang.'))
       // saytdagi sahifada shu odam turgan bo‘lsa, ismi u yerda ham yangilanadi

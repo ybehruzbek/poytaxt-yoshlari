@@ -63,6 +63,12 @@ export const Officers: CollectionConfig = {
             { label: 'Rad etdi', value: 'yoq' },
           ],
         },
+        {
+          name: 'leaderNote',
+          label: 'Yetakchi rad etish sababi',
+          type: 'text',
+          admin: { readOnly: true },
+        },
         { name: 'post', label: 'Faoliyat turi', type: 'select', required: true, options: LAVOZIMLAR.map((l) => ({ label: l.t, value: l.v })) },
         { name: 'name', label: 'Familiya, ism, otasining ismi', type: 'text', required: true },
         {

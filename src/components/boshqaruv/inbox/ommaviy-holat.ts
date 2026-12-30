@@ -5,7 +5,7 @@ import type { InboxSlug } from '@/lib/boshqaruv/inbox-config'
  * hamda “suhbatga taklif” bu yerda yo‘q: ular guvohnoma beradi, bekor qiladi yoki odamga qaror yuboradi.
  */
 export const OMMAVIY: Partial<Record<InboxSlug, string[]>> = {
-  appeals: ['jarayonda', 'yopildi'],
+  appeals: ['jarayonda'], // murojaat faqat javob bilan yopiladi (IjroBlok.tsx)
   memberships: ['yuborildi', 'takror'],
   volunteers: ['takror'],
   'text-errors': ['tuzatildi', 'rad'],

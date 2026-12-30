@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { COLLAPSE_COOKIE, type CountKey, type MenuGroup, type MenuLink, type Pinned } from '@/lib/boshqaruv/menu'
 
+import { qidir, type Topilma } from '@/lib/boshqaruv/qidiruv-actions'
 import { chiqish } from '@/lib/boshqaruv/session'
 
 import { Icon } from './Icon'
@@ -60,6 +61,8 @@ export function Shell({ initialCollapsed, menu, pinned, counts, user, children }
     document.cookie = [`${COLLAPSE_COOKIE}=${next ? '1' : '0'}`, `path=${base}`, 'max-age=31536000', 'samesite=lax'].join('; ')
   }
 
+  const jami = (l: MenuLink[]) => l.reduce((n, x) => n + ((x.count && counts[x.count]) || 0), 0)
+
   // Burger tugmasi <Top/> içida — u şu hodisa orqali menyuni oçadi
   useEffect(() => {
     const h = () => setOpen((o) => !o)
@@ -112,15 +115,23 @@ export function Shell({ initialCollapsed, menu, pinned, counts, user, children }
               {grp.items.map((it) =>
                 it.sub ? (
                   <details key={it.t} open={it.sub.some((s) => isActive(s.href, path)) || undefined}>
-                    <summary title={it.t}>
+                    {/* yig‘ilgan menyuda papka ichi ko‘rinmaydi: bosilganda menyu yoyiladi */}
+                    <summary title={it.t} onClick={() => collapsed && toggle()}>
                       <Icon name={it.icon} />
                       <span className="nav__t">{it.t}</span>
+                      {jami(it.sub) > 0 && (
+                        <>
+                          <span className="cnt">{jami(it.sub)}</span>
+                          <span className="dot-cnt" />
+                        </>
+                      )}
                       <Icon name="chev" size={16} className="chev" />
                     </summary>
                     <div className="sub">
                       {it.sub.map((s) => (
                         <NavLink key={s.href} l={s} path={path}>
                           <span className="nav__t">{s.t}</span>
+                          {s.count && counts[s.count] ? <span className="cnt">{counts[s.count]}</span> : null}
                         </NavLink>
                       ))}
                     </div>
@@ -198,7 +209,23 @@ function SearchDialog({ menu, pinned, onClose }: { menu: MenuGroup[]; pinned: Pi
     return out
   }, [menu, pinned])
 
-  const list = useMemo(() => all.filter((a) => mosmi(q, a.t, a.grp)), [q, all])
+  // bo‘lim nomlari darhol, odam va yozuvlar esa serverdan: 250 ms kutib so‘raladi
+  const [topildi, setTopildi] = useState<{ q: string; l: Topilma[] }>({ q: '', l: [] })
+  const izla = q.trim()
+  useEffect(() => {
+    if (izla.length < 3) return
+    let bekor = false
+    const t = window.setTimeout(async () => {
+      const l = await qidir(izla).catch(() => [])
+      if (!bekor) setTopildi({ q: izla, l })
+    }, 250)
+    return () => {
+      bekor = true
+      window.clearTimeout(t)
+    }
+  }, [izla])
+  const kutilmoqda = izla.length >= 3 && topildi.q !== izla
+  const list = useMemo<{ t: string; grp: string; href: string; izoh?: string }[]>(() => [...all.filter((a) => mosmi(q, a.t, a.grp)), ...(izla.length >= 3 && topildi.q === izla ? topildi.l : [])], [q, all, izla, topildi])
 
   useEffect(() => ref.current?.focus(), [])
 
@@ -219,13 +246,13 @@ function SearchDialog({ menu, pinned, onClose }: { menu: MenuGroup[]; pinned: Pi
             ref={ref}
             value={q}
             role="combobox"
-            aria-label="Bo‘lim nomi bo‘yicha qidirish"
+            aria-label="Odam, guvohnoma, murojaat, yangilik yoki bo‘lim bo‘yicha qidirish"
             aria-expanded={list.length > 0}
             aria-controls="dlg-list"
             aria-autocomplete="list"
             aria-activedescendant={list[i] ? `dlg-o${i}` : undefined}
             autoComplete="off"
-            placeholder="Bo‘lim nomini yozing…"
+            placeholder="Ism, telefon, guvohnoma raqami, bo‘lim…"
             onChange={(e) => {
               setQ(e.target.value)
               setI(0)
@@ -250,14 +277,17 @@ function SearchDialog({ menu, pinned, onClose }: { menu: MenuGroup[]; pinned: Pi
         </label>
         {list.length === 0 && (
           <p className="empty dlg__yoq" role="status">
-            Hech narsa topilmadi
+            {kutilmoqda ? 'Qidirilmoqda…' : 'Hech narsa topilmadi'}
           </p>
         )}
         <ul className="dlg__list" id="dlg-list" role="listbox" aria-label="Bo‘limlar" hidden={list.length === 0}>
           {list.map((a, k) => (
-            <li key={a.href} role="presentation">
+            <li key={`${a.grp}-${a.href}`} role="presentation">
               <button type="button" id={`dlg-o${k}`} role="option" aria-selected={k === i} tabIndex={-1} ref={k === i ? korsat : undefined} className={k === i ? 'is-act' : undefined} onMouseEnter={() => setI(k)} onClick={() => go(a.href)}>
-                <b>{a.t}</b>
+                <b>
+                  {a.t}
+                  {a.izoh && <small>{a.izoh}</small>}
+                </b>
                 <span>{a.grp}</span>
               </button>
             </li>
@@ -273,15 +303,18 @@ export function Top({
   title,
   sub,
   crumbs,
+  keng,
   children,
 }: {
   title: React.ReactNode
   sub?: React.ReactNode
   crumbs?: { t: string; href?: string }[]
+  /** telefonda tugmalar matni bilan sarlavha ostida turadi */
+  keng?: boolean
   children?: React.ReactNode
 }) {
   return (
-    <header className="top">
+    <header className={keng ? 'top is-keng' : 'top'}>
       <button className="burger" type="button" aria-label="Menyuni ochish" onClick={() => window.dispatchEvent(new Event('bq:menu'))}>
         <Icon name="menu" />
       </button>

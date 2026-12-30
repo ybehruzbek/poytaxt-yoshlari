@@ -11,6 +11,8 @@ import { qadamlar } from '@/lib/yetakchi/ijro'
 import { type Ijro, isNatija, NATIJA, type Qadam } from '@/lib/yetakchi/ijro-matn'
 import type { Appeal } from '@/payload-types'
 
+import { getPayloadClient } from './auth'
+
 /** Kabinetga ulangan amaldagi yetakchisi bor OTTlar: murojaat faqat shularga yo‘naltiriladi */
 export async function yetakchiliOttlar(): Promise<{ ott: string; yetakchi: string }[]> {
   const r = await (await drizzle()).execute(sql`SELECT DISTINCT ON ("place") "place", "name" FROM "officers" WHERE "post" = 'yetakchi' AND "status" = 'qabul' AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL
@@ -19,10 +21,15 @@ export async function yetakchiliOttlar(): Promise<{ ott: string; yetakchi: strin
   return r.rows.map((x) => ({ ott: String(x.place), yetakchi: String(x.name) })).filter((x) => bor.has(x.ott))
 }
 
-export type IjroBlokM = { holat: Ijro | null; place: string; muddat: string; kech: boolean; natija: string; qadamlar: Qadam[]; ottlar: { ott: string; yetakchi: string }[]; taklif: string; shikoyat: boolean; fayl: boolean; telegram: boolean; yopiq: boolean; sukutMuddat: string }
+export type IjroBlokM = { holat: Ijro | null; place: string; muddat: string; kech: boolean; natija: string; qadamlar: Qadam[]; ottlar: { ott: string; yetakchi: string }[]; taklif: string; shikoyat: boolean; /** bot suhbatlaridagi tayyor javoblar shu yerda ham ishlatiladi */ tayyor: string[]; fayl: boolean; telegram: boolean; yopiq: boolean; sukutMuddat: string }
 export async function ijroMalumoti(a: Appeal): Promise<IjroBlokM> {
   const chat = a.tgChat && typeof a.tgChat === 'object' ? a.tgChat.id : (a.tgChat ?? null)
-  const [q, ottlar, azo] = await Promise.all([qadamlar(a.id), yetakchiliOttlar(), chat ? azoByChat(chat) : null])
+  const [q, ottlar, azo, tayyor] = await Promise.all([
+    qadamlar(a.id),
+    yetakchiliOttlar(),
+    chat ? azoByChat(chat) : null,
+    getPayloadClient().then((p) => p.find({ collection: 'tg-replies', sort: 'id', limit: 50, depth: 0, pagination: false, overrideAccess: true })),
+  ])
   return {
     holat: a.ijro ?? null,
     place: a.ijroPlace ?? '',
@@ -33,6 +40,7 @@ export async function ijroMalumoti(a: Appeal): Promise<IjroBlokM> {
     ottlar,
     taklif: azo && ottlar.some((x) => x.ott === azo.place) ? azo.place : '',
     shikoyat: a.type === 'shikoyat',
+    tayyor: tayyor.docs.map((d) => d.text),
     fayl: !!a.file,
     telegram: !!chat,
     yopiq: a.status === 'yopildi',
