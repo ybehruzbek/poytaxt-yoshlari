@@ -50,13 +50,13 @@ export function Yozishma({ kimga, suhbat, l, bosh, yopiq }: { kimga: 'yetakchi' 
             <div>
               {x.fayl && x.rasm ? (
                 // eslint-disable-next-line @next/next/no-img-element -- maxfiy rasm, umumiy keshga tushmasin
-                <a href={x.manzil} target="_blank" rel="noopener noreferrer"><img src={x.manzil} alt={x.fayl} loading="lazy" /></a>
+                <a href={x.manzil} target="_blank" rel="noopener noreferrer"><img src={x.manzil} alt={x.fayl} data-asl="" loading="lazy" /></a>
               ) : x.fayl && x.ovoz ? (
                 <audio controls preload="none" src={x.manzil} />
               ) : x.fayl ? (
-                <a href={x.manzil} target="_blank" rel="noopener noreferrer">{x.fayl}</a>
+                <a href={x.manzil} target="_blank" rel="noopener noreferrer" data-asl="">{x.fayl}</a>
               ) : null}
-              {x.text && <p>{x.text}</p>}
+              {x.text && <p data-asl={x.tizim ? undefined : ''}>{x.text}</p>}
               {!x.tizim && <small>{soat(x.vaqt)}</small>}
             </div>
           </div>
@@ -68,7 +68,7 @@ export function Yozishma({ kimga, suhbat, l, bosh, yopiq }: { kimga: 'yetakchi' 
         <p className="az-izoh">{yopiq}</p>
       ) : (
         <form ref={forma} method="post" onSubmit={(e) => (e.preventDefault(), yubor())}>
-          {fayl && <p className="kbn-tan">Biriktirildi: {fayl}</p>}
+          {fayl && <p className="kbn-tan">Biriktirildi: <span data-asl="">{fayl}</span></p>}
           <label className="kbn-dum" title="Fayl biriktirish">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 11.5 12 19.4a5 5 0 0 1-7.1-7.1l8.3-8.2a3.4 3.4 0 0 1 4.8 4.8l-8.2 8.1a1.7 1.7 0 0 1-2.4-2.4l7.4-7.3" /></svg>
             <input aria-label="Fayl biriktirish" type="file" name="fayl" accept="image/jpeg,image/png,image/webp,.pdf,.doc,.docx,.xls,.xlsx" onChange={(e) => setFayl(e.target.files?.[0]?.name ?? '')} />

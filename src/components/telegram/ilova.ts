@@ -39,6 +39,7 @@ export const ilovaOch = (): Promise<Ilova | null> =>
     w.expand?.()
     w.disableVerticalSwipes?.() // uzun sahifani surganda oyna yopilib ketmasin
     const r = await safeCall(() => ilovaKirish(w.initData!), { ok: false, kabinet: false, yetakchi: false, message: NET_ERR })
+    if (!r.ok && r.message === NET_ERR) kirish = null // aloqa uzilgan: keyingi chaqiriqda qayta uriniladi
     window.dispatchEvent(new Event(TIL_EVENT)) // tili botda tanlangan bo‘lishi mumkin
     return r
   })())

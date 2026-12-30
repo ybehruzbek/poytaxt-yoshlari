@@ -14,6 +14,7 @@ import './alifbo.css'
  * yangi alifboga o'giriladi (toYangiAlifbo, src/lib/alifbo.ts). Tanlov localStorage'da saqlanadi.
  *
  * Asl matn har bir tugunda saqlanadi — “Joriy alifbo”ga qaytilganda sahifa qayta yuklanmaydi.
+ * Odam yozgan matn (xabar, fayl nomi) ruschaga tarjima qilinmaydi, faqat alifbosi moslanadi: data-asl.
  * O'girilmaydi: kiritish maydonlari, kod, data-alifbo="off" belgili joylar.
  * Sahifa chizilishidan oldin <head> dagi ALIFBO_GATE skripti tanlovni o'qib, “abc-wait” sinfi bilan
  * matnni bir lahza yashiradi — joriy alifbodagi matn ko'rinib qolmaydi.
@@ -50,6 +51,9 @@ export function tilQoy(til: Til) {
 }
 /** Hozirgi o‘girish: joriy alifboda qolsa — null. Ruscha lug‘at faqat kerak bo‘lganda yuklanadi */
 let ogir: ((s: string) => string) | null = null
+let uzbekcha = (s: string) => s
+/** Typograf qator bo‘linmasligi uchun almashtirgan belgilar */
+const tekis = (s: string) => s.replace(/\u00a0/g, ' ').replace(/\u2011/g, '-').replace(/\u2060/g, '')
 /** Tashkilot nomlari. Tanlash ro‘yxatlarida o‘zbekcha qoladi: odam u yerda nomni o‘zbekcha yozib qidiradi */
 let joyRu: ((s: string) => string | null) | null = null
 
@@ -86,8 +90,10 @@ function convText(node: Text) {
   const prev = textAsl.get(node)
   // React matnni yangilagan bo'lsa — yangi asl matn
   if (prev && cur === prev.yangi) return
+  if (prev && tekis(cur) === tekis(prev.yangi)) return void (prev.yangi = cur)
   // tor joyda (telefon menyusi) ruschasi qisqaroq yoziladi: data-ru
-  const yangi = (document.documentElement.lang === 'ru' && node.parentElement?.dataset.ru) || (joyRu && !node.parentElement?.closest('[role=listbox],select') && joyRu(cur)) || ogir!(cur)
+  const asl = !!node.parentElement?.closest('[data-asl]')
+  const yangi = asl ? uzbekcha(cur) : (document.documentElement.lang === 'ru' && node.parentElement?.dataset.ru) || (joyRu && !node.parentElement?.closest('[role=listbox],select') && joyRu(cur)) || ogir!(cur)
   if (yangi === cur) return
   // qiymati yozilmagan variantda qiymat — matnning o‘zi: shaklda joriy alifbodagisi yuborilaveradi
   const p = node.parentElement
@@ -104,7 +110,7 @@ function convAttrs(el: Element) {
     if (!cur) continue
     const rec = attrAsl.get(el) ?? {}
     if (rec[a] && rec[a].yangi === cur) continue
-    const yangi = ogir!(cur)
+    const yangi = el.closest('[data-asl]') ? uzbekcha(cur) : ogir!(cur)
     if (yangi === cur) continue
     rec[a] = { joriy: cur, yangi }
     attrAsl.set(el, rec)
@@ -185,6 +191,7 @@ export function Alifbo() {
       if (abc === 'yangi') html.setAttribute('data-alifbo', 'yangi')
       else html.removeAttribute('data-alifbo')
       const uz = abc === 'yangi' ? toYangiAlifbo : (s: string) => s
+      uzbekcha = uz
       joyRu = lugat?.tashkilotRu ?? null
       ogir = lugat ? (s) => lugat.ruscha(s) ?? uz(s) : abc === 'yangi' ? toYangiAlifbo : null
       if (ogir) on()
@@ -192,6 +199,12 @@ export function Alifbo() {
       html.classList.remove('abc-wait')
     }
     void qoy()
+    // bot tugmasidagi ?til=ru bir marta qo‘llanadi: keyin tanlangan til sahifa yangilanganda eskisiga qaytmasin
+    const u = new URL(location.href)
+    if (ruZona && u.searchParams.has('til')) {
+      u.searchParams.delete('til')
+      window.history.replaceState(window.history.state, '', u)
+    }
 
     window.addEventListener(ALIFBO_EVENT, qoy)
     window.addEventListener(TIL_EVENT, qoy)

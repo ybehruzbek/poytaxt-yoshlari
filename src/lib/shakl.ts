@@ -26,8 +26,11 @@ export function useXatogaOt(form: RefObject<HTMLFormElement | null>, son: number
 
 /**
  * Matn maydonlari shu oynaning o‘zida saqlanib turadi: Telegramga o‘tib qaytganda telefon sahifani qayta yuklasa, qaytadan yozilmaydi.
- * Oyna yopilsa yoki ariza yuborilsa, o‘chadi. Surat, sana va tanlovlar saqlanmaydi.
+ * Brauzerda oyna yopilsa o‘chadi (kompyuter umumiy bo‘lishi mumkin). Telegram ichida bir kun turadi: u odamning o‘z telefoni, oyna esa
+ * tez-tez yopilib qoladi. Ariza yuborilsa, ikkalasida ham o‘chadi. Surat, sana va tanlovlar saqlanmaydi.
  */
+const KUN = 86_400_000
+const ombor = () => ('TelegramWebviewProxy' in window ? localStorage : sessionStorage)
 export function useQoralama(form: RefObject<HTMLFormElement | null>, kalit: string, maydonlar: readonly string[]) {
   const k = `shakl:${kalit}`
   useEffect(() => {
@@ -35,7 +38,8 @@ export function useQoralama(form: RefObject<HTMLFormElement | null>, kalit: stri
     if (!f) return
     f.setAttribute('data-qoralama', '')
     try {
-      const x = JSON.parse(sessionStorage.getItem(k) ?? '{}') as Record<string, string>
+      const saqlangan = JSON.parse(ombor().getItem(k) ?? '{}') as Record<string, string>
+      const x = Date.now() - Number(saqlangan._v ?? Date.now()) > KUN ? {} : saqlangan
       for (const n of maydonlar) {
         const el = f.elements.namedItem(n)
         if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || el.value || !x[n]) continue
@@ -47,7 +51,7 @@ export function useQoralama(form: RefObject<HTMLFormElement | null>, kalit: stri
     const saqla = () => {
       try {
         const fd = new FormData(f)
-        sessionStorage.setItem(k, JSON.stringify(Object.fromEntries(maydonlar.map((n) => [n, String(fd.get(n) ?? '')]))))
+        ombor().setItem(k, JSON.stringify({ ...Object.fromEntries(maydonlar.map((n) => [n, String(fd.get(n) ?? '')])), _v: String(Date.now()) }))
       } catch {}
     }
     f.addEventListener('input', saqla)
@@ -56,7 +60,7 @@ export function useQoralama(form: RefObject<HTMLFormElement | null>, kalit: stri
   }, [])
   return () => {
     try {
-      sessionStorage.removeItem(k)
+      ombor().removeItem(k)
     } catch {}
   }
 }

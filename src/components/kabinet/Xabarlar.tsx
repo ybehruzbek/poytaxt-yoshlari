@@ -28,14 +28,14 @@ export async function Xabarlar({ L, m, ich }: { L: (h: string) => string; m: Kab
   return (
     <div className="il-b">
       <ul className="il-l">
-        {r.yetakchi && <Qator t={r.yetakchi.ism} izoh={r.yetakchiOxirgi || 'Yoshlar yetakchingiz'} href={`${A}/yetakchi`} rasm={<Yuz {...r.yetakchi} />} />}
-        <Qator b="shahar" t="Toshkent shahar Kengashi" izoh={r.kengashOxirgi || 'Savolingizga xodimlar javob beradi'} href={`${A}/kengash`} />
+        {r.yetakchi && <Qator t={r.yetakchi.ism} izoh={r.yetakchiOxirgi || 'Yoshlar yetakchingiz'} href={`${A}/yetakchi`} rasm={<Yuz {...r.yetakchi} />} asl={!!r.yetakchiOxirgi} />}
+        <Qator b="shahar" t="Toshkent shahar Kengashi" izoh={r.kengashOxirgi || 'Savolingizga xodimlar javob beradi'} href={`${A}/kengash`} asl={!!r.kengashOxirgi} />
         <Qator b="xat" t="Yangi murojaat" izoh="Mavzuni tanlaysiz, kerakli odamga boradi" href={`${A}/murojaat`} />
       </ul>
       {r.murojaatlar.length > 0 && (
         <section className="il-guruh">
           <h2>Yetakchiga murojaatlarim</h2>
-          <ul className="il-l">{r.murojaatlar.map((x) => <Qator key={x.id} b="ariza" t={x.t} izoh={x.oxirgi} qiymat={x.holat} href={`${A}/m${x.id}`} />)}</ul>
+          <ul className="il-l">{r.murojaatlar.map((x) => <Qator key={x.id} b="ariza" t={x.t} izoh={x.oxirgi} qiymat={x.holat} href={`${A}/m${x.id}`} asl />)}</ul>
         </section>
       )}
       {r.elon !== null && <ElonTugma on={r.elon} />}
