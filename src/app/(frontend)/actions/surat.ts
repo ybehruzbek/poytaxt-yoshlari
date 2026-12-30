@@ -26,16 +26,27 @@ import { drizzle } from '@/lib/tgchat/yozish'
 import config from '@/payload.config'
 import type { Officer } from '@/payload-types'
 
+const ALMASHDI = 'Koordinator suratini o‘zi almashtirdi'
 const KENGASH = '/(frontend)/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/[slug]/yoshlar-kengashi'
 
-/** Shu surat boshqa odamning amaldagi guvohnomasida (a’zo, koordinator yoki volontyor) turibdimi: koordinator surati saytda ham ko‘rinadi */
-const birovniki = async (suratlar: number[], chat: number) =>
+/** Shu surat boshqa odamning amaldagi guvohnomasida (a’zo, koordinator yoki volontyor) turibdimi. Telegrami ulanmagan a’zo uchun hammasi birovniki */
+const birovniki = async (suratlar: number[], chat: number | null) =>
   (
     await (await drizzle()).execute(sql`WITH s AS (SELECT json_array_elements_text(${JSON.stringify(suratlar)}::json)::int AS id)
-    SELECT 1 FROM "memberships" WHERE "photo_id" IN (SELECT id FROM s) AND "tg_chat_id" IS DISTINCT FROM ${chat} AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL
-    UNION ALL SELECT 1 FROM "officers" WHERE ("photo_id" IN (SELECT id FROM s) OR "page_photo_id" IN (SELECT id FROM s)) AND "tg_chat_id" IS DISTINCT FROM ${chat} AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL
-    UNION ALL SELECT 1 FROM "volunteers" WHERE "photo_id" IN (SELECT id FROM s) AND "tg_chat_id" IS DISTINCT FROM ${chat} AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL LIMIT 1`)
+    SELECT 1 FROM "memberships" WHERE ${chat}::int IS NOT NULL AND "photo_id" IN (SELECT id FROM s) AND ("tg_chat_id" IS DISTINCT FROM ${chat}::int OR ${chat}::int IS NULL) AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL
+    UNION ALL SELECT 1 FROM "officers" WHERE ("photo_id" IN (SELECT id FROM s) OR "page_photo_id" IN (SELECT id FROM s)) AND ("tg_chat_id" IS DISTINCT FROM ${chat}::int OR ${chat}::int IS NULL) AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL
+    UNION ALL SELECT 1 FROM "volunteers" WHERE "photo_id" IN (SELECT id FROM s) AND ("tg_chat_id" IS DISTINCT FROM ${chat}::int OR ${chat}::int IS NULL) AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL LIMIT 1`)
   ).rows.length > 0
+
+/** Koordinatorning faqat oxirgi avvalgi surati saqlanadi: undan oldingilari, boshqa joyda ishlatilmasa, o‘chiriladi */
+async function eskilariniOchir(id: number, qolsin: number | null): Promise<void> {
+  const r = await (await drizzle()).execute(sql`SELECT p."id" FROM "membership_photos" p WHERE p."id" <> ${qolsin ?? 0}
+    AND p."id" IN (SELECT substring("izoh" from '№ ([0-9]+)$')::int FROM "xodim_jurnali" WHERE "tur" = 'officers' AND "yozuv" = ${id} AND "amal" = ${ALMASHDI})
+    AND NOT EXISTS (SELECT 1 FROM "officers" WHERE "photo_id" = p."id" OR "page_photo_id" = p."id") AND NOT EXISTS (SELECT 1 FROM "memberships" WHERE "photo_id" = p."id")
+    AND NOT EXISTS (SELECT 1 FROM "volunteers" WHERE "photo_id" = p."id") AND NOT EXISTS (SELECT 1 FROM "leader_requests" WHERE "photo_id" = p."id")`)
+  const payload = await getPayload({ config })
+  for (const x of r.rows) await payload.delete({ collection: 'membership-photos', id: Number(x.id), overrideAccess: true })
+}
 
 /** Koordinator suratini o‘zi almashtirdi: yangi guvohnoma o‘ziga, xabar yetakchisiga boradi — surat yoshlar kengashi sahifasida ham ko‘rinadi */
 async function koordinatorga(o: Officer): Promise<void> {
@@ -79,7 +90,7 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
     // boshqa a’zoning surati qo‘yilmaydi (arizadagi qoida bilan bir xil)
     const oxshash = await oxshashSuratlar(payload, s.iz)
     const begona = oxshash.length && !koord ? await payload.count({ collection: 'memberships', where: { and: [{ photo: { in: oxshash } }, { id: { not_equals: h.m.id } }, { certNo: { exists: true } }, { certRevokedAt: { exists: false } }] }, overrideAccess: true }) : null
-    if (begona?.totalDocs || (koord && oxshash.length && (await birovniki(oxshash, tg!.chat.id)))) return { ok: false, message: 'Bu suratni qo‘yib bo‘lmaydi. O‘zingizning boshqa suratingizni yuklang yoki Kengashga murojaat qiling.' }
+    if (begona?.totalDocs || (oxshash.length && (await birovniki(oxshash, tg?.chat.id ?? null)))) return { ok: false, message: 'Bu suratni qo‘yib bo‘lmaydi. O‘zingizning boshqa suratingizni yuklang yoki Kengashga murojaat qiling.' }
     if (tg && !(await tg.ishlat().catch(() => false))) return { ok: false, message: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }
     let suratId: number | undefined
     try {
@@ -100,7 +111,8 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
   if (xato) return xato
   if (h.tur === 'rahbar') {
     const o = h.m
-    await payload.create({ collection: 'xodim-jurnali', data: { tur: 'officers', yozuv: o.id, amal: 'Koordinator suratini o‘zi almashtirdi', ...(eski && { izoh: `Avvalgi surat № ${eski}` }), kim: o.name }, overrideAccess: true }).catch((e) => logError('surat', e))
+    await payload.create({ collection: 'xodim-jurnali', data: { tur: 'officers', yozuv: o.id, amal: ALMASHDI, ...(eski && { izoh: `Avvalgi surat № ${eski}` }), kim: o.name }, overrideAccess: true }).catch((e) => logError('surat', e))
+    await eskilariniOchir(o.id, eski).catch((e) => logError('surat', e))
     revalidatePath(KENGASH, 'page')
     after(() => koordinatorga(o).catch((e) => logError('surat', e)))
     return { ok: true, message: 'Suratingiz qabul qilindi.' }
