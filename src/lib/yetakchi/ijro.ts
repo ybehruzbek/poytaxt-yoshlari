@@ -155,11 +155,10 @@ export async function kengashJavobi(id: number, javob: string, yop: boolean, kim
     return { ok: true, message: `Javob saqlandi${yop ? ', murojaat yopildi' : ''}, lekin Telegramga bormadi. Uni telefon yoki pochta orqali yetkazing` }
   }
 }
-/** Mazmuni yo‘q yoki takroriy murojaat javobsiz yopiladi: sababi faqat xodimlarga ko‘rinadi */
-export async function javobsizYop(id: number, sabab: string, kim: string): Promise<R> {
+/** Mazmuni yo‘q yoki takroriy murojaat javobsiz yopiladi. Sababi ijro tarixiga yozilmaydi (uni yetakchi ham o‘qiydi), faqat xodimlar jurnalida turadi */
+export async function javobsizYop(id: number): Promise<R> {
   const r = await (await drizzle()).execute(sql`UPDATE "appeals" SET "status" = 'yopildi', "updated_at" = now() WHERE "id" = ${id} AND "status" <> 'yopildi' AND ("ijro" IS NULL OR "ijro"::text = 'qabul') RETURNING "id"`)
   if (!r.rows.length) return xato('Murojaat yetakchi ijrosida yoki allaqachon yopilgan.')
-  await qadamYoz(id, { side: 'kengash', kind: 'izoh', by: kim, text: `Javobsiz yopildi. Sababi: ${sabab}` })
   return { ok: true, message: 'Murojaat javobsiz yopildi, murojaatchiga xabar yuborilmadi' }
 }
 

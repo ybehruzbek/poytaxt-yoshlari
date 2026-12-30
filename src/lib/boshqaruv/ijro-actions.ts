@@ -67,8 +67,8 @@ export async function murojaatgaJavob(id: number, javob: string, yop: boolean): 
 export async function murojaatniJavobsizYop(id: number, sabab: string): Promise<R> {
   const t = matn(sabab, 500)
   if (t.length < 5) return xato('Javobsiz yopish sababini yozing.')
-  return amal(id, async (kim) => {
-    const r = await javobsizYop(id, t, kim)
+  return amal(id, async () => {
+    const r = await javobsizYop(id)
     if (r.ok) await qayd('appeals', id, 'Javobsiz yopildi', t)
     return r
   })
