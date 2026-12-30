@@ -224,14 +224,16 @@ export async function yetakchimXabari(chat: TgChat, x: Kelgan): Promise<boolean>
  */
 async function tahrirdanKeyin(chat: TgChat, x: Kelgan, bot?: TgMessage): Promise<LeaderThread | null> {
   if (bot ? !!bot.by : (!x.m.fayl && !!turi(x.m.text)) || (await xodimdami(chat))) return null
-  const q = await (await drizzle()).execute(sql`SELECT n."id" FROM "tg_messages" n WHERE n."chat_id" = ${chat.id} AND n."dir" = 'out' AND n."by" IS NULL AND n."created_at" > now() - interval '3 days'
-      AND (n."text" LIKE 'Yoshlar yetakchingiz % yangiladi:%' OR n."text" LIKE '%yoshlar yetakchisi to‘g‘riladi.%') AND NOT EXISTS (SELECT 1 FROM "leader_messages" l WHERE l."copy" = n."key")
+  const q = await (await drizzle()).execute(sql`SELECT n."text" FROM "tg_messages" n WHERE n."chat_id" = ${chat.id} AND n."dir" = 'out' AND n."by" IS NULL AND n."created_at" > now() - interval '3 days'
+      AND n."text" LIKE 'Yoshlar yetakchingiz % yangiladi:%' AND NOT EXISTS (SELECT 1 FROM "leader_messages" l WHERE l."copy" = n."key")
       AND ${bot ? sql`n."id" = ${bot.id}` : sql`NOT EXISTS (SELECT 1 FROM "tg_messages" i WHERE i."chat_id" = n."chat_id" AND i."id" > n."id" AND (i."dir" = 'in' OR i."by" IS NOT NULL))
         AND NOT EXISTS (SELECT 1 FROM "leader_messages" z JOIN "leader_threads" t ON t."id" = z."thread_id" WHERE t."chat_id" = n."chat_id" AND z."dir"::text = 'azo' AND z."created_at" > n."created_at")`} ORDER BY n."id" DESC LIMIT 1`)
   if (!q.rows.length) return null
   const o = await odamByChat(chat.id, undefined, true)
   const y = o && (await amaldagiYetakchi(o.place))
-  const t = o && y ? await yozishmaOch(y, o) : null
+  // tahrirni hozirgi yetakchining o‘zi qilgan bo‘lsagina: boshqa tashkilot yoki almashgan yetakchiga ketmaydi, Kengashga boradi
+  if (!o || !y || !String(q.rows[0].text).startsWith(`Yoshlar yetakchingiz ${y.name} Siz`)) return null
+  const t = await yozishmaOch(y, o)
   return t && (await oluvchi(t)) ? t : null
 }
 
