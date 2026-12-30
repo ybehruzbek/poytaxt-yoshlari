@@ -12,7 +12,7 @@ import { parolTogri, parolXatosi, parolXesh } from '@/lib/guvohnoma/kabinet-paro
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { yangiToken } from '@/lib/guvohnoma/raqam'
 import { yetakchiByChat } from '@/lib/guvohnoma/rahbar'
-import { sessiyaOch, sessiyaUnut } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { sessiyaOch, sessiyaUnut, sessiyaYop } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { birmaBir } from '@/lib/guvohnoma/takror'
 import { raqamOl } from '@/lib/guvohnoma/lavozim'
 import { kabinetBormi, kabinetMalumot, raqamEgasi } from '@/lib/kabinet/malumot'
@@ -75,6 +75,7 @@ export async function kabinetTelegram(init: string): Promise<R> {
     // telefonda boshqa Telegram hisobi ochilgan bo‘lsa, avvalgi hisobning kabineti ko‘rinib qolmaydi
     if (!c || !(await kabinetBormi(c.id))) {
       await kabinetYop()
+      await sessiyaUnut()
       return { ok: false, message: 'Bu Telegram hisobi bilan hali ariza berilmagan. Avval a’zo bo‘ling: botda “A’zo bo‘lish” tugmasini bosing.' }
     }
     await kabinetOch(c.id)
@@ -166,6 +167,8 @@ export async function kabinetChiqish(hamma = false): Promise<void> {
     if (c) await versiyaOshir(c.id)
   }
   await kabinetYop()
+  // Telegram ichida yetakchi kabineti ham birga ochiladi: chiqishda u ham yopiladi
+  await (hamma === true ? sessiyaYop() : sessiyaUnut())
 }
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim() : '')

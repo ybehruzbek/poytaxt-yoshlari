@@ -8,7 +8,7 @@ import { parolTogri, parolXatosi } from '@/lib/guvohnoma/kabinet-parol'
 import { raqamOl } from '@/lib/guvohnoma/lavozim'
 import { amaldagi, muallifByChat, yetakchiByChat, yetakchiById, yetakchiByLogin } from '@/lib/guvohnoma/rahbar'
 import { sessiyaOch, sessiyaYangi, sessiyaUnut, sessiyaYetakchisi, sessiyaYop } from '@/lib/guvohnoma/yetakchi-sessiya'
-import { kabinetOch } from '@/lib/kabinet/sessiya'
+import { kabinetChat, kabinetOch, kabinetYop } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -45,6 +45,8 @@ export async function yetakchiTelegram(init: string): Promise<{ ok: boolean; mes
     if (!m) {
       // shu telefonda oldin boshqa hisobning kabineti ochilgan bo‘lsa, ko‘rinib qolmaydi
       await sessiyaUnut()
+      const k = await kabinetChat()
+      if (k && k.id !== c?.id) await kabinetYop()
       return { ok: false, message: 'Bu Telegram hisobida kabinetga kirish huquqi yo‘q: u amaldagi yetakchi yoki muallifga ochiladi.' }
     }
     await sessiyaOch(m)
@@ -111,4 +113,5 @@ export async function yetakchiParolQoy(yangi: string, joriy = ''): Promise<{ ok:
 
 export async function yetakchiChiqish(): Promise<void> {
   await sessiyaYop()
+  await kabinetYop() // shaxsiy kabinet ham shu yerdan ochilgan bo‘lishi mumkin
 }
