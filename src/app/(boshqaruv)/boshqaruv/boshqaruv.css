@@ -2500,7 +2500,7 @@ select.inp {
 .inbox__rows {
   flex: 0 1 auto;
   min-height: 160px;
-  overflow-y: auto;
+  overflow: hidden auto; /* yon tomonga surilmaydi */
   margin: 0 -8px;
   padding: 0 8px;
   scrollbar-width: thin;
@@ -2515,6 +2515,32 @@ select.inp {
   border-radius: 12px;
   border: 1px solid transparent;
   transition: background var(--dur), border-color var(--dur);
+}
+.irow {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* yetakchining arizasi koordinatorlar orasida darhol ajralib tursin */
+.irow.is-yetakchi {
+  box-shadow: inset 4px 0 0 #ffd25a;
+}
+.irow.is-yetakchi .t-yellow {
+  background: #ffd25a;
+  color: var(--brown);
+}
+/* uchta tugma tor ustunda ham bir qatorga sig‘adi */
+.inbox__list .ix__tur {
+  flex-wrap: nowrap;
+}
+.inbox__list .ix__tur a {
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 5px;
+  font-size: 12.5px;
+}
+.inbox__list .ix__tur a em {
+  padding: 0;
+  background: none;
 }
 .irow:hover {
   background: var(--field);

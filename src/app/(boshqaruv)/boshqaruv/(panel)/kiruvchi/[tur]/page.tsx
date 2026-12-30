@@ -11,11 +11,12 @@ import { Top } from '@/components/boshqaruv/Shell'
 import { requireUser } from '@/lib/boshqaruv/auth'
 import { getInboxItem, kutayotgan, listInbox } from '@/lib/boshqaruv/inbox'
 import { kindByPath } from '@/lib/boshqaruv/inbox-config'
+import { isLavozim, LAVOZIMLAR } from '@/lib/guvohnoma/lavozim'
 import { BAND, JINS } from '@/lib/shaxs'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { guruhHolati } from '@/lib/tgchat/guruh'
 
-type SP = { tartib?: string; jins?: string; band?: string; holat?: string; q?: string; sahifa?: string; id?: string }
+type SP = { faoliyat?: string; tartib?: string; jins?: string; band?: string; holat?: string; q?: string; sahifa?: string; id?: string }
 type P = { params: Promise<{ tur: string }>; searchParams: Promise<SP> }
 
 export async function generateMetadata({ params }: P) {
@@ -53,6 +54,10 @@ export default async function Kiruvchi({ params, searchParams }: P) {
     ...kind.statuses.filter((s) => (kut.length > 1 || !kut.includes(s.v)) && (s.v === p.holat || list.counts[s.v] > 0)),
     { v: 'all', t: 'Barchasi' },
   ]
+  const { faoliyat: turlar } = list
+  const turSoni = turlar ? Object.values(turlar).reduce((a, b) => a + b, 0) : 0
+  // koordinator turi tanlansa ham “Koordinatorlar” yoqilgan turadi
+  const guruhi = !sp.faoliyat ? '' : sp.faoliyat === 'yetakchi' ? 'yetakchi' : 'koordinator'
   const ochiq = list.holat === 'yangi' && kut.length === 1 ? 'kut' : list.holat
   // holati o‘zgargan yozuv varaqdan chiqsa, shu qator ochiladi: keyingisi, u bo‘lmasa oldingisi
   const orni = list.rows.findIndex((r) => r.id === id)
@@ -71,10 +76,28 @@ export default async function Kiruvchi({ params, searchParams }: P) {
               </Link>
             ))}
           </nav>
+          {turlar && (
+            <nav className="seg ix__tur" aria-label="Faoliyat turi">
+              {[
+                { v: '', t: 'Hammasi', n: turSoni },
+                { v: 'yetakchi', t: 'Yetakchilar', n: turlar.yetakchi },
+                { v: 'koordinator', t: 'Koordinatorlar', n: turSoni - turlar.yetakchi },
+              ].map((x) => (
+                <Link key={x.v} href={href({ faoliyat: x.v || undefined, sahifa: undefined, id: undefined })} className={guruhi === x.v ? 'is-act' : undefined} aria-current={guruhi === x.v ? 'true' : undefined} scroll={false}>
+                  {x.t} <em>{x.n}</em>
+                </Link>
+              ))}
+            </nav>
+          )}
           <SearchBox q={sp.q ?? ''} placeholder={kind.searchHint} />
           {(list.totalDocs > 1 || sp.tartib) && (
             <div className="ix__shaxs">
               <Tanlov nom="tartib" hammasi="Yangisi avval" qiymat={sp.tartib ?? ''} variantlar={[{ v: 'eski', t: 'Eng eskisi avval' }]} />
+            </div>
+          )}
+          {turlar && guruhi === 'koordinator' && (
+            <div className="ix__shaxs">
+              <Tanlov nom="faoliyat" boshsiz hammasi="Koordinator turi" qiymat={sp.faoliyat === 'koordinator' || !isLavozim(sp.faoliyat) ? 'koordinator' : sp.faoliyat} variantlar={[{ v: 'koordinator', t: 'Barcha koordinatorlar' }, ...LAVOZIMLAR.filter((l) => l.v !== 'yetakchi').map((l) => ({ v: l.v, t: `${l.t} (${turlar[l.v]})` }))]} />
             </div>
           )}
           {volontyorTuri && (
@@ -95,7 +118,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
               )}
             </div>
           ) : (
-            <Royxat key={`${p.holat}-${list.page}-${sp.tartib ?? ''}`} slug={kind.slug} rows={list.rows.map((r) => ({ ...r, href: href({ id: String(r.id) }) }))} id={id} statuses={kind.statuses} />
+            <Royxat key={`${p.holat}-${list.page}-${sp.tartib ?? ''}-${sp.faoliyat ?? ''}`} slug={kind.slug} rows={list.rows.map((r) => ({ ...r, href: href({ id: String(r.id) }) }))} id={id} statuses={kind.statuses} />
           )}
 
           {list.totalPages > 1 && (

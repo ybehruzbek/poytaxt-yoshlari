@@ -4,7 +4,7 @@ import type { Where } from 'payload'
 
 import { type Daraja, darajaNomi, FUQAROLIK, guvohnomaHolati, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
 import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
-import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { isLavozim, LAVOZIMLAR, type Lavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { getVolDirs } from '@/lib/cms/imkoniyatlar'
 import { isVolDaraja, type Soat, type VolDaraja, yetishmaydi } from '@/lib/guvohnoma/volontyor-daraja'
 import { yutuqIzohi, yutuqTuriNomi } from '@/lib/kabinet/yutuq-turi'
@@ -30,7 +30,7 @@ export const INBOX_PER_PAGE = 25
 export const kutayotgan = (slug: InboxSlug): string[] => (slug === 'memberships' ? ['yangi', 'tekshir'] : ['yangi'])
 
 /** `kun` — necha kundan beri qaror kutmoqda; `guv` — guvohnoma berilgan (holati birdaniga o‘zgartirilmaydi) */
-export type InboxRow = { id: number; title: string; sub: string; when: string; status: string; tag?: { t: string; tone: Tone }; kun: number; guv: boolean }
+export type InboxRow = { id: number; title: string; sub: string; when: string; status: string; tag?: { t: string; tone: Tone }; kun: number; guv: boolean; yetakchi?: boolean }
 export type Field = { t: string; v: string; href?: string; copy?: boolean }
 export type InboxItem = {
   id: number
@@ -118,7 +118,7 @@ function toRow(slug: InboxSlug, d: Record<string, unknown>): InboxRow {
     case 'memberships':
       return { ...base, title: String(d.name), sub: oneLine(d.place) }
     case 'officers':
-      return { ...base, title: String(d.name), sub: oneLine(`${lavozim(d.post).t}, ${d.place}`) }
+      return { ...base, title: String(d.name), sub: oneLine([d.unit, d.place].filter(Boolean).join(', ')), tag: { t: lavozim(d.post).t, tone: d.post === 'yetakchi' ? 'yellow' : 'brown' }, yetakchi: d.post === 'yetakchi' }
     case 'level-requests':
       return { ...base, title: String(d.name), sub: oneLine(d.place), tag: { t: darajaNomi(d.level), tone: 'brown' } }
     case 'achievements':
@@ -130,8 +130,11 @@ function toRow(slug: InboxSlug, d: Record<string, unknown>): InboxRow {
   }
 }
 
+/** Yetakchi va koordinatorlar arizasi: faoliyat turi bo‘yicha saralash; “koordinator” — yetakchidan boshqa hammasi */
+const faoliyatSharti = (v?: string): Where | null => (v === 'koordinator' ? { post: { not_equals: 'yetakchi' } } : isLavozim(v) ? { post: { equals: v } } : null)
+
 /** Röyxat: holat (“kut” — qaror kutayotganlar), qidiruv, tartib, sahifalaş; har bir holat böyiça son */
-export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string; sahifa?: string; jins?: string; band?: string; tartib?: string }) {
+export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string; sahifa?: string; jins?: string; band?: string; faoliyat?: string; tartib?: string }) {
   const payload = await getPayloadClient()
   const and: Where[] = []
   const q = qidiruvMatni(p.q ?? '')
@@ -142,13 +145,19 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
     if (isJins(p.jins)) and.push({ gender: { equals: p.jins } })
     if (isBand(p.band)) and.push({ band: { equals: p.band } })
   }
+  const qidiruv = [...and]
+  const faoliyat = kind.slug === 'officers' ? faoliyatSharti(p.faoliyat) : null
+  if (faoliyat) and.push(faoliyat)
   const holat = p.holat === 'kut' || kind.statuses.some((s) => s.v === p.holat) ? p.holat! : null
   const page = Math.max(1, Number.parseInt(p.sahifa ?? '1', 10) || 1)
 
+  const holatSharti: Where[] = holat ? [{ status: { in: holat === 'kut' ? kutayotgan(kind.slug) : [holat] } }] : []
+  // har bir faoliyat turidan shu holatda nechta borligi: tanlangan turdan qat’i nazar ko‘rinadi
+  const turlar = kind.slug === 'officers' ? Promise.all(LAVOZIMLAR.map(async (l) => [l.v, (await payload.count({ collection: 'officers', where: { and: [...qidiruv, ...holatSharti, { post: { equals: l.v } }] }, overrideAccess: true })).totalDocs] as const)) : null
   const [res, ...counts] = await Promise.all([
     payload.find({
       collection: kind.slug,
-      where: { and: holat ? [...and, { status: { in: holat === 'kut' ? kutayotgan(kind.slug) : [holat] } }] : and },
+      where: { and: [...and, ...holatSharti] },
       sort: p.tartib === 'eski' ? 'createdAt' : '-createdAt',
       page,
       limit: INBOX_PER_PAGE,
@@ -160,6 +169,7 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
   ])
   const son = Object.fromEntries(kind.statuses.map((s, i) => [s.v, counts[i + 1].totalDocs])) as Record<string, number>
   return {
+    faoliyat: turlar ? (Object.fromEntries(await turlar) as Record<Lavozim, number>) : null,
     rows: res.docs.map((d) => toRow(kind.slug, d as unknown as Record<string, unknown>)),
     page: res.page ?? 1,
     totalPages: res.totalPages,

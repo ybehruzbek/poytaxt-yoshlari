@@ -6,7 +6,7 @@ import { useTransition } from 'react'
 import { Tanlov as Ochiladigan } from '../form/Pickers'
 
 /** Saralash ro‘yxati: tanlov URL’dagi parametrga yoziladi, uzun ro‘yxat ichida qidiruv bor */
-export function Tanlov({ nom, hammasi, qiymat, variantlar }: { nom: string; hammasi: string; qiymat: string; variantlar: { v: string; t: string; hint?: string }[] }) {
+export function Tanlov({ nom, hammasi, qiymat, variantlar, boshsiz }: { nom: string; hammasi: string; qiymat: string; variantlar: { v: string; t: string; hint?: string }[]; /** bo‘sh tanlov yo‘q: “hammasi” variantlar ichida turadi */ boshsiz?: boolean }) {
   const router = useRouter()
   const path = usePathname()
   const sp = useSearchParams()
@@ -15,7 +15,7 @@ export function Tanlov({ nom, hammasi, qiymat, variantlar }: { nom: string; hamm
     <Ochiladigan
       className={pending ? 'is-busy' : undefined}
       ariaLabel={hammasi}
-      empty={hammasi}
+      empty={boshsiz ? undefined : hammasi}
       value={qiymat}
       options={variantlar}
       onChange={(v) => {
