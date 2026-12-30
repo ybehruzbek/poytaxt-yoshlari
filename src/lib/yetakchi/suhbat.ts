@@ -287,8 +287,10 @@ export async function kengashga(y: Officer, t: LeaderThread, izoh: string): Prom
 }
 
 const maxfiyXabar = (s: string) => /^(Kontakt|Joylashuv): /.test(s) || ['kod', 'raqam'].includes(turi(s) ?? '')
-/** Matn ichidagi telefon raqami yulduzcha bilan yopiladi; guvohnoma raqami, sana va fakultet raqami qoladi */
-export const raqamsiz = (s: string) => s.replace(/(?<![\d-])(?:\+?998[ .()-]*)?\(?\d{2}\)?[ .-]*\d{3}[ .-]*\d{2}[ .-]*\d{2}(?![\d-])/g, '[telefon raqami]')
+const SANA_RAQAM = /\d{1,2}\.\d{1,2}\.\d{4}|20\d\d-\d{4,5}/
+/** Matn ichidagi telefon raqami (qanday ajratib yozilgan bo‘lmasin) va 6 xonali kod yopiladi; guvohnoma raqami, sana va fakultet raqami qoladi */
+export const raqamsiz = (s: string) =>
+  s.replace(/\+?\d(?:[\s().,/\-\u2010-\u2015]{0,3}\d){8,14}/g, (x) => (SANA_RAQAM.test(x) ? x : '[telefon raqami]')).replace(/(?<![\d-])\d{6}(?![\d-])/g, '[kod]')
 
 /**
  * Kengashga yozilgan xabar odamning o‘z yoshlar yetakchisiga o‘tadi: javobsiz turgan xabarlari yozishmaga tushadi, yetakchi shu yerning o‘zida
@@ -309,7 +311,7 @@ export async function xodimdanYetakchiga(chatId: number): Promise<{ ok: boolean;
   const l = hammasi.filter((m) => m.fileId || !maxfiyXabar(m.text ?? ''))
   if (!l.length) return { ok: false, message: hammasi.length ? 'Xabarda faqat telefon raqami, kod yoki joylashuv bor, u yetakchiga yuborilmaydi.' : 'Odam hali savolini yozmagan, yetakchiga yuboradigan xabar yo‘q.' }
   let n = 0
-  for (const m of l) if (await azoYozdi(t, a, { text: raqamsiz(m.text ?? ''), ...(m.fileId ? { fayl: { id: m.fileId, nom: m.fileName ?? undefined, tur: m.fileKind ?? 'fayl' } } : {}) }, m.key ?? `kengash:${m.id}`)) n++
+  for (const m of l) if (await azoYozdi(t, a, { text: raqamsiz(m.text ?? ''), ...(m.fileId ? { fayl: { id: m.fileId, nom: m.fileName ? raqamsiz(m.fileName) : undefined, tur: m.fileKind ?? 'fayl' } } : {}) }, m.key ?? `kengash:${m.id}`)) n++
   if (!n) return { ok: false, message: 'Bu xabarlar yetakchiga allaqachon yuborilgan.' }
   // odam bundan xabar topmagan bo‘lsa, keyingi yozganlari yetakchiga burilmaydi: ular Kengashga kelaveradi
   const aytildi = await matnYubor(c, `Xabaringiz yoshlar yetakchingizga yuborildi: ${y.name}. Javobi shu suhbatga keladi. Davom ettirib yozsangiz, u ham yetakchingizga boradi.`, undefined, [{ text: 'Suhbatni yakunlash', callback_data: 'y:tugat' }]).then(() => true, (e) => (logError('suhbat-yetakchiga', e), false))
