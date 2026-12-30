@@ -49,6 +49,10 @@ export async function sessiyaYop(): Promise<void> {
   ;(await cookies()).delete(NOM)
 }
 
+/** Shu Telegram hisobidagi yetakchining hamma qurilmadagi sessiyalari yopiladi */
+export const hammaSessiyaYop = async (chat: number): Promise<void> =>
+  void (await (await drizzle()).execute(sql`UPDATE "officers" SET "kabinet_ver" = COALESCE("kabinet_ver", 0) + 1 WHERE "tg_chat_id" = ${chat}`))
+
 /** Faqat shu qurilmada unutiladi: boshqa qurilmalardagi kabinet ochiq qoladi */
 export const sessiyaUnut = async (): Promise<void> => void (await cookies()).delete(NOM)
 

@@ -7,8 +7,8 @@ import { parolYoz, urinishBormi, urinishTozala } from '@/lib/guvohnoma/kabinet'
 import { parolTogri, parolXatosi } from '@/lib/guvohnoma/kabinet-parol'
 import { raqamOl } from '@/lib/guvohnoma/lavozim'
 import { amaldagi, muallifByChat, yetakchiByChat, yetakchiById, yetakchiByLogin } from '@/lib/guvohnoma/rahbar'
-import { sessiyaOch, sessiyaYangi, sessiyaUnut, sessiyaYetakchisi, sessiyaYop } from '@/lib/guvohnoma/yetakchi-sessiya'
-import { kabinetChat, kabinetOch, kabinetYop } from '@/lib/kabinet/sessiya'
+import { sessiyaEgasi, sessiyaOch, sessiyaYangi, sessiyaUnut, sessiyaYetakchisi, sessiyaYop } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { kabinetChat, kabinetOch, kabinetYop, versiyaOshir } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -112,6 +112,9 @@ export async function yetakchiParolQoy(yangi: string, joriy = ''): Promise<{ ok:
 }
 
 export async function yetakchiChiqish(): Promise<void> {
+  const chat = (await sessiyaEgasi())?.tgChat
   await sessiyaYop()
+  const id = typeof chat === 'object' ? chat?.id : chat
+  if (id) await versiyaOshir(id)
   await kabinetYop() // shaxsiy kabinet ham shu yerdan ochilgan bo‘lishi mumkin
 }
