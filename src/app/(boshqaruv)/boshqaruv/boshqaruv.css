@@ -2519,10 +2519,7 @@ select.inp {
 .irow {
   grid-template-columns: minmax(0, 1fr);
 }
-/* yetakchining arizasi koordinatorlar orasida darhol ajralib tursin */
-.irow.is-yetakchi {
-  box-shadow: inset 4px 0 0 #ffd25a;
-}
+/* yetakchining arizasi to‘liq sariq belgisi bilan ajralib turadi (yon chiziq ishlatilmaydi) */
 .irow.is-yetakchi .t-yellow {
   background: #ffd25a;
   color: var(--brown);
@@ -5074,14 +5071,6 @@ body.pv-open .edit {
 }
 .ij__q li {
   gap: 4px;
-  padding-left: 12px;
-  border-left: 3px solid var(--line);
-}
-.ij__q li[data-tomon='yetakchi'] {
-  border-color: #ffd25a;
-}
-.ij__q li[data-tomon='murojaatchi'] {
-  border-color: #89c0ff;
 }
 .ij__q a {
   color: var(--navy, #532822);

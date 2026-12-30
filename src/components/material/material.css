@@ -337,13 +337,6 @@
   padding: 0;
   list-style: none;
 }
-.mt-tarix li {
-  padding-left: 14px;
-  border-left: 3px solid #ead9cd;
-}
-.mt-tarix li.is-matbuot {
-  border-color: #ffd25a;
-}
 .mt-tarix :is(b, span) {
   display: block;
 }

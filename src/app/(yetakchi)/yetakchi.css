@@ -872,17 +872,6 @@
 .yk-tarix li {
   display: grid;
   gap: 4px;
-  padding-left: 14px;
-  border-left: 3px solid #e3dedb;
-}
-.yk-tarix li[data-tomon='kengash'] {
-  border-color: var(--navy);
-}
-.yk-tarix li[data-tomon='yetakchi'] {
-  border-color: var(--yellow);
-}
-.yk-tarix li[data-tomon='murojaatchi'] {
-  border-color: var(--sky);
 }
 .yk-tarix a {
   font-weight: 600;
