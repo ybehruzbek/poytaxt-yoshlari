@@ -6,12 +6,16 @@
 [data-tg] .pg-head {
   padding-top: 18px;
 }
-[data-tg] main {
+html[data-tg] body main {
   padding-top: 0;
   margin-top: 0;
 }
+html[data-tg] .az-sec {
+  padding-top: 0;
+}
 /* ariza sahifalarida darhol shakl turadi: tushuntirishlar botning bosh sahifasida va Start xabarida aytilgan */
 [data-tg] .az-tur,
+[data-tg] .az-grid :is(.az-a, .az-b),
 [data-tg] .az:has(.az-form) .sec:not(:has(.az-form)) {
   display: none;
 }
