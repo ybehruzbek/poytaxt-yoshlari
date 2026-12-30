@@ -284,3 +284,26 @@ export async function kengashga(y: Officer, t: LeaderThread, izoh: string): Prom
     return { ok: false, message: 'Uzatib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
   }
 }
+
+/**
+ * Kengashga yozilgan xabar odamning o‘z yoshlar yetakchisiga o‘tadi: javobsiz turgan xabarlari yozishmaga tushadi, yetakchi shu yerning o‘zida
+ * javob beradi. Odamga aytiladi va keyingi yozganlari ham yetakchisiga boradi (“Suhbatni yakunlash” tugmasigacha).
+ */
+export async function xodimdanYetakchiga(chatId: number): Promise<{ ok: boolean; message: string }> {
+  const payload = await db()
+  const c = await chatOl(chatId)
+  if (!c?.kutAt) return { ok: false, message: 'Bu suhbatda javob kutayotgan xabar yo‘q.' }
+  const a = await odamByChat(chatId, undefined, true)
+  if (!a) return { ok: false, message: 'Bu odam a’zo yoki koordinator emas, yetakchisi aniqlanmadi.' }
+  const y = await amaldagiYetakchi(a.place)
+  const t = y && (await yozishmaOch(y, a))
+  if (!y || !t || !(await oluvchi(t))) return { ok: false, message: `${a.place} yoshlar yetakchisi hali kabinetga ulanmagan yoki bu odam yetakchining o‘zi.` }
+  const l = (await payload.find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chatId } }, { dir: { equals: 'in' } }, { createdAt: { greater_than_equal: new Date(Date.parse(c.kutAt) - 5_000).toISOString() } }] }, sort: 'id', limit: 10, depth: 0, pagination: false, overrideAccess: true })).docs.filter((m) => !/^\//.test(m.text ?? '') && (m.text || m.fileId))
+  if (!l.length) return { ok: false, message: 'Odam hali savolini yozmagan, yetakchiga yuboradigan xabar yo‘q.' }
+  let n = 0
+  for (const m of l) if (await azoYozdi(t, a, { text: m.text ?? '', ...(m.fileId ? { fayl: { id: m.fileId, nom: m.fileName ?? undefined, tur: m.fileKind ?? 'fayl' } } : {}) }, m.key ?? `kengash:${m.id}`)) n++
+  if (!n) return { ok: false, message: 'Bu xabarlar yetakchiga allaqachon yuborilgan.' }
+  await xabarBer(chatId, `Xabaringiz yoshlar yetakchingizga yuborildi: ${y.name}. Javobi shu suhbatga keladi. Davom ettirib yozsangiz, u ham yetakchingizga boradi.`, [{ text: 'Suhbatni yakunlash', callback_data: 'y:tugat' }])
+  await (await drizzle()).execute(sql`UPDATE "tg_chats" SET "kut_at" = NULL, "unread" = 0, "yt_rejim" = ${`t:${t.id}`}, "yt_rejim_at" = now() WHERE "id" = ${chatId}`)
+  return { ok: true, message: `Yoshlar yetakchisiga yuborildi: ${y.name}` }
+}

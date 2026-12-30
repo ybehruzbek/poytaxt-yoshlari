@@ -13,8 +13,8 @@ import { getSocials } from '@/lib/socials-server'
 
 import { botYoqilgan, tg } from './api'
 import { bosqichXabari } from './bosqich'
-import { storiBelgisi, storiIzohi, TARMOQ_XABARI, tarmoqTugmalari, type Tugma } from './stori'
-import { db, faylYubor, matnYubor } from './yozish'
+import { storiBelgisi, storiIzohi, TARMOQ_XABARI, tarmoqTugmalari } from './stori'
+import { db, faylYubor, matnYubor, type Tugma } from './yozish'
 
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 

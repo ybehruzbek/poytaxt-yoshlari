@@ -11,7 +11,7 @@ import { murojaatgaJavob, natijaniQabulQil } from '@/lib/boshqaruv/ijro-actions'
 import { setInboxStatus } from '@/lib/boshqaruv/inbox-actions'
 import { APPEAL_TYPE } from '@/lib/boshqaruv/inbox-config'
 import { radEt, tasdiqla } from '@/lib/boshqaruv/officer-actions'
-import { javobShartEmas, javobYubor } from '@/lib/boshqaruv/suhbat-actions'
+import { javobShartEmas, javobYubor, yetakchigaYubor } from '@/lib/boshqaruv/suhbat-actions'
 import { arizaJoyi } from '@/lib/boshqaruv/tahrir-actions'
 import { takrorQaror } from '@/lib/boshqaruv/takror-actions'
 import { kunOldin, sanaVaqt } from '@/lib/boshqaruv/vaqt'
@@ -342,13 +342,14 @@ const suhbat: StolBolimi = {
         '',
         kutdi(c.kutAt),
       ),
-      amallar: [{ k: 'jv', t: 'Javob berish', javob: true }, { k: 'shart', t: 'Javob shart emas' }],
+      amallar: [{ k: 'jv', t: 'Javob berish', javob: true }, { k: 'yet', t: 'Yetakchisiga yuborish', sora: 'Xabar odamning o‘z yoshlar yetakchisiga yuborilsinmi? Javobni yetakchi beradi.' }, { k: 'shart', t: 'Javob shart emas' }],
       yol: `/boshqaruv/suhbatlar?id=${c.id}`,
       iz: izi([c.kutAt, l.filter((m) => m.dir === 'in').at(-1)?.id]),
     }
   },
   async bajar(id, amal, matn) {
     if (amal === 'shart') return javobShartEmas(raqam(id))
+    if (amal === 'yet') return yetakchigaYubor(raqam(id))
     if (amal !== 'jv') return NOTOGRI
     const fd = new FormData()
     fd.set('id', String(raqam(id)))

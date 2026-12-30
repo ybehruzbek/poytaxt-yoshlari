@@ -2,6 +2,7 @@
 
 import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { faylYubor, matnYubor } from '@/lib/tgchat/yozish'
+import { xodimdanYetakchiga } from '@/lib/yetakchi/suhbat'
 import { TgXato } from '@/lib/tgchat/api'
 import { logError } from '@/lib/log-error'
 
@@ -60,6 +61,21 @@ export async function javobShartEmas(id: number): Promise<R> {
   await (await getPayloadClient()).update({ collection: 'tg-chats', id, data: { kutAt: null, unread: 0 }, overrideAccess: true })
   after(() => guruhdaBelgila([], 'Javob shart emas', `suhbat:${id}`))
   return { ok: true, message: 'Navbatdan chiqarildi' }
+}
+
+/** Savolni odamning o‘z yoshlar yetakchisi hal qiladi: xabari unga o‘tadi, javobi odamga to‘g‘ridan to‘g‘ri boradi */
+export async function yetakchigaYubor(id: number): Promise<R> {
+  const user = await suhbatXodimi()
+  if (!user) return ruxsat()
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  try {
+    const r = await xodimdanYetakchiga(id)
+    if (r.ok) after(() => guruhdaBelgila([], 'Yetakchisiga yuborildi', `suhbat:${id}`))
+    return r
+  } catch (e) {
+    logError('suhbat-yetakchiga', e)
+    return { ok: false, message: 'Yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
+  }
 }
 
 export type TayyorJavob = { id: number; text: string }

@@ -476,3 +476,8 @@
   font-size: 12px;
   font-style: normal;
 }
+.sx__kut-t {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -17,6 +17,7 @@ import { tg } from './api'
 import { yoriqnomaYubor } from './orin'
 import { turi } from './oz-javob-turi'
 import { xodimTop } from './panel'
+import { xodimdami } from './savol'
 import { db, drizzle } from './yozish'
 
 /**
@@ -160,6 +161,8 @@ export async function yetakchimXabari(chat: TgChat, x: Kelgan): Promise<boolean>
     // Kengash yoki botning yozib qo‘yilgan xabariga javob: yetakchiga emas, Kengashga boradi
     // yetakchining tahriri bilan birga yuborilgan yangi guvohnomaga yozilgan javob esa yetakchiga boradi
     const bot = (await payload.find({ collection: 'tg-messages', where: { and: [{ key: { equals: x.javobga } }, { dir: { equals: 'out' } }] }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
+    const tahrir = bot && (await tahrirdanKeyin(chat, x, bot))
+    if (tahrir) return azoJavobi(chat, tahrir, x)
     if (bot && !(await tahrirFayli(chat, bot))) {
       if (chat.ytRejim) await rejimQoy(chat.id, null)
       return false
@@ -167,7 +170,14 @@ export async function yetakchimXabari(chat: TgChat, x: Kelgan): Promise<boolean>
   }
   // 2) a’zo tugma bilan ochgan rejim
   const r = rejimi(chat)
-  if (!r) return false
+  if (!r) {
+    const tahrir = await tahrirdanKeyin(chat, x)
+    if (!tahrir) return false
+    // suhbat ochiq qoladi: “Suhbatni yakunlash” tugmasi bilan Kengashga qaytadi
+    const davomi = { ytRejim: `t:${tahrir.id}`, ytRejimAt: new Date().toISOString() }
+    await rejimQoy(chat.id, davomi.ytRejim)
+    return azoJavobi({ ...chat, ...davomi }, tahrir, x)
+  }
   if (r === 'elon') return elonMatni(chat, x)
   if (r.startsWith('x:')) {
     // kod, telefon raqami yoki rahmat yetakchiga bormaydi, bot o‘zi javob beradi
@@ -206,6 +216,23 @@ export async function yetakchimXabari(chat: TgChat, x: Kelgan): Promise<boolean>
   const t = await yozishmaOch(j.y, j.a)
   if (!t) return false
   return azoJavobi(chat, t, x)
+}
+
+/**
+ * 2026-yil 30-dekabrdagi yangilanishgacha yetakchining tahriri haqidagi xabarda “shu yerga yozing” deyilgan: birinchi javob yoki o‘sha xabarga
+ * yozilgan Reply yetakchiga boradi. Yangi xabarlar yozishmaga o‘zi bog‘lanadi (`copy`), ular bu yerda hisobga olinmaydi.
+ */
+async function tahrirdanKeyin(chat: TgChat, x: Kelgan, bot?: TgMessage): Promise<LeaderThread | null> {
+  if (bot ? !!bot.by : (!x.m.fayl && !!turi(x.m.text)) || (await xodimdami(chat))) return null
+  const q = await (await drizzle()).execute(sql`SELECT n."id" FROM "tg_messages" n WHERE n."chat_id" = ${chat.id} AND n."dir" = 'out' AND n."by" IS NULL AND n."created_at" > now() - interval '3 days'
+      AND (n."text" LIKE 'Yoshlar yetakchingiz % yangiladi:%' OR n."text" LIKE '%yoshlar yetakchisi to‘g‘riladi.%') AND NOT EXISTS (SELECT 1 FROM "leader_messages" l WHERE l."copy" = n."key")
+      AND ${bot ? sql`n."id" = ${bot.id}` : sql`NOT EXISTS (SELECT 1 FROM "tg_messages" i WHERE i."chat_id" = n."chat_id" AND i."id" > n."id" AND (i."dir" = 'in' OR i."by" IS NOT NULL))
+        AND NOT EXISTS (SELECT 1 FROM "leader_messages" z JOIN "leader_threads" t ON t."id" = z."thread_id" WHERE t."chat_id" = n."chat_id" AND z."dir"::text = 'azo' AND z."created_at" > n."created_at")`} ORDER BY n."id" DESC LIMIT 1`)
+  if (!q.rows.length) return null
+  const o = await odamByChat(chat.id, undefined, true)
+  const y = o && (await amaldagiYetakchi(o.place))
+  const t = o && y ? await yozishmaOch(y, o) : null
+  return t && (await oluvchi(t)) ? t : null
 }
 
 /** Shu fayl yetakchining oxirgi tahriri haqidagi xabar bilan birga ketganmi: botning boshqa xabarlariga javob yetakchiga bormaydi */

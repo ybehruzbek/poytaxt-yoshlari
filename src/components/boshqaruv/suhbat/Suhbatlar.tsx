@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
 import type { Saralash, SuhbatQator, SuhbatToliq, SuhbatXabar } from '@/lib/boshqaruv/suhbat'
-import { javobShartEmas, javobYubor, suhbatYopish, type TayyorJavob, tayyorOchir, tayyorQosh } from '@/lib/boshqaruv/suhbat-actions'
+import { javobShartEmas, javobYubor, suhbatYopish, type TayyorJavob, tayyorOchir, tayyorQosh, yetakchigaYubor } from '@/lib/boshqaruv/suhbat-actions'
 import { bugunSarlavha, qisqaVaqt, soatDaqiqa } from '@/lib/boshqaruv/vaqt'
 
 import { xabarMuddati, xato, YANGILANDI } from '../amal'
@@ -302,6 +302,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
             {s.suhbat.kutmoqda && (
               <p className="sx__kut">
                 <span>Javob kutmoqda: {qisqaVaqt(s.suhbat.kutmoqda)} dan beri</span>
+                <span className="sx__kut-t">
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"
@@ -316,6 +317,21 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
                 >
                   Javob shart emas
                 </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  disabled={pending}
+                  onClick={() =>
+                    start(async () => {
+                      const r = await yetakchigaYubor(s.suhbat.id).catch(xato)
+                      say(r.message, !r.ok)
+                      await yangila()
+                    })
+                  }
+                >
+                  Yetakchisiga yuborish
+                </button>
+                </span>
               </p>
             )}
             {s.boglangan.length > 0 && (
