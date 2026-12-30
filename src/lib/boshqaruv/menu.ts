@@ -48,6 +48,7 @@ export const MENU: MenuGroup[] = [
       { t: 'A’zolar', href: '/boshqaruv/azolar', icon: 'users' },
       { t: 'Yetakchilar', href: '/boshqaruv/yetakchilar', icon: 'flag' },
       { t: 'Tashkilotlar', href: '/boshqaruv/tashkilotlar', icon: 'folder' },
+      { t: 'Hisobot', href: '/boshqaruv/hisobot', icon: 'chart' },
       { t: 'Yetakchi kabinetlari', href: '/boshqaruv/yetakchi-kabinetlari', icon: 'lock', count: 'leader-requests', roles: ['admin'] },
     ],
   },
