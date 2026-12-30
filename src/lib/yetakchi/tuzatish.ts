@@ -4,7 +4,7 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
 import { fakultetGuruhlari } from '@/lib/guvohnoma/kengash-nomi'
-import type { Lavozim } from '@/lib/guvohnoma/lavozim'
+import { type Lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { yangiRahbarRaqam } from '@/lib/guvohnoma/raqam'
 import { db, drizzle, type Tx } from '@/lib/tgchat/yozish'
@@ -14,7 +14,7 @@ import type { Officer } from '@/payload-types'
  * Yetakchi koordinatorning guvohnoma raqamidan boshqa hamma ma’lumotini o‘zi tahrirlaydi (foydalanuvchi qarori, 2026-12-30):
  * Kengash tasdig‘i kutilmaydi, har bir o‘zgarish eski qiymati bilan jurnalda qoladi.
  */
-export type Tuzatish = Partial<Record<'lastName' | 'firstName' | 'patronymic' | 'gender' | 'direction' | 'faculty' | 'course' | 'major' | 'appointedAt' | 'certValidUntil', string>> & { photo?: number; post?: Lavozim }
+export type Tuzatish = Partial<Record<'lastName' | 'firstName' | 'patronymic' | 'gender' | 'citizenship' | 'place' | 'direction' | 'faculty' | 'course' | 'major' | 'appointedAt' | 'certValidUntil', string>> & { photo?: number; post?: Lavozim }
 /** Guvohnomada yozilgani: o‘zgarsa, yangilangan guvohnoma egasiga qayta yuboriladi */
 export const GUVOHNOMADA: readonly string[] = ['lastName', 'firstName', 'patronymic', 'post', 'direction', 'faculty', 'appointedAt', 'photo']
 
@@ -47,12 +47,13 @@ export async function orinEgasi(tx: Pick<Tx, 'execute'>, id: number, place: stri
 export async function koordinatorTuzat(o: Officer, t: Tuzatish): Promise<{ ok: true; raqam: string } | { ok: false; band?: Raqib; xato?: string }> {
   const n = { ...o, ...t }
   const name = [n.lastName, n.firstName, n.patronymic].filter(Boolean).join(' ')
-  const unit = birlik(n)
+  // yetakchida birlik yo‘q, hududiy koordinatorda u guruh nomi: ikkalasi ham o‘zgarmaydi
+  const unit = YETAKCHI_KORADI.includes(n.post) ? birlik(n) : (o.unit ?? '')
   const turi = n.post !== o.post
   return (await drizzle()).transaction(async (tx) => {
-    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`officers:${o.place}`}))`)
-    if (turi || 'direction' in t || 'faculty' in t) {
-      const band = await orinEgasi(tx, o.id, o.place, n.post, unit)
+    for (const p of [...new Set([o.place, n.place])].sort()) await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`officers:${p}`}))`)
+    if (n.post !== 'hududiy' && (turi || 'direction' in t || 'faculty' in t || 'place' in t)) {
+      const band = await orinEgasi(tx, o.id, n.place, n.post, unit)
       if (band) return { ok: false as const, band }
     }
     if (turi && typeof o.tgChat === 'number') {
@@ -65,7 +66,7 @@ export async function koordinatorTuzat(o: Officer, t: Tuzatish): Promise<{ ok: t
     const raqam = turi ? await yangiRahbarRaqam({ db: { drizzle: tx } } as unknown as Payload, n.post, Number(bugunSana().slice(0, 4))) : o.certNo!
     await tx.execute(sql`UPDATE "officers" SET "last_name" = ${n.lastName}, "first_name" = ${n.firstName}, "patronymic" = ${n.patronymic || null}, "name" = ${name}, "direction" = ${n.direction || null}, "faculty" = ${n.faculty || null},
       "post" = ${n.post}::"enum_officers_post", "cert_no" = ${raqam}, "unit" = ${unit || null}, "course" = ${n.course || null}, "major" = ${n.major || null},
-      "gender" = ${n.gender || null}::"enum_officers_gender", "appointed_at" = ${n.appointedAt}, "cert_valid_until" = ${n.certValidUntil ?? null}, "photo_id" = ${typeof n.photo === 'object' ? (n.photo?.id ?? null) : (n.photo ?? null)}, "updated_at" = now()
+      "place" = ${n.place}, "citizenship" = ${n.citizenship || null}::"enum_officers_citizenship", "gender" = ${n.gender || null}::"enum_officers_gender", "appointed_at" = ${n.appointedAt}, "cert_valid_until" = ${n.certValidUntil ?? null}, "photo_id" = ${typeof n.photo === 'object' ? (n.photo?.id ?? null) : (n.photo ?? null)}, "updated_at" = now()
       WHERE "id" = ${o.id}`)
     return { ok: true as const, raqam }
   })

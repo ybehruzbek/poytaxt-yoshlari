@@ -13,6 +13,9 @@ import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { boshqaGuvohnoma, tahrirSaqla, tahrirTekshir, tahrirXabari } from '@/lib/guvohnoma/tahrir'
+import { malumotOl } from '@/lib/guvohnoma/tahrir-matn'
+import { birmaBir } from '@/lib/guvohnoma/takror'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { ismShakli, otaIsmi } from '@/lib/ism'
 import { isJins, jinsNomi } from '@/lib/shaxs'
@@ -25,7 +28,7 @@ import { azoTop } from '@/lib/yetakchi/azolar'
 import { ELON_MAX, ELON_TUGADI, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
 import { ijroKengashga, ijroNatija, ijroQaytar, ijroTop, ijroYozish } from '@/lib/yetakchi/ijro'
 import { IJRO_MATN, isNatija, NATIJA_MIN } from '@/lib/yetakchi/ijro-matn'
-import { type Farq, farqlar, sahifam, saytSaqla, saytTekshir } from '@/lib/yetakchi/malumot'
+import { type Farq, farqlar, sahifam, saytdaIsm, saytSaqla, saytTekshir, yaqinIsm } from '@/lib/yetakchi/malumot'
 import { type Joy, joyAlmashtir, joyTogri, ozgarishXabari, raqibMatni } from '@/lib/yetakchi/orin'
 import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
 import { jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
@@ -55,6 +58,7 @@ async function amal(tur: 'yetakchi-yozish' | 'yetakchi-tahrir', f: (y: Officer) 
   }
 }
 
+const KURS = KURSLAR.flatMap((k) => k.l)
 const RASM = ['image/jpeg', 'image/png', 'image/webp']
 const FAYL: Record<string, string> = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
 
@@ -244,22 +248,107 @@ function ismOl(fd: FormData, jins: string | null | undefined): { familiya: strin
 }
 const farq = (l: [string, string, string | null | undefined, string][]): Farq[] => l.filter(([, , a, b]) => bir(a ?? '') !== bir(b)).map(([k, t, a, b]) => ({ k, t, eski: a ?? '', yangi: b }))
 
-/** Guvohnomada yozilgan ma’lumot (ism yoki OTT): Kengash tasdig‘iga yuboriladi */
-export async function ismSora(fd: FormData): Promise<R> {
+/** Shakldagi yangi surat: tanlanmagan bo‘lsa — null */
+async function suratQoy(fd: FormData): Promise<number | null | R> {
+  const f = fd.get('surat')
+  if (!(f instanceof File) || !f.size) return null
+  const r = await suratOl(fd)
+  if (!('surat' in r)) return r
+  return (await (await db()).create({ collection: 'membership-photos', data: {}, file: { data: r.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: r.surat.length }, overrideAccess: true })).id
+}
+const suratOlib = async (id: number | null) => void (id && (await (await db()).delete({ collection: 'membership-photos', id, overrideAccess: true }).catch((e) => logError('surat', e))))
+
+/**
+ * Yetakchi guvohnomasidagi o‘z ma’lumotini o‘zi to‘g‘rilaydi, darhol kuchga kiradi. Ikki narsa Kengash qarori bilan qoladi:
+ * boshqa OTTga o‘tish va guvohnomani butunlay boshqa odam nomiga yozish — bular tuzatish emas, vakolat berish.
+ */
+export async function ozimSaqla(fd: FormData): Promise<R> {
   return amal('yetakchi-tahrir', async (y) => {
-    const i = ismOl(fd, y.gender)
+    const jins = satr(fd.get('jins'), 10) || y.gender
+    const i = ismOl(fd, jins)
     if ('ok' in i) return i
+    const course = satr(fd.get('kurs'), 80)
+    const major = toJoriyAlifbo(bir(satr(fd.get('talim'), 100)))
+    if (course && course !== y.course && !KURS.includes(course)) return xato('Kursni ro‘yxatdan tanlang.', 'kurs')
+    if (major && major !== y.major && !talimTogri(major)) return xato('Ta’lim yo‘nalishini lotin harflarida yozing.', 'talim')
+    const ism = [i.familiya, i.ism, i.ota].filter(Boolean).join(' ')
+    if (!yaqinIsm(y.name, ism)) return xato('Ism va familiya butunlay boshqa odamniki. Yetakchi almashgan bo‘lsa, yangi yetakchi saytda o‘zi ariza beradi. O‘zingizning ismingiz bo‘lsa, Kengashga yozing.', 'ism')
+    const l = farq([['lastName', 'Familiyasi', y.lastName, i.familiya], ['firstName', 'Ismi', y.firstName, i.ism], ['patronymic', 'Otasining ismi', y.patronymic, i.ota], ['course', 'Kursi', y.course, course], ['major', 'Ta’lim yo‘nalishi', y.major, major]])
+    const jinsi = isJins(jins) && jins !== y.gender ? jins : null
+    const photo = await suratQoy(fd)
+    if (photo && typeof photo === 'object') return photo
+    if (!l.length && !photo && !jinsi) return xato('Hech narsa o‘zgarmadi.')
+    // sessiyadagi yozuv suratini obyekt qilib beradi: raqamiga keltiriladi
+    const o = { ...y, photo: typeof y.photo === 'object' ? (y.photo?.id ?? null) : y.photo, tgChat: typeof y.tgChat === 'object' ? (y.tgChat?.id ?? null) : y.tgChat } as Officer
+    const r = await koordinatorTuzat(o, { ...Object.fromEntries(l.map((d) => [d.k, d.yangi])), ...(jinsi && { gender: jinsi }), ...(photo && { photo }) })
+    if (!r.ok) return (await suratOlib(photo), xato('Ma’lumot shu orada o‘zgardi. Sahifani yangilang.'))
+    const yozuv: Farq[] = [...l, ...(jinsi ? [{ k: 'gender', t: 'Jinsi', eski: jinsNomi(y.gender), yangi: jinsNomi(jinsi) }] : []), ...(photo ? [{ k: 'photo', t: 'Guvohnomadagi surat', eski: '', yangi: 'Yangi surat qo‘yildi' }] : [])]
+    await jurnal(y, o, 'yetakchi', yozuv, photo && typeof o.photo === 'number' ? o.photo : undefined)
+    if (ism !== y.name) await saytdaIsm(y, ism).catch((e) => logError('yetakchi-kabinet', e))
+    revalidatePath(KENGASH, 'page')
+    const guvohnoma = yozuv.some((d) => GUVOHNOMADA.includes(d.k))
+    if (guvohnoma && typeof o.tgChat === 'number') {
+      const chat = o.tgChat
+      after(async () => {
+        await guvohnomaOchir(chat, o.certNo!, 'yangilandi')
+        await guvohnomaYubor(o.id, 'Ma’lumotlaringiz yangilandi. Guvohnoma raqamingiz o‘zgarmadi.', 'rahbar')
+      })
+    }
+    return { ok: true, message: guvohnoma ? 'Saqlandi. Yangilangan guvohnomangiz Telegramga yuborildi.' : 'Saqlandi.' }
+  })
+}
+
+/** Boshqa oliy ta’lim tashkilotiga o‘tish: Kengash tasdig‘iga yuboriladi */
+export async function ottSora(fd: FormData): Promise<R> {
+  return amal('yetakchi-tahrir', async (y) => {
     const place = satr(fd.get('ott'), 200)
     if (!(await kengashOttlari()).includes(place)) return xato('Oliy ta’lim tashkilotini ro‘yxatdan tanlang.', 'ott')
-    const f = farq([['lastName', 'Familiyasi', y.lastName, i.familiya], ['firstName', 'Ismi', y.firstName, i.ism], ['patronymic', 'Otasining ismi', y.patronymic, i.ota], ['place', 'Oliy ta’lim tashkiloti', y.place, place]])
-    if (!f.length) return xato('Hech narsa o‘zgarmadi.')
-    return (await sorovOch(y, y, 'yetakchi', f, { note: satr(fd.get('izoh'), 500) })) ? { ok: true, message: 'So‘rov Kengashga yuborildi. Natijasi Telegramga keladi.' } : xato('Avvalgi so‘rovingiz hali ko‘rib chiqilmagan.')
+    if (place === y.place) return xato('Hech narsa o‘zgarmadi.')
+    return (await sorovOch(y, y, 'yetakchi', [{ k: 'place', t: 'Oliy ta’lim tashkiloti', eski: y.place, yangi: place }], { note: satr(fd.get('izoh'), 500) })) ? { ok: true, message: 'So‘rov Kengashga yuborildi. Natijasi Telegramga keladi.' } : xato('Avvalgi so‘rovingiz hali ko‘rib chiqilmagan.')
+  })
+}
+
+/* ---------- A’zolar ---------- */
+
+/**
+ * O‘z tashkiloti a’zosining guvohnomasidagi xatoni yetakchi tuzatadi: raqami va bosqichi o‘zgarmaydi, a’zoga nima o‘zgargani
+ * botda aytiladi, Kengash tarixda ko‘radi. O‘qish joyi bu yerda o‘zgarmaydi: a’zo boshqa tashkilotga o‘tib ketgan bo‘lar edi.
+ */
+export async function azoSaqla(id: number, korilgan: string, fd: FormData): Promise<R> {
+  return amal('yetakchi-tahrir', async (y) => {
+    if (!(await azoTop(y.place, id))) return xato('A’zo topilmadi.')
+    const k = (n: string, max = 60) => satr(fd.get(n), max)
+    const payload = await db()
+    const photo = await suratQoy(fd)
+    if (photo && typeof photo === 'object') return photo
+    let saqlandi = false
+    try {
+      return await birmaBir(async (): Promise<R> => {
+        const m = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true, disableErrors: true })
+        if (!m?.certNo || m.place !== y.place || m.updatedAt !== korilgan) return xato('Ma’lumot shu orada o‘zgargan. Sahifani yangilab, qaytadan tuzating.')
+        const eski = malumotOl(m)
+        const t = await tahrirTekshir({ ...eski, email: '', lastName: k('familiya'), firstName: k('ism'), patronymic: k('ota'), birthDate: k('tugilgan', 10), gender: k('jins', 10), citizenship: k('fuqarolik', 20) })
+        if ('xato' in t) return xato(t.xato)
+        const d = { ...t.data, email: eski.email, place: eski.place, region: eski.region, band: eski.band }
+        const boshqa = await boshqaGuvohnoma(payload, id, d)
+        if (boshqa) return xato(`Shu ism va tug‘ilgan sana bilan boshqa guvohnoma bor: ${boshqa.certNo}.`)
+        const l = await tahrirSaqla(payload, m, d)
+        if (photo) await payload.update({ collection: 'memberships', id, data: { photo }, overrideAccess: true })
+        if (!l.length && !photo) return xato('Hech narsa o‘zgarmadi.')
+        saqlandi = true
+        const surat = photo ? `Surat almashtirildi${typeof m.photo === 'number' ? ` (avvalgisi № ${m.photo})` : ''}` : ''
+        await payload.create({ collection: 'xodim-jurnali', data: { tur: 'memberships', yozuv: id, amal: 'Guvohnoma ma’lumotini yetakchi tuzatdi', izoh: [...l.map((o) => `${o.t}: ${o.eski || 'yo‘q'} → ${o.yangi || 'yo‘q'}`), surat].filter(Boolean).join('; ').slice(0, 500), kim: `Yetakchi: ${y.name}` }, overrideAccess: true }).catch((e) => logError('xodim-jurnali', e))
+        after(() => tahrirXabari(m, l, 'yetakchi', '', !!photo || l.some((o) => o.karta)))
+        return { ok: true, message: m.tgChat ? 'Saqlandi. Yangilangan guvohnoma a’zoning Telegramiga yuborildi.' : 'Saqlandi. A’zoning Telegrami ulanmagan, unga o‘zingiz xabar bering.' }
+      })
+    } finally {
+      if (!saqlandi) await suratOlib(photo as number | null)
+    }
   })
 }
 
 /* ---------- Koordinatorlar ---------- */
 
-const KURS = KURSLAR.flatMap((k) => k.l)
 const joyOl = (fd: FormData, eski: Lavozim): Joy => ({
   post: (satr(fd.get('tur'), 20) || eski) as Lavozim,
   direction: yonalishNomi(toJoriyAlifbo(bir(satr(fd.get('yonalish'), 60)))),

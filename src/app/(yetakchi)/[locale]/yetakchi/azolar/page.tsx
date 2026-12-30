@@ -47,7 +47,7 @@ export default async function Azolar(props: { params: Promise<{ locale: string }
                   <td>{a.raqam}</td>
                   <td><Bosqich t={a.bosqich} d={a.daraja} /></td>
                   <td>{a.sana}</td>
-                  <td>{a.yoziladi ? <Link className="yk-t is-oq is-kich" href={`${A}/xabarlar?azo=${a.id}`}>Yozish</Link> : <small>Telegrami ulanmagan</small>}</td>
+                  <td><span className="yk-amallar"><Link className="yk-t is-oq is-kich" href={`${A}/azolar/${a.id}`}>Tahrirlash</Link>{a.yoziladi ? <Link className="yk-t is-oq is-kich" href={`${A}/xabarlar?azo=${a.id}`}>Yozish</Link> : <small>Telegrami ulanmagan</small>}</span></td>
                 </tr>
               ))}
             </tbody>

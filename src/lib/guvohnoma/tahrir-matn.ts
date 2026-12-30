@@ -17,6 +17,9 @@ const MAYDON: [keyof TahrirMalumot, string, boolean][] = [
 type Manba = Partial<Record<keyof TahrirMalumot, string | null>>
 export const malumotOl = (m: Manba) => Object.fromEntries(MAYDON.map(([k]) => [k, m[k] ?? ''])) as TahrirMalumot
 
+/** Volontyor yozuvida elektron pochta va fuqarolik saqlanmaydi: ular taqqoslanmaydi */
+export const volMalumoti = (v: Manba) => ({ ...malumotOl(v), email: '', citizenship: '' })
+
 /** `karta` — guvohnomaning o‘zida yozilgan ma’lumot: o‘zgarsa, fayllar qayta yuboriladi */
 export function ozgarishlar(eski: Manba, yangi: Manba): Ozgarish[] {
   const [e, y] = [malumotOl(eski), malumotOl(yangi)]
@@ -33,9 +36,10 @@ export function shaxsFarqi(eski: Manba, yangi: Manba): string {
 }
 
 /** Kim to‘g‘rilagani: Kengash xodimi, a’zoning o‘zi yoki uning so‘rovi bo‘yicha Kengash */
-export type Kim = 'kengash' | 'ozi' | 'sorov'
+export type Kim = 'kengash' | 'yetakchi' | 'ozi' | 'sorov'
 const BOSH: Record<Kim, string> = {
   kengash: 'Guvohnomangizdagi ma’lumotlarda kamchilik bor edi, Kengash ularni to‘g‘riladi.',
+  yetakchi: 'Guvohnomangizdagi ma’lumotlarni oliy ta’lim tashkilotingizning yoshlar yetakchisi to‘g‘riladi.',
   ozi: 'Guvohnomangizdagi ma’lumotlar Siz kiritganingizdek yangilandi.',
   sorov: 'Ma’lumotni tuzatish so‘rovingiz qabul qilindi, guvohnomangiz yangilandi.',
 }

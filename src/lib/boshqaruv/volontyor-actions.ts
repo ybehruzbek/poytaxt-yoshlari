@@ -4,6 +4,9 @@
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana, nuqtali, sanaTogri } from '@/lib/guvohnoma/muddat'
+import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
+import { tahrirTekshir } from '@/lib/guvohnoma/tahrir'
+import { ozgarishlar, type TahrirMalumot, tahrirMatni, volMalumoti } from '@/lib/guvohnoma/tahrir-matn'
 import { birmaBir } from '@/lib/guvohnoma/takror'
 import { darajaXabari, volBekorXabari, volBer, VOL_TABRIK, volSora, volYubor, YOSH_XATOSI, yoshCheklovi } from '@/lib/guvohnoma/volontyor'
 import { isVolDaraja, jamiSoat, SOAT_MAX, volMuddat, yetishmaydi } from '@/lib/guvohnoma/volontyor-daraja'
@@ -12,6 +15,8 @@ import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { logError } from '@/lib/log-error'
 import { guruhKodi } from '@/lib/tgchat/guruh'
 import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
+
+import type { Volunteer } from '@/payload-types'
 
 import { after, revalidatePath } from './keyin'
 import { getPayloadClient, getUser } from './auth'
@@ -83,6 +88,43 @@ export async function volGuvohnoma(id: number, x: { level: string; direction: st
     return r
   } catch (e) {
     logError('volontyor-guvohnoma', e)
+    return XATO
+  }
+}
+
+/** Volontyorning shaxsiy ma’lumotidagi xatoni tuzatish: raqami, darajasi va soatlari o‘zgarmaydi. `asl` — xodim ko‘rib turgan ma’lumot */
+export async function volTahrir(id: number, asl: TahrirMalumot, yangi: TahrirMalumot, izoh: string): Promise<R> {
+  if (!(await xodim())) return ruxsat()
+  if (!isId(id) || !asl || !yangi || typeof izoh !== 'string' || izoh.length > 500) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  try {
+    const t = await tahrirTekshir({ ...yangi, email: '', citizenship: 'uz' }, true)
+    if ('xato' in t) return { ok: false, message: t.xato }
+    const d = volMalumoti(t.data)
+    const payload = await getPayloadClient()
+    const r = await birmaBir(async (): Promise<R> => {
+      const v = await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true, disableErrors: true })
+      if (!v?.certNo || v.status !== 'qabul' || guvohnomaHolati(v, bugunSana()) === 'bekor') return { ok: false, message: 'Guvohnoma topilmadi yoki bekor qilingan.' }
+      if (ozgarishlar(volMalumoti(asl), volMalumoti(v)).length) return { ok: false, message: 'Ma’lumot shu orada o‘zgargan. Sahifani yangilab, qaytadan tuzating.' }
+      const l = ozgarishlar(volMalumoti(v), d)
+      if (!l.length) return { ok: false, message: 'Hech narsa o‘zgarmadi.' }
+      if (d.birthDate > bugunSana()) return { ok: false, message: 'Tug‘ilgan sanani to‘g‘ri kiriting.' }
+      if (v.direction && (await yoshCheklovi(d.birthDate)).has(v.direction)) return { ok: false, message: YOSH_XATOSI }
+      const boshqa = (await payload.find({ collection: 'volunteers', where: { and: [{ id: { not_equals: id } }, { certNo: { exists: true } }, { birthDate: { equals: d.birthDate } }] }, limit: 0, depth: 0, pagination: false, overrideAccess: true })).docs.find((x) => birOdam(x, d) && guvohnomaHolati(x, bugunSana()) === 'haqiqiy')
+      if (boshqa) return { ok: false, message: `Shu ism va tug‘ilgan sana bilan boshqa volontyor guvohnomasi bor: ${boshqa.certNo}.` }
+      const y = await payload.update({ collection: 'volunteers', id, data: { ...(Object.fromEntries(l.map((o) => [o.k, d[o.k] || null])) as Partial<Volunteer>), name: [d.lastName, d.firstName, d.patronymic].join(' '), birthYear: Number(d.birthDate.slice(0, 4)) }, depth: 0, overrideAccess: true })
+      await qayd('volunteers', id, 'Guvohnoma ma’lumoti tuzatildi', l.map((o) => `${o.t}: ${o.eski || 'yo‘q'} → ${o.yangi || 'yo‘q'}`).join('; '))
+      const chat = typeof y.tgChat === 'number' ? y.tgChat : null
+      if (chat)
+        after(async () => {
+          await xabarBer(chat, tahrirMatni(l, y.certNo!, 'kengash', izoh.trim()))
+          if (l.some((o) => o.karta)) await volYubor(y, 'To‘g‘rilangan guvohnomangiz.', true)
+        })
+      return { ok: true, message: chat ? 'Guvohnoma tuzatildi, volontyorga yuborilmoqda' : 'Guvohnoma tuzatildi. Volontyorda Telegram yo‘q, unga o‘zingiz xabar bering' }
+    })
+    yangilash()
+    return r
+  } catch (e) {
+    logError('volontyor-tahrir', e)
     return XATO
   }
 }

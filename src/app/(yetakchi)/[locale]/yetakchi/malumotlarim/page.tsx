@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 
 import { Bosh } from '@/components/yetakchi/Qism'
 import { SahifamVaraqlari } from '@/components/yetakchi/SahifamVaraqlari'
-import { BiriktirishSorovi, IsmForma, SahifaForma } from '@/components/yetakchi/Tahrir'
+import { BiriktirishSorovi, OttForma, OzimForma, SahifaForma } from '@/components/yetakchi/Tahrir'
+import { KURSLAR } from '@/lib/guvohnoma/kengash-nomi'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { sahifam } from '@/lib/yetakchi/malumot'
@@ -40,10 +41,15 @@ export default async function Malumotlarim(props: { params: Promise<{ locale: st
         </section>
       )}
       <section className="yk-k">
-        <h2>Kengash tasdig‘i bilan o‘zgaradi</h2>
-        <p>Bu ma’lumotlar guvohnomada yozilgan. Tasdiqlangach, yangilangan guvohnoma Telegramga yuboriladi.</p>
+        <h2>Guvohnomadagi ma’lumotlaringiz</h2>
+        <p>Saqlansa, darhol kuchga kiradi: yangilangan guvohnomangiz Telegramga yuboriladi, raqami o‘zgarmaydi. Ismingiz saytda ham yangilanadi.</p>
+        <OzimForma key={y.updatedAt} m={{ f: y.lastName, i: y.firstName, o: y.patronymic ?? '', jins: y.gender ?? '', kurs: y.course ?? '', talim: y.major ?? '' }} kurslar={KURSLAR} />
+      </section>
+      <section className="yk-k">
+        <h2>Boshqa oliy ta’lim tashkilotiga o‘tish</h2>
+        <p>Bu o‘zgarish Kengash tasdig‘i bilan kuchga kiradi. Saylangan sanani ham Kengash belgilaydi.</p>
         {javob && !kut && <p className={javob.status === 'qabul' ? 'yk-ok' : 'yk-xato'}>{javob.status === 'qabul' ? 'Oxirgi so‘rovingiz tasdiqlangan.' : `Oxirgi so‘rovingiz rad etilgan. Sababi: ${javob.answer ?? ''}`}</p>}
-        {kut ? <p className="yk-kut">So‘rovingiz Kengashda ko‘rib chiqilmoqda.</p> : <IsmForma key={y.updatedAt} f={y.lastName} i={y.firstName} o={y.patronymic ?? ''} ott={y.place} ottlar={ottlar} />}
+        {kut ? <p className="yk-kut">So‘rovingiz Kengashda ko‘rib chiqilmoqda.</p> : <OttForma key={y.place} ott={y.place} ottlar={ottlar} />}
       </section>
     </>
   )

@@ -13,6 +13,7 @@ import { vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { xato } from '../amal'
 import { Icon } from '../Icon'
 import { Karta } from './Karta'
+import { RahbarTahrir } from './RahbarTahrir'
 
 type P = { id: number; status: string; r: Rahbar; isAdmin: boolean; say: (t: string, bad?: boolean) => void; copy: (v: string) => void; /** qaror qabul qilindi: yozuv ochiq varaqdan ketsa, keyingisi ochiladi */
   tugadi: (status: string, xabar: string) => void }
@@ -27,6 +28,7 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, tugadi }: P) {
   const [sana, setSana] = useState(r.sana)
   const [muddat, setMuddat] = useState(r.muddat)
   const [sora, setSora] = useState(false)
+  const [tahrir, setTahrir] = useState(false)
   const [sabab, setSabab] = useState('')
   const [matn, setMatn] = useState('')
   const radSababi = (sabab === BOSHQA ? matn : sabab).replace(/\s+/g, ' ').trim()
@@ -162,7 +164,9 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, tugadi }: P) {
 
       {berilgan && <Karta tur="rahbar" id={id} v={r.raqam!} bekor={r.bekor} />}
 
-      {!berilgan && isAdmin && !r.tosiq && (
+      {tahrir && r.tahrir && <RahbarTahrir key={r.tahrir.korilgan} id={id} raqam={r.raqam} t={r.tahrir} say={say} yop={() => setTahrir(false)} />}
+
+      {!tahrir && !berilgan && isAdmin && !r.tosiq && (
         <div className="ix__guv-sana">
           <label>
             {r.sanaNomi}
@@ -182,7 +186,7 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, tugadi }: P) {
         </div>
       )}
 
-      <div className="ix__guv-amal">
+      {!tahrir && <div className="ix__guv-amal">
         {!berilgan && isAdmin && (
           <>
             {!r.tosiq && <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(() => tasdiqla(id, sana, muddat, r.birlik), (m) => tugadi('qabul', m))}>
@@ -225,7 +229,13 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, tugadi }: P) {
               ))}
           </>
         )}
-      </div>
+        {r.tahrir && (
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => (setSora(false), setTahrir(true))}>
+            <Icon name="pen" size={16} />
+            Ma’lumotlarni tuzatish
+          </button>
+        )}
+      </div>}
       {!berilgan && isAdmin && status !== 'rad' && sora && (
         <div className="ix__tasdiq">
           <p>{sabab === YETAKCHI_EMAS ? 'Arizachiga botda shunday javob boradi: u yoshlar yetakchisi emas, shu sababli yetakchi guvohnomasi berilmaydi. U faoliyat turini botning o‘zida tanlaydi va arizasi yetakchisining kabinetiga o‘tadi.' : 'Rad etish sababi arizachiga yuboriladi.'}</p>

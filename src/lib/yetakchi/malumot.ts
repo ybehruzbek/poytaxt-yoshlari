@@ -40,6 +40,14 @@ export async function ottYozuvi(place: string): Promise<Ott | null> {
   return (await (await db()).find({ collection: 'otts', locale: 'uz', where: { otm: { equals: place } }, limit: 1, depth: 1, pagination: false, overrideAccess: true })).docs[0] ?? null
 }
 
+/** Saytda shu odam yetakchi bo‘lib turgan bo‘lsa, ismi u yerda ham to‘g‘rilanadi. Surati va boshqa ma’lumoti o‘zgarmaydi */
+export async function saytdaIsm(o: Officer, ism: string): Promise<void> {
+  const ott = await ottYozuvi(o.place)
+  if (!ott || !birIsm(ott.leader?.name ?? '', o.name)) return
+  const img = ott.leader?.img
+  await (await db()).update({ collection: 'otts', id: ott.id, locale: 'uz', data: { leader: { ...ott.leader, img: img && typeof img === 'object' ? img.id : img, name: ism } }, overrideAccess: true })
+}
+
 export type Sahifa = { ottId: number; ozimniki: boolean; ism: string; slug: string; surat: string; m: SaytMalumot } | null
 /** Saytdagi sahifa boshqa shaxs nomida bo‘lsa (avvalgi yetakchi), uni o‘zgartirib bo‘lmaydi: avval Kengash biriktiradi */
 export async function sahifam(y: Officer): Promise<Sahifa> {

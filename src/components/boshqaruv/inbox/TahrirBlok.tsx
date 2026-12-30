@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useId, useState, useTransition } from 'react'
 
 import { arizaTahrir, guvohnomaTahrir } from '@/lib/boshqaruv/tahrir-actions'
+import { volTahrir } from '@/lib/boshqaruv/volontyor-actions'
 import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
 import { ozgarishlar, type TahrirMalumot, tahrirMatni } from '@/lib/guvohnoma/tahrir-matn'
 import { ismShakli, otaIsmi } from '@/lib/ism'
@@ -13,10 +14,10 @@ import { BAND, isJins, JINS, XORIJ } from '@/lib/shaxs'
 import { xato } from '../amal'
 import { Icon } from '../Icon'
 
-type P = { /** guvohnomasi hali berilmagan ariza: a’zoga xabar bormaydi */ ariza?: boolean; id: number; raqam: string; asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; say: (t: string, bad?: boolean) => void; yop: () => void }
+type P = { /** guvohnomasi hali berilmagan ariza: a’zoga xabar bormaydi */ ariza?: boolean; /** volontyor guvohnomasi: pochta va fuqarolik saqlanmaydi */ vol?: boolean; id: number; raqam: string; asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; say: (t: string, bad?: boolean) => void; yop: () => void }
 
 /** Guvohnomadagi xatoni tuzatish: saqlashdan oldin nima o‘zgarishi va a’zoga boradigan xabar ko‘rinadi */
-export function TahrirBlok({ ariza, id, raqam, asl, ottlar, say, yop }: P) {
+export function TahrirBlok({ ariza, vol, id, raqam, asl, ottlar, say, yop }: P) {
   const router = useRouter()
   const uid = useId()
   const [x, setX] = useState(asl)
@@ -31,7 +32,7 @@ export function TahrirBlok({ ariza, id, raqam, asl, ottlar, say, yop }: P) {
 
   const saqla = () =>
     start(async () => {
-      const r = await (ariza ? arizaTahrir(id, asl, toza) : guvohnomaTahrir(id, asl, toza, izoh)).catch(xato)
+      const r = await (ariza ? arizaTahrir(id, asl, toza) : vol ? volTahrir(id, asl, toza, izoh) : guvohnomaTahrir(id, asl, toza, izoh)).catch(xato)
       say(r.message, !r.ok)
       if (!r.ok) return
       yop()
@@ -79,7 +80,7 @@ export function TahrirBlok({ ariza, id, raqam, asl, ottlar, say, yop }: P) {
       </p>
       <div className="f-row">
         {matn('birthDate', 'Tug‘ilgan sanasi', { type: 'date' })}
-        {tanlov('citizenship', 'Fuqaroligi', FUQAROLIK)}
+        {!vol && tanlov('citizenship', 'Fuqaroligi', FUQAROLIK)}
       </div>
       <div className="f-row">
         {tanlov('band', 'O‘qishi yoki ishi', BAND)}
@@ -91,23 +92,23 @@ export function TahrirBlok({ ariza, id, raqam, asl, ottlar, say, yop }: P) {
           <option key={o} value={o} />
         ))}
       </datalist>
-      {matn('email', 'Elektron pochtasi', { type: 'email', max: 160 })}
+      {!vol && matn('email', 'Elektron pochtasi', { type: 'email', max: 160 })}
       {!ariza && <div className="f">
         <label className="lbl" htmlFor={`${uid}-izoh`}>
-          A’zoga izoh (ixtiyoriy)
+          {vol ? 'Volontyorga izoh (ixtiyoriy)' : 'A’zoga izoh (ixtiyoriy)'}
         </label>
         <textarea id={`${uid}-izoh`} className="inp" rows={2} maxLength={500} value={izoh} onChange={(e) => setIzoh(e.target.value)} placeholder="Masalan: otangizning ismi to‘liq yozilmagan edi." />
       </div>}
       {!ariza && l.length > 0 && (
         <details className="ix__tahrir-xabar" open>
-          <summary>A’zoga botda shunday xabar boradi</summary>
+          <summary>{vol ? 'Volontyorga' : 'A’zoga'} botda shunday xabar boradi</summary>
           <p>{tahrirMatni(l, raqam, 'kengash', izoh.trim())}</p>
         </details>
       )}
       <div className="ix__guv-amal">
         <button type="button" className="btn btn-primary btn-sm" disabled={pending || !l.length || !!ota.xato} onClick={saqla}>
           <Icon name="check" size={16} />
-          {pending ? 'Saqlanmoqda…' : l.length ? (ariza ? 'Saqlash' : 'Saqlash va a’zoga yuborish') : 'Hali hech narsa o‘zgarmadi'}
+          {pending ? 'Saqlanmoqda…' : l.length ? (ariza ? 'Saqlash' : `Saqlash va ${vol ? 'volontyorga' : 'a’zoga'} yuborish`) : 'Hali hech narsa o‘zgarmadi'}
         </button>
         <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={yop}>
           Bekor qilish

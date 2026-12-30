@@ -11,16 +11,19 @@ import { yutuqIzohi, yutuqTuriNomi } from '@/lib/kabinet/yutuq-turi'
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { oxshashOttlar } from '@/lib/joy-nomi'
 import { DAVO } from '@/lib/tgchat/faoliyat'
-import { malumotOl, type TahrirMalumot } from '@/lib/guvohnoma/tahrir-matn'
+import { malumotOl, type TahrirMalumot, volMalumoti } from '@/lib/guvohnoma/tahrir-matn'
 import { JOYI_TOGRI, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
 import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
-import { amaldagi, amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
+import { amaldagi, amaldagiYetakchi, kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { getOtts } from '@/lib/cms/biz'
-import { isBand, isJins, jinsNomi } from '@/lib/shaxs'
+import { isBand, isJins, bandNomi, jinsNomi } from '@/lib/shaxs'
 import { qidiruvMatni, telefonKorinish } from '@/lib/telefon'
 import { type IjroBlokM, ijroMalumoti } from './ijro'
 import { bandTosigi } from '@/lib/yetakchi/orin'
+import { ottFakultetlari } from '@/lib/yetakchi/tuzatish'
+import { rahbarMalumoti } from '@/lib/guvohnoma/rahbar-tahrir'
+import type { RahbarTahrirM } from '@/components/boshqaruv/inbox/RahbarTahrir'
 import type { Achievement, Appeal, AppealFile, LevelRequest, TgChat, Membership, MembershipPhoto, Officer, TextError, Volunteer } from '@/payload-types'
 
 import { getPayloadClient } from './auth'
@@ -91,6 +94,7 @@ export type Rahbar = {
   muddat: string
   kabinet: { berilgan: string | null; ozi: boolean } | null // amaldagi yetakchi (faqat administratorga)
   ogoh: string[]
+  tahrir: RahbarTahrirM | null // administrator ma’lumotni tuzata oladi
 }
 /** Avval guvohnoma olgan bo‘lishi mumkin bo‘lgan odamning arizasi: ikkala yozuvni solishtirish */
 /** `yolgiz` — o‘xshash a’zo yo‘q, faqat ariza ma’lumoti tekshiriladi */
@@ -99,7 +103,7 @@ export type TakrorArizasi = { sabab: string; yolgiz: boolean; tuzatish: boolean;
 export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { name: string; url: string }[]; sabab: string }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
 /** Volontyor guvohnomasi: `kam` — yetishmayotgan ma’lumotlar, `raqam` bo‘lmasa hali berilmagan */
-export type VolGuvohnoma = { kam: string[]; raqam: string; holat: Holat | null; level: VolDaraja; direction: string; team: string; yonalishlar: string[]; soatlar: Soat[]; berilgan: string; muddat: string; sahifa: string; tekshiruv: string; bugun: string }
+export type VolGuvohnoma = { /** guvohnomasi bor va bekor qilinmagan: shaxsiy ma’lumoti tuzatiladi */ tahrir: { asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[] } | null; kam: string[]; raqam: string; holat: Holat | null; level: VolDaraja; direction: string; team: string; yonalishlar: string[]; soatlar: Soat[]; berilgan: string; muddat: string; sahifa: string; tekshiruv: string; bugun: string }
 export type Guvohnoma = { malumot: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string; tekshiruv: string; surat: string | null }
 
 const SEARCH: Record<InboxSlug, string[]> = {
@@ -247,7 +251,9 @@ function takrorTayyorla(e: Membership | null, y: Membership): Omit<TakrorArizasi
     tuzatish: y.checkReason === TUZATISH,
     raqam: e?.certNo ?? '',
     amalda,
-    qatorlar: [q('Ism', (m) => m.name), q('Tug‘ilgan sana', (m) => nuqtali(m.birthDate)), q('Telefon', (m) => telefonKorinish(m.phone)), q('Pochta', (m) => m.email), q('O‘qish yoki ish joyi', (m) => m.place), { t: 'Telegram', eski: tg(e), yangi: tg(y) }],
+    qatorlar: [q('Ism', (m) => m.name), q('Tug‘ilgan sana', (m) => nuqtali(m.birthDate)), q('Telefon', (m) => telefonKorinish(m.phone)), q('Pochta', (m) => m.email), q('O‘qish yoki ish joyi', (m) => m.place),
+      // kamroq o‘zgaradigan maydonlar faqat farq qilganda chiqadi: tasdiqlanadigan hech bir o‘zgarish ko‘rinmay qolmaydi
+      ...[q('Jinsi', (m) => jinsNomi(m.gender)), q('Fuqaroligi', (m) => FUQAROLIK.find((f) => f.v === m.citizenship)?.t), q('O‘qishi yoki ishi', (m) => bandNomi(m.band ?? '')), q('Hududi', (m) => m.region)].filter((x) => e && x.eski !== x.yangi), { t: 'Telegram', eski: tg(e), yangi: tg(y) }],
     suratEski: surat(e),
     suratYangi: surat(y.checkReason === TUZATISH ? e : y),
   }
@@ -377,6 +383,10 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         muddat: vakolatOxiri(o.appointedAt),
         kabinet: isAdmin && amaldagi(o) ? { berilgan: o.kabinetAt ? nuqtali(bugunSana(new Date(o.kabinetAt))) : null, ozi: !!o.kabinetOzi } : null,
         ogoh,
+        tahrir:
+          isAdmin && (o.certNo ? o.status === 'qabul' && guvohnomaHolati(o, bugunSana()) === 'haqiqiy' : ochiq)
+            ? { korilgan: o.updatedAt, asl: rahbarMalumoti(o), ottlar: await kengashOttlari(), fakultetlar: await ottFakultetlari(o.place) }
+            : null,
       },
     }
   }
@@ -439,6 +449,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       volGuvohnoma:
         v.status === 'qabul' || v.certNo
           ? {
+              tahrir: v.certNo && v.status === 'qabul' && guvohnomaHolati(v, bugunSana()) !== 'bekor' ? { asl: volMalumoti(v), ottlar: await ottlarRoyxati() } : null,
               kam: v.certNo ? [] : yetishmaydi(v),
               raqam: v.certNo ?? '',
               holat: v.certNo ? guvohnomaHolati(v, bugunSana()) : null,

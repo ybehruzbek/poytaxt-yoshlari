@@ -17,7 +17,7 @@ import { ISM, ismJoriy } from './surat'
 import { type Kim, malumotOl, type Ozgarish, ozgarishlar, tahrirMatni, type TahrirMalumot } from './tahrir-matn'
 
 /** Xodim yoki a’zo tuzatgan ma’lumot arizadagi qoidalar bilan tekshiriladi va bitta shaklga keltiriladi */
-export async function tahrirTekshir(x: TahrirMalumot): Promise<{ data: TahrirMalumot; royxatsiz: boolean } | { xato: string }> {
+export async function tahrirTekshir(x: TahrirMalumot, /** a’zolikdagi yosh chegarasi volontyorga tegishli emas */ yoshsiz = false): Promise<{ data: TahrirMalumot; royxatsiz: boolean } | { xato: string }> {
   const s = Object.fromEntries(Object.entries(malumotOl(x)).map(([k, v]) => [k, String(v).trim().replace(/\s+/g, ' ')])) as TahrirMalumot
   const [lastName, firstName] = [s.lastName, s.firstName].map((v) => ismShakli(ismJoriy(v)))
   if (!ISM.test(lastName)) return { xato: 'Familiyani lotin yozuvida kiriting.' }
@@ -28,7 +28,7 @@ export async function tahrirTekshir(x: TahrirMalumot): Promise<{ data: TahrirMal
   if (ota.xato || !ISM.test(s.patronymic) || !ISM.test(ota.nom)) return { xato: ota.xato ?? 'Otasining ismini lotin yozuvida kiriting.' }
   if (!sanaTogri(s.birthDate)) return { xato: 'Tug‘ilgan sanani to‘liq kiriting.' }
   const yosh = yoshXatosi(s.birthDate, bugunSana())
-  if (yosh) return { xato: yosh }
+  if (yosh && !yoshsiz) return { xato: yosh }
   if (!FUQAROLIK.some((f) => f.v === s.citizenship)) return { xato: 'Fuqaroligini tanlang.' }
   if (s.email && (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.email) || s.email.length > 160)) return { xato: 'Elektron pochta manzilini to‘g‘ri kiriting.' }
   if (!isBand(s.band)) return { xato: 'O‘qishi yoki ishlashini tanlang.' }

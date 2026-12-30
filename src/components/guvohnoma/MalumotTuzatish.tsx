@@ -11,7 +11,7 @@ import { NET_ERR, safeCall } from '@/lib/net'
 import { ismNamuna, OTA_IZOH } from '@/lib/ism'
 import { type Jins, JINS } from '@/lib/shaxs'
 
-/** `kabinet` — shaxsiy kabinetda: egasi hozirgina kirgan, Telegram qayta so‘ralmaydi. A’zo guvohnomasidagi xatoni o‘zi tuzatadi: o‘qish joyi va pochta darhol, ism va sana Kengash tasdig‘idan keyin o‘zgaradi */
+/** `kabinet` — shaxsiy kabinetda: egasi hozirgina kirgan, Telegram qayta so‘ralmaydi. A’zo o‘zgarishni tasdiqqa yuboradi, u faqat Kengash tasdiqlagandan keyin kuchga kiradi */
 export function MalumotTuzatish({ token, m, ottlar, kabinet }: { token: string; m: TahrirMalumot; ottlar: Hudud[]; kabinet?: boolean }) {
   const [tasdiq, setTasdiq] = useState(!kabinet)
   const [ochiq, setOchiq] = useState(false)
@@ -52,13 +52,12 @@ export function MalumotTuzatish({ token, m, ottlar, kabinet }: { token: string; 
           const r = await safeCall(() => malumotTuzat(token, fd), { ok: false, message: NET_ERR }, fd)
           if ('tasdiq' in r) setTasdiq(true) // kabinetga kirganiga 10 daqiqadan oshgan
           if (!r.ok) return setXato(r.message)
-          if ('yangilandi' in r && r.yangilandi) return window.location.reload()
           setTayyor(r.message)
         })
       }}
     >
       <p className="az-form-title">Ma’lumotni tuzatish</p>
-      <p className="az-izoh">O‘qish yoki ish joyi va elektron pochta darhol yangilanadi. Ism, tug‘ilgan sana va jins Kengash tasdig‘idan keyin o‘zgaradi. Guvohnoma raqami saqlanadi.</p>
+      <p className="az-izoh">Kerakli ma’lumotni to‘g‘rilab, tasdiqqa yuboring. O‘zgarish Kengash tasdiqlagandan keyin kuchga kiradi va yangilangan guvohnomangiz Telegramga keladi. Guvohnoma raqami saqlanadi.</p>
       {ism(0, 'lastName', 'Familiyasi')}
       <div className="az-row">
         {ism(1, 'firstName', 'Ismi')}
@@ -101,7 +100,7 @@ export function MalumotTuzatish({ token, m, ottlar, kabinet }: { token: string; 
         </p>
       )}
       <button type="submit" className="btn btn-primary" disabled={pending}>
-        {pending ? 'Yuborilmoqda…' : 'Saqlash'}
+        {pending ? 'Yuborilmoqda…' : 'Tasdiqqa yuborish'}
         <span className="ic">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />

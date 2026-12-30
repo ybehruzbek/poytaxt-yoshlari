@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { type FormEvent, type ReactNode, useState, useTransition } from 'react'
 
-import { arizaJoyiSaqla, ismSora, koordinatorChiqar, koordinatorSaqla, sahifaSaqla, sahifaSora } from '@/app/(yetakchi)/amallar'
+import { arizaJoyiSaqla, azoSaqla, koordinatorChiqar, koordinatorSaqla, ottSora, ozimSaqla, sahifaSaqla, sahifaSora } from '@/app/(yetakchi)/amallar'
 import { muallifQil } from '@/app/(yetakchi)/material-amallar'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { JINS } from '@/lib/shaxs'
@@ -94,20 +94,79 @@ const Ism = ({ f, i, o }: { f: string; i: string; o: string }) => (
   </>
 )
 
-/** Guvohnomada yozilgan ma’lumot: Kengash tasdig‘i bilan */
-export function IsmForma({ f, i, o, ott, ottlar }: { f: string; i: string; o: string; ott: string; ottlar: string[] }) {
+type Kurslar = { t: string; l: string[] }[]
+const Kurs = ({ joriy, kurslar }: { joriy: string; kurslar: Kurslar }) => (
+  <M t="Kursi">
+    <select name="kurs" defaultValue={joriy}>
+      <option value="">Ko‘rsatilmagan</option>
+      {joriy && !kurslar.some((g) => g.l.includes(joriy)) && <option>{joriy}</option>}
+      {kurslar.map((g) => <optgroup key={g.t} label={g.t}>{g.l.map((x) => <option key={x}>{x}</option>)}</optgroup>)}
+    </select>
+  </M>
+)
+const Jins = ({ joriy }: { joriy: string }) => (
+  <M t="Jinsi">
+    <select name="jins" defaultValue={joriy}>
+      {!joriy && <option value="">Ko‘rsatilmagan</option>}
+      {JINS.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}
+    </select>
+  </M>
+)
+const Surat = () => <M t="Guvohnomadagi surat" izoh="O‘zgartirmasangiz, hozirgisi qoladi. Oq fonda, yuzi aniq ko‘ringan surat."><input name="surat" type="file" accept="image/jpeg,image/png,image/webp" /></M>
+const Oxir = ({ pending, xabar, t = 'Saqlash' }: { pending: boolean; xabar: ReactNode; t?: string }) => (
+  <div className="is-keng yk-oxir">
+    <button type="submit" className="yk-t" disabled={pending}>{pending ? 'Bajarilmoqda…' : t}</button>
+    {xabar}
+  </div>
+)
+
+/** Yetakchining guvohnomasidagi o‘z ma’lumoti: darhol yangilanadi */
+export function OzimForma({ m, kurslar }: { m: { f: string; i: string; o: string; jins: string; kurs: string; talim: string }; kurslar: Kurslar }) {
   const { pending, bajar, xabar } = useAmal()
   return (
-    <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => ismSora(fd)))}>
-      <Ism f={f} i={i} o={o} />
+    <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => ozimSaqla(fd), undefined, fd))}>
+      <Ism f={m.f} i={m.i} o={m.o} />
+      <Jins joriy={m.jins} />
+      <Kurs joriy={m.kurs} kurslar={kurslar} />
+      <M t="Ta’lim yo‘nalishi"><input name="talim" defaultValue={m.talim} maxLength={100} /></M>
+      <Surat />
+      <Oxir pending={pending} xabar={xabar} />
+    </form>
+  )
+}
+
+/** Boshqa OTTga o‘tish: Kengash tasdig‘i bilan */
+export function OttForma({ ott, ottlar }: { ott: string; ottlar: string[] }) {
+  const { pending, bajar, xabar } = useAmal()
+  return (
+    <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => ottSora(fd)))}>
       <M t="Oliy ta’lim tashkiloti">
         <select name="ott" defaultValue={ott}>{[...new Set([ott, ...ottlar])].map((x) => <option key={x}>{x}</option>)}</select>
       </M>
       <M t="Izoh (ixtiyoriy)" keng><textarea name="izoh" rows={2} maxLength={500} placeholder="Nima sababdan o‘zgarganini yozing" /></M>
-      <div className="is-keng yk-oxir">
-        <button type="submit" className="yk-t" disabled={pending}>{pending ? 'Yuborilmoqda…' : 'Tasdiqqa yuborish'}</button>
-        {xabar}
-      </div>
+      <Oxir pending={pending} xabar={xabar} t="Tasdiqqa yuborish" />
+    </form>
+  )
+}
+
+export type AzoT = { id: number; korilgan: string; f: string; i: string; o: string; jins: string; tugilgan: string; fuqarolik: string }
+/** A’zoning guvohnomasidagi ma’lumot: raqami, bosqichi va o‘qish joyi o‘zgarmaydi */
+export function AzoForma({ m, fuqaroliklar }: { m: AzoT; fuqaroliklar: readonly { v: string; t: string }[] }) {
+  const { pending, bajar, xabar } = useAmal()
+  return (
+    <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => azoSaqla(m.id, m.korilgan, fd), undefined, fd))}>
+      <Ism f={m.f} i={m.i} o={m.o} />
+      <Jins joriy={m.jins} />
+      <M t="Tug‘ilgan sanasi"><input name="tugilgan" type="date" defaultValue={m.tugilgan} required /></M>
+      <M t="Fuqaroligi">
+        <select name="fuqarolik" defaultValue={m.fuqarolik} required>
+          {!m.fuqarolik && <option value="">Tanlang</option>}
+          {fuqaroliklar.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}
+        </select>
+      </M>
+      <Surat />
+      <p className="is-keng yk-izoh">Saqlansa, darhol kuchga kiradi: a’zoga nima o‘zgargani va yangilangan guvohnomasi botda yuboriladi. Raqami o‘zgarmaydi.</p>
+      <Oxir pending={pending} xabar={xabar} />
     </form>
   )
 }
@@ -223,24 +282,13 @@ export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k:
       )}
       {o === 'tahrir' && (
         <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => koordinatorSaqla(k.id, fd), () => setO(''), fd))}>
-          <M t="Kursi">
-            <select name="kurs" defaultValue={k.kurs}>
-              <option value="">Ko‘rsatilmagan</option>
-              {k.kurs && !kurslar.some((g) => g.l.includes(k.kurs)) && <option>{k.kurs}</option>}
-              {kurslar.map((g) => <optgroup key={g.t} label={g.t}>{g.l.map((x) => <option key={x}>{x}</option>)}</optgroup>)}
-            </select>
-          </M>
+          <Kurs joriy={k.kurs} kurslar={kurslar} />
           <M t="Ta’lim yo‘nalishi"><input name="talim" defaultValue={k.talim} maxLength={100} /></M>
           <Ism f={k.familiya} i={k.ismi} o={k.otasi} />
           <Joy j={{ post: k.post, ott: k.ott, yonalish: k.yonalish, fakultet: k.fakultet }} yonalishlar={yonalishlar} fakultetlar={fakultetlar} />
-          <M t="Jinsi">
-            <select name="jins" defaultValue={k.jins}>
-              {!k.jins && <option value="">Ko‘rsatilmagan</option>}
-              {JINS.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}
-            </select>
-          </M>
+          <Jins joriy={k.jins} />
           <M t="Saylangan sana" izoh="Amal qilish muddati shu sanadan qayta hisoblanadi."><input name="saylangan" type="date" defaultValue={k.saylangan} required /></M>
-          <M t="Guvohnomadagi surat" izoh="O‘zgartirmasangiz, hozirgisi qoladi. Oq fonda, yuzi aniq ko‘ringan surat."><input name="surat" type="file" accept="image/jpeg,image/png,image/webp" /></M>
+          <Surat />
           <p className="is-keng yk-izoh">Saqlansa, darhol kuchga kiradi. Guvohnomadagi ma’lumot o‘zgarsa, shu raqam ({k.raqam}) bilan yangi guvohnoma shakllanadi va koordinatorning Telegramiga o‘zi boradi. Faoliyat turi o‘zgarsa, guvohnoma raqami ham yangilanadi.</p>
           <div className="is-keng yk-oxir">
             <button type="submit" className="yk-t" disabled={pending}>{pending ? 'Saqlanmoqda…' : 'Saqlash'}</button>

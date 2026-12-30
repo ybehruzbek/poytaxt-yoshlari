@@ -7,7 +7,7 @@ import { getPayload } from 'payload'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
-import { boshqaGuvohnoma, tahrirSaqla, tahrirTekshir, tahrirXabari } from '@/lib/guvohnoma/tahrir'
+import { boshqaGuvohnoma, tahrirTekshir } from '@/lib/guvohnoma/tahrir'
 import { malumotOl, ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { birmaBir, TUZATISH } from '@/lib/guvohnoma/takror'
 import { joyOqi } from '@/lib/joy'
@@ -18,12 +18,10 @@ import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
-type R = { ok: boolean; message: string; yangilandi?: boolean; tasdiq?: boolean }
-/** Shu ma’lumotlarni a’zo o‘zi almashtiradi; qolganlari (ism, sana, jins, fuqarolik) Kengash tasdig‘idan keyin o‘zgaradi */
-const ERKIN = new Set(['band', 'region', 'place', 'email'])
+type R = { ok: boolean; message: string; tasdiq?: boolean }
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v : '')
 
-/** A’zo o‘z sahifasidan guvohnomadagi xatoni tuzatadi. Guvohnoma bog‘langan Telegram hisobi tasdiqlanadi, raqami o‘zgarmaydi */
+/** A’zo o‘z ma’lumotini tuzatishga yuboradi: har qanday o‘zgarish faqat administrator tasdiqlagandan keyin kuchga kiradi. Guvohnoma bog‘langan Telegram hisobi tasdiqlanadi, raqami o‘zgarmaydi */
 export async function malumotTuzat(token: string, fd: FormData): Promise<R> {
   if (typeof token !== 'string') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   if (rateLimited(clientIp(await headers()), 'kalit')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
@@ -41,10 +39,10 @@ export async function malumotTuzat(token: string, fd: FormData): Promise<R> {
   // Kengash hali ko‘rmagan so‘rov bo‘lsa, yangisi uning ustiga yoziladi: bu safar tegilmagan maydonlardagi tuzatish yo‘qolmaydi
   const oldingi = (await (await getPayload({ config })).find({ collection: 'memberships', where: { and: [{ dupOf: { equals: h.m.id } }, { status: { equals: 'tekshir' } }, { checkReason: { equals: TUZATISH } }, { certNo: { exists: false } }] }, sort: '-createdAt', limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
   const kutgan = oldingi ? malumotOl(oldingi) : asl
-  const t = await tahrirTekshir({ ...asl, ...Object.fromEntries(['lastName', 'firstName', 'patronymic', 'birthDate', 'gender'].map((k) => {
+  const t = await tahrirTekshir({ ...kutgan, ...Object.fromEntries(['lastName', 'firstName', 'patronymic', 'birthDate', 'gender'].map((k) => {
     const y = str(fd.get(k))
     return [k, y === (asl as Record<string, string>)[k] ? (kutgan as Record<string, string>)[k] : y]
-  })), email: str(fd.get('email')).trim() || asl.email, ...(joy ? { ...joy.joy, region: joy.joy.region ?? '' } : {}) })
+  })), email: str(fd.get('email')).trim() || kutgan.email, ...(joy ? { ...joy.joy, region: joy.joy.region ?? '' } : {}) })
   if ('xato' in t) return { ok: false, message: t.xato }
   if (!ozgarishlar(asl, t.data).length) return { ok: false, message: 'Hech narsa o‘zgarmadi.' }
 
@@ -55,12 +53,7 @@ export async function malumotTuzat(token: string, fd: FormData): Promise<R> {
     return await birmaBir(async (): Promise<R> => {
       const m = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true })
       if (guvohnomaHolati(m, bugunSana()) !== 'haqiqiy' || m.tgChat !== tg.chat.id) return { ok: false, message: 'Guvohnoma topilmadi yoki amal qilmaydi.' }
-      const l = ozgarishlar(m, t.data)
-      if (l.every((o) => ERKIN.has(o.k)) && !(joy && t.royxatsiz)) {
-        await tahrirSaqla(payload, m, t.data)
-        after(() => tahrirXabari(m, l, 'ozi'))
-        return { ok: true, yangilandi: true, message: 'Ma’lumotlaringiz yangilandi. Nima o‘zgargani Telegramingizga yuborildi.' }
-      }
+      if (!ozgarishlar(m, t.data).length) return { ok: false, message: 'Hech narsa o‘zgarmadi.' }
       // boshqa a’zo bilan mos kelsa ham arizachiga aytilmaydi, xodim sababini ko‘radi
       const boshqa = await boshqaGuvohnoma(payload, id, t.data)
       // avvalgi ko‘rilmagan so‘rov yangisi bilan almashadi

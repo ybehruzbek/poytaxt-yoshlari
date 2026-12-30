@@ -12,6 +12,7 @@ import { jamiSoat, VOL_DARAJA } from '@/lib/guvohnoma/volontyor-daraja'
 import { xato } from '../amal'
 import { Icon } from '../Icon'
 import { Karta } from './Karta'
+import { TahrirBlok } from './TahrirBlok'
 
 const TONE = { haqiqiy: 'green', muddati: 'pink', bekor: 'pink' } as const
 
@@ -23,6 +24,7 @@ export function VolontyorBlok({ id, g, isAdmin, say, copy }: { id: number; g: Vo
   const [direction, setDirection] = useState(g.direction)
   const [team, setTeam] = useState(g.team)
   const [sora, setSora] = useState(false)
+  const [tahrir, setTahrir] = useState(false)
   const [soat, setSoat] = useState({ date: g.bugun, title: '', task: '', hours: '' })
   const [pending, start] = useTransition()
   const bajar = (f: () => Promise<{ ok: boolean; message: string }>, keyin?: () => void) =>
@@ -75,6 +77,15 @@ export function VolontyorBlok({ id, g, isAdmin, say, copy }: { id: number; g: Vo
             </div>
             <Karta tur="volontyor" id={id} v={`${g.level}-${g.direction}-${g.team}-${g.holat}`} bekor={g.holat === 'bekor'} />
           </>
+        )}
+        {tahrir && g.tahrir && <TahrirBlok vol id={id} raqam={g.raqam} asl={g.tahrir.asl} ottlar={g.tahrir.ottlar} say={say} yop={() => setTahrir(false)} />}
+        {!tahrir && g.tahrir && (
+          <div className="ix__guv-amal">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTahrir(true)}>
+              <Icon name="pen" size={16} />
+              Ma’lumotlarni tuzatish
+            </button>
+          </div>
         )}
         {g.holat !== 'bekor' && (
           <div className="ix__tahrir">

@@ -42,6 +42,7 @@ import * as migration_20261230_101500_savollar_bosqich from './20261230_101500_s
 import * as migration_20261230_103000_iiv_akademiyasi from './20261230_103000_iiv_akademiyasi';
 import * as migration_20261230_110446_yetakchi_javobi_vaqti from './20261230_110446_yetakchi_javobi_vaqti';
 import * as migration_20261230_112606_bot_faoliyat from './20261230_112606_bot_faoliyat';
+import * as migration_20261230_181500_tuzatish_tasdiq from './20261230_181500_tuzatish_tasdiq';
 
 export const migrations = [
   {
@@ -262,6 +263,11 @@ export const migrations = [
   {
     up: migration_20261230_112606_bot_faoliyat.up,
     down: migration_20261230_112606_bot_faoliyat.down,
-    name: '20261230_112606_bot_faoliyat'
+    name: '20261230_112606_bot_faoliyat',
+  },
+  {
+    up: migration_20261230_181500_tuzatish_tasdiq.up,
+    down: migration_20261230_181500_tuzatish_tasdiq.down,
+    name: '20261230_181500_tuzatish_tasdiq'
   },
 ];

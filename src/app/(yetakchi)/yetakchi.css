@@ -1201,3 +1201,15 @@
 .yk-l li > .yk-joy {
   flex: 1 1 100%;
 }
+.yk-amallar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.yk-azo-bosh {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
