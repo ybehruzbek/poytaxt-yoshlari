@@ -1192,7 +1192,7 @@
 .kb-band,
 .yk-l li .yk-band {
   margin: 0;
-  color: #a12b1c;
+  color: var(--muted);
   white-space: normal;
 }
 .yk-l li:has(> .yk-joy) {
