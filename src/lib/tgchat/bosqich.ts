@@ -15,7 +15,7 @@ export async function bosqichXabari(chat: TgChat): Promise<void> {
   const r = await (await db()).find({ collection: 'memberships', where: { and: [{ tgChat: { equals: chat.id } }, { certNo: { exists: true } }] }, sort: '-createdAt', limit: 5, depth: 0, pagination: false, overrideAccess: true })
   const m = r.docs.find((d) => guvohnomaHolati(d, bugunSana()) === 'haqiqiy')
   if (!m) {
-    await matnYubor(chat, 'Bu Telegram hisobiga bog‘langan amaldagi a’zolik guvohnomasi topilmadi.', undefined, [{ text: 'A’zo bo‘lish', url: `${SITE}/uz/boglanish/azo-bolish` }])
+    await matnYubor(chat, 'Bu Telegram hisobiga bog‘langan amaldagi a’zolik guvohnomasi topilmadi.', undefined, [{ text: 'A’zo bo‘lish', callback_data: 'f:a' }])
     return
   }
   const [keyingi] = yuqoriBosqichlar(m.level)

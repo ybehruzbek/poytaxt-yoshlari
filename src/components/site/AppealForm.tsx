@@ -79,7 +79,7 @@ export function AppealForm() {
   return (
     <form ref={formRef} className="cb-form" method="post" onSubmit={onSubmit} onChange={(e) => tuzatildi((e.target as unknown as HTMLInputElement).name as AppealField)} noValidate>
       <p className="cb-form-title">Murojaat yuborish</p>
-      <TelegramTasdiq key={son} majburiy obuna="murojaat" onHolat={setRaqamsiz} onTasdiq={() => tuzatildi('telegram')} err={err('telegram')} izoh="Telefon raqamingiz tasdiqlangan hisobingizdan olinadi. Murojaatga javob ham Telegramga keladi." />
+      <TelegramTasdiq shakl="murojaat" key={son} majburiy obuna="murojaat" onHolat={setRaqamsiz} onTasdiq={() => tuzatildi('telegram')} err={err('telegram')} izoh="Telefon raqamingiz tasdiqlangan hisobingizdan olinadi. Murojaatga javob ham Telegramga keladi." />
 
       <fieldset
         className="cb-types"

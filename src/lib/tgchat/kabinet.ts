@@ -13,7 +13,7 @@ export const KABINET_BUYRUQ = /^\/kabinet(?:@\w+)?\s*$|^(?:mening )?kabinetim$/i
 /** “Kabinetim”: bir martalik kirish tugmasi. Kalit manzilning # qismida: serverga va jurnallarga tushmaydi, kabinet faqat odam tugmani bosganda ochiladi */
 export async function kabinetXabari(chat: TgChat): Promise<void> {
   if (!(await kabinetBormi(chat.id))) {
-    await matnYubor(chat, 'Bu Telegram hisobi bilan hali ariza berilmagan. Shaxsiy kabinet a’zo yoki volontyor bo‘lgandan keyin ochiladi.', undefined, [{ text: 'A’zo bo‘lish', url: `${SITE}/uz/boglanish/azo-bolish` }])
+    await matnYubor(chat, 'Bu Telegram hisobi bilan hali ariza berilmagan. Shaxsiy kabinet a’zo yoki volontyor bo‘lgandan keyin ochiladi.', undefined, [{ text: 'A’zo bo‘lish', callback_data: 'f:a' }])
     return
   }
   const token = randomBytes(24).toString('base64url')

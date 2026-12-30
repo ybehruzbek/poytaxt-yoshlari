@@ -249,7 +249,7 @@ export function OnlineForm({ ottlar, ustavHref, savolHref, guvohnomaHref }: { ot
       }}
     >
       <p className="az-form-title">A’zolikka ariza</p>
-      <TelegramTasdiq key={tgSon} majburiy yordam={savolHref} obuna="ariza" err={err('telegram')} onHolat={setRaqamsiz} onTasdiq={() => setState((s) => (s?.errors?.telegram ? { ...s, errors: { ...s.errors, telegram: undefined } } : s))} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi, guvohnomangiz ham shu yerga keladi. Bitta hisob bilan bir kishiga guvohnoma beriladi." />
+      <TelegramTasdiq shakl="azo" key={tgSon} majburiy yordam={savolHref} obuna="ariza" err={err('telegram')} onHolat={setRaqamsiz} onTasdiq={() => setState((s) => (s?.errors?.telegram ? { ...s, errors: { ...s.errors, telegram: undefined } } : s))} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi, guvohnomangiz ham shu yerga keladi. Bitta hisob bilan bir kishiga guvohnoma beriladi." />
       {matn('lastName', 'Familiyasi', { auto: 'family-name', ph: namuna.lastName })}
       <div className="az-row">
         {matn('firstName', 'Ismi', { auto: 'given-name', ph: namuna.firstName })}

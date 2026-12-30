@@ -2,10 +2,35 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react'
 
-import { tgBoshlash, tgObuna, tgTekshirish } from '@/app/(frontend)/actions/telegram'
+import { tgBoshlash, tgHolat, tgObuna, tgTekshirish } from '@/app/(frontend)/actions/telegram'
 import { safeCall } from '@/lib/net'
+import { type Shakl, SHAKL_KALITI } from '@/lib/tgchat/sahifa'
 
 import './telegram.css'
+
+/**
+ * Boshlangan tasdiq brauzerda saqlanadi: odam Telegramga o‘tganda sahifa yopilsa yoki qayta yuklansa, ariza qolgan joyidan davom etadi.
+ * Kod kutilayotgani 15 daqiqa turadi va kodsiz foyda bermaydi; tasdiqlangani faqat shu oynada saqlanadi.
+ */
+const XOTIRA_MUDDATI = 15 * 60_000
+type Saqlangan = { token: string; url: string; v: number }
+const xotira = {
+  ol(k: string): Saqlangan | null {
+    try {
+      const x = JSON.parse(sessionStorage.getItem(k) ?? localStorage.getItem(k) ?? 'null') as Saqlangan | null
+      return x && typeof x.token === 'string' && (sessionStorage.getItem(k) || Date.now() - x.v < XOTIRA_MUDDATI) ? x : null
+    } catch {
+      return null
+    }
+  },
+  qoy(k: string, x: { token: string; url: string } | null, tasdiqlangan = false) {
+    try {
+      localStorage.removeItem(k)
+      sessionStorage.removeItem(k)
+      if (x) (tasdiqlangan ? sessionStorage : localStorage).setItem(k, JSON.stringify({ ...x, v: Date.now() }))
+    } catch {}
+  },
+}
 
 const ALOQA = 'Aloqa uzildi. Iltimos, qayta urinib ko‘ring.'
 
@@ -22,7 +47,7 @@ export const obunaYozuvi = (x: string) => x.includes('kanaliga obuna')
  * Telegram hisobini tasdiqlash: bot ochiladi → “Start” → telefon raqami tugma orqali yuboriladi → kelgan kod shu yerga yoziladi.
  * Tasdiqlangach, shaklga `tgToken` maydoni qo‘shiladi. Bot ulanmagan bo‘lsa, hech narsa ko‘rinmaydi.
  */
-export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash', err, izoh, obuna, yordam, onHolat, onTasdiq }: { /** “Kod kelmadimi?” havolasi ochadigan sahifa */ yordam?: string; majburiy?: boolean; tugma?: string; err?: string; izoh: string; obuna?: 'ariza' | 'murojaat'; onHolat?: (yoqilgan: boolean) => void; onTasdiq?: (token: string) => void }) {
+export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash', err, izoh, obuna, yordam, shakl, onHolat, onTasdiq }: { /** ariza shakli: bot shu sahifaga qaytaradi, boshlangan tasdiq saqlanadi */ shakl?: Shakl; /** “Kod kelmadimi?” havolasi ochadigan sahifa */ yordam?: string; majburiy?: boolean; tugma?: string; err?: string; izoh: string; obuna?: 'ariza' | 'murojaat'; onHolat?: (yoqilgan: boolean) => void; onTasdiq?: (token: string) => void }) {
   const [yoqilgan, setYoqilgan] = useState(false)
   const [havola, setHavola] = useState<{ token: string; url: string } | null>(null)
   const [kod, setKod] = useState('')
@@ -30,6 +55,7 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
   const [xato, setXato] = useState('')
   const [shart, setShart] = useState<{ nom: string; url: string } | null>(null) // obuna shart bo‘lgan kanal: tasdiqdan oldin ham ko‘rinadi
   const [kanal, setKanal] = useState<{ obuna: boolean; nom: string; url: string } | null>(null)
+  const [tugmadan, setTugmadan] = useState(false) // botdagi tugma bilan kirgan: shakl ko‘rinadigan joyga suriladi
   const [pending, start] = useTransition()
   const quti = useRef<HTMLDivElement>(null)
   const holat = useRef(onHolat)
@@ -58,13 +84,77 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
     return () => io.disconnect()
   }, [])
 
+  const joy = shakl && `tg-tasdiq:${shakl}`
+  const saqla = (x: { token: string; url: string } | null, tasdiqlangan = false) => joy && xotira.qoy(joy, x, tasdiqlangan)
+
+  // hisob tasdiqlangach, kanalga obunasi ham tekshiriladi
+  const obunaSora = async (token: string, qayta = false) => {
+    const o = await safeCall(() => tgObuna(token, obuna), { xato: ALOQA })
+    if ('xato' in o) return setXato(o.xato)
+    setKanal(o.shart ? o : null)
+    setXato(qayta && o.shart && !o.obuna ? 'Obuna topilmadi. Kanalda “Qo‘shilish” tugmasini bosib, qayta tekshiring.' : '')
+  }
+
+  // botdagi tugma (#tg=…) yoki shu brauzerda boshlangan tasdiq: odam qolgan joyidan davom etadi
+  const davom = useRef<(token: string, url: string, botdan: boolean) => void>(() => {})
+  useEffect(() => {
+    davom.current = (token, url, botdan) =>
+      start(async () => {
+        const r = await safeCall(() => tgHolat(token), { xato: ALOQA })
+        if ('xato' in r) {
+          if (botdan) {
+            setYoqilgan(true)
+            setXato(r.xato)
+            setTugmadan(true)
+          }
+          else if (r.xato !== ALOQA) saqla(null)
+          return
+        }
+        setXato('')
+        setYoqilgan(true) // yaroqli kalit bor: bot ulangan
+        holat.current?.(true)
+        setHavola({ token, url })
+        if ('ochiq' in r) return
+        setKim(r.kim)
+        saqla({ token, url }, true)
+        onTasdiq?.(token)
+        if (botdan) setTugmadan(true)
+        if (obuna) await obunaSora(token)
+      })
+  })
+  useEffect(() => {
+    if (!joy) return
+    const oqi = () => {
+      const k = SHAKL_KALITI.exec(window.location.hash)?.[1]
+      if (k) window.history.replaceState(null, '', window.location.pathname + window.location.search)
+      return k
+    }
+    const k = oqi()
+    const x = k ? null : xotira.ol(joy)
+    if (k) davom.current(k, '', true)
+    else if (x) davom.current(x.token, x.url, false)
+    const almash = () => {
+      const y = oqi()
+      if (y) davom.current(y, '', true)
+    }
+    window.addEventListener('hashchange', almash)
+    return () => window.removeEventListener('hashchange', almash)
+  }, [joy])
+
+  useEffect(() => {
+    if (tugmadan) quti.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
+  }, [tugmadan])
+
   const boshlash = () =>
     start(async () => {
       setXato('')
       setKod('')
-      const r = await safeCall(tgBoshlash, { xato: ALOQA })
+      const r = await safeCall(() => tgBoshlash(shakl), { xato: ALOQA })
       if ('xato' in r) setXato(r.xato)
-      else setHavola(r)
+      else {
+        setHavola(r)
+        saqla(r)
+      }
     })
 
   const tekshir = (k: string) =>
@@ -74,17 +164,10 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
       const r = await safeCall(() => tgTekshirish(havola.token, k), { ok: false as const, xato: ALOQA })
       if (!r.ok) return setXato(r.xato)
       setKim(r.kim)
+      saqla(havola, true)
       onTasdiq?.(havola.token)
       if (obuna) await obunaSora(havola.token)
     })
-
-  // hisob tasdiqlangach, kanalga obunasi ham tekshiriladi
-  const obunaSora = async (token: string, qayta = false) => {
-    const o = await safeCall(() => tgObuna(token, obuna), { xato: ALOQA })
-    if ('xato' in o) return setXato(o.xato)
-    setKanal(o.shart ? o : null)
-    setXato(qayta && o.shart && !o.obuna ? 'Obuna topilmadi. Kanalda “Qo‘shilish” tugmasini bosib, qayta tekshiring.' : '')
-  }
 
   // yangi oynada ochiladi: to‘ldirilayotgan ariza yo‘qolmaydi
   const kelmadi = yordam && (
@@ -110,6 +193,7 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
               <button
                 type="button"
                 onClick={() => {
+                  saqla(null)
                   setKim('')
                   setHavola(null)
                   setKanal(null)

@@ -77,7 +77,7 @@ export async function savolTugma(chat: TgChat, data: string, msg?: number): Prom
 }
 
 /** Xodim suhbatdami: savol xodimdan javob kutmoqda yoki xodim yaqinda yozgan. Yopilgan suhbat hisobga olinmaydi */
-async function xodimdami(chat: TgChat): Promise<boolean> {
+export async function xodimdami(chat: TgChat): Promise<boolean> {
   if (chat.closed) return false
   if (chat.kutAt) return true
   const r = await (await db()).count({ collection: 'tg-messages', where: { and: [{ chat: { equals: chat.id } }, { dir: { equals: 'out' } }, { by: { exists: true } }, { by: { not_like: 'raqam:' } }, { createdAt: { greater_than: new Date(Date.now() - XODIM_KUN * 86400_000).toISOString() } }] }, overrideAccess: true })

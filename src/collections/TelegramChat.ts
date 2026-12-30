@@ -69,6 +69,7 @@ export const TgLinks: CollectionConfig = {
     { name: 'codeAt', type: 'date' },
     { name: 'attempts', type: 'number', defaultValue: 0 },
     { name: 'verifiedAt', type: 'date' },
+    { name: 'sahifa', type: 'text' }, // qaysi ariza shakli uchun (tgchat/sahifa.ts); bunday kalit bilan kabinetga kirib bo‘lmaydi
   ],
 }
 

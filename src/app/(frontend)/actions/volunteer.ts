@@ -50,7 +50,7 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
 
   const errors: VolState['errors'] = { ...shaxs.errors }
   // raqam Telegramdan olinadi; bot ulanmagan bo‘lsa, shaklda yoziladi
-  const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
+  const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken')), true).catch(() => null) : null
   if (botYoqilgan() && !tg) errors.telegram = fd.get('tgToken') ? 'Tasdiq muddati tugagan yoki ariza allaqachon yuborilgan. Botni tekshiring: javob kelgan bo‘lishi mumkin. Kelmagan bo‘lsa, hisobingizni qaytadan tasdiqlang.' : 'Telegram hisobingiz tasdiqlanmagan. Botni oching va undan kelgan 6 xonali kodni kiriting.'
   const phoneNorm = tg?.chat.phone || telefonNorm(phone) || ''
   if (!phoneNorm && !botYoqilgan()) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'

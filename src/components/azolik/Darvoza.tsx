@@ -1,11 +1,18 @@
 'use client'
 
 import Link from 'next/link'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
+
+import { SHAKL_KALITI } from '@/lib/tgchat/sahifa'
 
 /** Yetakchi arizasi oldidan savol: oddiy a’zo adashib bu arizani to‘ldirmasin */
 export function Darvoza({ azoHref, children }: { azoHref: string; children: ReactNode }) {
   const [ochiq, setOchiq] = useState(false)
+  // botdagi “Guvohnoma arizasini ochish” tugmasi: savol berib bo‘lingan
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- manzilning # qismi faqat brauzerda ma’lum
+    if (SHAKL_KALITI.test(window.location.hash)) setOchiq(true)
+  }, [])
   if (ochiq) return children
   return (
     <div className="az-form az-darvoza">

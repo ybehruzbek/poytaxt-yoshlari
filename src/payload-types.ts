@@ -1614,6 +1614,7 @@ export interface TgLink {
   codeAt?: string | null;
   attempts?: number | null;
   verifiedAt?: string | null;
+  sahifa?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3261,6 +3262,7 @@ export interface TgLinksSelect<T extends boolean = true> {
   codeAt?: T;
   attempts?: T;
   verifiedAt?: T;
+  sahifa?: T;
   updatedAt?: T;
   createdAt?: T;
 }

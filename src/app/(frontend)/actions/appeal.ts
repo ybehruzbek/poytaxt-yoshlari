@@ -41,7 +41,7 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
   if (!APPEAL_TYPES.some((t) => t.value === type)) errors.type = 'Murojaat turini tanlang.'
   if (name.length < 3 || name.length > 120) errors.name = 'Familiya, ism va otasining ismini to‘liq kiriting.'
   // raqam tasdiqlangan Telegramdan olinadi; bot ulanmagan bo‘lsa, shaklda yoziladi
-  const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd, 'tgToken')).catch(() => null) : null
+  const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd, 'tgToken'), true).catch(() => null) : null
   const phoneNorm = tgTasdiq?.chat.phone || telefonNorm(phone) || ''
   if (!phoneNorm && !botYoqilgan()) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'

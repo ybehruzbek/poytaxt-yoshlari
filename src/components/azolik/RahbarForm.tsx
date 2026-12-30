@@ -106,7 +106,7 @@ export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohn
       }}
     >
       <p className="az-form-title">Guvohnoma uchun ariza</p>
-      <TelegramTasdiq key={tgSon} majburiy obuna="ariza" err={err('telegram')} izoh="Telegram hisobingiz va telefon raqamingiz tasdiqlanadi. Ariza natijasi va guvohnomangiz ham Telegramga keladi." />
+      <TelegramTasdiq shakl="rahbar" key={tgSon} majburiy obuna="ariza" err={err('telegram')} izoh="Telegram hisobingiz va telefon raqamingiz tasdiqlanadi. Ariza natijasi va guvohnomangiz ham Telegramga keladi." />
       <FaoliyatTuri post={post} setPost={setPost} err={err} tozala={tozala} />
       {matn('lastName', 'Familiyasi', { auto: 'family-name', ph: namuna.lastName })}
       <div className="az-row">

@@ -257,7 +257,7 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
       }}
     >
       <p className="az-form-title">Volontyorlikka ariza</p>
-      <TelegramTasdiq key={tgSon} majburiy obuna="ariza" err={err('telegram')} onHolat={setRaqamsiz} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi. Ariza natijasi va volontyor guvohnomangiz ham shu yerga keladi." />
+      <TelegramTasdiq shakl="volontyor" key={tgSon} majburiy obuna="ariza" err={err('telegram')} onHolat={setRaqamsiz} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi. Ariza natijasi va volontyor guvohnomangiz ham shu yerga keladi." />
       <ShaxsMaydonlari err={err} tozala={(k) => state?.errors?.[k] && setState({ ...state, errors: { ...state.errors, [k]: undefined } })} />
       {!raqamsiz && (
         <label className="az-field">

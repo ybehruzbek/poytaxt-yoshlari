@@ -71,7 +71,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (!FUQAROLIK.some((f) => f.v === citizenship)) errors.citizenship = 'Fuqaroligingizni tanlang.'
   // yagona shakl: +998901234567 (takror tekshiruvi va saqlash uchun)
   // raqam Telegramdan olinadi (hisob egasiniki ekani tasdiqlangan); bot ulanmagan bo‘lsa, shaklda yoziladi
-  const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken'))).catch(() => null) : null
+  const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken')), true).catch(() => null) : null
   const phoneNorm = tgTasdiq?.chat.phone || telefonNorm(phone) || ''
   if (!phoneNorm && !botYoqilgan()) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160)

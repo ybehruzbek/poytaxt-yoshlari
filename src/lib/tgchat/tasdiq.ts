@@ -6,7 +6,11 @@ import { sql } from '@payloadcms/db-postgres'
 
 import type { TgChat, TgLink } from '@/payload-types'
 
+import { SITE } from '@/lib/seo'
+
 import { botNomi, havolaBoshi, tg } from './api'
+import { isShakl, type Shakl, SHAKLLAR } from './sahifa'
+import type { Tugma } from './stori'
 import { db, drizzle } from './yozish'
 
 /**
@@ -31,23 +35,47 @@ const topish = async (token: string) => {
   return l && Date.now() - new Date(l.createdAt).getTime() < HAVOLA_MUDDATI ? l : null
 }
 
-export async function havolaOch(): Promise<{ token: string; url: string }> {
+export async function havolaOch(sahifa?: Shakl): Promise<{ token: string; url: string }> {
   const payload = await db()
   // eskirgan havolalar shu yerda tozalanadi
   await payload.delete({ collection: 'tg-links', where: { createdAt: { less_than: new Date(Date.now() - 24 * 3600_000).toISOString() } }, overrideAccess: true })
   const nom = await botNomi()
   const token = randomBytes(24).toString('base64url')
-  await payload.create({ collection: 'tg-links', data: { token }, overrideAccess: true })
+  await payload.create({ collection: 'tg-links', data: { token, ...(sahifa && { sahifa }) }, overrideAccess: true })
   return { token, url: `${havolaBoshi()}/${nom}?start=${token}` }
 }
+
+/**
+ * Ariza shaklini Telegram tasdig‘i bilan ochadigan tugma. Kalit faqat shu odamning o‘z suhbatiga boradi, 1 soat amal qiladi va
+ * bir marta ishlaydi. Saytdagi boshlangan havola emas, yangisi beriladi: uni boshqa brauzerda ochgan odam tasdiqni ololmaydi.
+ */
+export async function arizaTugmasi(chat: TgChat, sahifa: string): Promise<Tugma> {
+  const s = isShakl(sahifa) ? sahifa : 'azo'
+  const token = randomBytes(24).toString('base64url')
+  await (await db()).create({ collection: 'tg-links', data: { token, chat: chat.id, sahifa: s, verifiedAt: new Date().toISOString() }, overrideAccess: true })
+  return { text: SHAKLLAR[s].t, url: `${SITE}/uz${SHAKLLAR[s].yol}#tg=${token}` }
+}
+
+/** Shu Telegram hisobi bilan a’zolik arizasi berilganmi (rad etilgani hisobga olinmaydi) */
+export const azomi = async (chat: number) =>
+  (await (await db()).count({ collection: 'memberships', where: { and: [{ tgChat: { equals: chat } }, { status: { not_equals: 'rad' } }, { certRevokedAt: { exists: false } }] }, overrideAccess: true })).totalDocs > 0
+
+/** Kalitning holati: tasdiqlangan bo‘lsa — kimniki, kod kutilayotgan bo‘lsa — ochiq. Eskirgan yoki ishlatilgan bo‘lsa — null */
+export async function kalitHolati(token: string): Promise<{ kim: string } | { ochiq: true } | null> {
+  const l = await topish(token)
+  if (!l?.sahifa) return null
+  if (!l.verifiedAt) return { ochiq: true }
+  return l.chat && typeof l.chat === 'object' ? { kim: kimi(l.chat) } : null
+}
+const kimi = (c: TgChat | null) => (c?.username ? `@${c.username}` : (c?.name ?? 'Telegram'))
 
 const TUGMA = 'Telefon raqamimni yuborish'
 
 /** Raqamni so‘rash: odam pastdagi tugmani bosadi, raqamni Telegramning o‘zi yuboradi */
-export const raqamSora = (chat: TgChat, bosh = 'Telegram hisobingizni tasdiqlash uchun telefon raqamingiz kerak.') =>
+export const raqamSora = (chat: TgChat, bosh = 'Telegram hisobingizni tasdiqlash uchun telefon raqamingiz kerak.', oxiri = 'Shundan so‘ng tasdiqlash kodi yuboriladi.') =>
   tg('sendMessage', {
     chat_id: chat.chatId,
-    text: `${bosh}\n\nPastdagi “${TUGMA}” tugmasini bosing. Shundan so‘ng tasdiqlash kodi yuboriladi.`,
+    text: `${bosh}\n\nPastdagi “${TUGMA}” tugmasini bosing. ${oxiri}`,
     reply_markup: { keyboard: [[{ text: TUGMA, request_contact: true }]], resize_keyboard: true, one_time_keyboard: true },
   })
 
@@ -87,9 +115,20 @@ export async function tasdiqlanganmi(token: string, chat: TgChat): Promise<boole
   return !!l?.verifiedAt && (typeof l.chat === 'object' ? l.chat?.id : l.chat) === chat.id
 }
 
-export async function kodJonat({ id, token }: Pick<TgLink, 'id' | 'token'>, chat: TgChat): Promise<void> {
+/** `klaviatura` — raqam hozir tugma orqali kelgan: u pastdan olib tashlanadi */
+export async function kodJonat({ id, token, sahifa }: Pick<TgLink, 'id' | 'token' | 'sahifa'>, chat: TgChat, klaviatura = false): Promise<void> {
   const kod = String(randomInt(1_000_000)).padStart(6, '0')
   await (await db()).update({ collection: 'tg-links', id, data: { chat: chat.id, codeHash: xesh(token, kod), codeAt: new Date().toISOString() }, overrideAccess: true })
+  if (sahifa) {
+    if (klaviatura) await tg('sendMessage', { chat_id: chat.chatId, text: 'Telefon raqamingiz qabul qilindi.', reply_markup: { remove_keyboard: true } })
+    await tg('sendMessage', {
+      chat_id: chat.chatId,
+      parse_mode: 'HTML',
+      text: `Tasdiqlash kodi: <code>${kod}</code>\n\nKodni yoshkent.uz saytidagi ochiq sahifaga kiriting, u 10 daqiqa amal qiladi.\n\nSahifa yopilib qolgan bo‘lsa, pastdagi tugmani bosing: ariza tasdiqlangan holda ochiladi, kod so‘ralmaydi. Kodni ham, tugmani ham boshqalarga yubormang.`,
+      reply_markup: { inline_keyboard: [[await arizaTugmasi(chat, sahifa)]] },
+    })
+    return
+  }
   await tg('sendMessage', {
     chat_id: chat.chatId,
     parse_mode: 'HTML',
@@ -104,7 +143,7 @@ export async function kodTekshir(token: string, kod: string): Promise<TasdiqJavo
   const l = await topish(token)
   if (!l) return { ok: false, xato: 'Tasdiqlash muddati tugagan. Iltimos, qaytadan boshlang.' }
   const c = l.chat && typeof l.chat === 'object' ? l.chat : null
-  const kim = c?.username ? `@${c.username}` : (c?.name ?? 'Telegram')
+  const kim = kimi(c)
   if (l.verifiedAt) return { ok: true, kim }
   if (!c) return { ok: false, xato: 'Avval botda “Start” tugmasini bosing.' }
   if (!l.codeHash || !l.codeAt) return { ok: false, xato: `Avval botda “${TUGMA}” tugmasini bosing.` }
@@ -123,13 +162,15 @@ export async function kodTekshir(token: string, kod: string): Promise<TasdiqJavo
  * Shakl yuborilganda: tasdiqlangan suhbat. Havola bir marta ishlaydi: `ishlat` uni bitta amal bilan o‘chiradi va faqat
  * birinchi so‘rovga `true` qaytaradi. Ariza saqlanmay qolsa, `qaytar` havolani tiklaydi — odam qayta tasdiqlamaydi.
  */
-export async function tasdiqlangan(token: string): Promise<{ chat: TgChat; ishlat: () => Promise<boolean>; qaytar: () => Promise<unknown> } | null> {
+/** `shakl` — ariza va murojaat shakllari. Ular uchun berilgan kalit kabinetga kirish, surat yoki ma’lumot almashtirishda qabul qilinmaydi */
+export async function tasdiqlangan(token: string, shakl = false): Promise<{ chat: TgChat; ishlat: () => Promise<boolean>; qaytar: () => Promise<unknown> } | null> {
   const l = await topish(token)
   if (!l?.verifiedAt || !l.chat || typeof l.chat !== 'object') return null
-  const { chat, id, verifiedAt } = l
+  if (l.sahifa && !shakl) return null
+  const { chat, id, verifiedAt, sahifa } = l
   return {
     chat,
     ishlat: async () => (await (await drizzle()).execute(sql`DELETE FROM "tg_links" WHERE "id" = ${id} RETURNING "id"`)).rows.length > 0,
-    qaytar: async () => (await db()).create({ collection: 'tg-links', data: { token, chat: chat.id, verifiedAt }, overrideAccess: true }).catch(() => null),
+    qaytar: async () => (await db()).create({ collection: 'tg-links', data: { token, chat: chat.id, verifiedAt, sahifa }, overrideAccess: true }).catch(() => null),
   }
 }
