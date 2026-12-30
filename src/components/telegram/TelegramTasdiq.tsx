@@ -56,6 +56,7 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
   const [shart, setShart] = useState<{ nom: string; url: string } | null>(null) // obuna shart bo‘lgan kanal: tasdiqdan oldin ham ko‘rinadi
   const [kanal, setKanal] = useState<{ obuna: boolean; nom: string; url: string } | null>(null)
   const [tugmadan, setTugmadan] = useState(false) // botdagi tugma bilan kirgan: shakl ko‘rinadigan joyga suriladi
+  const [sorov, setSorov] = useState<{ token: string; kim: string } | null>(null) // tugmadagi hisob: egasi tasdiqlamaguncha arizaga bog‘lanmaydi
   const [pending, start] = useTransition()
   const quti = useRef<HTMLDivElement>(null)
   const holat = useRef(onHolat)
@@ -95,6 +96,15 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
     setXato(qayta && o.shart && !o.obuna ? 'Obuna topilmadi. Kanalda “Qo‘shilish” tugmasini bosib, qayta tekshiring.' : '')
   }
 
+  const bogla = async (token: string, url: string, k: string) => {
+    setSorov(null)
+    setHavola({ token, url })
+    setKim(k)
+    saqla({ token, url }, true)
+    onTasdiq?.(token)
+    if (obuna) await obunaSora(token)
+  }
+
   // botdagi tugma (#tg=…) yoki shu brauzerda boshlangan tasdiq: odam qolgan joyidan davom etadi
   const davom = useRef<(token: string, url: string, botdan: boolean) => void>(() => {})
   useEffect(() => {
@@ -113,13 +123,16 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
         setXato('')
         setYoqilgan(true) // yaroqli kalit bor: bot ulangan
         holat.current?.(true)
-        setHavola({ token, url })
-        if ('ochiq' in r) return
-        setKim(r.kim)
-        saqla({ token, url }, true)
-        onTasdiq?.(token)
-        if (botdan) setTugmadan(true)
-        if (obuna) await obunaSora(token)
+        if ('ochiq' in r) return setHavola({ token, url })
+        // birov o‘z tugmasini yuborgan bo‘lishi mumkin: ariza begona Telegramga bog‘lanmasligi uchun avval so‘raladi
+        if (botdan) {
+          setKim('')
+          setHavola(null)
+          setSorov({ token, kim: r.kim })
+          setTugmadan(true)
+          return
+        }
+        await bogla(token, url, r.kim)
       })
   })
   useEffect(() => {
@@ -201,6 +214,18 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
                 }}
               >
                 O‘zgartirish
+              </button>
+            </div>
+          ) : sorov ? (
+            <div className="tg-t__q" role="group" aria-label="Telegram hisobini tasdiqlash">
+              <p>
+                Ariza <b>{sorov.kim}</b> Telegram hisobiga bog‘lanadi. Natija va guvohnoma ham shu hisobga boradi. Bu Sizning hisobingizmi?
+              </p>
+              <button type="button" className="tg-t__b" disabled={pending} onClick={() => start(() => bogla(sorov.token, '', sorov.kim))}>
+                Ha, meniki
+              </button>
+              <button type="button" className="tg-t__qayta" disabled={pending} onClick={() => setSorov(null)}>
+                Yo‘q, boshqa hisob
               </button>
             </div>
           ) : !havola ? (
