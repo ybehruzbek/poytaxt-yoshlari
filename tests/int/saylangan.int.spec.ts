@@ -6,6 +6,7 @@ import { azolikMuddatiniMosla, saylanganMuddati } from '@/lib/guvohnoma/saylanga
 import { drizzle } from '@/lib/tgchat/yozish'
 
 const TEL = '+998900008822'
+const KIM = { lastName: 'Yoshova', firstName: 'Sinov' }
 describe('saylanganlarga yosh chegarasi qo‘llanilmaydi (Ustav, 4.3-band)', () => {
   let chat = 0
   const q = async (x: ReturnType<typeof sql>) => (await (await drizzle()).execute(x)).rows
@@ -35,12 +36,13 @@ describe('saylanganlarga yosh chegarasi qo‘llanilmaydi (Ustav, 4.3-band)', () 
     expect(amalQilishMuddati('2006-05-05', '2029-01-10')).toBe('2037-05-04')
   })
   it('koordinatorning a’zolik muddati vakolatiga moslanadi, bekor qilinsa qaytadi', async () => {
-    expect(await saylanganMuddati(chat)).toBe('2099-01-10')
-    expect(await saylanganMuddati(null)).toBeNull()
+    expect(await saylanganMuddati(chat, KIM)).toBe('2099-01-10')
+    expect(await saylanganMuddati(null, KIM)).toBeNull()
+    expect(await saylanganMuddati(chat, { lastName: 'Begonov', firstName: 'Sinov' })).toBeNull()
     await azolikMuddatiniMosla(chat)
     expect(await muddat()).toBe('2099-01-10')
     await q(sql`UPDATE "officers" SET "cert_revoked_at" = now() WHERE "phone" = ${TEL}`)
-    expect(await saylanganMuddati(chat)).toBeNull()
+    expect(await saylanganMuddati(chat, KIM)).toBeNull()
     await azolikMuddatiniMosla(chat)
     expect(await muddat()).toBe('2021-05-04')
   })

@@ -1,4 +1,4 @@
-import type { Access, CollectionConfig, Field, FieldAccess } from 'payload'
+import type { Access, CollectionAfterDeleteHook, CollectionConfig, Field, FieldAccess } from 'payload'
 
 import { murojaatYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
@@ -18,6 +18,9 @@ const qulf = (f: Field): Field =>
  * Yoshlar yetakchisi va koordinatorlarning guvohnoma arizalari. Guvohnoma faqat administrator tasdiqlagach beriladi
  * (lib/boshqaruv/officer-actions.ts). Fakultet va yo‘nalish koordinatorining arizasini avval OTT yetakchisi ko‘radi.
  */
+/** O‘chirilgan guvohnoma bergan yosh imtiyozi a’zolikda qolib ketmaydi. Yozuv o‘chgani tranzaksiya yopilgach ko‘rinadi */
+const muddatMosla: CollectionAfterDeleteHook = ({ doc }) => void setTimeout(async () => (await import('@/lib/guvohnoma/saylangan')).azolikMuddatiniMosla(doc.tgChat), 1500)
+
 export const Officers: CollectionConfig = {
   slug: 'officers',
   labels: { singular: 'Yetakchi yoki koordinator arizasi', plural: 'Yetakchi va koordinatorlar' },
@@ -35,7 +38,7 @@ export const Officers: CollectionConfig = {
     update: () => false, // faqat panel amallari (lib/boshqaruv/officer-actions.ts)
     delete: ({ req: { user } }) => user?.role === 'admin',
   },
-  hooks: { afterDelete: [faylOchir('membership-photos', 'photo'), faylOchir('membership-photos', 'pagePhoto')] },
+  hooks: { afterDelete: [faylOchir('membership-photos', 'photo'), faylOchir('membership-photos', 'pagePhoto'), muddatMosla] },
   fields: [
     ...(
       [

@@ -29,7 +29,7 @@ export async function tahrirTekshir(x: TahrirMalumot, /** a’zolikdagi yosh che
   const ota = otaIsmi(s.patronymic.slice(0, 60), s.gender)
   if (ota.xato || !ISM.test(s.patronymic) || !ISM.test(ota.nom)) return { xato: ota.xato ?? 'Otasining ismini lotin yozuvida kiriting.' }
   if (!sanaTogri(s.birthDate)) return { xato: 'Tug‘ilgan sanani to‘liq kiriting.' }
-  const yosh = yoshsiz ? null : yoshXatosi(s.birthDate, bugunSana(), !!(await saylanganMuddati(chat)))
+  const yosh = yoshsiz ? null : yoshXatosi(s.birthDate, bugunSana(), !!(await saylanganMuddati(chat, { lastName, firstName })))
   if (yosh) return { xato: yosh }
   if (!FUQAROLIK.some((f) => f.v === s.citizenship)) return { xato: 'Fuqaroligini tanlang.' }
   if (s.email && (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.email) || s.email.length > 160)) return { xato: 'Elektron pochta manzilini to‘g‘ri kiriting.' }
@@ -63,7 +63,7 @@ export async function tahrirSaqla(payload: Payload, eski: Membership, d: TahrirM
     await payload.update({
       collection: 'memberships',
       id: eski.id,
-      data: { ...(Object.fromEntries(l.map((o) => [o.k, d[o.k] || null])) as Partial<Membership>), name: [d.lastName, d.firstName, d.patronymic].join(' '), birthYear: Number(d.birthDate.slice(0, 4)), certValidUntil: amalQilishMuddati(d.birthDate, await saylanganMuddati(eski.tgChat)) },
+      data: { ...(Object.fromEntries(l.map((o) => [o.k, d[o.k] || null])) as Partial<Membership>), name: [d.lastName, d.firstName, d.patronymic].join(' '), birthYear: Number(d.birthDate.slice(0, 4)), certValidUntil: amalQilishMuddati(d.birthDate, await saylanganMuddati(eski.tgChat, d)) },
       overrideAccess: true,
     })
   return l
