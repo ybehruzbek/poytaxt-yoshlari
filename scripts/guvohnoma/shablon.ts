@@ -24,7 +24,29 @@ import sharp from 'sharp'
 import { toYangiAlifbo } from '../../src/lib/alifbo'
 
 const ILDIZ = path.resolve(import.meta.dirname, '../..')
-const CHIQ = path.join(ILDIZ, 'src/lib/guvohnoma/shablon')
+/** TIL=ru: inglizcha yozuvlar o‘rniga ruscha (o‘zbekcha-ruscha guvohnoma). Joylashuv bir xil, joy.json va namunalar o‘zgarmaydi */
+const RU = process.env.TIL === 'ru'
+const RUSCHA: Record<string, string> = {
+  Surname: 'Фамилия', 'Given name': 'Имя', Patronymic: 'Отчество', 'Card No.': '№ карты', 'Date of birth': 'Дата рождения', Citizenship: 'Гражданство', 'Date of issue': 'Дата выдачи', 'Date of expiry': 'Срок действия',
+  'Primary organisation': 'Первичная организация', 'Place of study': 'Место учебы', 'Place of work': 'Место работы', Phone: 'Телефон', 'Confirmed hours': 'Подтвержденные часы',
+  'Uzbekistan Youth Union': 'Союз молодежи Узбекистана', 'Uzbekistan Youth Union, Tashkent City Council': 'Союз молодежи Узбекистана, Ташкентский городской Кенгаш',
+  'Membership card': 'Карта члена', 'Volunteer card': 'Карта волонтера', 'Youth leader card': 'Удостоверение лидера молодежи', 'Coordinator card': 'Удостоверение координатора',
+  MEMBER: 'ЧЛЕН СОЮЗА', 'ACTIVE MEMBER': 'АКТИВИСТ', INITIATOR: 'ИНИЦИАТОР', 'LEADING MEMBER': 'ПЕРЕДОВИК', VOLUNTEER: 'ВОЛОНТЕР', 'TEAM LEADER': 'ЛИДЕР ВОЛОНТЕРОВ', 'HEAD VOLUNTEER': 'ГЛАВНЫЙ ВОЛОНТЕР',
+  'Youth Leader': 'Лидер молодежи', 'Faculty Coordinator': 'Координатор факультета', 'Direction Coordinator': 'Координатор направления', 'Faculty Direction Coordinator': 'Координатор направления факультета', 'Faculty Direction': 'Направление факультета', 'Regional Coordinator': 'Региональный координатор',
+  'Elected on': 'Дата избрания', Faculty: 'Факультет', Direction: 'Направление', 'Regional group': 'Региональная группа', Area: 'Направление', Team: 'Команда',
+  'The holder is a member of the Uzbekistan Youth Union.': 'Владелец является членом Союза молодежи Узбекистана.', 'The holder is an active member of the Uzbekistan Youth Union.': 'Владелец является активистом Союза молодежи Узбекистана.',
+  'The holder is an initiator member of the Uzbekistan Youth Union.': 'Владелец является инициатором Союза молодежи Узбекистана.', 'The holder is a leading member of the Uzbekistan Youth Union.': 'Владелец является передовиком Союза молодежи Узбекистана.',
+  'The holder is the youth leader of the primary organisation.': 'Владелец является лидером молодежи первичной организации.', 'The holder is a faculty coordinator of the primary organisation.': 'Владелец является координатором факультета первичной организации.',
+  'The holder is a direction coordinator of the primary organisation.': 'Владелец является координатором направления первичной организации.', 'The holder is a direction coordinator of the faculty youth council.': 'Владелец является координатором направления молодежного кенгаша факультета.',
+  'The holder is a volunteer of the Council.': 'Владелец является волонтером Кенгаша.', 'The holder is a volunteer team leader of the Council.': 'Владелец является лидером волонтеров Кенгаша.', 'The holder is a head volunteer of the Council.': 'Владелец является главным волонтером Кенгаша.',
+  'The holder coordinates a regional group of universities.': 'Владелец координирует региональную группу вузов.',
+  'Not an identity document. Not transferable.': 'Не заменяет документ, удостоверяющий личность, и не передается другому лицу.', 'Scan the QR code to verify this card.': 'Подлинность проверяется по QR-коду.',
+  'Scan the QR code on the front to verify the card and hours.': 'Подлинность и часы проверяются по QR-коду на лицевой стороне.',
+  'If found, return to: 4 Universitet Street, Olmazor District, Tashkent.': 'Найденное удостоверение просим вернуть: г. Ташкент, Алмазарский район, ул. Университетская, 4.',
+  'Void when the holder’s term ends or they leave the post.': 'Теряет силу по окончании полномочий или при освобождении от должности.',
+}
+const yetishmaydi = new Set<string>()
+const CHIQ = path.join(ILDIZ, 'src/lib/guvohnoma/shablon', RU ? 'ru' : '')
 const NAMUNA = path.join(ILDIZ, 'public/img/guvohnoma')
 
 type Daraja = { k: string; nom: string; en: string; c: [string, string, string]; matn: string; az: [string, string]; men: string; tq: [string, string] }
@@ -248,10 +270,25 @@ async function main() {
       return n.map((x) => x.data)
     })
     await p.evaluate((v) => (window as unknown as { __n: Text[] }).__n.forEach((n, i) => (n.data = v[i])), matnlar.map(toYangiAlifbo))
+    if (RU) {
+      const qoldi = await p.evaluate((ru) => {
+        const w = document.createTreeWalker(document.getElementById('x')!, NodeFilter.SHOW_TEXT)
+        const yoq: string[] = []
+        while (w.nextNode()) {
+          const n = w.currentNode as Text
+          const t = n.data.replace(/\s+/g, ' ').trim()
+          if (ru[t]) n.data = n.data.replace(n.data.trim(), ru[t])
+          else if (t && n.parentElement!.closest('[lang=en]')) yoq.push(t)
+        }
+        return yoq
+      }, RUSCHA)
+      qoldi.forEach((t) => yetishmaydi.add(t))
+    }
     await p.evaluate(() => document.fonts.ready.then(() => null))
   }
 
   async function chiz(tur: string, d: { k: string }, cls: string, ich: string, namuna = false, p = ekran) {
+    if (RU && (namuna || tur.endsWith('plakat'))) return // stori plakati ikkala ko‘rinishda bitta
     await sahifa(p, `${cls} ${namuna ? '' : 'shablon'}`, ich, namuna ? '<i class="nam" style="font-style:normal">NAMUNA</i>' : '')
     const el = p.locator('#x')
     if (p === bosma) {
@@ -294,9 +331,9 @@ async function main() {
       }
   }
   if (process.env.FAQAT === 'yorliq') {
-    Object.assign(joy, JSON.parse(fs.readFileSync(path.join(CHIQ, 'joy.json'), 'utf8')))
+    Object.assign(joy, JSON.parse(fs.readFileSync(path.join(ILDIZ, 'src/lib/guvohnoma/shablon/joy.json'), 'utf8')))
     await yorliqlar()
-    fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+    if (!RU) fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
     await b.close()
     return
   }
@@ -312,9 +349,9 @@ async function main() {
     }
   }
   if (process.env.FAQAT === 'volontyor') {
-    Object.assign(joy, JSON.parse(fs.readFileSync(path.join(CHIQ, 'joy.json'), 'utf8')))
+    Object.assign(joy, JSON.parse(fs.readFileSync(path.join(ILDIZ, 'src/lib/guvohnoma/shablon/joy.json'), 'utf8')))
     await volontyorlar()
-    fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+    if (!RU) fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
     await b.close()
     return
   }
@@ -350,7 +387,8 @@ async function main() {
   await rahbarlar(LAVOZIM)
   await volontyorlar()
   await yorliqlar()
-  fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+  if (RU) console.log('tarjimasi yo‘q:', [...yetishmaydi])
+  if (!RU) fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
   await b.close()
 }
 
