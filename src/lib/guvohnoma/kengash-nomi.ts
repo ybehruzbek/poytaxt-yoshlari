@@ -6,6 +6,8 @@ export const YONALISHLAR = ['Intellektual loyihalar', 'Besh tashabbus loyihalari
  * ro‘yxatdagi nomning o‘zi yozilgan bo‘lsa, ro‘yxatdagi yozuvi qaytadi.
  */
 export function yonalishNomi(s: string): string {
+  // juda uzun matn tahlil qilinmaydi (server band bo‘lib qolmasin): uni uzunlik tekshiruvi rad etadi
+  if (s.length > 200) return s
   const t = s.trim().replace(/\s+/g, ' ').replace(/(?:(?:^|[\s,-]+)(?:bosh |bo‘yicha )?(?:yo['`´‘’ʻʼ]?nalish(?:i|lari)?|[ck]oo?rdinator(?:i|lari)?))+$/iu, '').trim()
   const asl = (x: string) => x.toLocaleLowerCase('uz').replace(/[^\p{L}\p{N}]/gu, '')
   return YONALISHLAR.find((y) => asl(y) === asl(t)) ?? t.replace(/^\p{Ll}/u, (c) => c.toLocaleUpperCase('uz'))

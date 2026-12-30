@@ -361,6 +361,13 @@ describe('qo‘lda yozilgan yo‘nalish nomi', () => {
     ])
       expect(yonalishNomi(yozilgan)).toBe(kutilgan)
   })
+  it('juda uzun matn serverni band qilmaydi', () => {
+    const uzun = `A${',-'.repeat(500_000)}x`
+    const t = performance.now()
+    expect(yonalishNomi(uzun)).toBe(uzun)
+    for (const x of [',-'.repeat(99), 'koordinatori '.repeat(15), 'yo‘nalish,'.repeat(19)]) yonalishNomi(`${x}x`)
+    expect(performance.now() - t).toBeLessThan(200)
+  })
 })
 
 describe('arizadagi ism va joy', () => {
