@@ -14,7 +14,7 @@ import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { boshqaGuvohnoma, tahrirSaqla, tahrirTekshir, tahrirXabari } from '@/lib/guvohnoma/tahrir'
-import { malumotOl } from '@/lib/guvohnoma/tahrir-matn'
+import { malumotOl, ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { birmaBir } from '@/lib/guvohnoma/takror'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { ismShakli, otaIsmi } from '@/lib/ism'
@@ -28,10 +28,10 @@ import { azoTop } from '@/lib/yetakchi/azolar'
 import { ELON_MAX, ELON_TUGADI, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
 import { ijroKengashga, ijroNatija, ijroQaytar, ijroTop, ijroYozish } from '@/lib/yetakchi/ijro'
 import { IJRO_MATN, isNatija, NATIJA_MIN } from '@/lib/yetakchi/ijro-matn'
-import { type Farq, farqlar, sahifam, saytdaIsm, saytSaqla, saytTekshir, yaqinIsm } from '@/lib/yetakchi/malumot'
+import { type Farq, farqlar, oshaOdam, sahifam, saytdaIsm, saytSaqla, saytTekshir, yaqinIsm } from '@/lib/yetakchi/malumot'
 import { type Joy, joyAlmashtir, joyTogri, ozgarishXabari, raqibMatni } from '@/lib/yetakchi/orin'
 import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
-import { jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
+import { asosiyIsm, jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
 import { GUVOHNOMADA, koordinatorTuzat } from '@/lib/yetakchi/tuzatish'
 import { holatQoy, kengashga, MATN_MAX, suhbatTop, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
 import type { Officer } from '@/payload-types'
@@ -272,7 +272,7 @@ export async function ozimSaqla(fd: FormData): Promise<R> {
     if (course && course !== y.course && !KURS.includes(course)) return xato('Kursni ro‘yxatdan tanlang.', 'kurs')
     if (major && major !== y.major && !talimTogri(major)) return xato('Ta’lim yo‘nalishini lotin harflarida yozing.', 'talim')
     const ism = [i.familiya, i.ism, i.ota].filter(Boolean).join(' ')
-    if (!yaqinIsm(y.name, ism)) return xato('Ism va familiya butunlay boshqa odamniki. Yetakchi almashgan bo‘lsa, yangi yetakchi saytda o‘zi ariza beradi. O‘zingizning ismingiz bo‘lsa, Kengashga yozing.', 'ism')
+    if (ism !== y.name && !yaqinIsm(await asosiyIsm(y), ism)) return xato('Yangi ism Kengash tasdiqlagan ismdan juda farq qiladi. Yetakchi almashgan bo‘lsa, yangi yetakchi saytda o‘zi ariza beradi. O‘zingizning ismingiz bo‘lsa, Kengashga yozing.', 'ism')
     const l = farq([['lastName', 'Familiyasi', y.lastName, i.familiya], ['firstName', 'Ismi', y.firstName, i.ism], ['patronymic', 'Otasining ismi', y.patronymic, i.ota], ['course', 'Kursi', y.course, course], ['major', 'Ta’lim yo‘nalishi', y.major, major]])
     const jinsi = isJins(jins) && jins !== y.gender ? jins : null
     const photo = await suratQoy(fd)
@@ -310,6 +310,8 @@ export async function ottSora(fd: FormData): Promise<R> {
 
 /* ---------- A’zolar ---------- */
 
+const SHAXS_TUZATILDI = 'Yetakchi a’zoning ismi yoki tug‘ilgan sanasini tuzatdi'
+
 /**
  * O‘z tashkiloti a’zosining guvohnomasidagi xatoni yetakchi tuzatadi: raqami va bosqichi o‘zgarmaydi, a’zoga nima o‘zgargani
  * botda aytiladi, Kengash tarixda ko‘radi. O‘qish joyi bu yerda o‘zgarmaydi: a’zo boshqa tashkilotga o‘tib ketgan bo‘lar edi.
@@ -330,14 +332,26 @@ export async function azoSaqla(id: number, korilgan: string, fd: FormData): Prom
         const t = await tahrirTekshir({ ...eski, email: '', lastName: k('familiya'), firstName: k('ism'), patronymic: k('ota'), birthDate: k('tugilgan', 10), gender: k('jins', 10), citizenship: k('fuqarolik', 20) })
         if ('xato' in t) return xato(t.xato)
         const d = { ...t.data, email: eski.email, place: eski.place, region: eski.region, band: eski.band }
-        const boshqa = await boshqaGuvohnoma(payload, id, d)
-        if (boshqa) return xato(`Shu ism va tug‘ilgan sana bilan boshqa guvohnoma bor: ${boshqa.certNo}.`)
+        const yoz = (amali: string, izoh: string) => payload.create({ collection: 'xodim-jurnali', data: { tur: 'memberships', yozuv: id, amal: amali, izoh: izoh.slice(0, 500), kim: `Yetakchi: ${y.name}` }, overrideAccess: true }).catch((e) => logError('xodim-jurnali', e))
+        const kim = ozgarishlar(eski, d).filter((o) => ['lastName', 'firstName', 'birthDate'].includes(o.k))
+        if (kim.length) {
+          if (!oshaOdam(eski, d)) return xato('Bu tuzatish emas, guvohnomani boshqa odam nomiga yozish bo‘ladi. A’zo o‘zgarishni o‘z kabinetidan Kengash tasdig‘iga yuborsin.')
+          // bitta a’zoning ismi yoki sanasini yetakchi ko‘pi bilan ikki marta tuzatadi, ikkinchisi faqat imlo bo‘lishi mumkin: oz-ozdan boshqa odamga o‘tib ketmaydi
+          const oldin = await payload.count({ collection: 'xodim-jurnali', where: { and: [{ tur: { equals: 'memberships' } }, { yozuv: { equals: id } }, { amal: { equals: SHAXS_TUZATILDI } }] }, overrideAccess: true })
+          if (oldin.totalDocs >= 2 || (oldin.totalDocs && !yaqinIsm(m.name, `${d.lastName} ${d.firstName}`))) return xato('Bu a’zoning ismi yoki tug‘ilgan sanasi avval ham tuzatilgan. Bu o‘zgarishni a’zo o‘z kabinetidan Kengash tasdig‘iga yuborsin.')
+          const boshqa = await boshqaGuvohnoma(payload, id, d)
+          if (boshqa) {
+            // boshqa tashkilot a’zosining raqami yetakchiga aytilmaydi, xodim uni tarixda ko‘radi
+            await yoz('Yetakchining tuzatishi to‘xtatildi', `Shu ism va tug‘ilgan sana bilan boshqa guvohnoma bor: ${boshqa.certNo}`)
+            return xato('Bu o‘zgarishni saqlab bo‘lmadi. Kengashga yozing, xodim tekshirib beradi.')
+          }
+        }
         const l = await tahrirSaqla(payload, m, d)
         if (photo) await payload.update({ collection: 'memberships', id, data: { photo }, overrideAccess: true })
         if (!l.length && !photo) return xato('Hech narsa o‘zgarmadi.')
         saqlandi = true
         const surat = photo ? `Surat almashtirildi${typeof m.photo === 'number' ? ` (avvalgisi № ${m.photo})` : ''}` : ''
-        await payload.create({ collection: 'xodim-jurnali', data: { tur: 'memberships', yozuv: id, amal: 'Guvohnoma ma’lumotini yetakchi tuzatdi', izoh: [...l.map((o) => `${o.t}: ${o.eski || 'yo‘q'} → ${o.yangi || 'yo‘q'}`), surat].filter(Boolean).join('; ').slice(0, 500), kim: `Yetakchi: ${y.name}` }, overrideAccess: true }).catch((e) => logError('xodim-jurnali', e))
+        await yoz(kim.length ? SHAXS_TUZATILDI : 'Yetakchi guvohnoma ma’lumotini tuzatdi', [...l.map((o) => `${o.t}: ${o.eski || 'yo‘q'} → ${o.yangi || 'yo‘q'}`), surat].filter(Boolean).join('; '))
         after(() => tahrirXabari(m, l, 'yetakchi', '', !!photo || l.some((o) => o.karta)))
         return { ok: true, message: m.tgChat ? 'Saqlandi. Yangilangan guvohnoma a’zoning Telegramiga yuborildi.' : 'Saqlandi. A’zoning Telegrami ulanmagan, unga o‘zingiz xabar bering.' }
       })

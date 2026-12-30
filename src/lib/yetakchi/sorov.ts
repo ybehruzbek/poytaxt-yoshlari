@@ -59,3 +59,15 @@ export async function kutayotganSorov(target: number): Promise<LeaderRequest | n
 export async function oxirgiJavob(target: number): Promise<LeaderRequest | null> {
   return (await (await db()).find({ collection: 'leader-requests', where: { and: [{ target: { equals: target } }, { status: { in: ['qabul', 'rad'] } }] }, sort: '-decidedAt', limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0] ?? null
 }
+
+/**
+ * Yetakchining Kengash oxirgi marta ko‘rgan ismi. O‘zi qilgan tuzatishlar shu ism bilan solishtiriladi: oz-ozdan o‘zgartirib,
+ * guvohnomani boshqa odam nomiga o‘tkazib bo‘lmaydi.
+ */
+export async function asosiyIsm(y: Officer): Promise<string> {
+  const r = await (await db()).find({ collection: 'leader-requests', where: { and: [{ target: { equals: y.id } }, { kind: { equals: 'yetakchi' } }, { status: { in: ['bajarildi', 'qabul'] } }] }, sort: 'id', limit: 200, depth: 0, pagination: false, overrideAccess: true })
+  const oxirgi = r.docs.map((x) => x.status).lastIndexOf('qabul')
+  const f = r.docs.slice(oxirgi + 1).flatMap((x) => (Array.isArray(x.data) ? (x.data as Farq[]) : []))
+  const asl = (k: 'lastName' | 'firstName') => f.find((x) => x.k === k)?.eski || y[k]
+  return `${asl('lastName')} ${asl('firstName')}`
+}

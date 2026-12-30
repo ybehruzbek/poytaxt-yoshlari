@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { yaqinIsm } from '@/lib/yetakchi/malumot'
+import { oshaOdam, yaqinIsm } from '@/lib/yetakchi/malumot'
 
 describe('yetakchi ismini solishtirish', () => {
   it('yozilishidagi kichik farq boshqa odam emas', () => {
@@ -16,5 +16,12 @@ describe('yetakchi ismini solishtirish', () => {
     expect(yaqinIsm('Karimov Aziz', 'Karimova Aziza')).toBe(true)
     expect(yaqinIsm('Karimov Anvar', 'Rahimov Akbar')).toBe(false)
     expect(yaqinIsm('', 'Karimov Ali')).toBe(false)
+  })
+  it('a’zoni tuzatish: imlo va familiya almashishi mumkin, boshqa odam emas', () => {
+    const a = { lastName: 'Karimova', firstName: 'Lola', birthDate: '2005-03-10' }
+    expect(oshaOdam(a, { ...a, birthDate: '2005-10-03' })).toBe(true)
+    expect(oshaOdam(a, { ...a, lastName: 'Yusupova' })).toBe(true)
+    expect(oshaOdam(a, { ...a, lastName: 'Yusupova', birthDate: '2004-01-01' })).toBe(false)
+    expect(oshaOdam(a, { ...a, lastName: 'Yusupova', firstName: 'Sevinch' })).toBe(false)
   })
 })

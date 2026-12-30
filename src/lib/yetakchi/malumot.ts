@@ -23,6 +23,16 @@ function masofa(a: string, b: string): number {
   }
   return q[b.length]
 }
+type Odam = { lastName?: string | null; firstName?: string | null; birthDate?: string | null }
+/**
+ * Tuzatishdan keyin ham o‘sha odammi: ismi yaqin yozilgan yoki tug‘ilgan sanasi o‘zgarmay, familiyasi yoki ismidan bittasi
+ * almashgan (masalan, nikohdan keyingi familiya). Qolgani tuzatish emas, guvohnomani boshqa odam nomiga yozish.
+ */
+export function oshaOdam(a: Odam, b: Odam): boolean {
+  const [x, y] = [a, b].map((o) => [kalit(o.lastName ?? ''), kalit(o.firstName ?? '')])
+  if (yaqinIsm(`${a.lastName} ${a.firstName}`, `${b.lastName} ${b.firstName}`)) return true
+  return !!a.birthDate && a.birthDate === b.birthDate && x.some((s, i) => !!s && masofa(s, y[i]) <= 1)
+}
 /**
  * Yozilishi yaqin ismlar: “Abdullo” va “Abdulloh”, “Muxammad” va “Muhammad”; familiya va ism o‘rni almashgan bo‘lishi ham mumkin.
  * Bunday arizani bot o‘zi rad etmaydi, bir odam ekanini xodim hal qiladi.
