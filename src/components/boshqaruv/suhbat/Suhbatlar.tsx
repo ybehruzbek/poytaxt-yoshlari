@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
 import type { Saralash, SuhbatQator, SuhbatToliq, SuhbatXabar } from '@/lib/boshqaruv/suhbat'
-import { javobYubor, suhbatYopish, type TayyorJavob, tayyorOchir, tayyorQosh } from '@/lib/boshqaruv/suhbat-actions'
+import { javobShartEmas, javobYubor, suhbatYopish, type TayyorJavob, tayyorOchir, tayyorQosh } from '@/lib/boshqaruv/suhbat-actions'
 import { bugunSarlavha, qisqaVaqt, soatDaqiqa } from '@/lib/boshqaruv/vaqt'
 
 import { xabarMuddati, xato, YANGILANDI } from '../amal'
@@ -13,8 +13,8 @@ import './suhbat.css'
 import { yanaSuhbat } from './yana'
 
 const TURLAR: { v: Saralash; t: string }[] = [
-  { v: 'ochiq', t: 'Ochiq' },
-  { v: 'yangi', t: 'O‘qilmagan' },
+  { v: 'kut', t: 'Javob kutmoqda' },
+  { v: 'ochiq', t: 'Hammasi' },
   { v: 'yopilgan', t: 'Yopilgan' },
 ]
 const harf = (s: string) => (s.replace(/^[^\p{L}\d]+/u, '')[0] ?? '?').toLocaleUpperCase('uz')
@@ -39,13 +39,13 @@ function Fayl({ x }: { x: SuhbatXabar }) {
   )
 }
 
-export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayyorBosh, ulangan }: { boshlangich: SuhbatQator[]; jami: number; tanlangan: number | null; tayyor: TayyorJavob[]; ulangan: boolean }) {
+export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayyorBosh, ulangan, tur: turBosh }: { tur: Saralash; boshlangich: SuhbatQator[]; jami: number; tanlangan: number | null; tayyor: TayyorJavob[]; ulangan: boolean }) {
   const [royxat, setRoyxat] = useState(boshlangich)
   // oxirgi 60 tadan keyingilari “Yana ko‘rsatish” bilan qo‘shiladi
   const [eski, setEski] = useState<SuhbatQator[]>([])
   const [sahifa, setSahifa] = useState(1)
   const [jami, setJami] = useState(jamiBosh)
-  const [tur, setTur] = useState<Saralash>('ochiq')
+  const [tur, setTur] = useState<Saralash>(turBosh)
   const [q, setQ] = useState('')
   const [id, setId] = useState(tanlangan)
   const [s, setS] = useState<SuhbatToliq | null>(null)
@@ -182,6 +182,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
           {TURLAR.map((t) => (
             <button key={t.v} type="button" className={tur === t.v && !q ? 'is-act' : undefined} onClick={() => saralash(t.v, '')}>
               {t.t}
+              {t.v === 'kut' && tur === 'kut' && !q && jami > 0 && <em>{jami}</em>}
             </button>
           ))}
         </nav>
@@ -194,7 +195,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
         {qatorlar.length === 0 ? (
           <div className="empty-state">
             <Icon name="chat" size={32} />
-            <b>{q ? 'Qidiruv bo‘yicha suhbat topilmadi' : 'Suhbat yo‘q'}</b>
+            <b>{q ? 'Qidiruv bo‘yicha suhbat topilmadi' : tur === 'kut' ? 'Javob kutayotgan suhbat yo‘q' : 'Suhbat yo‘q'}</b>
           </div>
         ) : (
           <ul className="sx__rows">
@@ -205,7 +206,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
                   <span className="sx__rt">
                     <span>
                       <b>{r.kim}</b>
-                      <small>{r.vaqt ? qisqaVaqt(r.vaqt) : ''}</small>
+                      <small>{r.kutmoqda && tur === 'kut' ? qisqaVaqt(r.kutmoqda) : r.vaqt ? qisqaVaqt(r.vaqt) : ''}</small>
                     </span>
                     <span>
                       <span className="sx__ox">{r.oxirgi}</span>
@@ -273,6 +274,25 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
                 {s.suhbat.yopilgan ? 'Qayta ochish' : 'Suhbatni yopish'}
               </button>
             </header>
+            {s.suhbat.kutmoqda && (
+              <p className="sx__kut">
+                <span>Javob kutmoqda: {qisqaVaqt(s.suhbat.kutmoqda)} dan beri</span>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  disabled={pending}
+                  onClick={() =>
+                    start(async () => {
+                      const r = await javobShartEmas(s.suhbat.id).catch(xato)
+                      say(r.message, !r.ok)
+                      await yangila()
+                    })
+                  }
+                >
+                  Javob shart emas
+                </button>
+              </p>
+            )}
             {s.boglangan.length > 0 && (
               <nav className="sx__arizalar" aria-label={`Arizalari: ${s.boglangan.length} ta`}>
                 {s.boglangan.map((b) => (

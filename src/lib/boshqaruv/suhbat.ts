@@ -12,12 +12,13 @@ export async function suhbatXodimi() {
   return u && (u.role === 'admin' || u.role === 'operator') ? u : null
 }
 
-export type SuhbatQator = { id: number; kim: string; username: string | null; telefon: string | null; oxirgi: string; vaqt: string | null; yangi: number; yopilgan: boolean; bloklangan: boolean }
+export type SuhbatQator = { id: number; kim: string; username: string | null; telefon: string | null; oxirgi: string; vaqt: string | null; yangi: number; yopilgan: boolean; bloklangan: boolean; kutmoqda: string | null }
 export type SuhbatXabar = { id: number; dir: 'in' | 'out' | 'tizim'; text: string; vaqt: string; by: string | null; fayl: { tur: string; nom: string } | null }
 export type SuhbatToliq = { suhbat: SuhbatQator; xabarlar: SuhbatXabar[]; boglangan: { t: string; href: string }[] }
-export type Saralash = 'ochiq' | 'yangi' | 'yopilgan'
+/** kut — javob kutayotganlar: eng uzoq kutgani birinchi */
+export type Saralash = 'kut' | 'ochiq' | 'yopilgan'
 
-type C = { id: number; name?: string | null; phone?: string | null; username?: string | null; lastText?: string | null; lastAt?: string | null; unread?: number | null; closed?: boolean | null; blocked?: boolean | null }
+type C = { id: number; name?: string | null; phone?: string | null; username?: string | null; lastText?: string | null; lastAt?: string | null; unread?: number | null; closed?: boolean | null; blocked?: boolean | null; kutAt?: string | null }
 const qator = (c: C): SuhbatQator => ({
   id: c.id,
   kim: c.name || (c.username ? `@${c.username}` : 'Nomsiz'),
@@ -28,6 +29,7 @@ const qator = (c: C): SuhbatQator => ({
   yangi: c.unread ?? 0,
   yopilgan: !!c.closed,
   bloklangan: !!c.blocked,
+  kutmoqda: c.closed ? null : (c.kutAt ?? null),
 })
 
 /** Ro‘yxat bir martada shuncha suhbat ko‘rsatadi, qolgani “Yana ko‘rsatish” bilan ochiladi */
@@ -38,13 +40,13 @@ function suhbatSharti(o: { q?: string; tur?: Saralash }): Where {
   // faqat yozishmasi bor suhbatlar (kod so‘rab, ariza yubormaganlar ko‘rinmaydi)
   const and: Where[] = [{ lastAt: { exists: true } }]
   if (q) and.push({ or: [{ name: { like: q } }, { username: { like: q } }, { phone: { like: q } }, { lastText: { like: q } }] })
-  else if (o.tur === 'yangi') and.push({ unread: { greater_than: 0 } })
+  else if (o.tur === 'kut') and.push({ kutAt: { exists: true } }, { closed: { not_equals: true } })
   else and.push(o.tur === 'yopilgan' ? { closed: { equals: true } } : { closed: { not_equals: true } })
   return { and }
 }
 
 export async function suhbatlar(o: { q?: string; tur?: Saralash; son?: number }): Promise<SuhbatQator[]> {
-  const r = await (await getPayloadClient()).find({ collection: 'tg-chats', where: suhbatSharti(o), sort: '-lastAt', limit: Math.min(o.son ?? SUHBAT_BIRDAN, 1000), depth: 0, pagination: false, overrideAccess: true })
+  const r = await (await getPayloadClient()).find({ collection: 'tg-chats', where: suhbatSharti(o), sort: o.tur === 'kut' && !o.q ? 'kutAt' : '-lastAt', limit: Math.min(o.son ?? SUHBAT_BIRDAN, 1000), depth: 0, pagination: false, overrideAccess: true })
   return r.docs.map(qator)
 }
 

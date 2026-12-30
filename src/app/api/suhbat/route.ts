@@ -7,5 +7,5 @@ export async function GET(req: Request) {
   if (!(await suhbatXodimi())) return new Response(null, { status: 403 })
   const p = new URL(req.url).searchParams
   const tur = p.get('tur')
-  return Response.json(await suhbatlar({ q: p.get('q') ?? '', tur: (['yangi', 'yopilgan'].includes(tur ?? '') ? tur : 'ochiq') as Saralash }), { headers: { 'Cache-Control': 'no-store' } })
+  return Response.json(await suhbatlar({ q: p.get('q') ?? '', tur: (['kut', 'yopilgan'].includes(tur ?? '') ? tur : 'ochiq') as Saralash }), { headers: { 'Cache-Control': 'no-store' } })
 }

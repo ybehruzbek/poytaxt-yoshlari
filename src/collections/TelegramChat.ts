@@ -19,6 +19,7 @@ export const TgChats: CollectionConfig = {
     { name: 'unread', type: 'number', defaultValue: 0, index: true },
     { name: 'lastText', type: 'text' },
     { name: 'lastAt', type: 'date', index: true },
+    { name: 'kutAt', type: 'date', index: true }, // odam yozgan va hali xodim javob bermagan birinchi xabar vaqti; javobdan yoki “Javob shart emas”dan keyin bo‘shaydi
     // shaxsiy kabinet: parol ixtiyoriy (faqat xeshi), sessiya versiyasi va xato urinishlar hisobi. Panel va API orqali o‘qilmaydi
     { name: 'kabinetHash', type: 'text', access: { read: () => false } },
     { name: 'kabinetVer', type: 'number', defaultValue: 0, access: { read: () => false } },

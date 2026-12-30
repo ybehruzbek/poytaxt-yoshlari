@@ -101,6 +101,7 @@ export interface Config {
     'cert-counters': CertCounter;
     'level-requests': LevelRequest;
     'tg-chats': TgChat;
+    'xodim-jurnali': XodimJurnali;
     'tg-messages': TgMessage;
     'tg-groups': TgGroup;
     'tg-notices': TgNotice;
@@ -170,6 +171,7 @@ export interface Config {
     'cert-counters': CertCountersSelect<false> | CertCountersSelect<true>;
     'level-requests': LevelRequestsSelect<false> | LevelRequestsSelect<true>;
     'tg-chats': TgChatsSelect<false> | TgChatsSelect<true>;
+    'xodim-jurnali': XodimJurnaliSelect<false> | XodimJurnaliSelect<true>;
     'tg-messages': TgMessagesSelect<false> | TgMessagesSelect<true>;
     'tg-groups': TgGroupsSelect<false> | TgGroupsSelect<true>;
     'tg-notices': TgNoticesSelect<false> | TgNoticesSelect<true>;
@@ -1346,6 +1348,7 @@ export interface TgChat {
   unread?: number | null;
   lastText?: string | null;
   lastAt?: string | null;
+  kutAt?: string | null;
   kabinetHash?: string | null;
   kabinetVer?: number | null;
   kabinetXato?: number | null;
@@ -1494,6 +1497,21 @@ export interface LevelRequest {
   reason?: string | null;
   note?: string | null;
   openKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "xodim-jurnali".
+ */
+export interface XodimJurnali {
+  id: number;
+  tur: string;
+  yozuv: number;
+  amal: string;
+  izoh?: string | null;
+  kim: string;
+  xodim?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2128,6 +2146,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tg-chats';
         value: number | TgChat;
+      } | null)
+    | ({
+        relationTo: 'xodim-jurnali';
+        value: number | XodimJurnali;
       } | null)
     | ({
         relationTo: 'tg-messages';
@@ -3078,6 +3100,7 @@ export interface TgChatsSelect<T extends boolean = true> {
   unread?: T;
   lastText?: T;
   lastAt?: T;
+  kutAt?: T;
   kabinetHash?: T;
   kabinetVer?: T;
   kabinetXato?: T;
@@ -3090,6 +3113,20 @@ export interface TgChatsSelect<T extends boolean = true> {
   pubToken?: T;
   pubOn?: T;
   pubKor?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "xodim-jurnali_select".
+ */
+export interface XodimJurnaliSelect<T extends boolean = true> {
+  tur?: T;
+  yozuv?: T;
+  amal?: T;
+  izoh?: T;
+  kim?: T;
+  xodim?: T;
   updatedAt?: T;
   createdAt?: T;
 }

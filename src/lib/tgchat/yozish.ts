@@ -30,10 +30,13 @@ export async function yoz(chat: number, y: Yozuv): Promise<boolean> {
   const qisqa = (x.text || x.fileName || 'Fayl').replace(/\s+/g, ' ').slice(0, 160)
   const d = await drizzle()
   // o‘qilmaganlar soni bitta amal bilan oshiriladi (bir vaqtda kelgan xabarlar yo‘qolmaydi); yangi xabar suhbatni qayta ochadi
+  // javob kutish birinchi javobsiz xabardan boshlanadi va faqat xodim yozganda tugaydi: suhbatni ochib ko‘rish yoki botning o‘z xabari yetmaydi
+  const buyruq = /^\//.test(x.text ?? '')
   await d.execute(
     x.dir === 'in'
-      ? sql`UPDATE "tg_chats" SET "unread" = COALESCE("unread", 0) + 1, "closed" = false, "last_text" = ${qisqa}, "last_at" = now() WHERE "id" = ${chat}`
-      : sql`UPDATE "tg_chats" SET "last_text" = ${qisqa}, "last_at" = now() WHERE "id" = ${chat}`,
+      ? sql`UPDATE "tg_chats" SET "unread" = COALESCE("unread", 0) + 1, "closed" = false, "last_text" = ${qisqa}, "last_at" = now()${buyruq ? sql`` : sql`, "kut_at" = COALESCE("kut_at", now())`} WHERE "id" = ${chat}`
+      : // savol javobsiz turganda botning avtomatik xabari ro‘yxatda odamning so‘zini yopib qo‘ymaydi
+        sql`UPDATE "tg_chats" SET "last_text" = ${x.by ? sql`${qisqa}` : sql`CASE WHEN "kut_at" IS NULL THEN ${qisqa} ELSE "last_text" END`}, "last_at" = now()${x.by && !x.by.startsWith('raqam:') ? sql`, "kut_at" = NULL` : sql``} WHERE "id" = ${chat}`,
   )
   return true
 }

@@ -14,15 +14,18 @@ export default async function SuhbatlarRoute({ searchParams }: { searchParams: P
   if (user.role !== 'admin' && user.role !== 'operator') redirect('/boshqaruv')
   const id = Number((await searchParams).id)
   const payload = await getPayloadClient()
+  // javob kutayotgan bo‘lsa, sahifa shulardan boshlanadi
+  const kutayotgan = await suhbatSoni({ tur: 'kut' })
+  const tur = kutayotgan ? ('kut' as const) : ('ochiq' as const)
   const [royxat, jami, tayyor] = await Promise.all([
-    suhbatlar({ tur: 'ochiq' }),
-    suhbatSoni({ tur: 'ochiq' }),
+    suhbatlar({ tur }),
+    kutayotgan || suhbatSoni({ tur: 'ochiq' }),
     payload.find({ collection: 'tg-replies', sort: 'id', limit: 50, depth: 0, pagination: false, overrideAccess: true }),
   ])
   return (
     <>
       <Top title="Telegram suhbatlari" crumbs={[{ t: 'Kiruvchi xabarlar' }, { t: 'Telegram suhbatlari' }]} />
-      <Suhbatlar boshlangich={royxat} jami={jami} tanlangan={Number.isInteger(id) && id > 0 ? id : null} tayyor={tayyor.docs.map((d) => ({ id: d.id, text: d.text }))} ulangan={botYoqilgan()} />
+      <Suhbatlar tur={tur} boshlangich={royxat} jami={jami} tanlangan={Number.isInteger(id) && id > 0 ? id : null} tayyor={tayyor.docs.map((d) => ({ id: d.id, text: d.text }))} ulangan={botYoqilgan()} />
     </>
   )
 }
