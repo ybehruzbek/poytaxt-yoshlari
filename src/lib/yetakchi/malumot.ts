@@ -1,7 +1,5 @@
 import 'server-only'
 
-import sharp from 'sharp'
-
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { telefonKorinish, telefonNorm } from '@/lib/telefon'
 import { db } from '@/lib/tgchat/yozish'
@@ -89,16 +87,4 @@ export async function saytSaqla(ottId: number, m: Partial<SaytMalumot>, img?: nu
   // qatorlar raqami saqlanadi: rus va ingliz tilidagi tarjimasi yo‘qolmaydi
   const yutuq = achievements?.map((t, i) => ({ ...(eski.find((e) => e.t === t) ?? (eski.length === achievements.length ? eski[i] : undefined) ?? {}), t }))
   await payload.update({ collection: 'otts', id: ottId, locale: 'uz', data: { leader: { ...leader, ...qolgan, ...(yutuq ? { achievements: yutuq } : {}), ...(img ? { img } : {}) } }, overrideAccess: true })
-}
-
-const NOM = 'yetakchi-kabinet-'
-/** Yangi surat ochiq kutubxonaga qo‘yiladi; kabinetdan avval yuklangani o‘chiriladi (Kengash qo‘ygan rasmga tegilmaydi) */
-export async function saytSurati(ottId: number, ism: string, surat: Buffer, kod: string): Promise<void> {
-  const payload = await db()
-  const data = await sharp(surat).webp({ quality: 88 }).toBuffer()
-  const o = await payload.findByID({ collection: 'otts', id: ottId, depth: 1, overrideAccess: true })
-  const eski = o.leader?.img && typeof o.leader.img === 'object' ? o.leader.img : null
-  const f = await payload.create({ collection: 'media', data: { alt: ism } as never, file: { data, mimetype: 'image/webp', name: `${NOM}${kod}.webp`, size: data.length }, overrideAccess: true })
-  await saytSaqla(ottId, {}, f.id)
-  if (eski?.filename?.startsWith(NOM)) await payload.delete({ collection: 'media', id: eski.id, overrideAccess: true }).catch(() => null)
 }

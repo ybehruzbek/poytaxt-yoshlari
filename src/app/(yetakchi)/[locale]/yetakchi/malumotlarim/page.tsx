@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
 import { Bosh } from '@/components/yetakchi/Qism'
 import { BiriktirishSorovi, IsmForma, SahifaForma } from '@/components/yetakchi/Tahrir'
@@ -28,7 +27,7 @@ export default async function Malumotlarim(props: { params: Promise<{ locale: st
           <section className="yk-k yk-surat">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {s.surat ? <img src={s.surat} alt="Saytdagi suratingiz" /> : <span>Surat yo‘q</span>}
-            <Link className="yk-t is-oq is-kich" href={`/${locale}/yetakchi/sahifa`}>Suratni almashtirish</Link>
+            <p className="yk-izoh">Saytdagi suratni Kengash qo‘yadi.</p>
           </section>
         </div>
       ) : (
