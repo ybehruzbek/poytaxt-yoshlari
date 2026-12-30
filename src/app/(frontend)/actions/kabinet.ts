@@ -12,7 +12,7 @@ import { parolTogri, parolXatosi, parolXesh } from '@/lib/guvohnoma/kabinet-paro
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { yangiToken } from '@/lib/guvohnoma/raqam'
 import { yetakchiByChat } from '@/lib/guvohnoma/rahbar'
-import { hammaSessiyaYop, sessiyaOch, sessiyaUnut } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { hammaSessiyaYop, sessiyaOch, sessiyaUnut, sessiyaYop } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { birmaBir } from '@/lib/guvohnoma/takror'
 import { raqamOl } from '@/lib/guvohnoma/lavozim'
 import { kabinetBormi, kabinetMalumot, raqamEgasi } from '@/lib/kabinet/malumot'
@@ -171,7 +171,7 @@ export async function kabinetChiqish(hamma = false): Promise<void> {
   }
   await kabinetYop()
   // Telegram ichida yetakchi kabineti ham birga ochiladi: chiqishda u ham yopiladi
-  await sessiyaUnut()
+  await (hamma === true ? sessiyaYop() : sessiyaUnut())
 }
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim() : '')
