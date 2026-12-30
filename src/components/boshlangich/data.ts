@@ -1870,7 +1870,7 @@ export const OTMS: Otm[] = [
     },
   },
   {
-    otm: 'Perfect University',
+    otm: 'Tashkent Perfect University',
     type: 'nodavlat',
     leader: {
       slug: 'qilichev-bunyod',
