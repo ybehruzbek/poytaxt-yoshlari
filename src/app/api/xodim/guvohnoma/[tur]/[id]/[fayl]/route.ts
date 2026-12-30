@@ -1,11 +1,10 @@
 import path from 'node:path'
 
-import sharp from 'sharp'
-
 import { getPayloadClient, getUser } from '@/lib/boshqaruv/auth'
 import { FAYLLAR, SURATLAR } from '@/lib/guvohnoma/chizish'
 import { isDaraja } from '@/lib/guvohnoma/daraja'
 import type { Hujjat } from '@/lib/guvohnoma/hujjat'
+import { kichikSurat, SuratBand } from '@/lib/guvohnoma/kichik-surat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
 
@@ -27,7 +26,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ tur: string; id
   if ((tur !== 'azo' && tur !== 'rahbar' && tur !== 'volontyor') || !Number.isSafeInteger(id) || id < 1) return xato(404)
   const f = Object.hasOwn(FAYLLAR, fayl) ? FAYLLAR[fayl] : null
   if (!f && fayl !== 'surat.webp') return xato(404)
-  if (navbatTola()) return xato(503)
+  if (f && navbatTola()) return xato(503)
   try {
     const payload = await getPayloadClient()
     const o = { id, depth: 0, overrideAccess: true, disableErrors: true } as const
@@ -36,7 +35,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ tur: string; id
     if (!f) {
       const s = typeof m.photo === 'number' ? await payload.findByID({ collection: 'membership-photos', ...o, id: m.photo }) : null
       if (!s?.filename) return xato(404)
-      const b = await navbatda(() => sharp(path.join(SURATLAR, path.basename(s.filename!))).resize(96, 128, { fit: 'cover' }).webp({ quality: 80 }).toBuffer())
+      const b = await kichikSurat(path.join(SURATLAR, path.basename(s.filename)), { width: 96, height: 128, fit: 'cover' })
       return new Response(new Uint8Array(b), { headers: { ...BOSH, 'Content-Type': 'image/webp' } })
     }
     if (!m.certNo) return xato(404)
@@ -44,12 +43,13 @@ export async function GET(req: Request, ctx: { params: Promise<{ tur: string; id
     // bosqich berilishidan oldin namunasi ko‘rsatiladi: bazaga yozilmaydi, faqat ekrandagi rasm uchun
     const bosqich = sp.get('bosqich')
     if (bosqich && (tur !== 'azo' || !isDaraja(bosqich) || !fayl.endsWith('.webp'))) return xato(400)
-    const b = await navbatda(() => f.chiz({ tur, m: bosqich ? { ...m, level: bosqich } : m } as Hujjat))
+    const b = await navbatda(() => f.chiz({ tur, m: bosqich ? { ...m, level: bosqich } : m } as Hujjat), 'karta')
     const yuklash = sp.has('yuklash')
     return new Response(new Uint8Array(b), {
       headers: { ...BOSH, 'Content-Type': f.tur, 'Content-Disposition': `${yuklash ? 'attachment' : 'inline'}; filename="${m.certNo}-${fayl}"` },
     })
   } catch (e) {
+    if (e instanceof SuratBand) return xato(503)
     logError('xodim-guvohnoma', e)
     return xato(500)
   }

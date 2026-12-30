@@ -168,7 +168,7 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL || '',
       // build paytida har bir işçi jarayon öz pool'ini oçadi: 10 tadan bölsa, köp yadroli serverda
       // Postgres'ning 100 ta ulaniş çegarasi tugaydi (“too many clients”) va sahifalar yiğilmaydi
-      max: Number(process.env.DB_POOL_MAX) || 5,
+      max: Number(process.env.DB_POOL_MAX) || (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NODE_ENV !== 'production' ? 5 : 15),
     },
     // serverda (NODE_ENV=production) ilova işga tuşganda jadvallar migratsiyalar orqali yaratiladi va yangilanadi;
     // `next build` paytida emas (build bazaga yozmasligi kerak). Schema özgarsa: pnpm payload migrate:create <nom>

@@ -18,7 +18,7 @@ export async function GET() {
   if (navbatTola()) return xato(503)
   try {
     const m = await kabinetMalumot(c)
-    const b = await navbatda(() => portfolioPdf(m))
+    const b = await navbatda(() => portfolioPdf(m), 'karta')
     return new Response(new Uint8Array(b), { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="portfolio.pdf"', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } })
   } catch (e) {
     logError('portfolio', e)

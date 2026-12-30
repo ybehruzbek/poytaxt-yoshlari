@@ -36,19 +36,19 @@ function sweep(b: Bucket, now: number) {
 /**
  * Bitta manzil (yoki hisob) uchun 10 daqiqalik chegara va butun sayt chegarasi. Sayt chegarasi atayin juda katta: u faqat bazani
  * to‘lib ketishdan saqlaydi. Kichik bo‘lsa, bir necha manzil uni to‘ldirib, arizalarni hamma uchun to‘xtatib qo‘yishi mumkin edi.
- * Arizalardagi asosiy to‘siq — Telegram tasdig‘i. Bir OTT yoki tadbirdagi odamlar bitta IP’dan chiqadi, shuning uchun IP chegarasi 20 dan kam emas.
+ * Arizalardagi asosiy to‘siq — Telegram tasdig‘i. Bir OTT yoki tadbirdagi odamlar bitta IP’dan chiqadi, shuning uchun e’lon kuni yetadigan qilib qo‘yilgan.
  */
 const CHEGARA = {
   appeal: [20, 3_000], // murojaatlar
   'text-error': [10, 600], // matndagi xato (tasdiqsiz)
-  membership: [30, 5_000], // a’zolik arizasi
-  volunteer: [30, 5_000], // volontyorlik arizasi
-  yetakchi: [20, 3_000], // yetakchi va koordinatorlar arizasi
+  membership: [300, 20_000], // a’zolik arizasi: butun OTT bitta Wi-Fi’dan yuborishi mumkin, har biri Telegram bilan tasdiqlanadi
+  volunteer: [150, 5_000], // volontyorlik arizasi
+  yetakchi: [150, 5_000], // yetakchi va koordinatorlar arizasi
   kalit: [30, 5_000], // shaxsiy havola bilan bajariladigan amallar: ariza chegarasini egallamaydi
   rating: [30, 5_000], // maqola bahosi va reaksiyasi
-  guvohnoma: [60, 6_000], // guvohnoma fayllari
-  tekshiruv: [60, 10_000], // QR tekshiruvi
-  telegram: [60, 10_000], // Telegram tasdig‘i
+  guvohnoma: [1_200, 60_000], // guvohnoma fayllari
+  tekshiruv: [300, 30_000], // QR tekshiruvi
+  telegram: [900, 60_000], // Telegram tasdig‘i
   kabinet: [20, 5_000], // kabinetga parol bilan kirish
   'kabinet-hisob': [10, 20_000], // bitta login va manzil juftligi; sutkalik chegara bazada (lib/kabinet/sessiya.ts)
   yutuq: [30, 5_000], // kabinetdagi amallar, hisob bo‘yicha

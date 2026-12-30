@@ -140,7 +140,7 @@ export async function rasmYukla(fd: FormData): Promise<R> {
     if (!(f instanceof File) || !f.size) return xato('Rasmni tanlang.')
     if (f.size > 10 * 1024 * 1024) return xato(`${f.name.slice(0, 40)}: hajmi 10 MB dan oshmasin.`)
     if (suratNavbatiTola()) return xato('Hozir band. Bir daqiqadan keyin qayta urinib ko‘ring.')
-    const data = await navbatda(() => rasmTayyorla(f), true)
+    const data = await navbatda(() => rasmTayyorla(f), 'surat')
     if (!data) return xato(`${f.name.slice(0, 40)}: JPG, PNG yoki WEBP, tomonlari kamida 400 piksel bo‘lsin.`)
     const r = await (await db()).create({ collection: 'org-photos', data: { place: y.place }, file: { data, mimetype: 'image/webp', name: `${yangiKod().toLowerCase()}.webp`, size: data.length }, overrideAccess: true })
     return { ok: true, message: '', id: r.id }

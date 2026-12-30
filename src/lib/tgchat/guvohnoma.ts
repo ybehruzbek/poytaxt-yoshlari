@@ -3,9 +3,7 @@ import 'server-only'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import sharp from 'sharp'
-
-import { FAYLLAR } from '@/lib/guvohnoma/chizish'
+import { ikkiPdf, kartaJpeg, storiJpeg } from '@/lib/guvohnoma/chizish'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import type { Hujjat } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
@@ -20,27 +18,81 @@ import { db, faylYubor, matnYubor } from './yozish'
 
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 
-/** Guvohnomani egasining Telegramiga yuboradi: rasm va shaxsiy havola, ikki xil PDF, stori rasmi; yangi a’zoga ijtimoiy tarmoqlar ham. Xato bo‘lsa, ariza buzilmaydi. */
-export async function guvohnomaYubor(id: number, kirish: string, tur: Hujjat['tur'] = 'azo', yangiAzo = false): Promise<boolean> {
+type Tur = Hujjat['tur']
+const TOPLAM = { azo: 'memberships', volontyor: 'volunteers', rahbar: 'officers' } as const
+async function hujjatOl(id: number, tur: Tur): Promise<Hujjat> {
+  return { tur, m: await (await db()).findByID({ collection: TOPLAM[tur], id, depth: 1, overrideAccess: true }) } as Hujjat
+}
+/** Yuborilayotganlar: kalit → oxirgi yuborish tartibi. Shu guvohnoma qayta yuborilsa, eskisining navbatdagi PDF’lari chizilmaydi */
+const ketmoqda = new Map<string, number>()
+let tartib = 0
+/** Chizilgan fayl Telegramga ketguncha xotirada turadi (PDF’lar 6 MB): bir vaqtda faqat shuncha odamga yuboriladi */
+function darvoza(n: number) {
+  const kut: (() => void)[] = []
+  let band = 0
+  return async <T>(f: () => Promise<T>): Promise<T> => {
+    if (band >= n) await new Promise<void>((r) => kut.push(r))
+    else band++
+    try {
+      return await f()
+    } finally {
+      const k = kut.shift()
+      if (k) k()
+      else band--
+    }
+  }
+}
+const kartalar = darvoza(8)
+const ogirlar = darvoza(3)
+export const yuborilmoqda = (tur: Tur, id: number) => ketmoqda.has(`${tur}:${id}`)
+
+/**
+ * Guvohnomani egasining Telegramiga yuboradi: rasm va shaxsiy havola, ikki xil PDF, stori rasmi; yangi a’zoga ijtimoiy tarmoqlar ham.
+ * Avval hammaga kartaning o‘zi boradi, og‘ir fayllar navbat bo‘shaganda chiziladi. Xato bo‘lsa, ariza buzilmaydi.
+ * `bor` — oldin yetib borgan fayllar: uzilib qolgan yuborish shu joydan davom etadi (yetkazish.ts).
+ */
+export async function guvohnomaYubor(id: number, kirish: string, tur: Tur = 'azo', yangiAzo = false, bor: readonly string[] = []): Promise<boolean> {
   if (!botYoqilgan()) return false
+  const kalit = `${tur}:${id}`
+  const men = ++tartib
+  ketmoqda.set(kalit, men)
   try {
-    const o = { id, depth: 1, overrideAccess: true } as const
-    const h: Hujjat = tur === 'azo' ? { tur, m: await (await db()).findByID({ collection: 'memberships', ...o }) } : tur === 'volontyor' ? { tur, m: await (await db()).findByID({ collection: 'volunteers', ...o }) } : { tur, m: await (await db()).findByID({ collection: 'officers', ...o }) }
-    const m = h.m
-    const chat = m.tgChat && typeof m.tgChat === 'object' ? m.tgChat : null
+    let h = await hujjatOl(id, tur)
+    const raqam = h.m.certNo
+    const chat = h.m.tgChat && typeof h.m.tgChat === 'object' ? h.m.tgChat : null
     // bekor qilingan guvohnoma saytdagi kabi botdan ham berilmaydi
-    if (!chat || chat.blocked || !m.certNo || guvohnomaHolati(m, bugunSana()) === 'bekor') return false
-    const chiz = (n: string) => navbatda(() => FAYLLAR[n].chiz(h))
-    const rasm = await chiz('old.webp')
-    await faylYubor(
-      chat,
-      { data: await navbatda(() => sharp(rasm).jpeg({ quality: 92 }).toBuffer()), nom: `guvohnoma-${m.certNo}.jpg`, tur: 'image/jpeg', rasm: true },
-      `${kirish}\n\nGuvohnoma raqami: ${m.certNo}\nGuvohnoma sahifangiz: ${SITE}/uz/guvohnoma/${m.certToken}\n\nHavola shaxsiy, uni boshqalarga bermang.`,
-    )
-    await faylYubor(chat, { data: await chiz('guvohnoma.pdf'), nom: `guvohnoma-${m.certNo}.pdf`, tur: 'application/pdf' }, 'Karta printeri yoki bosmaxona uchun PDF: 85,6 × 54 mm.')
-    await faylYubor(chat, { data: await chiz('guvohnoma-a4.pdf'), nom: `guvohnoma-${m.certNo}-A4.pdf`, tur: 'application/pdf' }, 'Oddiy printer uchun A4 varaq. 100% o‘lchamda chop eting, belgilar bo‘yicha qirqib, o‘rtasidan buking.')
-    const izoh = storiIzohi(tur)
-    await faylYubor(chat, { data: await chiz('stori.jpg'), nom: `stories-${m.certNo}.jpg`, tur: 'image/jpeg', belgi: storiBelgisi(izoh) }, izoh)
+    if (!chat || chat.blocked || !raqam || guvohnomaHolati(h.m, bugunSana()) === 'bekor') return false
+    const nom = { rasm: `guvohnoma-${raqam}.jpg`, pdf: `guvohnoma-${raqam}.pdf`, a4: `guvohnoma-${raqam}-A4.pdf`, stori: `stories-${raqam}.jpg` }
+    const kerak = (n: string) => !bor.includes(n)
+    // navbat kutilganda guvohnoma bekor qilingan, almashgan yoki qayta yuborilgan bo‘lishi mumkin: eski nusxa ketmaydi
+    const eskirdi = async () => {
+      if (ketmoqda.get(kalit) !== men) return true
+      h = await hujjatOl(id, tur)
+      const c = h.m.tgChat && typeof h.m.tgChat === 'object' ? h.m.tgChat : null
+      return h.m.certNo !== raqam || c?.id !== chat.id || !!c.blocked || guvohnomaHolati(h.m, bugunSana()) === 'bekor'
+    }
+    if (kerak(nom.rasm))
+      await kartalar(async () => faylYubor(
+        chat,
+        { data: await navbatda(() => kartaJpeg(h), 'karta'), nom: nom.rasm, tur: 'image/jpeg', rasm: true },
+        `${kirish}\n\nGuvohnoma raqami: ${raqam}\nGuvohnoma sahifangiz: ${SITE}/uz/guvohnoma/${h.m.certToken}\n\nHavola shaxsiy, uni boshqalarga bermang.`,
+      ))
+    const toliq = await ogirlar(async () => {
+      if (kerak(nom.pdf) || kerak(nom.a4)) {
+        const pdf = await navbatda(async () => ((await eskirdi()) ? null : ikkiPdf(h)))
+        if (!pdf) return false
+        if (kerak(nom.pdf)) await faylYubor(chat, { data: pdf.karta, nom: nom.pdf, tur: 'application/pdf' }, 'Karta printeri yoki bosmaxona uchun PDF: 85,6 × 54 mm.')
+        if (kerak(nom.a4)) await faylYubor(chat, { data: pdf.a4, nom: nom.a4, tur: 'application/pdf' }, 'Oddiy printer uchun A4 varaq. 100% o‘lchamda chop eting, belgilar bo‘yicha qirqib, o‘rtasidan buking.')
+      }
+      if (kerak(nom.stori)) {
+        const stori = await navbatda(async () => ((await eskirdi()) ? null : storiJpeg(h)))
+        if (!stori) return false
+        const izoh = storiIzohi(tur)
+        await faylYubor(chat, { data: stori, nom: nom.stori, tur: 'image/jpeg', belgi: storiBelgisi(izoh) }, izoh)
+      }
+      return true
+    })
+    if (!toliq) return true
     if (yangiAzo) {
       const tugmalar = tarmoqTugmalari(await getSocials())
       if (tugmalar.length) await matnYubor(chat, TARMOQ_XABARI, undefined, tugmalar)
@@ -50,6 +102,8 @@ export async function guvohnomaYubor(id: number, kirish: string, tur: Hujjat['tu
   } catch (e) {
     logError('telegram-guvohnoma', e)
     return false
+  } finally {
+    if (ketmoqda.get(kalit) === men) ketmoqda.delete(kalit)
   }
 }
 

@@ -2,10 +2,8 @@ import 'server-only'
 
 import path from 'node:path'
 
-import sharp from 'sharp'
-
 import { SURATLAR } from '@/lib/guvohnoma/chizish'
-import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
+import { kichikSurat, SuratBand } from '@/lib/guvohnoma/kichik-surat'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
 import { db } from '@/lib/tgchat/yozish'
@@ -19,14 +17,14 @@ export async function suratJavobi(ctx: { params: Promise<{ id: string }> }, top:
   if (!Number.isSafeInteger(id) || id < 1) return yoq(404)
   const y = await sessiyaYetakchisi()
   if (!y) return yoq(404)
-  if (navbatTola()) return yoq(503)
   try {
     const x = await top(y, id)
     const s = typeof x === 'number' ? await (await db()).findByID({ collection: 'membership-photos', id: x, depth: 0, overrideAccess: true, disableErrors: true }) : x
     if (!s?.filename) return yoq(404)
-    const b = await navbatda(() => sharp(path.join(SURATLAR, path.basename(s.filename!))).resize(180, 240, { fit: 'cover' }).webp({ quality: 80 }).toBuffer())
+    const b = await kichikSurat(path.join(SURATLAR, path.basename(s.filename!)), { width: 180, height: 240, fit: 'cover' }, 80)
     return new Response(new Uint8Array(b), { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=600', 'X-Robots-Tag': 'noindex' } })
   } catch (e) {
+    if (e instanceof SuratBand) return yoq(503)
     logError('yetakchi-surat', e)
     return yoq(500)
   }

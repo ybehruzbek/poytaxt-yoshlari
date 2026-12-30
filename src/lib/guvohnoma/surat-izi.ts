@@ -3,8 +3,11 @@ import 'server-only'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
+
+import { drizzle } from '@/lib/tgchat/yozish'
 
 import { BIR_XIL, IZ_BOYI, IZ_ENI, izFarqi } from './surat-farqi'
 
@@ -13,17 +16,38 @@ const nusxa = async (b: Buffer) => (await sharp(b, { limitInputPixels: 50_000_00
 /** Qirqilgan va yuklangan asl surat izi: qirqish har safar bir oz farq qilishi mumkin, asl kadr esa bir xil qoladi */
 export const suratIzi = async (qirqilgan: Buffer, asl?: Buffer) => [await nusxa(qirqilgan), ...(asl ? [await nusxa(asl)] : [])].join('.')
 
+const och = (s: string) => s.split('.').map((x) => Buffer.from(x, 'base64'))
+/** Surat izlari xotirada turadi (biri 1,5 KB) va har safar faqat yangilari o‘qiladi: a’zolar ko‘paygani bilan ariza sekinlashmaydi */
+const izlar = new Map<number, Buffer[]>()
+let oxirgi = 0
+async function izlarniOl(): Promise<void> {
+  // oxirgi 500 tasi qayta ko‘riladi: iz suratdan keyinroq yozilgan yoki tranzaksiya kech tugagan bo‘lishi mumkin
+  const r = await (await drizzle()).execute(sql`SELECT "id", "iz" FROM "membership_photos" WHERE "id" > ${Math.max(0, oxirgi - 500)} AND "iz" IS NOT NULL ORDER BY "id"`)
+  for (const x of r.rows) {
+    const id = Number(x.id)
+    if (!izlar.has(id)) izlar.set(id, och(String(x.iz)))
+    oxirgi = Math.max(oxirgi, id)
+  }
+}
+
 /** Shu surat bilan avval guvohnoma olgan a’zolar suratlari. Izi hali hisoblanmagan eski suratlar shu yerda (bir safarda 100 tagacha) to‘ldiriladi */
 export async function oxshashSuratlar(payload: Payload, iz: string, ozi?: number): Promise<number[]> {
   const o = { collection: 'membership-photos', depth: 0, pagination: false, overrideAccess: true } as const
   const eski = await payload.find({ ...o, where: { iz: { exists: false } }, limit: 100, sort: '-id' })
   for (const s of eski.docs) {
     const b = s.filename ? await readFile(path.join(process.cwd(), 'private-uploads/azo-suratlari', path.basename(s.filename))).catch(() => null) : null
+    izlar.delete(s.id)
     await payload.update({ collection: 'membership-photos', id: s.id, data: { iz: b ? await suratIzi(b).catch(() => '-') : '-' }, overrideAccess: true })
   }
-  const r = await payload.find({ ...o, where: { iz: { exists: true } }, limit: 0, select: { iz: true } })
-  const och = (s: string) => s.split('.').map((x) => Buffer.from(x, 'base64'))
+  // eski suratning izi endi yozildi: hammasi qaytadan o‘qiladi
+  if (eski.docs.length) oxirgi = 0
+  await izlarniOl()
   const y = och(iz)
   // hammasi hammasi bilan: saytdan olingan (qirqilgan) begona surat qayta yuklansa, u yangi suratning aslida topiladi
-  return r.docs.filter((s) => s.id !== ozi && och(s.iz ?? '').some((x) => y.some((v) => izFarqi(x, v) <= BIR_XIL))).map((s) => s.id)
+  const mos = [...izlar].filter(([id, l]) => id !== ozi && l.some((x) => y.some((v) => izFarqi(x, v) <= BIR_XIL))).map(([id]) => id)
+  if (!mos.length) return []
+  // surat shu orada o‘chirilgan bo‘lishi mumkin
+  const bor = new Set((await payload.find({ ...o, where: { id: { in: mos } }, limit: 0, select: {} })).docs.map((s) => s.id))
+  for (const id of mos) if (!bor.has(id)) izlar.delete(id)
+  return mos.filter((id) => bor.has(id))
 }

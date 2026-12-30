@@ -23,7 +23,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
     if (!h?.m.certNo) return xato(404)
     const m = h.m
     if (guvohnomaHolati(m, bugunSana()) === 'bekor') return xato(410)
-    const b = await navbatda(() => f.chiz(h))
+    const b = await navbatda(() => f.chiz(h), 'karta')
     const yuklash = new URL(req.url).searchParams.has('yuklash')
     const kengaytma = fayl.slice(fayl.lastIndexOf('.'))
     return new Response(new Uint8Array(b), {

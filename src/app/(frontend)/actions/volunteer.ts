@@ -81,7 +81,7 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
     if (oldingi.some((v) => !v.certNo || guvohnomaHolati(v, bugunSana()) === 'haqiqiy')) return { ok: false, errors: { telegram: 'Bu Telegram hisobi bilan volontyorlikka ariza berilgan. Natija shu hisobga keladi, savolingiz bo‘lsa, botga yozing.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
   }
   if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
-  const surat = await navbatda(() => suratTayyorla(photo as File), true)
+  const surat = await navbatda(() => suratTayyorla(photo as File), 'surat')
   if ('xato' in surat) return { ok: false, errors: { photo: surat.xato }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
   if (tg && !(await tg.ishlat().catch(() => false)))
     return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }

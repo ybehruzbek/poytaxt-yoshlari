@@ -107,7 +107,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
       const s = await suratTayyorla(photo as File)
       if (!('xato' in s)) iz = await suratIzi(s.surat, Buffer.from(await (photo as File).arrayBuffer()))
       return s
-    }, true)
+    }, 'surat')
     if ('xato' in r) return { ok: false, errors: { photo: r.xato }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
     surat = r.surat
   }

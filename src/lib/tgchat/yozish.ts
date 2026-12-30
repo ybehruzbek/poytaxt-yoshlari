@@ -6,7 +6,7 @@ import { getPayload } from 'payload'
 
 import type { TgChat, TgMessage } from '@/payload-types'
 
-import { tg, TgXato } from './api'
+import { sekin, tg, TgXato } from './api'
 import type { Tugma as Havola } from './stori'
 import { kalitYop } from './yop'
 
@@ -74,6 +74,7 @@ export async function faylYubor(chat: TgChat, f: { data: Buffer; nom: string; tu
   if (izoh && f.belgi) fd.set('caption_entities', JSON.stringify(f.belgi))
   fd.set(f.rasm ? 'photo' : 'document', new Blob([new Uint8Array(f.data)], { type: f.tur }), f.nom)
   try {
+    await sekin()
     const m = await tg<Yuborilgan>(f.rasm ? 'sendPhoto' : 'sendDocument', fd, 60_000)
     await yoz(chat.id, {
       dir: 'out',

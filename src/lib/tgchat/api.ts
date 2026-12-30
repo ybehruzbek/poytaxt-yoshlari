@@ -35,14 +35,44 @@ export class TgXato extends Error {
   constructor(
     public kod: number,
     matn: string,
+    /** 429: necha soniyadan keyin qayta urinish mumkin */
+    public kut = 0,
   ) {
     super(matn)
     this.name = 'TgXato'
   }
 }
 
+/**
+ * Telegram bir soniyada taxminan 30 ta xabar qabul qiladi. Chegaradan oshganda u necha soniya kutishni aytadi: xabar yo‘qolmaydi,
+ * shu vaqtdan keyin qayta yuboriladi. Og‘ir fayllar oldindan sekinlatiladi (`sekin`), tasdiqlash kodlariga doim joy qoladi.
+ */
+const URINISH = 4
+const FAYL_ORASI = 80
+let faylVaqti = 0
+let toxtat = 0
+const kutib = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+export async function sekin(): Promise<void> {
+  const now = Date.now()
+  faylVaqti = Math.max(now, faylVaqti + FAYL_ORASI, toxtat)
+  if (faylVaqti > now) await kutib(faylVaqti - now)
+}
+
 /** Bot API amali. Xato matnida token bo‘lmaydi. */
 export async function tg<T = unknown>(amal: string, body?: Record<string, unknown> | FormData, kutish = 20_000): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await birMarta<T>(amal, body, kutish)
+    } catch (e) {
+      if (!(e instanceof TgXato) || e.kod !== 429 || i >= URINISH || e.kut > 60) throw e
+      toxtat = Math.max(toxtat, Date.now() + e.kut * 1000)
+      // hammasi bir lahzada qaytmasligi uchun biroz yoyiladi
+      await kutib(e.kut * 1000 + Math.random() * 1500)
+    }
+  }
+}
+
+async function birMarta<T>(amal: string, body: Record<string, unknown> | FormData | undefined, kutish: number): Promise<T> {
   if (!botYoqilgan()) throw new TgXato(0, 'Bot ulanmagan')
   const form = body instanceof FormData
   let r: Response
@@ -57,8 +87,8 @@ export async function tg<T = unknown>(amal: string, body?: Record<string, unknow
   } catch {
     throw new TgXato(0, `${amal}: Telegram bilan aloqa yo‘q`)
   }
-  const j = (await r.json().catch(() => null)) as { ok?: boolean; result?: T; description?: string } | null
-  if (!j?.ok) throw new TgXato(r.status, `${amal}: ${j?.description ?? r.status}`)
+  const j = (await r.json().catch(() => null)) as { ok?: boolean; result?: T; description?: string; parameters?: { retry_after?: number } } | null
+  if (!j?.ok) throw new TgXato(r.status, `${amal}: ${j?.description ?? r.status}`, j?.parameters?.retry_after ?? 1)
   return j.result as T
 }
 

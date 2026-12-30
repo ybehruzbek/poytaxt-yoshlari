@@ -82,7 +82,7 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
   const s = await navbatda(async () => {
     const t = await suratTayyorla(f)
     return 'xato' in t ? t : { ...t, iz: await suratIzi(t.surat, Buffer.from(await f.arrayBuffer())) }
-  })
+  }, 'surat')
   if ('xato' in s) return { ok: false, message: s.xato }
   const payload = await getPayload({ config })
   // qidirish va saqlash navbat bilan: bir vaqtda yuborilgan ikki surat bir-birini ko‘rmay qolmasin

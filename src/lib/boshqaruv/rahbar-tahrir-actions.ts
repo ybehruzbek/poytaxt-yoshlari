@@ -126,7 +126,7 @@ export async function rahbarTahrir(id: number, korilgan: string, fd: FormData): 
     if (f instanceof File && f.size) {
       if (f.size > SURAT_MAX) return xato('Surat hajmi 8 MB dan oshmasin.')
       if (suratNavbatiTola()) return xato('Hozir band. Bir daqiqadan keyin qayta urinib ko‘ring.')
-      const r = await navbatda(() => suratTayyorla(f), true)
+      const r = await navbatda(() => suratTayyorla(f), 'surat')
       if ('xato' in r) return xato(r.xato)
       photo = (await payload.create({ collection: 'membership-photos', data: {}, file: { data: r.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: r.surat.length }, overrideAccess: true })).id
       l.push(SURAT_FARQI)

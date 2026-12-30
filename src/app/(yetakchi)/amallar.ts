@@ -176,7 +176,7 @@ async function suratOl(fd: FormData): Promise<{ surat: Buffer } | R> {
   if (!(f instanceof File) || !f.size) return xato('Suratni tanlang.')
   if (f.size > SURAT_MAX) return xato('Surat hajmi 8 MB dan oshmasin.')
   if (suratNavbatiTola()) return xato('Hozir band. Bir daqiqadan keyin qayta urinib ko‘ring.')
-  const r = await navbatda(() => suratTayyorla(f), true)
+  const r = await navbatda(() => suratTayyorla(f), 'surat')
   return 'xato' in r ? xato(r.xato) : r
 }
 
@@ -191,7 +191,7 @@ export async function sahifadaSurat(id: number, fd: FormData): Promise<R> {
     const o = await koordinatorTop(y, id)
     if (!o?.publish) return xato(o ? 'Koordinator saytda ko‘rsatishga rozilik bermagan.' : 'Koordinator topilmadi.')
     if (suratNavbatiTola()) return xato('Hozir band. Bir daqiqadan keyin qayta urinib ko‘ring.')
-    const r = await navbatda(() => sahifaSuratiTayyorla(f), true)
+    const r = await navbatda(() => sahifaSuratiTayyorla(f), 'surat')
     if ('xato' in r) return xato(r.xato)
     const yozuv: Farq[] = [{ k: 'surat', t: 'Saytdagi surat', eski: '', yangi: 'Yangi surat qo‘yildi' }]
     const payload = await db()

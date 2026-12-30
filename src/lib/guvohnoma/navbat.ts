@@ -3,30 +3,53 @@ import 'server-only'
 import sharp from 'sharp'
 
 /**
- * Rasm ishlash xotira talab qiladi, serverda esa butun sayt uchun 512 MB: guvohnomalar birma-bir chiziladi,
+ * Rasm ishlash xotira va protsessor talab qiladi, serverda esa butun sayt uchun bitta jarayon bor. Shuning uchun navbat uch yo‘lli:
+ *   surat — odam ekranda kutib turibdi: arizadagi surati ishlanadi;
+ *   karta — guvohnomaning o‘zi: yangi a’zo uni bir necha soniyada olishi kerak;
+ *   fon   — PDF va stori: og‘ir va shoshilinch emas, faqat bo‘sh joy qolganda chiziladi, bir vaqtda bittadan.
  * sharp ortiqcha oqim ochmaydi va natijalarni xotirada saqlamaydi.
  */
 sharp.cache(false)
 sharp.concurrency(1)
 
-let band = false
-const navbat: (() => void)[] = []
-const suratlar: (() => void)[] = []
+export type Yol = 'surat' | 'karta' | 'fon'
+const BIR_VAQTDA = 2
+/** Navbat uzoq to‘lib tursa ham PDF’lar butunlay qolib ketmaydi: shuncha shoshilinch ishdan keyin bittasi chiziladi */
+const FON_ULUSHI = 12
+const kut: Record<Yol, (() => void)[]> = { surat: [], karta: [], fon: [] }
+let band = 0
+let fonda = 0
+let ketma = 0
 
-/** Rasm chizish navbati to‘lganmi */
-export const navbatTola = (chegara = 60) => navbat.length >= chegara
-/** Suratini kutayotgan arizachilar ko‘pmi: har bir surat (8 MB gacha) xotirada turadi. Fondagi guvohnomalar hisobga kirmaydi */
-export const suratNavbatiTola = () => suratlar.length >= 10
+/** Rasm chizish navbati to‘lganmi (sahifadan so‘ralgan fayllar uchun) */
+export const navbatTola = (chegara = 100) => kut.karta.length >= chegara
+/** Suratini kutayotgan arizachilar ko‘pmi: har bir surat (8 MB gacha) xotirada turadi */
+export const suratNavbatiTola = () => kut.surat.length >= 12
+export const navbatHolati = () => ({ surat: kut.surat.length, karta: kut.karta.length, fon: kut.fon.length, band })
 
-/** `ariza` — odam ekranda kutib turibdi: uning surati fondagi guvohnomalardan oldin ishlanadi */
-export async function navbatda<T>(f: () => Promise<T>, ariza = false): Promise<T> {
-  if (band) await new Promise<void>((r) => (ariza ? suratlar : navbat).push(r))
-  band = true
+function keyingisi() {
+  while (band < BIR_VAQTDA) {
+    const shoshilinch = kut.surat.length ? kut.surat : kut.karta.length ? kut.karta : null
+    const fonMumkin = kut.fon.length > 0 && !fonda
+    const l = fonMumkin && (!shoshilinch || ketma >= FON_ULUSHI) ? kut.fon : shoshilinch
+    if (!l) return
+    band++
+    if (l === kut.fon) (fonda++, (ketma = 0))
+    else ketma++
+    l.shift()!()
+  }
+}
+
+export async function navbatda<T>(f: () => Promise<T>, yol: Yol = 'fon'): Promise<T> {
+  await new Promise<void>((r) => {
+    kut[yol].push(r)
+    keyingisi()
+  })
   try {
     return await f()
   } finally {
-    const keyingi = suratlar.shift() ?? navbat.shift()
-    if (keyingi) keyingi()
-    else band = false
+    band--
+    if (yol === 'fon') fonda--
+    keyingisi()
   }
 }

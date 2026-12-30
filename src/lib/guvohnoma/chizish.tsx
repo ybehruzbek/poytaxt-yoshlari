@@ -266,11 +266,20 @@ const sarlavha = (h: Hujjat) => `${h.tur === 'azo' ? 'A’zolik guvohnomasi' : h
 
 const web = (b: Buffer) => sharp(b).webp({ quality: 88 }).toBuffer()
 
+/** Telegramga birinchi boradigan rasm: guvohnomaning old tomoni */
+export const kartaJpeg = async (h: Hujjat) => sharp(await oldi(h)).flatten({ background: '#fff' }).jpeg({ quality: 92 }).toBuffer()
+/** Bosma nusxasi bir marta chiziladi, undan ikkala PDF yig‘iladi */
+export async function ikkiPdf(h: Hujjat): Promise<{ karta: Buffer; a4: Buffer }> {
+  const b = await bosma(h)
+  return { karta: kartaPdf(b, sarlavha(h)), a4: a4Pdf(b, sarlavha(h)) }
+}
+export const storiJpeg = (h: Hujjat) => plakat(h)
+
 /** Fayl nomi → chizuvchi va turi. Nomlar havolada ishlatiladi. */
 export const FAYLLAR: Record<string, { tur: string; chiz: (h: Hujjat) => Promise<Buffer> }> = {
   'old.webp': { tur: 'image/webp', chiz: async (h) => web(await oldi(h)) },
   'orqa.webp': { tur: 'image/webp', chiz: async (h) => web(await orqa(h)) },
   'guvohnoma.pdf': { tur: 'application/pdf', chiz: async (h) => kartaPdf(await bosma(h), sarlavha(h)) },
   'guvohnoma-a4.pdf': { tur: 'application/pdf', chiz: async (h) => a4Pdf(await bosma(h), sarlavha(h)) },
-  'stori.jpg': { tur: 'image/jpeg', chiz: plakat },
+  'stori.jpg': { tur: 'image/jpeg', chiz: storiJpeg },
 }

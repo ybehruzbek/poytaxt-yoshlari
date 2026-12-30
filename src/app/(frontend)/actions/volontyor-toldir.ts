@@ -33,7 +33,7 @@ export async function volontyorToldir(token: string, fd: FormData): Promise<{ ok
   if (!(f instanceof File) || !f.size) return { ok: false, message: 'Suratingizni yuklang.' }
   if (f.size > SURAT_MAX) return { ok: false, message: 'Surat hajmi 8 MB dan oshmasin.' }
   if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
-  const r = await navbatda(() => suratTayyorla(f))
+  const r = await navbatda(() => suratTayyorla(f), 'surat')
   if ('xato' in r) return { ok: false, message: r.xato }
   if (!(await tg.ishlat().catch(() => false))) return { ok: false, message: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }
   const { id } = h.m
