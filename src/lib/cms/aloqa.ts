@@ -82,7 +82,7 @@ export type AloqaData = Awaited<ReturnType<typeof getAloqa>>
 export type PressContactT = AloqaData['PRESS_CONTACT']
 
 /** FAQ: javobdagi {TELEFONLAR}, {POÇTA}, {MANZIL}, {MÖLJAL}, {IŞ_VAQTI} — joriy aloqa maʼlumotlari */
-export const getFaqs = cache(async (locale = 'uz'): Promise<{ all: Faq[]; home: Faq[]; azolik: Faq[] }> => {
+export const getFaqs = cache(async (locale = 'uz'): Promise<{ all: Faq[]; home: Faq[]; azolik: Faq[]; bot: (Faq & { sorash: string[] })[] }> => {
   const payload = await getPayload({ config })
   const [r, A] = await Promise.all([
     payload.find({ collection: 'faqs', locale: locale as 'uz', fallbackLocale: 'uz', sort: '_order', depth: 0, pagination: false, overrideAccess: false }),
@@ -105,10 +105,13 @@ export const getFaqs = cache(async (locale = 'uz'): Promise<{ all: Faq[]; home: 
       q: str(f.q),
       a: ((f.a as { t?: string }[]) ?? []).map((x) => fill(x.t ?? '')).filter(Boolean),
       ...(li.length ? { li } : {}),
+      ...(str(f.oxiri) ? { oxiri: fill(str(f.oxiri)) } : {}),
       ...(more.href && more.label ? { more: { href: more.href, label: more.label } } : {}),
       home: !!f.home,
       azolik: !!f.azolik,
     }
   })
-  return { all, home: all.filter((f) => f.home), azolik: all.filter((f) => f.azolik) }
+  // botdagi savollar: “sorash” — odamlar shu savolni yana qanday yozishi (saytga chiqmaydi)
+  const bot = all.flatMap((f, i) => (docs[i].bot ? [{ ...f, sorash: str(docs[i].sorash).split('\n').map((x) => x.trim()).filter(Boolean) }] : []))
+  return { all, home: all.filter((f) => f.home), azolik: all.filter((f) => f.azolik), bot }
 })

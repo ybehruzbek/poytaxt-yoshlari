@@ -261,3 +261,12 @@
     transition: none;
   }
 }
+
+/* javobdagi havola uzun bo‘lsa ham telefonda toshmaydi */
+.faq-a a:not(.more-btn) {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}

@@ -76,6 +76,8 @@ export const Users: CollectionConfig = {
     { name: 'tgId', type: 'text', unique: true, access: { update: () => false }, admin: { hidden: true } },
     { name: 'tgName', type: 'text', access: { update: () => false }, admin: { hidden: true } },
     { name: 'tgAt', type: 'date', access: { update: () => false }, admin: { hidden: true } },
+    // botdagi ish stoli: ochiq turgan xabar raqami va kutilayotgan matn (rad sababi)
+    { name: 'tgStol', type: 'json', access: { read: () => false, update: () => false }, admin: { hidden: true } },
     { name: 'tgXabar', type: 'checkbox', defaultValue: true, access: { update: () => false }, admin: { hidden: true } },
   ],
 }

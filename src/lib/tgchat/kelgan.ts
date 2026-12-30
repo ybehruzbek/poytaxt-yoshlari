@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { yetakchiByChat } from '@/lib/guvohnoma/rahbar'
+import { logError } from '@/lib/log-error'
 import type { TgChat } from '@/payload-types'
 
 import { BOSQICH_BUYRUQ, bosqichXabari } from './bosqich'
@@ -13,6 +14,8 @@ import { oziningRaqami, raqamYozilgan } from './telefon'
 import { tg } from './api'
 import { db, matnYubor, yoz } from './yozish'
 import { YETAKCHIM_BUYRUQ, yetakchimMenyu, yetakchimTugma, yetakchimXabari } from './yetakchim'
+import { SAVOLLAR, savolJavobi, savolTugma } from './savol'
+import { stolMatni, stolOch, stolTugma, stolXodimi } from './stol'
 import { xodimBuyrugi, xodimgaUla, xodimHuquqi, xodimKochdi } from './xodim'
 
 type User = { id: number; first_name?: string; last_name?: string; username?: string }
@@ -36,7 +39,7 @@ type Msg = {
   location?: { latitude: number; longitude: number }
   reply_to_message?: { message_id: number; text?: string; from?: { is_bot?: boolean } }
 }
-export type Update = { update_id: number; message?: Msg; my_chat_member?: { chat: GuruhChat; new_chat_member: { status: string; can_invite_users?: boolean; can_manage_topics?: boolean } }; chat_join_request?: { chat: GuruhChat; from: User }; callback_query?: { id: string; from: User; data?: string; message?: { chat: GuruhChat } } }
+export type Update = { update_id: number; message?: Msg; my_chat_member?: { chat: GuruhChat; new_chat_member: { status: string; can_invite_users?: boolean; can_manage_topics?: boolean } }; chat_join_request?: { chat: GuruhChat; from: User }; callback_query?: { id: string; from: User; data?: string; message?: { message_id: number; chat: GuruhChat } } }
 
 const GURUH = /^(super)?group$/
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
@@ -76,6 +79,16 @@ export async function kelgan(u: Update): Promise<void> {
   // xabar ostidagi tugma: faqat shaxsiy suhbatda. Javob qaytmasa, tugma telefonda “aylanib” qoladi
   if (u.callback_query) {
     const c = u.callback_query
+    // xodimning ish stoli: javob natija bilan birga ko‘rsatiladi
+    if (c.data?.startsWith('s:') && c.message?.chat.type === 'private') {
+      const x = kop(c.from.id) ? null : await stolXodimi(String(c.from.id))
+      const text = x ? await stolTugma(x, c.data.slice(0, 64), c.message.message_id).catch((e) => (logError('telegram-stol', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.')) : undefined
+      return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
+    }
+    if (c.data?.startsWith('f:') && c.message?.chat.type === 'private') {
+      const text = kop(c.from.id) ? undefined : await savolTugma(await suhbat(c.from), c.data.slice(0, 64), c.message.message_id).catch((e) => (logError('telegram-savol', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.'))
+      return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
+    }
     await tg('answerCallbackQuery', { callback_query_id: c.id }).catch(() => null)
     if (c.message?.chat.type !== 'private' || !c.data?.startsWith('y:') || kop(c.from.id)) return
     return yetakchimTugma(await suhbat(c.from), c.data.slice(0, 64))
@@ -103,7 +116,13 @@ export async function kelgan(u: Update): Promise<void> {
   const chat = await suhbat(m.from)
   if (ortiqcha) return void (await matnYubor(chat, 'Xabarlar juda ko‘p. Iltimos, bir daqiqadan keyin davom eting: shu orada yozilganlari Kengashga yetib bormaydi.'))
 
+  if (m.text && (await stolMatni(chat, m.text, m.message_id))) return
   const start = /^\/start(?:\s+(\S+))?/.exec(m.text ?? '')
+  // xodimga salomlashuv o‘rniga ish stoli ochiladi; havola bilan kelgan “Start” odatdagidek ishlaydi
+  if (start && !start[1]) {
+    const x = await stolXodimi(chat.chatId)
+    if (x) return stolOch(x)
+  }
   if (start?.[1] === 'yetakchim') return yetakchimMenyu(chat)
   if (start) {
     if (start[1] && (await kodYubor(start[1], chat))) return
@@ -114,6 +133,8 @@ export async function kelgan(u: Update): Promise<void> {
           ? 'Telegram hisobingiz allaqachon tasdiqlangan. Saytga qaytib, davom eting.'
           : 'Tasdiqlash havolasining muddati tugagan. Iltimos, saytdagi shaklda tasdiqlashni qaytadan boshlang.'
         : `Assalomu alaykum! Bu O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti. Savol yoki murojaatingizni shu yerga yozing, Kengash xodimlari javob beradi.\n\nA’zo bo‘lish: ${SITE}/uz/boglanish/azo-bolish`,
+      undefined,
+      start[1] ? [] : [SAVOLLAR],
     )
     return
   }
@@ -157,6 +178,8 @@ export async function kelgan(u: Update): Promise<void> {
   const oldingi = (await (await db()).find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chat.id } }, { dir: { equals: 'in' } }] }, sort: '-createdAt', limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
   // yoshlar yetakchisi bilan yozishma alohida turadi, Kengashning umumiy suhbatlariga tushmaydi
   if (!m.contact && !m.location && (text || f) && (await yetakchimXabari(chat, { key: `${chat.chatId}:${m.message_id}`, javobga: m.reply_to_message ? `${chat.chatId}:${m.reply_to_message.message_id}` : undefined, elonga: !!m.reply_to_message?.from?.is_bot && !!m.reply_to_message.text?.split('\n')[0].endsWith(ELON_BELGI), m: { text: text.slice(0, 3000), ...(f && kind ? { fayl: { id: f.file_id, nom: f.file_name, tur: kind } } : {}) } }))) return
+  // ro‘yxatdagi savolga aynan mos kelsa, bot javob beradi; aks holda xabar odatdagidek xodimga boradi
+  if (m.text && !m.reply_to_message && !m.text.startsWith('/') && (await savolJavobi(chat, m.text.slice(0, 5000), `${chat.chatId}:${m.message_id}`))) return
   const yangi = await yoz(chat.id, { dir: 'in', text: text.slice(0, 5000), fileId: f?.file_id, fileName: f?.file_name?.slice(0, 200), fileKind: kind, key: `${chat.chatId}:${m.message_id}` })
 
   // javob kutayotgan birinchi xabarga avtomatik tasdiq (12 soatda bir marta); botning o‘z xabarlari hisobga kirmaydi

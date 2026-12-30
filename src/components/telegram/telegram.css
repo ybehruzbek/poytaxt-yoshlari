@@ -167,3 +167,11 @@
   color: var(--navy);
   cursor: pointer;
 }
+
+/* “Kod kelmadimi?” */
+.tg-t small a {
+  color: var(--ink, inherit);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

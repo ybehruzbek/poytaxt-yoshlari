@@ -22,7 +22,7 @@ export const obunaYozuvi = (x: string) => x.includes('kanaliga obuna')
  * Telegram hisobini tasdiqlash: bot ochiladi → “Start” → telefon raqami tugma orqali yuboriladi → kelgan kod shu yerga yoziladi.
  * Tasdiqlangach, shaklga `tgToken` maydoni qo‘shiladi. Bot ulanmagan bo‘lsa, hech narsa ko‘rinmaydi.
  */
-export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash', err, izoh, obuna, onHolat, onTasdiq }: { majburiy?: boolean; tugma?: string; err?: string; izoh: string; obuna?: 'ariza' | 'murojaat'; onHolat?: (yoqilgan: boolean) => void; onTasdiq?: (token: string) => void }) {
+export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash', err, izoh, obuna, yordam, onHolat, onTasdiq }: { /** “Kod kelmadimi?” havolasi ochadigan sahifa */ yordam?: string; majburiy?: boolean; tugma?: string; err?: string; izoh: string; obuna?: 'ariza' | 'murojaat'; onHolat?: (yoqilgan: boolean) => void; onTasdiq?: (token: string) => void }) {
   const [yoqilgan, setYoqilgan] = useState(false)
   const [havola, setHavola] = useState<{ token: string; url: string } | null>(null)
   const [kod, setKod] = useState('')
@@ -86,6 +86,13 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
     setXato(qayta && o.shart && !o.obuna ? 'Obuna topilmadi. Kanalda “Qo‘shilish” tugmasini bosib, qayta tekshiring.' : '')
   }
 
+  // yangi oynada ochiladi: to‘ldirilayotgan ariza yo‘qolmaydi
+  const kelmadi = yordam && (
+    <a href={yordam} target="_blank" rel="noopener">
+      Kod kelmadimi?
+    </a>
+  )
+
   return (
     <div className="tg-t" ref={quti} data-maydon="telegram">
       {(yoqilgan || err) && (
@@ -128,6 +135,11 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
                 <Belgi />
                 {pending ? 'Tayyorlanmoqda…' : tugma}
               </button>
+              {yordam && (
+                <small>
+                  Botda “Start”, so‘ng “Telefon raqamimni yuborish” tugmasini bosing, kelgan 6 xonali kodni shu yerga kiriting. {kelmadi}
+                </small>
+              )}
               <small>{izoh}</small>
             </>
           ) : (
@@ -167,6 +179,7 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
               <button type="button" className="tg-t__qayta" onClick={boshlash} disabled={pending}>
                 Qaytadan boshlash
               </button>
+              {kelmadi && <small>{kelmadi}</small>}
             </div>
           )}
           {kim && kanal && (

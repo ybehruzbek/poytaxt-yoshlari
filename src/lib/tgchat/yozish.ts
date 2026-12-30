@@ -7,18 +7,20 @@ import { getPayload } from 'payload'
 import type { TgChat, TgMessage } from '@/payload-types'
 
 import { tg, TgXato } from './api'
-import type { Tugma } from './stori'
+import type { Tugma as Havola } from './stori'
 import { kalitYop } from './yop'
 
 export const db = () => getPayload({ config })
 export type Tx = { execute: (q: unknown) => Promise<{ rows: Record<string, unknown>[] }> }
 export const drizzle = async () => ((await db()).db as unknown as { drizzle: Tx & { transaction: <T>(f: (tx: Tx) => Promise<T>) => Promise<T> } }).drizzle
 
+/** Xabar ostidagi tugma: havola yoki botning o‘zi javob beradigan amal */
+export type Tugma = Havola | { text: string; callback_data: string }
 type Kind = NonNullable<TgMessage['fileKind']>
-type Yozuv = { dir: 'in' | 'out' | 'tizim'; text?: string; fileId?: string; fileName?: string; fileKind?: Kind; by?: string; key?: string }
+type Yozuv = { dir: 'in' | 'out' | 'tizim'; text?: string; fileId?: string; fileName?: string; fileKind?: Kind; by?: string; key?: string; /** javobini bot bergan: xodimdan javob kutilmaydi */ botda?: boolean }
 
 /** Xabarni suhbatga yozadi; shu xabar allaqachon yozilgan bo‘lsa (Telegram qayta yuborsa) — false */
-export async function yoz(chat: number, y: Yozuv): Promise<boolean> {
+export async function yoz(chat: number, { botda, ...y }: Yozuv): Promise<boolean> {
   const x = y.text ? { ...y, text: kalitYop(y.text) } : y
   const payload = await db()
   if (x.key) {
@@ -32,6 +34,7 @@ export async function yoz(chat: number, y: Yozuv): Promise<boolean> {
   // o‘qilmaganlar soni bitta amal bilan oshiriladi (bir vaqtda kelgan xabarlar yo‘qolmaydi); yangi xabar suhbatni qayta ochadi
   // javob kutish birinchi javobsiz xabardan boshlanadi va faqat xodim yozganda tugaydi: suhbatni ochib ko‘rish yoki botning o‘z xabari yetmaydi
   const buyruq = /^\//.test(x.text ?? '')
+  if (botda) return (await d.execute(sql`UPDATE "tg_chats" SET "last_text" = ${qisqa}, "last_at" = now() WHERE "id" = ${chat}`), true)
   await d.execute(
     x.dir === 'in'
       ? sql`UPDATE "tg_chats" SET "unread" = COALESCE("unread", 0) + 1, "closed" = false, "last_text" = ${qisqa}, "last_at" = now()${buyruq ? sql`` : sql`, "kut_at" = COALESCE("kut_at", now())`} WHERE "id" = ${chat}`

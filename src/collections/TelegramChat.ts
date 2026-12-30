@@ -91,7 +91,13 @@ export const TgNotices: CollectionConfig = {
   slug: 'tg-notices',
   admin: { hidden: true },
   access: { read: () => false, create: () => false, update: () => false, delete: () => false },
-  fields: [{ name: 'key', type: 'text', required: true, unique: true }],
+  fields: [
+    { name: 'key', type: 'text', required: true, unique: true },
+    // guruhga yuborilgan xabar: qaror qabul qilingach, u natija bilan yangilanadi (tgchat/guruh-belgisi.ts)
+    { name: 'chat', type: 'text' },
+    { name: 'msg', type: 'number' },
+    { name: 'matn', type: 'textarea' },
+  ],
 }
 
 /** Xodimlar uchun tayyor javoblar */

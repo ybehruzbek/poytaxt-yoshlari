@@ -162,7 +162,7 @@ export function IsmKorinishi({ fio: [f, i, o], jins }: { fio: string[]; jins: Ji
 }
 
 /* ---------------- Onlayn ariza ---------------- */
-export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud[]; ustavHref: string; guvohnomaHref: string }) {
+export function OnlineForm({ ottlar, ustavHref, savolHref, guvohnomaHref }: { ottlar: Hudud[]; ustavHref: string; savolHref: string; guvohnomaHref: string }) {
   const [state, setState] = useState<MemberState | null>(null)
   const [pending, start] = useTransition()
   const [yoshXato, setYoshXato] = useState<string | null>(null)
@@ -249,7 +249,7 @@ export function OnlineForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: Hudud
       }}
     >
       <p className="az-form-title">A’zolikka ariza</p>
-      <TelegramTasdiq key={tgSon} majburiy obuna="ariza" err={err('telegram')} onHolat={setRaqamsiz} onTasdiq={() => setState((s) => (s?.errors?.telegram ? { ...s, errors: { ...s.errors, telegram: undefined } } : s))} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi, guvohnomangiz ham shu yerga keladi. Bitta hisob bilan bir kishiga guvohnoma beriladi." />
+      <TelegramTasdiq key={tgSon} majburiy yordam={savolHref} obuna="ariza" err={err('telegram')} onHolat={setRaqamsiz} onTasdiq={() => setState((s) => (s?.errors?.telegram ? { ...s, errors: { ...s.errors, telegram: undefined } } : s))} izoh="O‘z Telegram hisobingiz orqali tasdiqlang: telefon raqamingiz undan olinadi, guvohnomangiz ham shu yerga keladi. Bitta hisob bilan bir kishiga guvohnoma beriladi." />
       {matn('lastName', 'Familiyasi', { auto: 'family-name', ph: namuna.lastName })}
       <div className="az-row">
         {matn('firstName', 'Ismi', { auto: 'given-name', ph: namuna.firstName })}

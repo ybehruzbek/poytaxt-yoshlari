@@ -35,6 +35,8 @@ import * as migration_20261230_030000_sahifa_va_ijro from './20261230_030000_sah
 import * as migration_20261230_040000_koordinator_ranglari from './20261230_040000_koordinator_ranglari';
 import * as migration_20261230_082817_xodim_jurnali from './20261230_082817_xodim_jurnali';
 import * as migration_20261230_085442_tashkilot_ishi from './20261230_085442_tashkilot_ishi';
+import * as migration_20261230_090145_bot_ish_stoli from './20261230_090145_bot_ish_stoli';
+import * as migration_20261230_090725_savollar_bot from './20261230_090725_savollar_bot';
 
 export const migrations = [
   {
@@ -220,6 +222,16 @@ export const migrations = [
   {
     up: migration_20261230_085442_tashkilot_ishi.up,
     down: migration_20261230_085442_tashkilot_ishi.down,
-    name: '20261230_085442_tashkilot_ishi'
+    name: '20261230_085442_tashkilot_ishi',
+  },
+  {
+    up: migration_20261230_090145_bot_ish_stoli.up,
+    down: migration_20261230_090145_bot_ish_stoli.down,
+    name: '20261230_090145_bot_ish_stoli',
+  },
+  {
+    up: migration_20261230_090725_savollar_bot.up,
+    down: migration_20261230_090725_savollar_bot.down,
+    name: '20261230_090725_savollar_bot'
   },
 ];

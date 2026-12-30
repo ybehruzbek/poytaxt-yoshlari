@@ -35,7 +35,7 @@ export async function AzolikPage({ L, crumbs }: P) {
             <Conditions L={L} CONDITIONS={A.CONDITIONS} />
           </div>
           <div className="az-f">
-            <OnlineForm ottlar={await ottlarRoyxati()} ustavHref={L('/hujjatlar/normativ/ustav')} guvohnomaHref={L('/guvohnoma')} />
+            <OnlineForm ottlar={await ottlarRoyxati()} ustavHref={L('/hujjatlar/normativ/ustav')} savolHref={L('/boglanish/savollar#telegramdan-kod-kelmayapti')} guvohnomaHref={L('/guvohnoma')} />
           </div>
           <div className="az-b">
             <h2 className="h2">A’zo bo‘lish tartibi</h2>

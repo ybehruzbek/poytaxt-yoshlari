@@ -1253,7 +1253,7 @@ export interface Oav {
   createdAt: string;
 }
 /**
- * Saytdagi “Ko‘p beriladigan savollar” sahifasi. Javobda {TELEFONLAR}, {POCHTA}, {MANZIL}, {MO‘LJAL}, {ISH_VAQTI} yozilsa, “Aloqa ma’lumotlari”dagi joriy qiymat qo‘yiladi.
+ * Saytdagi “Ko‘p beriladigan savollar” sahifasi va Telegram botdagi javoblar shu yerdan olinadi. Javobda {TELEFONLAR}, {POCHTA}, {MANZIL}, {MO‘LJAL}, {ISH_VAQTI} yozilsa, “Aloqa ma’lumotlari”dagi joriy qiymat qo‘yiladi.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "faqs".
@@ -1275,10 +1275,16 @@ export interface Faq {
         id?: string | null;
       }[]
     | null;
+  oxiri?: string | null;
+  /**
+   * Har qatorda bitta savol, masalan: “Kod kelmayapti”. Odam botga aynan shunday yozsa, javob avtomatik yuboriladi. Harflarning katta-kichikligi va tinish belgilari farq qilmaydi.
+   */
+  sorash?: string | null;
   more?: {
     href?: string | null;
     label?: string | null;
   };
+  bot?: boolean | null;
   home?: boolean | null;
   azolik?: boolean | null;
   /**
@@ -1580,6 +1586,9 @@ export interface TgGroup {
 export interface TgNotice {
   id: number;
   key: string;
+  chat?: string | null;
+  msg?: number | null;
+  matn?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1809,6 +1818,15 @@ export interface User {
   tgId?: string | null;
   tgName?: string | null;
   tgAt?: string | null;
+  tgStol?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   tgXabar?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -2924,12 +2942,15 @@ export interface FaqsSelect<T extends boolean = true> {
         t?: T;
         id?: T;
       };
+  oxiri?: T;
+  sorash?: T;
   more?:
     | T
     | {
         href?: T;
         label?: T;
       };
+  bot?: T;
   home?: T;
   azolik?: T;
   generateSlug?: T;
@@ -3202,6 +3223,9 @@ export interface TgGroupsSelect<T extends boolean = true> {
  */
 export interface TgNoticesSelect<T extends boolean = true> {
   key?: T;
+  chat?: T;
+  msg?: T;
+  matn?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3626,6 +3650,7 @@ export interface UsersSelect<T extends boolean = true> {
   tgId?: T;
   tgName?: T;
   tgAt?: T;
+  tgStol?: T;
   tgXabar?: T;
   updatedAt?: T;
   createdAt?: T;

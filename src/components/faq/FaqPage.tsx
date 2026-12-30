@@ -2,7 +2,7 @@
 
 import { mosmi } from '@/lib/qidir'
 import Link from 'next/link'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 
 import { More } from '@/components/site/MoreBtn'
 
@@ -17,10 +17,22 @@ import { FaqItem } from './FaqItem'
 export function FaqPage({ crumbs, base, faqs: FAQ }: { crumbs: ReactNode; base: string; faqs: Faq[] }) {
   const [cat, setCat] = useState<'all' | FaqCat>('all')
   const [q, setQ] = useState('')
+  // “…/savollar#savol” havolasi bilan kelinganda o‘sha savol ochiq turadi
+  useEffect(() => {
+    const och = () => {
+      const el = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+      if (!(el instanceof HTMLDetailsElement)) return
+      el.open = true
+      el.scrollIntoView({ block: 'center' })
+    }
+    och()
+    window.addEventListener('hashchange', och)
+    return () => window.removeEventListener('hashchange', och)
+  }, [])
   const list = FAQ.filter(
     (f) =>
       (cat === 'all' || f.cat === cat) &&
-      mosmi(q, f.q, ...f.a, ...(f.li ?? [])),
+      mosmi(q, f.q, ...f.a, ...(f.li ?? []), f.oxiri),
   )
 
   return (

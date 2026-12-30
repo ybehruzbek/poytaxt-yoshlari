@@ -16,7 +16,7 @@ export const PANEL_BUYRUQ = /^\/(?:panel|admin(?:[_ -]?panel)?)(?:@\w+)?\s*$/i
 
 const manzil = (yol: string) => `${SITE}/boshqaruv/tg?yol=${encodeURIComponent(panelYoli(yol))}`
 /** Telegram ichida ochiladigan tugma (Mini App faqat https’da ishlaydi; lokalda oddiy havola) */
-const tugma = (text: string, yol: string) => ({ text, ...(SITE.startsWith('https://') ? { web_app: { url: manzil(yol) } } : { url: manzil(yol) }) })
+export const panelTugmasi = (text: string, yol: string) => ({ text, ...(SITE.startsWith('https://') ? { web_app: { url: manzil(yol) } } : { url: manzil(yol) }) })
 
 export async function xodimTop(tgId: string): Promise<User | null> {
   return (await (await db()).find({ collection: 'users', where: { tgId: { equals: tgId } }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0] ?? null
@@ -25,12 +25,12 @@ export async function xodimTop(tgId: string): Promise<User | null> {
 /** /panel: faqat hisobi bog‘langan xodimga ochiladi */
 export async function panelXabari(chat: TgChat): Promise<void> {
   if (!(await xodimTop(chat.chatId))) return matnYubor(chat, 'Bu Telegram hisobi boshqaruv paneliga bog‘lanmagan. Buyruq faqat Kengash xodimlari uchun.\n\nXodim bo‘lsangiz, panelga brauzerda parol bilan kiring va “Hisobim” sahifasidagi “Panel Telegram botda” bo‘limida hisobingizni bog‘lang.')
-  await tg('sendMessage', { chat_id: chat.chatId, text: 'Boshqaruv paneli shu yerning o‘zida ochiladi.', reply_markup: { inline_keyboard: [[tugma('Boshqaruv paneli', '/boshqaruv')]] } })
+  await tg('sendMessage', { chat_id: chat.chatId, text: 'Boshqaruv paneli shu yerning o‘zida ochiladi.', reply_markup: { inline_keyboard: [[panelTugmasi('Boshqaruv paneli', '/boshqaruv')]] } })
 }
 
 /** Yozish maydoni yonidagi doimiy tugma: bog‘langan xodimda “Panel”, uzilganda odatdagi menyu */
 export async function menyuTugmasi(tgId: string, yoq: boolean): Promise<void> {
-  const t = tugma('Panel', '/boshqaruv')
+  const t = panelTugmasi('Panel', '/boshqaruv')
   await tg('setChatMenuButton', { chat_id: tgId, menu_button: yoq && 'web_app' in t ? { type: 'web_app', ...t } : { type: 'default' } })
 }
 
@@ -81,7 +81,7 @@ export async function shaxsiyXabar(yangilar: (beri: string) => Promise<Yangi[]>,
     const [y] = yangi
     const text = yangi.length === 1 ? [y.sarlavha, ...y.qatorlar.filter(Boolean)].join('\n') : [`Yangi yozuvlar: ${yangi.length} ta`, ...[...sanoq].map(([t, n]) => `${t}: ${n}`)].join('\n')
     try {
-      await tg('sendMessage', { chat_id: x.tgId, text: text.slice(0, 3500), reply_markup: { inline_keyboard: [[tugma(yangi.length === 1 ? 'Ochish' : 'Boshqaruv paneli', yangi.length === 1 ? y.yol : '/boshqaruv')]] } })
+      await tg('sendMessage', { chat_id: x.tgId, text: text.slice(0, 3500), reply_markup: { inline_keyboard: [[panelTugmasi(yangi.length === 1 ? 'Ochish' : 'Boshqaruv paneli', yangi.length === 1 ? y.yol : '/boshqaruv')]] } })
     } catch (e) {
       await boshat([...band])
       throw e

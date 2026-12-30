@@ -84,7 +84,7 @@ export async function xodimUz(): Promise<void> {
 }
 
 const jonat = (chat: string, matn: string, mavzu?: number, tugmalar: { text: string; url: string }[] = []) =>
-  tg('sendMessage', {
+  tg<{ message_id: number }>('sendMessage', {
     chat_id: chat,
     ...(mavzu ? { message_thread_id: mavzu } : {}),
     parse_mode: 'HTML',
@@ -190,8 +190,8 @@ async function hisobla(dan: Date, gacha: Date): Promise<Hisob> {
     (SELECT count(*) FROM "officers" WHERE "created_at" >= ${a}::timestamptz AND "created_at" < ${b}::timestamptz)::int AS y3,
     (SELECT count(*) FROM "level_requests" WHERE "created_at" >= ${a}::timestamptz AND "created_at" < ${b}::timestamptz)::int AS y4,
     (SELECT count(*) FROM "volunteers" WHERE "created_at" >= ${a}::timestamptz AND "created_at" < ${b}::timestamptz)::int AS y5,
-    (SELECT count(*) FROM "appeals" WHERE "status" = 'yangi')::int AS k1,
-    (SELECT count(*) FROM "memberships" WHERE "status" IN ('yangi', 'tekshir'))::int AS k2,
+    (SELECT count(*) FROM "appeals" WHERE "status" IN ('yangi', 'jarayonda') AND ("ijro" IS NULL OR "ijro" = 'natija'))::int AS k1,
+    (SELECT count(*) FROM "memberships" WHERE "status" = 'tekshir')::int AS k2,
     (SELECT count(*) FROM "officers" WHERE "status" = 'yangi')::int AS k3,
     (SELECT count(*) FROM "level_requests" WHERE "status" = 'yangi')::int AS k4,
     (SELECT count(*) FROM "volunteers" WHERE "status" = 'yangi')::int AS k5,
@@ -302,7 +302,9 @@ const boshat = async (l: string[]) => void (await (await drizzle()).execute(sql`
 
 async function yubor(g: TgGroup, y: Yuborish): Promise<void> {
   try {
-    await jonat(String(g.chatId), y.matn, malumot(g).mavzu?.[y.bolim], [panel(y.yol, y.tugma)])
+    const m = await jonat(String(g.chatId), y.matn, malumot(g).mavzu?.[y.bolim], [panel(y.yol, y.tugma)])
+    // bitta arizaga bitta xabar bo‘lsa, raqami eslab qolinadi: qaror chiqqach, shu xabarning o‘zi yangilanadi
+    if (y.kalitlar.length === 1) await (await drizzle()).execute(sql`UPDATE "tg_notices" SET "chat" = ${String(g.chatId)}, "msg" = ${m.message_id}, "matn" = ${y.matn} WHERE "key" = ${y.kalitlar[0]}`).catch((e) => logError('telegram-xodim', e))
   } catch (e) {
     // Telegram qabul qilmaydigan bitta xabar qolganlarini to‘xtatib qo‘ymaydi: u o‘tkazib yuboriladi
     if (e instanceof TgXato && e.kod === 400 && !/thread not found|chat not found/i.test(e.message)) return logError('telegram-xodim', e)

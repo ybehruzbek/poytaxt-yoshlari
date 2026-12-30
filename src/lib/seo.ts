@@ -134,14 +134,14 @@ export function newsArticleLd(n: {
 }
 
 /** Savol-javoblar (FAQPage): Google ularni natijaning özida oçiladigan röyxat qilib körsatişi mumkin */
-export function faqLd(list: { q: string; a: string[]; li?: string[] }[]) {
+export function faqLd(list: { q: string; a: string[]; li?: string[]; oxiri?: string }[]) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: list.map((f) => ({
       '@type': 'Question',
       name: lotin(f.q),
-      acceptedAnswer: { '@type': 'Answer', text: lotin([...f.a, ...(f.li ?? []).map((x) => `— ${x}`)].join('\n')) },
+      acceptedAnswer: { '@type': 'Answer', text: lotin([...f.a, ...(f.li ?? []).map((x) => `— ${x}`), ...(f.oxiri ? [f.oxiri] : [])].join('\n')) },
     })),
   }
 }

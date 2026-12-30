@@ -25,6 +25,8 @@ export type Faq = {
   a: string[]
   /** javob ichidagi röyxat */
   li?: string[]
+  /** röyxatdan keyingi xatboşi */
+  oxiri?: string
   /** batafsil sahifa (til prefiksisiz yöl) */
   more?: { href: string; label: string }
 }
