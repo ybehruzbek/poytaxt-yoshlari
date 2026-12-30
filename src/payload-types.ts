@@ -1563,6 +1563,7 @@ export interface Meet {
   secret: string;
   inviteAt?: string | null;
   inviteDone?: boolean | null;
+  sabab?: string | null;
   by?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -3289,6 +3290,7 @@ export interface MeetsSelect<T extends boolean = true> {
   secret?: T;
   inviteAt?: T;
   inviteDone?: T;
+  sabab?: T;
   by?: T;
   updatedAt?: T;
   createdAt?: T;

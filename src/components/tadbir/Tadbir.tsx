@@ -44,8 +44,8 @@ export function Tadbir({ t }: { t: TadbirMalumoti }) {
         </dl>
         {t.bekor && <p className="td-er">Tadbir bekor qilingan.</p>}
         {t.keldi && <p className="td-ok">Kelganingiz tasdiqlangan.</p>}
-        {t.holat === 'navbat' && t.ochiq && <p className="td-iz">Siz navbatdasiz. Joy bo‘shasa, botda xabar beramiz.</p>}
-        {t.ochiq && !t.keldi && !shakl && (
+        {t.holat === 'navbat' && t.rad && <p className="td-iz">Siz navbatdasiz. Joy bo‘shasa, botda xabar beramiz.</p>}
+        {(t.ochiq || t.rad) && !t.keldi && !shakl && (
           <div className="td-t">
             {t.holat !== 'boradi' && t.holat !== 'navbat' && <button type="button" className="td-b is-s" disabled={pending} onClick={borman}>Boraman</button>}
             {t.holat !== 'bormaydi' && <button type="button" className="td-b" disabled={pending} onClick={() => javob(false)}>{t.holat === 'taklif' ? 'Borolmayman' : 'Bora olmayapman'}</button>}

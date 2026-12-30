@@ -47,6 +47,7 @@ import * as migration_20261230_181500_tuzatish_tasdiq from './20261230_181500_tu
 import * as migration_20261230_183758_blok_soni from './20261230_183758_blok_soni';
 import * as migration_20261230_202443_til from './20261230_202443_til';
 import * as migration_20261230_203623_tadbirlar from './20261230_203623_tadbirlar';
+import * as migration_20261230_214744_audit from './20261230_214744_audit';
 
 export const migrations = [
   {
@@ -292,6 +293,11 @@ export const migrations = [
   {
     up: migration_20261230_203623_tadbirlar.up,
     down: migration_20261230_203623_tadbirlar.down,
-    name: '20261230_203623_tadbirlar'
+    name: '20261230_203623_tadbirlar',
+  },
+  {
+    up: migration_20261230_214744_audit.up,
+    down: migration_20261230_214744_audit.down,
+    name: '20261230_214744_audit'
   },
 ];

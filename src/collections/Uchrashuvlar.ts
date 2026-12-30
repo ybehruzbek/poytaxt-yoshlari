@@ -26,6 +26,7 @@ export const Meets: CollectionConfig = {
     { name: 'secret', type: 'text', required: true }, // zaldagi almashib turadigan QR kod kaliti
     { name: 'inviteAt', type: 'date' }, // bot orqali taklif boshlangan vaqt
     { name: 'inviteDone', type: 'checkbox', defaultValue: false },
+    { name: 'sabab', type: 'textarea' }, // nega bekor qilingani: yozilganlarga yuboriladi
     { name: 'by', type: 'text' },
   ],
 }
@@ -55,6 +56,6 @@ export const MeetPeople: CollectionConfig = {
     { name: 'scanner', type: 'checkbox', defaultValue: false }, // davomatni belgilay oladi
     { name: 'rating', type: 'number' }, // tadbirga bahosi, 1–5
     { name: 'feedback', type: 'textarea' },
-    { name: 'sent', type: 'text' }, // yuborilgan xabarlar: “t” taklif, “k” bir kun oldin, “b” o‘sha kuni, “r” rahmat
+    { name: 'sent', type: 'text' }, // yuborilgan xabarlar: “t” taklif, “k” bir kun oldin, “b” o‘sha kuni, “r” rahmat; “o” — o‘zgarish xabari hali yuborilmagan
   ],
 }

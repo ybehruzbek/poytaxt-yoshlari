@@ -25,7 +25,7 @@ export async function tadbirlarim(chat: number): Promise<{ oldinda: TadbirQator[
   const men = new Map(meniki.docs.flatMap((x) => (typeof x.meet === 'object' && x.meet ? [[x.meet.id, { t: x.meet, x }] as const] : [])))
   const oldinda: TadbirQator[] = []
   for (const t of ochiq.docs) if (men.has(t.id) || (await mosmi(t, chat))) oldinda.push(qator(t, men.get(t.id)?.x.status ?? 'taklif', !!men.get(t.id)?.x.cameAt))
-  for (const { t, x } of men.values()) if (t.status === 'yopiq' && !otgan(t) && x.status === 'boradi') oldinda.push(qator(t, x.status, !!x.cameAt))
+  for (const { t, x } of men.values()) if (t.status === 'yopiq' && !otgan(t) && (x.status === 'boradi' || x.status === 'navbat')) oldinda.push(qator(t, x.status, !!x.cameAt))
   return {
     oldinda,
     otgan: [...men.values()].filter(({ t, x }) => t.status !== 'bekor' && t.status !== 'qoralama' && (otgan(t) || t.status === 'yakunlandi') && x.cameAt).sort((a, b) => b.t.start.localeCompare(a.t.start)).map(({ t, x }) => qator(t, x.status, true)),
@@ -46,7 +46,7 @@ export async function tadbirSahifa(t: Meet | null, chat: TgChat) {
   return {
     id: t.id, title: t.title, text: t.text ?? '', kun: kuni(t.start), soat: soati(t.start), tugash: soati(t.end), joy: t.place, xarita: t.map ?? '',
     holat: p?.status ?? 'taklif', keldi: !!p?.cameAt, baho: p?.rating ?? 0, fikr: p?.feedback ?? '',
-    ochiq: t.status === 'ochiq' && !otgan(t), bekor: t.status === 'bekor', otgan: otgan(t),
+    ochiq: t.status === 'ochiq' && !otgan(t), rad: ['ochiq', 'yopiq'].includes(t.status) && !otgan(t) && ['boradi', 'navbat'].includes(p?.status ?? ''), bekor: t.status === 'bekor', otgan: otgan(t),
     qolgan: t.limit ? Math.max(0, t.limit - band) : null,
     malumot: !kim && !p?.name, telBor: !!chat.phone,
     qr: boradi && !p?.cameAt && !otgan(t) && t.status !== 'bekor' ? `data:image/svg+xml;base64,${qrHavola(shaxsiyKod(p.token), 480).toString('base64')}` : '',

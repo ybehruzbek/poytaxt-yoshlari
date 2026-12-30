@@ -4,7 +4,7 @@ import { sql } from '@payloadcms/db-postgres'
 
 import { logError } from '@/lib/log-error'
 import { blokXatosi } from '@/lib/tgchat/blok'
-import { botNomi, botYoqilgan, havolaBoshi, tg, TgXato } from '@/lib/tgchat/api'
+import { botNomi, botYoqilgan, havolaBoshi, sekin, tg, TgXato, vaqtincha } from '@/lib/tgchat/api'
 import { xavfsiz } from '@/lib/tgchat/xodim-matn'
 import { db, drizzle, type Tugma, yoz } from '@/lib/tgchat/yozish'
 import type { Meet, MeetPerson, TgChat } from '@/payload-types'
@@ -49,20 +49,30 @@ async function band(id: number, belgi: string): Promise<boolean> {
   const r = await (await drizzle()).execute(sql`UPDATE "meet_people" SET "sent" = COALESCE("sent", '') || ${belgi}, "updated_at" = now() WHERE "id" = ${id} AND position(${belgi} in COALESCE("sent", '')) = 0 RETURNING "id"`)
   return r.rows.length > 0
 }
+const belgiOl = async (id: number, belgi: string) => (await (await drizzle()).execute(sql`UPDATE "meet_people" SET "sent" = replace("sent", ${belgi}, ''), "updated_at" = now() WHERE "id" = ${id} AND position(${belgi} in COALESCE("sent", '')) > 0 RETURNING "id"`)).rows.length > 0
+/** false — aloqa uzilgan, xabar bormagan: keyinroq qayta uriniladi. Bloklagan yoki topilmagan odamga qayta urinilmaydi */
 async function xavfsizYubor(chat: number, f: (c: TgChat) => Promise<void>): Promise<boolean> {
   const c = await chatOl(chat)
-  if (!c || c.blocked) return false
+  if (!c || c.blocked) return true
+  await sekin() // hamma tarqatish bitta navbatda: Telegram chegarasidan oshmaydi, tasdiqlash kodlariga joy qoladi
   try {
     await f(c)
     return true
   } catch (e) {
     if (e instanceof TgXato && e.kod === 403) await blokXatosi(c.id, e).catch(() => null)
     else logError('tadbir-xabar', e)
-    return false
-  } finally {
-    await new Promise((r) => setTimeout(r, 65)) // soniyasiga 15 tadan
+    return !vaqtincha(e)
   }
 }
+/** Bir martalik xabar: aloqa uzilgan bo‘lsa, belgisi olinadi va keyingi daqiqada qayta yuboriladi */
+async function birMarta(p: number, belgi: string, chat: number, f: (c: TgChat) => Promise<void>): Promise<boolean> {
+  if (!(await band(p, belgi)) || (await xavfsizYubor(chat, f))) return true
+  await belgiOl(p, belgi)
+  return false
+}
+const soatHozir = () => Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: TK }))
+/** Ommaviy taklif faqat 9:00–21:00 da ketadi (lokal sinovda istalgan payt) */
+export const taklifVaqti = () => process.env.NODE_ENV !== 'production' || (soatHozir() >= 9 && soatHozir() < 21)
 
 const g = globalThis as { __tadbir?: Set<number>; __tadbirTaymer?: boolean }
 const ketmoqda = (g.__tadbir ??= new Set())
@@ -72,18 +82,23 @@ export async function taklifTarqat(id: number): Promise<void> {
   ketmoqda.add(id)
   try {
     const d = await drizzle()
-    const t0 = await tadbirOl(id)
-    if (!t0?.inviteAt || t0.inviteDone) return
+    let t = await tadbirOl(id)
+    if (!t?.inviteAt || t.inviteDone) return
     let i = 0
-    for (const chat of await oluvchilar(t0)) {
-      // tarqatish paytida tadbir bekor qilinsa yoki ro‘yxat yopilsa, to‘xtaydi
-      if (i++ % 25 === 0 && (await tadbirOl(id))?.status !== 'ochiq') return
+    let uzildi = 0
+    for (const chat of await oluvchilar(t)) {
+      // tarqatish paytida tadbir bekor qilinsa, ro‘yxat yopilsa yoki kech bo‘lsa, to‘xtaydi; vaqti yoki joyi o‘zgarsa, yangisi yuboriladi
+      if (i++ % 25 === 0) t = await tadbirOl(id)
+      if (t?.status !== 'ochiq' || new Date(t.start).getTime() < Date.now() || !taklifVaqti()) return
       const n = await d.execute(sql`SELECT count(*) n FROM "meet_people" WHERE "chat_id" = ${chat} AND "meet_id" <> ${id} AND position('t' in COALESCE("sent", '')) > 0 AND "created_at" > now() - interval '7 days'`)
       if (Number(n.rows[0].n) >= HAFTALIK) continue
       const p = await ochYozuv(id, chat)
-      if (p.status !== 'taklif' || !(await band(p.id, 't'))) continue
-      await xavfsizYubor(chat, (c) => kartaYubor(c, t0, 'Sizni tadbirga taklif qilamiz'))
+      if (p.status !== 'taklif') continue
+      const karta = t
+      if (await birMarta(p.id, 't', chat, (c) => kartaYubor(c, karta, 'Sizni tadbirga taklif qilamiz'))) continue
+      if (++uzildi >= 5) return // aloqa yo‘q: qolganlari keyingi daqiqada davom etadi
     }
+    if (uzildi) return
     await d.execute(sql`UPDATE "meets" SET "invite_done" = true, "updated_at" = now() WHERE "id" = ${id}`)
   } catch (e) {
     logError('tadbir-taklif', e)
@@ -172,37 +187,57 @@ export async function tadbirTugma(chat: TgChat, data: string): Promise<string | 
 export async function yozildiXabari(chat: number, t: Meet, p: MeetPerson): Promise<void> {
   if (botYoqilgan()) await xavfsizYubor(chat, (c) => yozildi(c, t, p))
 }
-/** Bekor qilindi yoki vaqti, joyi o‘zgardi: yozilganlarga aytiladi */
-export async function ozgarishXabari(id: number, bekor: boolean, sabab = ''): Promise<void> {
-  const t = await tadbirOl(id)
-  if (!t || !botYoqilgan()) return
-  const r = await (await drizzle()).execute(sql`SELECT "chat_id" FROM "meet_people" WHERE "meet_id" = ${id} AND "status" IN ('boradi', 'navbat') AND "chat_id" IS NOT NULL`)
-  for (const x of r.rows)
-    await xavfsizYubor(Number(x.chat_id), (c) =>
+/**
+ * Bekor qilindi yoki vaqti, joyi o‘zgardi: yozilganlarga aytiladi. Avval kimga aytish kerakligi bazada belgilanadi (`o` — xabar kutmoqda),
+ * shuning uchun server o‘rtada qayta ishga tushsa ham qolganlariga yetib boradi. `vaqti` — boshlanish vaqti ko‘chgan: eslatmalar yangidan yuboriladi.
+ */
+export async function ozgarishBelgila(id: number, vaqti = false): Promise<void> {
+  const d = await drizzle()
+  if (vaqti) await d.execute(sql`UPDATE "meet_people" SET "sent" = translate("sent", 'kb', '') WHERE "meet_id" = ${id} AND "sent" IS NOT NULL`)
+  await d.execute(sql`UPDATE "meet_people" SET "sent" = replace(COALESCE("sent", ''), 'o', '') || 'o', "updated_at" = now() WHERE "meet_id" = ${id} AND "status" IN ('boradi', 'navbat') AND "chat_id" IS NOT NULL`)
+}
+export async function ozgarishXabari(id: number): Promise<void> {
+  if (!botYoqilgan()) return
+  const r = await (await drizzle()).execute(sql`SELECT "id", "chat_id" FROM "meet_people" WHERE "meet_id" = ${id} AND "chat_id" IS NOT NULL AND position('o' in COALESCE("sent", '')) > 0 ORDER BY "id"`)
+  for (const x of r.rows) {
+    if (!(await belgiOl(Number(x.id), 'o'))) continue
+    const t = await tadbirOl(id)
+    if (!t) return
+    const [bekor, sabab] = [t.status === 'bekor', t.sabab ?? '']
+    const ketdi = await xavfsizYubor(Number(x.chat_id), (c) =>
       yubor(c, bekor ? `<b>Tadbir bekor qilindi</b>\n\n<b>${xavfsiz(t.title)}</b>${sabab ? `\n\nSababi: ${xavfsiz(sabab)}` : ''}` : `<b>Tadbir ma’lumoti o‘zgardi</b>\n\n<b>${xavfsiz(t.title)}</b>\n\n${vaqtJoy(t)}`, bekor ? [] : [[{ text: 'Borolmayman', callback_data: `e:x:${id}` }, sahifa('Batafsil', tadbirYoli(id))]]),
     )
+    if (!ketdi) return void (await band(Number(x.id), 'o')) // aloqa yo‘q: keyingi daqiqada shu odamdan davom etadi
+  }
 }
 
 /** Har daqiqada: to‘xtab qolgan taklif davom etadi, bir kun va uch soat oldin eslatiladi, tadbirdan keyin kelganlardan baho so‘raladi */
 async function tick(): Promise<void> {
   const d = await drizzle()
-  const soat = Number(new Date().toLocaleString('en', { hour: '2-digit', hour12: false, timeZone: TK }))
-  for (const x of (await d.execute(sql`SELECT "id" FROM "meets" WHERE "status" = 'ochiq' AND "invite_at" IS NOT NULL AND COALESCE("invite_done", false) = false AND "end" > now()`)).rows) void taklifTarqat(Number(x.id))
-  if (soat < 9 || soat >= 21) return // kechasi xabar yuborilmaydi
+  const soat = soatHozir()
+  // bekor bo‘lgani yoki ko‘chgani kechasi ham aytiladi: odam bekorga yo‘lga chiqmasin
+  for (const x of (await d.execute(sql`SELECT DISTINCT m."id" FROM "meets" m JOIN "meet_people" p ON p."meet_id" = m."id" WHERE m."end" > now() AND m."status" IN ('ochiq', 'yopiq', 'bekor') AND position('o' in COALESCE(p."sent", '')) > 0 AND p."updated_at" < now() - interval '1 minute'`)).rows) await ozgarishXabari(Number(x.id))
+  // bo‘sh joy qolib, navbat turib qolgan bo‘lsa
+  for (const x of (await d.execute(sql`SELECT m."id" FROM "meets" m JOIN "meet_people" p ON p."meet_id" = m."id" WHERE m."status" IN ('ochiq', 'yopiq') AND m."end" > now() GROUP BY m."id" HAVING count(*) FILTER (WHERE p."status" = 'navbat') > 0 AND (m."limit" IS NULL OR count(*) FILTER (WHERE p."status" = 'boradi') < m."limit")`)).rows) {
+    const t = await tadbirOl(Number(x.id))
+    if (t) await navbatXabari(t)
+  }
+  if (taklifVaqti()) for (const x of (await d.execute(sql`SELECT "id" FROM "meets" WHERE "status" = 'ochiq' AND "invite_at" IS NOT NULL AND COALESCE("invite_done", false) = false AND "start" > now()`)).rows) void taklifTarqat(Number(x.id))
+  if (soat < 7 || soat >= 21) return // kechasi xabar yuborilmaydi; ertalabki tadbirning shu kungi eslatmasi 7:00 dan boradi
   const kimlar = async (belgi: string, shart: ReturnType<typeof sql>) =>
     (await d.execute(sql`SELECT p."id", p."chat_id" c, p."meet_id" m FROM "meet_people" p JOIN "meets" m ON m."id" = p."meet_id" WHERE p."chat_id" IS NOT NULL AND position(${belgi} in COALESCE(p."sent", '')) = 0 AND m."status" IN ('ochiq', 'yopiq', 'yakunlandi') AND ${shart} ORDER BY p."id" LIMIT 300`)).rows.map((x) => ({ id: Number(x.id), chat: Number(x.c), meet: Number(x.m) }))
   // bugun yoki ertaga yozilgan odamga ortiqcha eslatma bormaydi
-  for (const x of await kimlar('k', sql`p."status" = 'boradi' AND p."came_at" IS NULL AND m."start" BETWEEN now() + interval '5 hours' AND now() + interval '26 hours' AND p."answered_at" < now() - interval '6 hours'`)) {
+  if (soat >= 9) for (const x of await kimlar('k', sql`p."status" = 'boradi' AND p."came_at" IS NULL AND m."start" BETWEEN now() + interval '5 hours' AND now() + interval '26 hours' AND p."answered_at" < now() - interval '6 hours'`)) {
     const t = await tadbirOl(x.meet)
-    if (t && (await band(x.id, 'k'))) await xavfsizYubor(x.chat, (c) => yubor(c, `<b>Eslatma: tadbirga oz qoldi</b>\n\n<b>${xavfsiz(t.title)}</b>\n\n${vaqtJoy(t)}\n\nBora olmasangiz, bildiring: joyingiz navbatdagi yoshga beriladi.`, [[sahifa('Kirish kodim', tadbirYoli(t.id)), { text: 'Borolmayman', callback_data: `e:x:${t.id}` }]]))
+    if (t && !(await birMarta(x.id, 'k', x.chat, (c) => yubor(c, `<b>Eslatma: tadbirga oz qoldi</b>\n\n<b>${xavfsiz(t.title)}</b>\n\n${vaqtJoy(t)}\n\nBora olmasangiz, bildiring: joyingiz navbatdagi yoshga beriladi.`, [[sahifa('Kirish kodim', tadbirYoli(t.id)), { text: 'Borolmayman', callback_data: `e:x:${t.id}` }]])))) return
   }
   for (const x of await kimlar('b', sql`p."status" = 'boradi' AND p."came_at" IS NULL AND m."start" BETWEEN now() + interval '30 minutes' AND now() + interval '3 hours'`)) {
     const t = await tadbirOl(x.meet)
-    if (t && (await band(x.id, 'b'))) await xavfsizYubor(x.chat, (c) => yubor(c, `<b>Bugun ko‘rishamiz</b>\n\n<b>${xavfsiz(t.title)}</b>\n\n${vaqtJoy(t)}`, [[sahifa('Kirish kodim', tadbirYoli(t.id))], ...(t.map ? [[{ text: 'Xaritada ochish', url: t.map }]] : [])]))
+    if (t && !(await birMarta(x.id, 'b', x.chat, (c) => yubor(c, `<b>Bugun ko‘rishamiz</b>\n\n<b>${xavfsiz(t.title)}</b>\n\n${vaqtJoy(t)}`, [[sahifa('Kirish kodim', tadbirYoli(t.id))], ...(t.map ? [[{ text: 'Xaritada ochish', url: t.map }]] : [])])))) return
   }
-  for (const x of await kimlar('r', sql`p."came_at" IS NOT NULL AND m."end" BETWEEN now() - interval '2 days' AND now() - interval '30 minutes'`)) {
+  if (soat >= 9) for (const x of await kimlar('r', sql`p."came_at" IS NOT NULL AND m."end" BETWEEN now() - interval '2 days' AND now() - interval '30 minutes'`)) {
     const t = await tadbirOl(x.meet)
-    if (t && (await band(x.id, 'r'))) await xavfsizYubor(x.chat, (c) => yubor(c, `<b>Qatnashganingiz uchun rahmat!</b>\n\n${xavfsiz(t.title)}\n\nTadbirni qanday baholaysiz?`, [[1, 2, 3, 4, 5].map((n) => ({ text: String(n), callback_data: `e:r:${t.id}:${n}` })), [sahifa('Faoliyatim', '/kabinet/faoliyatim')]]))
+    if (t && !(await birMarta(x.id, 'r', x.chat, (c) => yubor(c, `<b>Qatnashganingiz uchun rahmat!</b>\n\n${xavfsiz(t.title)}\n\nTadbirni qanday baholaysiz?`, [[1, 2, 3, 4, 5].map((n) => ({ text: String(n), callback_data: `e:r:${t.id}:${n}` })), [sahifa('Faoliyatim', '/kabinet/faoliyatim')]])))) return
   }
 }
 export function tadbirTaymeri(): void {

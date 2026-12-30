@@ -6,7 +6,7 @@ import { logError } from '@/lib/log-error'
 import { isVazifa, KIMGA, type Kimga, VAZIFA } from '@/lib/tadbir/ball'
 import { idsi, keldi, tadbirOl, tokenEgasi, yangiSir } from '@/lib/tadbir/baza'
 import { shaxsiyOqi, yangiToken } from '@/lib/tadbir/kod'
-import { navbatXabari, ozgarishXabari, taklifTarqat } from '@/lib/tadbir/xabar'
+import { navbatXabari, ozgarishBelgila, ozgarishXabari, taklifTarqat, taklifVaqti } from '@/lib/tadbir/xabar'
 import { telefonNorm } from '@/lib/telefon'
 import { db, drizzle } from '@/lib/tgchat/yozish'
 import type { Meet } from '@/payload-types'
@@ -70,11 +70,14 @@ export async function tadbirSaqla(id: number, x: Shakl): Promise<R> {
     if (tugagan(t)) return xato(TUGAGAN)
     const vaqt = t.start !== s.data.start || t.end !== s.data.end || t.place !== s.data.place
     await (await db()).update({ collection: 'meets', id, data: s.data, overrideAccess: true })
-    if (t.status !== 'qoralama') after(async () => {
-      if (vaqt) await ozgarishXabari(id, false)
-      const y = await tadbirOl(id)
-      if (y) await navbatXabari(y) // joylar soni oshirilgan bo‘lishi mumkin
-    })
+    if (t.status !== 'qoralama') {
+      if (vaqt) await ozgarishBelgila(id, t.start !== s.data.start)
+      after(async () => {
+        const y = await tadbirOl(id)
+        if (y) await navbatXabari(y) // joylar soni oshirilgan bo‘lishi mumkin: avval navbatdagilar o‘tadi
+        if (vaqt) await ozgarishXabari(id)
+      })
+    }
     return { ok: true, message: vaqt && t.status !== 'qoralama' ? 'Saqlandi, yozilganlarga vaqt yoki joy o‘zgargani aytiladi.' : 'Saqlandi.', id }
   })
 }
@@ -98,7 +101,7 @@ export async function taklifYubor(id: number): Promise<R> {
     const r = await (await drizzle()).execute(sql`UPDATE "meets" SET "invite_at" = now(), "invite_done" = false, "updated_at" = now() WHERE "id" = ${id} AND ("invite_at" IS NULL OR "invite_done" = true) RETURNING "id"`)
     if (!r.rows.length) return xato('Taklif hozir yuborilmoqda.')
     after(() => taklifTarqat(id))
-    return { ok: true, message: 'Taklif yuborilmoqda. Avval olganlarga qayta bormaydi.' }
+    return { ok: true, message: taklifVaqti() ? 'Taklif yuborilmoqda. Avval olganlarga qayta bormaydi.' : 'Taklif soat 9:00 dan yuboriladi: kechasi xabar bormaydi.' }
   })
 }
 export async function tadbirBekor(id: number, sabab: string): Promise<R> {
@@ -106,8 +109,11 @@ export async function tadbirBekor(id: number, sabab: string): Promise<R> {
   if (s.length < 5) return xato('Sababini yozing: u yozilganlarga yuboriladi.')
   return bilan(id, async (t) => {
     if (tugagan(t)) return xato(TUGAGAN)
-    await (await db()).update({ collection: 'meets', id, data: { status: 'bekor' }, overrideAccess: true })
-    if (t.status !== 'qoralama') after(() => ozgarishXabari(id, true, s))
+    await (await db()).update({ collection: 'meets', id, data: { status: 'bekor', sabab: s }, overrideAccess: true })
+    if (t.status !== 'qoralama') {
+      await ozgarishBelgila(id)
+      after(() => ozgarishXabari(id))
+    }
     return { ok: true, message: 'Tadbir bekor qilindi, yozilganlarga xabar yuboriladi.' }
   })
 }
@@ -194,7 +200,8 @@ export async function tadbirYakunla(id: number): Promise<R> {
         throw e
       }
     }
+    const qoldi = Number((await d.execute(sql`SELECT count(*) n FROM "meet_people" WHERE "meet_id" = ${id} AND "role" = 'volontyor' AND "came_at" IS NOT NULL AND "hours" > 0 AND COALESCE("hours_added", false) = false`)).rows[0].n)
     await p.update({ collection: 'meets', id, data: { status: 'yakunlandi' }, overrideAccess: true })
-    return { ok: true, message: `Tadbir yakunlandi${soni ? `, ${soni} ta volontyorning soati daftarchasiga qo‘shildi` : ''}.` }
+    return { ok: true, message: `Tadbir yakunlandi${soni ? `, ${soni} ta volontyorning soati daftarchasiga qo‘shildi` : ''}.${qoldi ? ` Volontyorlik guvohnomasi yo‘q qatnashchilar: ${qoldi} ta, ularning soati faqat tadbir ro‘yxatida qoldi.` : ''}` }
   })
 }

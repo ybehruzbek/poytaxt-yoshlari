@@ -45,7 +45,7 @@ export async function oluvchilar(t: Pick<Meet, 'id' | 'audience' | 'places'>): P
 }
 /** A’zo shu tadbirni kabinetida ko‘radimi */
 export async function mosmi(t: Meet, chat: number): Promise<boolean> {
-  if (t.audience === 'hamma') return true
+  if (t.audience === 'hamma') return !!(await kimligi(chat)) // guvohnomasi bor har kim; a’zo bo‘lmagan odam faqat do‘stining havolasi bilan yoziladi
   const joylar = Array.isArray(t.places) ? (t.places as string[]) : []
   const r = await (await drizzle()).execute(sql`SELECT
     (SELECT "band"::text FROM "memberships" WHERE "tg_chat_id" = ${chat} AND ${amalda} ORDER BY "id" DESC LIMIT 1) band,
@@ -77,11 +77,13 @@ export async function ochYozuv(meet: number, chat: number, chaqirgan?: number | 
 export type Javob = { ok: true; holat: 'boradi' | 'navbat' | 'bormaydi'; p: MeetPerson } | { ok: false; sabab: 'topilmadi' | 'yopiq' | 'malumot' }
 /**
  * “Boraman” yoki “Borolmayman”. Joy tugagan bo‘lsa — navbatga yoziladi; kimdir bormasligini aytsa, navbatdagi birinchi odamga joy ochiladi.
+ * Ro‘yxatdagi odam qayta bossa, joyi o‘zida qoladi; navbat bo‘lsa, yangi kelgan odam undan oldinga o‘tmaydi.
  * Joylar soni bitta tranzaksiyada tekshiriladi: bir paytda bosganlar chegaradan oshib ketmaydi.
  */
 export async function javobBer(t: Meet | null, chat: number, boradi: boolean, kim: Kim | null): Promise<Javob> {
   if (!t || t.status === 'qoralama' || t.status === 'bekor') return { ok: false, sabab: 'topilmadi' }
-  if (t.status !== 'ochiq' || otgan(t)) return { ok: false, sabab: 'yopiq' }
+  // ro‘yxat yopilgandan keyin ham bora olmasligini aytish mumkin: joyi navbatdagiga o‘tadi
+  if ((t.status !== 'ochiq' && (boradi || t.status !== 'yopiq')) || otgan(t)) return { ok: false, sabab: 'yopiq' }
   const p = await ochYozuv(t.id, chat)
   if (boradi && !kim && !p.name) return { ok: false, sabab: 'malumot' }
   const d = await drizzle()
@@ -89,8 +91,8 @@ export async function javobBer(t: Meet | null, chat: number, boradi: boolean, ki
     await tx.execute(sql`SELECT "id" FROM "meets" WHERE "id" = ${t.id} FOR UPDATE`)
     let h: 'boradi' | 'navbat' | 'bormaydi' = 'bormaydi'
     if (boradi) {
-      const band = Number((await tx.execute(sql`SELECT count(*) n FROM "meet_people" WHERE "meet_id" = ${t.id} AND "status" = 'boradi' AND "id" <> ${p.id}`)).rows[0].n)
-      h = t.limit && band >= t.limit ? 'navbat' : 'boradi'
+      const x = (await tx.execute(sql`SELECT count(*) FILTER (WHERE "status" = 'boradi' AND "id" <> ${p.id}) band, count(*) FILTER (WHERE "status" = 'navbat' AND "id" <> ${p.id}) kutgan, bool_or("id" = ${p.id} AND "status" = 'boradi') bor FROM "meet_people" WHERE "meet_id" = ${t.id}`)).rows[0]
+      h = !x.bor && t.limit && Number(x.band) + Number(x.kutgan) >= t.limit ? 'navbat' : 'boradi'
     }
     await tx.execute(sql`UPDATE "meet_people" SET "status" = ${h}::"enum_meet_people_status", "answered_at" = CASE WHEN "status" = ${h}::"enum_meet_people_status" THEN "answered_at" ELSE now() END,
       "name" = COALESCE(${kim?.ism ?? null}, "name"), "place" = COALESCE(${kim?.joy ?? null}, "place"), "phone" = COALESCE(${kim?.tel ?? null}, "phone"), "updated_at" = now() WHERE "id" = ${p.id}`)
@@ -100,12 +102,11 @@ export async function javobBer(t: Meet | null, chat: number, boradi: boolean, ki
 }
 /** Bo‘shagan joylarga navbatdagilar o‘tadi. Qaytadi: kimga xabar berish kerak */
 export async function navbatdan(t: Meet): Promise<number[]> {
-  if (!t.limit) return []
   return (await drizzle()).transaction(async (tx) => {
     await tx.execute(sql`SELECT "id" FROM "meets" WHERE "id" = ${t.id} FOR UPDATE`)
     const r = await tx.execute(sql`UPDATE "meet_people" SET "status" = 'boradi', "updated_at" = now() WHERE "id" IN (
       SELECT "id" FROM "meet_people" WHERE "meet_id" = ${t.id} AND "status" = 'navbat' ORDER BY "answered_at", "id"
-      LIMIT GREATEST(0, ${t.limit} - (SELECT count(*) FROM "meet_people" WHERE "meet_id" = ${t.id} AND "status" = 'boradi'))) RETURNING "chat_id"`)
+      LIMIT ${t.limit ? sql`GREATEST(0, ${t.limit} - (SELECT count(*) FROM "meet_people" WHERE "meet_id" = ${t.id} AND "status" = 'boradi'))` : sql`ALL`}) RETURNING "chat_id"`)
     return r.rows.map((x) => Number(x.chat_id)).filter(Boolean)
   })
 }
@@ -138,13 +139,16 @@ export async function obro(o: { chat?: number; hammasi?: boolean } = {}): Promis
     })
     .sort((a, b) => b.ball - a.ball || a.chat - b.chat)
 }
+let reyting: { vaqt: number; l: Obro[] } | null = null
 /** Odamning o‘zi uchun: ball, nechanchi o‘rinda, jami nechta odam ball to‘plagan */
 export async function ozObro(chat: number) {
-  const l = (await obro()).filter((x) => x.ball > 0)
-  const i = l.findIndex((x) => x.chat === chat)
-  const [men] = i >= 0 ? [l[i]] : await obro({ chat })
+  // umumiy ro‘yxat bir daqiqa eslab turiladi, odamning o‘z bali esa har safar yangidan hisoblanadi
+  if (!reyting || Date.now() - reyting.vaqt > 60_000) reyting = { vaqt: Date.now(), l: (await obro()).filter((x) => x.ball > 0) }
+  const [men] = await obro({ chat })
+  const boshqa = reyting.l.filter((x) => x.chat !== chat)
+  const bor = !!men && men.ball > 0
   // teng ballda o‘rin ham teng
-  return { men: men ?? null, orin: i >= 0 ? l.filter((x) => x.ball > l[i].ball).length + 1 : null, jami: l.length }
+  return { men: men ?? null, orin: bor ? boshqa.filter((x) => x.ball > men.ball).length + 1 : null, jami: boshqa.length + (bor ? 1 : 0) }
 }
 
 export type Qatnashgan = { id: number; title: string; sana: string; vazifa: Vazifa; soat: number }
