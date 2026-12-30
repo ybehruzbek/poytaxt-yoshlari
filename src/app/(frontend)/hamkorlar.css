@@ -248,12 +248,19 @@
 .pt-track--rev {
   animation-direction: reverse;
 }
-/* logotipi topilmagan xorijiy hamkorlar — davlat bayroği dumaloq körinişda */
+/* logotipi topilmagan xorijiy hamkorlar — davlat bayrog‘i rasmiy nisbatida (1:2, 2:3, 3:5), kesilmaydi */
 .pt-card-logo img[src*='/flags/'],
 .pt-logo img[src*='/flags/'] {
   width: auto;
-  aspect-ratio: 1;
-  height: 64px;
-  border-radius: 50%;
+  height: 72px;
+  border-radius: 6px;
   box-shadow: 0 0 0 1px var(--line);
+}
+@media (max-width: 640px) {
+  .pt-card-logo img[src*='/flags/'] {
+    height: 60px;
+  }
+  .pt-logo img[src*='/flags/'] {
+    height: 48px;
+  }
 }

@@ -61,6 +61,16 @@ export const getOtts = cache(async (locale = 'uz'): Promise<Otm[]> => {
   })
 })
 
+/**
+ * Logotipi yo‘q xorijiy hamkorga davlat bayrog‘i qo‘yilgan (media: flags-kz.webp). Bazadagi nusxa kvadrat qilib
+ * kesilgan, shuning uchun o‘rniga rasmiy nisbatdagi vektor nusxa beriladi (public/img/flags/rasmiy).
+ */
+const RASMIY_BAYROQ = new Set(['az', 'cn', 'de', 'kg', 'kz', 'ru', 'tj'])
+function hamkorLogo(url: string): string {
+  const kod = /\/flags-([a-z]{2})(?:-\d+)?\.\w+(?:\?.*)?$/.exec(url)?.[1]
+  return kod && RASMIY_BAYROQ.has(kod) ? `/img/flags/rasmiy/${kod}.svg` : url
+}
+
 export type PartnersData = { all: Partner[]; domestic: Partner[]; foreign: Partner[] }
 
 export const getPartners = cache(async (locale = 'uz'): Promise<PartnersData> => {
@@ -71,7 +81,7 @@ export const getPartners = cache(async (locale = 'uz'): Promise<PartnersData> =>
     group: p.group as Partner['group'],
     dirs: ((p.dirs as string[]) ?? []) as Partner['dirs'],
     ...(p.region ? { region: p.region as Partner['region'] } : {}),
-    logo: mediaUrl(p.logo as Rel),
+    logo: hamkorLogo(mediaUrl(p.logo as Rel)),
     ...(p.logoH ? { logoH: Number(p.logoH) } : {}),
     ...(p.site ? { site: str(p.site) } : {}),
     ...(p.domain ? { domain: str(p.domain) } : {}),
