@@ -24,5 +24,6 @@ export async function oxshashSuratlar(payload: Payload, iz: string, ozi?: number
   const r = await payload.find({ ...o, where: { iz: { exists: true } }, limit: 0, select: { iz: true } })
   const och = (s: string) => s.split('.').map((x) => Buffer.from(x, 'base64'))
   const y = och(iz)
-  return r.docs.filter((s) => s.id !== ozi && och(s.iz ?? '').some((x, i) => !!y[i] && izFarqi(x, y[i]) <= BIR_XIL)).map((s) => s.id)
+  // hammasi hammasi bilan: saytdan olingan (qirqilgan) begona surat qayta yuklansa, u yangi suratning aslida topiladi
+  return r.docs.filter((s) => s.id !== ozi && och(s.iz ?? '').some((x) => y.some((v) => izFarqi(x, v) <= BIR_XIL))).map((s) => s.id)
 }
