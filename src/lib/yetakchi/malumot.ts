@@ -30,8 +30,10 @@ function masofa(a: string, b: string): number {
 export function yaqinIsm(a: string, b: string): boolean {
   const [x, y] = [kalit(a).split(' '), kalit(b).split(' ')]
   if (x.length < 2 || y.length < 2) return birIsm(a, b)
-  const mos = (s: string, t: string) => !!s && !!t && masofa(s, t) <= (Math.min(s.length, t.length) < 5 ? 1 : 2)
-  return (mos(x[0], y[0]) && mos(x[1], y[1])) || (mos(x[0], y[1]) && mos(x[1], y[0]))
+  if (![...x, ...y].every(Boolean)) return false
+  // familiya va ismda jami ikki harfgacha, qisqa so‘zda bitta harf
+  const mos = (l: [string, string][]) => l.every(([s, t]) => masofa(s, t) <= (Math.min(s.length, t.length) < 5 ? 1 : 2)) && l.reduce((n, [s, t]) => n + masofa(s, t), 0) <= 2
+  return mos([[x[0], y[0]], [x[1], y[1]]]) || mos([[x[0], y[1]], [x[1], y[0]]])
 }
 
 export async function ottYozuvi(place: string): Promise<Ott | null> {

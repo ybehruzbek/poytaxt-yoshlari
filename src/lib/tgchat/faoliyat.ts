@@ -9,7 +9,7 @@ import { nuqtali } from '@/lib/guvohnoma/muddat'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
-import { ottYozuvi, yaqinIsm } from '@/lib/yetakchi/malumot'
+import { birIsm, ottYozuvi } from '@/lib/yetakchi/malumot'
 import type { Officer, TgChat } from '@/payload-types'
 
 import { botYoqilgan, tg } from './api'
@@ -38,11 +38,11 @@ const KUTISH = 24 * 3600_000
 const YIGMA = KURSLAR.flatMap((k) => k.l)
 const cb = (text: string, d: string): Tugma => ({ text, callback_data: `k:${d}` })
 
-/** OTTning yetakchisi boshqa odam bo‘lsa, uning ismi. Yozilishidagi kichik farq boshqa odam hisoblanmaydi. Saytdagi yozuv asosiy; saytda ko‘rsatilmagan bo‘lsa, amaldagi guvohnoma egasi */
+/** OTTning yetakchisi boshqa odam bo‘lsa, uning ismi. Bitta harf farqi ham qaytadi: avtomatik rad etishdan oldin `yaqinIsm` tekshiriladi. Saytdagi yozuv asosiy; saytda ko‘rsatilmagan bo‘lsa, amaldagi guvohnoma egasi */
 export async function boshqaYetakchi(place: string, ism: string): Promise<string | null> {
   const saytda = (await ottYozuvi(place))?.leader?.name?.trim()
   const nom = saytda || (await amaldagiYetakchi(place))?.name
-  return nom && !yaqinIsm(nom, ism) ? nom : null
+  return nom && !birIsm(nom, ism) ? nom : null
 }
 
 /** Bu arizachi tushuntirishni ariza berganda oldi: kutayotganlarga boradigan xabar unga takror ketmaydi */

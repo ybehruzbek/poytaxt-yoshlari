@@ -13,6 +13,8 @@ describe('yetakchi ismini solishtirish', () => {
     expect(yaqinIsm('Tursunkulov Elbek', 'Xushvaqtov Quvonchbek')).toBe(false)
     expect(yaqinIsm('Muminov Islomjon Nozimjonovich', 'Turayeva Sevinch Shaymardon qizi')).toBe(false)
     expect(yaqinIsm('Karimov Ali', 'Karimov Sardor')).toBe(false)
+    expect(yaqinIsm('Karimov Aziz', 'Karimova Aziza')).toBe(true)
+    expect(yaqinIsm('Karimov Anvar', 'Rahimov Akbar')).toBe(false)
     expect(yaqinIsm('', 'Karimov Ali')).toBe(false)
   })
 })

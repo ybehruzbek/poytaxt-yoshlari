@@ -17,6 +17,7 @@ import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
+import { yaqinIsm } from '@/lib/yetakchi/malumot'
 import { arizaTasdiqla } from '@/lib/yetakchi/orin'
 import { isJins } from '@/lib/shaxs'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
@@ -115,7 +116,9 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
     // OTTda amaldagi yetakchi bo‘lmasa, ariza to‘g‘ridan to‘g‘ri Kengashga boradi
     const yetakchi = YETAKCHI_KORADI.includes(post) ? await amaldagiYetakchi(place) : null
     // saytda ko‘rsatilgan yetakchi boshqa odam: ariza Kengash navbatiga tushmaydi, arizachi botda faoliyat turini tanlaydi
-    const boshqa = post === 'yetakchi' && tg ? await boshqaYetakchi(place, name) : null
+    const saytdagi = post === 'yetakchi' && tg ? await boshqaYetakchi(place, name) : null
+    // ism yaqin yozilgan bo‘lsa, bir odam bo‘lishi mumkin: qarorni xodim qabul qiladi
+    const boshqa = saytdagi && !yaqinIsm(saytdagi, name) ? saytdagi : null
     const s = await payload.create({ collection: 'membership-photos', data: {}, file: { data: surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: surat.length }, overrideAccess: true })
     suratId = s.id
     const token = yangiToken()

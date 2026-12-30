@@ -27,6 +27,7 @@ import { oxshashOttlar } from '@/lib/joy-nomi'
 import { JOYI_TOGRI, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
 import { telefonKorinish } from '@/lib/telefon'
 import { isNatija, NATIJA } from '@/lib/yetakchi/ijro-matn'
+import { yaqinIsm } from '@/lib/yetakchi/malumot'
 import { bandTosigi } from '@/lib/yetakchi/orin'
 import type { MembershipPhoto, User } from '@/payload-types'
 
@@ -105,7 +106,7 @@ const yetakchi: StolBolimi = {
     const javob = !o.leaderReview ? false : q('OTT yetakchisining javobi', o.leaderReview === 'ha' ? `tasdiqladi${o.leaderReviewAt ? `, ${sanaVaqt(o.leaderReviewAt)}` : ''}` : `rad etdi${o.leaderNote ? `, sababi: ${o.leaderNote}` : ''}`)
     return {
       nom: o.name,
-      matn: yig(`<b>${X(o.name)}</b>`, X(toliqNom(o)), '', q(lavozim(o.post).sana, nuqtali(o.appointedAt)), q('Amal qilish muddati', nuqtali(vakolatOxiri(o.appointedAt))), q('Kursi', o.course), q('Ta’lim yo‘nalishi', o.major), javob, tosiq ? `\n${X(tosiq)}` : !o.photo && 'Surati yo‘q: tasdiqlash uchun panelda ko‘rib chiqing', o.post === 'yetakchi' && boshqa ? `\n<b>Saytda bu OTT yetakchisi boshqa:</b> ${X(boshqa)}` : false, !!o.note?.includes(DAVO) && X(DAVO), '', kutdi(o.createdAt)),
+      matn: yig(`<b>${X(o.name)}</b>`, X(toliqNom(o)), '', q(lavozim(o.post).sana, nuqtali(o.appointedAt)), q('Amal qilish muddati', nuqtali(vakolatOxiri(o.appointedAt))), q('Kursi', o.course), q('Ta’lim yo‘nalishi', o.major), javob, tosiq ? `\n${X(tosiq)}` : !o.photo && 'Surati yo‘q: tasdiqlash uchun panelda ko‘rib chiqing', o.post === 'yetakchi' && boshqa ? `\n<b>${yaqinIsm(boshqa, o.name) ? 'Saytda ism boshqacha yozilgan, bir odam ekanini tekshiring' : 'Saytda bu OTT yetakchisi boshqa'}:</b> ${X(boshqa)}` : false, !!o.note?.includes(DAVO) && X(DAVO), '', kutdi(o.createdAt)),
       surat: await suratOl(o.photo),
       sabablar: o.post === 'yetakchi' ? [YETAKCHI_EMAS, ...(yetakchi.sabablar ?? [])] : undefined,
       amallar: [...(o.photo && !tosiq ? [{ k: 'ha', t: 'Tasdiqlash' }] : []), { k: 'rad', t: 'Rad etish', rad: true }],
