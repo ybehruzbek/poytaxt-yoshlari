@@ -28,7 +28,7 @@ import { azoTop } from '@/lib/yetakchi/azolar'
 import { ELON_MAX, ELON_TUGADI, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
 import { ijroKengashga, ijroNatija, ijroQaytar, ijroTop, ijroYozish } from '@/lib/yetakchi/ijro'
 import { IJRO_MATN, isNatija, NATIJA_MIN } from '@/lib/yetakchi/ijro-matn'
-import { type Farq, farqlar, oshaOdam, sahifam, saytdaIsm, saytSaqla, saytTekshir, yaqinIsm } from '@/lib/yetakchi/malumot'
+import { type Farq, farqlar, oshaOdam, sahifam, saytdaIsm, saytSaqla, saytTekshir, yaqinOdam } from '@/lib/yetakchi/malumot'
 import { type Joy, joyAlmashtir, joyTogri, ozgarishXabari, raqibMatni } from '@/lib/yetakchi/orin'
 import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
 import { asosiyIsm, jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
@@ -272,7 +272,7 @@ export async function ozimSaqla(fd: FormData): Promise<R> {
     if (course && course !== y.course && !KURS.includes(course)) return xato('Kursni ro‘yxatdan tanlang.', 'kurs')
     if (major && major !== y.major && !talimTogri(major)) return xato('Ta’lim yo‘nalishini lotin harflarida yozing.', 'talim')
     const ism = [i.familiya, i.ism, i.ota].filter(Boolean).join(' ')
-    if (ism !== y.name && !yaqinIsm(await asosiyIsm(y), ism)) return xato('Yangi ism Kengash tasdiqlagan ismdan juda farq qiladi. Yetakchi almashgan bo‘lsa, yangi yetakchi saytda o‘zi ariza beradi. O‘zingizning ismingiz bo‘lsa, Kengashga yozing.', 'ism')
+    if (ism !== y.name && !yaqinOdam(await asosiyIsm(y), { lastName: i.familiya, firstName: i.ism })) return xato('Yangi ism Kengash tasdiqlagan ismdan juda farq qiladi. Yetakchi almashgan bo‘lsa, yangi yetakchi saytda o‘zi ariza beradi. O‘zingizning ismingiz bo‘lsa, Kengashga yozing.', 'ism')
     const l = farq([['lastName', 'Familiyasi', y.lastName, i.familiya], ['firstName', 'Ismi', y.firstName, i.ism], ['patronymic', 'Otasining ismi', y.patronymic, i.ota], ['course', 'Kursi', y.course, course], ['major', 'Ta’lim yo‘nalishi', y.major, major]])
     const jinsi = isJins(jins) && jins !== y.gender ? jins : null
     const photo = await suratQoy(fd)
@@ -338,7 +338,7 @@ export async function azoSaqla(id: number, korilgan: string, fd: FormData): Prom
           if (!oshaOdam(eski, d)) return xato('Bu tuzatish emas, guvohnomani boshqa odam nomiga yozish bo‘ladi. A’zo o‘zgarishni o‘z kabinetidan Kengash tasdig‘iga yuborsin.')
           // bitta a’zoning ismi yoki sanasini yetakchi ko‘pi bilan ikki marta tuzatadi, ikkinchisi faqat imlo bo‘lishi mumkin: oz-ozdan boshqa odamga o‘tib ketmaydi
           const oldin = await payload.count({ collection: 'xodim-jurnali', where: { and: [{ tur: { equals: 'memberships' } }, { yozuv: { equals: id } }, { amal: { equals: SHAXS_TUZATILDI } }] }, overrideAccess: true })
-          if (oldin.totalDocs >= 2 || (oldin.totalDocs && (d.birthDate !== eski.birthDate || !yaqinIsm(m.name, `${d.lastName} ${d.firstName}`)))) return xato('Bu a’zoning ismi yoki tug‘ilgan sanasi avval ham tuzatilgan. Bu o‘zgarishni a’zo o‘z kabinetidan Kengash tasdig‘iga yuborsin.')
+          if (oldin.totalDocs >= 2 || (oldin.totalDocs && (d.birthDate !== eski.birthDate || !yaqinOdam(m, d)))) return xato('Bu a’zoning ismi yoki tug‘ilgan sanasi avval ham tuzatilgan. Bu o‘zgarishni a’zo o‘z kabinetidan Kengash tasdig‘iga yuborsin.')
           const boshqa = await boshqaGuvohnoma(payload, id, d)
           if (boshqa) {
             // boshqa tashkilot a’zosining raqami yetakchiga aytilmaydi, xodim uni tarixda ko‘radi

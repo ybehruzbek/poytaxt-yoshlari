@@ -23,5 +23,7 @@ describe('yetakchi ismini solishtirish', () => {
     expect(oshaOdam(a, { ...a, lastName: 'Yusupova' })).toBe(true)
     expect(oshaOdam(a, { ...a, lastName: 'Yusupova', birthDate: '2004-01-01' })).toBe(false)
     expect(oshaOdam(a, { ...a, lastName: 'Yusupova', firstName: 'Sevinch' })).toBe(false)
+    expect(oshaOdam(a, { ...a, lastName: 'Karimova Lola', firstName: 'Sevinch', birthDate: '2001-01-01' })).toBe(false)
+    expect(oshaOdam(a, { ...a, lastName: 'Lola', firstName: 'Karimova' })).toBe(true)
   })
 })

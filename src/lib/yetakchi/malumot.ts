@@ -29,9 +29,18 @@ type Odam = { lastName?: string | null; firstName?: string | null; birthDate?: s
  * almashgan (masalan, nikohdan keyingi familiya). Qolgani tuzatish emas, guvohnomani boshqa odam nomiga yozish.
  */
 export function oshaOdam(a: Odam, b: Odam): boolean {
-  const [x, y] = [a, b].map((o) => [kalit(o.lastName ?? ''), kalit(o.firstName ?? '')])
-  if (yaqinIsm(`${a.lastName} ${a.firstName}`, `${b.lastName} ${b.firstName}`)) return true
+  if (yaqinOdam(a, b)) return true
+  const [x, y] = [sof(a), sof(b)]
   return !!a.birthDate && a.birthDate === b.birthDate && x.some((s, i) => !!s && masofa(s, y[i]) <= 1)
+}
+// maydonlar alohida va to‘liq solishtiriladi: familiyaga ism ham qo‘shib yozilsa, farq ko‘rinadi
+const sof = (o: Odam) => [o.lastName, o.firstName].map((s) => (s ?? '').toLocaleLowerCase('uz').normalize('NFD').replace(/[^a-z]/g, ''))
+/** Familiya va ismda jami ikki harfgacha farq; ularning o‘rni almashgan bo‘lishi ham mumkin */
+export function yaqinOdam(a: Odam, b: Odam): boolean {
+  const [x, y] = [sof(a), sof(b)]
+  if (![...x, ...y].every(Boolean)) return false
+  const mos = (y: string[]) => x.every((s, i) => masofa(s, y[i]) <= (Math.min(s.length, y[i].length) < 5 ? 1 : 2)) && masofa(x[0], y[0]) + masofa(x[1], y[1]) <= 2
+  return mos(y) || mos([y[1], y[0]])
 }
 /**
  * Yozilishi yaqin ismlar: “Abdullo” va “Abdulloh”, “Muxammad” va “Muhammad”; familiya va ism o‘rni almashgan bo‘lishi ham mumkin.

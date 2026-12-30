@@ -64,10 +64,13 @@ export async function oxirgiJavob(target: number): Promise<LeaderRequest | null>
  * Yetakchining Kengash oxirgi marta ko‘rgan ismi. O‘zi qilgan tuzatishlar shu ism bilan solishtiriladi: oz-ozdan o‘zgartirib,
  * guvohnomani boshqa odam nomiga o‘tkazib bo‘lmaydi.
  */
-export async function asosiyIsm(y: Officer): Promise<string> {
-  const r = await (await db()).find({ collection: 'leader-requests', where: { and: [{ target: { equals: y.id } }, { kind: { equals: 'yetakchi' } }, { status: { in: ['bajarildi', 'qabul'] } }] }, sort: 'id', limit: 200, depth: 0, pagination: false, overrideAccess: true })
-  const oxirgi = r.docs.map((x) => x.status).lastIndexOf('qabul')
-  const f = r.docs.slice(oxirgi + 1).flatMap((x) => (Array.isArray(x.data) ? (x.data as Farq[]) : []))
-  const asl = (k: 'lastName' | 'firstName') => f.find((x) => x.k === k)?.eski || y[k]
-  return `${asl('lastName')} ${asl('firstName')}`
+export async function asosiyIsm(y: Officer): Promise<{ lastName: string; firstName: string }> {
+  const r = await (await db()).find({ collection: 'leader-requests', where: { and: [{ target: { equals: y.id } }, { kind: { equals: 'yetakchi' } }, { status: { in: ['bajarildi', 'qabul'] } }] }, sort: 'id', limit: 500, depth: 0, pagination: false, overrideAccess: true })
+  const l = r.docs.map((x) => ({ qabul: x.status === 'qabul', f: Array.isArray(x.data) ? (x.data as Farq[]) : [] }))
+  const asl = (k: 'lastName' | 'firstName') => {
+    // faqat shu maydonning o‘zi tasdiqlangan qaror hisobga olinadi: OTT almashgani ismni yangidan tasdiqlamaydi
+    const oxirgi = l.map((x) => x.qabul && x.f.some((d) => d.k === k)).lastIndexOf(true)
+    return l.slice(oxirgi + 1).flatMap((x) => (x.qabul ? [] : x.f)).find((d) => d.k === k)?.eski || y[k]
+  }
+  return { lastName: asl('lastName'), firstName: asl('firstName') }
 }
