@@ -100,7 +100,7 @@ export function Royxat({ slug, rows, id, statuses }: { slug: InboxSlug; rows: Qa
                 ) : (
                   <span />
                 ))}
-              <Link href={r.href} className={`irow${r.id === id ? ' is-act' : r.status === 'yangi' ? ' is-new' : ''}${r.yetakchi ? ' is-yetakchi' : ''}`} scroll={false} aria-current={r.id === id ? 'true' : undefined}>
+              <Link href={r.href} className={`irow${r.id === id ? ' is-act' : r.status === 'yangi' && slug !== 'memberships' ? ' is-new' : ''}${r.yetakchi ? ' is-yetakchi' : ''}`} scroll={false} aria-current={r.id === id ? 'true' : undefined}>
                 <div className="irow__top">
                   <b>{r.title}</b>
                   <span className="irow__when">{r.when}</span>

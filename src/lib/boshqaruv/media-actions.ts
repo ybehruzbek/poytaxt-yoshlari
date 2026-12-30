@@ -5,6 +5,7 @@ import type { File as FileDoc, Media } from '@/payload-types'
 import { qidiruvMatni } from '@/lib/telefon'
 
 import { getPayloadClient, getUser } from './auth'
+import { ruxsatYoq } from './ruxsat'
 
 /** Kutubxona yozuvi: rasm (media) yoki yuklab olinadigan hujjat (files) */
 export type MediaItem = { id: number; url: string; thumb: string; alt: string; w?: number | null; h?: number | null; name?: string; size?: string }
@@ -67,7 +68,7 @@ export async function searchMedia(qIn: unknown, pageIn: unknown = 1, colIn: unkn
  */
 export async function uploadMedia(fd: FormData): Promise<{ ok: true; item: MediaItem } | { ok: false; message: string }> {
   const user = await getUser()
-  if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user || !canEdit(user.role)) return { ok: false, message: await ruxsatYoq() }
   const col: LibCol = fd.get('col') === 'files' ? 'files' : 'media'
   const file = fd.get('file')
   if (!(file instanceof File) || file.size === 0) return { ok: false, message: 'Fayl tanlanmadi.' }

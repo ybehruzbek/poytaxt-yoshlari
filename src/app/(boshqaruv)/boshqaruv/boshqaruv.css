@@ -5108,3 +5108,55 @@ body.pv-open .edit {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* ariza sahifasi: qaysi xodim qachon qanday qaror qilgani */
+.ix__tarix {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.ix__tarix b,
+.ix__tarix span {
+  display: block;
+}
+.ix__tarix span {
+  color: var(--muted);
+}
+.ix__tarix p {
+  margin: 2px 0 0;
+}
+
+/* kirish muddati tugaganda ish joyida chiqadigan oyna */
+.sessiya {
+  width: min(420px, calc(100vw - 32px));
+  margin: auto;
+  padding: 26px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--brown);
+  box-shadow: 0 24px 60px rgb(56 40 34 / 0.25);
+}
+.sessiya::backdrop {
+  background: rgb(56 40 34 / 0.45);
+}
+.sessiya h2 {
+  margin: 0 0 6px;
+  font: 700 20px/1.3 var(--f-head);
+}
+.sessiya > p {
+  margin: 0 0 16px;
+}
+.sessiya form .btn {
+  width: 100%;
+  margin-top: 16px;
+}
+.sessiya > a {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}

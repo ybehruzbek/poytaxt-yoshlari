@@ -7,13 +7,14 @@ import { bolimYoq, xodimKodi, xodimSinov, xodimUz } from '@/lib/tgchat/xodim'
 import { isBolim } from '@/lib/tgchat/xodim-matn'
 
 import { getUser } from './auth'
+import { ruxsatYoq } from './ruxsat'
 
 type R = { ok: boolean; message: string }
-const RUXSAT = { ok: false as const, message: 'Bu amal faqat administratorga ruxsat etilgan.' }
+const ruxsat = async () => ({ ok: false as const, message: await ruxsatYoq('Bu amal faqat administratorga ruxsat etilgan.') })
 const admin = async () => (await getUser())?.role === 'admin'
 
 async function bajar(f: () => Promise<unknown>, message: string): Promise<R> {
-  if (!(await admin())) return RUXSAT
+  if (!(await admin())) return ruxsat()
   try {
     await f()
     revalidatePath('/boshqaruv/telegram-guruh')
@@ -26,7 +27,7 @@ async function bajar(f: () => Promise<unknown>, message: string): Promise<R> {
 
 /** Xodimlar guruhini ulash uchun bir martalik havola */
 export async function xodimUlash(): Promise<{ ok: true; url: string; kod: string } | { ok: false; message: string }> {
-  if (!(await admin())) return RUXSAT
+  if (!(await admin())) return ruxsat()
   try {
     return { ok: true, ...(await xodimKodi()) }
   } catch (e) {

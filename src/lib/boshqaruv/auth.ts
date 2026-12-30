@@ -1,7 +1,7 @@
 import 'server-only'
 
 import config from '@payload-config'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import { cache } from 'react'
@@ -25,6 +25,17 @@ export const getUser = cache(async (): Promise<(User & { role: Role }) | null> =
 
 /** Sessiya bot ichida (parolsiz) ochilganmi: bunday sessiyada foydalanuvchilar va hisob sozlamalari o‘zgarmaydi. Belgi serverda turadi */
 export const telegramSessiya = async () => botSessiyasi(await getUser())
+
+/** Kirish muddati tugashiga necha soniya qolgani (tokenning o‘zidan; haqiqiyligini getUser tekshiradi) */
+export async function qolganVaqt(): Promise<number> {
+  try {
+    const t = (await cookies()).get(`${(await getPayload({ config })).config.cookiePrefix}-token`)?.value
+    const { exp } = JSON.parse(Buffer.from(t!.split('.')[1], 'base64url').toString()) as { exp: number }
+    return Math.max(0, Math.round(exp - Date.now() / 1000))
+  } catch {
+    return 0
+  }
+}
 
 /** Kirmagan foydalanuvçini kiriş sahifasiga qaytaradi */
 export async function requireUser() {

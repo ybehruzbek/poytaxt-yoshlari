@@ -12,6 +12,8 @@ import { drizzle } from '@/lib/tgchat/yozish'
 
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
+import { ruxsatYoq } from './ruxsat'
+import { qayd } from './jurnal'
 
 type R = { ok: boolean; message: string }
 const refresh = () => {
@@ -21,7 +23,7 @@ const refresh = () => {
 
 /** Kengash qarori: bosqich beriladi va yangi guvohnoma a’zoga yuboriladi. Faqat administrator. */
 export async function bosqichBer(id: number): Promise<R> {
-  if ((await getUser())?.role !== 'admin') return { ok: false, message: 'Bosqichni faqat administrator beradi.' }
+  if ((await getUser())?.role !== 'admin') return { ok: false, message: await ruxsatYoq('Bosqichni faqat administrator beradi.') }
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const tartib = sql.join(DARAJALAR.map((d) => sql`${d.v}`), sql`, `)
   try {
@@ -35,6 +37,7 @@ export async function bosqichBer(id: number): Promise<R> {
     const x = r.rows[0] as { id: number; l: string } | undefined
     if (!x) return { ok: false, message: 'Ariza ko‘rib chiqilgan, guvohnoma bekor qilingan yoki a’zo allaqachon shu bosqichda.' }
     after(() => guvohnomaYubor(Number(x.id), `Tabriklaymiz! Kengash qarori bilan Sizga “${darajaNomi(x.l)}” a’zolik bosqichi berildi.`))
+    await qayd('level-requests', id, `Bosqich berildi: ${darajaNomi(x.l)}`)
     refresh()
     return { ok: true, message: `Bosqich berildi: ${darajaNomi(x.l)}. Guvohnoma a’zoga yuborilmoqda` }
   } catch (e) {
@@ -45,7 +48,7 @@ export async function bosqichBer(id: number): Promise<R> {
 
 /** Ariza sababi bilan rad etiladi: sabab a’zoga yuboriladi */
 export async function bosqichRad(id: number, sababIn: string): Promise<R> {
-  if ((await getUser())?.role !== 'admin') return { ok: false, message: 'Qarorni faqat administrator kiritadi.' }
+  if ((await getUser())?.role !== 'admin') return { ok: false, message: await ruxsatYoq('Qarorni faqat administrator kiritadi.') }
   const sabab = str(sababIn, 500).trim()
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   if (sabab.length < 5) return { ok: false, message: 'Rad etish sababini yozing, u a’zoga yuboriladi.' }
@@ -57,6 +60,7 @@ export async function bosqichRad(id: number, sababIn: string): Promise<R> {
     const suhbat = m?.tgChat
     if (m && typeof suhbat === 'number') after(() => xabarBer(suhbat, `“${darajaNomi(x.l)}” bosqichiga arizangiz rad etildi.\n\nSababi: ${sabab}\n\nKamchiliklarni bartaraf etib, qayta ariza berishingiz mumkin.`, [{ text: 'Qayta ariza berish', url: `${SITE}/uz/guvohnoma/${m.certToken}#bosqich` }]))
   }
+  await qayd('level-requests', id, 'Ariza rad etildi', sabab)
   refresh()
   return { ok: true, message: 'Ariza rad etildi, sababi a’zoga yuborildi' }
 }

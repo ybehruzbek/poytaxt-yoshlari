@@ -10,6 +10,7 @@ import { getPayloadClient, getUser } from './auth'
 import { boshSlug, eskirgan } from './docs'
 import { isId } from './guard'
 import { collectionSchema, globalSchema, toSaveData } from './schema'
+import { ruxsatYoq } from './ruxsat'
 
 export type DocSaveResult =
   | { ok: true; id: number | null; status: 'draft' | 'published' | null; updatedAt: string }
@@ -37,7 +38,7 @@ function fromError(e: unknown): DocSaveResult {
 export async function saveDoc(slug: string, id: number | null, values: Record<string, unknown>, mode: 'draft' | 'publish', asos: string | null = null): Promise<DocSaveResult> {
   if ((id !== null && !isId(id)) || !values || typeof values !== 'object') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await getUser()
-  if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user || !canEdit(user.role)) return { ok: false, message: await ruxsatYoq() }
   const schema = await collectionSchema(slug)
   if (!schema) return { ok: false, message: 'Bunday bo‘lim yo‘q.' }
   const payload = await getPayloadClient()
@@ -70,7 +71,7 @@ export async function saveDoc(slug: string, id: number | null, values: Record<st
 export async function saveGlobalDoc(slug: string, values: Record<string, unknown>, mode: 'draft' | 'publish', asos: string | null = null): Promise<DocSaveResult> {
   if (!values || typeof values !== 'object') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await getUser()
-  if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user || !canEdit(user.role)) return { ok: false, message: await ruxsatYoq() }
   const schema = await globalSchema(slug)
   if (!schema) return { ok: false, message: 'Bunday sahifa yo‘q.' }
   const payload = await getPayloadClient()
@@ -92,7 +93,7 @@ export async function saveGlobalDoc(slug: string, values: Record<string, unknown
 export async function deleteDoc(slug: string, id: number): Promise<{ ok: boolean; message: string }> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await getUser()
-  if (!user || user.role !== 'admin') return { ok: false, message: 'O‘chirish faqat administratorga ruxsat etilgan.' }
+  if (!user || user.role !== 'admin') return { ok: false, message: await ruxsatYoq('O‘chirish faqat administratorga ruxsat etilgan.') }
   if (!(await collectionSchema(slug))) return { ok: false, message: 'Bunday bo‘lim yo‘q.' }
   const payload = await getPayloadClient()
   try {

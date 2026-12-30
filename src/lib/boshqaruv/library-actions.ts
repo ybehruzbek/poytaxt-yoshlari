@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
 import { usageOf } from './library'
+import { ruxsatYoq } from './ruxsat'
 
 type R = { ok: boolean; message: string }
 const kindOf = (k: string) => (k === 'files' ? 'files' : k === 'media' ? 'media' : null)
@@ -15,7 +16,7 @@ export async function renameLibItem(kind: string, id: number, textIn: string): P
   const text = str(textIn, 1000)
   const user = await getUser()
   const k = kindOf(kind)
-  if (!user || !k || (user.role !== 'admin' && user.role !== 'muharrir')) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user || !k || (user.role !== 'admin' && user.role !== 'muharrir')) return { ok: false, message: await ruxsatYoq() }
   const t = text.trim()
   if (!t) return { ok: false, message: k === 'files' ? 'Fayl nomini yozing.' : 'Rasm tavsifini yozing.' }
   const payload = await getPayloadClient()
@@ -33,7 +34,7 @@ export async function deleteLibItem(kind: string, id: number): Promise<R> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await getUser()
   const k = kindOf(kind)
-  if (!user || !k || user.role !== 'admin') return { ok: false, message: 'O‘chirish faqat administratorga ruxsat etilgan.' }
+  if (!user || !k || user.role !== 'admin') return { ok: false, message: await ruxsatYoq('O‘chirish faqat administratorga ruxsat etilgan.') }
   const used = await usageOf(k, id)
   if (used.length) return { ok: false, message: `O‘chirib bo‘lmaydi: ${used.length} joyda ishlatilgan.` }
   const payload = await getPayloadClient()

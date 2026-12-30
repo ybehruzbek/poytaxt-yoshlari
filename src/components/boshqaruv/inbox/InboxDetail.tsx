@@ -130,7 +130,7 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
 
       {/* guvohnomasi bor a’zo umumiy tugma bilan rad etilmaydi: bekor qilish pastda, tasdiq va xabar bilan */}
       {!item.rahbar && !item.bosqich && !item.takror && !item.guvohnoma && <div className="ix__status" role="radiogroup" aria-label="Holati">
-        {statuses.filter((s) => s.v !== 'tekshir').map((s) => (
+        {statuses.filter((s) => s.v !== 'tekshir' && !(item.slug === 'memberships' && s.v === 'qabul')).map((s) => (
           <button key={s.v} type="button" role="radio" aria-checked={status === s.v} className={status === s.v ? `is-act t-${s.tone}` : undefined} disabled={pending} onClick={() => changeStatus(s.v)}>
             {status === s.v && <Icon name="check" size={14} />}
             {s.t}
@@ -258,6 +258,23 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {item.tarix.length > 0 && (
+        <div className="ix__block">
+          <h3>Qarorlar tarixi</h3>
+          <ul className="ix__tarix">
+            {item.tarix.map((x) => (
+              <li key={x.id}>
+                <b>{x.amal}</b>
+                <span>
+                  {x.kim}, {x.vaqt}
+                </span>
+                {x.izoh && <p>{x.izoh}</p>}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

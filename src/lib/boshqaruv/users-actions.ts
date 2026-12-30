@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { getPayloadClient, getUser, telegramSessiya } from './auth'
 import { isId, str } from './guard'
 import type { Role } from './menu'
+import { ruxsatYoq } from './ruxsat'
 
 type R = { ok: boolean; message: string; id?: number }
 const ROLES: Role[] = ['admin', 'muharrir', 'operator']
@@ -54,7 +55,7 @@ export async function createUser(dIn: { name: string; email: string; role: strin
 export async function updateUser(id: number, d: { name: string; role: string }): Promise<R> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await admin()
-  if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user) return { ok: false, message: await ruxsatYoq() }
   if (!ROLES.includes(d?.role as Role) || !str(d?.name).trim()) return { ok: false, message: 'Ism va rolni tekshiring.' }
   if (d.role !== 'admin' && (await adminsLeft(id)) === 0) return { ok: false, message: 'Bu yagona administrator — rolini o‘zgartirib bo‘lmaydi.' }
   const payload = await getPayloadClient()
@@ -71,7 +72,7 @@ export async function updateUser(id: number, d: { name: string; role: string }):
 export async function setUserPassword(id: number, password: string): Promise<R> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await admin()
-  if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user) return { ok: false, message: await ruxsatYoq() }
   const p = pwProblem(str(password, 200))
   if (p) return { ok: false, message: p }
   const payload = await getPayloadClient()
@@ -87,7 +88,7 @@ export async function setUserPassword(id: number, password: string): Promise<R> 
 export async function unlockUser(id: number): Promise<R> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await admin()
-  if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user) return { ok: false, message: await ruxsatYoq() }
   const payload = await getPayloadClient()
   try {
     await payload.update({ collection: 'users', id, data: { loginAttempts: 0, lockUntil: null } as never, overrideAccess: true })
@@ -101,7 +102,7 @@ export async function unlockUser(id: number): Promise<R> {
 export async function deleteUser(id: number): Promise<R> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await admin()
-  if (!user) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user) return { ok: false, message: await ruxsatYoq() }
   if (id === user.id) return { ok: false, message: 'O‘z hisobingizni o‘chirib bo‘lmaydi.' }
   if ((await adminsLeft(id)) === 0) return { ok: false, message: 'Yagona administratorni o‘chirib bo‘lmaydi.' }
   const payload = await getPayloadClient()

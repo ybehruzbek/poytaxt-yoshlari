@@ -11,6 +11,7 @@ import { getPayloadClient, getUser } from './auth'
 import { boshSlug, eskirgan } from './docs'
 import { ids as toIds, isId } from './guard'
 import { slugifyUz } from '@/lib/slugify'
+import { ruxsatYoq } from './ruxsat'
 
 /** Shakldan keladigan maʼlumot (faqat uz tili; ruşça/inglizça tarjima keyinroq) */
 export type NewsInput = {
@@ -89,7 +90,7 @@ async function ozgargan(payload: Payload, id: number, asos: string | null): Prom
 export async function saveNews(id: number | null, input: NewsInput, mode: 'draft' | 'publish', asos: string | null = null): Promise<SaveResult> {
   if ((id !== null && !isId(id)) || !input || typeof input !== 'object') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await getUser()
-  if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user || !canEdit(user.role)) return { ok: false, message: await ruxsatYoq() }
   const payload = await getPayloadClient()
 
   const data = {
@@ -145,7 +146,7 @@ export async function unpublishNews(idsIn: number[]): Promise<{ ok: boolean; mes
   const ids = toIds(idsIn)
   if (!ids.length) return { ok: false, message: 'Hech narsa tanlanmagan.' }
   const user = await getUser()
-  if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user || !canEdit(user.role)) return { ok: false, message: await ruxsatYoq() }
   const payload = await getPayloadClient()
   let n = 0
   let updatedAt: string | undefined
@@ -168,7 +169,7 @@ export async function publishNews(idsIn: number[]): Promise<{ ok: boolean; messa
   const ids = toIds(idsIn)
   if (!ids.length) return { ok: false, message: 'Hech narsa tanlanmagan.' }
   const user = await getUser()
-  if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user || !canEdit(user.role)) return { ok: false, message: await ruxsatYoq() }
   const payload = await getPayloadClient()
   let n = 0
   for (const id of ids) {
@@ -189,7 +190,7 @@ export async function deleteNews(idsIn: number[]): Promise<{ ok: boolean; messag
   const ids = toIds(idsIn)
   if (!ids.length) return { ok: false, message: 'Hech narsa tanlanmagan.' }
   const user = await getUser()
-  if (!user || user.role !== 'admin') return { ok: false, message: 'O‘chirish faqat administratorga ruxsat etilgan.' }
+  if (!user || user.role !== 'admin') return { ok: false, message: await ruxsatYoq('O‘chirish faqat administratorga ruxsat etilgan.') }
   const payload = await getPayloadClient()
   let n = 0
   let boglangan = false
@@ -213,7 +214,7 @@ export async function deleteNews(idsIn: number[]): Promise<{ ok: boolean; messag
 export async function sendNewsTelegram(id: number): Promise<TgOutcome> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await getUser()
-  if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user || !canEdit(user.role)) return { ok: false, message: await ruxsatYoq() }
   const payload = await getPayloadClient()
   const r = await sendNewsToChannel(payload, id)
   revalidatePath('/boshqaruv/yangiliklar')
@@ -224,7 +225,7 @@ export async function sendNewsTelegram(id: number): Promise<TgOutcome> {
 export async function updateNewsTelegram(id: number): Promise<TgOutcome> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await getUser()
-  if (!user || !canEdit(user.role)) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!user || !canEdit(user.role)) return { ok: false, message: await ruxsatYoq() }
   const r = await updateChannelPost(await getPayloadClient(), id)
   return r.ok ? { ok: true, url: r.url || null, sentAt: new Date().toISOString() } : { ok: false, message: r.message }
 }

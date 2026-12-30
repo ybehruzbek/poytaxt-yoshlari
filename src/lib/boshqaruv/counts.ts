@@ -1,7 +1,9 @@
 import 'server-only'
 
 import { getPayloadClient } from './auth'
-import { kutayotgan } from './inbox'
+import { bugunSana } from '@/lib/guvohnoma/muddat'
+
+import { kutSharti } from './inbox'
 import type { CountKey, Role } from './menu'
 
 const INBOX: Exclude<CountKey, 'ijro' | 'tg-chats' | 'leader-requests' | 'org-materials' | 'org-appeals'>[] = ['appeals', 'memberships', 'officers', 'level-requests', 'volunteers', 'achievements', 'text-errors']
@@ -15,14 +17,14 @@ export async function getCounts(role: Role): Promise<Partial<Record<CountKey, nu
   const res = await Promise.all(
     INBOX.map((collection) =>
       payload
-        .count({ collection, where: { status: { in: kutayotgan(collection) } }, overrideAccess: true })
+        .count({ collection, where: kutSharti(collection), overrideAccess: true })
         .then((r) => r.totalDocs)
         .catch(() => 0),
     ),
   )
-  // Kengash qarorini kutayotgan natijalar
-  const ijro = await payload.count({ collection: 'appeals', where: { ijro: { equals: 'natija' } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
-  const suhbat = await payload.count({ collection: 'tg-chats', where: { unread: { greater_than: 0 } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
+  // Kengash qarorini kutayotgan natijalar va yetakchida muddati o‘tganlar
+  const ijro = await payload.count({ collection: 'appeals', where: { or: [{ ijro: { equals: 'natija' } }, { and: [{ ijro: { equals: 'yetakchida' } }, { ijroMuddat: { less_than: bugunSana() } }] }] }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
+  const suhbat = await payload.count({ collection: 'tg-chats', where: { and: [{ kutAt: { exists: true } }, { closed: { not_equals: true } }] }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
   const sorov = role === 'admin' ? await payload.count({ collection: 'leader-requests', where: { status: { equals: 'kutmoqda' } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0) : 0
   return { ...Object.fromEntries(INBOX.map((k, i) => [k, res[i]])), ijro, 'tg-chats': suhbat, 'leader-requests': sorov, 'org-materials': material, 'org-appeals': etiroz }
 }

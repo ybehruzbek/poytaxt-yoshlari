@@ -9,7 +9,7 @@ import { Icon } from './Icon'
  * Kiriş şakli. Payload'ning öz kiriş manziliga yuboriladi: sessiya cookie'sini Payload qöyadi,
  * xato urinişlar hisobi va hisobni vaqtinça bloklaş ham Payload'da.
  */
-export function LoginForm() {
+export function LoginForm({ email, joyida, onKirdi }: { email?: string; joyida?: boolean; onKirdi?: () => void }) {
   const router = useRouter()
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -28,7 +28,9 @@ export function LoginForm() {
         body: JSON.stringify({ email: String(f.get('email') ?? '').trim(), password: String(f.get('password') ?? '') }),
       })
       if (r.ok) {
-        router.replace('/boshqaruv')
+        // joyida — so‘ralgan sahifaning o‘zida kiriladi: manzil o‘zgarmaydi
+        if (onKirdi) onKirdi()
+        else if (!joyida) router.replace('/boshqaruv')
         router.refresh()
         return
       }
@@ -54,14 +56,14 @@ export function LoginForm() {
         <label className="lbl" htmlFor="email">
           Elektron pochta
         </label>
-        <input className="inp" id="email" name="email" type="email" autoComplete="username" required autoFocus />
+        <input className="inp" id="email" name="email" type="email" autoComplete="username" required autoFocus={!email} defaultValue={email} readOnly={!!email} />
       </div>
       <div className="f">
         <label className="lbl" htmlFor="password">
           Parol
         </label>
         <div className="inp-wrap">
-          <input className="inp" id="password" name="password" type={show ? 'text' : 'password'} autoComplete="current-password" required />
+          <input className="inp" id="password" name="password" type={show ? 'text' : 'password'} autoComplete="current-password" required autoFocus={!!email} />
           <button className="inp-eye" type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Parolni yashirish' : 'Parolni ko‘rsatish'}>
             <Icon name={show ? 'eye-off' : 'eye'} size={18} />
           </button>

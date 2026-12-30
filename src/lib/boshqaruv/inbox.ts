@@ -23,11 +23,20 @@ import type { Achievement, Appeal, AppealFile, LevelRequest, TgChat, Membership,
 import { getPayloadClient } from './auth'
 import { APPEAL_TYPE, type InboxKind, type InboxSlug, type Tone } from './inbox-config'
 import { kunOldin, qisqaVaqt, sanaVaqt } from './vaqt'
+import { type JurnalQator, tarix } from './jurnal'
 
 export const INBOX_PER_PAGE = 25
 
 /** Xodim qarorini kutayotgan holatlar: ro‘yxatning sukutdagi varag‘i, yon menyu va bosh sahifadagi sonlar shundan olinadi */
-export const kutayotgan = (slug: InboxSlug): string[] => (slug === 'memberships' ? ['yangi', 'tekshir'] : ['yangi'])
+export const kutayotgan = (slug: InboxSlug): string[] => (slug === 'memberships' ? ['tekshir'] : slug === 'appeals' ? ['yangi', 'jarayonda'] : ['yangi'])
+/**
+ * Navbat sharti. Murojaat yopilguncha navbatda turadi: faqat yetakchi ijrosida va muddati o‘tmagani sanalmaydi.
+ * A’zolikdagi “yangi” — 2026-yil 24-dekabrgacha eski shaklda berilgan arizalar: ular bo‘yicha qaror kutilmaydi.
+ */
+export function kutSharti(slug: InboxSlug): Where {
+  if (slug !== 'appeals') return { status: { in: kutayotgan(slug) } }
+  return { or: [{ status: { equals: 'yangi' } }, { and: [{ status: { equals: 'jarayonda' } }, { or: [{ ijro: { exists: false } }, { ijro: { equals: 'natija' } }, { and: [{ ijro: { equals: 'yetakchida' } }, { ijroMuddat: { less_than: bugunSana() } }] }] }] }] }
+}
 
 /** `kun` — necha kundan beri qaror kutmoqda; `guv` — guvohnoma berilgan (holati birdaniga o‘zgartirilmaydi) */
 export type InboxRow = { id: number; title: string; sub: string; when: string; status: string; tag?: { t: string; tone: Tone }; kun: number; guv: boolean; yetakchi?: boolean }
@@ -41,6 +50,8 @@ export type InboxItem = {
   note: string | null // null — bu turda ichki izoh maydoni yöq
   tag?: { t: string; tone: Tone }
   fields: Field[]
+  /** Qaysi xodim qachon qanday qaror qilgani */
+  tarix: JurnalQator[]
   body?: { t: string; v: string }
   textError?: { text: string; context: string; comment: string; page: string }
   file?: { name: string; url: string; size: string; mime: string }
@@ -151,9 +162,10 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
   const holat = p.holat === 'kut' || kind.statuses.some((s) => s.v === p.holat) ? p.holat! : null
   const page = Math.max(1, Number.parseInt(p.sahifa ?? '1', 10) || 1)
 
-  const holatSharti: Where[] = holat ? [{ status: { in: holat === 'kut' ? kutayotgan(kind.slug) : [holat] } }] : []
+  const holatSharti: Where[] = holat ? [holat === 'kut' ? kutSharti(kind.slug) : { status: { equals: holat } }] : []
   // har bir faoliyat turidan shu holatda nechta borligi: tanlangan turdan qat’i nazar ko‘rinadi
   const turlar = kind.slug === 'officers' ? Promise.all(LAVOZIMLAR.map(async (l) => [l.v, (await payload.count({ collection: 'officers', where: { and: [...qidiruv, ...holatSharti, { post: { equals: l.v } }] }, overrideAccess: true })).totalDocs] as const)) : null
+  const kutmoqda = payload.count({ collection: kind.slug, where: { and: [...and, kutSharti(kind.slug)] }, overrideAccess: true })
   const [res, ...counts] = await Promise.all([
     payload.find({
       collection: kind.slug,
@@ -175,7 +187,7 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
     totalPages: res.totalPages,
     totalDocs: res.totalDocs,
     holat: holat ?? 'all',
-    counts: { ...son, all: counts[0].totalDocs, kut: kutayotgan(kind.slug).reduce((n, v) => n + (son[v] ?? 0), 0) } as Record<string, number>,
+    counts: { ...son, all: counts[0].totalDocs, kut: (await kutmoqda).totalDocs } as Record<string, number>,
   }
 }
 
@@ -205,7 +217,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
   } catch {
     return null
   }
-  const base = { id, slug: kind.slug, created: sanaVaqt(d.createdAt as string), status: String(d.status ?? 'yangi') }
+  const base = { id, slug: kind.slug, created: sanaVaqt(d.createdAt as string), status: String(d.status ?? 'yangi'), tarix: await tarix(kind.slug, id) }
   const contact = (x: { phone?: string | null; email?: string | null }): Field[] => [
     ...(x.phone ? [{ t: 'Telefon', v: telefonKorinish(x.phone), href: tel(x.phone), copy: true }] : []),
     ...(x.email ? [{ t: 'Elektron pochta', v: x.email, href: `mailto:${x.email}`, copy: true }] : []),

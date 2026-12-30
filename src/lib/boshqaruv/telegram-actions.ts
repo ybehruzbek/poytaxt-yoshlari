@@ -19,6 +19,7 @@ import { drizzle } from '@/lib/tgchat/yozish'
 import { getPayloadClient, getUser, telegramSessiya } from './auth'
 import { str } from './guard'
 import { panelYoli } from './panel-yoli'
+import { ruxsatYoq } from './ruxsat'
 
 type R = { ok: boolean; message: string }
 const BAND: R = { ok: false, message: 'Urinishlar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.' }
@@ -88,7 +89,7 @@ export async function telegramUz(id?: number): Promise<R> {
   const user = await getUser()
   if (!user) return { ok: false, message: 'Qayta kiring.' }
   const kim = id ?? user.id
-  if (!Number.isSafeInteger(kim) || (kim !== user.id && user.role !== 'admin')) return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (!Number.isSafeInteger(kim) || (kim !== user.id && user.role !== 'admin')) return { ok: false, message: await ruxsatYoq() }
   const botda = await telegramSessiya()
   if (botda && kim !== user.id) return { ok: false, message: 'Boshqa xodim hisobini uzish uchun panelga brauzerda parol bilan kiring.' }
   try {

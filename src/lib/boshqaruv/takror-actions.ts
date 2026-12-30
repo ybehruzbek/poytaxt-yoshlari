@@ -13,12 +13,14 @@ import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 
 import { getPayloadClient, getUser } from './auth'
 import { isId } from './guard'
+import { ruxsatYoq } from './ruxsat'
+import { qayd } from './jurnal'
 
 type R = { ok: boolean; message: string; id?: number }
 
 /** “Tekshirish kerak” arizasi: o‘sha odam (eskisi yangilanadi), boshqa odam (yangi guvohnoma) yoki rad */
 export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'): Promise<R> {
-  if ((await getUser())?.role !== 'admin') return { ok: false, message: 'Qarorni faqat administrator qabul qiladi.' }
+  if ((await getUser())?.role !== 'admin') return { ok: false, message: await ruxsatYoq('Qarorni faqat administrator qabul qiladi.') }
   if (!isId(id) || !['osha', 'boshqa', 'rad'].includes(qaror)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const payload = await getPayloadClient()
   const o = { collection: 'memberships', depth: 0, overrideAccess: true } as const
@@ -43,11 +45,13 @@ export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'):
       try {
         if (qaror === 'rad') {
           if (suhbat) after(() => xabarBer(suhbat, tuzatish ? 'Ma’lumotni tuzatish so‘rovingiz rad etildi, guvohnomangiz o‘zgarmadi. Savolingiz bo‘lsa, shu yerga yozing.' : 'A’zolik arizangiz rad etildi. Savolingiz bo‘lsa, shu yerga yozing.'))
+          await qayd('memberships', id, tuzatish ? 'Tuzatish so‘rovi rad etildi' : 'Ariza rad etildi')
           return { ok: true, message: tuzatish ? 'So‘rov rad etildi, guvohnoma o‘zgarmadi' : 'Ariza rad etildi' }
         }
         if (qaror === 'boshqa') {
           const m = await payload.update({ ...o, id, data: { ...(await yangiGuvohnoma(payload, a.birthDate!)), dupOf: null } })
           after(() => guvohnomaYubor(id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.', 'azo', true))
+          await qayd('memberships', id, 'Boshqa odam deb topildi, guvohnoma berildi', m.certNo ?? undefined)
           return { ok: true, message: `Yangi guvohnoma berildi: ${m.certNo}` }
         }
         // tuzatish so‘rovi faqat ma’lumot maydonlarini almashtiradi: surat, telefon va Telegram hisobi o‘z o‘rnida qoladi
@@ -58,6 +62,7 @@ export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'):
         const avvalgi = eski!.tgChat
         if (typeof avvalgi === 'number' && suhbat && avvalgi !== suhbat) after(() => xabarBer(avvalgi, `${eski!.certNo}-raqamli guvohnomangiz boshqa Telegram hisobiga bog‘landi, avvalgi shaxsiy havola endi ishlamaydi. Bu Siz bo‘lmasangiz, shu yerga yozing.`))
         after(() => tahrirXabari({ id: eski!.id, certNo: eski!.certNo, tgChat: suhbat ?? eski!.tgChat }, ozgarishlar(eski!, a), tuzatish ? 'sorov' : 'ozi', '', true))
+        await qayd('memberships', eski!.id, 'O‘sha odam deb topildi, guvohnoma yangilandi', `Ariza № ${id}`)
         return { ok: true, message: `Eski guvohnoma yangilandi: ${eski!.certNo}`, id: eski!.id }
       } catch (e) {
         await bandniQaytar(id)

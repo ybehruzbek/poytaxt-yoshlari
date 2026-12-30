@@ -12,6 +12,8 @@ import { logError } from '@/lib/log-error'
 
 import { getPayloadClient, getUser } from './auth'
 import { isId } from './guard'
+import { ruxsatYoq } from './ruxsat'
+import { qayd } from './jurnal'
 
 type R = { ok: boolean; message: string }
 const IZOH_MAX = 500
@@ -19,7 +21,7 @@ const IZOH_MAX = 500
 /** Xodim a’zoning guvohnomasidagi xatoni tuzatadi: raqami o‘zgarmaydi, a’zoga botda nima o‘zgargani tushuntiriladi. `asl` — xodim ko‘rib turgan ma’lumot */
 export async function guvohnomaTahrir(id: number, asl: TahrirMalumot, yangi: TahrirMalumot, izoh: string): Promise<R> {
   const user = await getUser()
-  if (user?.role !== 'admin' && user?.role !== 'operator') return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (user?.role !== 'admin' && user?.role !== 'operator') return { ok: false, message: await ruxsatYoq() }
   if (!isId(id) || !asl || !yangi || typeof izoh !== 'string' || izoh.length > IZOH_MAX) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   try {
     const t = await tahrirTekshir(yangi)
@@ -34,6 +36,7 @@ export async function guvohnomaTahrir(id: number, asl: TahrirMalumot, yangi: Tah
       const l = await tahrirSaqla(payload, m, t.data)
       if (!l.length) return { ok: false, message: 'Hech narsa o‘zgarmadi.' }
       after(() => tahrirXabari(m, l, 'kengash', izoh.trim()))
+      await qayd('memberships', id, 'Guvohnoma ma’lumoti tuzatildi', izoh || undefined)
       return { ok: true, message: m.tgChat ? 'Guvohnoma tuzatildi, a’zoga xabar yuborilmoqda' : 'Guvohnoma tuzatildi. A’zoda Telegram yo‘q, unga o‘zingiz xabar bering' }
     })
     revalidatePath('/boshqaruv/kiruvchi', 'layout')

@@ -17,10 +17,11 @@ import type { LeaderRequest, Officer } from '@/payload-types'
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
 import { bekorQil } from './officer-actions'
+import { ruxsatYoq } from './ruxsat'
 
 type R = { ok: boolean; message: string }
 const xato = (message: string): R => ({ ok: false, message })
-const RUXSAT = xato('Bu amal faqat administratorga ruxsat etilgan.')
+const ruxsat = async () => xato(await ruxsatYoq('Bu amal faqat administratorga ruxsat etilgan.'))
 const KENGASH = '/(frontend)/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/[slug]/yoshlar-kengashi'
 const idOl = (x: number | { id: number } | null | undefined) => (x && typeof x === 'object' ? x.id : (x ?? null))
 const refresh = () => {
@@ -46,7 +47,7 @@ async function orinEgasi(o: Officer, y: Partial<Officer>): Promise<string | null
 
 export async function sorovTasdiq(id: number): Promise<R> {
   const user = await getUser()
-  if (user?.role !== 'admin') return RUXSAT
+  if (user?.role !== 'admin') return ruxsat()
   if (!isId(id)) return xato('Noto‘g‘ri so‘rov.')
   const payload = await getPayloadClient()
   const s = (await payload.findByID({ collection: 'leader-requests', id, depth: 0, overrideAccess: true, disableErrors: true })) as LeaderRequest | null
@@ -110,7 +111,7 @@ export async function sorovTasdiq(id: number): Promise<R> {
 
 export async function sorovRad(id: number, sababIn: string): Promise<R> {
   const user = await getUser()
-  if (user?.role !== 'admin') return RUXSAT
+  if (user?.role !== 'admin') return ruxsat()
   const sabab = str(sababIn, 300).replace(/\s+/g, ' ').trim()
   if (!isId(id)) return xato('Noto‘g‘ri so‘rov.')
   if (sabab.length < 5) return xato('Sababini yozing: u yetakchiga yuboriladi.')

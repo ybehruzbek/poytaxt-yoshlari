@@ -48,7 +48,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
     return `${base}${s ? `?${s}` : ''}`
   }
   // kutayotgan holat bitta bo‘lsa, birinchi varaq shu holatning o‘zi; bir nechta bo‘lsa — ular birga, keyin alohida
-  const [bir] = kind.statuses
+  const bir = kind.statuses.find((s) => s.v === kut[0])!
   const tabs = [
     kut.length > 1 ? { v: 'kut', t: 'Javob kutmoqda' } : { v: 'kut', t: bir.t },
     ...kind.statuses.filter((s) => (kut.length > 1 || !kut.includes(s.v)) && (s.v === p.holat || list.counts[s.v] > 0)),
@@ -58,7 +58,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
   const turSoni = turlar ? Object.values(turlar).reduce((a, b) => a + b, 0) : 0
   // koordinator turi tanlansa ham “Koordinatorlar” yoqilgan turadi
   const guruhi = !sp.faoliyat ? '' : sp.faoliyat === 'yetakchi' ? 'yetakchi' : 'koordinator'
-  const ochiq = list.holat === 'yangi' && kut.length === 1 ? 'kut' : list.holat
+  const ochiq = list.holat === kut[0] && kut.length === 1 ? 'kut' : list.holat
   // holati o‘zgargan yozuv varaqdan chiqsa, shu qator ochiladi: keyingisi, u bo‘lmasa oldingisi
   const orni = list.rows.findIndex((r) => r.id === id)
   const keyingi = orni < 0 ? list.rows[0] : (list.rows[orni + 1] ?? list.rows[orni - 1])

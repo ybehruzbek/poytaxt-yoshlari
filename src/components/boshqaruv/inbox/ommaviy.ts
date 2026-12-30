@@ -6,6 +6,7 @@ import { setInboxStatus } from '@/lib/boshqaruv/inbox-actions'
 import { kindBySlug } from '@/lib/boshqaruv/inbox-config'
 
 import { OMMAVIY } from './ommaviy-holat'
+import { ruxsatYoq } from '@/lib/boshqaruv/ruxsat'
 
 /**
  * Bir nechta xabarga birdan holat berish. Faqat OMMAVIY dagi holatlar: odam haqidagi qarorlar va guvohnomaga
@@ -13,7 +14,7 @@ import { OMMAVIY } from './ommaviy-holat'
  */
 export async function ommaviyHolat(slug: string, idsIn: number[], status: string): Promise<{ ok: boolean; message: string }> {
   const user = await getUser()
-  if (user?.role !== 'admin' && user?.role !== 'operator') return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (user?.role !== 'admin' && user?.role !== 'operator') return { ok: false, message: await ruxsatYoq() }
   const kind = kindBySlug(slug)
   const st = kind?.statuses.find((s) => s.v === status)
   if (!kind || !st || !OMMAVIY[kind.slug]?.includes(status)) return { ok: false, message: 'Bu holat bir nechta yozuvga birdan berilmaydi.' }

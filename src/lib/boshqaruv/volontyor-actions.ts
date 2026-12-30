@@ -17,10 +17,12 @@ import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
 
 import { getPayloadClient, getUser } from './auth'
 import { isId } from './guard'
+import { ruxsatYoq } from './ruxsat'
+import { qayd } from './jurnal'
 
 /** Volontyorlar guruhini ulash uchun bir martalik havola: faqat administrator */
 export async function guruhUlash(): Promise<{ ok: true; url: string; kod: string } | { ok: false; message: string }> {
-  if ((await getUser())?.role !== 'admin') return { ok: false, message: 'Guruhni faqat administrator ulaydi.' }
+  if ((await getUser())?.role !== 'admin') return { ok: false, message: await ruxsatYoq('Guruhni faqat administrator ulaydi.') }
   try {
     return { ok: true, ...(await guruhKodi()) }
   } catch (e) {
@@ -32,7 +34,7 @@ export async function guruhUlash(): Promise<{ ok: true; url: string; kod: string
 /** Qabul xabarini (guruh havolasi bilan) yuborish yoki qayta yuborish */
 export async function volontyorXabari(id: number): Promise<{ ok: boolean; message: string }> {
   const user = await getUser()
-  if (user?.role !== 'admin' && user?.role !== 'operator') return { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+  if (user?.role !== 'admin' && user?.role !== 'operator') return { ok: false, message: await ruxsatYoq() }
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const r = await volontyorgaXabar(id, true)
   revalidatePath('/boshqaruv/kiruvchi', 'layout')
@@ -46,13 +48,13 @@ const xodim = async () => {
 }
 const yangilash = () => revalidatePath('/boshqaruv/kiruvchi', 'layout')
 const matn = (x: unknown, n: number) => (typeof x === 'string' ? toJoriyAlifbo(x.trim().replace(/\s+/g, ' ').slice(0, n)) : '')
-const RUXSAT: R = { ok: false, message: 'Bu amal uchun ruxsat yo‘q.' }
+const ruxsat = async (): Promise<R> => ({ ok: false, message: await ruxsatYoq() })
 const XATO: R = { ok: false, message: 'Amalni bajarib bo‘lmadi. Qayta urinib ko‘ring.' }
 
 /** Guvohnoma berish yoki uning darajasi, yo‘nalishi va jamoasini o‘zgartirish. Darajani faqat administrator almashtiradi */
 export async function volGuvohnoma(id: number, x: { level: string; direction: string; team: string }): Promise<R> {
   const user = await xodim()
-  if (!user) return RUXSAT
+  if (!user) return ruxsat()
   if (!isId(id) || !isVolDaraja(x?.level)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const { level } = x
   const direction = matn(x.direction, 80)
@@ -75,6 +77,7 @@ export async function volGuvohnoma(id: number, x: { level: string; direction: st
       const z = await volBer(payload, id)
       if (!z) return XATO
       after(() => volYubor(z, bor ? darajaXabari(z) : VOL_TABRIK, bor))
+      await qayd('volunteers', id, bor ? 'Guvohnoma yangilandi' : 'Guvohnoma berildi', z.certNo ?? undefined)
       return { ok: true, message: `${bor ? 'Guvohnoma yangilandi' : `Guvohnoma berildi: ${z.certNo}`}${z.tgChat ? ', volontyorga yuborilmoqda' : '. Volontyorda Telegram yo‘q'}` }
     })
     yangilash()
@@ -87,7 +90,7 @@ export async function volGuvohnoma(id: number, x: { level: string; direction: st
 
 /** Guvohnomani bir yilga uzaytirish: raqami, darajasi va soatlari saqlanadi. Muddati tugashiga bir oy qolganda ochiladi */
 export async function volUzaytir(id: number): Promise<R> {
-  if (!(await xodim())) return RUXSAT
+  if (!(await xodim())) return ruxsat()
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   try {
     const payload = await getPayloadClient()
@@ -100,6 +103,7 @@ export async function volUzaytir(id: number): Promise<R> {
       // muddati o‘tmagan bo‘lsa, yangi yil eski muddat ustiga qo‘shiladi
       const y = await payload.update({ collection: 'volunteers', id, data: { certValidUntil: volMuddat(eski >= bugun ? bugunSana(new Date(Date.parse(eski) + 86_400_000)) : bugun) }, depth: 0, overrideAccess: true })
       after(() => volYubor(y, `Volontyor guvohnomangiz ${nuqtali(y.certValidUntil)} sanasigacha uzaytirildi.`, true))
+      await qayd('volunteers', id, `Guvohnoma ${nuqtali(y.certValidUntil)} sanasigacha uzaytirildi`)
       return { ok: true, message: `Guvohnoma ${nuqtali(y.certValidUntil)} sanasigacha uzaytirildi${y.tgChat ? ', volontyorga yuborilmoqda' : '. Volontyorda Telegram yo‘q'}` }
     })
     yangilash()
@@ -112,7 +116,7 @@ export async function volUzaytir(id: number): Promise<R> {
 
 /** Ma’lumoti yetishmaydigan volontyorga to‘ldirish havolasi */
 export async function volMalumotSora(id: number): Promise<R> {
-  if (!(await xodim())) return RUXSAT
+  if (!(await xodim())) return ruxsat()
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const payload = await getPayloadClient()
   const v = await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true, disableErrors: true })
@@ -123,7 +127,7 @@ export async function volMalumotSora(id: number): Promise<R> {
 /** Tadbirda qatnashgan soatini tasdiqlash: daftarchada, QR tekshiruvida va botda ko‘rinadi */
 export async function volSoat(id: number, x: { date: string; title: string; task: string; hours: number }): Promise<R> {
   const user = await xodim()
-  if (!user) return RUXSAT
+  if (!user) return ruxsat()
   const title = matn(x?.title, 160)
   const task = matn(x?.task, 160)
   const hours = Math.round(Number(x?.hours) * 2) / 2
@@ -155,7 +159,7 @@ export async function volSoat(id: number, x: { date: string; title: string; task
 
 /** Xato qo‘shilgan soatni olib tashlash */
 export async function volSoatOchir(id: number, qator: string): Promise<R> {
-  if (!(await xodim())) return RUXSAT
+  if (!(await xodim())) return ruxsat()
   if (!isId(id) || typeof qator !== 'string') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   try {
     const payload = await getPayloadClient()
@@ -173,7 +177,7 @@ export async function volSoatOchir(id: number, qator: string): Promise<R> {
 
 /** Guvohnomani bekor qilish (botdan ham olib tashlanadi) yoki tiklash */
 export async function volBekor(id: number, bekor: boolean): Promise<R> {
-  if (!(await xodim())) return RUXSAT
+  if (!(await xodim())) return ruxsat()
   if (!isId(id) || typeof bekor !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   try {
     const payload = await getPayloadClient()
@@ -183,6 +187,7 @@ export async function volBekor(id: number, bekor: boolean): Promise<R> {
       if (!bekor && v.status !== 'qabul') return { ok: false, message: 'Avval volontyorni ro‘yxatga qayta kiriting.' }
       const y = await payload.update({ collection: 'volunteers', id, data: { certRevokedAt: bekor ? new Date().toISOString() : null }, depth: 0, overrideAccess: true })
       after(() => (bekor ? volBekorXabari(y) : volYubor(y, 'Volontyor guvohnomangiz qayta tiklandi.')))
+      await qayd('volunteers', id, bekor ? 'Guvohnoma bekor qilindi' : 'Guvohnoma tiklandi')
       return { ok: true, message: bekor ? 'Guvohnoma bekor qilindi' : 'Guvohnoma tiklandi' }
     })
     yangilash()

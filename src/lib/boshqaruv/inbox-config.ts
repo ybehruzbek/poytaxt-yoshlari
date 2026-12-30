@@ -35,7 +35,8 @@ export const INBOX: InboxKind[] = [
     one: 'A’zolik arizasi',
     searchHint: 'Ism, telefon, o‘qish joyi yoki guvohnoma raqami bo‘yicha qidirish',
     statuses: [
-      { v: 'yangi', t: 'Yangi', tone: 'orange' },
+      // 2026-yil 24-dekabrgacha eski shaklda berilgan, guvohnomasiz arizalar: navbatga kirmaydi (inbox.ts, kutSharti)
+      { v: 'yangi', t: 'Eski shakldagi ariza', tone: 'brown' },
       { v: 'takror', t: 'Takroriy', tone: 'yellow' },
       { v: 'tekshir', t: 'Tekshirish kerak', tone: 'yellow' },
       { v: 'yuborildi', t: 'Boshlang‘ich tashkilotga yuborildi', tone: 'blue' },

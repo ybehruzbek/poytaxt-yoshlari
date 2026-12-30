@@ -18,10 +18,12 @@ import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
 
 import { getPayloadClient, getUser, telegramSessiya } from './auth'
 import { isId, str } from './guard'
+import { ruxsatYoq } from './ruxsat'
+import { qayd } from './jurnal'
 
 type R = { ok: boolean; message: string }
 const BRAUZER: R = { ok: false, message: 'Yetakchi parolini ko‘rish va yangilash uchun panelga brauzerda parol bilan kiring.' }
-const RUXSAT: R = { ok: false, message: 'Bu amal faqat administratorga ruxsat etilgan.' }
+const ruxsat = async (): Promise<R> => ({ ok: false, message: await ruxsatYoq('Bu amal faqat administratorga ruxsat etilgan.') })
 
 // OTT boshlang‘ich tashkiloti yoshlar kengashi sahifalari: tarkib o‘zgarishi bilan yangilanadi
 const KENGASH = '/(frontend)/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/[slug]/yoshlar-kengashi'
@@ -48,7 +50,7 @@ const refresh = () => {
 /** Arizani tasdiqlash: raqam beriladi, guvohnoma ochiladi va Telegramga yuboriladi */
 export async function tasdiqla(id: number, sanaIn: string, muddatIn: string, korilgan: string): Promise<R> {
   const user = await getUser()
-  if (user?.role !== 'admin') return RUXSAT
+  if (user?.role !== 'admin') return ruxsat()
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const [sana, muddat, bugun] = [str(sanaIn, 10), str(muddatIn, 10), bugunSana()]
   if (!sanaTogri(sana) || sana > bugun) return { ok: false, message: 'Saylangan sanani to‘g‘ri kiriting.' }
@@ -88,6 +90,7 @@ export async function tasdiqla(id: number, sanaIn: string, muddatIn: string, kor
       // undan oldin berilgan koordinatorlik arizalari ham uning kabinetiga tushadi
       if (o.post === 'yetakchi') await arizalarniOtkaz().catch((e) => logError('ariza-otkazish', e))
     })
+    await qayd('officers', id, 'Tasdiqlandi, guvohnoma berildi', o.certNo ?? undefined)
     refresh()
     return { ok: true, message: `Guvohnoma berildi: ${o.certNo}` }
   } catch (e) {
@@ -100,7 +103,7 @@ export async function tasdiqla(id: number, sanaIn: string, muddatIn: string, kor
 /** Arizani sababi bilan rad etish (guvohnoma berilgunga qadar). Berilgan guvohnoma bekor qilinadi. */
 export async function radEt(id: number, sababIn: string): Promise<R> {
   const user = await getUser()
-  if (user?.role !== 'admin') return RUXSAT
+  if (user?.role !== 'admin') return ruxsat()
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const sabab = str(sababIn, 200).replace(/\s+/g, ' ').trim()
   if (sabab.length < 5) return { ok: false, message: 'Rad etish sababini yozing: u arizachiga yuboriladi.' }
@@ -108,6 +111,7 @@ export async function radEt(id: number, sababIn: string): Promise<R> {
   const r = await (await drizzle()).execute(sql`UPDATE "officers" SET "status" = 'rad', "updated_at" = now() WHERE "id" = ${id} AND "status" IN ('yangi', 'tavsiya') AND "cert_no" IS NULL RETURNING "post", "tg_chat_id"`)
   const o = r.rows[0] as { post: string; tg_chat_id: number | null } | undefined
   if (!o) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
+  await qayd('officers', id, 'Ariza rad etildi', sabab)
   const suhbat = o.tg_chat_id
   if (suhbat) after(() => xabarBer(suhbat, `${lavozim(o.post).t} guvohnomasi uchun arizangiz rad etildi.\nSababi: ${sabab.replace(/\.$/, '')}.\n\nKamchilikni bartaraf etib, qayta ariza berishingiz mumkin. Savolingiz bo‘lsa, shu yerga yozing.`))
   refresh()
@@ -117,7 +121,7 @@ export async function radEt(id: number, sababIn: string): Promise<R> {
 /** Yetakchi sahifaga qo‘ygan suratni olib tashlash: saytda yana guvohnomadagi rasmiy surat chiqadi */
 export async function sahifaSuratiOlib(id: number): Promise<R> {
   const user = await getUser()
-  if (user?.role !== 'admin') return RUXSAT
+  if (user?.role !== 'admin') return ruxsat()
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const r = await (await drizzle()).execute(sql`UPDATE "officers" o SET "page_photo_id" = NULL, "updated_at" = now() FROM (SELECT "id", "page_photo_id" FROM "officers" WHERE "id" = ${id} FOR UPDATE) e WHERE o."id" = e."id" AND e."page_photo_id" IS NOT NULL RETURNING e."page_photo_id" AS eski`)
   if (!r.rows.length) return { ok: false, message: 'Bu yerda almashtirilgan surat yo‘q.' }
@@ -129,7 +133,7 @@ export async function sahifaSuratiOlib(id: number): Promise<R> {
 /** Guvohnomani bekor qilish yoki tiklash: QR tekshiruvida darhol ko‘rinadi */
 export async function bekorQil(id: number, bekor: boolean): Promise<R> {
   const user = await getUser()
-  if (user?.role !== 'admin') return RUXSAT
+  if (user?.role !== 'admin') return ruxsat()
   if (!isId(id) || typeof bekor !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const payload = await getPayloadClient()
   if (!bekor) {
@@ -147,6 +151,7 @@ export async function bekorQil(id: number, bekor: boolean): Promise<R> {
     ? (await payload.update({ collection: 'officers', where: { and: [{ id: { equals: id } }, { status: { equals: 'qabul' } }] }, data: { certRevokedAt: new Date().toISOString() }, depth: 0, overrideAccess: true })).docs[0]
     : await payload.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })
   if (!o) return { ok: false, message: 'Guvohnoma topilmadi.' }
+  await qayd('officers', id, bekor ? 'Guvohnoma bekor qilindi' : 'Guvohnoma tiklandi')
   if (typeof o.tgChat === 'number') {
     const suhbat = o.tgChat
     const raqam = o.certNo
@@ -163,13 +168,14 @@ export async function bekorQil(id: number, bekor: boolean): Promise<R> {
 /** Yetakchi kabinetiga yangi login-parol: eskisi bekor bo‘ladi */
 export async function kabinetParol(id: number): Promise<R & { kirish?: Kirish }> {
   const user = await getUser()
-  if (user?.role !== 'admin') return RUXSAT
+  if (user?.role !== 'admin') return ruxsat()
   if (await telegramSessiya()) return BRAUZER
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   try {
     const kirish = await kabinetBer(id)
     if (!kirish) return { ok: false, message: 'Kabinet faqat amaldagi yoshlar yetakchisiga ochiladi.' }
     ;(await getPayloadClient()).logger.info(`[yetakchilar] kabinet paroli yangilandi: xodim #${user.id}, yetakchi #${id}`)
+    await qayd('officers', id, 'Kabinetga yangi parol berildi')
     refresh()
     return { ok: true, message: kirish.telegram ? 'Yangi parol yetakchining Telegramiga yuborildi' : 'Yangi parol yaratildi. Uni yetakchiga o‘zingiz yetkazing.', kirish }
   } catch (e) {
@@ -181,7 +187,7 @@ export async function kabinetParol(id: number): Promise<R & { kirish?: Kirish }>
 /** Yetakchi kabinetining hozirgi login-paroli: faqat administrator so‘raganda ochiladi, har ochish jurnalga yoziladi */
 export async function kabinetKorsat(id: number): Promise<R & { kirish?: Kirish }> {
   const user = await getUser()
-  if (user?.role !== 'admin') return RUXSAT
+  if (user?.role !== 'admin') return ruxsat()
   if (await telegramSessiya()) return BRAUZER
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const payload = await getPayloadClient()
@@ -189,5 +195,6 @@ export async function kabinetKorsat(id: number): Promise<R & { kirish?: Kirish }
   const parol = och(o?.kabinetSecret, `officer:${id}`)
   if (!o?.certNo || !parol) return { ok: false, message: 'Parol topilmadi. Yangi parol yarating.' }
   payload.logger.info(`[yetakchilar] kabinet paroli ko‘rildi: xodim #${user.id}, yetakchi #${id}`)
+  await qayd('officers', id, 'Kabinet login va paroli ko‘rildi')
   return { ok: true, message: 'Login va parol ko‘rsatildi', kirish: { login: o.certNo, parol, manzil: `${SITE}/uz/yetakchi`, telegram: false } }
 }

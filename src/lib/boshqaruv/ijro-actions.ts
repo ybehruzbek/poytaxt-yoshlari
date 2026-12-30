@@ -8,6 +8,7 @@ import { ijroIzoh, ijroOl, ijroQabul, ijroQayta, ijroUzat } from '@/lib/yetakchi
 
 import { getUser } from './auth'
 import { isId, str } from './guard'
+import { ruxsatYoq } from './ruxsat'
 
 type R = { ok: boolean; message: string }
 const xato = (message: string): R => ({ ok: false, message })
@@ -15,7 +16,7 @@ const xato = (message: string): R => ({ ok: false, message })
 /** Murojaat bilan administrator va operator ishlaydi */
 async function amal(id: number, f: (kim: string) => Promise<R>): Promise<R> {
   const user = await getUser()
-  if (!user || (user.role !== 'admin' && user.role !== 'operator')) return xato('Bu amal uchun ruxsat yo‘q.')
+  if (!user || (user.role !== 'admin' && user.role !== 'operator')) return xato(await ruxsatYoq())
   if (!isId(id)) return xato('Noto‘g‘ri so‘rov.')
   try {
     const r = await f(user.name || 'Kengash xodimi')

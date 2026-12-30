@@ -13,6 +13,7 @@ import type { OrgMaterial, User } from '@/payload-types'
 
 import { getUser, telegramSessiya } from './auth'
 import { isId, str } from './guard'
+import { ruxsatYoq } from './ruxsat'
 
 type R = { ok: boolean; message: string }
 const xato = (message: string): R => ({ ok: false, message })
@@ -24,7 +25,7 @@ const VAKOLAT = xato('E’lon qilish va rad etish matbuot xizmati rahbariga ruxs
 async function amal(id: number, o: { vakolat?: boolean; band?: boolean }, f: (u: User, m: OrgMaterial) => Promise<R>): Promise<R> {
   try {
     const u = await getUser()
-    if (!u || (u.role !== 'admin' && u.role !== 'muharrir')) return xato('Bu amal uchun ruxsat yo‘q.')
+    if (!u || (u.role !== 'admin' && u.role !== 'muharrir')) return xato(await ruxsatYoq())
     if (o.vakolat && !elonHuquqi(u)) return VAKOLAT
     if (!isId(id)) return xato('Noto‘g‘ri so‘rov.')
     if (o.band) {

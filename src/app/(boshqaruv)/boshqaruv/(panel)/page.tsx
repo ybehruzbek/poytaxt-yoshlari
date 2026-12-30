@@ -8,7 +8,7 @@ import { NEWS_CATEGORIES } from '@/collections/News'
 import type { Media } from '@/payload-types'
 import { getPayloadClient, requireUser } from '@/lib/boshqaruv/auth'
 import { getCounts } from '@/lib/boshqaruv/counts'
-import { kutayotgan } from '@/lib/boshqaruv/inbox'
+import { kutSharti } from '@/lib/boshqaruv/inbox'
 import { inboxHref, type InboxSlug } from '@/lib/boshqaruv/inbox-config'
 import type { Role } from '@/lib/boshqaruv/menu'
 import { bugunBoshi, bugunSarlavha, kunOldin, oyChegaralari, oyNomi, qisqaVaqt, sanaVaqt } from '@/lib/boshqaruv/vaqt'
@@ -31,7 +31,7 @@ const safeCount = (p: Promise<{ totalDocs: number }>) => p.then((r) => r.totalDo
 
 /** Kiruvçi xabarlar: har bir tur böyiça oxirgi 5 ta javob kutayotgani. Sonlar yon menyudagi bilan bir manbadan (getCounts) */
 async function inbox(payload: Payload, role: Role): Promise<{ tabs: InboxTab[]; today: number }> {
-  const q = (slug: InboxSlug) => ({ where: { status: { in: kutayotgan(slug) } }, sort: '-createdAt', limit: 5, depth: 0, overrideAccess: true, pagination: false }) as const
+  const q = (slug: InboxSlug) => ({ where: kutSharti(slug), sort: '-createdAt', limit: 5, depth: 0, overrideAccess: true, pagination: false }) as const
   const [son, a, m, o, b, v, y, e, t, today] = await Promise.all([
     getCounts(role),
     payload.find({ collection: 'appeals', ...q('appeals'), select: { name: true, type: true, message: true, createdAt: true } }),
@@ -41,7 +41,7 @@ async function inbox(payload: Payload, role: Role): Promise<{ tabs: InboxTab[]; 
     payload.find({ collection: 'volunteers', ...q('volunteers'), select: { name: true, dirs: true, createdAt: true } }),
     payload.find({ collection: 'achievements', ...q('achievements'), select: { name: true, title: true, createdAt: true } }),
     payload.find({ collection: 'text-errors', ...q('text-errors'), select: { text: true, page: true, createdAt: true } }),
-    payload.find({ collection: 'tg-chats', where: { unread: { greater_than: 0 } }, sort: '-lastAt', limit: 5, depth: 0, overrideAccess: true, pagination: false, select: { name: true, username: true, lastText: true, lastAt: true, createdAt: true } }),
+    payload.find({ collection: 'tg-chats', where: { and: [{ kutAt: { exists: true } }, { closed: { not_equals: true } }] }, sort: 'kutAt', limit: 5, depth: 0, overrideAccess: true, pagination: false, select: { name: true, username: true, lastText: true, lastAt: true, createdAt: true } }),
     safeCount(payload.count({ collection: 'appeals', where: { and: [{ status: { equals: 'yangi' } }, { createdAt: { greater_than_equal: bugunBoshi() } }] }, overrideAccess: true })),
   ])
   const tab = <D extends { id: number; createdAt: string }>(slug: InboxSlug, t: string, docs: D[], f: (d: D) => Pick<InboxItem, 'name' | 'text' | 'tag' | 'noAva'>): InboxTab => ({

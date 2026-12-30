@@ -16,6 +16,7 @@ import type { User } from '@/payload-types'
 
 import { getUser } from './auth'
 import { isId, str } from './guard'
+import { ruxsatYoq } from './ruxsat'
 
 type R = { ok: boolean; message: string }
 const xato = (message: string): R => ({ ok: false, message })
@@ -24,7 +25,7 @@ const xato = (message: string): R => ({ ok: false, message })
 async function amal(rahbar: boolean, f: (u: User) => Promise<R>): Promise<R> {
   try {
     const u = await getUser()
-    if (!u || (u.role !== 'admin' && u.role !== 'muharrir')) return xato('Bu amal uchun ruxsat yo‘q.')
+    if (!u || (u.role !== 'admin' && u.role !== 'muharrir')) return xato(await ruxsatYoq())
     if (rahbar && !elonHuquqi(u)) return xato('Bu amal matbuot xizmati rahbariga ruxsat etilgan.')
     const r = await f(u)
     if (r.ok) {
