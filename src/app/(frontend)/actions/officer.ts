@@ -22,6 +22,7 @@ import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
+import { boshqaYetakchi, koordinatorQabulMatni, xabarOldi, yetakchiEmasXabari } from '@/lib/tgchat/faoliyat'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { obunaXatosi } from '@/lib/tgchat/obuna'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
@@ -112,13 +113,16 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
     const name = [lastName, firstName, patronymic].filter(Boolean).join(' ')
     // OTTda amaldagi yetakchi bo‘lmasa, ariza to‘g‘ridan to‘g‘ri Kengashga boradi
     const yetakchi = YETAKCHI_KORADI.includes(post) ? await amaldagiYetakchi(place) : null
+    // saytda ko‘rsatilgan yetakchi boshqa odam: ariza Kengash navbatiga tushmaydi, arizachi botda faoliyat turini tanlaydi
+    const boshqa = post === 'yetakchi' && tg ? await boshqaYetakchi(place, name) : null
     const s = await payload.create({ collection: 'membership-photos', data: {}, file: { data: surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: surat.length }, overrideAccess: true })
     suratId = s.id
     const token = yangiToken()
-    await payload.create({
+    const ariza = await payload.create({
       collection: 'officers',
       data: {
-        status: yetakchi ? 'tavsiya' : 'yangi',
+        status: boshqa ? 'rad' : yetakchi ? 'tavsiya' : 'yangi',
+        note: boshqa ? `Avtomatik javob berildi: bu OTT yetakchisi boshqa odam, ${boshqa}.` : undefined,
         post,
         name,
         lastName,
@@ -144,7 +148,15 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
       overrideAccess: true,
     })
     after(async () => {
-      if (tg) await xabarBer(tg.chat.id, `Arizangiz qabul qilindi: ${L.t.toLowerCase()} guvohnomasi. ${yetakchi ? 'Uni avval oliy ta’lim tashkilotingizning yoshlar yetakchisi, so‘ng Kengash ko‘rib chiqadi.' : 'Uni Kengash ko‘rib chiqadi.'}\n\nAriza holati: ${SITE}/uz/guvohnoma/${token}\n\nHavola shaxsiy, uni boshqalarga bermang.`)
+      if (boshqa) return yetakchiEmasXabari(ariza.id)
+      if (koordinator) await xabarOldi(ariza.id).catch((e) => logError('telegram-kutayotganlar', e))
+      if (tg)
+        await xabarBer(
+          tg.chat.id,
+          koordinator
+            ? koordinatorQabulMatni({ post, place, direction, faculty }, yetakchi, `${SITE}/uz/guvohnoma/${token}`)
+            : `Arizangiz qabul qilindi: ${L.t.toLowerCase()} guvohnomasi. Uni Kengash ko‘rib chiqadi.\n\nAriza holati: ${SITE}/uz/guvohnoma/${token}\n\nHavola shaxsiy, uni boshqalarga bermang.`,
+        )
       if (typeof yetakchi?.tgChat === 'number') await xabarBer(yetakchi.tgChat, `Koordinatorlikka yangi ariza: ${name}. ${toliqNom({ post, place, direction, faculty })}.\n\nKo‘rib chiqish: ${SITE}/uz/yetakchi`)
     })
     return { ok: true, token, message: 'Arizangiz qabul qilindi.' }

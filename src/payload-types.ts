@@ -1366,6 +1366,15 @@ export interface TgChat {
   ytRejimAt?: string | null;
   ytQoralama?: string | null;
   ytElonYoq?: boolean | null;
+  arizaHolat?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   pubToken?: string | null;
   pubOn?: boolean | null;
   pubKor?: string | null;
@@ -3164,6 +3173,7 @@ export interface TgChatsSelect<T extends boolean = true> {
   ytRejimAt?: T;
   ytQoralama?: T;
   ytElonYoq?: T;
+  arizaHolat?: T;
   pubToken?: T;
   pubOn?: T;
   pubKor?: T;

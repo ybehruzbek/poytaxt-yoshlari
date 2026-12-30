@@ -7,6 +7,7 @@ import type { Rahbar } from '@/lib/boshqaruv/inbox'
 import { bekorQil, kabinetKorsat, kabinetParol, radEt, sahifaSuratiOlib, tasdiqla } from '@/lib/boshqaruv/officer-actions'
 import type { Kirish } from '@/lib/guvohnoma/kabinet'
 import { HOLAT } from '@/lib/guvohnoma/daraja'
+import { YETAKCHI_EMAS } from '@/lib/guvohnoma/lavozim'
 import { vakolatOxiri } from '@/lib/guvohnoma/muddat'
 
 import { xato } from '../amal'
@@ -227,10 +228,10 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, tugadi }: P) {
       </div>
       {!berilgan && isAdmin && status !== 'rad' && sora && (
         <div className="ix__tasdiq">
-          <p>Rad etish sababi arizachiga yuboriladi.</p>
+          <p>{sabab === YETAKCHI_EMAS ? 'Arizachiga botda shunday javob boradi: u yoshlar yetakchisi emas, shu sababli yetakchi guvohnomasi berilmaydi. U faoliyat turini botning o‘zida tanlaydi va arizasi yetakchisining kabinetiga o‘tadi.' : 'Rad etish sababi arizachiga yuboriladi.'}</p>
           <select className="inp" aria-label="Rad etish sababi" value={sabab} onChange={(e) => setSabab(e.target.value)}>
             <option value="">Sababni tanlang</option>
-            {RAD_SABABI.map((s) => (
+            {(r.yetakchi ? [YETAKCHI_EMAS, ...RAD_SABABI] : RAD_SABABI).map((s) => (
               <option key={s}>{s}</option>
             ))}
             <option value={BOSHQA}>Boshqa sabab</option>

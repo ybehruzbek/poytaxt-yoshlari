@@ -32,6 +32,8 @@ export const TgChats: CollectionConfig = {
     { name: 'ytRejimAt', type: 'date' },
     { name: 'ytQoralama', type: 'textarea' }, // yetakchi botda yozgan, hali yuborilmagan e’lon
     { name: 'ytElonYoq', type: 'checkbox', defaultValue: false },
+    // yetakchi bo‘lmagan arizachi botda faoliyat turini tanlayapti (tgchat/faoliyat.ts)
+    { name: 'arizaHolat', type: 'json', access: { read: () => false } },
     // QR orqali ochiladigan sahifa: egasi yoqadi, nima ko‘rinishini tanlaydi, havolani almashtira oladi
     { name: 'pubToken', type: 'text', unique: true, access: { read: () => false } },
     { name: 'pubOn', type: 'checkbox', defaultValue: false, access: { read: () => false } },

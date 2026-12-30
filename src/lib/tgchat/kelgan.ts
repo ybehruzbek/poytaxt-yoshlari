@@ -5,6 +5,7 @@ import { logError } from '@/lib/log-error'
 import type { TgChat } from '@/payload-types'
 
 import { BOSQICH_BUYRUQ, bosqichXabari } from './bosqich'
+import { faoliyatMatni, faoliyatTugma } from './faoliyat'
 import { type GuruhChat, guruhgaUla, guruhHuquqi, guruhKochdi, guruhSorovi } from './guruh'
 import { KABINET_BUYRUQ, kabinetXabari } from './kabinet'
 import { PANEL_BUYRUQ, panelXabari } from './panel'
@@ -85,6 +86,10 @@ export async function kelgan(u: Update): Promise<void> {
       const text = x && !kop(-c.from.id, 150) ? await stolTugma(x, c.data.slice(0, 64), c.message.message_id).catch((e) => (logError('telegram-stol', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.')) : undefined
       return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
     }
+    if (c.data?.startsWith('k:') && c.message?.chat.type === 'private') {
+      const text = kop(c.from.id) ? undefined : await faoliyatTugma(await suhbat(c.from), c.data.slice(0, 64), c.message.message_id).catch((e) => (logError('telegram-faoliyat', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.'))
+      return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
+    }
     if (c.data?.startsWith('f:') && c.message?.chat.type === 'private') {
       const text = kop(c.from.id) ? undefined : await savolTugma(await suhbat(c.from), c.data.slice(0, 64), c.message.message_id).catch((e) => (logError('telegram-savol', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.'))
       return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
@@ -143,6 +148,9 @@ export async function kelgan(u: Update): Promise<void> {
   if (YETAKCHIM_BUYRUQ.test(m.text ?? '')) return yetakchimMenyu(chat)
   if (KABINET_BUYRUQ.test(m.text ?? '')) return (await yetakchiByChat(chat.id)) ? yetakchimMenyu(chat) : kabinetXabari(chat)
   if (PANEL_BUYRUQ.test(m.text ?? '')) return panelXabari(chat)
+
+  // yetakchi bo‘lmagan arizachidan so‘ralgan fakultet yoki yo‘nalish nomi
+  if (m.text && (await faoliyatMatni(chat, m.text))) return
 
   if (m.contact) {
     const phone = oziningRaqami(m.contact, m.from.id)

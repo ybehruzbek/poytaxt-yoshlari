@@ -193,11 +193,11 @@ async function bolimTugmasi(u: User, b: StolBolimi, amal: string, id: string, qo
   const ortga = [cb('Ortga', `${b.k}:o:${id}`)]
   if (amal === 'rad') {
     if (!k.amallar.some((a) => a.rad)) return undefined
-    return void (await korsat(u, { matn: `<b>${xavfsiz(k.nom)}</b>\n\nRad etish sababini tanlang: u arizachiga yuboriladi.`, surat: k.surat, tugmalar: [...(b.sabablar ?? []).map((t, i) => [cb(t, `${b.k}:rs:${id}:${i}.${k.iz}`)]), [cb('Boshqa sabab yozish', `${b.k}:rm:${id}`)], ortga] }))
+    return void (await korsat(u, { matn: `<b>${xavfsiz(k.nom)}</b>\n\nRad etish sababini tanlang: u arizachiga yuboriladi.`, surat: k.surat, tugmalar: [...(k.sabablar ?? b.sabablar ?? []).map((t, i) => [cb(t, `${b.k}:rs:${id}:${i}.${k.iz}`)]), [cb('Boshqa sabab yozish', `${b.k}:rm:${id}`)], ortga] }))
   }
   if (amal === 'rs') {
     const [n, iz] = qosh.split('.')
-    const sabab = b.sabablar?.[Number(n)]
+    const sabab = (k.sabablar ?? b.sabablar)?.[Number(n)]
     if (iz !== k.iz) return (await shuKarta(u, b, id, OZGARDI), 'O‘zgargan, qayta ko‘ring')
     return sabab && k.amallar.some((a) => a.rad) ? bajar(u, b, id, 'rad', sabab, k.nom) : undefined
   }

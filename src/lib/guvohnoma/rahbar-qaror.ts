@@ -7,10 +7,11 @@ import { isId, str } from '@/lib/boshqaruv/guard'
 import { qayd } from '@/lib/boshqaruv/jurnal'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { kabinetBer } from '@/lib/guvohnoma/kabinet'
-import { lavozim, tasdiqTosigi } from '@/lib/guvohnoma/lavozim'
+import { lavozim, tasdiqTosigi, YETAKCHI_EMAS } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { yangiRahbarRaqam } from '@/lib/guvohnoma/raqam'
 import { logError } from '@/lib/log-error'
+import { yetakchiEmasXabari } from '@/lib/tgchat/faoliyat'
 import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle, type Tx } from '@/lib/tgchat/yozish'
@@ -104,6 +105,10 @@ export async function radYadro(kim: Kim, fon: Fon, id: number, sababIn: string):
   await qayd('officers', id, 'Ariza rad etildi', sabab, kim)
   fon(() => guruhdaBelgila([`rahbar:${id}`, `rahbar:${id}:javob`], 'Rad etildi', undefined, kim.name))
   const suhbat = o.tg_chat_id
+  if (suhbat && sabab === YETAKCHI_EMAS && o.post === 'yetakchi') {
+    fon(() => yetakchiEmasXabari(id))
+    return { ok: true, message: 'Ariza rad etildi, arizachiga faoliyat turini tanlash yuborildi' }
+  }
   if (suhbat) fon(() => xabarBer(suhbat, `${lavozim(o.post).t} guvohnomasi uchun arizangiz rad etildi.\nSababi: ${sabab.replace(/\.$/, '')}.\n\nKamchilikni bartaraf etib, qayta ariza berishingiz mumkin. Savolingiz bo‘lsa, shu yerga yozing.`))
   return { ok: true, message: 'Ariza rad etildi' }
 }

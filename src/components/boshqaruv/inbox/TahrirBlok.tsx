@@ -87,7 +87,7 @@ export function TahrirBlok({ ariza, id, raqam, asl, ottlar, say, yop }: P) {
       </div>
       {matn('place', x.band === 'ishlaydi' ? 'Ish joyi' : 'O‘qish joyi', { list: x.band === 'talaba' ? `${uid}-ott` : undefined, max: 200 })}
       <datalist id={`${uid}-ott`}>
-        {ottlar.flatMap((h) => h.ott).map((o) => (
+        {[...new Set(ottlar.flatMap((h) => h.ott))].map((o) => (
           <option key={o} value={o} />
         ))}
       </datalist>

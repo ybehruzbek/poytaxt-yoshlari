@@ -19,7 +19,7 @@ import { sorovRad, sorovTasdiq } from '@/lib/boshqaruv/yetakchi-sorov-actions'
 import { SURATLAR } from '@/lib/guvohnoma/chizish'
 import { darajaNomi, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
-import { lavozim, tasdiqTosigi } from '@/lib/guvohnoma/lavozim'
+import { lavozim, tasdiqTosigi, YETAKCHI_EMAS } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
@@ -29,6 +29,7 @@ import { telefonKorinish } from '@/lib/telefon'
 import { isNatija, NATIJA } from '@/lib/yetakchi/ijro-matn'
 import type { MembershipPhoto, User } from '@/payload-types'
 
+import { boshqaYetakchi, DAVO } from './faoliyat'
 import { xavfsiz } from './xodim-matn'
 import { db, drizzle } from './yozish'
 
@@ -39,7 +40,7 @@ import { db, drizzle } from './yozish'
 export type R = { ok: boolean; message: string }
 /** `sora` — bosilganda avval so‘raladi; `rad` — sababi so‘raladi; `javob` — matn yoziladi */
 export type Amal = { k: string; t: string; sora?: string; rad?: boolean; javob?: boolean }
-export type Karta = { nom: string; matn: string; surat?: Buffer | null; amallar: Amal[]; yol: string; iz: string }
+export type Karta = { nom: string; matn: string; surat?: Buffer | null; amallar: Amal[]; yol: string; iz: string; /** shu yozuvga xos rad sabablari */ sabablar?: string[] }
 export type BolimK = 'yet' | 'tah' | 'bos' | 'vol' | 'mur' | 'suh'
 export type StolBolimi = {
   k: BolimK
@@ -99,11 +100,13 @@ const yetakchi: StolBolimi = {
     const o = await (await db()).findByID({ collection: 'officers', id: raqam(id), ...ol })
     if (!o || o.status !== 'yangi' || o.certNo) return null
     const tosiq = tasdiqTosigi(o)
+    const boshqa = o.post === 'yetakchi' ? await boshqaYetakchi(o.place, o.name) : null
     const javob = !o.leaderReview ? false : q('OTT yetakchisining javobi', o.leaderReview === 'ha' ? `tasdiqladi${o.leaderReviewAt ? `, ${sanaVaqt(o.leaderReviewAt)}` : ''}` : `rad etdi${o.leaderNote ? `, sababi: ${o.leaderNote}` : ''}`)
     return {
       nom: o.name,
-      matn: yig(`<b>${X(o.name)}</b>`, X(toliqNom(o)), '', q(lavozim(o.post).sana, nuqtali(o.appointedAt)), q('Amal qilish muddati', nuqtali(vakolatOxiri(o.appointedAt))), q('Kursi', o.course), q('Ta’lim yo‘nalishi', o.major), javob, tosiq ? `\n${X(tosiq)}` : !o.photo && 'Surati yo‘q: tasdiqlash uchun panelda ko‘rib chiqing', '', kutdi(o.createdAt)),
+      matn: yig(`<b>${X(o.name)}</b>`, X(toliqNom(o)), '', q(lavozim(o.post).sana, nuqtali(o.appointedAt)), q('Amal qilish muddati', nuqtali(vakolatOxiri(o.appointedAt))), q('Kursi', o.course), q('Ta’lim yo‘nalishi', o.major), javob, tosiq ? `\n${X(tosiq)}` : !o.photo && 'Surati yo‘q: tasdiqlash uchun panelda ko‘rib chiqing', o.post === 'yetakchi' && boshqa ? `\n<b>Saytda bu OTT yetakchisi boshqa:</b> ${X(boshqa)}` : false, !!o.note?.includes(DAVO) && X(DAVO), '', kutdi(o.createdAt)),
       surat: await suratOl(o.photo),
+      sabablar: o.post === 'yetakchi' ? [YETAKCHI_EMAS, ...(yetakchi.sabablar ?? [])] : undefined,
       amallar: [...(o.photo && !tosiq ? [{ k: 'ha', t: 'Tasdiqlash' }] : []), { k: 'rad', t: 'Rad etish', rad: true }],
       yol: HAMMASI('yetakchilar', o.id),
       iz: izi([o.name, o.post, o.place, o.unit, o.direction, o.appointedAt, o.course, o.major, o.leaderReview, o.leaderNote, o.photo && typeof o.photo === 'object' ? o.photo.id : o.photo]),

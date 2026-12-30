@@ -18,6 +18,9 @@ export const lavozim = (v: unknown) => LAVOZIMLAR.find((l) => l.v === v) ?? LAVO
 /** Arizasini avval OTT yetakchisi ko‘rib chiqadigan lavozimlar */
 export const YETAKCHI_KORADI: readonly Lavozim[] = ['fakultet', 'yonalish', 'fakyonalish']
 
+/** Yetakchi arizasini rad etish sababi: arizachiga oddiy rad javobi emas, faoliyat turini tanlash taklifi boradi (tgchat/faoliyat.ts) */
+export const YETAKCHI_EMAS = 'Arizachi yoshlar yetakchisi emas: koordinatorlikni taklif qilish'
+
 /**
  * Koordinatorga guvohnoma faqat OTT yetakchisi tasdiqlagach beriladi (2026-12-30 qarori). Qaytadi: nega hozir berib
  * bo‘lmasligi yoki null. Panel, bot va birga tasdiqlash shu qoidadan o‘tadi, bazada ham tekshiriladi (rahbar-qaror.ts).

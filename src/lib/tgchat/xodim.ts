@@ -284,7 +284,7 @@ async function yangiXabarlar(beri: string): Promise<Xabar[]> {
       return { bolim: 'azolik', ...(x.status === 'tekshir' ? { qaror: 'tah' } : {}), kalit: `azo:${x.id}`, sarlavha: tek ? 'A’zolik arizasi: tekshirish kerak' : 'Yangi a’zo', qatorlar: [s(x.name), s(x.place), x.raqam ? `Guvohnoma: ${x.raqam}` : ''], yol: yol('azolik', x.id) }
     }),
     ...rah.flatMap((x): Xabar[] => [
-      ...(x.yangi ? [{ bolim: 'yetakchi' as const, ...(x.status === 'yangi' && !tasdiqTosigi({ post: String(x.post) }) ? { qaror: 'yet' as const } : {}), kalit: `rahbar:${x.id}`, sarlavha: 'Yangi guvohnoma arizasi', qatorlar: [s(x.name), [lavozim(x.post).t, x.unit].filter(Boolean).join(': '), s(x.place), x.status === 'tavsiya' ? 'Avval OTT yetakchisi ko‘rib chiqadi' : tasdiqTosigi({ post: String(x.post) }) && !x.javob ? 'OTTda guvohnomali yetakchi yo‘q' : 'Kengash qarori kutilmoqda'], yol: yol('yetakchilar', x.id) }] : []),
+      ...(x.yangi && x.status !== 'rad' ? [{ bolim: 'yetakchi' as const, ...(x.status === 'yangi' && !tasdiqTosigi({ post: String(x.post) }) ? { qaror: 'yet' as const } : {}), kalit: `rahbar:${x.id}`, sarlavha: 'Yangi guvohnoma arizasi', qatorlar: [s(x.name), [lavozim(x.post).t, x.unit].filter(Boolean).join(': '), s(x.place), x.status === 'tavsiya' ? 'Avval OTT yetakchisi ko‘rib chiqadi' : tasdiqTosigi({ post: String(x.post) }) && !x.javob ? 'OTTda guvohnomali yetakchi yo‘q' : 'Kengash qarori kutilmoqda'], yol: yol('yetakchilar', x.id) }] : []),
       ...(x.javob && x.status === 'yangi' ? [{ bolim: 'yetakchi' as const, qaror: 'yet' as const, kalit: `rahbar:${x.id}:javob`, sarlavha: 'Kengash qarori kutilmoqda', qatorlar: [s(x.name), [lavozim(x.post).t, x.unit].filter(Boolean).join(': '), s(x.place), javob(x.javob)], yol: yol('yetakchilar', x.id) }] : []),
     ]),
     ...bos.flatMap((x): Xabar[] => [
@@ -406,6 +406,12 @@ export function xodimTaymeri(): void {
       await arizalarniOtkaz()
     } catch (e) {
       logError('ariza-otkazish', e)
+    }
+    try {
+      const { kutayotganlargaXabar } = await import('./faoliyat')
+      await kutayotganlargaXabar(tk(Date.now()).getUTCHours())
+    } catch (e) {
+      logError('telegram-kutayotganlar', e)
     }
     try {
       await elonDavom()

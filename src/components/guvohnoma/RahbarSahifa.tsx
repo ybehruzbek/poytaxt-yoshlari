@@ -26,11 +26,11 @@ export function RahbarSahifa({ locale, token, m }: { locale: string; token: stri
   const holat = berilgan ? guvohnomaHolati(m, bugunSana()) : null
   const asos = `/api/guvohnoma/${token}`
   const manzil = `/${locale}/yetakchi`
-  const yetakchiKoradi = YETAKCHI_KORADI.includes(m.post) && (m.status === 'tavsiya' || !!m.leaderReview)
+  const yetakchiKoradi = YETAKCHI_KORADI.includes(m.post)
   const qadamlar = [
     { t: 'Ariza yuborildi', d: toliqNom(m), tayyor: true },
-    ...(yetakchiKoradi ? [{ t: 'Yoshlar yetakchisi ko‘rib chiqadi', d: 'Arizani oliy ta’lim tashkilotining yoshlar yetakchisi ko‘rib chiqadi.', tayyor: m.status !== 'tavsiya' }] : []),
-    { t: 'Kengash tasdiqlaydi', d: 'Kengash ma’lumotlarni tekshiradi va guvohnomani rasmiylashtiradi.', tayyor: false },
+    ...(yetakchiKoradi ? [{ t: 'Yoshlar yetakchisi tasdiqlaydi', d: 'Arizani oliy ta’lim tashkilotining yoshlar yetakchisi o‘z shaxsiy kabinetida ko‘rib chiqadi.', tayyor: !!m.leaderReview }] : []),
+    { t: 'Kengash tasdiqlaydi', d: yetakchiKoradi ? 'Yetakchi tasdiqlagandan so‘ng Kengash guvohnoma beradi.' : 'Kengash ma’lumotlarni tekshiradi va guvohnomani rasmiylashtiradi.', tayyor: false },
   ]
   const joriy = qadamlar.findIndex((q) => !q.tayyor)
   return (
@@ -75,7 +75,7 @@ export function RahbarSahifa({ locale, token, m }: { locale: string; token: stri
               <p className="gv-holat is-bekor">
                 <b>Rad etildi</b>
               </p>
-              <p>Arizangiz rad etildi. Batafsil ma’lumot olish uchun Kengashga murojaat qiling.</p>
+              <p>{m.post === 'yetakchi' ? 'Yoshlar yetakchisi guvohnomasi berilmadi. Sababi Telegram botga yuborildi. Yo‘nalish yoki fakultet koordinatori bo‘lsangiz, botda faoliyat turingizni belgilang: arizani qaytadan to‘ldirish shart emas.' : 'Arizangiz rad etildi. Batafsil ma’lumot olish uchun Kengashga murojaat qiling.'}</p>
             </>
           ) : (
             <>

@@ -10,6 +10,7 @@ import { isVolDaraja, type Soat, type VolDaraja, yetishmaydi } from '@/lib/guvoh
 import { yutuqIzohi, yutuqTuriNomi } from '@/lib/kabinet/yutuq-turi'
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { oxshashOttlar } from '@/lib/joy-nomi'
+import { DAVO } from '@/lib/tgchat/faoliyat'
 import { malumotOl, type TahrirMalumot } from '@/lib/guvohnoma/tahrir-matn'
 import { JOYI_TOGRI, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
 import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
@@ -82,6 +83,7 @@ export type Rahbar = {
   qisqa: Field[]
   /** guvohnomani hozir berib bo‘lmaslik sababi: yetakchi tasdiqlamagan */
   tosiq: string | null
+  yetakchi: boolean
   sana: string
   sanaNomi: string
   birlik: string // xodim ko‘rib turgan yo‘nalish yoki fakultet: tasdiqda shu o‘zgarmagani tekshiriladi
@@ -331,6 +333,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
     const saytda = ochiq && o.post === 'yetakchi' ? (await getOtts()).find((x) => x.otm === o.place)?.leader?.name : null
     const ogoh = [
       ...(o.post === 'yetakchi' && yetakchi ? [`Bu OTTda amaldagi guvohnoma bor: ${yetakchi.name}, ${yetakchi.certNo}. Yetakchi almashgan bo‘lsa, avvalgi guvohnomani bekor qiling.`] : []),
+      ...(o.post === 'yetakchi' && ochiq && o.note?.includes(DAVO) ? [DAVO] : []),
       ...(o.post === 'yetakchi' && ochiq ? [saytda ? `Saytda ko‘rsatilgan yetakchi: ${saytda}.` : 'Saytda bu OTT uchun yetakchi ko‘rsatilmagan.'] : []),
     ]
     return {
@@ -361,6 +364,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         surat: o.photo && typeof o.photo === 'object' ? ((o.photo as MembershipPhoto).url ?? null) : null,
         sahifaSurati: o.pagePhoto && typeof o.pagePhoto === 'object' ? (o.pagePhoto.url ?? null) : null,
         tosiq: o.certNo ? null : tasdiqTosigi(o),
+        yetakchi: o.post === 'yetakchi',
         qisqa: [
           { t: 'Oliy ta’lim tashkiloti', v: o.place },
           ...(o.post === 'yetakchi' ? [] : [{ t: 'Yo‘nalishi yoki fakulteti', v: o.unit || 'Ko‘rsatilmagan' }]),
