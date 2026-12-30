@@ -16,6 +16,7 @@ import { Xatolar } from '@/components/site/Xatolar'
 import { obunaYozuvi, TelegramTasdiq } from '../telegram/TelegramTasdiq'
 import { IsmKorinishi, SanaField, SuratField } from './Client'
 import { JinsMaydoni } from './Joy'
+import { FakultetTanla } from './FakultetTanla'
 import { FaoliyatTuri } from './FaoliyatTuri'
 import { Qidiruv } from './Qidiruv'
 
@@ -27,6 +28,7 @@ const YILLAR_YETAKCHI = Array.from({ length: 15 }, (_, i) => YIL - i)
 /** Yoshlar yetakchisi va koordinator guvohnomasiga ariza */
 export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohnomaHref: string }) {
   const [post, setPost] = useState<Lavozim | ''>('')
+  const [joy, setJoy] = useState('')
   const [state, setState] = useState<OfficerState | null>(null)
   const [pending, start] = useTransition()
   const [xatolik, setXatolik] = useState(0)
@@ -138,10 +140,11 @@ export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohn
           name="place"
           variantlar={joylar}
           xato={!!err('place')}
-          onTanla={() => state?.errors?.place && setState({ ...state, errors: { ...state.errors, place: undefined } })}
+          onTanla={(v) => (setJoy(v), state?.errors?.place && setState({ ...state, errors: { ...state.errors, place: undefined } }))}
         />
         {err('place') && <small className="az-err">{err('place')}</small>}
       </div>
+      {(post === 'fakultet' || post === 'fakyonalish') && <FakultetTanla key={joy} joy={joy} xato={err('faculty')} />}
       {koordinator && (
         <div className="az-row">
           {matn('major', 'Ta’lim yo‘nalishi', { max: 100, ph: 'Menejment', izoh: 'Nomini qisqartirmasdan, “yo‘nalishi” so‘zisiz to‘liq va to‘g‘ri yozing.' })}

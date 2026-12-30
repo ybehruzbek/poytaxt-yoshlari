@@ -1363,3 +1363,31 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+/* Fakultet nomini bir joydan tuzatish */
+.yk-fak {
+  margin-top: 18px;
+}
+.yk-fak-f {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.yk-fak-f input {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1.5px solid #cbbab1;
+  border-radius: 12px;
+  font: inherit;
+}
+.yk-belgi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.yk-belgi input {
+  width: 18px;
+  height: 18px;
+}

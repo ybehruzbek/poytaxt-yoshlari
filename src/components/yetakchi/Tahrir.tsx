@@ -192,7 +192,8 @@ function Fakultet({ joriy, l }: { joriy: string; l: string[] }) {
           <select name="fakultet" defaultValue={joriy} required>{!joriy && <option value="">Tanlang</option>}{[...new Set([joriy, ...l])].filter(Boolean).map((x) => <option key={x}>{x}</option>)}</select>
         )}
       </M>
-      <button type="button" className="yk-hav" onClick={() => setYoz(!yoz)}>{yoz ? 'Ro‘yxatdan tanlash' : 'Nomini tuzatish yoki yangisini yozish'}</button>
+      {yoz && l.length > 0 && <label className="yk-belgi"><input type="checkbox" name="fakultetAniq" /> Bu ro‘yxatda yo‘q, boshqa fakultet</label>}
+      <button type="button" className="yk-hav" onClick={() => setYoz(!yoz)}>{yoz ? 'Ro‘yxatdan tanlash' : 'Yangi fakultet nomini yozish'}</button>
     </div>
   )
 }

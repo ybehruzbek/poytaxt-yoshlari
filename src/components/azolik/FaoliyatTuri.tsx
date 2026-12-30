@@ -47,18 +47,8 @@ export function FaoliyatTuri({ post, setPost, err, tozala }: P) {
         tanla(v === 'fakultet' ? '' : (v as Lavozim))
       })}
 
-      {tur === 'fakultet' && (
-        <>
-          <label className="az-field">
-            <span>
-              Fakultet nomi <i aria-hidden="true">*</i>
-            </span>
-            <input name="faculty" maxLength={FAKULTET_MAX} placeholder="Menejment fakulteti" aria-invalid={err('faculty') ? true : undefined} />
-            {xato('faculty')}
-          </label>
-          {royxat('post', 'fakultetTuri', 'Fakultetdagi faoliyat turi', [['fakultet', 'Fakultet bosh koordinatori'], ['fakyonalish', 'Fakultet yo‘nalish koordinatori']], post, (v) => tanla(v as Lavozim))}
-        </>
-      )}
+      {tur === 'fakultet' &&
+        royxat('post', 'fakultetTuri', 'Fakultetdagi faoliyat turi', [['fakultet', 'Fakultet bosh koordinatori'], ['fakyonalish', 'Fakultet yo‘nalish koordinatori']], post, (v) => tanla(v as Lavozim))}
 
       {(post === 'yonalish' || post === 'fakyonalish') &&
         royxat('direction', 'direction', 'Yo‘nalishi', [...YONALISHLAR.map((y) => [y, y] as const), ['boshqa', 'Boshqa yo‘nalish']], yon, (v) => {

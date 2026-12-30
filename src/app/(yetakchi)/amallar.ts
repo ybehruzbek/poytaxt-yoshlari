@@ -1,12 +1,13 @@
 'use server'
 
+import { fakultetAniqla, oxshashMatni } from '@/lib/guvohnoma/nom-mos'
 import { sql } from '@payloadcms/db-postgres'
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 
 import { APPEAL_FILE_TYPES } from '@/collections/Appeals'
 import { toJoriyAlifbo } from '@/lib/alifbo'
-import { fakultetNomi, KURSLAR, talimTogri, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
+import { KURSLAR, talimTogri, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
 import { type Lavozim, lavozim } from '@/lib/guvohnoma/lavozim'
 import { nuqtali, rahbarMuddati, saylanganXatosi } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
@@ -34,6 +35,7 @@ import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
 import { asosiyIsm, jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
 import { GUVOHNOMADA, koordinatorTuzat } from '@/lib/yetakchi/tuzatish'
 import { holatQoy, javobKut, javobYoli, kengashga, MATN_MAX, suhbatTop, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
+import { fakultetNomla, tayyorFakultetlar } from '@/lib/yetakchi/fakultet'
 import { MALUMOT_TUZATILDI, SHAXS_TUZATILDI } from '@/lib/yetakchi/tarix'
 import type { Officer } from '@/payload-types'
 
@@ -377,14 +379,22 @@ export async function azoSaqla(id: number, korilgan: string, fd: FormData): Prom
 
 /* ---------- Koordinatorlar ---------- */
 
-const joyOl = (fd: FormData, eski: Lavozim): Joy => ({
-  post: (satr(fd.get('tur'), 20) || eski) as Lavozim,
-  direction: yonalishNomi(toJoriyAlifbo(bir(satr(fd.get('yonalish'), 60)))),
-  faculty: fakultetNomi(toJoriyAlifbo(satr(fd.get('fakultet'), 60))),
-})
+/** Fakultet nomi tayyor ro‘yxat bilan solishtiriladi: imlosi bir oz farq qilsa, avval o‘sha nom taklif qilinadi */
+async function joyOl(y: Officer, fd: FormData, eski: Lavozim): Promise<Joy & { oxshash?: string }> {
+  const xom = toJoriyAlifbo(bir(satr(fd.get('fakultet'), 60)))
+  const f = xom ? fakultetAniqla(xom, await tayyorFakultetlar(y.place), fd.get('fakultetAniq') === 'on') : { nom: '' }
+  return { post: (satr(fd.get('tur'), 20) || eski) as Lavozim, direction: yonalishNomi(toJoriyAlifbo(bir(satr(fd.get('yonalish'), 60)))), faculty: 'nom' in f ? f.nom : xom, ...('oxshash' in f && { oxshash: f.oxshash }) }
+}
+/** Fakultet nomini bir marta tuzatish: undagi hamma koordinatorda o‘zgaradi */
+export async function fakultetNominiTuzat(eski: string, yangi: string): Promise<R> {
+  return amal('yetakchi-tahrir', (y) => fakultetNomla(y, satr(eski, 80), toJoriyAlifbo(bir(satr(yangi, 60))), after))
+}
 /** Guvohnoma berilgunga qadar: arizaning darajasi, yo‘nalishi va fakulteti */
 export async function arizaJoyiSaqla(id: number, fd: FormData): Promise<R> {
-  return amal('yetakchi-tahrir', (y) => joyAlmashtir(y, id, joyOl(fd, 'yonalish'), after))
+  return amal('yetakchi-tahrir', async (y) => {
+    const j = await joyOl(y, fd, 'yonalish')
+    return j.oxshash && j.post !== 'yonalish' ? xato(oxshashMatni(j.oxshash), 'fakultet') : joyAlmashtir(y, id, j, after)
+  })
 }
 
 /** Guvohnoma raqamidan boshqa hammasini yetakchi o‘zi tahrirlaydi, darhol kuchga kiradi. Guvohnomada yozilgani o‘zgarsa, shu raqam bilan yangisi egasiga yuboriladi */
@@ -399,7 +409,8 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
     const major = toJoriyAlifbo(bir(satr(fd.get('talim'), 100)))
     if (course && !KURS.includes(course)) return xato('Kursni ro‘yxatdan tanlang.', 'kurs')
     if (major && !talimTogri(major)) return xato('Ta’lim yo‘nalishini lotin harflarida yozing.', 'talim')
-    const xom = joyOl(fd, o.post)
+    const xom = await joyOl(y, fd, o.post)
+    if (xom.oxshash && xom.post !== 'yonalish' && xom.faculty !== o.faculty) return xato(oxshashMatni(xom.oxshash), 'fakultet')
     // eski yozuvdagi yo‘nalish nomi o‘zgartirilmagan bo‘lsa, qayta tekshirilmaydi
     const eskicha = xom.post === o.post && o.post === 'yonalish' && xom.direction === (o.direction ?? '')
     const joy = eskicha ? { j: { ...xom, faculty: '' } } : joyTogri(xom)

@@ -3,7 +3,8 @@ import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 
 import { toJoriyAlifbo } from '@/lib/alifbo'
-import { fakultetNomi, KURSLAR, talimTogri, toliqNom, YONALISHLAR, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
+import { fakultetAniqla } from '@/lib/guvohnoma/nom-mos'
+import { KURSLAR, talimTogri, toliqNom, YONALISHLAR, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
 import { FAKULTET_MAX, fakultetTogri, lavozim } from '@/lib/guvohnoma/lavozim'
 import { nuqtali } from '@/lib/guvohnoma/muddat'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
@@ -15,6 +16,7 @@ import type { Officer, TgChat } from '@/payload-types'
 import { botYoqilgan, tg } from './api'
 import { xabarBer } from './guvohnoma'
 import { db, drizzle, yoz } from './yozish'
+import { tayyorFakultetlar } from '@/lib/yetakchi/fakultet'
 
 /**
  * Yoshlar yetakchisi bo‘lmagan odam yetakchi guvohnomasiga ariza berganda: sababi tushuntiriladi va u botning o‘zida faoliyat
@@ -211,6 +213,13 @@ export async function faoliyatTugma(chat: TgChat, data: string, msg?: number): P
   return course ? void (await davom(chat, { ...h, course }, msg)) : undefined
 }
 
+/** Tayyor ro‘yxatda shu fakultet (imlosi bir oz boshqacha bo‘lsa ham) bor bo‘lsa, ro‘yxatdagi nom olinadi: arizani yetakchi baribir ko‘radi */
+async function fakultetMos(chat: TgChat, id: number, nom: string): Promise<string> {
+  const place = (await arizasi(chat, id))?.place
+  const f = fakultetAniqla(nom, place ? await tayyorFakultetlar(place) : [])
+  return 'nom' in f ? f.nom : f.oxshash
+}
+
 /** So‘ralgan nom yozildimi: yo‘nalish, fakultet yoki ta’lim yo‘nalishi. Tegishli bo‘lmasa, xabar odatdagi yo‘ldan boradi */
 export async function faoliyatMatni(chat: TgChat, xom: string): Promise<boolean> {
   const h = holat(chat)
@@ -223,7 +232,7 @@ export async function faoliyatMatni(chat: TgChat, xom: string): Promise<boolean>
     if (!talimTogri(nom)) return (await yana('Ta’lim yo‘nalishi nomini lotin yozuvida, nuqta va havolasiz yozing (100 belgigacha).'), true)
     return (await davom(chat, { ...h, major: nom, kut: undefined }), true)
   }
-  const v = h.kut === 'faculty' ? fakultetNomi(nom) : yonalishNomi(nom)
+  const v = h.kut === 'faculty' ? await fakultetMos(chat, h.id, nom) : yonalishNomi(nom)
   if (!fakultetTogri(v)) return (await yana(`Nomini lotin yozuvida, nuqta va havolasiz yozing (${FAKULTET_MAX} belgigacha).`), true)
   return (await davom(chat, { ...h, [h.kut]: v, kut: undefined }), true)
 }

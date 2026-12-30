@@ -7,10 +7,11 @@ import { getPayload } from 'payload'
 
 import { FUQAROLIK, type Fuqarolik, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
-import { fakultetNomi, KURSLAR, talimTogri, toliqNom, YONALISHLAR, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
+import { KURSLAR, talimTogri, toliqNom, YONALISHLAR, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
 import { FAKULTET_MAX, fakultetTogri, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, saylanganXatosi } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
+import { fakultetAniqla, oxshashMatni } from '@/lib/guvohnoma/nom-mos'
 import { amaldagiYetakchi, kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { yangiKod, yangiToken } from '@/lib/guvohnoma/raqam'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
@@ -19,6 +20,7 @@ import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
 import { yaqinIsm } from '@/lib/yetakchi/malumot'
 import { koordinatorligi, koordinatormi } from '@/lib/yetakchi/bitta'
+import { tayyorFakultetlar } from '@/lib/yetakchi/fakultet'
 import { arizaTasdiqla } from '@/lib/yetakchi/orin'
 import { takrorOtkaz, takrorYop } from '@/lib/yetakchi/takror-ariza'
 import { isJins } from '@/lib/shaxs'
@@ -80,8 +82,11 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   const asosiy = (YONALISHLAR as readonly string[]).includes(tanlangan)
   const direction = !yonalishli ? '' : asosiy ? tanlangan : tanlangan === 'boshqa' ? yonalishNomi(nomJoriy(str(fd.get('directionOther')))) : ''
   if (yonalishli && !asosiy && !fakultetTogri(direction)) errors.direction = tanlangan === 'boshqa' ? `Yo‘nalish nomini lotin yozuvida, nuqta va havolasiz kiriting (${FAKULTET_MAX} belgigacha).` : 'Yo‘nalishingizni tanlang.'
-  const faculty = fakultetli ? fakultetNomi(nomJoriy(str(fd.get('faculty')))) : ''
-  if (fakultetli && !fakultetTogri(faculty)) errors.faculty = `Fakultet nomini lotin yozuvida, nuqta va havolasiz kiriting (${FAKULTET_MAX} belgigacha).`
+  const fakXom = nomJoriy(str(fd.get('faculty')) === 'boshqa' ? str(fd.get('facultyOther')) : str(fd.get('faculty')))
+  const fak = fakultetli && fakXom ? fakultetAniqla(fakXom, await tayyorFakultetlar(place), fd.get('facultyAniq') === 'on') : { nom: '' }
+  const faculty = 'nom' in fak ? fak.nom : ''
+  if ('oxshash' in fak) errors.faculty = oxshashMatni(fak.oxshash)
+  else if (fakultetli && !fakultetTogri(faculty)) errors.faculty = `Fakultet nomini lotin yozuvida, nuqta va havolasiz kiriting (${FAKULTET_MAX} belgigacha).`
   const major = talim.length > 100 ? talim : toJoriyAlifbo(talim)
   if (koordinator && !talimTogri(major)) errors.major = 'Ta’lim yo‘nalishi nomini lotin yozuvida, nuqta va havolasiz to‘liq kiriting (100 belgigacha).'
   if (koordinator && !KURSLAR.some((k) => k.l.includes(course))) errors.course = 'Kursingizni ro‘yxatdan tanlang.'
@@ -182,6 +187,12 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
     if (suratId) await payload.delete({ collection: 'membership-photos', id: suratId, overrideAccess: true }).catch(() => {})
     return { ok: false, message: 'Arizani saqlab bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
   }
+}
+
+/** Arizada tanlangan OTTning tayyor fakultetlar ro‘yxati (saytda ham ochiq ko‘rinadi) */
+export async function fakultetRoyxati(place: string): Promise<string[]> {
+  if (typeof place !== 'string' || place.length > 200 || rateLimited(clientIp(await headers()), 'telegram')) return []
+  return tayyorFakultetlar(place).catch((e) => (logError('fakultetlar', e), []))
 }
 
 /** Amaldagi koordinatorning yangi arizasidagi ma’lumot uning guvohnomasiga o‘tadi, ariza yopiladi */
