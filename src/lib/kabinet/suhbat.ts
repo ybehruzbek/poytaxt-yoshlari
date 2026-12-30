@@ -40,8 +40,10 @@ export async function yetakchiSuhbati(chat: number, id?: number): Promise<Leader
   const r = await (await db()).find({ collection: 'leader-threads', where: { and: [{ chat: { equals: chat } }, id ? { id: { equals: id } } : { kind: { equals: 'xabar' } }] }, sort: '-lastAt', limit: 1, depth: 1, pagination: false, overrideAccess: true })
   return r.docs[0] ?? null
 }
+/** Tizim yozuvidan a’zoga faqat unga aytilgan qismi ko‘rinadi: yetakchining Kengashga yozgan izohi va tahrir tarixi ichki ma’lumot */
+export const azogaTizim = (s: string) => (s.startsWith('Kengashga uzatildi.') ? 'Kengashga uzatildi.' : /^Murojaat (yopildi\. Natija: |qayta ochildi\.$)/.test(s) ? s : '')
 export async function yetakchiXabarlari(t: LeaderThread): Promise<Xabar[]> {
-  return (await xabarlar(t.id)).map((x) => ({ id: String(x.id), men: x.dir === 'azo', tizim: x.dir === 'tizim', text: x.text ?? '', vaqt: x.createdAt, fayl: x.fileId ? (x.fileName ?? 'Fayl') : '', rasm: x.fileKind === 'rasm', ovoz: x.fileKind === 'ovoz', manzil: `/api/kabinet/suhbat/yetakchi/${x.id}` }))
+  return (await xabarlar(t.id)).map((x) => (x.dir === 'tizim' ? { ...x, text: azogaTizim(x.text ?? ''), fileId: null } : x)).filter((x) => x.dir !== 'tizim' || x.text).map((x) => ({ id: String(x.id), men: x.dir === 'azo', tizim: x.dir === 'tizim', text: x.text ?? '', vaqt: x.createdAt, fayl: x.fileId ? (x.fileName ?? 'Fayl') : '', rasm: x.fileKind === 'rasm', ovoz: x.fileKind === 'ovoz', manzil: `/api/kabinet/suhbat/yetakchi/${x.id}` }))
 }
 
 /** Kengash bilan suhbat: odam yozgani va xodim javobi. Botning avtomatik xabarlari ko‘rsatilmaydi */

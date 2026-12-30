@@ -18,10 +18,11 @@ const KUN = 30
 const imzo = (c: TgChat, tugash: number) => createHmac('sha256', process.env.PAYLOAD_SECRET ?? '').update(`kabinet:${c.id}:${tugash}:${c.kabinetVer ?? 0}:${c.kabinetHash ?? ''}`).digest('base64url')
 const top = async (id: number) => (await db()).findByID({ collection: 'tg-chats', id, depth: 0, overrideAccess: true, disableErrors: true })
 
-export async function kabinetOch(id: number): Promise<void> {
+/** `yangi: false` — odam shu lahzada qayta tasdiqlanmagan: kabinet ochiladi, lekin guvohnomani o‘zgartirish uchun qayta kirish so‘raladi */
+export async function kabinetOch(id: number, yangi = true): Promise<void> {
   const c = await top(id)
   if (!c || !process.env.PAYLOAD_SECRET) throw new Error('sessiya ochilmadi')
-  const tugash = Math.floor(Date.now() / 1000) + KUN * 86_400
+  const tugash = Math.floor(Date.now() / 1000) + KUN * 86_400 - (yangi ? 0 : 3600)
   ;(await cookies()).set(NOM, `${c.id}.${tugash}.${imzo(c, tugash)}`, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: KUN * 86_400 })
 }
 

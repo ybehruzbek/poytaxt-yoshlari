@@ -18,7 +18,7 @@ export async function GET(_: Request, ctx: { params: Promise<{ tur: string; id: 
   const o = { id, overrideAccess: true, disableErrors: true } as const
   const m = tur === 'yetakchi' ? await p.findByID({ collection: 'leader-messages', depth: 1, ...o }) : await p.findByID({ collection: 'tg-messages', depth: 0, ...o })
   const egasi = m && ('thread' in m ? idsi((m.thread as { chat?: unknown } | null)?.chat) : idsi(m.chat))
-  if (!m?.fileId || egasi !== c.id) return yoq(404)
+  if (!m?.fileId || egasi !== c.id || m.dir === 'tizim') return yoq(404)
   try {
     const r = await tgFayl(m.fileId)
     const t = KORSATISH[m.fileKind ?? '']
