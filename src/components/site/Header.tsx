@@ -11,7 +11,6 @@ import type { Locale } from '@/i18n/config'
 import { A11yPanel } from './A11yPanel'
 import { LangSwitch } from './LangSwitch'
 import { Qidiruv } from './Qidiruv'
-import { useAzo } from '@/lib/azo-belgisi'
 
 const Chevron = ({ dir = 'down' }: { dir?: 'down' | 'right' }) => (
   <svg className={`chev chev-${dir}`} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -108,7 +107,6 @@ export function Header({ locale }: { locale: Locale }) {
 
   const isActive = (g: NavGroup) => groupPaths(g).some((p) => path === p || path.startsWith(p + '/'))
   const joinHref = L('/boglanish/azo-bolish')
-  const azo = useAzo()
 
   return (
     <div className={`site-head${scrolled ? ' scrolled' : ''}${open ? ' menu-open' : ''}`} id="siteHead">
@@ -221,8 +219,8 @@ export function Header({ locale }: { locale: Locale }) {
               <Odam />
               <span>Kabinet</span>
             </Link>
-            <Link href={azo ? L('/kabinet') : joinHref} className="btn btn-outline head-cta" prefetch={azo ? false : undefined}>
-              {azo ? 'Kabinetim' : 'A’zo bo‘lish'}
+            <Link href={joinHref} className="btn btn-outline head-cta">
+              A’zo bo‘lish
             </Link>
           </div>
           <button
@@ -282,8 +280,8 @@ export function Header({ locale }: { locale: Locale }) {
                 ),
               )}
             </ul>
-            <Link href={azo ? L('/kabinet') : joinHref} className="btn btn-primary m-join" prefetch={azo ? false : undefined}>
-              {azo ? 'Kabinetim' : 'A’zo bo‘lish'} <span className="ic"><Arrow /></span>
+            <Link href={joinHref} className="btn btn-primary m-join">
+              A’zo bo‘lish <span className="ic"><Arrow /></span>
             </Link>
           </nav>
         </header>

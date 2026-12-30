@@ -15,7 +15,6 @@ import type { ArizaQator, KabinetMalumot, Rang } from '@/lib/kabinet/malumot'
 import { telefonKorinish } from '@/lib/telefon'
 
 import { Chiq } from './Chiq'
-import { AzoBelgi } from './AzoBelgi'
 import { Belgi, type Bolim, BOLIMLAR, YUKLA } from './bolimlar'
 import { QrSahifa } from './QrSahifa'
 import { Sozlamalar } from './Sozlamalar'
@@ -281,7 +280,6 @@ export function Kabinet({ locale, b, m, yangi }: P) {
   const L = (h: string) => `/${locale}${h}`
   return (
     <div className="kbn-gr">
-      <AzoBelgi bor={!!m.amal.azo} />
       <nav className="kbn-nav" aria-label="Kabinet bo‘limlari">
         {BOLIMLAR.map((x) => (
           <Link key={x.v} href={L(`/kabinet${x.v ? `/${x.v}` : ''}`)} aria-current={x.v === b ? 'page' : undefined} scroll={false}>

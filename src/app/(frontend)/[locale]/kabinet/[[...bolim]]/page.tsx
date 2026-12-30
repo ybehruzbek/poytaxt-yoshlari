@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { AzoBelgi } from '@/components/kabinet/AzoBelgi'
 import { Kabinet } from '@/components/kabinet/Kabinet'
 import { Kirish } from '@/components/kabinet/Kirish'
 import { BOLIMLAR } from '@/components/kabinet/bolimlar'
@@ -32,7 +31,7 @@ export default async function KabinetRoute(props: { params: Promise<{ locale: Lo
         </div>
       </header>
       <section className="sec gv-sec">
-        <div className="wrap">{chat ? <Kabinet locale={locale} b={b.v} m={await kabinetMalumot(chat)} yangi={await yangiKirgan()} /> : <><AzoBelgi bor={false} /><Kirish locale={locale} /></>}</div>
+        <div className="wrap">{chat ? <Kabinet locale={locale} b={b.v} m={await kabinetMalumot(chat)} yangi={await yangiKirgan()} /> : <Kirish locale={locale} />}</div>
       </section>
     </div>
   )
