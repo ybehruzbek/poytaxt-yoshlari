@@ -11,7 +11,7 @@ import { azoByChat, elonOluvchilar, type Odam, odamByChat, yetakchiChati } from 
 import { azoYozdi, kabinetTugmasi, type Mavzu, type Mazmun, mavzuNomi, murojaatOch, oluvchi, sonlar, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
 import { ELON_MAX, ELON_TUGADI, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
 import { ijroJavobi, murojaatchiYozdi } from '@/lib/yetakchi/ijro'
-import type { LeaderThread, Officer, TgChat } from '@/payload-types'
+import type { LeaderThread, Officer, TgChat, TgMessage } from '@/payload-types'
 
 import { tg } from './api'
 import { yoriqnomaYubor } from './orin'
@@ -158,9 +158,9 @@ export async function yetakchimXabari(chat: TgChat, x: Kelgan): Promise<boolean>
       return t ? azoJavobi(chat, t, x) : !j
     }
     // Kengash yoki botning yozib qo‘yilgan xabariga javob: yetakchiga emas, Kengashga boradi
-    // yetakchining tahriridan keyin botning o‘z xabariga (masalan, yangi guvohnomaga) yozilgan javob esa yetakchiga boradi
+    // yetakchining tahriri bilan birga yuborilgan yangi guvohnomaga yozilgan javob esa yetakchiga boradi
     const bot = (await payload.find({ collection: 'tg-messages', where: { and: [{ key: { equals: x.javobga } }, { dir: { equals: 'out' } }] }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
-    if (bot && (bot.by || !rejimi(chat)?.startsWith('x:'))) {
+    if (bot && !(await tahrirFayli(chat, bot))) {
       if (chat.ytRejim) await rejimQoy(chat.id, null)
       return false
     }
@@ -206,6 +206,16 @@ export async function yetakchimXabari(chat: TgChat, x: Kelgan): Promise<boolean>
   const t = await yozishmaOch(j.y, j.a)
   if (!t) return false
   return azoJavobi(chat, t, x)
+}
+
+/** Shu fayl yetakchining oxirgi tahriri haqidagi xabar bilan birga ketganmi: botning boshqa xabarlariga javob yetakchiga bormaydi */
+async function tahrirFayli(chat: TgChat, bot: TgMessage): Promise<boolean> {
+  const r = rejimi(chat)
+  if (bot.by || !bot.fileName || !r?.startsWith('x:')) return false
+  const q = await (await drizzle()).execute(sql`SELECT 1 FROM "leader_messages" l JOIN "tg_messages" n ON n."key" = l."copy"
+    WHERE l."id" = (SELECT max("id") FROM "leader_messages" WHERE "thread_id" = ${Number(r.slice(2))} AND "dir"::text = 'tizim') AND n."chat_id" = ${chat.id}
+      AND ${bot.id} >= n."id" AND ${bot.createdAt}::timestamptz <= l."created_at"`)
+  return !!q.rows.length
 }
 
 async function azoJavobi(chat: TgChat, t: LeaderThread, x: Kelgan): Promise<boolean> {

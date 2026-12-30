@@ -9,6 +9,7 @@ import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
 import { botYoqilgan, tg, TgXato } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { xodimdami } from '@/lib/tgchat/savol'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { db, drizzle } from '@/lib/tgchat/yozish'
 import type { LeaderMessage, LeaderThread, Officer, TgChat } from '@/payload-types'
@@ -173,8 +174,8 @@ export async function javobYoli(y: Officer, chat: number): Promise<JavobYoli | n
     const t = a && (await yozishmaOch(y, a))
     if (!t || !(await oluvchi(t))) return null
     const c = await chatOl(chat)
-    // odam Kengashdan javob kutayotgan bo‘lsa, keyingi yozgani o‘sha savolining davomi bo‘lishi mumkin: yetakchiga faqat Reply bilan yoziladi
-    return { t, chat, gap: c?.kutAt ? 'Xato bo‘lsa, shu xabarga javob (Reply) yozing: uni yetakchingiz o‘qiydi.' : 'Xato bo‘lsa, javobingizni yozing: uni yetakchingiz o‘qiydi.' }
+    // Kengash xodimi bilan yozishayotgan odamning keyingi xabari o‘sha suhbatning davomi bo‘lishi mumkin: yetakchiga faqat Reply bilan yoziladi
+    return { t, chat, gap: !c || (await xodimdami(c)) ? 'Xato bo‘lsa, shu xabarga javob (Reply) yozing: uni yetakchingiz o‘qiydi.' : 'Xato bo‘lsa, javobingizni yozing: uni yetakchingiz o‘qiydi.' }
   } catch (e) {
     logError('yetakchi-tahrir-javobi', e)
     return null
@@ -191,7 +192,11 @@ export async function javobKut(yol: JavobYoli | null, tarix: string, matn: strin
     if (!nusxa) return
     const x = await yoz(yol.t, { dir: 'tizim', m: { text: tarix } })
     if (x) await (await db()).update({ collection: 'leader-messages', id: x.id, data: { copy: nusxa }, overrideAccess: true })
-    await d.execute(sql`UPDATE "tg_chats" SET "yt_rejim" = ${`x:${yol.t.id}`}, "yt_rejim_at" = now() WHERE "id" = ${yol.chat} AND "kut_at" IS NULL`)
+    const c = await chatOl(yol.chat)
+    // xabar ketayotganda xodim yozgan yoki odam boshqa suhbat ochgan bo‘lishi mumkin: ular buzilmaydi
+    if (!c || (await xodimdami(c))) return
+    await d.execute(sql`UPDATE "tg_chats" SET "yt_rejim" = ${`x:${yol.t.id}`}, "yt_rejim_at" = now() WHERE "id" = ${yol.chat} AND "kut_at" IS NULL
+      AND ("yt_rejim" IS NULL OR "yt_rejim" LIKE 'x:%' OR "yt_rejim_at" < now() - interval '30 minutes')`)
   } catch (e) {
     logError('yetakchi-tahrir-javobi', e)
   }

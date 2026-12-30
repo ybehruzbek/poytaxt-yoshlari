@@ -2,6 +2,7 @@ import 'server-only'
 
 import { sql } from '@payloadcms/db-postgres'
 
+import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { drizzle } from '@/lib/tgchat/yozish'
 import type { LeaderRequest, Officer } from '@/payload-types'
 
@@ -33,7 +34,7 @@ export function izohFarqi(izoh: string): TarixQator['farq'] {
   })
 }
 
-/** Shu tashkilotda yetakchi qilgan o‘zgarishlar. O‘zining ma’lumoti faqat o‘ziga ko‘rinadi: keyingi yetakchi avvalgisinikini ko‘rmaydi */
+/** Shu tashkilotda yetakchi qilgan o‘zgarishlar (boshqa tashkilotdan o‘tgan a’zoning avvalgi yetakchisi qilgani ko‘rinmaydi). O‘zining ma’lumoti faqat o‘ziga ko‘rinadi: keyingi yetakchi avvalgisinikini ko‘rmaydi */
 export async function tarix(y: Officer, tur: TarixTuri, betIn: number): Promise<{ l: TarixQator[]; bet: number; betlar: number; jami: number }> {
   const d = await drizzle()
   const hammasi = sql`(
@@ -41,7 +42,9 @@ export async function tarix(y: Officer, tur: TarixTuri, betIn: number): Promise<
       FROM "leader_requests" r LEFT JOIN "officers" o ON o."id" = r."leader_id" WHERE r."place" = ${y.place} AND (r."kind"::text IN ('koordinator', 'chiqarish') OR r."leader_id" = ${y.id})
     UNION ALL
     SELECT 'a' || j."id", 'azo', m."name", 'azo', regexp_replace(j."kim", '^Yetakchi: ', ''), j."created_at", 'bajarildi', NULL::jsonb, j."izoh"
-      FROM "xodim_jurnali" j JOIN "memberships" m ON m."id" = j."yozuv" WHERE j."tur"::text = 'memberships' AND j."amal" IN (${SHAXS_TUZATILDI}, ${MALUMOT_TUZATILDI}) AND m."place" = ${y.place}) t`
+      FROM "xodim_jurnali" j JOIN "memberships" m ON m."id" = j."yozuv" WHERE j."tur"::text = 'memberships' AND j."amal" IN (${SHAXS_TUZATILDI}, ${MALUMOT_TUZATILDI}) AND m."place" = ${y.place}
+        AND m."cert_no" IS NOT NULL AND m."cert_revoked_at" IS NULL AND (m."cert_valid_until" IS NULL OR m."cert_valid_until" >= ${bugunSana()})
+        AND EXISTS (SELECT 1 FROM "officers" l WHERE l."post" = 'yetakchi' AND l."place" = ${y.place} AND l."cert_no" IS NOT NULL AND j."kim" = 'Yetakchi: ' || l."name")) t`
   const shart = tur === 'hammasi' ? sql`true` : sql`t.tur = ${tur}`
   const jami = Number((await d.execute(sql`SELECT count(*) n FROM ${hammasi} WHERE ${shart}`)).rows[0]?.n ?? 0)
   const betlar = Math.max(1, Math.ceil(jami / BIR))
