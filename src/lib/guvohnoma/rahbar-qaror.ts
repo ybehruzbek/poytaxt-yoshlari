@@ -16,7 +16,7 @@ import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { yoriqnomaBer } from '@/lib/tgchat/orin'
 import { drizzle, type Tx } from '@/lib/tgchat/yozish'
-import { koordinatorligi, koordinatormi, odamQulfi } from '@/lib/yetakchi/bitta'
+import { koordinatorligi, koordinatormi, koordinatorQulfi } from '@/lib/yetakchi/bitta'
 import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
 
 /**
@@ -64,7 +64,7 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
     if (band) return { kim: band, bor: null, rows: [] }
     if (a && koordinatormi(a.post)) {
       const chat = typeof a.tgChat === 'number' ? a.tgChat : null
-      await odamQulfi(tx, chat, id)
+      await koordinatorQulfi(tx)
       const bor = await koordinatorligi({ chat, phone: a.phone, bundan: id }, 'amalda', { tx })
       if (bor) return { kim: null, bor, rows: [] }
     }

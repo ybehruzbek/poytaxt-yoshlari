@@ -10,7 +10,7 @@ import { yangiRahbarRaqam } from '@/lib/guvohnoma/raqam'
 import { db, drizzle, type Tx } from '@/lib/tgchat/yozish'
 import type { Officer } from '@/payload-types'
 
-import { koordinatorligi, koordinatormi } from './bitta'
+import { koordinatorligi, koordinatormi, koordinatorQulfi } from './bitta'
 
 /**
  * Yetakchi koordinatorning guvohnoma raqamidan boshqa hamma ma’lumotini o‘zi tahrirlaydi (foydalanuvchi qarori, 2026-12-30):
@@ -66,6 +66,7 @@ export async function koordinatorTuzat(o: Officer, t: Tuzatish): Promise<{ ok: t
       if (b.rows[0]) return { ok: false as const, xato: `Bu odamda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${b.rows[0].cert_no}.` }
     }
     if (turi && koordinatormi(n.post)) {
+      await koordinatorQulfi(tx)
       const b = await koordinatorligi({ chat: typeof o.tgChat === 'number' ? o.tgChat : null, phone: null, bundan: o.id }, 'amalda', { tx })
       if (b) return { ok: false as const, xato: `Bu odamda boshqa koordinator guvohnomasi ham bor: ${b.certNo}. Bir vaqtda bitta koordinatorlik mumkin.` }
     }

@@ -33,5 +33,8 @@ export async function koordinatorligi(k: Kim, tur: 'amalda' | 'kutmoqda', { tx, 
   return x ? { id: Number(x.id), name: String(x.name), post: String(x.post), unit: String(x.unit), place: String(x.place), certNo: x.cert_no ? String(x.cert_no) : null, ozi: !!x.ozi } : null
 }
 
-/** Bir odamning arizalari navbat bilan tasdiqlanadi: tekshiruv va band qilish orasiga ikkinchisi kirib qolmaydi */
-export const odamQulfi = (tx: Pick<Tx, 'execute'>, chat: number | null, id: number) => tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`koordinator:${chat ?? `ariza-${id}`}`}))`)
+/**
+ * Koordinatorlik beriladigan har bir yo‘l (tasdiqlash, tiklash, turini almashtirish) shu bitta qulfdan o‘tadi: tekshiruv va yozish orasiga
+ * shu odamning boshqa arizasi kirib qolmaydi. OTT qulfidan (officers:…) keyin olinadi.
+ */
+export const koordinatorQulfi = (tx: Pick<Tx, 'execute'>) => tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('koordinatorlik'))`)
