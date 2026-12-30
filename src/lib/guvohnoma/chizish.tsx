@@ -47,23 +47,25 @@ const shablon = (tur: string, d: string, Z = EKRAN, ru?: Ru) => path.join(ASOS, 
 let shriftlar: Promise<{ name: string; data: Buffer; weight: 600 | 700; style: 'normal' }[]> | null = null
 export const shrift = () =>
   (shriftlar ??= Promise.all(
-    (['SemiBold', 'Bold'] as const).map(async (n) => ({
-      name: 'Inter',
-      data: await readFile(path.join(ASOS, 'shrift', `Inter-${n}.ttf`)),
+    // InterRaqam — faqat “№” belgisi: asosiy fayl qisqartirilgan, unda bu belgi yo‘q va chizuvchi uni tashqi serverdan izlar edi
+    (['SemiBold', 'Bold'] as const).flatMap((n) => [['Inter', n], ['InterRaqam', n]] as const).map(async ([oila, n]) => ({
+      name: oila,
+      data: await readFile(path.join(ASOS, 'shrift', `${oila}-${n}.ttf`)),
       weight: n === 'Bold' ? (700 as const) : (600 as const),
       style: 'normal' as const,
     })),
   ))
 
 /** Shriftda yo‘q belgilar tashlab yuboriladi (aks holda chizuvchi ularni tashqi serverdan izlaydi) */
-export const toza = (s: string) => s.replace(/[^\u0020-\u007E\u00A0-\u024F\u02B9-\u02BF\u0400-\u04FF\u2010-\u2015\u2018-\u201D\u2026]/g, '').trim()
+export const toza = (s: string) => s.replace(/[^\u0020-\u007E\u00A0-\u024F\u02B9-\u02BF\u0400-\u04FF\u2010-\u2015\u2018-\u201D\u2026\u2116]/g, '').trim()
 const yangi = (s: string) => toza(toYangiAlifbo(s))
 const katta = (s: string) => yangi(s).toUpperCase()
 
 /** Bir qatorga sig‘diradigan harf o‘lchami (Inter bosh harflarining o‘rtacha kengligi bo‘yicha) */
 const sigdir = (matn: string, fs: number, eni: number) => Math.max(fs * 0.5, Math.min(fs, eni / Math.max(1, [...matn].length * 0.7)))
 
-function Qator({ Z, j, matn, eni, ong, qalin }: { Z: number; j: Joy; matn: string; eni?: number; ong?: boolean; qalin?: boolean }) {
+function Qator({ Z, j, matn: xom, eni, ong, qalin }: { Z: number; j: Joy; matn: string; eni?: number; ong?: boolean; qalin?: boolean }) {
+  const matn = toza(xom) // tarjima yoki kirillcha ism ham shriftda bor belgilardan iborat bo‘lsin
   const w = eni ?? j.w
   const st: CSSProperties = {
     position: 'absolute',
@@ -100,7 +102,11 @@ function Ism({ kr, tor, ...x }: { Z: number; j: Joy; matn: string; eni: number; 
   )
 }
 /** Yo‘nalish, fakultet va fuqarolik: lug‘atda ruschasi bo‘lsa, ruscha. Tashkilot nomi til/tashkilot.ts da: firma va brendlar o‘z holicha qoladi */
-const ruQiymat = (s: string, ru?: Ru) => (ru ? (tarjima(s) ?? s.split(', ').map((q) => tarjima(q) ?? yangi(q)).join(', ')) : yangi(s))
+const ruQiymat = (s: string, ru?: Ru) => (ru ? toza(tarjima(s) ?? s.split(', ').map((q) => tarjima(q) ?? yangi(q)).join(', ')) : yangi(s))
+const joyNomi = (s: string, ru?: Ru) => {
+  const t = ru ? tashkilotRu(s) : null
+  return t ? toza(t).replace(/ № /g, '\u00a0№\u00a0') : yangi(s)
+}
 
 /** Matn qatlami: shaffof PNG */
 async function qatlam(ich: ReactElement, Z: number): Promise<Buffer> {
@@ -109,7 +115,7 @@ async function qatlam(ich: ReactElement, Z: number): Promise<Buffer> {
 }
 
 const Varaq = ({ children }: { children: React.ReactNode }) => (
-  <div style={{ position: 'relative', display: 'flex', width: '100%', height: '100%', fontFamily: 'Inter', color: '#10243a' }}>{children}</div>
+  <div style={{ position: 'relative', display: 'flex', width: '100%', height: '100%', fontFamily: 'Inter, InterRaqam', color: '#10243a' }}>{children}</div>
 )
 
 const darajasi = (m: Membership): Daraja => (isDaraja(m.level) ? m.level : 'azo')
@@ -140,7 +146,7 @@ async function old(m: Membership, Z = EKRAN, ru?: Ru): Promise<Buffer> {
   const eniIsm = surat ? 226 : 400
   const fuq = FUQAROLIK.find((f) => f.v === m.citizenship) ?? FUQAROLIK[0]
   // “17-maktab” chiziqchada ikki qatorga bo‘linmasin (U+2011)
-  const tashkilot = ((ru && tashkilotRu(m.place)) || yangi(m.place)).replace(/(\d)-(?=\p{L})/gu, '$1\u2011')
+  const tashkilot = joyNomi(m.place, ru).replace(/(\d)-(?=\p{L})/gu, '$1\u2011')
   const n = [...tashkilot].length
   const tfs = n <= 90 ? j.tashkilot.fs : n <= 130 ? 16 : 13.5
   const matn = await qatlam(
@@ -191,7 +197,7 @@ async function rahbarOld(m: Officer, Z = EKRAN, ru?: Ru): Promise<Buffer> {
   // surat oq hoshiya (5 birlik) ichida turadi
   const jS = { ...j.surat, x: j.surat.x + 5, y: j.surat.y + 5, w: j.surat.w - 10, h: j.surat.h - 10 }
   const surat = await suratOqi(m.photo, jS, Z)
-  const tashkilot = ((ru && tashkilotRu(m.place)) || yangi(m.place))
+  const tashkilot = joyNomi(m.place, ru)
   const birlik = m.post === 'yetakchi' ? nuqtali(m.appointedAt) : ruQiymat(m.unit ?? '', ru)
   // uzun fakultet nomi maydonning o‘zida ikki qatorga tushadi
   const uzun = [...birlik].length > 20
