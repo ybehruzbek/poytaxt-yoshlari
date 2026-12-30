@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { type FormEvent, type ReactNode, useState, useTransition } from 'react'
 
-import { ismSora, koordinatorChiqar, koordinatorSaqla, sahifaSaqla, sahifaSora } from '@/app/(yetakchi)/amallar'
+import { arizaJoyiSaqla, ismSora, koordinatorChiqar, koordinatorSaqla, sahifaSaqla, sahifaSora } from '@/app/(yetakchi)/amallar'
 import { muallifQil } from '@/app/(yetakchi)/material-amallar'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { JINS } from '@/lib/shaxs'
@@ -112,17 +112,17 @@ export function IsmForma({ f, i, o, ott, ottlar }: { f: string; i: string; o: st
   )
 }
 
-export type KoordinatorT = { id: number; jins: string; saylangan: string; ism: string; familiya: string; ismi: string; otasi: string; tur: string; post: string; nom: string; yonalish: string; fakultet: string; kurs: string; talim: string; raqam: string; sana: string; surat: boolean; saytda: boolean; yoziladi: boolean; muallif: boolean; kutmoqda: string }
+export type KoordinatorT = { id: number; ott: string; jins: string; saylangan: string; ism: string; familiya: string; ismi: string; otasi: string; tur: string; post: string; nom: string; yonalish: string; fakultet: string; kurs: string; talim: string; raqam: string; sana: string; surat: boolean; saytda: boolean; yoziladi: boolean; muallif: boolean; kutmoqda: string }
 /** Fakultetni ro‘yxatdan tanlash (boshqa fakultetga biriktirish) yoki nomini tuzatib yozish */
 function Fakultet({ joriy, l }: { joriy: string; l: string[] }) {
-  const [yoz, setYoz] = useState(false)
+  const [yoz, setYoz] = useState(!joriy && !l.length)
   return (
     <div className="is-keng">
       <M t="Fakulteti">
         {yoz ? (
           <input name="fakultet" defaultValue={joriy} maxLength={60} required />
         ) : (
-          <select name="fakultet" defaultValue={joriy}>{[...new Set([joriy, ...l])].filter(Boolean).map((x) => <option key={x}>{x}</option>)}</select>
+          <select name="fakultet" defaultValue={joriy} required>{!joriy && <option value="">Tanlang</option>}{[...new Set([joriy, ...l])].filter(Boolean).map((x) => <option key={x}>{x}</option>)}</select>
         )}
       </M>
       <button type="button" className="yk-hav" onClick={() => setYoz(!yoz)}>{yoz ? 'Ro‘yxatdan tanlash' : 'Nomini tuzatish yoki yangisini yozish'}</button>
@@ -139,10 +139,54 @@ function Yonalish({ joriy, l }: { joriy: string; l: readonly string[] }) {
         {yoz ? (
           <input name="yonalish" defaultValue={joriy} maxLength={60} required />
         ) : (
-          <select name="yonalish" defaultValue={joriy}>{[...new Set([joriy, ...l])].map((x) => <option key={x}>{x}</option>)}</select>
+          <select name="yonalish" defaultValue={joriy} required>{!joriy && <option value="">Tanlang</option>}{[...new Set([joriy, ...l])].filter(Boolean).map((x) => <option key={x}>{x}</option>)}</select>
         )}
       </M>
       <button type="button" className="yk-hav" onClick={() => setYoz(!yoz)}>{yoz ? 'Ro‘yxatdan tanlash' : 'Nomini tuzatish yoki yangisini yozish'}</button>
+    </div>
+  )
+}
+
+export type JoyT = { post: string; ott: string; yonalish: string; fakultet: string }
+export type JoyRoyxat = { yonalishlar: readonly string[]; fakultetlar: string[] }
+/** Darajasi (universitet yoki fakultet), yo‘nalishi va fakulteti: tanlangan turga kerakli maydonlargina chiqadi */
+function Joy({ j, yonalishlar, fakultetlar }: { j: JoyT } & JoyRoyxat) {
+  const [post, setPost] = useState(j.post)
+  return (
+    <>
+      <div className="is-keng">
+        <M t="Darajasi va faoliyat turi" izoh={post === 'yonalish' ? 'Butun oliy ta’lim tashkiloti bo‘yicha shu yo‘nalishga mas’ul, yoshlar kengashi a’zosi.' : post === 'fakultet' ? 'Bitta fakultetdagi barcha ishlarga mas’ul.' : 'Faqat bitta fakultetda shu yo‘nalishga mas’ul.'}>
+          <select name="tur" value={post} onChange={(e) => setPost(e.target.value)}>
+            <option value="yonalish">{j.ott} darajasi: yo‘nalish koordinatori</option>
+            <option value="fakultet">Fakultet darajasi: bosh koordinator</option>
+            <option value="fakyonalish">Fakultet darajasi: yo‘nalish koordinatori</option>
+          </select>
+        </M>
+      </div>
+      {post !== 'fakultet' && <Yonalish joriy={j.yonalish} l={yonalishlar} />}
+      {post !== 'yonalish' && <Fakultet joriy={j.fakultet} l={fakultetlar} />}
+    </>
+  )
+}
+
+/** Guvohnoma berilmagan ariza: darajasini aniqlashtirish. Tasdiqlashdan oldin ham, Kengashga o‘tgandan keyin ham ochiq */
+export function ArizaJoyi({ id, j, l, ochildi }: { id: number; j: JoyT; l: JoyRoyxat; ochildi?: (x: boolean) => void }) {
+  const { pending, bajar, xabar } = useAmal()
+  const [o, ochiq] = useState(false)
+  const setO = (x: boolean) => (ochiq(x), ochildi?.(x))
+  return (
+    <div className="yk-joy">
+      {!o && <button type="button" className="yk-t is-oq is-kich" onClick={() => setO(true)}>Darajasini o‘zgartirish</button>}
+      {o && (
+        <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => arizaJoyiSaqla(id, fd), () => setO(false)))}>
+          <Joy j={j} {...l} />
+          <div className="is-keng yk-oxir">
+            <button type="submit" className="yk-t is-kich" disabled={pending}>{pending ? 'Saqlanmoqda…' : 'Saqlash'}</button>
+            <button type="button" className="yk-t is-oq is-kich" onClick={() => setO(false)}>Bekor qilish</button>
+          </div>
+        </form>
+      )}
+      {xabar}
     </div>
   )
 }
@@ -163,6 +207,7 @@ export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k:
           <small>{k.nom}{k.post !== 'yonalish' && k.fakultet ? `, ${k.fakultet}` : ''}</small>
           <h3>{k.ism}</h3>
           <p>{[k.kurs, k.talim].filter(Boolean).join(', ') || k.tur}</p>
+          <p>{k.post === 'yonalish' ? k.ott : 'Fakultet'} darajasi</p>
           <p>Guvohnoma: {k.raqam}</p>
           {!k.saytda && <p>Saytda ko‘rsatishga rozilik bermagan</p>}
           {k.muallif && <span className="yk-n yashil">Material tayyorlaydi</span>}
@@ -187,8 +232,7 @@ export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k:
           </M>
           <M t="Ta’lim yo‘nalishi"><input name="talim" defaultValue={k.talim} maxLength={100} /></M>
           <Ism f={k.familiya} i={k.ismi} o={k.otasi} />
-          {k.post !== 'fakultet' && <Yonalish joriy={k.yonalish} l={yonalishlar} />}
-          {k.post !== 'yonalish' && <Fakultet joriy={k.fakultet} l={fakultetlar} />}
+          <Joy j={{ post: k.post, ott: k.ott, yonalish: k.yonalish, fakultet: k.fakultet }} yonalishlar={yonalishlar} fakultetlar={fakultetlar} />
           <M t="Jinsi">
             <select name="jins" defaultValue={k.jins}>
               {!k.jins && <option value="">Ko‘rsatilmagan</option>}
@@ -197,7 +241,7 @@ export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k:
           </M>
           <M t="Saylangan sana" izoh="Amal qilish muddati shu sanadan qayta hisoblanadi."><input name="saylangan" type="date" defaultValue={k.saylangan} required /></M>
           <M t="Guvohnomadagi surat" izoh="O‘zgartirmasangiz, hozirgisi qoladi. Oq fonda, yuzi aniq ko‘ringan surat."><input name="surat" type="file" accept="image/jpeg,image/png,image/webp" /></M>
-          <p className="is-keng yk-izoh">Saqlansa, darhol kuchga kiradi. Guvohnomadagi ma’lumot o‘zgarsa, shu raqam ({k.raqam}) bilan yangi guvohnoma shakllanadi va koordinatorning Telegramiga o‘zi boradi.</p>
+          <p className="is-keng yk-izoh">Saqlansa, darhol kuchga kiradi. Guvohnomadagi ma’lumot o‘zgarsa, shu raqam ({k.raqam}) bilan yangi guvohnoma shakllanadi va koordinatorning Telegramiga o‘zi boradi. Faoliyat turi o‘zgarsa, guvohnoma raqami ham yangilanadi.</p>
           <div className="is-keng yk-oxir">
             <button type="submit" className="yk-t" disabled={pending}>{pending ? 'Saqlanmoqda…' : 'Saqlash'}</button>
             <button type="button" className="yk-t is-oq" onClick={() => setO('')}>Bekor qilish</button>

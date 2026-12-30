@@ -7,7 +7,7 @@ import { after } from 'next/server'
 import { APPEAL_FILE_TYPES } from '@/collections/Appeals'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { fakultetNomi, KURSLAR, talimTogri, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
-import { fakultetTogri } from '@/lib/guvohnoma/lavozim'
+import { type Lavozim, lavozim } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
@@ -26,6 +26,7 @@ import { ELON_MAX, ELON_TUGADI, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
 import { ijroKengashga, ijroNatija, ijroQaytar, ijroTop, ijroYozish } from '@/lib/yetakchi/ijro'
 import { IJRO_MATN, isNatija, NATIJA_MIN } from '@/lib/yetakchi/ijro-matn'
 import { type Farq, farqlar, sahifam, saytSaqla, saytTekshir } from '@/lib/yetakchi/malumot'
+import { type Joy, joyAlmashtir, joyTogri, ozgarishXabari, raqibMatni } from '@/lib/yetakchi/orin'
 import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
 import { jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
 import { GUVOHNOMADA, koordinatorTuzat } from '@/lib/yetakchi/tuzatish'
@@ -259,6 +260,16 @@ export async function ismSora(fd: FormData): Promise<R> {
 /* ---------- Koordinatorlar ---------- */
 
 const KURS = KURSLAR.flatMap((k) => k.l)
+const joyOl = (fd: FormData, eski: Lavozim): Joy => ({
+  post: (satr(fd.get('tur'), 20) || eski) as Lavozim,
+  direction: yonalishNomi(toJoriyAlifbo(bir(satr(fd.get('yonalish'), 60)))),
+  faculty: fakultetNomi(toJoriyAlifbo(satr(fd.get('fakultet'), 60))),
+})
+/** Guvohnoma berilgunga qadar: arizaning darajasi, yo‘nalishi va fakulteti */
+export async function arizaJoyiSaqla(id: number, fd: FormData): Promise<R> {
+  return amal('yetakchi-tahrir', (y) => joyAlmashtir(y, id, joyOl(fd, 'yonalish'), after))
+}
+
 /** Guvohnoma raqamidan boshqa hammasini yetakchi o‘zi tahrirlaydi, darhol kuchga kiradi. Guvohnomada yozilgani o‘zgarsa, shu raqam bilan yangisi egasiga yuboriladi */
 export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
   return amal('yetakchi-tahrir', async (y) => {
@@ -271,10 +282,12 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
     const major = toJoriyAlifbo(bir(satr(fd.get('talim'), 100)))
     if (course && !KURS.includes(course)) return xato('Kursni ro‘yxatdan tanlang.', 'kurs')
     if (major && !talimTogri(major)) return xato('Ta’lim yo‘nalishini lotin harflarida yozing.', 'talim')
-    const direction = o.post === 'fakultet' ? '' : yonalishNomi(toJoriyAlifbo(bir(satr(fd.get('yonalish'), 60))))
-    const faculty = o.post === 'yonalish' ? '' : fakultetNomi(toJoriyAlifbo(satr(fd.get('fakultet'), 60)))
-    if (o.post !== 'fakultet' && direction !== o.direction && !fakultetTogri(direction)) return xato('Yo‘nalish nomini lotin yozuvida, nuqta va havolasiz kiriting.', 'yonalish')
-    if (o.post !== 'yonalish' && !fakultetTogri(faculty)) return xato('Fakultet nomini to‘g‘ri yozing.', 'fakultet')
+    const xom = joyOl(fd, o.post)
+    // eski yozuvdagi yo‘nalish nomi o‘zgartirilmagan bo‘lsa, qayta tekshirilmaydi
+    const eskicha = xom.post === o.post && o.post === 'yonalish' && xom.direction === (o.direction ?? '')
+    const joy = eskicha ? { j: { ...xom, faculty: '' } } : joyTogri(xom)
+    if ('xato' in joy) return xato(joy.xato, joy.k)
+    const { post, direction, faculty } = joy.j
 
     const sana = satr(fd.get('saylangan'), 10)
     if (!sanaTogri(sana) || sana > bugunSana()) return xato('Saylangan sanani to‘g‘ri kiriting.', 'saylangan')
@@ -289,8 +302,7 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
       ['patronymic', 'Otasining ismi', o.patronymic, i.ota],
       ['course', 'Kursi', o.course, course],
       ['major', 'Ta’lim yo‘nalishi', o.major, major],
-      ...(o.post !== 'fakultet' ? ([['direction', 'Yo‘nalishi', o.direction, direction]] as Q[]) : []),
-      ...(o.post !== 'yonalish' ? ([['faculty', 'Fakulteti', o.faculty, faculty]] as Q[]) : []),
+      ...([['direction', 'Yo‘nalishi', o.direction, direction], ['faculty', 'Fakulteti', o.faculty, faculty]] as Q[]),
       ['appointedAt', 'Saylangan sana', o.appointedAt, sana],
       ['certValidUntil', 'Amal qilish muddati', o.certValidUntil, muddat],
     ])
@@ -303,32 +315,27 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
       photo = (await payload.create({ collection: 'membership-photos', data: {}, file: { data: r.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: r.surat.length }, overrideAccess: true })).id
     }
     const jinsi = isJins(jins) && jins !== o.gender ? jins : null
-    if (!l.length && !photo && !jinsi) return xato('Hech narsa o‘zgarmadi.')
-    const r = await koordinatorTuzat(o, { ...Object.fromEntries(l.map((d) => [d.k, d.yangi])), ...(jinsi && { gender: jinsi }), ...(photo && { photo }) })
+    const turi = post !== o.post
+    if (!l.length && !photo && !jinsi && !turi) return xato('Hech narsa o‘zgarmadi.')
+    const r = await koordinatorTuzat(o, { ...Object.fromEntries(l.map((d) => [d.k, d.yangi])), ...(jinsi && { gender: jinsi }), ...(turi && { post }), ...(photo && { photo }) })
     if (!r.ok) {
       if (photo) await payload.delete({ collection: 'membership-photos', id: photo, overrideAccess: true }).catch(() => null)
-      return r.band ? xato(`Bu o‘rinda koordinator bor: ${r.band}. Avval uning yo‘nalishi yoki fakultetini o‘zgartiring yoki tarkibdan chiqaring.`) : xato('Koordinator ma’lumoti shu orada o‘zgardi. Sahifani yangilang.')
+      return r.xato ? xato(r.xato) : r.band ? xato(`Bu o‘rinda koordinator bor: ${raqibMatni(r.band)}. Avval uning darajasi, yo‘nalishi yoki fakultetini o‘zgartiring yoki tarkibdan chiqaring.`) : xato('Koordinator ma’lumoti shu orada o‘zgardi. Sahifani yangilang.')
     }
     // jurnalda eski qiymatlar va almashtirilgan surat qoladi: Kengash kim nimani o‘zgartirganini ko‘radi
     const yozuv: Farq[] = [
+      ...(turi ? [{ k: 'post', t: 'Faoliyat turi', eski: lavozim(o.post).t as string, yangi: lavozim(post).t as string }] : []),
       ...l.map((d) => (d.k === 'appointedAt' || d.k === 'certValidUntil' ? { ...d, eski: nuqtali(d.eski), yangi: nuqtali(d.yangi) } : d)),
       ...(jinsi ? [{ k: 'gender', t: 'Jinsi', eski: jinsNomi(o.gender), yangi: jinsNomi(jinsi) }] : []),
       ...(photo ? [{ k: 'photo', t: 'Guvohnomadagi surat', eski: '', yangi: 'Yangi surat qo‘yildi' }] : []),
     ]
-    await jurnal(y, o, 'koordinator', yozuv, photo && typeof o.photo === 'number' ? o.photo : undefined)
+    await jurnal(y, o, 'koordinator', [...yozuv, ...(turi ? [{ k: 'certNo', t: 'Guvohnoma raqami', eski: o.certNo!, yangi: r.raqam }] : [])], photo && typeof o.photo === 'number' ? o.photo : undefined)
     revalidatePath(KENGASH, 'page')
     const guvohnoma = yozuv.some((d) => GUVOHNOMADA.includes(d.k))
     // odam o‘zi haqidagi ma’lumot kim tomonidan o‘zgartirilganini biladi; guvohnomadagi ma’lumot o‘zgarsa, shu raqam bilan yangisi yuboriladi
-    if (typeof o.tgChat === 'number') {
-      const chat = o.tgChat
-      const matn = `Yoshlar yetakchingiz ${y.name} Siz haqingizdagi ma’lumotni yangiladi:\n${yozuv.map((d) => `${d.t}: ${d.yangi || 'olib tashlandi'}`).join('\n')}`
-      after(async () => {
-        if (!guvohnoma) return xabarBer(chat, `${matn}\n\nXato bo‘lsa, shu yerga yozing.`)
-        await guvohnomaOchir(chat, o.certNo!, 'yangilandi')
-        await guvohnomaYubor(o.id, `${matn}\n\nYangilangan guvohnomangiz shu yerda, raqami o‘zgarmadi. Xato bo‘lsa, shu yerga yozing.`, 'rahbar')
-      })
-    }
-    return { ok: true, message: !guvohnoma ? 'Saqlandi.' : typeof o.tgChat === 'number' ? 'Saqlandi. Yangilangan guvohnoma koordinatorning Telegramiga yuborildi.' : 'Saqlandi, guvohnoma yangilandi. Koordinatorning Telegrami ulanmagan, unga xabar bormadi.' }
+    after(() => ozgarishXabari(y, o, yozuv, guvohnoma, r.raqam))
+    const yangiRaqam = turi ? ` Yangi raqami: ${r.raqam}.` : ''
+    return { ok: true, message: !guvohnoma ? 'Saqlandi.' : typeof o.tgChat === 'number' ? `Saqlandi. Yangilangan guvohnoma koordinatorning Telegramiga yuborildi.${yangiRaqam}` : `Saqlandi, guvohnoma yangilandi.${yangiRaqam} Koordinatorning Telegrami ulanmagan, unga xabar bormadi.` }
   })
 }
 

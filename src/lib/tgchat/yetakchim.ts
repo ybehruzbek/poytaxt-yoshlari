@@ -14,6 +14,7 @@ import { ijroJavobi, murojaatchiYozdi } from '@/lib/yetakchi/ijro'
 import type { LeaderThread, Membership, Officer, TgChat } from '@/payload-types'
 
 import { tg } from './api'
+import { yoriqnomaYubor } from './orin'
 import { xodimTop } from './panel'
 import { db, drizzle } from './yozish'
 
@@ -45,6 +46,7 @@ async function yetakchiMenyu(chat: TgChat, y: Officer): Promise<void> {
     { text: 'Hamma a’zoga xabar yuborish', callback_data: 'y:e' },
     kabinetTugmasi('A’zolar', `${SITE}/uz/yetakchi/azolar`),
     kabinetTugmasi('Murojaatlar', `${SITE}/uz/yetakchi/murojaatlar`),
+    { text: 'Yo‘riqnoma', callback_data: 'y:yoriq' },
   ])
 }
 /** Yozish maydoni yonidagi doimiy tugma. Panelga bog‘langan xodimda “Panel” tugmasi turadi, u almashtirilmaydi */
@@ -92,6 +94,7 @@ export async function yetakchimTugma(chat: TgChat, data: string): Promise<void> 
     await rejimQoy(chat.id, null)
     return void (await ayt(chat, 'Suhbat yakunlandi. Yetakchingizga yana yozish uchun /yetakchim buyrug‘ini yuboring. Shu yerga yozganlaringizga endi Kengash xodimlari javob beradi.'))
   }
+  if (data === 'y:yoriq') return (await yetakchiByChat(chat.id)) ? yoriqnomaYubor(chat.id) : undefined
   const elon = /^y:elon:(ha|yoq)$/.exec(data)
   if (elon) {
     await (await db()).update({ collection: 'tg-chats', id: chat.id, data: { ytElonYoq: elon[1] === 'yoq' }, overrideAccess: true })

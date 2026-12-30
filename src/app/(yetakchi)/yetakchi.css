@@ -1175,3 +1175,29 @@
   font: inherit;
   font-size: 16px;
 }
+
+/* koordinator arizasi: darajasini aniqlashtirish va band o‘rin izohi */
+.yk-joy .yk-f {
+  margin: 0;
+}
+.yk-joy .yk-hav {
+  margin-top: 6px;
+  text-align: left;
+}
+.kb-past {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+}
+.kb-band,
+.yk-l li .yk-band {
+  margin: 0;
+  color: #a12b1c;
+  white-space: normal;
+}
+.yk-l li:has(> .yk-joy) {
+  flex-wrap: wrap;
+}
+.yk-l li > .yk-joy {
+  flex: 1 1 100%;
+}

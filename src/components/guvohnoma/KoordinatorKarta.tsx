@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 export type KoordinatorMalumot = { tur: string; belgi: 'yonalish' | 'bosh' | 'fakultet'; asosiy: string; fakultet: string; name: string }
 
 /** Koordinatorning turi (belgi), yo‘nalishi yoki fakulteti (sarlavha) va ismi — bir qarashda ajralib turadi */
-export function KoordinatorKarta({ a, surat, malumot = [], children }: { a: KoordinatorMalumot; surat?: string; malumot?: (readonly [string, string])[]; children?: ReactNode }) {
+export function KoordinatorKarta({ a, surat, malumot = [], pastki, children }: { a: KoordinatorMalumot; pastki?: ReactNode; surat?: string; malumot?: (readonly [string, string])[]; children?: ReactNode }) {
   return (
     <article className="kb-k">
       {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy surat, umumiy rasm keshiga tushmasin */}
@@ -25,6 +25,7 @@ export function KoordinatorKarta({ a, surat, malumot = [], children }: { a: Koor
         </dl>
       </div>
       {children && <div className="kb-amal">{children}</div>}
+      {pastki && <div className="kb-past">{pastki}</div>}
     </article>
   )
 }

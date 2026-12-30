@@ -2,11 +2,12 @@ import type { Metadata } from 'next'
 
 import { Koordinatorlar } from '@/components/guvohnoma/Koordinatorlar'
 import { Bosh } from '@/components/yetakchi/Qism'
-import { KoordinatorTahrir, Nusxa } from '@/components/yetakchi/Tahrir'
+import { ArizaJoyi, KoordinatorTahrir, Nusxa } from '@/components/yetakchi/Tahrir'
 import { KURSLAR, YONALISHLAR } from '@/lib/guvohnoma/kengash-nomi'
 import { koribChiqilganlar, kutayotganlar } from '@/lib/guvohnoma/rahbar'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { SITE } from '@/lib/seo'
+import { bandlar } from '@/lib/yetakchi/orin'
 import { koordinatorlarim } from '@/lib/yetakchi/sorov'
 import { ottFakultetlari } from '@/lib/yetakchi/tuzatish'
 
@@ -17,7 +18,8 @@ export const metadata: Metadata = { title: 'Koordinatorlar' }
 export default async function KoordinatorlarSahifa() {
   const y = await sessiyaYetakchisi()
   if (!y) return null
-  const [yangi, tarkib, korilgan, fakultetlar] = await Promise.all([kutayotganlar(y.place), koordinatorlarim(y), koribChiqilganlar(y.place), ottFakultetlari(y.place)])
+  const [yangi, tarkib, korilgan, fakultetlar, band] = await Promise.all([kutayotganlar(y.place), koordinatorlarim(y), koribChiqilganlar(y.place), ottFakultetlari(y.place), bandlar(y.place)])
+  const royxat = { yonalishlar: YONALISHLAR, fakultetlar }
   const boshqa = korilgan.filter((x) => !x.yaxshi)
   return (
     <>
@@ -27,7 +29,7 @@ export default async function KoordinatorlarSahifa() {
       {yangi.length > 0 && (
         <section className="yk-qism">
           <h2>Yangi arizalar</h2>
-          <Koordinatorlar arizalar={yangi} />
+          <Koordinatorlar arizalar={yangi.map((a) => ({ ...a, band: band({ id: a.id, post: a.joy.post, unit: a.birlik }) }))} royxat={royxat} />
         </section>
       )}
       <section className="yk-qism">
@@ -41,7 +43,20 @@ export default async function KoordinatorlarSahifa() {
       {boshqa.length > 0 && (
         <section className="yk-k">
           <h2>Kengashdagi va yakunlangan arizalar</h2>
-          <ul className="yk-l">{boshqa.map((x) => <li key={x.id}><div><b>{x.name}</b><span>{x.tur}{x.asosiy ? `: ${x.asosiy}` : ''}</span></div><span className="yk-n">{x.holat}</span></li>)}</ul>
+          <ul className="yk-l">{boshqa.map((x) => {
+            const b = x.ozgaradi ? band({ id: x.id, post: x.joy.post, unit: x.birlik }) : null
+            return (
+              <li key={x.id}>
+                <div>
+                  <b>{x.name}</b>
+                  <span>{x.tur}{x.asosiy ? `: ${x.asosiy}` : ''}{x.fakultet ? `, ${x.fakultet}` : ''}</span>
+                  {b && <span className="yk-band">Bu o‘ringa boshqa koordinator ham tasdiqlangan: {b}. Birining darajasi yoki fakultetini o‘zgartiring.</span>}
+                </div>
+                <span className={b ? 'yk-n qizil' : 'yk-n'}>{b ? 'Aniqlik kerak' : x.holat}</span>
+                {x.ozgaradi && <ArizaJoyi id={x.id} j={x.joy} l={royxat} />}
+              </li>
+            )
+          })}</ul>
         </section>
       )}
     </>

@@ -17,6 +17,7 @@ import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
+import { arizaTasdiqla } from '@/lib/yetakchi/orin'
 import { isJins } from '@/lib/shaxs'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
@@ -176,11 +177,12 @@ export async function koordinatorJavob(id: number, ha: boolean, sababIn = ''): P
   try {
     const y = await sessiyaYetakchisi()
     if (!y) return { ok: false, message: 'Kabinetga qayta kiring: bu amal faqat amaldagi yoshlar yetakchisiga ruxsat etilgan.' }
+    if (ha) return await arizaTasdiqla(y, id)
     // bitta amal: shu payt administrator qaror qilib ulgurgan bo‘lsa, uning qarori o‘zgarmaydi
-    const r = await (await drizzle()).execute(sql`UPDATE "officers" SET "status" = 'yangi', "leader_review" = ${ha ? 'ha' : 'yoq'}::"enum_officers_leader_review", "leader_note" = ${sabab || null}, "leader_review_at" = now(), "updated_at" = now()
+    const r = await (await drizzle()).execute(sql`UPDATE "officers" SET "status" = 'yangi', "leader_review" = 'yoq', "leader_note" = ${sabab || null}, "leader_review_at" = now(), "updated_at" = now()
       WHERE "id" = ${id} AND "status" = 'tavsiya' AND "place" = ${y.place} AND "post" IN ('fakultet', 'yonalish', 'fakyonalish') AND "cert_no" IS NULL RETURNING "id"`)
     if (!r.rows.length) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
-    return { ok: true, message: ha ? 'Ariza tasdiqlandi va Kengashga yuborildi.' : 'Ariza bo‘yicha rad javobingiz Kengashga yuborildi.' }
+    return { ok: true, message: 'Ariza bo‘yicha rad javobingiz Kengashga yuborildi.' }
   } catch (err) {
     logError('yetakchi-javob', err)
     return { ok: false, message: 'Amalni bajarib bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }

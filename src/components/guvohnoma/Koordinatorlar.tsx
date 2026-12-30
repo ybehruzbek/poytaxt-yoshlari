@@ -4,18 +4,20 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import { koordinatorJavob } from '@/app/(frontend)/actions/officer'
+import { ArizaJoyi, type JoyRoyxat, type JoyT } from '@/components/yetakchi/Tahrir'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 import { KoordinatorKarta, type KoordinatorMalumot } from './KoordinatorKarta'
 
-type Ariza = KoordinatorMalumot & { id: number; kurs: string; talim: string; telefon: string; sana: string; surat: boolean }
+type Ariza = KoordinatorMalumot & { id: number; kurs: string; talim: string; telefon: string; sana: string; surat: boolean; joy: JoyT; band?: string | null }
 
 /** Yetakchi o‘z tashkilotidagi koordinatorlarning arizasini tasdiqlaydi yoki rad etadi */
-export function Koordinatorlar({ arizalar }: { arizalar: Ariza[] }) {
+export function Koordinatorlar({ arizalar, royxat }: { arizalar: Ariza[]; royxat: JoyRoyxat }) {
   const router = useRouter()
   const [xabar, setXabar] = useState<{ t: string; ok: boolean } | null>(null)
   const [rad, setRad] = useState<number | null>(null)
   const [band, setBand] = useState<number | null>(null)
+  const [tahrir, setTahrir] = useState<number | null>(null)
   const [pending, start] = useTransition()
   const [sabab, setSabab] = useState('')
   const javob = (id: number, ha: boolean) => {
@@ -44,13 +46,21 @@ export function Koordinatorlar({ arizalar }: { arizalar: Ariza[] }) {
               a={a}
               surat={a.surat ? `/api/kabinet/koordinator/${a.id}` : undefined}
               malumot={[
+                ['Darajasi', a.joy.post === 'yonalish' ? `${a.joy.ott} yoshlar kengashi` : 'Faqat shu fakultet'],
                 ['Kursi', a.kurs],
                 ['Ta’lim yo‘nalishi', a.talim],
                 ['Saylangan sana', a.sana],
                 ['Telefon', a.telefon],
               ]}
+              pastki={
+                <>
+                  {a.band && <p className="kb-band">Bu o‘rinda koordinator bor: {a.band}. Arizachi fakultet darajasida bo‘lsa, darajasini o‘zgartiring, bu o‘ringa belgilanmagan bo‘lsa, arizani rad eting.</p>}
+                  <ArizaJoyi id={a.id} j={a.joy} l={royxat} ochildi={(x) => setTahrir(x ? a.id : null)} />
+                </>
+              }
             >
-              {rad === a.id ? (
+              {/* daraja saqlanmasdan ariza eski holicha tasdiqlanib ketmasin */}
+              {tahrir === a.id ? null : rad === a.id ? (
                 <>
                   <label>
                     Rad etish sababi (Kengash ko‘radi)

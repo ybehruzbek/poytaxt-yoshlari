@@ -8,7 +8,7 @@ import { telefonKorinish } from '@/lib/telefon'
 import type { Officer } from '@/payload-types'
 
 import { guvohnomaHolati } from './daraja'
-import { talimNomi } from './kengash-nomi'
+import { ottTuri, talimNomi } from './kengash-nomi'
 import { lavozim, YETAKCHI_KORADI } from './lavozim'
 import { bugunSana, nuqtali } from './muddat'
 
@@ -40,6 +40,8 @@ const koordinator = (d: Officer) => ({
   belgi: d.post === 'yonalish' ? ('yonalish' as const) : d.post === 'fakultet' ? ('bosh' as const) : ('fakultet' as const),
   asosiy: (d.post === 'fakultet' ? d.faculty : d.direction) || d.unit || '',
   fakultet: d.post === 'fakyonalish' ? (d.faculty ?? '') : '',
+  birlik: d.unit ?? '',
+  joy: { post: d.post as string, ott: ottTuri(d.place) as string, yonalish: d.direction ?? '', fakultet: d.faculty ?? '' },
 })
 
 /** Yetakchi javobini kutayotgan koordinatorlar */
@@ -85,7 +87,7 @@ export async function koribChiqilganlar(place: string) {
   return r.docs.map((d) => {
     const h = d.certNo ? guvohnomaHolati(d, bugunSana()) : null
     const holat = d.status === 'rad' ? 'Rad etilgan' : h === 'haqiqiy' ? 'Guvohnoma berilgan' : h === 'bekor' ? 'Guvohnoma bekor qilingan' : h ? 'Guvohnoma muddati tugagan' : d.leaderReview === 'yoq' ? 'Siz rad etgansiz, Kengash ko‘rib chiqmoqda' : 'Kengash ko‘rib chiqmoqda'
-    return { ...koordinator(d), holat, yaxshi: h === 'haqiqiy', kengashda: d.status === 'yangi' }
+    return { ...koordinator(d), holat, yaxshi: h === 'haqiqiy', kengashda: d.status === 'yangi', ozgaradi: d.status === 'yangi' && d.leaderReview === 'ha' && !d.certNo }
   })
 }
 

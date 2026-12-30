@@ -14,7 +14,9 @@ import { logError } from '@/lib/log-error'
 import { yetakchiEmasXabari } from '@/lib/tgchat/faoliyat'
 import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+import { yoriqnomaBer } from '@/lib/tgchat/orin'
 import { drizzle, type Tx } from '@/lib/tgchat/yozish'
+import { bandTosigi } from '@/lib/yetakchi/orin'
 import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
 
 /**
@@ -49,7 +51,7 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
   const payload = await getPayloadClient()
   const db = await drizzle()
   const a = await payload.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })
-  const tosiq = a && !a.certNo ? tasdiqTosigi(a) : null
+  const tosiq = a && !a.certNo ? (tasdiqTosigi(a) ?? (await bandTosigi(a))) : null
   if (tosiq) return { ok: false, message: tosiq }
   if (typeof a?.tgChat === 'number') {
     const bor = (await payload.find({ collection: 'officers', where: { and: [{ id: { not_equals: id } }, { tgChat: { equals: a.tgChat } }, { post: { equals: a.post } }, { status: { equals: 'qabul' } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs.find((o) => o.certNo && guvohnomaHolati(o, bugun) === 'haqiqiy')
@@ -79,7 +81,10 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
     fon(async () => {
       await guvohnomaYubor(id, `Arizangiz tasdiqlandi. ${lavozim(o.post).bosh} tayyor.`, 'rahbar')
       // yetakchiga kabinet logini va paroli o‘zi yaratiladi va faqat uning Telegramiga boradi
-      if (o.post === 'yetakchi' && typeof o.tgChat === 'number') await kabinetBer(id).catch((e) => logError('kabinet-parol', e))
+      if (o.post === 'yetakchi' && typeof o.tgChat === 'number') {
+        await kabinetBer(id).catch((e) => logError('kabinet-parol', e))
+        await yoriqnomaBer(id, o.tgChat).catch((e) => logError('yoriqnoma', e))
+      }
       // undan oldin berilgan koordinatorlik arizalari ham uning kabinetiga tushadi
       if (o.post === 'yetakchi') await arizalarniOtkaz().catch((e) => logError('ariza-otkazish', e))
     })

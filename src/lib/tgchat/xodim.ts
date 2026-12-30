@@ -414,6 +414,14 @@ export function xodimTaymeri(): void {
       logError('telegram-kutayotganlar', e)
     }
     try {
+      const { orinXabarlari, yoriqnomaTarqat } = await import('./orin')
+      const soat = tk(Date.now()).getUTCHours()
+      await orinXabarlari(soat)
+      await yoriqnomaTarqat(soat)
+    } catch (e) {
+      logError('telegram-orin', e)
+    }
+    try {
       await elonDavom()
     } catch (e) {
       logError('yetakchi-elon', e)

@@ -20,6 +20,7 @@ import { getOtts } from '@/lib/cms/biz'
 import { isBand, isJins, jinsNomi } from '@/lib/shaxs'
 import { qidiruvMatni, telefonKorinish } from '@/lib/telefon'
 import { type IjroBlokM, ijroMalumoti } from './ijro'
+import { bandTosigi } from '@/lib/yetakchi/orin'
 import type { Achievement, Appeal, AppealFile, LevelRequest, TgChat, Membership, MembershipPhoto, Officer, TextError, Volunteer } from '@/payload-types'
 
 import { getPayloadClient } from './auth'
@@ -363,7 +364,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         tekshiruv: `/uz/tekshiruv/${o.certCode}`,
         surat: o.photo && typeof o.photo === 'object' ? ((o.photo as MembershipPhoto).url ?? null) : null,
         sahifaSurati: o.pagePhoto && typeof o.pagePhoto === 'object' ? (o.pagePhoto.url ?? null) : null,
-        tosiq: o.certNo ? null : tasdiqTosigi(o),
+        tosiq: o.certNo ? null : (tasdiqTosigi(o) ?? (await bandTosigi(o))),
         yetakchi: o.post === 'yetakchi',
         qisqa: [
           { t: 'Oliy ta’lim tashkiloti', v: o.place },
