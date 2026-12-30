@@ -200,11 +200,12 @@ export function Alifbo() {
     }
     void qoy()
     // bot tugmasidagi ?til=ru bir marta qo‘llanadi: keyin tanlangan til sahifa yangilanganda eskisiga qaytmasin
-    const u = new URL(location.href)
-    if (ruZona && u.searchParams.has('til')) {
-      u.searchParams.delete('til')
-      window.history.replaceState(window.history.state, '', u)
-    }
+    if (ruZona && new URL(location.href).searchParams.has('til'))
+      setTimeout(() => {
+        const u = new URL(location.href)
+        u.searchParams.delete('til')
+        window.history.replaceState(null, '', u) // null: Next.js o‘z manzilini ham yangilaydi, aks holda eskisini qaytarib qo‘yadi
+      })
 
     window.addEventListener(ALIFBO_EVENT, qoy)
     window.addEventListener(TIL_EVENT, qoy)
