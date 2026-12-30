@@ -12,6 +12,7 @@ import { setInboxStatus } from '@/lib/boshqaruv/inbox-actions'
 import { APPEAL_TYPE } from '@/lib/boshqaruv/inbox-config'
 import { radEt, tasdiqla } from '@/lib/boshqaruv/officer-actions'
 import { javobShartEmas, javobYubor } from '@/lib/boshqaruv/suhbat-actions'
+import { arizaJoyi } from '@/lib/boshqaruv/tahrir-actions'
 import { takrorQaror } from '@/lib/boshqaruv/takror-actions'
 import { kunOldin, sanaVaqt } from '@/lib/boshqaruv/vaqt'
 import { sorovRad, sorovTasdiq } from '@/lib/boshqaruv/yetakchi-sorov-actions'
@@ -20,8 +21,10 @@ import { darajaNomi, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
 import { lavozim, tasdiqTosigi } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
-import { TUZATISH } from '@/lib/guvohnoma/takror'
+import { oxshashOttlar } from '@/lib/joy-nomi'
+import { JOYI_TOGRI, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
 import { telefonKorinish } from '@/lib/telefon'
 import { isNatija, NATIJA } from '@/lib/yetakchi/ijro-matn'
 import type { MembershipPhoto, User } from '@/payload-types'
@@ -153,6 +156,11 @@ const tahrirlash: StolBolimi = {
     const tg = (x: typeof a) => (x.tgChat && typeof x.tgChat === 'object' ? x.tgChat : null)
     const hisob = (x: typeof a) => [telefonKorinish(x.phone), tg(x)?.username ? `@${tg(x)!.username}` : (tg(x)?.name ?? 'Telegrami yo‘q')].filter(Boolean).join(', ')
     // guvohnoma boshqa Telegram hisobiga o‘tadigan qaror botda qabul qilinmaydi: ikki yozuv suratlari bilan panelda solishtiriladi
+    // o‘qish joyi ro‘yxatda yo‘q: o‘xshash OTT bir bosishda qo‘yiladi, boshqasi panelda tanlanadi
+    const hammasi = (await ottlarRoyxati()).flatMap((h) => h.ott)
+    const joysiz = !e && !tuzatish && a.band === 'talaba' && !hammasi.includes(a.place)
+    const takliflar = joysiz ? oxshashOttlar(a.place, hammasi) : []
+    const xorijiy = joysiz && /^\+(?!998)/.test(a.phone)
     const boshqaHisob = !!e && tg(a)?.id !== tg(e)?.id
     return {
       nom: a.name,
@@ -161,7 +169,10 @@ const tahrirlash: StolBolimi = {
         X(a.place ?? ''),
         q('Tug‘ilgan sanasi', nuqtali(a.birthDate)),
         '',
-        a.checkReason ? X(qisqart(a.checkReason, 400)) : false,
+        a.checkReason ? X(qisqart(a.checkReason === ROYXATSIZ && !joysiz ? JOYI_TOGRI : a.checkReason, 400)) : false,
+        takliflar.length > 0 && `Ro‘yxatdagi o‘xshashi: <b>${X(takliflar.join('; '))}</b>`,
+        joysiz && !takliflar.length && 'O‘xshash nom topilmadi: o‘qish joyini panelda ro‘yxatdan tanlang.',
+        xorijiy && 'Telefon raqami xorijiy: arizachi haqiqatan chet elda o‘qiyotgan bo‘lishi mumkin.',
         a.note ? X(qisqart(a.note, 400)) : false,
         q('Ariza bergan hisob', hisob(a)),
         ...(e ? ['', q('Amaldagi guvohnoma', [e.name, e.certNo].filter(Boolean).join(', ')), q('Uning hisobi', hisob(e)), ...farqMatni(ozgarishlar(e, a))] : []),
@@ -174,16 +185,25 @@ const tahrirlash: StolBolimi = {
         ? [...(boshqaHisob ? [] : [{ k: 'osha', t: 'Tasdiqlash' }]), { k: 'rad1', t: 'Rad etish', sora: 'So‘rov rad etilsinmi? Guvohnoma o‘zgarmaydi, a’zoga xabar boradi.' }]
         : [
             ...(e && !boshqaHisob ? [{ k: 'osha', t: 'O‘sha odam', sora: 'Bu o‘sha odam: eski guvohnoma shu arizadagi ma’lumot bilan yangilansinmi? Raqami o‘zgarmaydi.' }] : []),
-            { k: 'boshqa', t: 'Boshqa odam', sora: 'Bu boshqa odam: unga yangi raqamli guvohnoma berilsinmi?' },
+            ...takliflar.map((x) => ({ k: `j${hammasi.indexOf(x)}`, t: qisqart(x, 60).replace(' (davomi panelda)', ''), sora: `O‘qish joyi “${x}” deb yozilib, guvohnoma berilsinmi?` })),
+            e ? { k: 'boshqa', t: 'Boshqa odam', sora: 'Bu boshqa odam: unga yangi raqamli guvohnoma berilsinmi?' } : { k: 'boshqa', t: joysiz ? 'Yozilganicha berish' : 'Guvohnoma berish', sora: `Yangi raqamli guvohnoma berilsinmi? O‘qish yoki ish joyi: ${a.place}.` },
             { k: 'rad1', t: 'Rad etish', sora: 'Ariza rad etilsinmi? Arizachiga xabar boradi.' },
           ],
       yol: HAMMASI('azolik', a.id),
-      iz: izi([a.updatedAt, e?.updatedAt, e?.id, tg(a)?.id, tg(e ?? a)?.id]),
+      iz: izi([a.updatedAt, e?.updatedAt, e?.id, tg(a)?.id, tg(e ?? a)?.id, takliflar]),
     }
   },
   async bajar(id, amal, matn) {
     const n = raqam(id)
     if (id[0] === 'l') return amal === 'ha' ? sorovTasdiq(n) : amal === 'rad' ? sorovRad(n, matn) : NOTOGRI
+    const j = /^j(\d{1,4})$/.exec(amal)
+    if (j) {
+      const ott = (await ottlarRoyxati()).flatMap((h) => h.ott)[Number(j[1])]
+      const a = await (await db()).findByID({ collection: 'memberships', id: n, depth: 0, overrideAccess: true, disableErrors: true })
+      if (!a || !ott) return NOTOGRI
+      const r = await arizaJoyi(n, a.place, ott)
+      return r.ok ? takrorQaror(n, 'boshqa') : r
+    }
     return amal === 'osha' || amal === 'boshqa' ? takrorQaror(n, amal) : amal === 'rad1' ? takrorQaror(n, 'rad') : NOTOGRI
   },
 }

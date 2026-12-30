@@ -1,12 +1,16 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { useMemo, useState, useTransition } from 'react'
 
 import type { TakrorArizasi } from '@/lib/boshqaruv/inbox'
+import { arizaJoyi } from '@/lib/boshqaruv/tahrir-actions'
 import { takrorQaror } from '@/lib/boshqaruv/takror-actions'
+import { Qidiruv } from '@/components/azolik/Qidiruv'
+import { OTT_BOSHQA_NOMI } from '@/config/ottlar'
 
 import { xato } from '../amal'
+import { TahrirBlok } from './TahrirBlok'
 
 type Q = 'osha' | 'boshqa' | 'rad'
 const SAVOL: Record<Q, [string, string]> = {
@@ -19,6 +23,7 @@ const SAVOL: Record<Q, [string, string]> = {
 export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorArizasi; isAdmin: boolean; say: (t: string, bad?: boolean) => void }) {
   const router = useRouter()
   const [q, setQ] = useState<Q | null>(null)
+  const [tahrir, setTahrir] = useState(false)
   const savol = t.tuzatish && q !== 'boshqa' ? (q === 'rad' ? ['So‘rov rad etilsinmi? Guvohnoma o‘zgarmaydi.', 'Ha, rad etish'] : ['Guvohnoma shu ma’lumot bilan yangilansinmi? Raqami o‘zgarmaydi, a’zoga nima o‘zgargani yoziladi.', 'Ha, tuzatish']) : t.yolgiz && q === 'boshqa' ? ['Ma’lumotlar to‘g‘rimi? Arizachiga guvohnoma beriladi.', 'Ha, guvohnoma berish'] : q ? SAVOL[q] : ['', '']
   const [pending, start] = useTransition()
   const bajar = (x: Q) =>
@@ -70,7 +75,11 @@ export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorAriza
             Orqaga
           </button>
         </div>
+      ) : tahrir && t.tahrir ? (
+        <TahrirBlok ariza id={id} raqam="" asl={t.tahrir.asl} ottlar={t.tahrir.ottlar} say={say} yop={() => setTahrir(false)} />
       ) : (
+        <>
+        {t.tahrir?.joy && <JoyTanla id={id} joy={t.tahrir.asl.place} t={t.tahrir} say={say} />}
         <div className="ix__guv-amal">
           {t.amalda && (
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setQ('osha')}>
@@ -79,14 +88,65 @@ export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorAriza
           )}
           {!t.tuzatish && (
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setQ('boshqa')}>
-            {t.yolgiz ? 'Guvohnoma berish' : 'Boshqa odam'}
+            {t.yolgiz ? (t.tahrir?.joy ? 'Yozilganicha guvohnoma berish' : 'Guvohnoma berish') : 'Boshqa odam'}
           </button>
           )}
           <button type="button" className="ix__del" onClick={() => setQ('rad')}>
             Rad etish
           </button>
+          {t.tahrir && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTahrir(true)}>
+              Ma’lumotni tuzatish
+            </button>
+          )}
+        </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** O‘qish joyi ro‘yxatda topilmagan ariza: o‘xshash nomlar taklif qilinadi yoki butun ro‘yxatdan qidirib tanlanadi */
+function JoyTanla({ id, joy, t, say }: { id: number; joy: string; t: NonNullable<TakrorArizasi['tahrir']>; say: (t: string, bad?: boolean) => void }) {
+  const router = useRouter()
+  const [v, setV] = useState('')
+  const [pending, start] = useTransition()
+  const variantlar = useMemo(() => t.ottlar.flatMap((h) => h.ott.map((o) => ({ v: o, izoh: h.hudud, soz: OTT_BOSHQA_NOMI[o]?.join(' ') }))), [t.ottlar])
+  const saqla = () =>
+    start(async () => {
+      const r = await arizaJoyi(id, joy, v).catch(xato)
+      say(r.message, !r.ok)
+      router.refresh()
+    })
+  return (
+    <div className="ix__joy">
+      <h4>O‘qish joyi</h4>
+      <p>
+        Arizada yozilgan: <b>{joy}</b>
+      </p>
+      {t.joy!.ogoh && <p className="ix__tosiq">{t.joy!.ogoh}</p>}
+      {t.joy!.takliflar.length > 0 && (
+        <div className="ix__joy-t">
+          <span>Ro‘yxatdagi o‘xshashi:</span>
+          {t.joy!.takliflar.map((x) => (
+            <button key={x} type="button" className="btn btn-ghost btn-sm" aria-pressed={v === x} onClick={() => setV(v === x ? '' : x)}>
+              {x}
+            </button>
+          ))}
         </div>
       )}
+      <label className="lbl" htmlFor={`joy-${id}`}>
+        Yoki ro‘yxatdan qidiring
+      </label>
+      <Qidiruv id={`joy-${id}`} variantlar={variantlar} belgi="Oliy ta’lim tashkiloti nomini yozing" onTanla={setV} />
+      {v && (
+        <p>
+          Guvohnomada shunday yoziladi: <b>{v}</b>
+        </p>
+      )}
+      <button type="button" className="btn btn-primary btn-sm" disabled={!v || pending} onClick={saqla}>
+        {pending ? 'Saqlanmoqda…' : 'Shu nomni saqlash'}
+      </button>
     </div>
   )
 }

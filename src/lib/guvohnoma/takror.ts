@@ -25,6 +25,8 @@ export const SURAT_BEGONA = 'Yuklangan surat boshqa a’zoning guvohnomasida ham
 export const TUZATISH = 'A’zo o‘z guvohnomasidagi ma’lumotni tuzatishni so‘ragan.'
 export const SHU_TELEGRAM = 'Shu Telegram hisobi bilan boshqa ism yoki tug‘ilgan sanaga guvohnoma berilgan.'
 export const ROYXATSIZ = 'O‘qish joyi OTTlar ro‘yxatida topilmadi. Nomi to‘g‘riligini tekshiring.'
+/** Xodim o‘qish joyini ro‘yxatdan tanlagach, tekshiruv sababi o‘rniga ko‘rinadi */
+export const JOYI_TOGRI = 'O‘qish joyi ro‘yxatdagi nomga to‘g‘rilangan. Qolgan ma’lumotlarni tekshirib, guvohnoma bering.'
 /** Ariza berilganda guvohnoma shu Telegram hisobiniki edi: qaror paytida ham shunday bo‘lishi shart. Boshqa sabablarda hisob ataylab almashishi mumkin */
 export const oziniki = (sabab: string | null | undefined) => !!sabab && ([TUZATISH, SURAT_BEGONA, SHU_TELEGRAM, ROYXATSIZ].includes(sabab) || sabab.startsWith(OZ_FARQI))
 export type Takror = { tur: 'yangilash' | 'tekshir' | 'band'; m: Membership; sabab: string; izoh?: string }

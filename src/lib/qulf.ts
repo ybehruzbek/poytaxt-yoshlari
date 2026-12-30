@@ -5,7 +5,7 @@ import type { PayloadRequest } from 'payload'
 
 import { db, type Tx } from '@/lib/tgchat/yozish'
 
-const JADVAL = { 'org-materials': 'org_materials', officers: 'officers' } as const
+const JADVAL = { memberships: 'memberships', 'org-materials': 'org_materials', officers: 'officers' } as const
 
 /**
  * Payload `update` yozuvni o‘qib, hamma maydonini qayta yozadi: shu orada boshqa amal o‘zgartirgan holat (masalan, bekor qilingan

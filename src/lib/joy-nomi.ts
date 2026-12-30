@@ -54,3 +54,39 @@ export function ottTop(nom: string, royxat: string[]): string | null {
   const mb = m.filter((x) => !/filial|fakultet|kampus/i.test(x))
   return mb.length === 1 ? mb[0] : m.length === 1 ? m[0] : null
 }
+
+/** Hamma OTT nomida uchraydigan so‘zlar: o‘xshashlikni bildirmaydi */
+const UMUMIY = /^(universitet\w*|university|institut\w*|institute|akademiya\w*|academy|davlat|state|nomidagi|named|filial\w*|branch|shahridagi|shahri|shahar|city|toshkent|tashkent|ozbekiston\w*|uzbekistan|respublikasi|republic|milliy|national|xalqaro|halqaro|international|huzuridagi|vazirligi|fakulteti?|oliy|talim|south|north|korea|koreya|russia|rossiya)$/
+/** Bitta harf farqi (yetishmagan, ortiqcha yoki almashgan): “iqtisodiot” va “iqtisodiyot” */
+function birHarf(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  return a.length === b.length ? a.slice(i + 1) === b.slice(i + 1) : a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1)
+}
+const birXil = (s: string) => s.replace(/(.)\1/g, '$1') // “innovatsiya” ko‘pincha bitta n bilan yoziladi
+const yaqin = (x: string, y: string): boolean => yaqinSoz(birXil(x), birXil(y))
+const yaqinSoz = (a: string, b: string) => a === b || (a.length > 4 && b.length > 4 && (a.startsWith(b) || b.startsWith(a))) || (a.length > 5 && b.length > 5 && birHarf(a, b))
+
+/**
+ * Ro‘yxatdan topilmagan nomga o‘xshash OTTlar (ko‘pi bilan uchta), masalan “Inha University in Incheon” → “Toshkent shahridagi
+ * Inha universiteti”. Kam uchraydigan so‘z ko‘proq hisoblanadi; faqat “pedagogika” kabi ko‘p uchraydigan so‘z mos kelsa, taklif
+ * qilinmaydi. Bu faqat taklif: xodim tanlaydi.
+ */
+export function oxshashOttlar(nom: string, royxat: string[]): string[] {
+  const hamma = soz(nom)
+  const s = [...new Set(hamma)].filter((w) => w.length > 2 && !UMUMIY.test(w))
+  if (!s.length) return []
+  const r = royxat.map((x) => ({ x, l: soz(x) }))
+  const ogirlik = new Map(s.map((w) => [w, 1 / Math.max(1, r.filter((y) => y.l.some((z) => yaqin(w, z))).length)]))
+  const l = r
+    .map(({ x, l }) => {
+      const mos = s.filter((w) => l.some((z) => yaqin(w, z)))
+      // shahri ham mos kelsa, oldinroq turadi
+      return { x, soni: mos.length, n: mos.reduce((a, w) => a + ogirlik.get(w)!, 0) + (l.some((z) => UMUMIY.test(z) && z.length > 6 && hamma.includes(z)) ? 0.001 : 0) }
+    })
+    .filter((y) => y.n > 0.12 || (y.soni > 1 && y.soni === s.length))
+    .sort((a, b) => b.soni - a.soni || b.n - a.n || a.x.length - b.x.length)
+  // eng yaxshisidan ancha kam mos kelganlari chalg‘itmasin
+  return l.filter((y) => y.soni === l[0].soni).slice(0, 3).map((y) => y.x)
+}

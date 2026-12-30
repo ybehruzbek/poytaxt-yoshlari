@@ -9,8 +9,9 @@ import { getVolDirs } from '@/lib/cms/imkoniyatlar'
 import { isVolDaraja, type Soat, type VolDaraja, yetishmaydi } from '@/lib/guvohnoma/volontyor-daraja'
 import { yutuqIzohi, yutuqTuriNomi } from '@/lib/kabinet/yutuq-turi'
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
+import { oxshashOttlar } from '@/lib/joy-nomi'
 import { malumotOl, type TahrirMalumot } from '@/lib/guvohnoma/tahrir-matn'
-import { TUZATISH } from '@/lib/guvohnoma/takror'
+import { JOYI_TOGRI, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
 import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { amaldagi, amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
@@ -90,7 +91,7 @@ export type Rahbar = {
 }
 /** Avval guvohnoma olgan bo‘lishi mumkin bo‘lgan odamning arizasi: ikkala yozuvni solishtirish */
 /** `yolgiz` — o‘xshash a’zo yo‘q, faqat ariza ma’lumoti tekshiriladi */
-export type TakrorArizasi = { sabab: string; yolgiz: boolean; tuzatish: boolean; raqam: string; amalda: boolean; qatorlar: { t: string; eski: string; yangi: string }[]; suratEski: string | null; suratYangi: string | null }
+export type TakrorArizasi = { sabab: string; yolgiz: boolean; tuzatish: boolean; raqam: string; amalda: boolean; qatorlar: { t: string; eski: string; yangi: string }[]; suratEski: string | null; suratYangi: string | null; /** guvohnomadan oldin tuzatish; a’zoning o‘z so‘rovida — yo‘q */ tahrir: { asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; joy: { takliflar: string[]; ogoh: string } | null } | null }
 /** A’zolik bosqichiga ariza: Kengash qarori uchun ma’lumot */
 export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { name: string; url: string }[]; sabab: string }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
@@ -212,7 +213,27 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
   }
 }
 
-function takrorTayyorla(e: Membership | null, y: Membership): TakrorArizasi {
+/** Guvohnoma berishdan oldin ariza ma’lumotini tuzatish. O‘qish joyi ro‘yxatda bo‘lmasa, o‘xshash nomlar taklif qilinadi */
+async function arizaTahriri(m: Membership): Promise<TakrorArizasi['tahrir']> {
+  if (m.certNo || m.checkReason === TUZATISH) return null
+  const ottlar = await ottlarRoyxati()
+  const hammasi = ottlar.flatMap((h) => h.ott)
+  const joysiz = m.band === 'talaba' && !hammasi.includes(m.place)
+  const xorijiy = /^\+(?!998)/.test(m.phone) || (typeof m.tgChat === 'object' && /^\+(?!998)/.test(m.tgChat?.phone ?? ''))
+  return {
+    asl: malumotOl(m),
+    ottlar,
+    joy: joysiz ? { takliflar: oxshashOttlar(m.place, hammasi), ogoh: xorijiy ? 'Telefon raqami xorijiy: arizachi haqiqatan chet elda o‘qiyotgan bo‘lishi mumkin. Avval o‘zidan so‘rang.' : '' } : null,
+  }
+}
+
+async function takrorBloki(eski: Membership | null, m: Membership): Promise<TakrorArizasi> {
+  const t = takrorTayyorla(eski, m)
+  const tahrir = await arizaTahriri(m)
+  return { ...t, tahrir, ...(m.checkReason === ROYXATSIZ && tahrir && !tahrir.joy ? { sabab: JOYI_TOGRI } : {}) }
+}
+
+function takrorTayyorla(e: Membership | null, y: Membership): Omit<TakrorArizasi, 'tahrir'> {
   const tg = (m: Membership | null) => (m?.tgChat && typeof m.tgChat === 'object' ? [telefonKorinish(m.tgChat.phone), m.tgChat.username ? `@${m.tgChat.username}` : m.tgChat.name].filter(Boolean).join(', ') : '')
   const surat = (m: Membership | null) => (m?.photo && typeof m.photo === 'object' ? (m.photo.url ?? null) : null)
   const q = (t: string, f: (m: Membership) => string | null | undefined) => ({ t, eski: (e && f(e)) || '', yangi: f(y) || '' })
@@ -286,7 +307,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       ],
       shaxs: { jins: m.gender ?? '', band: m.band ?? '' },
       suhbat: tgSuhbat(m.tgChat),
-      takror: m.status === 'tekshir' ? takrorTayyorla(eski, m) : undefined,
+      takror: m.status === 'tekshir' ? await takrorBloki(eski, m) : undefined,
       guvohnoma: m.certNo
         ? {
             malumot: malumotOl(m),
