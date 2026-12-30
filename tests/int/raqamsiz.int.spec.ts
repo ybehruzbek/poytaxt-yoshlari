@@ -5,7 +5,7 @@ import { raqamsiz } from '@/lib/yetakchi/suhbat'
 it('yetakchiga o‘tadigan matnda telefon raqami yopiladi, boshqa raqamlar qoladi', () => {
   expect(raqamsiz('Telefonim +998 90 123-45-67, yozing')).toBe('Telefonim [telefon raqami], yozing')
   expect(raqamsiz('raqam 901234567')).toBe('raqam [telefon raqami]')
-  for (const x of ['90/123/45/67', '+998(90)123.45.67', '90 – 123 – 45 – 67', '9 0 1 2 3 4 5 6 7', '91.890.63.08']) expect(raqamsiz(`tel: ${x}`), x).toBe('tel: [telefon raqami]')
+  for (const x of ['90/123/45/67', '+998(90)123.45.67', '90 – 123 – 45 – 67', '9 0 1 2 3 4 5 6 7', '91.890.63.08', '+7 916 1234567', '+7 916 123-45-67', '0099890 1234567', '+49 151 234 567 89']) expect(raqamsiz(`tel: ${x}`), x).toBe('tel: [telefon raqami]')
   expect(raqamsiz('01.11.2026 901234567')).toBe('01.11.2026 [telefon raqami]')
   expect(raqamsiz('901234567 01.11.2026')).toBe('[telefon raqami] 01.11.2026')
   expect(raqamsiz('2026-01949, 90 123 45 67')).toBe('2026-01949, [telefon raqami]')
