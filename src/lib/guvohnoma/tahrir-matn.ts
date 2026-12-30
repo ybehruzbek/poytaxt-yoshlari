@@ -43,13 +43,13 @@ const BOSH: Record<Kim, string> = {
   ozi: 'Guvohnomangizdagi ma’lumotlar Siz kiritganingizdek yangilandi.',
   sorov: 'Ma’lumotni tuzatish so‘rovingiz qabul qilindi, guvohnomangiz yangilandi.',
 }
-export function tahrirMatni(l: Ozgarish[], raqam: string, kim: Kim, izoh = ''): string {
+export function tahrirMatni(l: Ozgarish[], raqam: string, kim: Kim, izoh = '', /** javob kimga borishi */ gap = 'Yana xato bo‘lsa, shu yerga yozing.'): string {
   const qator = (o: Ozgarish) => `• ${o.t}\n   Edi: ${o.eski || 'ko‘rsatilmagan'}\n   Bo‘ldi: ${o.yangi || 'ko‘rsatilmagan'}`
   return [
     BOSH[kim],
     `Nima o‘zgardi:\n${l.map(qator).join('\n')}`,
     ...(izoh ? [`Izoh: ${izoh}`] : []),
     `Guvohnoma raqamingiz o‘zgarmadi: ${raqam}.${l.some((o) => o.karta) ? ' To‘g‘rilangan guvohnomangiz quyida yuboriladi, eskisidan foydalanmang.' : ''}`,
-    'Yana xato bo‘lsa, shu yerga yozing.',
+    gap,
   ].join('\n\n')
 }

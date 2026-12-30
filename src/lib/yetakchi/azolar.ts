@@ -3,6 +3,7 @@ import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
+import { YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { kunlik } from '@/lib/hisobot-turi'
 import { qidiruvMatni } from '@/lib/telefon'
@@ -63,6 +64,23 @@ export async function azoByChat(chat: number): Promise<Membership | null> {
   return r.rows.length ? (await db()).findByID({ collection: 'memberships', id: Number(r.rows[0].id), depth: 1, overrideAccess: true, disableErrors: true }) : null
 }
 const shart2 = () => sql`m."band" = 'talaba' AND m."cert_no" IS NOT NULL AND m."cert_revoked_at" IS NULL AND (m."cert_valid_until" IS NULL OR m."cert_valid_until" >= ${bugunSana()})`
+
+/** Yetakchi bilan yozisha oladigan odam: a’zo yoki a’zolik guvohnomasi yo‘q koordinator (unda `id` — null) */
+export type Odam = Pick<Membership, 'name' | 'level' | 'tgChat'> & { id: number | null; place: string }
+/**
+ * Telegram hisobi bo‘yicha a’zo yoki koordinator. `place` berilsa, faqat shu tashkilotdagisi. `arizachi` — guvohnomasi hali berilmagan,
+ * lekin yetakchi ko‘rayotgan yoki tasdiqlagan koordinator ham hisobga olinadi (yetakchi uning arizasini tuzatganda).
+ */
+export async function odamByChat(chat: number, place?: string, arizachi = false): Promise<Odam | null> {
+  const a = await azoByChat(chat)
+  if (a?.place && (!place || a.place === place)) return { ...a, place: a.place }
+  const guvohnomali = sql`("status" = 'qabul' AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL AND ("cert_valid_until" IS NULL OR "cert_valid_until" >= ${bugunSana()}))`
+  const r = await (await drizzle()).execute(sql`SELECT "name", "place" FROM "officers" WHERE "tg_chat_id" = ${chat} AND "post"::text IN (${sql.join(YETAKCHI_KORADI.map((p) => sql`${p}`), sql`, `)})
+    AND ${place ? sql`"place" = ${place}` : sql`true`} AND ${arizachi ? sql`(${guvohnomali} OR ("cert_no" IS NULL AND ("status" = 'tavsiya' OR ("status" = 'yangi' AND "leader_review" = 'ha'))))` : guvohnomali}
+    ORDER BY "cert_issued_at" DESC NULLS LAST, "id" DESC LIMIT 1`)
+  const o = r.rows[0]
+  return o ? { id: null, name: String(o.name), place: String(o.place), level: null as never, tgChat: chat } : null
+}
 
 /** E’lon oluvchilar: Telegrami ochiq va e’londan voz kechmagan a’zolar (yetakchining o‘zi hisobga kirmaydi) */
 export async function elonOluvchilar(place: string, ozi: number | null): Promise<{ id: number; chatId: string }[]> {

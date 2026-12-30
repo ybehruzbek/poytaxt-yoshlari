@@ -12,6 +12,7 @@ import type { Officer } from '@/payload-types'
 
 import type { Farq } from './malumot'
 import { jurnal, koordinatorTop } from './sorov'
+import { javobKut, javobYoli } from './suhbat'
 import { birlik, koordinatorTuzat, type Raqib } from './tuzatish'
 
 /**
@@ -66,9 +67,16 @@ async function arizaJoyi(y: Officer, o: Officer, j: Joy): Promise<R> {
 export async function ozgarishXabari(y: Officer, o: Officer, yozuv: Farq[], guvohnoma: boolean, raqam: string): Promise<void> {
   if (typeof o.tgChat !== 'number') return
   const matn = `Yoshlar yetakchingiz ${y.name} Siz haqingizdagi ma’lumotni yangiladi:\n${yozuv.map((d) => `${d.t}: ${d.yangi || 'olib tashlandi'}`).join('\n')}`
-  if (!guvohnoma) return xabarBer(o.tgChat, `${matn}\n\nXato bo‘lsa, shu yerga yozing.`)
+  const yol = await javobYoli(y, o.tgChat)
+  const gap = yol?.gap ?? 'Xato bo‘lsa, shu yerga yozing.'
+  const tarix = `Ma’lumot yangilandi:\n${yozuv.map((d) => `${d.t}: ${d.eski || 'ko‘rsatilmagan'} → ${d.yangi || 'olib tashlandi'}`).join('\n')}`
+  if (!guvohnoma) {
+    await xabarBer(o.tgChat, `${matn}\n\n${gap}`)
+    return javobKut(yol, tarix, matn)
+  }
   await guvohnomaOchir(o.tgChat, o.certNo!, 'yangilandi')
-  await guvohnomaYubor(o.id, `${matn}\n\nYangilangan guvohnomangiz shu yerda, ${raqam === o.certNo ? 'raqami o‘zgarmadi' : `faoliyat turi o‘zgargani uchun raqami ham yangilandi: ${raqam}`}. Xato bo‘lsa, shu yerga yozing.`, 'rahbar')
+  await guvohnomaYubor(o.id, `${matn}\n\nYangilangan guvohnomangiz shu yerda, ${raqam === o.certNo ? 'raqami o‘zgarmadi' : `faoliyat turi o‘zgargani uchun raqami ham yangilandi: ${raqam}`}. ${gap}`, 'rahbar')
+  await javobKut(yol, tarix, matn)
 }
 
 export const joyFarqi = (o: Officer, j: Joy): Farq[] =>

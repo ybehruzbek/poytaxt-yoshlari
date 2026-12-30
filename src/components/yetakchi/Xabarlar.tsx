@@ -32,7 +32,7 @@ export async function SuhbatOyna({ y, id, asos }: { y: Officer; id: number; asos
         <Rasm src={a?.photo ? `/api/yetakchi/azo/${a.id}` : ''} ism={t.name} k={46} />
         <div>
           <b>{t.name}</b>
-          <span>{murojaat ? `${mavzuNomi(t.topic)}, ${vaqt(t.createdAt)}` : a ? `Bosqichi: ${darajaNomi(a.level)}, ${a.certNo}` : ''}</span>
+          <span>{murojaat ? `${mavzuNomi(t.topic)}, ${vaqt(t.createdAt)}` : a ? `Bosqichi: ${darajaNomi(a.level)}, ${a.certNo}` : 'Koordinator'}</span>
         </div>
         {murojaat && <span className={`yk-n ${HOLAT[t.status][1]}`}>{HOLAT[t.status][0]}</span>}
       </header>

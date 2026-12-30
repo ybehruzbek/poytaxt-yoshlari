@@ -33,7 +33,8 @@ import { type Joy, joyAlmashtir, joyTogri, ozgarishXabari } from '@/lib/yetakchi
 import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
 import { asosiyIsm, jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
 import { GUVOHNOMADA, koordinatorTuzat } from '@/lib/yetakchi/tuzatish'
-import { holatQoy, kengashga, MATN_MAX, suhbatTop, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
+import { holatQoy, javobKut, javobYoli, kengashga, MATN_MAX, suhbatTop, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
+import { MALUMOT_TUZATILDI, SHAXS_TUZATILDI } from '@/lib/yetakchi/tarix'
 import type { Officer } from '@/payload-types'
 
 type R = { ok: boolean; message: string; id?: number; k?: string }
@@ -202,7 +203,12 @@ export async function sahifadaSurat(id: number, fd: FormData): Promise<R> {
     await jurnal(y, o, 'koordinator', yozuv)
     if (typeof o.tgChat === 'number') {
       const chat = o.tgChat
-      after(() => xabarBer(chat, `Yoshlar yetakchingiz ${y.name} yoshlar kengashi sahifasidagi suratingizni almashtirdi. Guvohnomangizdagi surat o‘zgarmadi.\n\nRozi bo‘lmasangiz, shu yerga yozing.`))
+      after(async () => {
+        const yol = await javobYoli(y, chat)
+        const matn = `Yoshlar yetakchingiz ${y.name} yoshlar kengashi sahifasidagi suratingizni almashtirdi. Guvohnomangizdagi surat o‘zgarmadi.\n\n${yol?.gap ?? 'Xato bo‘lsa, shu yerga yozing.'}`
+        await xabarBer(chat, matn)
+        await javobKut(yol, 'Saytdagi surat almashtirildi', matn)
+      })
     }
     revalidatePath(KENGASH, 'page')
     return { ok: true, message: 'Surat saytga qo‘yildi.' }
@@ -319,7 +325,6 @@ export async function ottSora(fd: FormData): Promise<R> {
 
 /* ---------- A’zolar ---------- */
 
-const SHAXS_TUZATILDI = 'Yetakchi a’zoning ismi yoki tug‘ilgan sanasini tuzatdi'
 
 /**
  * O‘z tashkiloti a’zosining guvohnomasidagi xatoni yetakchi tuzatadi: raqami va bosqichi o‘zgarmaydi, a’zoga nima o‘zgargani
@@ -360,8 +365,8 @@ export async function azoSaqla(id: number, korilgan: string, fd: FormData): Prom
         if (!l.length && !photo) return xato('Hech narsa o‘zgarmadi.')
         saqlandi = true
         const surat = photo ? `Surat almashtirildi${typeof m.photo === 'number' ? ` (avvalgisi № ${m.photo})` : ''}` : ''
-        await yoz(kim.length ? SHAXS_TUZATILDI : 'Yetakchi guvohnoma ma’lumotini tuzatdi', [...l.map((o) => `${o.t}: ${o.eski || 'yo‘q'} → ${o.yangi || 'yo‘q'}`), surat].filter(Boolean).join('; '))
-        after(() => tahrirXabari(m, l, 'yetakchi', '', !!photo || l.some((o) => o.karta)))
+        await yoz(kim.length ? SHAXS_TUZATILDI : MALUMOT_TUZATILDI, [...l.map((o) => `${o.t}: ${o.eski || 'yo‘q'} → ${o.yangi || 'yo‘q'}`), surat].filter(Boolean).join('; '))
+        after(() => tahrirXabari(m, l, 'yetakchi', '', !!photo || l.some((o) => o.karta), y))
         return { ok: true, message: m.tgChat ? 'Saqlandi. Yangilangan guvohnoma a’zoning Telegramiga yuborildi.' : 'Saqlandi. A’zoning Telegrami ulanmagan, unga o‘zingiz xabar bering.' }
       })
     } finally {

@@ -11,9 +11,9 @@ import { botYoqilgan, tg, TgXato } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { db, drizzle } from '@/lib/tgchat/yozish'
-import type { LeaderMessage, LeaderThread, Membership, Officer, TgChat } from '@/payload-types'
+import type { LeaderMessage, LeaderThread, Officer, TgChat } from '@/payload-types'
 
-import { azoTop, yetakchiChati } from './azolar'
+import { azoTop, type Odam, odamByChat, yetakchiChati } from './azolar'
 
 /**
  * Yetakchi va a’zo o‘rtasidagi yozishma. Ikkalasi ham telefon raqamini ko‘rmaydi: xabarni bot yetkazadi.
@@ -104,8 +104,8 @@ async function yetkaz(chat: TgChat, x: LeaderMessage, bosh: string, oxir: string
 
 export const chatOl = async (x: number | TgChat): Promise<TgChat | null> => (typeof x === 'object' ? x : (await db()).findByID({ collection: 'tg-chats', id: x, depth: 0, overrideAccess: true, disableErrors: true }))
 
-/** Yetakchi va a’zoning yagona yozishmasi: bo‘lmasa, ochiladi. Bir vaqtda ikki marta ochilmaydi (key yagona) */
-export async function yozishmaOch(y: Officer, a: Membership): Promise<LeaderThread | null> {
+/** Yetakchi va a’zoning (yoki koordinatorning) yagona yozishmasi: bo‘lmasa, ochiladi. Bir vaqtda ikki marta ochilmaydi (key yagona) */
+export async function yozishmaOch(y: Officer, a: Pick<Odam, 'id' | 'name' | 'tgChat'>): Promise<LeaderThread | null> {
   const [yc, ac] = [yetakchiChati(y), idOl(a.tgChat)]
   if (!yc || !ac || yc === ac) return null
   const payload = await db()
@@ -136,14 +136,16 @@ export async function oluvchi(t: LeaderThread): Promise<number | null> {
 }
 
 /** A’zo yozdi: kabinetga tushadi va yetakchining Telegramiga boradi */
-export async function azoYozdi(t: LeaderThread, a: Membership, m: Mazmun, key: string): Promise<boolean> {
+export async function azoYozdi(t: LeaderThread, a: Odam, m: Mazmun, key: string): Promise<boolean> {
   const kimga = await oluvchi(t)
   if (!kimga) return false
+  // yetakchi ma’lumotni tahrirlagandan keyingi birinchi javob: nima haqida ekani ko‘rinib turadi
+  const oldingi = t.kind === 'xabar' ? (await xabarlar(t.id)).at(-1) : null
   const x = await yoz(t, { dir: 'azo', m, key })
   if (!x) return false
   const chat = await chatOl(kimga)
   if (!chat) return true
-  const bosh = t.kind === 'murojaat' ? `<b>Murojaat: ${mavzuNomi(t.topic).toLowerCase()}</b>\n${xavfsiz(a.name)}` : `<b>Yangi xabar</b>\n${xavfsiz(a.name)}, bosqichi: ${darajaNomi(a.level)}`
+  const bosh = t.kind === 'murojaat' ? `<b>Murojaat: ${mavzuNomi(t.topic).toLowerCase()}</b>\n${xavfsiz(a.name)}` : `<b>Yangi xabar</b>\n${xavfsiz(a.name)}, ${a.id ? `bosqichi: ${darajaNomi(a.level)}` : 'koordinator'}${oldingi?.dir === 'tizim' && oldingi.text ? `\n<i>${xavfsiz(oldingi.text.slice(0, 600))}</i>` : ''}`
   await yetkaz(chat, x, bosh, '<i>Javob berish uchun shu xabarga javob (Reply) yozing.</i>', m, [kabinetTugmasi('Kabinetda ochish', kabinetManzili(t))])
   return true
 }
@@ -151,7 +153,7 @@ export async function azoYozdi(t: LeaderThread, a: Membership, m: Mazmun, key: s
 /** Yetakchi yozdi (kabinetda yoki botda): a’zoga bot yetkazadi */
 export async function yetakchiYozdi(y: Officer, t: LeaderThread, m: Mazmun, key?: string): Promise<{ ok: boolean; takror?: boolean; yopiq?: boolean }> {
   // a’zo hali shu OTTda, guvohnomasi amalda va o‘sha Telegram hisobida bo‘lsagina yoziladi
-  const a = await azoTop(y.place, idOl(t.member) ?? 0)
+  const a = (await azoTop(y.place, idOl(t.member) ?? 0)) ?? (t.kind === 'xabar' ? await odamByChat(idOl(t.chat)!, y.place, true) : null)
   const chat = a && idOl(a.tgChat) === idOl(t.chat) ? await chatOl(t.chat) : null
   if (!chat) return { ok: false, yopiq: true }
   const x = await yoz(t, { dir: 'yetakchi', m, key })
@@ -160,8 +162,43 @@ export async function yetakchiYozdi(y: Officer, t: LeaderThread, m: Mazmun, key?
   return { ok: await yetkaz(chat, x, kim, '', m, [{ text: 'Javob yozish', callback_data: `y:t:${t.id}` }]) }
 }
 
+/**
+ * Yetakchi odamning ma’lumotini tahrirladi: xabardagi “xato bo‘lsa” degan javob Kengashga emas, shu yetakchining o‘ziga boradi.
+ * Yozishma ochib bo‘lmasa (yetakchining Telegrami yo‘q yoki odam uning o‘zi) — null, javob odatdagidek Kengashga keladi.
+ */
+export type JavobYoli = { t: LeaderThread; chat: number; /** xabar oxiriga qo‘yiladigan gap */ gap: string }
+export async function javobYoli(y: Officer, chat: number): Promise<JavobYoli | null> {
+  try {
+    const a = await odamByChat(chat, y.place, true)
+    const t = a && (await yozishmaOch(y, a))
+    if (!t || !(await oluvchi(t))) return null
+    const c = await chatOl(chat)
+    // odam Kengashdan javob kutayotgan bo‘lsa, keyingi yozgani o‘sha savolining davomi bo‘lishi mumkin: yetakchiga faqat Reply bilan yoziladi
+    return { t, chat, gap: c?.kutAt ? 'Xato bo‘lsa, shu xabarga javob (Reply) yozing: uni yetakchingiz o‘qiydi.' : 'Xato bo‘lsa, javobingizni yozing: uni yetakchingiz o‘qiydi.' }
+  } catch (e) {
+    logError('yetakchi-tahrir-javobi', e)
+    return null
+  }
+}
+/** Tahrir xabari yuborilgach chaqiriladi. `tarix` — suhbatda qoladigan yozuv, `matn` — yuborilgan xabarning boshi: unga yozilgan Reply ham yetakchiga boradi */
+export async function javobKut(yol: JavobYoli | null, tarix: string, matn: string): Promise<void> {
+  if (!yol) return
+  try {
+    const d = await drizzle()
+    const r = await d.execute(sql`SELECT "key" FROM "tg_messages" WHERE "chat_id" = ${yol.chat} AND "dir" = 'out' AND starts_with("text", ${matn.slice(0, 300)}) AND "created_at" > now() - interval '10 minutes' ORDER BY "id" DESC LIMIT 1`)
+    const nusxa = r.rows[0]?.key as string | undefined
+    // xabar yetib bormagan: javob ham kutilmaydi
+    if (!nusxa) return
+    const x = await yoz(yol.t, { dir: 'tizim', m: { text: tarix } })
+    if (x) await (await db()).update({ collection: 'leader-messages', id: x.id, data: { copy: nusxa }, overrideAccess: true })
+    await d.execute(sql`UPDATE "tg_chats" SET "yt_rejim" = ${`x:${yol.t.id}`}, "yt_rejim_at" = now() WHERE "id" = ${yol.chat} AND "kut_at" IS NULL`)
+  } catch (e) {
+    logError('yetakchi-tahrir-javobi', e)
+  }
+}
+
 /** Yangi murojaat: a’zo botda turini tanlab yozadi */
-export async function murojaatOch(y: Officer, a: Membership, topic: Mavzu, m: Mazmun, key: string): Promise<LeaderThread | null> {
+export async function murojaatOch(y: Officer, a: Odam, topic: Mavzu, m: Mazmun, key: string): Promise<LeaderThread | null> {
   const [yc, ac] = [yetakchiChati(y), idOl(a.tgChat)]
   if (!yc || !ac) return null
   const payload = await db()

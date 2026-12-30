@@ -7,7 +7,8 @@ import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { isBand, isJins, XORIJ } from '@/lib/shaxs'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
-import type { Membership } from '@/payload-types'
+import { javobKut, javobYoli } from '@/lib/yetakchi/suhbat'
+import type { Membership, Officer } from '@/payload-types'
 
 import { FUQAROLIK, guvohnomaHolati } from './daraja'
 import { amalQilishMuddati, bugunSana, sanaTogri, yoshXatosi } from './muddat'
@@ -68,10 +69,13 @@ export async function tahrirSaqla(payload: Payload, eski: Membership, d: TahrirM
 }
 
 /** A’zoga botda: nima edi, nima bo‘ldi. Kartadagi yozuv o‘zgargan bo‘lsa, eski fayllar olib tashlanib, yangilari yuboriladi */
-export async function tahrirXabari(m: Pick<Membership, 'id' | 'certNo' | 'tgChat'>, l: Ozgarish[], kim: Kim, izoh = '', fayl = l.some((o) => o.karta)): Promise<void> {
+export async function tahrirXabari(m: Pick<Membership, 'id' | 'certNo' | 'tgChat'>, l: Ozgarish[], kim: Kim, izoh = '', fayl = l.some((o) => o.karta), /** yetakchi tahrirlagan bo‘lsa: javob uning o‘ziga boradi */ yetakchi?: Officer): Promise<void> {
   const chat = typeof m.tgChat === 'number' ? m.tgChat : m.tgChat?.id
   if (!chat || !m.certNo) return
   if (fayl) await guvohnomaOchir(chat, m.certNo, 'yangilandi')
-  if (l.length) await xabarBer(chat, tahrirMatni(l, m.certNo, kim, izoh))
-  if (fayl) await guvohnomaYubor(m.id, l.length ? 'To‘g‘rilangan guvohnomangiz.' : 'Ma’lumotlaringiz yangilandi. Guvohnoma raqamingiz o‘zgarmadi.')
+  const yol = yetakchi ? await javobYoli(yetakchi, chat) : null
+  const matn = l.length ? tahrirMatni(l, m.certNo, kim, izoh, yol?.gap) : yetakchi ? `Yoshlar yetakchingiz ${yetakchi.name} guvohnomangizdagi suratni almashtirdi. Guvohnoma raqamingiz o‘zgarmadi. ${yol?.gap ?? 'Xato bo‘lsa, shu yerga yozing.'}` : 'Ma’lumotlaringiz yangilandi. Guvohnoma raqamingiz o‘zgarmadi.'
+  if (l.length) await xabarBer(chat, matn)
+  if (fayl) await guvohnomaYubor(m.id, l.length ? 'To‘g‘rilangan guvohnomangiz.' : matn)
+  await javobKut(yol, `Ma’lumot yangilandi:\n${l.length ? l.map((o) => `${o.t}: ${o.eski || 'ko‘rsatilmagan'} → ${o.yangi || 'ko‘rsatilmagan'}`).join('\n') : 'Guvohnomadagi surat almashtirildi'}`, matn)
 }
