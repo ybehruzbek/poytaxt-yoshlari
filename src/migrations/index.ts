@@ -38,6 +38,8 @@ import * as migration_20261230_085442_tashkilot_ishi from './20261230_085442_tas
 import * as migration_20261230_090145_bot_ish_stoli from './20261230_090145_bot_ish_stoli';
 import * as migration_20261230_090725_savollar_bot from './20261230_090725_savollar_bot';
 import * as migration_20261230_093739_bot_sozlama from './20261230_093739_bot_sozlama';
+import * as migration_20261230_101500_savollar_bosqich from './20261230_101500_savollar_bosqich';
+import * as migration_20261230_103000_iiv_akademiyasi from './20261230_103000_iiv_akademiyasi';
 
 export const migrations = [
   {
@@ -239,5 +241,15 @@ export const migrations = [
     up: migration_20261230_093739_bot_sozlama.up,
     down: migration_20261230_093739_bot_sozlama.down,
     name: '20261230_093739_bot_sozlama'
+  },
+  {
+    up: migration_20261230_101500_savollar_bosqich.up,
+    down: migration_20261230_101500_savollar_bosqich.down,
+    name: '20261230_101500_savollar_bosqich'
+  },
+  {
+    up: migration_20261230_103000_iiv_akademiyasi.up,
+    down: migration_20261230_103000_iiv_akademiyasi.down,
+    name: '20261230_103000_iiv_akademiyasi'
   },
 ];

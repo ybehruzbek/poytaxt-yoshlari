@@ -7,6 +7,11 @@
  *   – HEMIS’dagi sinov yozuvlari (“HEMIS axborot tizimi universiteti”, “PENTEST PROBE” kabi) olinmagan;
  *   – qo‘shib yuborilgan tashkilotlar eski nomi bilan yozilmagan (masalan, Andijon mashinasozlik instituti →
  *     Andijon davlat texnika instituti).
+ * Harbiy va huquq-tartibot muassasalari HEMISda to‘liq emas, ular alohida tekshirilgan (2026-12-30):
+ *   – Qurolli Kuchlar akademiyasi negizida 2025-yil 29-iyulda Harbiy xavfsizlik va mudofaa universiteti tashkil etilgan (akad.uz),
+ *     Mudofaa vazirligining institutlari uning tarkibida (gazeta.uz, 2025-07-30; new.mvahi.uz);
+ *   – Chirchiq oliy tank qo‘mondonlik-muhandislik bilim yurti hozir uning Quruqlikdagi qo‘shinlar instituti;
+ *   – Ichki ishlar vazirligi akademiyasi: gov.uz/oz/iiv, vazirlik tizimidagi tashkilotlar.
  * Toshkent shahri bo‘yicha admin paneldagi OTTlar ham qo‘shiladi (components/azolik/AzolikPage.tsx).
  */
 export const OTTLAR: { hudud: string; ott: string[] }[] = [
@@ -24,7 +29,10 @@ export const OTTLAR: { hudud: string; ott: string[] }[] = [
       'O‘zbekiston Respublikasi Bank-moliya akademiyasi',
       'O‘zbekiston Respublikasi Favqulodda vaziyatlar vazirligi akademiyasi',
       'O‘zbekiston Respublikasi Prezidenti huzuridagi Davlat siyosati va boshqaruvi akademiyasi',
-      'O‘zbekiston Respublikasi Qurolli Kuchlar akademiyasi',
+      'O‘zbekiston Respublikasi Harbiy xavfsizlik va mudofaa universiteti',
+      'Harbiy xavfsizlik va mudofaa universiteti Harbiy tibbiyot instituti',
+      'Harbiy xavfsizlik va mudofaa universiteti Axborot-kommunikatsiya texnologiyalari va harbiy aloqa instituti',
+      'O‘zbekiston Respublikasi Ichki ishlar vazirligi akademiyasi',
       'Toshkent arxitektura-qurilish universiteti huzuridagi Integratsiyalashgan oliy maktab',
       'Toshkent texnologiyalar universiteti',
       'University of Management and Future Technologies',
@@ -39,7 +47,7 @@ export const OTTLAR: { hudud: string; ott: string[] }[] = [
       'Astraxan davlat texnika universitetining Toshkent viloyatidagi filiali',
       'Belarus–O‘zbekiston qo‘shma tarmoqlararo amaliy texnik kvalifikatsiyalar instituti',
       'Chirchiq davlat pedagogika universiteti',
-      'Chirchiq oliy tank qo‘mondonlik muhandislik bilim yurti',
+      'Harbiy xavfsizlik va mudofaa universiteti Quruqlikdagi qo‘shinlar instituti',
       'Farmatsevtika texnik universiteti',
       'Impuls tibbiyot instituti Chirchiq kampusi',
       'Ipak yo‘li innovatsiyalar universiteti',
@@ -145,6 +153,7 @@ export const OTTLAR: { hudud: string; ott: string[] }[] = [
   {
     hudud: 'Qashqadaryo viloyati',
     ott: [
+      'Harbiy xavfsizlik va mudofaa universiteti Harbiy aviatsiya instituti',
       'Abu Rayhon Beruniy universiteti Qarshi kampusi',
       'Axborot texnologiyalari va menejment universiteti',
       'Iqtisodiyot va pedagogika universiteti',
@@ -241,3 +250,20 @@ export const OTTLAR: { hudud: string; ott: string[] }[] = [
     ott: ['An’anaviy san’at oliy maktabi', 'Renaissance University', 'Sharq University', 'Turkiston yangi innovatsiyalar universiteti'],
   },
 ]
+
+/**
+ * Boshqa nomlari: avvalgi nomi va odamlar yozadigan qisqartma. Ro‘yxatda ko‘rinmaydi, qidiruvda va qo‘lda yozilgan nomni
+ * aniqlashda ishlatiladi (lib/joy-nomi.ts). Kalit — yuqoridagi ro‘yxatdagi nomning o‘zi.
+ */
+export const OTT_BOSHQA_NOMI: Record<string, string[]> = {
+  'O‘zbekiston Respublikasi Harbiy xavfsizlik va mudofaa universiteti': ['Harbiy xavfsizlik va mudofaa universiteti', 'Qurolli Kuchlar akademiyasi', 'O‘zbekiston Respublikasi Qurolli Kuchlar akademiyasi', 'Harbiy akademiya', 'Mudofaa universiteti', 'Mudofaa vazirligi akademiyasi'],
+  'Harbiy xavfsizlik va mudofaa universiteti Harbiy tibbiyot instituti': ['Harbiy tibbiyot instituti', 'Harbiy tibbiyot akademiyasi', 'Qurolli Kuchlar Harbiy tibbiyot akademiyasi'],
+  'Harbiy xavfsizlik va mudofaa universiteti Axborot-kommunikatsiya texnologiyalari va harbiy aloqa instituti': ['Axborot-kommunikatsiya texnologiyalari va aloqa harbiy instituti', 'Harbiy aloqa instituti'],
+  'Harbiy xavfsizlik va mudofaa universiteti Quruqlikdagi qo‘shinlar instituti': ['Quruqlikdagi qo‘shinlar instituti', 'Chirchiq oliy tank qo‘mondonlik-muhandislik bilim yurti', 'Chirchiq tank bilim yurti'],
+  'Harbiy xavfsizlik va mudofaa universiteti Harbiy aviatsiya instituti': ['Harbiy aviatsiya instituti', 'O‘zbekiston oliy harbiy aviatsiya bilim yurti', 'Qarshi harbiy aviatsiya bilim yurti'],
+  'O‘zbekiston Respublikasi Ichki ishlar vazirligi akademiyasi': ['Ichki ishlar vazirligi akademiyasi', 'Ichki ishlar akademiyasi', 'IIV akademiyasi', 'IIV'],
+  'O‘zbekiston Respublikasi Favqulodda vaziyatlar vazirligi akademiyasi': ['Favqulodda vaziyatlar vazirligi akademiyasi', 'FVV akademiyasi', 'FVV', 'Yong‘in xavfsizligi instituti'],
+  'Davlat xavfsizlik xizmati akademiyasi': ['DXX akademiyasi', 'DXX'],
+  'Bojxona instituti': ['Bojxona qo‘mitasi Bojxona instituti', 'Davlat bojxona qo‘mitasi Bojxona instituti'],
+  'Jamoat xavfsizligi universiteti': ['Milliy gvardiya Jamoat xavfsizligi universiteti', 'Milliy gvardiya universiteti', 'Milliy gvardiya harbiy-texnik instituti'],
+}

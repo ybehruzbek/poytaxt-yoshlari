@@ -1,3 +1,4 @@
+import { OTT_BOSHQA_NOMI } from '@/config/ottlar'
 import { TUMANLAR } from '@/config/tumanlar'
 
 import { mosmi, qisqartma, tekis } from './qidir'
@@ -39,6 +40,9 @@ export function ottTop(nom: string, royxat: string[]): string | null {
   const t = soz(nom).join(' ')
   const aniq = royxat.find((x) => soz(x).join(' ') === t)
   if (aniq) return aniq
+  // avvalgi nomi yoki qisqartmasi: “Qurolli Kuchlar akademiyasi”, “IIV akademiyasi”
+  const boshqa = royxat.find((x) => OTT_BOSHQA_NOMI[x]?.some((y) => soz(y).join(' ') === t))
+  if (boshqa) return boshqa
   const asosiy = soz(nom).filter((w) => !/^(universitet|universiteti|university|instituti?)$/.test(w))
   if (asosiy.length === 1) {
     const q = royxat.filter((x) => qisqartma(asosiy[0], x)).sort((a, b) => a.length - b.length)

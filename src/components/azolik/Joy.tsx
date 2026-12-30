@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from 'react'
 
+import { OTT_BOSHQA_NOMI } from '@/config/ottlar'
 import { TUMANLAR } from '@/config/tumanlar'
 import { ISH_TURI, ishJoyi, SOHALAR } from '@/lib/ish-joyi'
 import { BAND, type Band, type Jins, JINS, XORIJ } from '@/lib/shaxs'
@@ -31,7 +32,7 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
   const [takliflar, setTakliflar] = useState<string[]>([])
   const id = useId()
   const variantlar = useMemo(
-    () => ottlar.filter((x) => !hudud || x.hudud === hudud).flatMap((x) => x.ott.map((o) => ({ v: o, izoh: hudud ? undefined : x.hudud }))),
+    () => ottlar.filter((x) => !hudud || x.hudud === hudud).flatMap((x) => x.ott.map((o) => ({ v: o, izoh: hudud ? undefined : x.hudud, soz: OTT_BOSHQA_NOMI[o]?.join(' ') }))),
     [ottlar, hudud],
   )
   const hududlar = useMemo(() => [...ottlar.map((x) => ({ v: x.hudud })), ...(band && band !== 'talaba' ? [{ v: XORIJ }] : [])], [ottlar, band])
@@ -159,6 +160,7 @@ export function JoyMaydoni({ ottlar, err, tozala }: { ottlar: Hudud[]; err?: str
               tozala()
             }}
           />
+          {!v && <small className="az-izoh">Harbiy va huquq-tartibot ta’lim muassasalarining kursantlari ham shu yerdan tanlaydi.</small>}
         </div>
       )}
       {band === 'ishlaydi' && <IshJoyi err={err} tozala={tozala} />}

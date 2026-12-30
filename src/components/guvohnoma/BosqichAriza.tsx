@@ -47,7 +47,8 @@ export function BosqichAriza({ token, bosqichlar }: { token: string; bosqichlar:
         <span>
           Qilgan ishlaringiz <i aria-hidden="true">*</i>
         </span>
-        <textarea name="text" rows={6} required maxLength={3000} placeholder="Qaysi tadbirlarda qatnashganingiz, qanday g‘oya yoki loyihani amalga oshirganingiz, sanasi va natijasi. Avvalgi yillardagi faoliyatingizni ham yozishingiz mumkin." />
+        <textarea name="text" rows={6} required maxLength={3000} placeholder="Qaysi tadbirlarda qatnashganingiz, qanday g‘oya yoki loyihani amalga oshirganingiz, sanasi va natijasi." />
+        <small>Faollik a’zolik guvohnomasi berilgan kundan hisoblanadi: shu kundan keyingi ishlaringizni yozing.</small>
       </label>
       <label className="az-yukla is-fayl">
         <span>
