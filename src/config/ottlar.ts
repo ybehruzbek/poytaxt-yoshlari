@@ -36,6 +36,7 @@ export const OTTLAR: { hudud: string; ott: string[] }[] = [
       'Toshkent arxitektura-qurilish universiteti huzuridagi Integratsiyalashgan oliy maktab',
       'Toshkent texnologiyalar universiteti',
       'University of Management and Future Technologies',
+      'Webster University in Tashkent',
     ],
   },
   {
