@@ -287,10 +287,11 @@ export async function kengashga(y: Officer, t: LeaderThread, izoh: string): Prom
 }
 
 const maxfiyXabar = (s: string) => /^(Kontakt|Joylashuv): /.test(s) || ['kod', 'raqam'].includes(turi(s) ?? '')
-const SANA_RAQAM = /\d{1,2}\.\d{1,2}\.\d{4}|20\d\d-\d{4,5}/
+// tartib muhim: avval sana va guvohnoma raqami tanib olinadi (ular qoladi), keyin telefon, keyin 6 xonali kod
+const AJR = String.raw`[\s().,/\-\u2010-\u2015]{0,3}`
+const RAQAMLAR = new RegExp(String.raw`(?<!\d)(?:(\d{1,2}\.\d{1,2}\.(?:19|20)\d{2}|20\d{2}-\d{4,5})|(\+?9${AJR}9${AJR}8(?:${AJR}\d){9}|\d(?:${AJR}\d){8}|\+?\d{10,15})|(\d{3}[\s.\-\u2010-\u2015]?\d{3}))(?!\d)`, 'g')
 /** Matn ichidagi telefon raqami (qanday ajratib yozilgan bo‘lmasin) va 6 xonali kod yopiladi; guvohnoma raqami, sana va fakultet raqami qoladi */
-export const raqamsiz = (s: string) =>
-  s.replace(/\+?\d(?:[\s().,/\-\u2010-\u2015]{0,3}\d){8,14}/g, (x) => (SANA_RAQAM.test(x) ? x : '[telefon raqami]')).replace(/(?<![\d-])\d{6}(?![\d-])/g, '[kod]')
+export const raqamsiz = (s: string) => s.replace(RAQAMLAR, (x, qoladi, tel) => (qoladi ? x : tel ? '[telefon raqami]' : '[kod]'))
 
 /**
  * Kengashga yozilgan xabar odamning o‘z yoshlar yetakchisiga o‘tadi: javobsiz turgan xabarlari yozishmaga tushadi, yetakchi shu yerning o‘zida
