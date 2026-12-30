@@ -16,6 +16,7 @@ import { Amallar } from './Amallar'
 import { KoordinatorKarta } from './KoordinatorKarta'
 import { Koordinatorlar } from './Koordinatorlar'
 import { KoordinatorSayt } from './KoordinatorSayt'
+import { SuratQoshish } from './SuratQoshish'
 import { ParolQoyish } from './ParolQoyish'
 import { Tavsiyalar } from './Tavsiyalar'
 import { Chiqish } from './YetakchiKirish'
@@ -62,6 +63,11 @@ export function RahbarSahifa({ locale, token, m }: { locale: string; token: stri
                     <img src={`${asos}/orqa.webp`} width={1712} height={1080} alt="Guvohnomaning orqa tomoni" />
                   </div>
                   <Amallar asos={asos} raqam={m.certNo ?? ''} rahbar />
+                  {holat === 'haqiqiy' && yetakchiKoradi && typeof m.tgChat === 'number' && (
+                    <div className="gv-qosh">
+                      <SuratQoshish token={token} bor={!!m.photo} />
+                    </div>
+                  )}
                   {amaldagi(m) && (
                     <p>
                       A’zolar, murojaatlar va koordinatorlar kabinetingizda: <a className="kb-havola" href={manzil}>kabinetga kirish</a>

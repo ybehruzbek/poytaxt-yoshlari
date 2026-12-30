@@ -5,7 +5,7 @@ import { MalumotTuzatish } from '@/components/guvohnoma/MalumotTuzatish'
 import { SuratQoshish } from '@/components/guvohnoma/SuratQoshish'
 import { bandNomi, jinsNomi } from '@/lib/shaxs'
 import { DARAJALAR, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
-import { lavozim } from '@/lib/guvohnoma/lavozim'
+import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { malumotOl } from '@/lib/guvohnoma/tahrir-matn'
@@ -180,6 +180,8 @@ async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean })
     ['Telegram', m.chat.username ? `@${m.chat.username}` : (m.chat.name ?? '')],
   ]
   const haqiqiy = a?.certToken && guvohnomaHolati(a, bugunSana()) === 'haqiqiy'
+  // yetakchi suratini yoshlar yetakchisi kabinetida almashtiradi
+  const k = m.rahbar && YETAKCHI_KORADI.includes(m.rahbar.post) && m.rahbar.certToken && guvohnomaHolati(m.rahbar, bugunSana()) === 'haqiqiy' ? m.rahbar : null
   return (
     <section className="kbn-k">
       <dl className="kbn-dl">
@@ -197,6 +199,11 @@ async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean })
         </div>
       ) : (
         <p className="az-izoh">Ma’lumotda xato bo‘lsa, botga yozing, Kengash uni to‘g‘rilaydi.</p>
+      )}
+      {k && (
+        <div className="gv-qosh">
+          <SuratQoshish token={k.certToken!} bor={!!k.photo} kabinet={yangi} tugma={haqiqiy ? 'Koordinator guvohnomasidagi suratni almashtirish' : undefined} />
+        </div>
       )}
     </section>
   )

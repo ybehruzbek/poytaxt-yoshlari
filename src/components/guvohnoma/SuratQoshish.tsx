@@ -8,7 +8,7 @@ import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 /** Guvohnomaga surat qo‘shish yoki almashtirish shakli. Surat bor bo‘lsa, tugma bosilgandan keyin ochiladi. */
-export function SuratQoshish({ token, bor, kabinet }: { token: string; bor: boolean; kabinet?: boolean }) {
+export function SuratQoshish({ token, bor, kabinet, tugma = 'Suratni almashtirish' }: { token: string; bor: boolean; kabinet?: boolean; tugma?: string }) {
   const [tasdiq, setTasdiq] = useState(!kabinet)
   const [ochiq, setOchiq] = useState(!bor)
   const [xato, setXato] = useState('')
@@ -16,7 +16,7 @@ export function SuratQoshish({ token, bor, kabinet }: { token: string; bor: bool
   if (!ochiq)
     return (
       <button type="button" className="btn btn-ghost gv-almash" onClick={() => setOchiq(true)}>
-        Suratni almashtirish
+        {tugma}
       </button>
     )
   return (
