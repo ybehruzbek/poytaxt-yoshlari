@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- rasmlar Payload'dan tayyor ölçamda keladi */
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
 
 import { getBosh } from '@/lib/cms/sahifalar'
 import { More } from '@/components/site/MoreBtn'
@@ -79,7 +80,8 @@ export async function Events({ locale }: { locale: Locale }) {
                     {e.place && <span><Org /> {e.place}</span>}
                   </span>
                 </span>
-                <img sizes="200px" srcSet={nusxalar(e.img, e.eni)} src={e.img} alt="" loading="lazy" decoding="async" />
+                {/* rasmi yo‘q tadbirda ustun bo‘sh qoladi: yorliq va tugma joyidan siljimaydi */}
+                {e.img ? <img sizes="200px" srcSet={nusxalar(e.img, e.eni)} src={e.img} alt="" loading="lazy" decoding="async" style={{ '--r': e.nisbat } as CSSProperties} /> : <span className="ev-row-bosh" />}
                 <span className="ev-row-l">{leftLabel(e.left)}</span>
                 <span className="more-btn"><More /></span>
               </Link>

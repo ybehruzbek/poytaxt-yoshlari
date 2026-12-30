@@ -172,7 +172,7 @@
 .ev-rows > li > a {
   display: grid;
   /* rasm, yorliq va tugma ustunlari qatʼiy kenglikda — barça qatorlarda bir çiziqda turadi */
-  grid-template-columns: 76px 1fr 120px 112px auto;
+  grid-template-columns: 76px 1fr 168px 112px auto;
   align-items: center;
   gap: 20px;
   padding: 14px 18px 14px 14px;
@@ -225,10 +225,12 @@
   align-items: center;
   gap: 7px;
 }
+/* poster kesilmaydi: o‘z nisbatida (tik yoki yotiq) 168×132 joyga sig‘adi */
 .ev-rows img {
-  width: 120px;
-  height: 76px;
-  object-fit: cover;
+  justify-self: center;
+  width: min(168px, calc(132px * var(--r, 1.4142)));
+  aspect-ratio: var(--r, 1.4142);
+  height: auto;
   border-radius: 14px;
 }
 .ev-row-l {
@@ -254,6 +256,7 @@
     gap: 14px;
   }
   .ev-rows img,
+  .ev-row-bosh,
   .ev-row-l {
     display: none;
   }

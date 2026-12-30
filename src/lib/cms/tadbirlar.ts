@@ -5,7 +5,7 @@ import { cache } from 'react'
 
 import config from '@payload-config'
 import { TG } from '@/components/faoliyat/types'
-import { saytda, toNewsCard } from '@/lib/news'
+import { nisbatOf, saytda, toNewsCard } from '@/lib/news'
 import type { News } from '@/payload-types'
 
 import { iso, mediaUrl, type Rel } from './util'
@@ -25,6 +25,8 @@ export type YaqinTadbir = {
   start?: string
   img: string
   eni?: number
+  /** rasm nisbati (eni / bo‘yi): poster tik yoki yotiqligicha, kesilmasdan chiqadi */
+  nisbat: number
   href: string
   /** Telegram kanalidagi post: yangi oynada ochiladi */
   tashqi: boolean
@@ -75,6 +77,7 @@ export const getYaqinTadbirlar = cache(async (locale = 'uz'): Promise<YaqinTadbi
       start: d.eventDate as string,
       img: c.image,
       eni: c.eni,
+      nisbat: c.nisbat,
       href: `/${locale}/yangiliklar/${c.slug}`,
       tashqi: false,
     }
@@ -88,6 +91,7 @@ export const getYaqinTadbirlar = cache(async (locale = 'uz'): Promise<YaqinTadbi
       summary: e.summary,
       date: iso(e.date),
       img: mediaUrl(e.img as Rel, 'hero'),
+      nisbat: nisbatOf(typeof e.img === 'object' ? e.img : null),
       href: e.post ? TG(e.post) : `/${locale}/faoliyat/tadbirlar`,
       tashqi: !!e.post,
     }))
