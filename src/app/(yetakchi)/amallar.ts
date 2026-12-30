@@ -338,7 +338,7 @@ export async function azoSaqla(id: number, korilgan: string, fd: FormData): Prom
           if (!oshaOdam(eski, d)) return xato('Bu tuzatish emas, guvohnomani boshqa odam nomiga yozish bo‘ladi. A’zo o‘zgarishni o‘z kabinetidan Kengash tasdig‘iga yuborsin.')
           // bitta a’zoning ismi yoki sanasini yetakchi ko‘pi bilan ikki marta tuzatadi, ikkinchisi faqat imlo bo‘lishi mumkin: oz-ozdan boshqa odamga o‘tib ketmaydi
           const oldin = await payload.count({ collection: 'xodim-jurnali', where: { and: [{ tur: { equals: 'memberships' } }, { yozuv: { equals: id } }, { amal: { equals: SHAXS_TUZATILDI } }] }, overrideAccess: true })
-          if (oldin.totalDocs >= 2 || (oldin.totalDocs && !yaqinIsm(m.name, `${d.lastName} ${d.firstName}`))) return xato('Bu a’zoning ismi yoki tug‘ilgan sanasi avval ham tuzatilgan. Bu o‘zgarishni a’zo o‘z kabinetidan Kengash tasdig‘iga yuborsin.')
+          if (oldin.totalDocs >= 2 || (oldin.totalDocs && (d.birthDate !== eski.birthDate || !yaqinIsm(m.name, `${d.lastName} ${d.firstName}`)))) return xato('Bu a’zoning ismi yoki tug‘ilgan sanasi avval ham tuzatilgan. Bu o‘zgarishni a’zo o‘z kabinetidan Kengash tasdig‘iga yuborsin.')
           const boshqa = await boshqaGuvohnoma(payload, id, d)
           if (boshqa) {
             // boshqa tashkilot a’zosining raqami yetakchiga aytilmaydi, xodim uni tarixda ko‘radi
