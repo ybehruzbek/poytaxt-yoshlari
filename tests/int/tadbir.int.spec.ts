@@ -23,6 +23,10 @@ describe('tadbir', () => {
     const t = yangiToken()
     expect(shaxsiyOqi(shaxsiyKod(t))).toBe(t)
     expect(shaxsiyOqi('https://t.me/boshqa')).toBeNull()
+    // taklif havolasidagi belgining o‘zi kirish kodi bo‘la olmaydi
+    expect(shaxsiyOqi(`YOSHKENT:${t}`)).toBeNull()
+    expect(shaxsiyOqi(`YOSHKENT:${t}.${'A'.repeat(22)}`)).toBeNull()
+    expect(shaxsiyOqi(shaxsiyKod(t).replace(t, yangiToken()))).toBeNull()
     expect(DOST.exec(`d_${t}`)?.[1]).toBe(t)
   })
 })

@@ -14,6 +14,17 @@ export const yangiToken = () => randomBytes(12).toString('base64url') // 16 belg
 /** Botni ochadigan havoladagi belgilar: d — do‘st taklifi, k — zaldagi davomat */
 export const DOST = /^d_([\w-]{16})$/
 export const ZAL = /^k(\d{1,9})_([\w-]{12})$/
-/** Shaxsiy QR kod ichida shu yozuv turadi: boshqa QR kod skanerda adashtirmaydi */
-export const shaxsiyKod = (token: string) => `YOSHKENT:${token}`
-export const shaxsiyOqi = (s: string) => /^YOSHKENT:([\w-]{16})$/.exec(s.trim())?.[1] ?? null
+/**
+ * Shaxsiy QR kod: belgi va server imzosi. Do‘st taklifi havolasida ham shu belgi turadi, lekin imzosiz: havolani olgan odam undan
+ * chaqirgan odamning kirish kodini yasay olmaydi.
+ */
+const kirishImzosi = (token: string) => {
+  const kalit = process.env.PAYLOAD_SECRET
+  if (!kalit) throw new Error('kirish kodi kaliti yo‘q')
+  return createHmac('sha256', kalit).update(`tadbir-kirish:${token}`).digest('base64url').slice(0, 22)
+}
+export const shaxsiyKod = (token: string) => `YOSHKENT:${token}.${kirishImzosi(token)}`
+export function shaxsiyOqi(s: string): string | null {
+  const x = /^YOSHKENT:([\w-]{16})\.([\w-]{22})$/.exec(s.trim())
+  return x && timingSafeEqual(Buffer.from(kirishImzosi(x[1])), Buffer.from(x[2])) ? x[1] : null
+}
