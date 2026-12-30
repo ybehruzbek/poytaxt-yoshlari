@@ -1,10 +1,12 @@
 'use server'
 
+import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { faylYubor, matnYubor } from '@/lib/tgchat/yozish'
 import { TgXato } from '@/lib/tgchat/api'
 import { logError } from '@/lib/log-error'
 
 import { getPayloadClient } from './auth'
+import { after } from './keyin'
 import { isId, str } from './guard'
 import { suhbatXodimi } from './suhbat'
 import { ruxsatYoq } from './ruxsat'
@@ -36,6 +38,7 @@ export async function javobYubor(fd: FormData): Promise<R> {
       if (matn && !izoh) await matnYubor(chat, matn, user.name)
     } else await matnYubor(chat, matn, user.name)
     await payload.update({ collection: 'tg-chats', id, data: { unread: 0 }, overrideAccess: true })
+    after(() => guruhdaBelgila([], 'Javob berildi', `suhbat:${id}`))
     return { ok: true, message: 'Yuborildi' }
   } catch (e) {
     logError('telegram-javob', e)
@@ -55,6 +58,7 @@ export async function javobShartEmas(id: number): Promise<R> {
   if (!(await suhbatXodimi())) return ruxsat()
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   await (await getPayloadClient()).update({ collection: 'tg-chats', id, data: { kutAt: null, unread: 0 }, overrideAccess: true })
+  after(() => guruhdaBelgila([], 'Javob shart emas', `suhbat:${id}`))
   return { ok: true, message: 'Navbatdan chiqarildi' }
 }
 

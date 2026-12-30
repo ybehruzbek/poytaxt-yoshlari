@@ -17,7 +17,6 @@ import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
 import type { TgGroup } from '@/payload-types'
 
 import { botNomi, botYoqilgan, havolaBoshi, tg, TgXato } from './api'
-import { shaxsiyXabar } from './panel'
 import { boshqaVazifada, type GuruhChat } from './guruh'
 import { materialYoqilgan } from '@/lib/material/yoqilgan'
 import { type Bolim, BOLIMLAR, type Hisob, hisobotMatni, isBolim, type Xabar, xabarlarniYig, xavfsiz, type Yuborish } from './xodim-matn'
@@ -226,15 +225,21 @@ async function bugungi(sarlavha: string): Promise<string> {
   if (s) Object.assign(h, { tashrif: s.bugun, oldingi: s.keca })
   return hisobotMatni(sarlavha, h, 'Bugun kelgan', 'kechaning shu vaqtidan')
 }
-async function haftalik(dan: number, gacha: number): Promise<string> {
+async function haftalik(dan: number, gacha: number, kunlar = 7): Promise<string> {
   const h = await hisobla(new Date(dan), new Date(gacha))
-  const s = sozlangan() ? await davrStat(30).catch(() => null) : null
+  const s = sozlangan() ? await davrStat(kunlar > 7 ? 90 : 30).catch(() => null) : null
   if (s) {
     const yig = (a: number, b: number) => s.seriya.filter((p) => p.t >= a && p.t < b).reduce((x, p) => ({ tashrif: x.tashrif + p.tashrif, koris: x.koris + p.koris }), { tashrif: 0, koris: 0 })
     h.tashrif = yig(dan, gacha)
-    if (s.from <= dan - 7 * KUN) h.oldingi = yig(dan - 7 * KUN, dan)
+    if (s.from <= dan - kunlar * KUN) h.oldingi = yig(dan - kunlar * KUN, dan)
   }
-  return hisobotMatni(`Haftalik hisobot, ${sana(dan)} – ${sana(gacha - 1)}`, h, '7 kunda kelgan', 'avvalgi 7 kundan')
+  return hisobotMatni(`${kunlar === 7 ? 'Haftalik hisobot' : `${kunlar} kunlik hisobot`}, ${sana(dan)} – ${sana(gacha - 1)}`, h, `${kunlar} kunda kelgan`, `avvalgi ${kunlar} kundan`)
+}
+
+/** Botdagi ish stoli uchun: bugungi holat (1), oxirgi 7 yoki 30 kun */
+export function xodimHisoboti(kunlar: 1 | 7 | 30): Promise<string> {
+  const ertaga = Date.parse(bugunBoshi()) + KUN
+  return kunlar === 1 ? bugungi('Hozirgi holat') : haftalik(ertaga - kunlar * KUN, ertaga, kunlar)
 }
 
 let oxirgiBuyruq = 0
@@ -245,8 +250,7 @@ export async function xodimBuyrugi(chat: GuruhChat, matn: string, mavzu?: number
   const g = await top()
   if (!g || g.chatId !== String(chat.id) || chat.username) return
   oxirgiBuyruq = Date.now()
-  const ertaga = Date.parse(bugunBoshi()) + KUN
-  await jonat(g.chatId, b === 'holat' ? await bugungi('Hozirgi holat') : await haftalik(ertaga - 7 * KUN, ertaga), mavzu, [panel('/boshqaruv', 'Boshqaruv paneli')])
+  await jonat(g.chatId, await xodimHisoboti(b === 'hafta' ? 7 : 1), mavzu, [panel('/boshqaruv', 'Boshqaruv paneli')])
 }
 
 /* ---------- yangi yozuvlar ---------- */
@@ -272,30 +276,30 @@ async function yangiXabarlar(beri: string): Promise<Xabar[]> {
   const yol = (p: string, id: unknown) => `${PANEL}/${p}?holat=all&id=${Number(id)}`
   const javob = (v: unknown) => (v === 'ha' ? 'OTT yetakchisi tasdiqladi' : 'OTT yetakchisi rad etdi')
   return [
-    ...mur.map((x): Xabar => ({ bolim: 'murojaat', kalit: `murojaat:${x.id}`, sarlavha: 'Yangi murojaat', qatorlar: [s(x.name), `Turi: ${APPEAL_TYPE[s(x.type)]?.t ?? s(x.type)}`, `Raqami: ${x.id}`], yol: yol('murojaatlar', x.id) })),
+    ...mur.map((x): Xabar => ({ bolim: 'murojaat', qaror: 'mur', kalit: `murojaat:${x.id}`, sarlavha: 'Yangi murojaat', qatorlar: [s(x.name), `Turi: ${APPEAL_TYPE[s(x.type)]?.t ?? s(x.type)}`, `Raqami: ${x.id}`], yol: yol('murojaatlar', x.id) })),
     ...tuz.map((x): Xabar => ({ bolim: 'yetakchi', kalit: `ytuzat:${x.id}`, sarlavha: 'Yetakchi koordinator guvohnomasini yangiladi', qatorlar: [s(x.name), s(x.place)], yol: '/boshqaruv/yetakchi-kabinetlari?bolim=jurnal' })),
-    ...ijr.map((x): Xabar => ({ bolim: 'murojaat', kalit: `ijro:${x.id}`, sarlavha: x.kind === 'natija' ? 'Yetakchi natija yubordi: qaror kerak' : x.kind === 'qaytardi' ? 'Yetakchi murojaatni Kengashga qaytardi' : 'Yetakchi izoh yozdi', qatorlar: [`Murojaat raqami: ${x.murojaat}`, s(x.place)], yol: yol('murojaatlar', x.murojaat) })),
+    ...ijr.map((x): Xabar => ({ bolim: 'murojaat', ...(x.kind === 'izoh' ? {} : { qaror: 'mur' }), kalit: `ijro:${x.id}`, sarlavha: x.kind === 'natija' ? 'Yetakchi natija yubordi: qaror kerak' : x.kind === 'qaytardi' ? 'Yetakchi murojaatni Kengashga qaytardi' : 'Yetakchi izoh yozdi', qatorlar: [`Murojaat raqami: ${x.murojaat}`, s(x.place)], yol: yol('murojaatlar', x.murojaat) })),
     ...azo.map((x): Xabar => {
       const tek = x.status === 'tekshir' || x.status === 'takror'
-      return { bolim: 'azolik', kalit: `azo:${x.id}`, sarlavha: tek ? 'A’zolik arizasi: tekshirish kerak' : 'Yangi a’zo', qatorlar: [s(x.name), s(x.place), x.raqam ? `Guvohnoma: ${x.raqam}` : ''], yol: yol('azolik', x.id) }
+      return { bolim: 'azolik', ...(x.status === 'tekshir' ? { qaror: 'tah' } : {}), kalit: `azo:${x.id}`, sarlavha: tek ? 'A’zolik arizasi: tekshirish kerak' : 'Yangi a’zo', qatorlar: [s(x.name), s(x.place), x.raqam ? `Guvohnoma: ${x.raqam}` : ''], yol: yol('azolik', x.id) }
     }),
     ...rah.flatMap((x): Xabar[] => [
-      ...(x.yangi ? [{ bolim: 'yetakchi' as const, kalit: `rahbar:${x.id}`, sarlavha: 'Yangi guvohnoma arizasi', qatorlar: [s(x.name), [lavozim(x.post).t, x.unit].filter(Boolean).join(': '), s(x.place), x.status === 'tavsiya' ? 'Avval OTT yetakchisi ko‘rib chiqadi' : 'Kengash qarori kutilmoqda'], yol: yol('yetakchilar', x.id) }] : []),
-      ...(x.javob && x.status === 'yangi' ? [{ bolim: 'yetakchi' as const, kalit: `rahbar:${x.id}:javob`, sarlavha: 'Kengash qarori kutilmoqda', qatorlar: [s(x.name), [lavozim(x.post).t, x.unit].filter(Boolean).join(': '), s(x.place), javob(x.javob)], yol: yol('yetakchilar', x.id) }] : []),
+      ...(x.yangi ? [{ bolim: 'yetakchi' as const, ...(x.status === 'yangi' && !x.javob ? { qaror: 'yet' as const } : {}), kalit: `rahbar:${x.id}`, sarlavha: 'Yangi guvohnoma arizasi', qatorlar: [s(x.name), [lavozim(x.post).t, x.unit].filter(Boolean).join(': '), s(x.place), x.status === 'tavsiya' ? 'Avval OTT yetakchisi ko‘rib chiqadi' : 'Kengash qarori kutilmoqda'], yol: yol('yetakchilar', x.id) }] : []),
+      ...(x.javob && x.status === 'yangi' ? [{ bolim: 'yetakchi' as const, qaror: 'yet' as const, kalit: `rahbar:${x.id}:javob`, sarlavha: 'Kengash qarori kutilmoqda', qatorlar: [s(x.name), [lavozim(x.post).t, x.unit].filter(Boolean).join(': '), s(x.place), javob(x.javob)], yol: yol('yetakchilar', x.id) }] : []),
     ]),
     ...bos.flatMap((x): Xabar[] => [
-      ...(x.yangi ? [{ bolim: 'bosqich' as const, kalit: `bosqich:${x.id}`, sarlavha: 'Bosqichini oshirishga ariza', qatorlar: [s(x.name), `So‘ralgan bosqich: ${darajaNomi(x.level)}`, s(x.place)], yol: yol('bosqichlar', x.id) }] : []),
-      ...(x.javob && x.status === 'yangi' ? [{ bolim: 'bosqich' as const, kalit: `bosqich:${x.id}:javob`, sarlavha: 'Kengash qarori kutilmoqda', qatorlar: [s(x.name), `So‘ralgan bosqich: ${darajaNomi(x.level)}`, javob(x.javob)], yol: yol('bosqichlar', x.id) }] : []),
+      ...(x.yangi ? [{ bolim: 'bosqich' as const, ...(x.status === 'yangi' && !x.javob ? { qaror: 'bos' as const } : {}), kalit: `bosqich:${x.id}`, sarlavha: 'Bosqichini oshirishga ariza', qatorlar: [s(x.name), `So‘ralgan bosqich: ${darajaNomi(x.level)}`, s(x.place)], yol: yol('bosqichlar', x.id) }] : []),
+      ...(x.javob && x.status === 'yangi' ? [{ bolim: 'bosqich' as const, qaror: 'bos' as const, kalit: `bosqich:${x.id}:javob`, sarlavha: 'Kengash qarori kutilmoqda', qatorlar: [s(x.name), `So‘ralgan bosqich: ${darajaNomi(x.level)}`, javob(x.javob)], yol: yol('bosqichlar', x.id) }] : []),
     ]),
     ...mat2.flatMap((x): Xabar[] => [
       { bolim: 'material', kalit: `material:${x.id}:${x.vaqt}`, sarlavha: 'Yangi material tekshiruvni kutmoqda', qatorlar: [s(x.title), s(x.place)], yol: `/boshqaruv/materiallar/${Number(x.id)}` },
       ...(x.kech ? [{ bolim: 'material' as const, kalit: `material:${x.id}:${x.vaqt}:kech`, sarlavha: 'Material muddati o‘tdi', qatorlar: [s(x.title), s(x.place)], yol: `/boshqaruv/materiallar/${Number(x.id)}` }] : []),
     ]),
-    ...sor.map((x): Xabar => ({ bolim: 'yetakchi', kalit: `ysorov:${x.id}`, sarlavha: 'Yetakchining so‘rovi: Kengash tasdig‘i kerak', qatorlar: [s(x.name), s(x.place)], yol: '/boshqaruv/yetakchi-kabinetlari' })),
+    ...sor.map((x): Xabar => ({ bolim: 'yetakchi', qaror: 'tah', kalit: `ysorov:${x.id}`, sarlavha: 'Yetakchining so‘rovi: Kengash tasdig‘i kerak', qatorlar: [s(x.name), s(x.place)], yol: '/boshqaruv/yetakchi-kabinetlari' })),
     ...yut.map((x): Xabar => ({ bolim: 'bosqich', kalit: `yutuq:${x.id}`, sarlavha: 'Yutuqni tekshirish kerak', qatorlar: [s(x.name), s(x.title)], yol: yol('yutuqlar', x.id) })),
-    ...vol.map((x): Xabar => ({ bolim: 'volontyor', kalit: `volontyor:${x.id}`, sarlavha: 'Volontyorlikka ariza', qatorlar: [s(x.name), s(x.place)], yol: yol('volontyorlik', x.id) })),
+    ...vol.map((x): Xabar => ({ bolim: 'volontyor', qaror: 'vol', kalit: `volontyor:${x.id}`, sarlavha: 'Volontyorlikka ariza', qatorlar: [s(x.name), s(x.place)], yol: yol('volontyorlik', x.id) })),
     // bitta suhbat haqida soatiga ko‘pi bilan bir marta
-    ...suh.map((x): Xabar => ({ bolim: 'suhbat', kalit: `suhbat:${x.id}:${x.soat}`, sarlavha: 'Botga xabar keldi', qatorlar: [s(x.name || x.username || 'Telegram foydalanuvchisi'), `O‘qilmagan: ${x.unread}`], yol: `/boshqaruv/suhbatlar?id=${Number(x.id)}` })),
+    ...suh.map((x): Xabar => ({ bolim: 'suhbat', qaror: 'suh', kalit: `suhbat:${x.id}:${x.soat}`, sarlavha: 'Botga xabar keldi', qatorlar: [s(x.name || x.username || 'Telegram foydalanuvchisi'), `O‘qilmagan: ${x.unread}`], yol: `/boshqaruv/suhbatlar?id=${Number(x.id)}` })),
     ...mat.map((x): Xabar => ({ bolim: 'tizim', kalit: `matn:${x.id}`, sarlavha: 'Saytdagi matnda xato topildi', qatorlar: [`Sahifa: ${s(x.page)}`], yol: yol('matn-xatolari', x.id) })),
   ]
 }
@@ -393,7 +397,8 @@ export function xodimTaymeri(): void {
       logError('telegram-xodim', e)
     }
     try {
-      await shaxsiyXabar(yangiXabarlar, bandQil, boshat, tk(Date.now()).getUTCHours())
+      const { shaxsiyXabar } = await import('./stol-eslatma')
+      await shaxsiyXabar(yangiXabarlar, bandQil, boshat, tk(Date.now()))
     } catch (e) {
       logError('telegram-shaxsiy', e)
     }

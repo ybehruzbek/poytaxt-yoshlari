@@ -1,11 +1,12 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
 
+import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { bugunSana, sanaTogri } from '@/lib/guvohnoma/muddat'
 import { logError } from '@/lib/log-error'
 import { ijroIzoh, ijroOl, ijroQabul, ijroQayta, ijroUzat, javobsizYop, kengashJavobi } from '@/lib/yetakchi/ijro'
 
+import { after, revalidatePath } from './keyin'
 import { getUser } from './auth'
 import { isId, str } from './guard'
 import { qayd } from './jurnal'
@@ -15,12 +16,13 @@ type R = { ok: boolean; message: string }
 const xato = (message: string): R => ({ ok: false, message })
 
 /** Murojaat bilan administrator va operator ishlaydi */
-async function amal(id: number, f: (kim: string) => Promise<R>): Promise<R> {
+async function amal(id: number, f: (kim: string) => Promise<R>, natija = ''): Promise<R> {
   const user = await getUser()
   if (!user || (user.role !== 'admin' && user.role !== 'operator')) return xato(await ruxsatYoq())
   if (!isId(id)) return xato('Noto‘g‘ri so‘rov.')
   try {
     const r = await f(user.name || 'Kengash xodimi')
+    if (r.ok && natija) after(() => guruhdaBelgila([`murojaat:${id}`], natija, `ijro:${id}`))
     revalidatePath('/boshqaruv/kiruvchi', 'layout')
     revalidatePath('/boshqaruv/ijro')
     revalidatePath('/boshqaruv')
@@ -36,7 +38,7 @@ const matn = (x: unknown, max: number) => str(x, max).trim()
 export async function murojaatniYonaltir(id: number, place: string, muddat: string, izoh: string, fayl: boolean): Promise<R> {
   const e = muddatXatosi(str(muddat, 10))
   if (e) return xato(e)
-  return amal(id, (kim) => ijroUzat(id, { place: str(place, 200), muddat: str(muddat, 10), izoh: matn(izoh, 1000), fayl: fayl === true, kim }))
+  return amal(id, (kim) => ijroUzat(id, { place: str(place, 200), muddat: str(muddat, 10), izoh: matn(izoh, 1000), fayl: fayl === true, kim }), 'Yetakchiga yuborildi')
 }
 export async function murojaatniOl(id: number, sabab: string): Promise<R> {
   return amal(id, (kim) => ijroOl(id, matn(sabab, 1000), kim))
@@ -53,7 +55,7 @@ export async function natijaniQaytar(id: number, text: string, muddat: string): 
 }
 export async function natijaniQabulQil(id: number, javob: string): Promise<R> {
   const t = matn(javob, 3000)
-  return t.length < 10 ? xato('Murojaatchiga boradigan javobni yozing.') : amal(id, (kim) => ijroQabul(id, t, kim))
+  return t.length < 10 ? xato('Murojaatchiga boradigan javobni yozing.') : amal(id, (kim) => ijroQabul(id, t, kim), 'Natija qabul qilindi, murojaat yopildi')
 }
 export async function murojaatgaJavob(id: number, javob: string, yop: boolean): Promise<R> {
   const t = matn(javob, 3000)
@@ -62,7 +64,7 @@ export async function murojaatgaJavob(id: number, javob: string, yop: boolean): 
     const r = await kengashJavobi(id, t, yop === true, kim)
     if (r.ok) await qayd('appeals', id, yop ? 'Javob berildi va yopildi' : 'Javob berildi')
     return r
-  })
+  }, yop ? 'Javob berildi, murojaat yopildi' : 'Javob berildi')
 }
 export async function murojaatniJavobsizYop(id: number, sabab: string): Promise<R> {
   const t = matn(sabab, 500)
@@ -71,5 +73,5 @@ export async function murojaatniJavobsizYop(id: number, sabab: string): Promise<
     const r = await javobsizYop(id)
     if (r.ok) await qayd('appeals', id, 'Javobsiz yopildi', t)
     return r
-  })
+  }, 'Javobsiz yopildi')
 }

@@ -1,8 +1,7 @@
 'use server'
 
+import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { sql } from '@payloadcms/db-postgres'
-import { revalidatePath } from 'next/cache'
-import { after } from 'next/server'
 
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
@@ -14,6 +13,7 @@ import { drizzle } from '@/lib/tgchat/yozish'
 import { birIsm, type Farq, ottYozuvi } from '@/lib/yetakchi/malumot'
 import type { LeaderRequest, Officer } from '@/payload-types'
 
+import { after, revalidatePath } from './keyin'
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
 import { bekorQil } from './officer-actions'
@@ -100,6 +100,7 @@ export async function sorovTasdiq(id: number): Promise<R> {
           await guvohnomaYubor(o.id, 'Ma’lumotlaringiz yangilandi. Guvohnoma raqamingiz o‘zgarmadi.', 'rahbar')
         })
     }
+    after(() => guruhdaBelgila([`ysorov:${id}`], 'Tasdiqlandi'))
     refresh()
     return { ok: true, message: 'So‘rov tasdiqlandi' }
   } catch (e) {
@@ -122,6 +123,7 @@ export async function sorovRad(id: number, sababIn: string): Promise<R> {
   if (photo) await payload.delete({ collection: 'membership-photos', id: photo, overrideAccess: true }).catch(() => null)
   const chat = s.leader && typeof s.leader === 'object' ? idOl(s.leader.tgChat) : null
   if (chat) after(() => xabarBer(chat, `So‘rovingiz rad etildi: ${s.targetName}.\nSababi: ${sabab.replace(/\.$/, '')}.`))
+  after(() => guruhdaBelgila([`ysorov:${id}`], 'Rad etildi'))
   refresh()
   return { ok: true, message: 'So‘rov rad etildi' }
 }

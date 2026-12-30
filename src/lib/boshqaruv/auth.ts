@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { AsyncLocalStorage } from 'node:async_hooks'
+
 import config from '@payload-config'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -16,12 +18,22 @@ import type { Role } from './menu'
  * Boşqaruv paneli foydalanuvçisi. Kiriş Payload'ning öz sessiyasi orqali (payload-token cookie):
  * eski /admin bilan bir xil hisob, bir xil ruxsatlar. Bitta söröv içida bir marta tekşiriladi.
  */
-export const getUser = cache(async (): Promise<(User & { role: Role }) | null> => {
+const sessiyaUser = cache(async (): Promise<(User & { role: Role }) | null> => {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: await headers() })
   if (!user || user.collection !== 'users') return null
   return user as User & { role: Role }
 })
+
+/**
+ * Botdagi ish stoli: xodim Telegram hisobi bilan aniqlangan (tgchat/stol.ts), panel sessiyasi yo‘q. Shu funksiya ichida panel
+ * amallari o‘sha xodim nomidan ishlaydi. Faqat server kodi chaqiradi, xodim har safar bazadan qayta o‘qiladi.
+ */
+const nomidan = new AsyncLocalStorage<User & { role: Role }>()
+export const xodimNomidan = <T>(u: User, f: () => Promise<T>): Promise<T> => nomidan.run(u as User & { role: Role }, f)
+export const botdan = () => !!nomidan.getStore()
+
+export const getUser = async (): Promise<(User & { role: Role }) | null> => nomidan.getStore() ?? sessiyaUser()
 
 /** Sessiya bot ichida (parolsiz) ochilganmi: bunday sessiyada foydalanuvchilar va hisob sozlamalari o‘zgarmaydi. Belgi serverda turadi */
 export const telegramSessiya = async () => botSessiyasi(await getUser())

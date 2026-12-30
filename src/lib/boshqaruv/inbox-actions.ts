@@ -1,8 +1,7 @@
 'use server'
 
+import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { sql } from '@payloadcms/db-postgres'
-import { revalidatePath } from 'next/cache'
-import { after } from 'next/server'
 import type { Payload, Where } from 'payload'
 
 import { darajaNomi, isDaraja } from '@/lib/guvohnoma/daraja'
@@ -16,6 +15,7 @@ import { volBekorXabari, volBer, VOL_TABRIK, volSora, volYubor } from '@/lib/guv
 import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
 import type { Achievement, Membership, Volunteer } from '@/payload-types'
 
+import { after, revalidatePath } from './keyin'
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
 import { kindBySlug } from './inbox-config'
@@ -105,6 +105,8 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
       if (v.status === 'qabul' && v.invitedAt) xabar += '. Guruh havolasi avval yuborilgan: zarur bo‘lsa, uni Telegram guruhidan o‘zingiz chiqaring'
     }
     await qayd(kind.slug, id, `Holat: ${st.t}`)
+    if (kind.slug === 'volunteers') after(() => guruhdaBelgila([`volontyor:${id}`], st.t))
+    if (kind.slug === 'appeals') after(() => guruhdaBelgila([`murojaat:${id}`], st.t))
     refresh()
     return { ok: true, message: `Holat: ${st.t}${xabar}` }
   } catch (err) {

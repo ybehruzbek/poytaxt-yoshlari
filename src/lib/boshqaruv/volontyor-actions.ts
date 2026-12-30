@@ -1,7 +1,5 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
-import { after } from 'next/server'
 
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
@@ -15,6 +13,7 @@ import { logError } from '@/lib/log-error'
 import { guruhKodi } from '@/lib/tgchat/guruh'
 import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
 
+import { after, revalidatePath } from './keyin'
 import { getPayloadClient, getUser } from './auth'
 import { isId } from './guard'
 import { ruxsatYoq } from './ruxsat'

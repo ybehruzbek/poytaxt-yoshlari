@@ -1,8 +1,7 @@
 'use server'
 
+import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { sql } from '@payloadcms/db-postgres'
-import { revalidatePath } from 'next/cache'
-import { after } from 'next/server'
 
 import { DARAJALAR, darajaNomi } from '@/lib/guvohnoma/daraja'
 import { logError } from '@/lib/log-error'
@@ -10,6 +9,7 @@ import { SITE } from '@/lib/seo'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
 
+import { after, revalidatePath } from './keyin'
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
 import { ruxsatYoq } from './ruxsat'
@@ -38,6 +38,7 @@ export async function bosqichBer(id: number): Promise<R> {
     if (!x) return { ok: false, message: 'Ariza ko‘rib chiqilgan, guvohnoma bekor qilingan yoki a’zo allaqachon shu bosqichda.' }
     after(() => guvohnomaYubor(Number(x.id), `Tabriklaymiz! Kengash qarori bilan Sizga “${darajaNomi(x.l)}” a’zolik bosqichi berildi.`))
     await qayd('level-requests', id, `Bosqich berildi: ${darajaNomi(x.l)}`)
+    after(() => guruhdaBelgila([`bosqich:${id}`, `bosqich:${id}:javob`], `Bosqich berildi: ${darajaNomi(x.l)}`))
     refresh()
     return { ok: true, message: `Bosqich berildi: ${darajaNomi(x.l)}. Guvohnoma a’zoga yuborilmoqda` }
   } catch (e) {
@@ -61,6 +62,7 @@ export async function bosqichRad(id: number, sababIn: string): Promise<R> {
     if (m && typeof suhbat === 'number') after(() => xabarBer(suhbat, `“${darajaNomi(x.l)}” bosqichiga arizangiz rad etildi.\n\nSababi: ${sabab}\n\nKamchiliklarni bartaraf etib, qayta ariza berishingiz mumkin.`, [{ text: 'Qayta ariza berish', url: `${SITE}/uz/guvohnoma/${m.certToken}#bosqich` }]))
   }
   await qayd('level-requests', id, 'Ariza rad etildi', sabab)
+  after(() => guruhdaBelgila([`bosqich:${id}`, `bosqich:${id}:javob`], 'Rad etildi'))
   refresh()
   return { ok: true, message: 'Ariza rad etildi, sababi a’zoga yuborildi' }
 }

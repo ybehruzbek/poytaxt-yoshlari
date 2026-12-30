@@ -13,7 +13,8 @@ import './suhbat.css'
 import { yanaSuhbat } from './yana'
 
 const TURLAR: { v: Saralash; t: string }[] = [
-  { v: 'kut', t: 'Javob kutmoqda' },
+  { v: 'yangi', t: 'O‘qilmagan' },
+  { v: 'kut', t: 'Javobsiz' },
   { v: 'ochiq', t: 'Hammasi' },
   { v: 'yopilgan', t: 'Yopilgan' },
 ]
@@ -39,7 +40,7 @@ function Fayl({ x }: { x: SuhbatXabar }) {
   )
 }
 
-export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayyorBosh, ulangan, tur: turBosh }: { tur: Saralash; boshlangich: SuhbatQator[]; jami: number; tanlangan: number | null; tayyor: TayyorJavob[]; ulangan: boolean }) {
+export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayyorBosh, ulangan, tur: turBosh, son: sonBosh }: { son: { yangi: number; kut: number }; tur: Saralash; boshlangich: SuhbatQator[]; jami: number; tanlangan: number | null; tayyor: TayyorJavob[]; ulangan: boolean }) {
   const [royxat, setRoyxat] = useState(boshlangich)
   // oxirgi 60 tadan keyingilari “Yana ko‘rsatish” bilan qo‘shiladi
   const [eski, setEski] = useState<SuhbatQator[]>([])
@@ -47,6 +48,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
   const [jami, setJami] = useState(jamiBosh)
   const [tur, setTur] = useState<Saralash>(turBosh)
   const [q, setQ] = useState('')
+  const [son, setSon] = useState(sonBosh)
   const [id, setId] = useState(tanlangan)
   const [s, setS] = useState<SuhbatToliq | null>(null)
   const [aloqa, setAloqa] = useState(true)
@@ -77,8 +79,14 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
         kim ? fetch(`/api/suhbat/${kim}${document.visibilityState === 'visible' ? '?oqildi' : ''}`) : null,
       ])
       if (!r.ok) throw new Error()
-      const l = (await r.json()) as SuhbatQator[]
-      setRoyxat(l.map((x) => (x.id === kim && document.visibilityState === 'visible' ? { ...x, yangi: 0 } : x)))
+      const j = (await r.json()) as { royxat: SuhbatQator[]; son: { yangi: number; kut: number } }
+      const l = j.royxat.map((x) => (x.id === kim && document.visibilityState === 'visible' ? { ...x, yangi: 0 } : x))
+      setSon(j.son)
+      // ochib turilgan suhbat o‘qilgan bo‘lsa ham, boshqasiga o‘tilguncha ro‘yxatdagi joyida qoladi
+      setRoyxat((o) => {
+        const i = o.findIndex((x) => x.id === kim)
+        return i < 0 || q || l.some((x) => x.id === kim) ? l : [...l.slice(0, i), { ...o[i], yangi: 0 }, ...l.slice(i)]
+      })
       // javob kelguncha boshqa suhbat ochilgan bo‘lsa, eskisi ko‘rsatilmaydi
       if (c?.ok && joriy.current === kim) setS((await c.json()) as SuhbatToliq)
       setAloqa(true)
@@ -182,7 +190,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
           {TURLAR.map((t) => (
             <button key={t.v} type="button" className={tur === t.v && !q ? 'is-act' : undefined} onClick={() => saralash(t.v, '')}>
               {t.t}
-              {t.v === 'kut' && tur === 'kut' && !q && jami > 0 && <em>{jami}</em>}
+              {(t.v === 'yangi' || t.v === 'kut') && son[t.v] > 0 && <em className={t.v === 'yangi' ? 'is-yangi' : undefined}>{son[t.v]}</em>}
             </button>
           ))}
         </nav>
@@ -195,13 +203,13 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
         {qatorlar.length === 0 ? (
           <div className="empty-state">
             <Icon name="chat" size={32} />
-            <b>{q ? 'Qidiruv bo‘yicha suhbat topilmadi' : tur === 'kut' ? 'Javob kutayotgan suhbat yo‘q' : 'Suhbat yo‘q'}</b>
+            <b>{q ? 'Qidiruv bo‘yicha suhbat topilmadi' : tur === 'yangi' ? 'O‘qilmagan xabar yo‘q' : tur === 'kut' ? 'Javob kutayotgan suhbat yo‘q' : 'Suhbat yo‘q'}</b>
           </div>
         ) : (
           <ul className="sx__rows">
             {qatorlar.map((r) => (
               <li key={r.id}>
-                <button type="button" className={r.id === id ? 'sx__row is-act' : 'sx__row'} aria-current={r.id === id ? 'true' : undefined} onClick={() => och(r.id)}>
+                <button type="button" className={['sx__row', r.id === id && 'is-act', r.yangi > 0 && 'is-yangi'].filter(Boolean).join(' ')} aria-current={r.id === id ? 'true' : undefined} onClick={() => och(r.id)}>
                   <span className="ava">{harf(r.kim)}</span>
                   <span className="sx__rt">
                     <span>
@@ -209,8 +217,22 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
                       <small>{r.kutmoqda && tur === 'kut' ? qisqaVaqt(r.kutmoqda) : r.vaqt ? qisqaVaqt(r.vaqt) : ''}</small>
                     </span>
                     <span>
-                      <span className="sx__ox">{r.oxirgi}</span>
-                      {r.yangi > 0 && <em aria-label={`${r.yangi} ta o‘qilmagan xabar`}>{r.yangi}</em>}
+                      <span className="sx__ox">
+                        {r.kimdan === 'kengash' && 'Kengash: '}
+                        {r.oxirgi}
+                      </span>
+                      {r.yangi > 0 ? (
+                        <em aria-label={`${r.yangi} ta o‘qilmagan xabar`}>{r.yangi}</em>
+                      ) : r.kutmoqda ? (
+                        <i className="sx__h is-kut">Javobsiz</i>
+                      ) : (
+                        r.kimdan === 'kengash' && (
+                          <i className="sx__h">
+                            <Icon name="check" size={13} />
+                            Javob berilgan
+                          </i>
+                        )
+                      )}
                     </span>
                   </span>
                 </button>

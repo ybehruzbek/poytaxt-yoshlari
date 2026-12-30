@@ -4,6 +4,8 @@ import tsconfigPaths from 'vite-tsconfig-paths'
 
 export default defineConfig({
   plugins: [tsconfigPaths(), react()],
+  // paket faqat Next yig‘ishida bor: sinovda bo‘sh modul
+  resolve: { alias: { 'server-only': new URL('./node_modules/next/dist/compiled/server-only/empty.js', import.meta.url).pathname } },
   test: {
     hookTimeout: 60_000, // fayllar bir vaqtda bazaga ulanganda tayyorgarlik 10 soniyadan oshadi
     environment: 'jsdom',

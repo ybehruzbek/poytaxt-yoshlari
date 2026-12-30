@@ -1,8 +1,7 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
-import { after } from 'next/server'
 
+import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { bandniQaytar, bandQil, birmaBir, boshqaAmaldagi, oziniki, TUZATISH, yangiGuvohnoma, yangila } from '@/lib/guvohnoma/takror'
@@ -11,6 +10,7 @@ import { malumotOl, ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { logError } from '@/lib/log-error'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 
+import { after, revalidatePath } from './keyin'
 import { getPayloadClient, getUser } from './auth'
 import { isId } from './guard'
 import { ruxsatYoq } from './ruxsat'
@@ -69,6 +69,7 @@ export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'):
         throw e
       }
     })
+    if (r.ok) after(() => guruhdaBelgila([`azo:${id}`], r.message))
     revalidatePath('/boshqaruv/kiruvchi', 'layout')
     revalidatePath('/boshqaruv')
     return r

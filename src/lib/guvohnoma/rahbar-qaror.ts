@@ -80,7 +80,7 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
       if (o.post === 'yetakchi') await arizalarniOtkaz().catch((e) => logError('ariza-otkazish', e))
     })
     await qayd('officers', id, 'Tasdiqlandi, guvohnoma berildi', o.certNo ?? undefined, kim)
-    fon(() => guruhdaBelgila([`rahbar:${id}`, `rahbar:${id}:javob`], `Tasdiqlandi, guvohnoma berildi: ${o.certNo}`, kim.name))
+    fon(() => guruhdaBelgila([`rahbar:${id}`, `rahbar:${id}:javob`], `Tasdiqlandi, guvohnoma berildi: ${o.certNo}`, undefined, kim.name))
     return { ok: true, message: `Guvohnoma berildi: ${o.certNo}` }
   } catch (e) {
     logError('yetakchi-tasdiq', e)
@@ -99,7 +99,7 @@ export async function radYadro(kim: Kim, fon: Fon, id: number, sababIn: string):
   const o = r.rows[0] as { post: string; tg_chat_id: number | null } | undefined
   if (!o) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
   await qayd('officers', id, 'Ariza rad etildi', sabab, kim)
-  fon(() => guruhdaBelgila([`rahbar:${id}`, `rahbar:${id}:javob`], 'Rad etildi', kim.name))
+  fon(() => guruhdaBelgila([`rahbar:${id}`, `rahbar:${id}:javob`], 'Rad etildi', undefined, kim.name))
   const suhbat = o.tg_chat_id
   if (suhbat) fon(() => xabarBer(suhbat, `${lavozim(o.post).t} guvohnomasi uchun arizangiz rad etildi.\nSababi: ${sabab.replace(/\.$/, '')}.\n\nKamchilikni bartaraf etib, qayta ariza berishingiz mumkin. Savolingiz bo‘lsa, shu yerga yozing.`))
   return { ok: true, message: 'Ariza rad etildi' }

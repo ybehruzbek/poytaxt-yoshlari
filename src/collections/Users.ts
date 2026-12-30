@@ -78,6 +78,8 @@ export const Users: CollectionConfig = {
     { name: 'tgAt', type: 'date', access: { update: () => false }, admin: { hidden: true } },
     // botdagi ish stoli: ochiq turgan xabar raqami va kutilayotgan matn (rad sababi)
     { name: 'tgStol', type: 'json', access: { read: () => false, update: () => false }, admin: { hidden: true } },
+    // botdagi sozlamalar: darhol xabar keladigan bo‘limlar va eslatma soatlari (tgchat/stol-sozlama.ts)
+    { name: 'tgSozlama', type: 'json', access: { update: () => false }, admin: { hidden: true } },
     { name: 'tgXabar', type: 'checkbox', defaultValue: true, access: { update: () => false }, admin: { hidden: true } },
   ],
 }

@@ -63,15 +63,15 @@ async function suhbat(u: User): Promise<TgChat> {
   }
 }
 
-/** Bitta odam botni xabarga ko‘mib tashlamasin: daqiqasiga 30 ta */
+/** Bitta odam botni xabarga ko‘mib tashlamasin: daqiqasiga 30 ta. Ish stolidagi xodim tez ishlaydi, unga 150 ta */
 const oqim = new Map<number, number[]>()
-function kop(id: number) {
+function kop(id: number, chegara = 30) {
   const now = Date.now()
   if (oqim.size > 5000) for (const [k, v] of oqim) if (now - v[v.length - 1] > 60_000) oqim.delete(k)
   const l = (oqim.get(id) ?? []).filter((t) => now - t < 60_000)
   l.push(now)
-  oqim.set(id, l.slice(-32))
-  return l.length > 30 ? (l.length === 31 ? 'ayt' : 'jim') : null
+  oqim.set(id, l.slice(-(chegara + 2)))
+  return l.length > chegara ? (l.length === chegara + 1 ? 'ayt' : 'jim') : null
 }
 
 /** Botga kelgan yangilanish: “Start”, xabar, fayl, botni bloklash. Yozishma faqat shaxsiy suhbatdan olinadi. */
@@ -81,8 +81,8 @@ export async function kelgan(u: Update): Promise<void> {
     const c = u.callback_query
     // xodimning ish stoli: javob natija bilan birga ko‘rsatiladi
     if (c.data?.startsWith('s:') && c.message?.chat.type === 'private') {
-      const x = kop(c.from.id) ? null : await stolXodimi(String(c.from.id))
-      const text = x ? await stolTugma(x, c.data.slice(0, 64), c.message.message_id).catch((e) => (logError('telegram-stol', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.')) : undefined
+      const x = await stolXodimi(String(c.from.id))
+      const text = x && !kop(-c.from.id, 150) ? await stolTugma(x, c.data.slice(0, 64), c.message.message_id).catch((e) => (logError('telegram-stol', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.')) : undefined
       return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
     }
     if (c.data?.startsWith('f:') && c.message?.chat.type === 'private') {
@@ -116,7 +116,7 @@ export async function kelgan(u: Update): Promise<void> {
   const chat = await suhbat(m.from)
   if (ortiqcha) return void (await matnYubor(chat, 'Xabarlar juda ko‘p. Iltimos, bir daqiqadan keyin davom eting: shu orada yozilganlari Kengashga yetib bormaydi.'))
 
-  if (m.text && (await stolMatni(chat, m.text, m.message_id))) return
+  if (await stolMatni(chat, m.text ?? '', m.message_id)) return
   const start = /^\/start(?:\s+(\S+))?/.exec(m.text ?? '')
   // xodimga salomlashuv o‘rniga ish stoli ochiladi; havola bilan kelgan “Start” odatdagidek ishlaydi
   if (start && !start[1]) {

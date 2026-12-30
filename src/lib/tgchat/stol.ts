@@ -1,57 +1,65 @@
 import 'server-only'
 
-import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
-
 import { sql } from '@payloadcms/db-postgres'
 
-import { kunOldin } from '@/lib/boshqaruv/vaqt'
-import { SURATLAR } from '@/lib/guvohnoma/chizish'
-import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
-import { lavozim } from '@/lib/guvohnoma/lavozim'
-import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
-import { radYadro, tasdiqlaYadro } from '@/lib/guvohnoma/rahbar-qaror'
-import { logError } from '@/lib/log-error'
-import type { Officer, TgChat, User } from '@/payload-types'
+import { xodimNomidan } from '@/lib/boshqaruv/auth'
+import { qidir } from '@/lib/boshqaruv/qidiruv-actions'
+import type { TgChat, User } from '@/payload-types'
 
 import { tg } from './api'
 import { panelTugmasi, xodimTop } from './panel'
+import { type Amal, type Karta, stolBolimi, type StolBolimi, stolSonlari, topilmaKartasi, xodimBolimlari } from './stol-bolim'
+import { almashtir, SOATLAR, sozlamaOqi, type StolSozlama } from './stol-sozlama'
+import { azolarStatistikasi, tashrifStatistikasi } from './stol-statistika'
+import { xodimHisoboti } from './xodim'
 import { xavfsiz } from './xodim-matn'
-import { db, drizzle } from './yozish'
+import { drizzle } from './yozish'
 
 /**
  * Xodimning botdagi ish stoli. Suhbatda bitta xabar turadi va shu xabarning o‘zi almashadi: menyu → bo‘lim → ariza → natija.
- * Yetakchi va koordinatorlar bo‘limi botning ichida ishlaydi, qolganlari hozircha panelning shu bo‘limini ochadi.
+ * Bo‘limlar va qarorlar — stol-bolim.ts. Tugmalar: s:menyu, s:<bo‘lim>, s:<bo‘lim>:<amal>:<ariza>[:<iz yoki sabab>], s:q, s:st, s:soz.
  */
 type Tugma = { text: string; callback_data: string } | ReturnType<typeof panelTugmasi>
-type Holat = { msg?: number; surat?: boolean; kut?: { id: number; at: number } }
+/** `kut` — xodimdan kutilayotgan matn: qidiruv, rad sababi yoki javob; `kor` — navbatda turgan joyi */
+type Kut = { tur: 'q' | 'rad' | 'jv'; b?: string; id?: string; at: number; matn?: string }
+type Holat = { msg?: number; surat?: boolean; kut?: Kut; kor?: { b: string; id: string; at: string }; eslatma?: number }
 type Korinish = { matn: string; tugmalar: Tugma[][]; surat?: Buffer | null }
 
 export const MENYU_MATNI = 'Asosiy menyu'
-export const MENYU_BUYRUQ = /^(?:\/menyu(?:@\w+)?|asosiy menyu)\s*$/i
+const MENYU_BUYRUQ = /^(?:\/menyu(?:@\w+)?|asosiy menyu)\s*$/i
 const KUTISH = 15 * 60_000
-const fon = (f: () => Promise<unknown>) => void f().catch((e) => logError('telegram-stol', e))
+const ADMINGA = 'Bu bo‘lim bo‘yicha qarorni faqat administrator qabul qiladi.'
 const cb = (text: string, d: string): Tugma => ({ text, callback_data: `s:${d}` })
 const MENYU = cb('Menyu', 'menyu')
+const kursiv = (s: string) => (s ? `<i>${xavfsiz(s)}</i>\n\n` : '')
 
-/** Bot bilan ishlaydigan xodim: panelga bog‘langan administrator yoki operator */
+/** Bot bilan ishlaydigan xodim: panelga bog‘langan administrator yoki operator. Huquqi har safar bazadan o‘qiladi */
 export async function stolXodimi(chatId: string): Promise<User | null> {
   const u = await xodimTop(chatId)
   return u && (u.role === 'admin' || u.role === 'operator') ? u : null
 }
 const holat = (u: User): Holat => (u.tgStol && typeof u.tgStol === 'object' && !Array.isArray(u.tgStol) ? (u.tgStol as Holat) : {})
-const holatQoy = async (u: User, h: Holat) => {
+async function holatQoy(u: User, yangi: Partial<Holat>): Promise<void> {
+  const h = { ...holat(u), ...yangi }
   u.tgStol = h as never
   await (await drizzle()).execute(sql`UPDATE "users" SET "tg_stol" = ${JSON.stringify(h)}::jsonb WHERE "id" = ${u.id}`)
 }
 
 /** Ochiq turgan xabarni almashtiradi. Matnli xabar suratliga aylanmaydi: bunday paytda eskisi o‘chib, o‘rniga yangisi chiqadi */
-async function korsat(u: User, k: Korinish, yangidan = false): Promise<void> {
+async function korsat(u: User, k0: Korinish, yangidan = false): Promise<void> {
+  // surat ostidagi matn 1024 belgidan oshmaydi: uzun matn suratsiz, to‘liq ko‘rsatiladi
+  const k = k0.surat && k0.matn.length > 1000 ? { ...k0, surat: null } : k0
   const h = holat(u)
   const chat_id = u.tgId!
   const reply_markup = { inline_keyboard: k.tugmalar }
-  const text = k.matn.slice(0, k.surat ? 1024 : 4000)
+  const text = k.matn
+  const rasm = (nom: string) => {
+    const fd = new FormData()
+    fd.set('chat_id', chat_id)
+    fd.set('reply_markup', JSON.stringify(reply_markup))
+    fd.set(nom, new Blob([new Uint8Array(k.surat!)], { type: 'image/jpeg' }), 'surat.jpg')
+    return fd
+  }
   if (h.msg && !yangidan) {
     try {
       if (!k.surat && !h.surat) {
@@ -59,12 +67,9 @@ async function korsat(u: User, k: Korinish, yangidan = false): Promise<void> {
         return
       }
       if (k.surat && h.surat) {
-        const fd = new FormData()
-        fd.set('chat_id', chat_id)
+        const fd = rasm('surat')
         fd.set('message_id', String(h.msg))
         fd.set('media', JSON.stringify({ type: 'photo', media: 'attach://surat', caption: text, parse_mode: 'HTML' }))
-        fd.set('reply_markup', JSON.stringify(reply_markup))
-        fd.set('surat', new Blob([new Uint8Array(k.surat)], { type: 'image/jpeg' }), 'surat.jpg')
         await tg('editMessageMedia', fd, 60_000)
         return
       }
@@ -75,45 +80,30 @@ async function korsat(u: User, k: Korinish, yangidan = false): Promise<void> {
   }
   let r: { message_id: number }
   if (k.surat) {
-    const fd = new FormData()
-    fd.set('chat_id', chat_id)
+    const fd = rasm('photo')
     fd.set('caption', text)
     fd.set('parse_mode', 'HTML')
     fd.set('protect_content', 'true') // arizachining surati boshqaga uzatilmaydi
-    fd.set('reply_markup', JSON.stringify(reply_markup))
-    fd.set('photo', new Blob([new Uint8Array(k.surat)], { type: 'image/jpeg' }), 'surat.jpg')
     r = await tg('sendPhoto', fd, 60_000)
   } else r = await tg('sendMessage', { chat_id, text, parse_mode: 'HTML', reply_markup, link_preview_options: { is_disabled: true } })
-  await holatQoy(u, { ...holat(u), msg: r.message_id, surat: !!k.surat })
+  await holatQoy(u, { msg: r.message_id, surat: !!k.surat })
   if (h.msg) await tg('deleteMessage', { chat_id, message_id: h.msg }).catch(() => null)
 }
 
-type Sonlar = { yet: number; tah: number; bos: number; vol: number; mur: number; suh: number }
-async function sonlar(): Promise<Sonlar> {
-  const r = await (await drizzle()).execute(sql`SELECT
-    (SELECT count(*) FROM "officers" WHERE "status" = 'yangi' AND "cert_no" IS NULL)::int AS yet,
-    ((SELECT count(*) FROM "memberships" WHERE "status" = 'tekshir') + (SELECT count(*) FROM "leader_requests" WHERE "status" = 'kutmoqda'))::int AS tah,
-    (SELECT count(*) FROM "level_requests" WHERE "status" = 'yangi')::int AS bos,
-    (SELECT count(*) FROM "volunteers" WHERE "status" = 'yangi')::int AS vol,
-    (SELECT count(*) FROM "appeals" WHERE "status" = 'yangi' OR ("status" = 'jarayonda' AND ("ijro" IS NULL OR "ijro" = 'natija' OR ("ijro" = 'yetakchida' AND "ijro_muddat" < ${bugunSana()}))))::int AS mur,
-    (SELECT count(*) FROM "tg_chats" WHERE "kut_at" IS NOT NULL AND "closed" IS NOT TRUE)::int AS suh`)
-  return r.rows[0] as Sonlar
-}
-
 async function menyu(u: User): Promise<Korinish> {
-  const n = await sonlar()
-  const admin = u.role === 'admin'
-  const s = (t: string, x: number) => (x > 0 ? `${t} (${x})` : t)
-  const K = '/boshqaruv/kiruvchi'
-  const kut = (admin ? n.yet + n.tah + n.bos : 0) + n.vol + n.mur + n.suh
+  const n = await stolSonlari()
+  const l = xodimBolimlari(u)
+  const kut = l.reduce((s, b) => s + n[b.k], 0)
+  const t = (b: StolBolimi) => cb(n[b.k] > 0 ? `${b.t} (${n[b.k]})` : b.t, b.k)
+  const keng = l.filter((b) => b.k === 'yet' || b.k === 'tah')
+  const qolgan = l.filter((b) => !keng.includes(b)).map(t)
   return {
     matn: `<b>${MENYU_MATNI}</b>\n${kut > 0 ? `Kutayotgan ishlar: ${kut}` : 'Hammasi ko‘rib chiqilgan'}`,
     tugmalar: [
-      ...(admin ? [[cb(s('Yetakchi va koordinatorlar', n.yet), 'yet')], [panelTugmasi(s('Guvohnomani tahrirlash', n.tah), `${K}/azolik`)]] : []),
-      [...(admin ? [panelTugmasi(s('A’zolik bosqichi', n.bos), `${K}/bosqichlar`)] : []), panelTugmasi(s('Volontyorlik', n.vol), `${K}/volontyorlik`)],
-      [panelTugmasi(s('Murojaatlar', n.mur), `${K}/murojaatlar`), panelTugmasi(s('Telegram suhbatlari', n.suh), '/boshqaruv/suhbatlar')],
-      [panelTugmasi('A’zolar va qidiruv', '/boshqaruv/azolar'), panelTugmasi('Statistika', '/boshqaruv/statistika')],
-      [panelTugmasi('Sozlamalar', '/boshqaruv/hisob'), panelTugmasi('To‘liq panel', '/boshqaruv')],
+      ...keng.map((b) => [t(b)]),
+      ...qolgan.flatMap((_, i) => (i % 2 ? [] : [qolgan.slice(i, i + 2)])),
+      [cb('A’zolar va qidiruv', 'q'), cb('Statistika', 'st')],
+      [cb('Sozlamalar', 'soz'), panelTugmasi('To‘liq panel', '/boshqaruv')],
     ],
   }
 }
@@ -121,169 +111,268 @@ async function menyu(u: User): Promise<Korinish> {
 /** Pastdagi doimiy “Asosiy menyu” tugmasi bir marta qo‘yiladi, keyin menyu xabari yangilanib turadi */
 export async function stolOch(u: User): Promise<void> {
   if (!holat(u).msg) await tg('sendMessage', { chat_id: u.tgId, text: 'Ish stolingiz tayyor. Istalgan paytda pastdagi “Asosiy menyu” tugmasini bosing.', reply_markup: { keyboard: [[{ text: MENYU_MATNI }]], resize_keyboard: true, is_persistent: true } })
-  await holatQoy(u, { ...holat(u), kut: undefined })
+  await holatQoy(u, { kut: undefined })
   // menyu doim suhbatning eng pastida turishi uchun qaytadan chiqadi, eskisi o‘chadi
   await korsat(u, await menyu(u), true)
 }
 
-/* ---------- Yetakchi va koordinatorlar ---------- */
+/* ---------- navbat ---------- */
 
-const RAD = ['Arizadagi ma’lumotlar tasdiqlanmadi', 'Oliy ta’lim tashkiloti yoki bo‘linma noto‘g‘ri ko‘rsatilgan', 'Saylangan sana noto‘g‘ri ko‘rsatilgan', 'Surat talabga mos emas']
+const amalTugmasi = (b: StolBolimi, id: string, iz: string, a: Amal) => cb(a.t, a.rad ? `${b.k}:rad:${id}` : a.javob ? `${b.k}:jv:${id}` : `${b.k}:${a.sora ? 'sr' : 'bj'}:${id}:${a.k}.${iz}`)
 
-/** Navbat: eng eskisi birinchi. `keyin` berilsa, undan keyingisi */
-async function navbatdagi(keyin?: number): Promise<{ o: Officer; orni: number; jami: number } | { jami: number }> {
-  const r = await (await drizzle()).execute(sql`SELECT "id" FROM "officers" WHERE "status" = 'yangi' AND "cert_no" IS NULL ORDER BY "created_at", "id"`)
-  const l = r.rows.map((x) => Number(x.id))
+async function kartaKorsat(u: User, b: StolBolimi, id: string, k: Karta, orni: string, natija = ''): Promise<void> {
+  const a = k.amallar.map((x) => amalTugmasi(b, id, k.iz, x))
+  await korsat(u, {
+    matn: `${kursiv(natija)}${k.matn}\n\n${orni}`,
+    surat: k.surat,
+    tugmalar: [...a.flatMap((_, i) => (i % 2 ? [] : [a.slice(i, i + 2)])), [cb('Keyingisi', `${b.k}:k:${id}`), MENYU], [panelTugmasi('Panelda ochish', k.yol)]],
+  })
+  await b.korildi?.(id)
+}
+
+/** Navbatdagi ariza: eng eskisi birinchi, `keyin` berilsa undan keyingisi. Qaror qabul qilingani navbatdan chiqqan bo‘lsa ham joyi yo‘qolmaydi */
+async function navbatKorsat(u: User, b: StolBolimi, keyin?: string, natija = ''): Promise<void> {
+  const l = await b.navbat()
+  const { kor } = holat(u)
   let i = 0
   if (keyin) {
-    const k = l.indexOf(keyin)
+    const k = l.findIndex((x) => x.id === keyin)
     if (k >= 0) i = k + 1
-    else {
-      // qaror qabul qilingan ariza navbatdan chiqqan: undan keyin berilgan birinchisi olinadi
-      const q = await (await drizzle()).execute(sql`SELECT "id" FROM "officers" WHERE "status" = 'yangi' AND "cert_no" IS NULL AND ("created_at", "id") > (SELECT "created_at", "id" FROM "officers" WHERE "id" = ${keyin}) ORDER BY "created_at", "id" LIMIT 1`)
-      i = q.rows[0] ? l.indexOf(Number(q.rows[0].id)) : l.length
+    else if (kor?.b === b.k && kor.id === keyin) {
+      i = l.findIndex((x) => x.at >= kor.at)
+      if (i < 0) i = l.length
     }
   }
-  const id = l[i]
-  const o = id ? await (await db()).findByID({ collection: 'officers', id, depth: 1, overrideAccess: true, disableErrors: true }) : null
-  return o ? { o, orni: i + 1, jami: l.length } : { jami: l.length }
-}
-
-/** Kartada ko‘ringan ma’lumotning izi: “Tasdiqlash” aynan ko‘rilgan holatga tegishli bo‘ladi */
-const iz = (o: Officer) =>
-  createHash('sha256').update(JSON.stringify([o.name, o.post, o.place, o.unit, o.direction, o.appointedAt, o.course, o.major, o.leaderReview, o.leaderNote, o.photo && typeof o.photo === 'object' ? o.photo.id : o.photo])).digest('hex').slice(0, 10)
-
-async function suratOl(o: Officer): Promise<Buffer | null> {
-  const f = o.photo && typeof o.photo === 'object' ? o.photo.filename : null
-  return f ? readFile(path.join(SURATLAR, path.basename(f))).catch(() => null) : null
-}
-function kartaMatni(o: Officer, orni: string, natija = ''): string {
-  const q = (t: string, v: string | null | undefined) => (v ? `${t}: <b>${xavfsiz(v)}</b>` : '')
-  const kun = kunOldin(o.createdAt)
-  return [
-    ...(natija ? [`<i>${xavfsiz(natija)}</i>`, ''] : []),
-    `<b>${xavfsiz(o.name)}</b>`,
-    xavfsiz(toliqNom(o)),
-    '',
-    q(lavozim(o.post).sana, nuqtali(o.appointedAt)),
-    q('Amal qilish muddati', nuqtali(vakolatOxiri(o.appointedAt))),
-    q('Kursi', o.course),
-    q('Ta’lim yo‘nalishi', o.major),
-    o.leaderReview ? q('OTT yetakchisining javobi', o.leaderReview === 'ha' ? 'tasdiqladi' : `rad etdi${o.leaderNote ? `, sababi: ${o.leaderNote}` : ''}`) : o.post === 'yetakchi' ? '' : 'Bu OTTda hali guvohnomali yetakchi yo‘q',
-    '',
-    `${orni}. ${kun > 0 ? `${kun} kundan beri kutmoqda` : 'Bugun kelgan'}`,
-  ]
-    .filter((x, i, l) => x || (i > 0 && l[i - 1]))
-    .join('\n')
-}
-
-async function arizaKorsat(u: User, keyin?: number, natija = ''): Promise<void> {
-  const n = await navbatdagi(keyin)
-  if (!('o' in n)) {
-    // oxiriga yetildi: o‘tkazib yuborilganlari bo‘lsa, boshidan ko‘rish mumkin
-    const bosh = natija ? `<i>${xavfsiz(natija)}</i>\n\n` : ''
-    return korsat(u, n.jami ? { matn: `${bosh}<b>Navbat oxiriga yetdingiz</b>\nKo‘rib chiqilmagan arizalar: ${n.jami}`, tugmalar: [[cb('Boshidan ko‘rish', 'yet')], [MENYU]] } : { matn: `${bosh}<b>Hammasi ko‘rib chiqildi</b>\nYetakchi va koordinatorlar bo‘limida kutayotgan ariza yo‘q.`, tugmalar: [[MENYU]] })
+  for (; i < l.length; i++) {
+    const k = await b.karta(l[i].id)
+    if (!k) continue // shu orada boshqa xodim ko‘rib chiqqan
+    await holatQoy(u, { kor: { b: b.k, ...l[i] } })
+    return kartaKorsat(u, b, l[i].id, k, `${i + 1} / ${l.length}`, natija)
   }
-  const { o } = n
-  await korsat(u, {
-    matn: kartaMatni(o, `${n.orni} / ${n.jami}`, natija),
-    surat: await suratOl(o),
-    tugmalar: [
-      [cb('Tasdiqlash', `yet:ha:${o.id}:${iz(o)}`), cb('Rad etish', `yet:rad:${o.id}`)],
-      [cb('Keyingisi', `yet:k:${o.id}`), MENYU],
-      [panelTugmasi('Panelda ochish', `/boshqaruv/kiruvchi/yetakchilar?holat=all&id=${o.id}`)],
-    ],
-  })
+  return korsat(
+    u,
+    l.length
+      ? { matn: `${kursiv(natija)}<b>Navbat oxiriga yetdingiz</b>\n${b.t}: ko‘rib chiqilmagan ${l.length} ta.`, tugmalar: [[cb('Boshidan ko‘rish', b.k)], [MENYU]] }
+      : { matn: `${kursiv(natija)}<b>Hammasi ko‘rib chiqildi</b>\n${b.t}: kutayotgan yozuv yo‘q.`, tugmalar: [[MENYU]] },
+  )
+}
+/** Shu arizaning o‘zi qaytadan chiqadi; navbatdan chiqqan bo‘lsa, keyingisi ochiladi */
+async function shuKarta(u: User, b: StolBolimi, id: string, natija = ''): Promise<void> {
+  const [k, l] = [await b.karta(id), await b.navbat()]
+  const i = l.findIndex((x) => x.id === id)
+  if (!k || i < 0) return navbatKorsat(u, b, id, natija || 'Bu yozuv allaqachon ko‘rib chiqilgan.')
+  await holatQoy(u, { kor: { b: b.k, ...l[i] } })
+  return kartaKorsat(u, b, id, k, `${i + 1} / ${l.length}`, natija)
 }
 
-async function radSorovi(u: User, id: number): Promise<void> {
-  const o = await (await db()).findByID({ collection: 'officers', id, depth: 1, overrideAccess: true, disableErrors: true })
-  if (!o || o.status !== 'yangi') return arizaKorsat(u, id, 'Bu ariza allaqachon ko‘rib chiqilgan.')
-  await korsat(u, {
-    matn: `<b>${xavfsiz(o.name)}</b>\n${xavfsiz(toliqNom(o))}\n\nRad etish sababini tanlang: u arizachiga yuboriladi.`,
-    surat: await suratOl(o),
-    tugmalar: [...RAD.map((t, i) => [cb(t, `yet:rs:${id}:${i}`)]), [cb('Boshqa sabab yozish', `yet:rm:${id}`)], [cb('Ortga', `yet:o:${id}`)]],
-  })
-}
-/** “Ortga”: shu arizaning o‘zi qaytadan chiqadi */
-async function shuAriza(u: User, id: number, natija = ''): Promise<void> {
-  const r = await (await drizzle()).execute(sql`SELECT "id" FROM "officers" WHERE "status" = 'yangi' AND "cert_no" IS NULL AND ("created_at", "id") < (SELECT "created_at", "id" FROM "officers" WHERE "id" = ${id}) ORDER BY "created_at" DESC, "id" DESC LIMIT 1`)
-  return arizaKorsat(u, r.rows[0] ? Number(r.rows[0].id) : undefined, natija)
-}
-
-/** Ish stolidagi tugma bosildi. Qaytadi: ekran tepasida qisqa ko‘rinadigan javob */
-export async function stolTugma(u: User, data: string, msg?: number): Promise<string | undefined> {
-  // eski xabardagi tugma ham ishlaydi: ish shu xabarda davom etadi
-  if (msg && holat(u).msg !== msg) await holatQoy(u, { ...holat(u), msg, surat: undefined })
-  if (holat(u).kut) await holatQoy(u, { ...holat(u), kut: undefined })
-  if (data === 's:menyu') return void (await korsat(u, await menyu(u)))
-  if (!data.startsWith('s:yet')) return undefined
-  if (u.role !== 'admin') return 'Bu bo‘lim bo‘yicha qarorni faqat administrator qabul qiladi.'
-  if (data === 's:yet') return void (await arizaKorsat(u))
-  const m = /^s:yet:(ha|rad|k|o|rm|rs):(\d{1,9})(?::([0-9a-f]{1,10}))?$/.exec(data)
-  if (!m) return undefined
-  const id = Number(m[2])
-  if (m[1] === 'k') return void (await arizaKorsat(u, id))
-  if (m[1] === 'o') return void (await shuAriza(u, id))
-  if (m[1] === 'rad') return void (await radSorovi(u, id))
-  if (m[1] === 'rm') {
-    await holatQoy(u, { ...holat(u), kut: { id, at: Date.now() } })
-    return void (await korsat(u, { matn: 'Rad etish sababini bitta xabarda yozing. U arizachiga yuboriladi.', tugmalar: [[cb('Ortga', `yet:o:${id}`)]] }))
+const gap = (s: string) => s.replace(/\.?\s*$/, '.')
+async function bajar(u: User, b: StolBolimi, id: string, amal: string, matn: string, nom: string): Promise<string> {
+  const r = await b.bajar(id, amal, matn)
+  if (r.ok) {
+    await navbatKorsat(u, b, id, `${nom}: ${gap(r.message)}`)
+    return 'Bajarildi'
   }
-  const o = await (await db()).findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })
-  if (!o || o.status !== 'yangi') {
-    await arizaKorsat(u, id, 'Bu ariza allaqachon ko‘rib chiqilgan.')
+  await shuKarta(u, b, id, `Bajarilmadi. ${gap(r.message)}`)
+  return 'Bajarilmadi'
+}
+
+async function bolimTugmasi(u: User, b: StolBolimi, amal: string, id: string, qosh: string): Promise<string | undefined> {
+  if (amal === 'k') return void (await navbatKorsat(u, b, id))
+  if (amal === 'o') return void (await shuKarta(u, b, id))
+  const k = await b.karta(id)
+  if (!k) {
+    await navbatKorsat(u, b, id, 'Bu yozuv allaqachon ko‘rib chiqilgan.')
     return 'Allaqachon ko‘rib chiqilgan'
   }
-  if (m[1] === 'ha') {
-    if (m[3] !== iz(o)) {
-      await shuAriza(u, id, 'Ariza ma’lumoti o‘zgargan. Yangi holatini ko‘rib, qaytadan qaror qiling.')
-      return 'Ariza o‘zgargan, qayta ko‘ring'
-    }
-    if (!o.photo) return 'Surati yo‘q: uni panelda ko‘rib chiqing'
-    const r = await tasdiqlaYadro(u, fon, id, o.appointedAt, vakolatOxiri(o.appointedAt), o.unit ?? '')
-    if (!r.ok) {
-      await shuArizaXato(u, o, r.message)
-      return 'Tasdiqlanmadi'
-    }
-    await arizaKorsat(u, id, `${o.name}: tasdiqlandi. ${r.message}`)
-    return 'Tasdiqlandi'
+  const ortga = [cb('Ortga', `${b.k}:o:${id}`)]
+  if (amal === 'rad') {
+    if (!k.amallar.some((a) => a.rad)) return undefined
+    return void (await korsat(u, { matn: `<b>${xavfsiz(k.nom)}</b>\n\nRad etish sababini tanlang: u arizachiga yuboriladi.`, surat: k.surat, tugmalar: [...(b.sabablar ?? []).map((t, i) => [cb(t, `${b.k}:rs:${id}:${i}`)]), [cb('Boshqa sabab yozish', `${b.k}:rm:${id}`)], ortga] }))
   }
-  return rad(u, o, RAD[Number(m[3])] ?? '')
-}
-async function shuArizaXato(u: User, o: Officer, xato: string): Promise<void> {
-  const n = await navbatdagi()
-  const toliq = await (await db()).findByID({ collection: 'officers', id: o.id, depth: 1, overrideAccess: true })
-  await korsat(u, {
-    matn: kartaMatni(toliq, `Navbatda: ${n.jami}`, `Tasdiqlanmadi: ${xato}`),
-    surat: await suratOl(toliq),
-    tugmalar: [[cb('Rad etish', `yet:rad:${o.id}`), cb('Keyingisi', `yet:k:${o.id}`)], [panelTugmasi('Panelda ochish', `/boshqaruv/kiruvchi/yetakchilar?holat=all&id=${o.id}`), MENYU]],
-  })
-}
-async function rad(u: User, o: Officer, sabab: string): Promise<string> {
-  const r = await radYadro(u, fon, o.id, sabab)
-  await arizaKorsat(u, o.id, r.ok ? `${o.name}: rad etildi, sababi yuborildi.` : r.message)
-  return r.ok ? 'Rad etildi' : 'Rad etilmadi'
+  if (amal === 'rs') {
+    const sabab = b.sabablar?.[Number(qosh)]
+    return sabab && k.amallar.some((a) => a.rad) ? bajar(u, b, id, 'rad', sabab, k.nom) : undefined
+  }
+  if (amal === 'rm') {
+    await holatQoy(u, { kut: { tur: 'rad', b: b.k, id, at: Date.now() } })
+    return void (await korsat(u, { matn: `<b>${xavfsiz(k.nom)}</b>\n\nRad etish sababini bitta xabarda yozing. U arizachiga yuboriladi.`, tugmalar: [ortga] }))
+  }
+  if (amal === 'jv') {
+    if (!k.amallar.some((a) => a.javob)) return undefined
+    await holatQoy(u, { kut: { tur: 'jv', b: b.k, id, at: Date.now() } })
+    return void (await korsat(u, { matn: `${k.matn}\n\n<b>Javobingizni bitta xabarda yozing.</b> Yuborishdan oldin uni yana bir marta ko‘rasiz.`, tugmalar: [ortga] }))
+  }
+  if (amal !== 'sr' && amal !== 'bj') return undefined
+  const [nomi, iz] = qosh.split('.')
+  const a = k.amallar.find((x) => x.k === nomi && !x.rad && !x.javob)
+  // “Tasdiqlash” aynan ko‘rilgan holatga tegishli: ma’lumot shu orada o‘zgargan bo‘lsa, yangi holati ko‘rsatiladi
+  if (!a || iz !== k.iz) {
+    await shuKarta(u, b, id, 'Ma’lumot shu orada o‘zgargan. Yangi holatini ko‘rib, qaytadan qaror qiling.')
+    return 'O‘zgargan, qayta ko‘ring'
+  }
+  if (amal === 'sr' && a.sora) return void (await korsat(u, { matn: `<b>${xavfsiz(k.nom)}</b>\n\n${xavfsiz(a.sora)}`, surat: k.surat, tugmalar: [[cb('Ha', `${b.k}:bj:${id}:${a.k}.${iz}`), ...ortga]] }))
+  return bajar(u, b, id, a.k, '', k.nom)
 }
 
-/** Xodim yozgan matn ish stoliga tegishlimi: menyu tugmasi yoki so‘ralgan rad sababi. Tegishli bo‘lsa, xabar suhbatdan olinadi */
+/** Yozilgan javob ko‘rsatiladi; faqat “Yuborish” bosilganda ketadi */
+async function javobniYubor(u: User, b: StolBolimi, id: string): Promise<string | undefined> {
+  // bitta amal bilan olinadi: tugma ikki marta bosilsa, javob ikki marta ketmaydi
+  const r = await (await drizzle()).execute(sql`UPDATE "users" u SET "tg_stol" = u."tg_stol" - 'kut' FROM (SELECT "id", "tg_stol"->'kut'->>'matn' AS matn FROM "users" WHERE "id" = ${u.id} FOR UPDATE) e
+    WHERE u."id" = e."id" AND u."tg_stol"->'kut'->>'tur' = 'jv' AND u."tg_stol"->'kut'->>'b' = ${b.k} AND u."tg_stol"->'kut'->>'id' = ${id} AND e.matn IS NOT NULL RETURNING e.matn`)
+  const matn = r.rows[0]?.matn
+  if (typeof matn !== 'string') return void (await shuKarta(u, b, id))
+  u.tgStol = { ...holat(u), kut: undefined } as never
+  const k = await b.karta(id)
+  if (!k) return void (await navbatKorsat(u, b, id, 'Bu yozuv allaqachon ko‘rib chiqilgan, javob yuborilmadi.'))
+  return bajar(u, b, id, 'jv', matn, k.nom)
+}
+
+/* ---------- qidiruv, statistika, sozlamalar ---------- */
+
+const QIDIRUV: Korinish = { matn: '<b>A’zolar va qidiruv</b>\nIsm, telefon raqami, guvohnoma yoki murojaat raqamini yozing.', tugmalar: [[panelTugmasi('A’zolar ro‘yxati', '/boshqaruv/azolar')], [MENYU]] }
+/** Topilgan yozuv botning o‘zida ochiladi; tashkilot, yangilik va suhbat kartasi panelda */
+const TOPILMA = /\/kiruvchi\/(yetakchilar|azolik|volontyorlik|murojaatlar)\?holat=all&id=(\d{1,9})$/
+async function qidirib(u: User, matn: string): Promise<void> {
+  const l = (await qidir(matn)).slice(0, 10)
+  const t = l.map((x, i) => {
+    const m = TOPILMA.exec(x.href)
+    return m ? cb(String(i + 1), `q:${m[1][0]}:${m[2]}`) : panelTugmasi(`${i + 1} (panel)`, x.href)
+  })
+  await korsat(u, {
+    matn: `<b>Qidiruv: ${xavfsiz(matn.slice(0, 80))}</b>\n\n${l.length ? `${l.map((x, i) => `${i + 1}. <b>${xavfsiz(x.t.slice(0, 90))}</b>\n${xavfsiz([x.grp, x.izoh].filter(Boolean).join(': ').slice(0, 160))}`).join('\n\n')}\n\nOchish uchun raqamini bosing.` : 'Hech narsa topilmadi. Kamida 3 ta belgi yozing.'}\nYana qidirish uchun yangi so‘z yozing.`,
+    tugmalar: [...t.flatMap((_, i) => (i % 5 ? [] : [t.slice(i, i + 5)])), [MENYU]],
+  })
+}
+async function topilma(u: User, tur: string, id: number): Promise<void> {
+  const k = await topilmaKartasi(tur, id)
+  // keyingi qidiruv so‘zini ham shu yerda yozish mumkin
+  await holatQoy(u, { kut: { tur: 'q', at: Date.now() } })
+  await korsat(u, k ? { matn: k.matn, surat: k.surat, tugmalar: [[cb('Yana qidirish', 'q'), MENYU], [panelTugmasi('Panelda ochish', k.yol)]] } : { matn: 'Yozuv topilmadi: u o‘chirilgan bo‘lishi mumkin.', tugmalar: [[cb('Yana qidirish', 'q'), MENYU]] })
+}
+
+const DAVR: Record<string, [string, () => Promise<string>]> = {
+  st: ['Hozirgi holat', () => xodimHisoboti(1)],
+  'st:h': ['7 kun', () => xodimHisoboti(7)],
+  'st:o': ['30 kun', () => xodimHisoboti(30)],
+  'st:a': ['A’zolar', azolarStatistikasi],
+  'st:t': ['Saytga tashrif', tashrifStatistikasi],
+}
+async function statistika(k: string): Promise<Korinish> {
+  const t = Object.entries(DAVR).map(([d, [nom]]) => cb(d === k ? `✓ ${nom}` : nom, d))
+  return { matn: (await DAVR[k][1]()).slice(0, 4000), tugmalar: [t.slice(0, 3), t.slice(3), [MENYU]] }
+}
+
+const ikki = (n: number) => `${String(n).padStart(2, '0')}:00`
+function sozlamalar(u: User): Korinish {
+  const s = sozlamaOqi(u.tgSozlama)
+  const on = u.tgXabar !== false
+  const b = (x: boolean) => (x ? '✓ ' : '')
+  const bol = xodimBolimlari(u).map((x) => [cb(`${b(s.darhol.includes(x.k))}${x.t}`, `soz:d:${x.k}`)])
+  const soat = SOATLAR.map((x) => cb(`${b(s.vaqt.includes(x))}${ikki(x)}`, `soz:v:${x}`))
+  return {
+    matn: on
+      ? `<b>Sozlamalar</b>\n\n<b>Eslatma vaqti:</b> ${s.vaqt.length ? s.vaqt.map(ikki).join(', ') : 'tanlanmagan'}\nShu paytlarda kutayotgan ishlar soni bitta xabarda keladi. Kutayotgan ish bo‘lmasa, xabar yuborilmaydi.\n\n<b>Darhol xabar:</b> ${xodimBolimlari(u).filter((x) => s.darhol.includes(x.k)).map((x) => x.t).join(', ') || 'yo‘q'}\nBelgilangan bo‘limga yangi yozuv tushsa, darhol xabar keladi (08:00–22:00).`
+      : '<b>Sozlamalar</b>\n\nShaxsiy xabarlar o‘chirilgan: eslatma ham, darhol xabar ham kelmaydi.',
+    tugmalar: [...(on ? [...bol, ...soat.flatMap((_, i) => (i % 4 ? [] : [soat.slice(i, i + 4)]))] : []), [cb(on ? 'Hamma xabarlarni o‘chirish' : 'Xabarlarni yoqish', 'soz:x')], [MENYU]],
+  }
+}
+async function sozlamaTugmasi(u: User, data: string): Promise<string | undefined> {
+  const s = sozlamaOqi(u.tgSozlama)
+  const [, , tur, q] = data.split(':')
+  const d = await drizzle()
+  const yoz = async (y: StolSozlama) => {
+    u.tgSozlama = y as never
+    await d.execute(sql`UPDATE "users" SET "tg_sozlama" = ${JSON.stringify(y)}::jsonb WHERE "id" = ${u.id}`)
+  }
+  if (tur === 'x') {
+    u.tgXabar = u.tgXabar === false
+    await d.execute(sql`UPDATE "users" SET "tg_xabar" = ${u.tgXabar} WHERE "id" = ${u.id}`)
+  } else if (tur === 'd' && xodimBolimlari(u).some((b) => b.k === q)) await yoz({ ...s, darhol: almashtir(s.darhol, q) })
+  else if (tur === 'v' && SOATLAR.includes(Number(q))) await yoz({ ...s, vaqt: almashtir(s.vaqt, Number(q)).sort((a, b) => a - b) })
+  await korsat(u, sozlamalar(u))
+  return tur ? 'Saqlandi' : undefined
+}
+
+/* ---------- kirish nuqtalari ---------- */
+
+/** Ish stolidagi tugma bosildi. Qaytadi: ekran tepasida qisqa ko‘rinadigan javob */
+export const stolTugma = (u: User, data: string, msg?: number): Promise<string | undefined> => xodimNomidan(u, () => tugma(u, data, msg))
+async function tugma(u: User, data: string, msg?: number): Promise<string | undefined> {
+  // eski xabardagi yoki eslatmadagi tugma ham ishlaydi: ish shu xabarda davom etadi, avvalgisi o‘chadi
+  const h = holat(u)
+  if (msg && h.msg !== msg) {
+    await holatQoy(u, { msg, surat: false, ...(h.eslatma === msg ? { eslatma: undefined } : {}) })
+    if (h.msg) await tg('deleteMessage', { chat_id: u.tgId, message_id: h.msg }).catch(() => null)
+  }
+  const yu = /^s:([a-z]{3}):yu:([a-z]?\d{1,9})$/.exec(data)
+  const yb = yu && stolBolimi(yu[1])
+  if (yu && yb) return xodimBolimlari(u).includes(yb) ? javobniYubor(u, yb, yu[2]) : ADMINGA
+  if (holat(u).kut) await holatQoy(u, { kut: undefined })
+  if (data === 's:menyu') return void (await korsat(u, await menyu(u)))
+  if (data === 's:q') {
+    await holatQoy(u, { kut: { tur: 'q', at: Date.now() } })
+    return void (await korsat(u, QIDIRUV))
+  }
+  if (Object.hasOwn(DAVR, data.slice(2))) return void (await korsat(u, await statistika(data.slice(2))))
+  const top = /^s:q:([yavm]):(\d{1,9})$/.exec(data)
+  if (top) return void (await topilma(u, top[1], Number(top[2])))
+  if (data === 's:soz' || data.startsWith('s:soz:')) return sozlamaTugmasi(u, data)
+  const m = /^s:([a-z]{3})(?::([a-z]{1,3}):([a-z]?\d{1,9})(?::([\w.]{1,24}))?)?$/.exec(data)
+  const b = m && stolBolimi(m[1])
+  if (!m || !b) return undefined
+  if (!xodimBolimlari(u).includes(b)) return ADMINGA
+  if (!m[2]) return void (await navbatKorsat(u, b))
+  return bolimTugmasi(u, b, m[2], m[3], m[4] ?? '')
+}
+
+/** Xodim yozgan xabar ish stoliga tegishlimi: menyu tugmasi yoki so‘ralgan matn. Tegishli bo‘lsa, xabar suhbatdan olinadi */
 export async function stolMatni(chat: TgChat, matn: string, msg: number): Promise<boolean> {
-  if (!matn) return false
-  const menyumi = MENYU_BUYRUQ.test(matn)
   const u = await stolXodimi(chat.chatId)
   if (!u) return false
+  const menyumi = MENYU_BUYRUQ.test(matn)
   const { kut } = holat(u)
-  const sabab = kut && Date.now() - kut.at < KUTISH && !matn.startsWith('/') ? matn.replace(/\s+/g, ' ').trim() : ''
-  if (!menyumi && !sabab) return false
+  const kutilgan = !menyumi && !!kut && Date.now() - kut.at < KUTISH && !matn.startsWith('/')
+  if (!menyumi && !kutilgan) return false
   await tg('deleteMessage', { chat_id: chat.chatId, message_id: msg }).catch(() => null)
   if (menyumi) return (await stolOch(u), true)
-  if (sabab.length < 5 || sabab.length > 200) {
-    await korsat(u, { matn: 'Sabab 5 belgidan 200 belgigacha bo‘lsin. Qaytadan yozing.', tugmalar: [[cb('Ortga', `yet:o:${kut!.id}`)]] })
-    return true
-  }
-  await holatQoy(u, { ...holat(u), kut: undefined })
-  const o = await (await db()).findByID({ collection: 'officers', id: kut!.id, depth: 0, overrideAccess: true, disableErrors: true })
-  if (!o || o.status !== 'yangi' || u.role !== 'admin') await arizaKorsat(u, kut!.id, 'Bu ariza allaqachon ko‘rib chiqilgan.')
-  else await rad(u, o, sabab)
+  await xodimNomidan(u, () => kutilganMatn(u, kut!, matn.trim()))
   return true
+}
+async function kutilganMatn(u: User, kut: Kut, matn: string): Promise<void> {
+  if (kut.tur === 'q') {
+    await holatQoy(u, { kut: { ...kut, at: Date.now() } })
+    return qidirib(u, matn)
+  }
+  const b = stolBolimi(kut.b ?? '')
+  const id = kut.id ?? ''
+  if (!b || !xodimBolimlari(u).includes(b)) return holatQoy(u, { kut: undefined })
+  const ortga = [cb('Ortga', `${b.k}:o:${id}`)]
+  const yana = (s: string) => korsat(u, { matn: s, tugmalar: [ortga] })
+  if (!matn) return yana('Bu yerda faqat matn qabul qilinadi. Fayl yuborish uchun suhbatni panelda oching.')
+  if (kut.tur === 'rad') {
+    const sabab = matn.replace(/\s+/g, ' ')
+    if (sabab.length < 5 || sabab.length > 200) return yana('Sabab 5 belgidan 200 belgigacha bo‘lsin. Qaytadan yozing.')
+    await holatQoy(u, { kut: undefined })
+    const k = await b.karta(id)
+    if (!k) return navbatKorsat(u, b, id, 'Bu yozuv allaqachon ko‘rib chiqilgan.')
+    return void (await bajar(u, b, id, 'rad', sabab, k.nom))
+  }
+  if (matn.length < (b.k === 'mur' ? 10 : 2) || matn.length > 3000) return yana(`Javob ${b.k === 'mur' ? 10 : 2} belgidan 3000 belgigacha bo‘lsin. Qaytadan yozing.`)
+  const k = await b.karta(id)
+  if (!k) return navbatKorsat(u, b, id, 'Bu yozuv allaqachon ko‘rib chiqilgan.')
+  await holatQoy(u, { kut: { ...kut, matn, at: Date.now() } })
+  await korsat(u, { matn: `<b>Javob: ${xavfsiz(k.nom)}</b>\n\n${xavfsiz(matn)}\n\n${b.k === 'mur' ? 'Yuborilsa, murojaat yopiladi. ' : ''}Matnni almashtirish uchun yangisini yozing.`, tugmalar: [[cb('Yuborish', `${b.k}:yu:${id}`), ...ortga]] })
+}
+
+/* ---------- eslatma ---------- */
+
+/** Kutayotgan ishlar soni bitta qisqa xabarda. Avvalgi eslatma o‘chadi: suhbatda faqat oxirgisi turadi */
+export async function eslatmaYubor(u: User, n: Awaited<ReturnType<typeof stolSonlari>>): Promise<void> {
+  const l = xodimBolimlari(u).filter((b) => n[b.k] > 0)
+  if (!l.length) return
+  const t = l.map((b) => cb(`${b.t} (${n[b.k]})`, b.k))
+  const r = await tg<{ message_id: number }>('sendMessage', { chat_id: u.tgId, text: `Kutayotganlar: ${l.map((b) => `${b.qisqa} ${n[b.k]} ta`).join(', ')}.`, reply_markup: { inline_keyboard: t.map((x) => [x]) } })
+  const { eslatma, msg } = holat(u)
+  await holatQoy(u, { eslatma: r.message_id })
+  if (eslatma && eslatma !== msg) await tg('deleteMessage', { chat_id: u.tgId, message_id: eslatma }).catch(() => null)
 }

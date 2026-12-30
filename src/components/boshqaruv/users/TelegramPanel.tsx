@@ -38,7 +38,7 @@ export function TelegramPanel({ nom, xabar, telegramda }: { nom: string | null; 
           </p>
           <label className="tgp__x">
             <input type="checkbox" checked={xabar} disabled={pending} onChange={(e) => bajar(() => telegramXabar(e.target.checked))} />
-            <span>Yangi arizalar haqida shaxsiy xabar yuborilsin (08:00–22:00)</span>
+            <span>Kutayotgan ishlar haqida shaxsiy xabar yuborilsin. Vaqti va bo‘limlari botdagi “Sozlamalar”da tanlanadi</span>
           </label>
           <div className="tgp__t">
             {sora ? (
@@ -68,7 +68,7 @@ export function TelegramPanel({ nom, xabar, telegramda }: { nom: string | null; 
             bajar(() => telegramBogla(token, parol))
           }}
         >
-          <p>Hisobingizni bog‘lasangiz, panel botning ichida parolsiz ochiladi va yangi arizalar haqida xabar keladi. Faqat Sizning Telegram hisobingizda ishlaydi.</p>
+          <p>Hisobingizni bog‘lasangiz, panel botning ichida parolsiz ochiladi, arizalarni botning o‘zida ko‘rib chiqasiz va kutayotgan ishlar haqida eslatma keladi. Faqat Sizning Telegram hisobingizda ishlaydi.</p>
           <TelegramTasdiq key={n} izoh="Botda “Start” tugmasini bosing va kelgan 6 xonali kodni shu yerga yozing." onTasdiq={setToken} />
           {token && (
             <>

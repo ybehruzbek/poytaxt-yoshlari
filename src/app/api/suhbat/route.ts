@@ -1,4 +1,4 @@
-import { type Saralash, suhbatlar, suhbatXodimi } from '@/lib/boshqaruv/suhbat'
+import { saralashOqi, suhbatlar, suhbatSonlari, suhbatXodimi } from '@/lib/boshqaruv/suhbat'
 
 export const dynamic = 'force-dynamic'
 
@@ -6,6 +6,6 @@ export const dynamic = 'force-dynamic'
 export async function GET(req: Request) {
   if (!(await suhbatXodimi())) return new Response(null, { status: 403 })
   const p = new URL(req.url).searchParams
-  const tur = p.get('tur')
-  return Response.json(await suhbatlar({ q: p.get('q') ?? '', tur: (['kut', 'yopilgan'].includes(tur ?? '') ? tur : 'ochiq') as Saralash }), { headers: { 'Cache-Control': 'no-store' } })
+  const [royxat, son] = await Promise.all([suhbatlar({ q: p.get('q') ?? '', tur: saralashOqi(p.get('tur')) }), suhbatSonlari()])
+  return Response.json({ royxat, son }, { headers: { 'Cache-Control': 'no-store' } })
 }

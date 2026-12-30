@@ -1,8 +1,6 @@
 'use server'
 
 import { sql } from '@payloadcms/db-postgres'
-import { revalidatePath } from 'next/cache'
-import { after } from 'next/server'
 
 import { kabinetBer, type Kirish } from '@/lib/guvohnoma/kabinet'
 import { vakolatOxiri } from '@/lib/guvohnoma/muddat'
@@ -12,6 +10,7 @@ import { SITE } from '@/lib/seo'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
 
+import { after, revalidatePath } from './keyin'
 import { getPayloadClient, getUser, telegramSessiya } from './auth'
 import { ids, isId } from './guard'
 import { ruxsatYoq } from './ruxsat'

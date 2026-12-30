@@ -61,30 +61,3 @@ export async function initTekshir(init: string): Promise<string | null> {
   const r = await (await drizzle()).execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${`panel:${hash}`}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "key"`)
   return r.rows.length ? String(id) : null
 }
-
-type Yangi = { kalit: string; sarlavha: string; qatorlar: string[]; yol: string }
-/** Bog‘langan xodimning o‘ziga yangi yozuvlar haqida bitta xabar. Kechasi (22:00–08:00) yuborilmaydi, ertalab yig‘ilib boradi */
-export async function shaxsiyXabar(yangilar: (beri: string) => Promise<Yangi[]>, bandQil: (l: string[]) => Promise<Set<string>>, boshat: (l: string[]) => Promise<void>, soat: number): Promise<void> {
-  if (soat >= 22 || soat < 8) return
-  const xodimlar = (await (await db()).find({ collection: 'users', where: { and: [{ tgId: { exists: true } }, { tgXabar: { equals: true } }, { role: { in: ['admin', 'operator'] } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs
-  if (!xodimlar.length) return
-  const hammasi = await yangilar(new Date(Date.now() - 86_400_000).toISOString())
-  for (const x of xodimlar) {
-    const kalit = (k: string) => `shaxsiy:${x.id}:${k}`
-    // bog‘lanishdan oldin kelgan yozuvlar yuborilmaydi
-    const l = Date.now() - Date.parse(x.tgAt ?? '') < 90_000 ? (await bandQil(hammasi.map((y) => kalit(y.kalit))), []) : hammasi
-    const band = await bandQil(l.map((y) => kalit(y.kalit)))
-    const yangi = l.filter((y) => band.has(kalit(y.kalit)))
-    if (!yangi.length) continue
-    const sanoq = new Map<string, number>()
-    for (const y of yangi) sanoq.set(y.sarlavha, (sanoq.get(y.sarlavha) ?? 0) + 1)
-    const [y] = yangi
-    const text = yangi.length === 1 ? [y.sarlavha, ...y.qatorlar.filter(Boolean)].join('\n') : [`Yangi yozuvlar: ${yangi.length} ta`, ...[...sanoq].map(([t, n]) => `${t}: ${n}`)].join('\n')
-    try {
-      await tg('sendMessage', { chat_id: x.tgId, text: text.slice(0, 3500), reply_markup: { inline_keyboard: [[panelTugmasi(yangi.length === 1 ? 'Ochish' : 'Boshqaruv paneli', yangi.length === 1 ? y.yol : '/boshqaruv')]] } })
-    } catch (e) {
-      await boshat([...band])
-      throw e
-    }
-  }
-}

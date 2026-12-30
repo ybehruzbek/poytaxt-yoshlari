@@ -13,7 +13,8 @@ export const BOLIMLAR = [
 export type Bolim = (typeof BOLIMLAR)[number]['k']
 export const isBolim = (v: unknown): v is Bolim => BOLIMLAR.some((b) => b.k === v)
 
-export type Xabar = { bolim: Bolim; kalit: string; sarlavha: string; qatorlar: string[]; yol: string }
+/** `qaror` — Kengash qarori yoki javobi kerak bo‘lgan yozuv: botdagi ish stolining qaysi bo‘limida ko‘riladi */
+export type Xabar = { bolim: Bolim; kalit: string; sarlavha: string; qatorlar: string[]; yol: string; qaror?: 'yet' | 'tah' | 'bos' | 'vol' | 'mur' | 'suh' }
 export type Yuborish = { bolim: Bolim; kalitlar: string[]; matn: string; yol: string; tugma: string }
 
 export const xavfsiz = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] as string)
