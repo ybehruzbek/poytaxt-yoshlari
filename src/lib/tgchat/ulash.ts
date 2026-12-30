@@ -21,7 +21,7 @@ async function profil() {
   await tg('setMyShortDescription', { short_description: 'Yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti. Sayt: yoshkent.uz' })
   // yozish maydoni yonidagi doimiy tugma: hamma uchun a’zo kabineti. Yetakchi va xodimda o‘z tugmasi turadi (yetakchim.ts, panel.ts)
   if (SITE.startsWith('https://')) await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Kabinet', web_app: { url: `${SITE}/uz/kabinet` } } })
-  await tg('setMyCommands', { commands: [{ command: 'kabinet', description: 'Shaxsiy kabinetim' }, { command: 'til', description: 'Til / Язык' }, { command: 'yetakchim', description: 'Yoshlar yetakchimga yozish' }, { command: 'bosqich', description: 'Mening a’zolik bosqichim' }, { command: 'start', description: 'Botni ishga tushirish' }] })
+  await tg('setMyCommands', { commands: [{ command: 'kabinet', description: 'Shaxsiy kabinetim' }, { command: 'guvohnoma', description: 'Guvohnomamni olish' }, { command: 'til', description: 'Til / Язык' }, { command: 'yetakchim', description: 'Yoshlar yetakchimga yozish' }, { command: 'bosqich', description: 'Mening a’zolik bosqichim' }, { command: 'start', description: 'Botni ishga tushirish' }] })
 }
 
 /** Serverda webhook o‘rnatiladi; lokalda (https yo‘q) xabarlar so‘rab olinadi */

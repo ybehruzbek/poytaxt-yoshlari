@@ -1,5 +1,6 @@
 'use client'
 
+import { SanaVaqt } from '../form/Pickers'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
@@ -34,10 +35,10 @@ export function IjroBlok({ id, i, say, yopildi }: { id: number; i: IjroBlokM; sa
     })
   const oxirgi = [...i.qadamlar].reverse().find((x) => x.tur === 'natija')
   const sana = (
-    <label className="ij__m">
+    <div className="ij__m">
       Ijro muddati
-      <input className="inp" type="date" value={muddat} onChange={(e) => setMuddat(e.target.value)} />
-    </label>
+      <SanaVaqt value={muddat} onChange={setMuddat} />
+    </div>
   )
   const maydon = (l: string, ph: string, rows = 3) => (
     <label className="ij__m">

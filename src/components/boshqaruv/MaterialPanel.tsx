@@ -1,5 +1,6 @@
 'use client'
 
+import { SanaVaqt } from './form/Pickers'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
@@ -83,7 +84,7 @@ function Ichi({ id, tur, holat, asl, org, meniki, boshqasi, huquq, baho: b0, x, 
                   <label className="mtp__c"><input type="checkbox" checked={bosh} onChange={(e) => setBosh(e.target.checked)} /> Bosh sahifada ham ko‘rsatish</label>
                   {tur !== 'albom' && tur !== 'video' && <label className="mtp__c"><input type="checkbox" checked={kanal} onChange={(e) => setKanal(e.target.checked)} /> Telegram kanalga ham yuborish</label>}
                   <label className="lbl" htmlFor="mt-vaqt">E’lon vaqti (bo‘sh qoldirilsa, darhol)</label>
-                  <input id="mt-vaqt" className="inp" type="datetime-local" value={vaqt} onChange={(e) => setVaqt(e.target.value)} />
+                  <SanaVaqt id="mt-vaqt" time value={vaqt} onChange={setVaqt} />
                   <button type="button" className="btn btn-primary" disabled={pending || !huquq || !toliq || tahrir} onClick={() => bajar(() => materialElon(id, { baho, bosh, kanal, vaqt: vaqt ? `${vaqt}:00+05:00` : '' }))}>{pending ? 'Bajarilmoqda…' : vaqt ? 'Vaqtini belgilash' : 'E’lon qilish'}</button>
                   {!huquq ? <small>E’lon qilish va rad etish matbuot xizmati rahbariga ruxsat etilgan. Siz tahrirlashingiz va izoh bilan qaytarishingiz mumkin.</small> : !toliq && <small>Avval sifat bahosining hamma mezonini belgilang.</small>}
                   <div className="mtp__t">
@@ -166,7 +167,7 @@ export function Vakolatlar({ l }: { l: { id: number; name: string; ha: boolean; 
         <div key={u.id} className="mtp__v">
           <b>{u.name}</b>
           <span>{u.ha ? (u.muddat ? `Vakolati bor, ${u.muddat} gacha` : 'Vakolati bor') : 'Vakolati yo‘q'}</span>
-          {!u.ha && <input className="inp" type="date" aria-label={`${u.name}: vakolat muddati`} value={muddat[u.id] ?? ''} onChange={(e) => setMuddat({ ...muddat, [u.id]: e.target.value })} />}
+          {!u.ha && <SanaVaqt value={muddat[u.id] ?? ''} onChange={(v) => setMuddat({ ...muddat, [u.id]: v })} placeholder="Muddati (ixtiyoriy)" />}
           <button type="button" className="btn btn-sm btn-ghost" disabled={pending} onClick={() => bajar(u.id, !u.ha)}>{u.ha ? 'Vakolatni olish' : 'Vakolat berish'}</button>
         </div>
       )) : <p>Muharrir roli bor xodim yo‘q. Uni “Foydalanuvchilar” bo‘limida qo‘shing.</p>}

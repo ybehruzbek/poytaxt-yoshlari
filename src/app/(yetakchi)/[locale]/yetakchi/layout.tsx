@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Alifbo } from '@/components/site/Alifbo'
+import { ShaklOgohi } from '@/components/site/ShaklOgohi'
 import { EskiOyna } from '@/components/site/EskiOyna'
 import { Inter, Montserrat } from 'next/font/google'
 import { notFound } from 'next/navigation'
@@ -61,6 +62,7 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
         )}
         <EskiOyna />
         {locale === 'uz' && <Alifbo />}
+        <ShaklOgohi />
       </body>
     </html>
   )

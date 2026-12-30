@@ -1,5 +1,6 @@
 'use client'
 
+import { SanaUch } from '@/components/site/SanaUch'
 import { useState, useTransition } from 'react'
 
 import { malumotTuzat } from '@/app/(frontend)/actions/tuzatish'
@@ -68,7 +69,7 @@ export function MalumotTuzatish({ token, m, ottlar, kabinet }: { token: string; 
       <div className="az-row">
         <label className="az-field">
           <span>Tug‘ilgan sanasi</span>
-          <input type="date" name="birthDate" required defaultValue={m.birthDate} />
+          <SanaUch name="birthDate" qiymat={m.birthDate ?? ''} required yillar={[new Date().getFullYear() - 60, new Date().getFullYear() - 13]} />
         </label>
         <label className="az-field">
           <span>Jinsi</span>

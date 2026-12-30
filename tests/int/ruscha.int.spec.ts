@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { ismTaklif, ismTekshir } from '@/lib/guvohnoma/ism-ru'
 import { yangiAlifboda } from '@/lib/tgchat/alifbo'
 import { LUGAT_BOT } from '@/lib/til/lugat-bot'
+import { LUGAT_MENYU } from '@/lib/til/lugat-menyu'
 import { LUGAT_SAYT } from '@/lib/til/lugat-sayt'
 import { LUGAT_TADBIR } from '@/lib/til/lugat-tadbir'
 import { ruscha } from '@/lib/til/ruscha'
@@ -15,7 +16,7 @@ describe('ruscha chiqarish', () => {
   })
   it('lug‘atda o‘zgaruvchilar ikki tomonda bir xil', () => {
     const son = (s: string) => [...new Set([...s.matchAll(/\{(\d)/g)].map((x) => x[1]))].sort().join()
-    const xato = `${LUGAT_BOT}\n${LUGAT_SAYT}\n${LUGAT_TADBIR}`.split('\n').filter((q) => q.includes(' => ')).filter((q) => { const [a, b] = q.split(' => '); return !b?.trim() || son(a) !== son(b) })
+    const xato = `${LUGAT_BOT}\n${LUGAT_SAYT}\n${LUGAT_TADBIR}\n${LUGAT_MENYU}`.split('\n').filter((q) => q.includes(' => ')).filter((q) => { const [a, b] = q.split(' => '); return !b?.trim() || son(a) !== son(b) })
     expect(xato).toEqual([])
   })
   it('bot xabari: HTML, tugma va sayt havolasi', () => {

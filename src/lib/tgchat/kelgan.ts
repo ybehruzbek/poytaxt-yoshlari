@@ -7,6 +7,7 @@ import type { TgChat } from '@/payload-types'
 import { BOSQICH_BUYRUQ, bosqichXabari } from './bosqich'
 import { faoliyatMatni, faoliyatTugma } from './faoliyat'
 import { type GuruhChat, guruhgaUla, guruhHuquqi, guruhKochdi, guruhSorovi } from './guruh'
+import { GUVOHNOMA_BUYRUQ, guvohnomaSora, guvohnomaTugma } from './guvohnoma-sora'
 import { KABINET_BUYRUQ, kabinetXabari } from './kabinet'
 import { orinTugma } from './orin'
 import { PANEL_BUYRUQ, panelXabari } from './panel'
@@ -101,7 +102,10 @@ export async function kelgan(u: Update): Promise<void> {
     if (c.data?.startsWith('l:') && c.message?.chat.type === 'private') {
       if (!kop(c.from.id)) {
         const chat = await suhbat(c.from)
-        if (await tilTugma(chat, c.data, c.message.message_id)) await salomBer(chat).catch((e) => logError('telegram-til', e))
+        const til = await tilTugma(chat, c.data, c.message.message_id)
+        if (til) await salomBer(chat).catch((e) => logError('telegram-til', e))
+        // rus tilini tanlagan a’zoga guvohnomaning ruscha ko‘rinishi ham taklif qilinadi
+        if (til === 'ru') await guvohnomaSora(chat, true).catch((e) => logError('telegram-til', e))
       }
       return void (await tg('answerCallbackQuery', { callback_query_id: c.id }).catch(() => null))
     }
@@ -121,6 +125,10 @@ export async function kelgan(u: Update): Promise<void> {
     }
     if (c.data?.startsWith('e:') && c.message?.chat.type === 'private') {
       const text = kop(c.from.id) ? undefined : await tadbirTugma(await suhbat(c.from), c.data.slice(0, 64)).catch((e) => (logError('telegram-tadbir', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.'))
+      return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
+    }
+    if (c.data?.startsWith('g:') && c.message?.chat.type === 'private') {
+      const text = kop(c.from.id) ? undefined : await guvohnomaTugma(await suhbat(c.from), c.data).catch((e) => (logError('telegram-guvohnoma', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.'))
       return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
     }
     if (c.data === 'f:a' && c.message?.chat.type === 'private') {
@@ -176,6 +184,7 @@ export async function kelgan(u: Update): Promise<void> {
   }
 
   if (TIL_BUYRUQ.test(m.text ?? '')) return tilSora(chat)
+  if (GUVOHNOMA_BUYRUQ.test(m.text ?? '')) return guvohnomaSora(chat)
   if (BOSQICH_BUYRUQ.test(m.text ?? '')) return bosqichXabari(chat)
   if (YETAKCHIM_BUYRUQ.test(m.text ?? '')) return yetakchimMenyu(chat)
   if (KABINET_BUYRUQ.test(m.text ?? '')) return (await yetakchiByChat(chat.id)) ? yetakchimMenyu(chat) : kabinetXabari(chat)

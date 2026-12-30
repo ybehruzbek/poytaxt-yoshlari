@@ -1,5 +1,6 @@
 'use client'
 
+import { SanaUch } from '@/components/site/SanaUch'
 import { type ReactNode, useState } from 'react'
 
 import { ALBOM_TURI, CHEK, type Mazmun, tekshiruv, type Tur } from '@/lib/material/tur'
@@ -12,7 +13,7 @@ const Q = ({ t, izoh, n, children }: { t: string; izoh?: string; n?: string; chi
     {izoh && <small>{izoh}</small>}
   </label>
 )
-/** ISO ↔ datetime-local (Toshkent vaqti) */
+/** ISO ↔ Toshkent vaqti */
 const mahalliy = (iso: string) => (iso ? new Date(Date.parse(iso) + 5 * 3_600_000).toISOString().slice(0, 16) : '')
 const isoga = (v: string) => (v ? new Date(`${v}:00+05:00`).toISOString() : '')
 
@@ -49,7 +50,7 @@ export function MaterialShakli({ tur, m, set, yukla, tasdiq }: P) {
       <Q t="Sarlavha" n={`${m.title.length} / ${CHEK.title}`}><input value={m.title} maxLength={CHEK.title} placeholder="Nima bo‘ldi? Qisqa va aniq" onChange={(e) => o('title')(e.target.value)} /></Q>
       {tur !== 'elon' && tur !== 'maqola' && tur !== 'video' && (
         <div className="mt-2">
-          <Q t={tur === 'tadbir' ? 'Tadbir vaqti' : 'Qachon bo‘ldi'}><input type="datetime-local" value={mahalliy(m.eventDate)} onChange={(e) => o('eventDate')(isoga(e.target.value))} /></Q>
+          <Q t={tur === 'tadbir' ? 'Tadbir vaqti' : 'Qachon bo‘ldi'}><SanaUch vaqt qiymat={mahalliy(m.eventDate)} onChange={(v) => o('eventDate')(isoga(v))} /></Q>
           <Q t="Joyi"><input value={m.eventPlace} maxLength={CHEK.eventPlace} placeholder="Universitet kutubxonasi" onChange={(e) => o('eventPlace')(e.target.value)} /></Q>
         </div>
       )}

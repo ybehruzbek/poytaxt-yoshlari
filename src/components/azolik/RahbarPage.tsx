@@ -57,7 +57,7 @@ export async function RahbarPage({ L, crumbs }: { L: (h: string) => string; crum
           <ul className="az-bosq">
             {LAVOZIMLAR.map((l) => (
               <li key={l.v}>
-                <Image src={`/img/guvohnoma/${l.v}.webp`} alt={`${l.t} guvohnomasi namunasi`} width={1000} height={631} sizes="(max-width: 760px) 92vw, 560px" />
+                <Image data-ru-src={`/img/guvohnoma/ru/${l.v}.webp`} src={`/img/guvohnoma/${l.v}.webp`} alt={`${l.t} guvohnomasi namunasi`} width={1000} height={631} sizes="(max-width: 760px) 92vw, 560px" />
                 <h3>{l.t}</h3>
                 <p>{l.d}</p>
               </li>

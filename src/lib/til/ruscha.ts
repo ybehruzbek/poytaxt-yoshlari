@@ -1,4 +1,5 @@
 import { LUGAT_BOT } from './lugat-bot'
+import { LUGAT_MENYU } from './lugat-menyu'
 import { LUGAT_SAYT } from './lugat-sayt'
 import { LUGAT_TADBIR } from './lugat-tadbir'
 
@@ -10,12 +11,12 @@ type Andoza = { re: RegExp; ru: string; tartib: string[]; n: number }
 let aniq: Map<string, string> | null = null
 let andozalar: Andoza[] = []
 
-const tekis = (s: string) => s.replace(/\u2011/g, '-').replace(/[\s\u00a0\u202f]+/g, ' ').trim()
+const tekis = (s: string) => s.replace(/[\u2060\u200b\u00ad]/g, '').replace(/č/g, 'ch').replace(/\u2011/g, '-').replace(/[\s\u00a0\u202f]+/g, ' ').trim()
 function yukla(): Map<string, string> {
   if (aniq) return aniq
   aniq = new Map()
   andozalar = []
-  for (const q of `${LUGAT_BOT}\n${LUGAT_SAYT}\n${LUGAT_TADBIR}`.split('\n')) {
+  for (const q of `${LUGAT_BOT}\n${LUGAT_SAYT}\n${LUGAT_TADBIR}\n${LUGAT_MENYU}`.split('\n')) {
     const i = q.indexOf(' => ')
     if (i < 0) continue
     const [uz, ru] = [q.slice(0, i).trim(), q.slice(i + 4).trim()]

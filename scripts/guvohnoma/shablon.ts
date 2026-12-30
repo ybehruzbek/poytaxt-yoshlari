@@ -24,7 +24,7 @@ import sharp from 'sharp'
 import { toYangiAlifbo } from '../../src/lib/alifbo'
 
 const ILDIZ = path.resolve(import.meta.dirname, '../..')
-/** TIL=ru: inglizcha yozuvlar o‘rniga ruscha (o‘zbekcha-ruscha guvohnoma). Joylashuv bir xil, joy.json va namunalar o‘zgarmaydi */
+/** TIL=ru: inglizcha yozuvlar o‘rniga ruscha (o‘zbekcha-ruscha guvohnoma). Joylashuv bir xil, joy.json o‘zgarmaydi. Saytdagi namunalar: public/img/guvohnoma/ru (FAQAT=namuna) */
 const RU = process.env.TIL === 'ru'
 const RUSCHA: Record<string, string> = {
   Surname: 'Фамилия', 'Given name': 'Имя', Patronymic: 'Отчество', 'Card No.': '№ карты', 'Date of birth': 'Дата рождения', Citizenship: 'Гражданство', 'Date of issue': 'Дата выдачи', 'Date of expiry': 'Срок действия',
@@ -47,7 +47,7 @@ const RUSCHA: Record<string, string> = {
 }
 const yetishmaydi = new Set<string>()
 const CHIQ = path.join(ILDIZ, 'src/lib/guvohnoma/shablon', RU ? 'ru' : '')
-const NAMUNA = path.join(ILDIZ, 'public/img/guvohnoma')
+const NAMUNA = path.join(ILDIZ, 'public/img/guvohnoma', RU ? 'ru' : '')
 
 type Daraja = { k: string; nom: string; en: string; c: [string, string, string]; matn: string; az: [string, string]; men: string; tq: [string, string] }
 const DARAJA: Daraja[] = [
@@ -288,7 +288,8 @@ async function main() {
   }
 
   async function chiz(tur: string, d: { k: string }, cls: string, ich: string, namuna = false, p = ekran) {
-    if (RU && (namuna || tur.endsWith('plakat'))) return // stori plakati ikkala ko‘rinishda bitta
+    if (RU && tur.endsWith('plakat')) return // stori plakati ikkala ko‘rinishda bitta
+    if (process.env.FAQAT === 'namuna' && !namuna) return
     await sahifa(p, `${cls} ${namuna ? '' : 'shablon'}`, ich, namuna ? '<i class="nam" style="font-style:normal">NAMUNA</i>' : '')
     const el = p.locator('#x')
     if (p === bosma) {
@@ -386,9 +387,9 @@ async function main() {
   }
   await rahbarlar(LAVOZIM)
   await volontyorlar()
-  await yorliqlar()
+  if (process.env.FAQAT !== 'namuna') await yorliqlar()
   if (RU) console.log('tarjimasi yo‘q:', [...yetishmaydi])
-  if (!RU) fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+  if (!RU && process.env.FAQAT !== 'namuna') fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
   await b.close()
 }
 

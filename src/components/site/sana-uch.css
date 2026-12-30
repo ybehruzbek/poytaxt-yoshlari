@@ -1,0 +1,21 @@
+.sana-uch {
+  display: grid;
+  grid-template-columns: minmax(66px, 1fr) minmax(104px, 1.5fr) minmax(84px, 1.1fr);
+  gap: 8px;
+}
+.sana-uch.is-vaqt {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.sana-uch.is-vaqt > :nth-child(-n + 3) {
+  grid-column: span 2;
+}
+.sana-uch.is-vaqt > :nth-child(n + 4) {
+  grid-column: span 3;
+}
+.sana-uch.is-soat {
+  grid-template-columns: 1fr 1fr;
+}
+.sana-uch select {
+  width: 100%;
+  min-width: 0;
+}

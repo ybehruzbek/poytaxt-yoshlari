@@ -51,6 +51,21 @@ export function tilQoy(til: Til) {
 /** Hozirgi o‘girish: joriy alifboda qolsa — null. Ruscha lug‘at faqat kerak bo‘lganda yuklanadi */
 let ogir: ((s: string) => string) | null = null
 
+/** Ruscha sahifada namuna rasmlari ham ruschasiga almashadi: <img data-ru-src> */
+const rasmAsl = new Map<HTMLImageElement, [string, string]>()
+function rasmlar(root: ParentNode, ru: boolean) {
+  if (!ru) {
+    for (const [i, [src, set]] of rasmAsl) [i.srcset, i.src] = [set, src]
+    return rasmAsl.clear()
+  }
+  root.querySelectorAll<HTMLImageElement>('img[data-ru-src]').forEach((i) => {
+    if (rasmAsl.has(i)) return
+    rasmAsl.set(i, [i.src, i.srcset])
+    i.srcset = ''
+    i.src = i.dataset.ruSrc!
+  })
+}
+
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'CODE', 'PRE', 'NOSCRIPT'])
 const ATTRS = ['alt', 'title', 'placeholder', 'aria-label', 'aria-description', 'label']
 
@@ -136,6 +151,7 @@ export function Alifbo() {
       mo?.disconnect()
       mo = null
       restore()
+      rasmlar(document, false)
       ogir = null
     }
     const on = () => {
@@ -146,7 +162,7 @@ export function Alifbo() {
         for (const m of list) {
           if (m.type === 'characterData') convText(m.target as Text)
           else if (m.type === 'attributes') convAttrs(m.target as Element)
-          else m.addedNodes.forEach(walk)
+          else m.addedNodes.forEach((n) => (walk(n), document.documentElement.lang === 'ru' && n instanceof Element && rasmlar(n, true)))
         }
       })
       const opts = { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS }
@@ -168,6 +184,7 @@ export function Alifbo() {
       const uz = abc === 'yangi' ? toYangiAlifbo : (s: string) => s
       ogir = lugat ? (s) => lugat.ruscha(s) ?? uz(s) : abc === 'yangi' ? toYangiAlifbo : null
       if (ogir) on()
+      if (lugat) rasmlar(document, true)
       html.classList.remove('abc-wait')
     }
     void qoy()

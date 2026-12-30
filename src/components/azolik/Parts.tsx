@@ -54,7 +54,7 @@ export function Bosqichlar() {
     <ol className="az-bosq">
       {DARAJALAR.map((d, i) => (
         <li key={d.v}>
-          <Image src={`/img/guvohnoma/${d.v}.webp`} alt={`“${d.t}” bosqichi guvohnomasi namunasi`} width={1000} height={631} sizes="(max-width: 760px) 92vw, 560px" />
+          <Image data-ru-src={`/img/guvohnoma/ru/${d.v}.webp`} src={`/img/guvohnoma/${d.v}.webp`} alt={`“${d.t}” bosqichi guvohnomasi namunasi`} width={1000} height={631} sizes="(max-width: 760px) 92vw, 560px" />
           <h3>
             {i + 1}-bosqich: {d.t}
           </h3>

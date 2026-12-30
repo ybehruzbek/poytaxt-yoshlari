@@ -3008,7 +3008,7 @@ select.inp {
   flex-wrap: wrap;
   gap: 12px;
 }
-.ix__guv-sana label {
+.ix__guv-sana > div {
   display: grid;
   gap: 6px;
   font-size: 14px;

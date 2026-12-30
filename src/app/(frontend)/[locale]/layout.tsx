@@ -9,6 +9,7 @@ import { Header } from '@/components/site/Header'
 import { LoopGuard } from '@/components/site/LoopGuard'
 import { PageMotion } from '@/components/site/PageMotion'
 import { ScrollRail } from '@/components/site/ScrollRail'
+import { ShaklOgohi } from '@/components/site/ShaklOgohi'
 import { EskiOyna } from '@/components/site/EskiOyna'
 import { TextErrorReport } from '@/components/site/TextErrorReport'
 import { Alifbo } from '@/components/site/Alifbo'
@@ -124,6 +125,7 @@ export default async function LocaleLayout(props: {
         <LoopGuard />
         <Typograf />
         {locale === 'uz' && <Alifbo />}
+        <ShaklOgohi />
         <TextErrorReport />
         <EskiOyna />
         <Qish />

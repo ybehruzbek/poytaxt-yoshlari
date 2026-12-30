@@ -133,7 +133,7 @@ export async function guvohnomaOchir(chatId: number, raqam: string, sabab: 'beko
   try {
     const payload = await db()
     const chat = await payload.findByID({ collection: 'tg-chats', id: chatId, depth: 0, overrideAccess: true })
-    const nomlar = [`guvohnoma-${raqam}.jpg`, `guvohnoma-${raqam}.pdf`, `guvohnoma-${raqam}-A4.pdf`, `stories-${raqam}.jpg`]
+    const nomlar = [`guvohnoma-${raqam}.jpg`, `guvohnoma-${raqam}.pdf`, `guvohnoma-${raqam}-A4.pdf`, `stories-${raqam}.jpg`, `guvohnoma-${raqam}-RU.jpg`, `guvohnoma-${raqam}-RU.pdf`, `guvohnoma-${raqam}-RU-A4.pdf`]
     const r = await payload.find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chatId } }, { dir: { equals: 'out' } }, { fileName: { in: nomlar } }] }, limit: 100, depth: 0, pagination: false, overrideAccess: true })
     for (const x of r.docs) {
       const mid = Number(x.key?.split(':').at(-1))

@@ -1,14 +1,19 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { type Locale, isLive, localeLabels, locales } from '@/i18n/config'
 
 import { tilTanla } from '@/app/(frontend)/actions/til'
-import { RU_ZONA } from '@/lib/til/til'
+import { RU_ZONA, TIL_EVENT } from '@/lib/til/til'
 
-import { type AlifboTur, getAlifbo, setAlifbo, tilQoy } from './Alifbo'
+import { type AlifboTur, getAlifbo, joriyTil, setAlifbo, tilQoy } from './Alifbo'
+
+const tilKuzat = (f: () => void) => {
+  window.addEventListener(TIL_EVENT, f)
+  return () => window.removeEventListener(TIL_EVENT, f)
+}
 
 type P = { locale: Locale; path: string }
 
@@ -57,6 +62,8 @@ export function LangSwitch({ locale, path }: P) {
   const [abc, setAbc] = useState<AlifboTur>(() => (typeof window === 'undefined' ? 'joriy' : getAlifbo()))
   const ref = useRef<HTMLDivElement>(null)
 
+  const ru = useSyncExternalStore(tilKuzat, joriyTil, () => 'uz') === 'ru' && locale === 'uz' && RU_ZONA.test(hrefOf('uz', path))
+
   const pick = (v: AlifboTur) => {
     setAbc(v)
     setAlifbo(v)
@@ -83,7 +90,7 @@ export function LangSwitch({ locale, path }: P) {
         aria-label={`Til: ${localeLabels[locale]}`}
         onClick={() => setOpen((o) => !o)}
       >
-        {locale.toUpperCase()}
+        <span data-alifbo="off">{ru ? 'RU' : locale.toUpperCase()}</span>
         <Chevron />
       </button>
       {open && (

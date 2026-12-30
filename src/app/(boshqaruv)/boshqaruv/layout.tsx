@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Montserrat } from 'next/font/google'
 
 import { Alifbo } from '@/components/site/Alifbo'
+import { ShaklOgohi } from '@/components/site/ShaklOgohi'
 import { ALIFBO_GATE, TG_GATE } from '@/lib/inline-scripts'
 
 import './boshqaruv.css'
@@ -29,6 +30,7 @@ export default function BoshqaruvRoot({ children }: { children: React.ReactNode 
       <body>
         {children}
         <Alifbo />
+        <ShaklOgohi />
       </body>
     </html>
   )

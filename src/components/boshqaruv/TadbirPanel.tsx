@@ -4,11 +4,13 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 
+import { SoatTanlov } from '@/components/site/SanaUch'
 import { Skaner } from '@/components/tadbir/Tadbir'
 import type { Qatnashchi } from '@/lib/boshqaruv/tadbir'
 import { ekranKodi, kelganiniBelgila, qolda, royxatHolati, type Shakl, skanerHuquqi, tadbirBekor, tadbirSaqla, tadbirYakunla, taklifHisobi, taklifYubor, vazifaBelgila, xodimSkaneri } from '@/lib/boshqaruv/tadbir-actions'
 import { JAVOBI, KIMGA, VAZIFA, type Vazifa } from '@/lib/tadbir/ball'
 
+import { SanaVaqt } from './form/Pickers'
 import { useAmal } from './ReytingPanel'
 import './tadbir.css'
 
@@ -17,11 +19,14 @@ export function TadbirShakli({ id = 0, x = BOSH, ottlar }: { id?: number; x?: Sh
   const router = useRouter()
   const { pending, xabar, bajar } = useAmal()
   const [s, setS] = useState(x)
+  const [sanasiz, setSanasiz] = useState(false)
   const q = (k: keyof Shakl) => ({ className: 'inp', value: String(s[k]), onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setS({ ...s, [k]: e.target.value }) })
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
+        setSanasiz(!s.kun)
+        if (!s.kun) return
         bajar(async () => {
           const r = await tadbirSaqla(id, s)
           if (r.ok && !id && r.id) router.push(`/boshqaruv/tadbirlar/${r.id}`)
@@ -32,9 +37,9 @@ export function TadbirShakli({ id = 0, x = BOSH, ottlar }: { id?: number; x?: Sh
       <div className="tb__f">
         <label className="keng">Tadbir nomi<input {...q('title')} maxLength={200} required /></label>
         <label className="keng">Nima bo‘ladi, kimlar uchun foydali<textarea {...q('text')} rows={4} maxLength={3000} /></label>
-        <label>Sanasi<input type="date" {...q('kun')} required /></label>
-        <label>Boshlanishi<input type="time" {...q('boshi')} required /></label>
-        <label>Tugashi<input type="time" {...q('oxiri')} required /></label>
+        <div className="mayd"><span>Sanasi</span><SanaVaqt value={s.kun} onChange={(v) => setS({ ...s, kun: v })} invalid={sanasiz && !s.kun} />{sanasiz && !s.kun && <small className="err">Tadbir sanasini tanlang.</small>}</div>
+        <div className="mayd"><span>Boshlanishi</span><SoatTanlov className="inp" qiymat={s.boshi} onChange={(v) => setS((o) => ({ ...o, boshi: v }))} required /></div>
+        <div className="mayd"><span>Tugashi</span><SoatTanlov className="inp" qiymat={s.oxiri} onChange={(v) => setS((o) => ({ ...o, oxiri: v }))} required /></div>
         <label>Joyi<input {...q('place')} maxLength={200} required /></label>
         <label>Xarita havolasi (ixtiyoriy)<input type="url" {...q('map')} placeholder="https://" maxLength={500} /></label>
         <label>Joylar soni (bo‘sh: cheklanmagan)<input inputMode="numeric" {...q('limit')} maxLength={6} /></label>

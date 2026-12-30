@@ -1,5 +1,6 @@
 'use client'
 
+import { SanaVaqt } from '../form/Pickers'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
@@ -168,21 +169,20 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, tugadi }: P) {
 
       {!tahrir && !berilgan && isAdmin && !r.tosiq && (
         <div className="ix__guv-sana">
-          <label>
-            {r.sanaNomi}
-            <input
-              type="date"
+          <div>
+            <span>{r.sanaNomi}</span>
+            <SanaVaqt
               value={sana}
-              onChange={(e) => {
-                setSana(e.target.value)
-                if (e.target.value) setMuddat(rahbarMuddati(r.post, e.target.value))
+              onChange={(v) => {
+                setSana(v)
+                if (v) setMuddat(rahbarMuddati(r.post, v))
               }}
             />
-          </label>
-          <label>
-            Amal qilish muddati
-            <input type="date" value={muddat} onChange={(e) => setMuddat(e.target.value)} />
-          </label>
+          </div>
+          <div>
+            <span>Amal qilish muddati</span>
+            <SanaVaqt value={muddat} onChange={setMuddat} />
+          </div>
         </div>
       )}
 

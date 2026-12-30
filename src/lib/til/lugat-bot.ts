@@ -55,6 +55,17 @@ Arizangiz Kengashga yuborildi. Kengash saylov natijasini tekshiradi va javobini 
 Kengashga yuborildi => Отправлено в Кенгаш
 Ta’lim yo‘nalishi nomini lotin yozuvida, nuqta va havolasiz yozing (100 belgigacha). => Напишите направление обучения латиницей, без точек и ссылок (до 100 знаков).
 Nomini lotin yozuvida, nuqta va havolasiz yozing ({0} belgigacha). => Напишите название латиницей, без точек и ссылок (до {0} знаков).
+Guvohnomamni olish => Получить удостоверение
+Sizda amaldagi guvohnoma topilmadi. A’zolik arizasini to‘ldirsangiz, u shu yerga keladi. => Действующее удостоверение не найдено. Заполните заявление о вступлении, и оно придет сюда.
+Guvohnomangizni qaysi ko‘rinishda yuboraylik? => В каком виде отправить удостоверение?
+Raqami, muddati va QR kodi ikkalasida bir xil. => Номер, срок и QR-код в обоих одинаковы.
+O‘zbekcha-ruscha => На узбекском и русском
+O‘zbekcha-inglizcha => На узбекском и английском
+Guvohnoma yuborilmoqda, biroz kuting. => Удостоверение отправляется, подождите немного.
+Hozir so‘rovlar ko‘p. Bir daqiqadan keyin qayta bosing. => Сейчас много запросов. Нажмите снова через минуту.
+Guvohnoma tayyorlanmoqda, shu yerga keladi. => Удостоверение готовится и придет сюда.
+Ismni tasdiqlash => Подтвердить имя
+Guvohnomada ismingiz kirillcha ham chiqishi uchun uning yozilishini kabinetda bir marta tasdiqlang, keyin guvohnomani qayta oling. => Чтобы имя в удостоверении было и на кириллице, один раз подтвердите его написание в кабинете и получите удостоверение снова.
 Guvohnoma raqami: {0} => Номер удостоверения: {0}
 Guvohnoma sahifangiz: {0} => Страница Вашего удостоверения: {0}
 Karta printeri yoki bosmaxona uchun PDF: 85,6 × 54 mm. => PDF для карточного принтера или типографии: 85,6 × 54 мм.

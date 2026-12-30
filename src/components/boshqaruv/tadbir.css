@@ -33,7 +33,7 @@
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 14px;
 }
-.tb__f label {
+.tb__f :is(label, .mayd) {
   display: grid;
   align-content: start;
   gap: 6px;
@@ -127,4 +127,14 @@
   position: absolute;
   top: 20px;
   right: 24px;
+}
+
+.tb__f .mayd small {
+  font-weight: 500;
+}
+/* sana va vaqt ustunlari bir qatorda, qolganlari ularning ostida */
+@media (min-width: 900px) {
+  .tb__f:has(.mayd) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
