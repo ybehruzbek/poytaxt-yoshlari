@@ -20,7 +20,7 @@ import { drizzle } from '@/lib/tgchat/yozish'
 import { saytdaIsm } from '@/lib/yetakchi/malumot'
 import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
 import { joyTogri, raqibMatni } from '@/lib/yetakchi/orin'
-import { birlik, koordinatorTuzat, orinEgasi } from '@/lib/yetakchi/tuzatish'
+import { birlik, koordinatorTuzat } from '@/lib/yetakchi/tuzatish'
 import type { Officer } from '@/payload-types'
 
 import { getPayloadClient, getUser } from './auth'
@@ -92,10 +92,6 @@ async function arizaTuzat(o: Officer, d: RahbarMalumot, photo?: number): Promise
   const kochdi = koordinator && d.place !== o.place
   return (await drizzle()).transaction(async (tx) => {
     for (const p of [...new Set([o.place, d.place])].sort()) await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`officers:${p}`}))`)
-    if (koordinator && o.leaderReview === 'ha' && !kochdi && (d.post !== o.post || unit !== o.unit)) {
-      const b = await orinEgasi(tx, o.id, d.place, d.post, unit)
-      if (b) return { ok: false as const, xato: `Bu o‘rinda koordinator bor: ${raqibMatni(b)}.` }
-    }
     const r = await tx.execute(sql`UPDATE "officers" SET "last_name" = ${d.lastName}, "first_name" = ${d.firstName}, "patronymic" = ${d.patronymic || null}, "name" = ${[d.lastName, d.firstName, d.patronymic].filter(Boolean).join(' ')},
         "gender" = ${d.gender || null}::"enum_officers_gender", "citizenship" = ${d.citizenship || null}::"enum_officers_citizenship", "place" = ${d.place}, "post" = ${d.post}::"enum_officers_post", "direction" = ${d.direction || null}, "faculty" = ${d.faculty || null}, "unit" = ${unit || null},
         "major" = ${d.major || null}, "course" = ${d.course || null}, "appointed_at" = ${d.appointedAt}${photo ? sql`, "photo_id" = ${photo}` : sql``}${kochdi ? sql`, "status" = 'yangi', "leader_review" = NULL, "leader_note" = NULL, "leader_review_at" = NULL` : sql``}, "updated_at" = now()
@@ -138,7 +134,7 @@ export async function rahbarTahrir(id: number, korilgan: string, fd: FormData): 
     if (!l.length) return xato('Hech narsa o‘zgarmadi.')
     const ozgargan = Object.fromEntries(l.filter((x) => x.k !== 'photo').map((x) => [x.k, d[x.k as keyof RahbarMalumot]]))
     const r = berilgan ? await koordinatorTuzat(o, { ...ozgargan, ...(photo && { photo }) }) : await arizaTuzat(o, d, photo)
-    if (!r.ok) return r.xato ? xato(r.xato) : r.band ? xato(`Bu o‘rinda koordinator yoki yetakchi bor: ${raqibMatni(r.band)}. Avval uni bekor qiling yoki o‘zgartiring.`) : ESKIRGAN
+    if (!r.ok) return r.xato ? xato(r.xato) : r.band ? xato(`Bu OTTda amaldagi yetakchi bor: ${raqibMatni(r.band)}. Avval uning guvohnomasini bekor qiling.`) : ESKIRGAN
     saqlandi = true
     const eskiSurat = photo && typeof o.photo === 'number' ? ` (avvalgisi № ${o.photo})` : ''
     const tarix = [...l.map((x) => (x.k === 'photo' ? `${x.t} almashtirildi${eskiSurat}` : `${x.t}: ${x.eski || 'yo‘q'} → ${x.yangi || 'yo‘q'}`)), ...(berilgan && r.raqam !== o.certNo ? [`Raqami: ${o.certNo} → ${r.raqam}`] : [])].join('; ')

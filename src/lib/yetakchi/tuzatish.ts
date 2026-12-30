@@ -30,8 +30,12 @@ const kalit = (x: ReturnType<typeof sql>) => sql`regexp_replace(replace(lower(co
 export type Raqib = { id: number; name: string; certNo: string | null }
 export const birlik = (j: { post: string; direction?: string | null; faculty?: string | null }) => (j.post === 'yonalish' ? j.direction : j.post === 'fakultet' ? j.faculty : [j.direction, j.faculty].filter(Boolean).join(', ')) ?? ''
 
-/** Shu o‘rindagi boshqa koordinator: amaldagi guvohnoma egasi yoki yetakchi tasdiqlab, Kengashda turgan arizachi */
+/**
+ * OTTda boshqa amaldagi yetakchi bormi: yetakchi bitta bo‘ladi. Koordinatorlar soni cheklanmaydi (2026-12-30 qarori): bitta
+ * yo‘nalish, klub yoki fakultetda bir nechta koordinator bo‘lishi mumkin, har birini yetakchining o‘zi tasdiqlaydi.
+ */
 export async function orinEgasi(tx: Pick<Tx, 'execute'>, id: number, place: string, post: string, unit: string): Promise<Raqib | null> {
+  if (post !== 'yetakchi') return null
   const r = await tx.execute(sql`SELECT "id", "name", "cert_no" FROM "officers" WHERE "id" <> ${id} AND "place" = ${place} AND "post"::text = ${post} AND ${kalit(sql`"unit"`)} = ${kalit(sql`${unit}::text`)}
     AND (("status" = 'qabul' AND "cert_revoked_at" IS NULL AND ("cert_valid_until" IS NULL OR "cert_valid_until" >= ${bugunSana()})) OR ("status" = 'yangi' AND "leader_review" = 'ha' AND "cert_no" IS NULL))
     ORDER BY "cert_no" NULLS LAST, "id" LIMIT 1`)
@@ -40,8 +44,7 @@ export async function orinEgasi(tx: Pick<Tx, 'execute'>, id: number, place: stri
 }
 
 /**
- * Bitta tranzaksiyada: OTT bo‘yicha navbat (guvohnoma berish bilan umumiy qulf), o‘rin bandligi va yozish.
- * Bitta fakultetda ikki bosh koordinator yoki bitta yo‘nalishda ikki kishi bo‘lib qolmaydi. Har bir faoliyat turining
+ * Bitta tranzaksiyada: OTT bo‘yicha navbat (guvohnoma berish bilan umumiy qulf) va yozish. Har bir faoliyat turining
  * raqamlari alohida sanaladi: turi o‘zgarsa, guvohnoma yangi raqam oladi, sahifasi va QR kodi o‘sha qoladi.
  */
 export async function koordinatorTuzat(o: Officer, t: Tuzatish): Promise<{ ok: true; raqam: string } | { ok: false; band?: Raqib; xato?: string }> {

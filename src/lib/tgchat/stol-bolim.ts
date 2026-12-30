@@ -28,7 +28,6 @@ import { JOYI_TOGRI, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
 import { telefonKorinish } from '@/lib/telefon'
 import { isNatija, NATIJA } from '@/lib/yetakchi/ijro-matn'
 import { yaqinIsm } from '@/lib/yetakchi/malumot'
-import { bandTosigi } from '@/lib/yetakchi/orin'
 import type { MembershipPhoto, User } from '@/payload-types'
 
 import { boshqaYetakchi, DAVO } from './faoliyat'
@@ -101,7 +100,7 @@ const yetakchi: StolBolimi = {
   async karta(id) {
     const o = await (await db()).findByID({ collection: 'officers', id: raqam(id), ...ol })
     if (!o || o.status !== 'yangi' || o.certNo) return null
-    const tosiq = tasdiqTosigi(o) ?? (await bandTosigi(o))
+    const tosiq = tasdiqTosigi(o)
     const boshqa = o.post === 'yetakchi' ? await boshqaYetakchi(o.place, o.name) : null
     const javob = !o.leaderReview ? false : q('OTT yetakchisining javobi', o.leaderReview === 'ha' ? `tasdiqladi${o.leaderReviewAt ? `, ${sanaVaqt(o.leaderReviewAt)}` : ''}` : `rad etdi${o.leaderNote ? `, sababi: ${o.leaderNote}` : ''}`)
     return {

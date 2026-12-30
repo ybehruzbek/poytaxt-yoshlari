@@ -9,7 +9,7 @@ import { NET_ERR, safeCall } from '@/lib/net'
 
 import { KoordinatorKarta, type KoordinatorMalumot } from './KoordinatorKarta'
 
-type Ariza = KoordinatorMalumot & { id: number; kurs: string; talim: string; telefon: string; sana: string; surat: boolean; joy: JoyT; band?: string | null }
+type Ariza = KoordinatorMalumot & { id: number; kurs: string; talim: string; telefon: string; sana: string; surat: boolean; joy: JoyT; hamkasb?: { soni: number; kim: string } | null }
 
 /** Yetakchi o‘z tashkilotidagi koordinatorlarning arizasini tasdiqlaydi yoki rad etadi */
 export function Koordinatorlar({ arizalar, royxat }: { arizalar: Ariza[]; royxat: JoyRoyxat }) {
@@ -54,7 +54,7 @@ export function Koordinatorlar({ arizalar, royxat }: { arizalar: Ariza[]; royxat
               ]}
               pastki={
                 <>
-                  {a.band && <p className="kb-band">Bu o‘rinda koordinator bor: {a.band}. Arizachi fakultet darajasida bo‘lsa, darajasini o‘zgartiring, bu o‘ringa belgilanmagan bo‘lsa, arizani rad eting.</p>}
+                  {a.hamkasb && <p className="kb-band">Shu yo‘nalishda Siz tasdiqlagan yana {a.hamkasb.soni} nafar koordinator bor: {a.hamkasb.kim}. Bir nechta koordinator bo‘lishi mumkin, qarorni o‘zingiz qabul qilasiz.</p>}
                   <ArizaJoyi id={a.id} j={a.joy} l={royxat} ochildi={(x) => setTahrir(x ? a.id : null)} />
                 </>
               }

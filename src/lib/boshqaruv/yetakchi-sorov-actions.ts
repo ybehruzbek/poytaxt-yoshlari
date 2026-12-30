@@ -37,8 +37,9 @@ async function band(id: number, status: 'qabul' | 'rad', by: string, answer: str
 }
 const ochib = (id: number) => drizzle().then((d) => d.execute(sql`UPDATE "leader_requests" SET "status" = 'kutmoqda', "decided_by" = NULL, "decided_at" = NULL WHERE "id" = ${id}`))
 
-/** Yangi ma’lumot bilan shu o‘rin boshqa amaldagi guvohnoma bilan band bo‘lib qolmaydimi */
+/** Yetakchi o‘tayotgan OTTda boshqa amaldagi yetakchi bormi. Koordinatorlar soni cheklanmaydi */
 async function orinEgasi(o: Officer, y: Partial<Officer>): Promise<string | null> {
+  if (o.post !== 'yetakchi') return null
   const n = { ...o, ...y }
   const r = await (await getPayloadClient()).find({ collection: 'officers', where: { and: [{ id: { not_equals: o.id } }, { place: { equals: n.place } }, { post: { equals: n.post } }, { status: { equals: 'qabul' } }] }, limit: 300, depth: 0, pagination: false, overrideAccess: true })
   const b = r.docs.find((x) => guvohnomaHolati(x, bugunSana()) === 'haqiqiy' && kalit(x.unit) === kalit(n.unit))
@@ -69,7 +70,7 @@ export async function sorovTasdiq(id: number): Promise<R> {
     if (s.kind === 'koordinator') yangi.unit = o.post === 'yonalish' ? n.direction : o.post === 'fakultet' ? n.faculty : [n.direction, n.faculty].filter(Boolean).join(', ')
     if (s.photo) yangi.photo = idOl(s.photo)
     const kim = await orinEgasi(o, yangi)
-    if (kim) return xato(`Bu o‘rinda amaldagi guvohnoma bor: ${kim}. Avval uni bekor qiling.`)
+    if (kim) return xato(`Bu OTTda amaldagi yetakchi bor: ${kim}. Avval uning guvohnomasini bekor qiling.`)
   }
   if (!(await band(id, 'qabul', user.name, null))) return xato('So‘rov allaqachon ko‘rib chiqilgan.')
   try {

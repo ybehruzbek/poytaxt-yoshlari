@@ -16,7 +16,6 @@ import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { yoriqnomaBer } from '@/lib/tgchat/orin'
 import { drizzle, type Tx } from '@/lib/tgchat/yozish'
-import { bandTosigi } from '@/lib/yetakchi/orin'
 import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
 
 /**
@@ -31,12 +30,12 @@ export type Fon = (f: () => Promise<unknown>) => void
 // o‘rin kaliti: “Menejment”, “menejment  fakulteti” va “Menejment fakulteti” bitta o‘rin (tinish belgisi va bo‘shliq hisobga olinmaydi)
 const kalit = (t: 'a' | 'b') => sql.raw(`regexp_replace(replace(lower(coalesce(${t}."unit", '')), 'fakulteti', ''), '[^[:alnum:]]', '', 'g')`)
 
-/** Shu o‘rindagi boshqa amaldagi guvohnoma egasi (hududiy koordinator bir nechta bo‘lishi mumkin). Tranzaksiya ichida chaqiriladi. */
+/** OTTdagi boshqa amaldagi yetakchi. Koordinatorlar soni cheklanmaydi. Tranzaksiya ichida chaqiriladi. */
 export async function orinBand(tx: Tx, id: number): Promise<string | null> {
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('officers:' || "place")) FROM "officers" WHERE "id" = ${id}`)
   const r = await tx.execute(sql`SELECT b."name", b."cert_no" FROM "officers" a JOIN "officers" b
     ON b."id" <> a."id" AND b."place" = a."place" AND b."post" = a."post" AND ${kalit('b')} = ${kalit('a')}
-    WHERE a."id" = ${id} AND a."post" <> 'hududiy' AND b."status" = 'qabul' AND b."cert_revoked_at" IS NULL AND (b."cert_valid_until" IS NULL OR b."cert_valid_until" >= ${bugunSana()}) LIMIT 1`)
+    WHERE a."id" = ${id} AND a."post" = 'yetakchi' AND b."status" = 'qabul' AND b."cert_revoked_at" IS NULL AND (b."cert_valid_until" IS NULL OR b."cert_valid_until" >= ${bugunSana()}) LIMIT 1`)
   const b = r.rows[0]
   return b ? [b.name, b.cert_no].filter(Boolean).join(', ') : null
 }
@@ -51,14 +50,14 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
   const db = await drizzle()
   const a = await payload.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })
   if (a && muddat > rahbarMuddati(a.post, sana, bugun)) return { ok: false, message: 'Amal qilish muddati joriy 2,5 yillik muddatdan oshmaydi.' }
-  const tosiq = a && !a.certNo ? (tasdiqTosigi(a) ?? (await bandTosigi(a))) : null
+  const tosiq = a && !a.certNo ? tasdiqTosigi(a) : null
   if (tosiq) return { ok: false, message: tosiq }
   if (typeof a?.tgChat === 'number') {
     const bor = (await payload.find({ collection: 'officers', where: { and: [{ id: { not_equals: id } }, { tgChat: { equals: a.tgChat } }, { post: { equals: a.post } }, { status: { equals: 'qabul' } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs.find((o) => o.certNo && guvohnomaHolati(o, bugun) === 'haqiqiy')
     if (bor) return { ok: false, message: `Bu odamda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${bor.certNo}. Avval uni bekor qiling yoki bu arizani rad eting.` }
   }
   // bitta amal bilan band qilinadi: tugma ikki marta bosilsa ham bitta raqam beriladi
-  // va bitta o‘ringa ikki kishi tasdiqlanmaydi: OTT bo‘yicha navbat (qulf) bilan tekshiriladi
+  // va bitta OTTda ikki yetakchi bo‘lib qolmaydi: OTT bo‘yicha navbat (qulf) bilan tekshiriladi
   const natija = await db.transaction(async (tx) => {
     const band = await orinBand(tx, id)
     if (band) return { kim: band, rows: [] }
@@ -67,7 +66,7 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
       AND (o."post" NOT IN ('fakultet', 'yonalish', 'fakyonalish') OR o."leader_review" = 'ha') RETURNING e."status"`)
     return { kim: null, rows: b.rows }
   })
-  if (natija.kim) return { ok: false, message: `Bu o‘rinda amaldagi guvohnoma bor: ${natija.kim}. Avval uni bekor qiling.` }
+  if (natija.kim) return { ok: false, message: `Bu OTTda amaldagi yetakchi bor: ${natija.kim}. Avval uning guvohnomasini bekor qiling.` }
   const band = natija
   if (!band.rows.length) return { ok: false, message: 'Guvohnoma allaqachon berilgan yoki koordinator yo‘nalishini shu orada to‘ldirgan. Sahifani yangilab, qayta ko‘ring.' }
   try {

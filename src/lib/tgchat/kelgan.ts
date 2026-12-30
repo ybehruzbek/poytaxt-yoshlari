@@ -8,7 +8,7 @@ import { BOSQICH_BUYRUQ, bosqichXabari } from './bosqich'
 import { faoliyatMatni, faoliyatTugma } from './faoliyat'
 import { type GuruhChat, guruhgaUla, guruhHuquqi, guruhKochdi, guruhSorovi } from './guruh'
 import { KABINET_BUYRUQ, kabinetXabari } from './kabinet'
-import { orinMatni, orinTugma } from './orin'
+import { orinTugma } from './orin'
 import { PANEL_BUYRUQ, panelXabari } from './panel'
 import { ozJavob } from './oz-javob'
 import { arizaTugmasi, azomi, kodJonat, kodYubor, kutayotgan, raqamSora, tasdiqlanganmi } from './tasdiq'
@@ -99,7 +99,7 @@ export async function kelgan(u: Update): Promise<void> {
       return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
     }
     if (c.data?.startsWith('o:') && c.message?.chat.type === 'private') {
-      const text = kop(c.from.id) ? undefined : await orinTugma(await suhbat(c.from), c.data.slice(0, 64), c.message.message_id).catch((e) => (logError('telegram-orin', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.'))
+      const text = kop(c.from.id) ? undefined : await orinTugma(await suhbat(c.from), c.message.message_id).catch((e) => (logError('telegram-orin', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.'))
       return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
     }
     if (c.data === 'f:a' && c.message?.chat.type === 'private') {
@@ -168,8 +168,6 @@ export async function kelgan(u: Update): Promise<void> {
 
   // yetakchi bo‘lmagan arizachidan so‘ralgan fakultet yoki yo‘nalish nomi
   if (m.text && (await faoliyatMatni(chat, m.text))) return
-  // yetakchidan so‘ralgan fakultet nomi (bitta o‘ringa ikki koordinator tasdiqlanganda)
-  if (m.text && !m.reply_to_message && (await orinMatni(chat, m.text))) return
 
   if (m.contact) {
     const phone = oziningRaqami(m.contact, m.from.id)

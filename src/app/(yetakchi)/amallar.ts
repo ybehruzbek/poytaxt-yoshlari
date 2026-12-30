@@ -29,7 +29,7 @@ import { ELON_MAX, ELON_TUGADI, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
 import { ijroKengashga, ijroNatija, ijroQaytar, ijroTop, ijroYozish } from '@/lib/yetakchi/ijro'
 import { IJRO_MATN, isNatija, NATIJA_MIN } from '@/lib/yetakchi/ijro-matn'
 import { type Farq, farqlar, oshaOdam, sahifam, saytdaIsm, saytSaqla, saytTekshir, yaqinOdam } from '@/lib/yetakchi/malumot'
-import { type Joy, joyAlmashtir, joyTogri, ozgarishXabari, raqibMatni } from '@/lib/yetakchi/orin'
+import { type Joy, joyAlmashtir, joyTogri, ozgarishXabari } from '@/lib/yetakchi/orin'
 import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
 import { asosiyIsm, jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
 import { GUVOHNOMADA, koordinatorTuzat } from '@/lib/yetakchi/tuzatish'
@@ -432,7 +432,7 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
     const r = await koordinatorTuzat(o, { ...Object.fromEntries(l.map((d) => [d.k, d.yangi])), ...(jinsi && { gender: jinsi }), ...(turi && { post }), ...(photo && { photo }) })
     if (!r.ok) {
       if (photo) await payload.delete({ collection: 'membership-photos', id: photo, overrideAccess: true }).catch(() => null)
-      return r.xato ? xato(r.xato) : r.band ? xato(`Bu o‘rinda koordinator bor: ${raqibMatni(r.band)}. Avval uning darajasi, yo‘nalishi yoki fakultetini o‘zgartiring yoki tarkibdan chiqaring.`) : xato('Koordinator ma’lumoti shu orada o‘zgardi. Sahifani yangilang.')
+      return r.xato ? xato(r.xato) : xato('Koordinator ma’lumoti shu orada o‘zgardi. Sahifani yangilang.')
     }
     // jurnalda eski qiymatlar va almashtirilgan surat qoladi: Kengash kim nimani o‘zgartirganini ko‘radi
     const yozuv: Farq[] = [

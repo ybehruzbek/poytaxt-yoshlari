@@ -23,11 +23,11 @@ export const yoriqnoma = (material: boolean): string[] => [
     '1. Shaxsi. Arizachi haqiqatan ham tashkilotingiz koordinatori bo‘lishi, familiyasi, ismi va surati to‘g‘ri bo‘lishi kerak.',
     [
       '2. Darajasi. Bu eng ko‘p uchraydigan xato, shuning uchun alohida e’tibor bering.',
-      '• Universitet (institut, akademiya) darajasi: butun tashkilot bo‘yicha bitta yo‘nalishga mas’ul, yoshlar kengashi a’zosi. Masalan: universitetning media yo‘nalishi koordinatori.',
+      '• Universitet (institut, akademiya) darajasi: butun tashkilot bo‘yicha yo‘nalish yoki klubga mas’ul, yoshlar kengashi a’zosi. Masalan: universitetning media yo‘nalishi koordinatori.',
       '• Fakultet darajasi, bosh koordinator: bitta fakultetdagi barcha ishlarga mas’ul.',
       '• Fakultet darajasi, yo‘nalish koordinatori: faqat bitta fakultetda bitta yo‘nalishga mas’ul. Masalan: Menejment fakulteti media yo‘nalishi koordinatori. Bunda fakulteti albatta ko‘rsatiladi.',
     ].join('\n'),
-    '3. O‘rni. Bitta o‘ringa bitta koordinator belgilanadi: universitetda har bir yo‘nalishga bitta, fakultetda bitta bosh koordinator va har bir yo‘nalishga bittadan.',
+    '3. Soni. Koordinatorlar soni cheklanmagan: bitta yo‘nalish, klub yoki fakultetda bir nechta koordinator bo‘lishi mumkin. Har bir arizani o‘zingiz tekshirib, tasdiqlaysiz yoki sababini yozib rad etasiz.',
     '4. Nomlari. Fakultet va yo‘nalish nomi to‘liq hamda rasmiy nomiga mos yozilgan bo‘lishi kerak: ular guvohnomada va saytda shu ko‘rinishda chiqadi.',
     '5. Saylangan sanasi. Guvohnomaning amal qilish muddati, ya’ni 2,5 yil shu sanadan hisoblanadi.',
     [

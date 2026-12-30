@@ -99,7 +99,7 @@ export async function bekorQil(id: number, bekor: boolean): Promise<R> {
       const x = await tx.execute(sql`UPDATE "officers" SET "cert_revoked_at" = NULL, "updated_at" = now() WHERE "id" = ${id} AND "status" = 'qabul' RETURNING "id"`)
       return { kim: null, soni: x.rows.length }
     })
-    if (t.kim) return { ok: false, message: `Bu o‘rinda amaldagi guvohnoma bor: ${t.kim}. Avval uni bekor qiling.` }
+    if (t.kim) return { ok: false, message: `Bu OTTda amaldagi yetakchi bor: ${t.kim}. Avval uning guvohnomasini bekor qiling.` }
     if (!t.soni) return { ok: false, message: 'Guvohnoma topilmadi.' }
   }
   const o = bekor

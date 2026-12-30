@@ -12,10 +12,10 @@ import type { Officer } from '@/payload-types'
 
 import type { Farq } from './malumot'
 import { jurnal, koordinatorTop } from './sorov'
-import { birlik, koordinatorTuzat, orinEgasi, type Raqib } from './tuzatish'
+import { birlik, koordinatorTuzat, type Raqib } from './tuzatish'
 
 /**
- * Yoshlar kengashidagi o‘rin: OTT, faoliyat turi (darajasi) va yo‘nalish yoki fakultet. Bitta o‘rinda bitta koordinator bo‘ladi.
+ * Yoshlar kengashidagi o‘rin: OTT, faoliyat turi (darajasi) va yo‘nalish yoki fakultet. Bitta o‘rinda bir nechta koordinator bo‘lishi mumkin.
  * Darajani yetakchi o‘zi belgilaydi: arizani tasdiqlashdan oldin, tasdiqlagandan keyin va guvohnoma berilgach ham.
  */
 export type Joy = { post: Lavozim; direction: string; faculty: string }
@@ -36,23 +36,13 @@ export function joyTogri(j: Joy): { j: Joy } | { xato: string; k: string } {
 }
 
 const qulf = (tx: Tx, place: string) => tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`officers:${place}`}))`)
-export const bandXabari = (r: Raqib) => `Bu o‘rin band: ${raqibMatni(r)}. Bitta o‘ringa bitta koordinator belgilanadi. Koordinatorlardan birining darajasi, yo‘nalishi yoki fakultetini o‘zgartiring.`
 
-/** Yetakchi tasdiqlagan ariza shu o‘rindagi boshqa odam bilan to‘qnashyaptimi: Kengash guvohnoma berolmasligining sababi */
-export async function bandTosigi(o: Officer): Promise<string | null> {
-  if (o.certNo || o.status !== 'yangi' || o.leaderReview !== 'ha' || !YETAKCHI_KORADI.includes(o.post)) return null
-  const r = await orinEgasi(await drizzle(), o.id, o.place, o.post, o.unit ?? '')
-  return r ? `Yetakchi bu o‘ringa ikki kishini tasdiqlagan. Ikkinchisi: ${raqibMatni(r)}. Yetakchidan bot orqali aniqlik so‘raladi, u birining darajasi yoki fakultetini o‘zgartirgach guvohnoma beriladi.` : null
-}
-
-/** Yetakchi arizani tasdiqlaydi. O‘rin band bo‘lsa, tasdiqlanmaydi: avval daraja aniqlanadi */
+/** Yetakchi arizani tasdiqlaydi. Bitta yo‘nalishda nechta koordinator bo‘lishini uning o‘zi hal qiladi */
 export async function arizaTasdiqla(y: Officer, id: number): Promise<R> {
   return (await drizzle()).transaction(async (tx) => {
     await qulf(tx, y.place)
     const o = (await tx.execute(sql`SELECT "post"::text AS post, "unit" FROM "officers" WHERE "id" = ${id} AND "status" = 'tavsiya' AND "place" = ${y.place} AND "cert_no" IS NULL FOR UPDATE`)).rows[0] as { post: string; unit: string | null } | undefined
     if (!o || !YETAKCHI_KORADI.includes(o.post as Lavozim)) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
-    const band = await orinEgasi(tx, id, y.place, o.post, o.unit ?? '')
-    if (band) return { ok: false, message: `${bandXabari(band)} Arizachi bu o‘ringa belgilanmagan bo‘lsa, arizani rad eting.` }
     await tx.execute(sql`UPDATE "officers" SET "status" = 'yangi', "leader_review" = 'ha', "leader_note" = NULL, "leader_review_at" = now(), "updated_at" = now() WHERE "id" = ${id}`)
     return { ok: true, message: 'Ariza tasdiqlandi va Kengashga yuborildi.' }
   })
@@ -65,13 +55,10 @@ async function arizaJoyi(y: Officer, o: Officer, j: Joy): Promise<R> {
   const unit = birlik(j)
   const r = await (await drizzle()).transaction(async (tx) => {
     await qulf(tx, y.place)
-    const band = await orinEgasi(tx, o.id, y.place, j.post, unit)
-    if (band) return { band }
     const u = await tx.execute(sql`UPDATE "officers" SET "post" = ${j.post}::"enum_officers_post", "direction" = ${j.direction || null}, "faculty" = ${j.faculty || null}, "unit" = ${unit}, "updated_at" = now()
       WHERE "id" = ${o.id} AND "place" = ${y.place} AND "cert_no" IS NULL AND ("status" = 'tavsiya' OR ("status" = 'yangi' AND "leader_review" = 'ha')) AND "updated_at" = ${o.updatedAt}::timestamptz RETURNING "id"`)
     return { soni: u.rows.length }
   })
-  if (r.band) return { ok: false, message: bandXabari(r.band) }
   return r.soni ? { ok: true, message: 'Saqlandi.' } : { ok: false, message: 'Ariza shu orada o‘zgardi. Sahifani yangilang.' }
 }
 
@@ -111,7 +98,7 @@ export async function joyAlmashtir(y: Officer, id: number, xom: Joy, fon: (f: ()
   const amaldagi = await koordinatorTop(y, id)
   if (!amaldagi) return { ok: false, message: 'Bu ariza bo‘yicha qaror qabul qilingan.' }
   const r = await koordinatorTuzat(amaldagi, { post: j.post, direction: j.direction, faculty: j.faculty })
-  if (!r.ok) return { ok: false, message: r.xato ?? (r.band ? bandXabari(r.band) : 'Koordinator ma’lumoti shu orada o‘zgardi. Qayta urinib ko‘ring.') }
+  if (!r.ok) return { ok: false, message: r.xato ?? 'Koordinator ma’lumoti shu orada o‘zgardi. Qayta urinib ko‘ring.' }
   await jurnal(y, amaldagi, 'koordinator', [...yozuv, ...(r.raqam === o.certNo ? [] : [{ k: 'certNo', t: 'Guvohnoma raqami', eski: o.certNo!, yangi: r.raqam }])])
   try {
     revalidatePath(KENGASH, 'page')
@@ -122,13 +109,14 @@ export async function joyAlmashtir(y: Officer, id: number, xom: Joy, fon: (f: ()
   return { ok: true, message: `Saqlandi: ${o.name}, ${nom}. ${typeof o.tgChat === 'number' ? 'Yangilangan guvohnoma uning Telegramiga yuboriladi' : 'Guvohnomasi yangilandi, Telegrami ulanmagani uchun unga xabar bormaydi'}${r.raqam === o.certNo ? '.' : `, yangi raqami: ${r.raqam}.`}` }
 }
 
-/** Shu OTTdagi band o‘rinlar: kartada ogohlantirish uchun */
-export async function bandlar(place: string): Promise<(o: { id: number; post: string; unit?: string | null }) => string | null> {
+export type Hamkasb = { soni: number; kim: string }
+/** Shu yo‘nalish, klub yoki fakultetdagi boshqa koordinatorlar: yetakchiga ma’lumot uchun, tasdiqlashga to‘siq emas */
+export async function hamkasblar(place: string): Promise<(o: { id: number; post: string; unit?: string | null }) => Hamkasb | null> {
   const r = (await (await drizzle()).execute(sql`SELECT "id", "post"::text AS post, "unit", "name", "cert_no" FROM "officers" WHERE "place" = ${place} AND "post" IN ('fakultet', 'yonalish', 'fakyonalish')
     AND (("status" = 'qabul' AND "cert_revoked_at" IS NULL AND ("cert_valid_until" IS NULL OR "cert_valid_until" >= ${bugunSana()})) OR ("status" = 'yangi' AND "leader_review" = 'ha' AND "cert_no" IS NULL)) ORDER BY "cert_no" NULLS LAST, "id"`)).rows as { id: number; post: string; unit: string | null; name: string; cert_no: string | null }[]
   const kalit = (s?: string | null) => (s ?? '').toLowerCase().replaceAll('fakulteti', '').replace(/[^\p{L}\p{N}]/gu, '')
   return (o) => {
-    const b = r.find((x) => x.id !== o.id && x.post === o.post && kalit(x.unit) === kalit(o.unit))
-    return b ? raqibMatni({ id: b.id, name: b.name, certNo: b.cert_no }) : null
+    const l = r.filter((x) => x.id !== o.id && x.post === o.post && kalit(x.unit) === kalit(o.unit))
+    return l.length ? { soni: l.length, kim: `${l.slice(0, 3).map((x) => x.name).join(', ')}${l.length > 3 ? ` va yana ${l.length - 3} nafar` : ''}` } : null
   }
 }
