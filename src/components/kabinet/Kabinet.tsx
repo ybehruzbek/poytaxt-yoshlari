@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { kabinetChiqish } from '@/app/(frontend)/actions/kabinet'
 import { MalumotTuzatish } from '@/components/guvohnoma/MalumotTuzatish'
 import { SuratQoshish } from '@/components/guvohnoma/SuratQoshish'
 import { bandNomi, jinsNomi } from '@/lib/shaxs'
@@ -13,6 +14,7 @@ import { pubHavola } from '@/lib/kabinet/ochiq'
 import type { ArizaQator, KabinetMalumot, Rang } from '@/lib/kabinet/malumot'
 import { telefonKorinish } from '@/lib/telefon'
 
+import { Chiq } from './Chiq'
 import { AzoBelgi } from './AzoBelgi'
 import { Belgi, type Bolim, BOLIMLAR, YUKLA } from './bolimlar'
 import { QrSahifa } from './QrSahifa'
@@ -287,6 +289,7 @@ export function Kabinet({ locale, b, m, yangi }: P) {
             {x.t}
           </Link>
         ))}
+        <Chiq amal={kabinetChiqish.bind(null, false)} />
       </nav>
       <nav className="kbn-past" aria-label="Kabinet bo‘limlari">
         {PASTKI.map(([v, t]) => (
@@ -308,6 +311,7 @@ export function Kabinet({ locale, b, m, yangi }: P) {
                 {BOLIMLAR.find((x) => x.v === v)!.t}
               </Link>
             ))}
+            <Chiq amal={kabinetChiqish.bind(null, false)} />
           </div>
         </details>
       </nav>

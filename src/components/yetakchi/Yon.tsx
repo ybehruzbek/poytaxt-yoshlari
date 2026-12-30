@@ -4,6 +4,9 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
+import { yetakchiChiqish } from '@/app/(frontend)/actions/yetakchi'
+import { Chiq } from '@/components/kabinet/Chiq'
+
 import { Belgi, type BelgiNomi } from './belgi'
 
 type Son = { xabar: number; murojaat: number; koordinator: number; bosqich: number; material: number }
@@ -53,7 +56,10 @@ export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: str
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/img/logo-uz.webp" width={124} height={56} alt="" />
         </Link>
-        <nav aria-label="Kabinet bo‘limlari">{L.map((x) => band(x))}</nav>
+        <nav aria-label="Kabinet bo‘limlari">
+          {L.map((x) => band(x))}
+          <Chiq amal={yetakchiChiqish} izoh="Kabinet hamma qurilmalarda yopiladi." />
+        </nav>
         <Link href={`${asos}/${muallif ? 'sozlamalar' : 'malumotlarim'}`} className="yk-men" prefetch={false}>
           <span className="yk-rasm">
             {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy surat, umumiy rasm keshiga tushmasin */}
@@ -67,14 +73,17 @@ export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: str
       </aside>
       <nav className="yk-past" aria-label="Kabinet bo‘limlari">
         {pastda.map((x) => band(x, true))}
-        {qolgan.length > 0 && <details key={p}>
+        <details key={p}>
           <summary aria-current={qolgan.some((x) => on(x.y)) ? 'page' : undefined}>
             <Belgi n="boshqa" />
             <span>Boshqa</span>
             {boshqada > 0 && <em>{boshqada}</em>}
           </summary>
-          <div>{qolgan.map((x) => band(x))}</div>
-        </details>}
+          <div>
+            {qolgan.map((x) => band(x))}
+            <Chiq amal={yetakchiChiqish} izoh="Kabinet hamma qurilmalarda yopiladi." />
+          </div>
+        </details>
       </nav>
     </>
   )
