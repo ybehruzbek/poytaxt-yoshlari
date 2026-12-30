@@ -13,6 +13,27 @@ const kalit = (s: string) => s.toLocaleLowerCase('uz').split(/\s+/).slice(0, 2).
 /** Bir odammi: familiya va ismi bir xil (apostrof va otasining ismidagi farq hisobga olinmaydi) */
 export const birIsm = (a: string, b: string) => !!kalit(a).trim() && kalit(a) === kalit(b)
 
+/** Ikki so‘z orasidagi farq: nechta harf qo‘shilgan, tushgan yoki almashgan */
+function masofa(a: string, b: string): number {
+  let q = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const n = [i]
+    for (let j = 1; j <= b.length; j++) n[j] = Math.min(q[j] + 1, n[j - 1] + 1, q[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    q = n
+  }
+  return q[b.length]
+}
+/**
+ * Yozilishi yaqin ismlar: “Abdullo” va “Abdulloh”, “Muxammad” va “Muhammad”; familiya va ism o‘rni almashgan bo‘lishi ham mumkin.
+ * Bunday arizani bot o‘zi rad etmaydi, bir odam ekanini xodim hal qiladi.
+ */
+export function yaqinIsm(a: string, b: string): boolean {
+  const [x, y] = [kalit(a).split(' '), kalit(b).split(' ')]
+  if (x.length < 2 || y.length < 2) return birIsm(a, b)
+  const mos = (s: string, t: string) => !!s && !!t && masofa(s, t) <= (Math.min(s.length, t.length) < 5 ? 1 : 2)
+  return (mos(x[0], y[0]) && mos(x[1], y[1])) || (mos(x[0], y[1]) && mos(x[1], y[0]))
+}
+
 export async function ottYozuvi(place: string): Promise<Ott | null> {
   return (await (await db()).find({ collection: 'otts', locale: 'uz', where: { otm: { equals: place } }, limit: 1, depth: 1, pagination: false, overrideAccess: true })).docs[0] ?? null
 }
