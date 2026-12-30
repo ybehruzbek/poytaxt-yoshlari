@@ -1301,3 +1301,36 @@
     font-size: 11px;
   }
 }
+/* O‘zgarishlar tarixi */
+.yk-tarix li {
+  align-items: flex-start;
+}
+.yk-l.yk-tarix div span {
+  white-space: normal;
+}
+.yk-tarix dl {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+.yk-tarix dl > div {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 12px;
+}
+.yk-tarix dt {
+  color: var(--muted);
+}
+.yk-tarix dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.yk-tarix s {
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .yk-tarix dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
