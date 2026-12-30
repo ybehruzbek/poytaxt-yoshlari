@@ -4,6 +4,7 @@ import { sql } from '@payloadcms/db-postgres'
 
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
+import { kunlik } from '@/lib/hisobot-turi'
 import { qidiruvMatni } from '@/lib/telefon'
 import { db, drizzle } from '@/lib/tgchat/yozish'
 import type { Membership, Officer } from '@/payload-types'
@@ -70,16 +71,11 @@ export async function elonOluvchilar(place: string, ozi: number | null): Promise
   return r.rows.map((x) => ({ id: Number(x.id), chatId: String(x.chat_id) }))
 }
 
-const OYLAR = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek']
-/** “Umumiy” bo‘limi: a’zolar soni, shu oyda qo‘shilganlar va oxirgi 6 oydagi o‘sish */
-export async function azoStat(place: string) {
+/** A’zolar soni, shu oyda qo‘shilganlar va kunlik o‘sish. A’zolar bir necha kunda ko‘paygani uchun hisob oylar emas, kunlar bo‘yicha */
+export async function azoStat(place: string, davr = 14) {
   const bugun = bugunSana()
-  const oylar = Array.from({ length: 6 }, (_, i) => {
-    const d = new Date(Date.UTC(Number(bugun.slice(0, 4)), Number(bugun.slice(5, 7)) - 6 + i, 1))
-    return { k: d.toISOString().slice(0, 7), t: OYLAR[d.getUTCMonth()] }
-  })
-  const r = await (await drizzle()).execute(sql`SELECT left(m."cert_issued_at", 7) oy, count(*) n FROM "memberships" m WHERE ${shart(place)} GROUP BY 1`)
-  const n = r.rows.map((x) => ({ oy: String(x.oy ?? ''), n: Number(x.n) }))
-  const jami = n.reduce((a, x) => a + x.n, 0)
-  return { jami, shuOy: n.find((x) => x.oy === bugun.slice(0, 7))?.n ?? 0, osish: oylar.map((o) => ({ t: o.t, n: n.filter((x) => x.oy <= o.k).reduce((a, x) => a + x.n, 0) })) }
+  const r = await (await drizzle()).execute(sql`SELECT COALESCE(m."cert_issued_at", '') kun, count(*) n FROM "memberships" m WHERE ${shart(place)} GROUP BY 1`)
+  const l = r.rows.map((x) => ({ kun: String(x.kun), n: Number(x.n) }))
+  const yig = (f: (kun: string) => boolean) => l.reduce((s, x) => (f(x.kun) ? s + x.n : s), 0)
+  return { jami: yig(() => true), shuOy: yig((k) => k.slice(0, 7) === bugun.slice(0, 7)), kunlar: kunlik(l, bugun, davr) }
 }

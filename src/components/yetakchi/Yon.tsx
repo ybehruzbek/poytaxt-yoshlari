@@ -12,6 +12,7 @@ import { Belgi, type BelgiNomi } from './belgi'
 type Son = { xabar: number; murojaat: number; koordinator: number; bosqich: number; material: number }
 const HAMMASI: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
   { y: '', t: 'Umumiy', b: 'umumiy' },
+  { y: '/statistika', t: 'Statistika', b: 'statistika' },
   { y: '/materiallar', t: 'Materiallar', b: 'materiallar', n: 'material' },
   { y: '/reyting', t: 'Reyting', b: 'bosqichlar' },
   { y: '/azolar', t: 'A’zolar', b: 'azolar' },

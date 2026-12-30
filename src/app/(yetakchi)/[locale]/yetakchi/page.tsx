@@ -1,11 +1,14 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { AzoOsishi, TarkibSonlari } from '@/components/yetakchi/Dinamika'
 import { Bosh, Rasm, vaqt } from '@/components/yetakchi/Qism'
 import { amaldagi, kutayotganlar } from '@/lib/guvohnoma/rahbar'
 import { tavsiyaKutayotganlar } from '@/lib/guvohnoma/bosqich'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { kengashim } from '@/lib/hisobot'
+import { tarkib } from '@/lib/hisobot-turi'
 import { azolar, azoStat } from '@/lib/yetakchi/azolar'
 import { elonlar } from '@/lib/yetakchi/elon'
 import { ijrolar } from '@/lib/yetakchi/ijro'
@@ -32,7 +35,7 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
   if (!amaldagi(y)) redirect(`/${locale}/yetakchi/materiallar`)
   const A = `/${locale}/yetakchi`
   const [st, n, xl, ml, kl, bl, yangi, ko, ij] = await Promise.all([azoStat(y.place), sonlar(y), suhbatlar(y, 'xabar'), suhbatlar(y, 'murojaat'), kutayotganlar(y.place), tavsiyaKutayotganlar(y.place), azolar(y.place), koordinatorlarim(y), ijrolar(y)])
-  const [s, yuborilgan] = await Promise.all([sahifam(y), elonlar(y)])
+  const [s, yuborilgan, kengash] = await Promise.all([sahifam(y), elonlar(y), kengashim(y.place)])
   // yangi yetakchiga yo‘l: hammasi bajarilgach, blok o‘zi yo‘qoladi
   const qadamlar = [
     { t: 'O‘z parolingizni qo‘ying', d: 'Bot yuborgan vaqtinchalik parol o‘rniga', bor: !!y.kabinetOzi, h: '/sozlamalar' },
@@ -52,7 +55,6 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
     ...bl.map((x) => ({ k: `b${x.id}`, ism: x.name, src: '', t: `“${darajaNomi(x.level)}” bosqichi uchun ariza`, href: `${A}/bosqichlar`, b: 'Ko‘rib chiqish' })),
   ]
   if (n.material) ish.unshift({ k: 'mt', ism: 'Materiallar', src: '', t: `E’tiboringizni kutayotgan material: ${n.material}`, href: `${A}/materiallar?holat=ish`, b: 'Ochish' })
-  const eng = Math.max(1, ...st.osish.map((o) => o.n))
   return (
     <>
       <Bosh t={`Assalomu alaykum, ${y.firstName}!`} izoh={y.place}>
@@ -90,13 +92,16 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
         </section>
         <section className="yk-k">
           <h2>A’zolar o‘sishi</h2>
-          <div className="yk-ustun" role="img" aria-label={`Oxirgi 6 oy: ${st.osish.map((o) => `${o.t} ${o.n}`).join(', ')}`}>
-            {st.osish.map((o) => (
-              <div key={o.t}><b>{o.n}</b><i style={{ height: `${Math.round((o.n / eng) * 130)}px` }} /><span>{o.t}</span></div>
-            ))}
-          </div>
+          <AzoOsishi l={st.kunlar} />
         </section>
       </div>
+      <section className="yk-k">
+        <div className="yk-sarlavha">
+          <h2>Yoshlar kengashi tarkibi</h2>
+          <Link className="yk-t is-oq is-kich" href={`${A}/statistika`}>Batafsil</Link>
+        </div>
+        <TarkibSonlari t={tarkib(kengash)} />
+      </section>
       <section className="yk-k">
         <h2>Yangi a’zolar</h2>
         {yangi.l.length ? (

@@ -2,7 +2,7 @@ import { deflateRawSync } from 'node:zlib'
 
 /**
  * Eng sodda Excel fayl (.xlsx): bitta varaq, sarlavha qatori qalin va qotirilgan, saralash tugmalari bor.
- * Hamma qiymat matn sifatida yoziladi: “=…” bilan boshlangan ism formula bo‘lib ishga tushmaydi, telefon va raqam buzilmaydi.
+ * Matn matn bo‘lib yoziladi (son turidagi qiymatgina son bo‘ladi, uni qo‘shish va saralash mumkin): “=…” bilan boshlangan ism formula bo‘lib ishga tushmaydi, telefon va raqam buzilmaydi.
  */
 const JADVAL = Array.from({ length: 256 }, (_, n) => {
   let c = n
@@ -53,13 +53,13 @@ function zip(fayllar: [string, string][]): Buffer {
   return Buffer.concat([...qism, r, Buffer.from('PK\x05\x06', 'latin1'), e])
 }
 
-export function xlsx(varaq: string, sarlavha: { t: string; eni: number }[], qatorlar: string[][]): Buffer {
+export function xlsx(varaq: string, sarlavha: { t: string; eni: number }[], qatorlar: (string | number)[][]): Buffer {
   const B = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
   const M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
   const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
   const P = 'http://schemas.openxmlformats.org/package/2006'
-  const q = (v: string[], i: number) =>
-    `<row r="${i}">${v.map((x, k) => (x ? `<c r="${ustun(k)}${i}" t="inlineStr"${i === 1 ? ' s="1"' : ''}><is><t xml:space="preserve">${esc(x.slice(0, 32000))}</t></is></c>` : '')).join('')}</row>`
+  const q = (v: (string | number)[], i: number) =>
+    `<row r="${i}">${v.map((x, k) => (typeof x === 'number' ? (Number.isFinite(x) ? `<c r="${ustun(k)}${i}"><v>${x}</v></c>` : '') : x ? `<c r="${ustun(k)}${i}" t="inlineStr"${i === 1 ? ' s="1"' : ''}><is><t xml:space="preserve">${esc(x.slice(0, 32000))}</t></is></c>` : '')).join('')}</row>`
   const hudud = `A1:${ustun(sarlavha.length - 1)}${qatorlar.length + 1}`
   return zip([
     ['[Content_Types].xml', `${B}<Types xmlns="${P}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],

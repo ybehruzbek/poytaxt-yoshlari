@@ -1,11 +1,14 @@
 import Link from 'next/link'
 import type { Payload, Where } from 'payload'
 
+import { HisobotBlok } from '@/components/boshqaruv/Hisobot'
 import { Icon } from '@/components/boshqaruv/Icon'
 import { Top } from '@/components/boshqaruv/Shell'
 import { NEWS_CATEGORIES } from '@/collections/News'
 import type { Media } from '@/payload-types'
 import { getPayloadClient, requireUser } from '@/lib/boshqaruv/auth'
+import { hisobot } from '@/lib/hisobot'
+import { logError } from '@/lib/log-error'
 import { bugungiIshlar } from '@/lib/boshqaruv/bugun'
 import { bugunSarlavha, kunOldin, oyChegaralari, oyNomi, qisqaVaqt, sanaVaqt } from '@/lib/boshqaruv/vaqt'
 
@@ -44,7 +47,13 @@ export default async function Dashboard() {
   const user = await requireUser()
   const payload = await getPayloadClient()
   const isContent = user.role === 'admin' || user.role === 'muharrir'
-  const [ishlar, ct] = await Promise.all([bugungiIshlar(user.role), isContent ? content(payload) : null])
+  // hisobot faqat a’zolar bilan ishlaydigan xodimlarga; u ochilmasa ham bugungi ishlar ko‘rinadi
+  const hisobotli = user.role === 'admin' || user.role === 'operator'
+  const [ishlar, ct, h] = await Promise.all([
+    bugungiIshlar(user.role),
+    isContent ? content(payload) : null,
+    hisobotli ? hisobot(14).catch((e) => (logError('hisobot', e), null)) : null,
+  ])
 
   const first = user.name.split(/\s+/)[0]
   const jami = ishlar.reduce((n, x) => n + x.n, 0)
@@ -74,6 +83,7 @@ export default async function Dashboard() {
       </Top>
 
       <div className="content">
+        {h && <HisobotBlok h={h} />}
         <div className={ct ? 'grid-dash' : 'stack'}>
           <div className="stack">
             <section className="card">
