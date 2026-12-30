@@ -56,6 +56,13 @@ export async function arizaTugmasi(chat: TgChat, sahifa: string): Promise<Tugma>
   return { text: SHAKLLAR[s].t, url: `${SITE}/uz${SHAKLLAR[s].yol}#tg=${token}` }
 }
 
+/** Telegram ichida tanilgan odam uchun tayyor tasdiq: kod yuborilmaydi */
+export async function ilovaKaliti(chat: TgChat, sahifa: Shakl): Promise<{ token: string; kim: string }> {
+  const token = randomBytes(24).toString('base64url')
+  await (await db()).create({ collection: 'tg-links', data: { token, chat: chat.id, sahifa, verifiedAt: new Date().toISOString() }, overrideAccess: true })
+  return { token, kim: kimi(chat) }
+}
+
 /** Shu Telegram hisobi bilan a’zolik arizasi berilganmi (rad etilgani hisobga olinmaydi) */
 export const azomi = async (chat: number) =>
   (await (await db()).count({ collection: 'memberships', where: { and: [{ tgChat: { equals: chat } }, { status: { not_equals: 'rad' } }, { certRevokedAt: { exists: false } }] }, overrideAccess: true })).totalDocs > 0

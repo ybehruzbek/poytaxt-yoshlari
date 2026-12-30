@@ -33,31 +33,6 @@ export async function yetakchiKirish(tgToken: string): Promise<{ ok: boolean; me
   }
 }
 
-/** Botdagi “Kabinet” tugmasi: Telegram imzosi tekshiriladi, shu hisobga bog‘langan amaldagi yetakchi parolsiz kiradi */
-export async function yetakchiTelegram(init: string): Promise<{ ok: boolean; message: string }> {
-  if (typeof init !== 'string') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
-  if (rateLimited(clientIp(await headers()), 'telegram')) return { ok: false, message: 'Urinishlar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.' }
-  try {
-    const tgId = await initTekshir(init)
-    if (!tgId) return { ok: false, message: 'Kirish muddati tugagan. Oynani yoping va botdagi “Kabinet” tugmasini qayta bosing.' }
-    const c = (await (await db()).find({ collection: 'tg-chats', where: { chatId: { equals: tgId } }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
-    const m = c && ((await yetakchiByChat(c.id)) ?? (await muallifByChat(c.id)))
-    if (!m) {
-      // shu telefonda oldin boshqa hisobning kabineti ochilgan bo‘lsa, ko‘rinib qolmaydi
-      await sessiyaUnut()
-      const k = await kabinetChat()
-      if (k && k.id !== c?.id) await kabinetYop()
-      return { ok: false, message: 'Bu Telegram hisobida kabinetga kirish huquqi yo‘q: u amaldagi yetakchi yoki muallifga ochiladi.' }
-    }
-    await sessiyaOch(m)
-    await kabinetOch(c.id) // shaxsiy kabinetiga ham shu yerdan, qayta kirmasdan o‘tadi
-    return { ok: true, message: '' }
-  } catch (e) {
-    logError('yetakchi-telegram', e)
-    return { ok: false, message: 'Kirib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
-  }
-}
-
 /** Login (guvohnoma raqami) va parol bilan kirish */
 export async function yetakchiParol(login: string, parol: string): Promise<{ ok: boolean; message: string }> {
   if (typeof login !== 'string' || typeof parol !== 'string' || parol.length > 60) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }

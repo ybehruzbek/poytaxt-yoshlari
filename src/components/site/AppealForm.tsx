@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 
 import { type AppealField, type AppealState, submitAppeal } from '@/app/(frontend)/actions/appeal'
 import { Xatolar } from '@/components/site/Xatolar'
@@ -25,6 +25,12 @@ export function AppealForm() {
   const natija = useKorsat<HTMLParagraphElement>(state?.ok && state)
   useXatogaOt(formRef, xatolik)
   const tozala = useQoralama(formRef, 'murojaat', ['name', 'email', 'message'])
+  // botda mavzu tanlangan bo‘lsa (?tur=taklif), turi oldindan belgilanadi
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tur')
+    const r = t && formRef.current?.querySelectorAll<HTMLInputElement>('input[name="type"]')
+    if (r) for (const x of r) if (x.value === t) x.checked = true
+  }, [])
   const err = (f: AppealField) => state?.errors?.[f]
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {

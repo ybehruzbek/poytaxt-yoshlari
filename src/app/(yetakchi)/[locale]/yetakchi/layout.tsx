@@ -5,7 +5,6 @@ import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
 import { YetakchiKirish } from '@/components/guvohnoma/YetakchiKirish'
-import { yetakchiTelegram } from '@/app/(frontend)/actions/yetakchi'
 import { TgFayl } from '@/components/telegram/TgFayl'
 import { TgKirish } from '@/components/telegram/TgKirish'
 import { Yon } from '@/components/yetakchi/Yon'
@@ -40,7 +39,7 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
           <div className="yk-gr">
             <Yon asos={`/${locale}/yetakchi`} ism={`${y.lastName} ${y.firstName}`} ott={y.place} surat={y.photo ? `/api/yetakchi/koordinator/${y.id}` : ''} n={await sonlar(y)} muallif={!amaldagi(y)} material={await materialYoqilgan()} />
             <main className="yk-m">
-              <TgKirish amal={yetakchiTelegram} ochiq />
+              <TgKirish tur="yetakchi" ochiq />
               {props.children}
             </main>
             <TgFayl />
@@ -50,7 +49,7 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <a href={`/${locale}`}><img src="/img/logo-uz.webp" width={150} height={68} alt="O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi" /></a>
             <h1>Yoshlar yetakchisi kabineti</h1>
-            <TgKirish amal={yetakchiTelegram} />
+            <TgKirish tur="yetakchi" />
             <YetakchiKirish />
           </main>
         )}

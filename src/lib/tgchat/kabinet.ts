@@ -19,7 +19,7 @@ export async function kabinetXabari(chat: TgChat): Promise<void> {
   const token = randomBytes(24).toString('base64url')
   await (await db()).create({ collection: 'tg-links', data: { token, chat: chat.id, verifiedAt: new Date().toISOString() }, overrideAccess: true })
   const url = `${SITE}/uz/kabinet`
-  const brauzer = { text: 'Brauzerda ochish', url: `${url}#kir=${token}` }
+  const brauzer = { text: 'Brauzerda ochish', url: `${url}#kir=${token}`, tashqi: true }
   // Telegram ichida parolsiz ochiladi; brauzer tugmasi Telegram Web va kompyuter uchun
   if (url.startsWith('https://'))
     return matnYubor(chat, 'Shaxsiy kabinetingiz shu yerning o‘zida ochiladi: “Kabinetni ochish” tugmasini bosing, parol so‘ralmaydi.\n\n“Brauzerda ochish” tugmasi bir marta ishlaydi va 1 soat amal qiladi. Uni boshqalarga yubormang.', undefined, [{ text: 'Kabinetni ochish', web_app: { url } }, brauzer])

@@ -12,6 +12,7 @@ import { ScrollRail } from '@/components/site/ScrollRail'
 import { EskiOyna } from '@/components/site/EskiOyna'
 import { TextErrorReport } from '@/components/site/TextErrorReport'
 import { Alifbo } from '@/components/site/Alifbo'
+import { TgIlova } from '@/components/telegram/TgIlova'
 import { Typograf } from '@/components/site/Typograf'
 import { isLocale, locales } from '@/i18n/config'
 import '../styles.css'
@@ -33,9 +34,10 @@ import '../motion.css'
 import '../reveal.css'
 import '../skeleton.css'
 import '../qish.css'
+import '../ilova.css'
 import { Qish } from '@/components/qish/Qish'
 import { MiqdorProvider } from '@/components/site/MiqdorProvider'
-import { ALIFBO_GATE, IMG_ERR, LITE, LOAD_GATE, QISH } from '@/lib/inline-scripts'
+import { ALIFBO_GATE, IMG_ERR, LITE, LOAD_GATE, QISH, TG_GATE } from '@/lib/inline-scripts'
 import { getMiqdorlar } from '@/lib/cms/miqdorlar'
 import { getSocials } from '@/lib/socials-server'
 import { organizationLd, SITE_DESC, SITE_NAME, SITE_TITLE } from '@/lib/seo'
@@ -104,6 +106,7 @@ export default async function LocaleLayout(props: {
       className={`${head.variable} ${body.variable}`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: TG_GATE }} />
         <script dangerouslySetInnerHTML={{ __html: LITE }} />
         <script dangerouslySetInnerHTML={{ __html: IMG_ERR }} />
         <script dangerouslySetInnerHTML={{ __html: LOAD_GATE }} />
@@ -125,6 +128,7 @@ export default async function LocaleLayout(props: {
         <EskiOyna />
         <Qish />
         <CfBeacon />
+        <TgIlova />
         <JsonLd data={organizationLd(Object.values(socials).filter(Boolean))} />
       </body>
     </html>

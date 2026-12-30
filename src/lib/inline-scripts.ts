@@ -35,3 +35,6 @@ export const ALIFBO_GATE = `try{if(localStorage.getItem('alifbo')==='yangi'){var
  * Keyingi yil uchun faqat shu ikki sana yangilanadi.
  */
 export const QISH = `try{var t=Date.now();if(t>=Date.UTC(2026,11,20)&&t<Date.UTC(2027,0,15,19)&&location.pathname.indexOf('/korish/')<0)document.documentElement.setAttribute('data-qish','')}catch(e){}`
+
+/** Sayt Telegram ichida ochilgan bo‘lsa, birinchi chizishdan oldin belgilanadi: saytning ustki va pastki qismi ko‘rinmaydi (ilova.css) */
+export const TG_GATE = "if('TelegramWebviewProxy' in window)document.documentElement.setAttribute('data-tg','')"

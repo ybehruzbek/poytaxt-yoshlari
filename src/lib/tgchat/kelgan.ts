@@ -22,6 +22,7 @@ import { stolMatni, stolOch, stolTugma, stolXodimi } from './stol'
 import { xodimBuyrugi, xodimgaUla, xodimHuquqi, xodimKochdi } from './xodim'
 import { blokBelgila } from './blok'
 import { BLOK_OGOH, BLOK_RAD } from './blok-matn'
+import { salomBer } from './salom'
 
 type User = { id: number; first_name?: string; last_name?: string; username?: string }
 type Fayl = { file_id: string; file_name?: string }
@@ -152,16 +153,8 @@ export async function kelgan(u: Update): Promise<void> {
   if (start?.[1] === 'yetakchim') return yetakchimMenyu(chat)
   if (start) {
     if (start[1] && (await kodYubor(start[1], chat))) return
-    await matnYubor(
-      chat,
-      start[1]
-        ? (await tasdiqlanganmi(start[1], chat))
-          ? 'Telegram hisobingiz allaqachon tasdiqlangan. Saytga qaytib, davom eting.'
-          : 'Tasdiqlash havolasining muddati tugagan. Iltimos, saytdagi shaklda tasdiqlashni qaytadan boshlang.'
-        : `Assalomu alaykum! Bu O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy boti. Savol yoki murojaatingizni shu yerga yozing, Kengash xodimlari javob beradi.\n\nA’zo bo‘lish uchun pastdagi tugmani bosing.`,
-      undefined,
-      start[1] ? [] : [{ text: 'A’zo bo‘lish', callback_data: 'f:a' }, SAVOLLAR],
-    )
+    if (!start[1]) return salomBer(chat)
+    await matnYubor(chat, (await tasdiqlanganmi(start[1], chat)) ? 'Telegram hisobingiz allaqachon tasdiqlangan. Saytga qaytib, davom eting.' : 'Tasdiqlash havolasining muddati tugagan. Iltimos, saytdagi shaklda tasdiqlashni qaytadan boshlang.')
     return
   }
 

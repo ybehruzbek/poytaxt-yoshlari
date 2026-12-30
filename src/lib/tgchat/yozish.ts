@@ -15,7 +15,13 @@ export type Tx = { execute: (q: unknown) => Promise<{ rows: Record<string, unkno
 export const drizzle = async () => ((await db()).db as unknown as { drizzle: Tx & { transaction: <T>(f: (tx: Tx) => Promise<T>) => Promise<T> } }).drizzle
 
 /** Xabar ostidagi tugma: havola yoki botning o‘zi javob beradigan amal */
-export type Tugma = Havola | { text: string; callback_data: string } | { text: string; web_app: { url: string } }
+/** Bot tugmasi saytimizga olib borsa, sahifa brauzerda emas, Telegram ichida ochiladi. Odam u yerda imzo bilan taniladi, bir martalik kalit kerak emas */
+const ILDIZ = (process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')
+const ichkarida = (t: Tugma): Tugma => {
+  if (!('url' in t) || t.tashqi || !ILDIZ.startsWith('https://') || !t.url.startsWith(`${ILDIZ}/`)) return 'url' in t ? { text: t.text, url: t.url } : t
+  return { text: t.text, web_app: { url: t.url.replace(/#tg=.*$/, '') } }
+}
+export type Tugma = (Havola & { /** kompyuter yoki Telegram Web uchun: brauzerda ochiladi */ tashqi?: boolean }) | { text: string; callback_data: string } | { text: string; web_app: { url: string } }
 type Kind = NonNullable<TgMessage['fileKind']>
 type Yozuv = { dir: 'in' | 'out' | 'tizim'; text?: string; fileId?: string; fileName?: string; fileKind?: Kind; by?: string; key?: string; /** javobini bot bergan: xodimdan javob kutilmaydi */ botda?: boolean }
 
@@ -56,7 +62,7 @@ const kengashga = async (chat: number, by?: string, text = '') => {
 /** Matn yuborish. `by` — xodim ismi; bo‘lmasa, botning avtomatik xabari. `tugmalar` — xabar ostidagi havolalar, har qatorda ikkitadan */
 export async function matnYubor(chat: TgChat, text: string, by?: string, tugmalar: Tugma[] = []): Promise<void> {
   try {
-    const m = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text, link_preview_options: { is_disabled: true }, ...(tugmalar.length ? { reply_markup: { inline_keyboard: tugmalar.flatMap((_, i) => (i % 2 ? [] : [tugmalar.slice(i, i + 2)])) } } : {}) })
+    const m = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text, link_preview_options: { is_disabled: true }, ...(tugmalar.length ? { reply_markup: { inline_keyboard: tugmalar.flatMap((_, i) => (i % 2 ? [] : [tugmalar.slice(i, i + 2).map(ichkarida)])) } } : {}) })
     await yoz(chat.id, { dir: 'out', text, by, key: `${chat.chatId}:${m.message_id}` })
     await kengashga(chat.id, by, text)
   } catch (e) {

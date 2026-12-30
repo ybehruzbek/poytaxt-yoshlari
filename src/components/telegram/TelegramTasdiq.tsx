@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react'
 
+import { ilovaTasdiq } from '@/app/(frontend)/actions/ilova'
 import { tgBoshlash, tgHolat, tgObuna, tgTekshirish } from '@/app/(frontend)/actions/telegram'
 import { safeCall } from '@/lib/net'
 import { type Shakl, SHAKL_KALITI } from '@/lib/tgchat/sahifa'
 
+import { ilovada, ilovaOch, webApp } from './ilova'
 import './telegram.css'
 
 /**
@@ -57,6 +59,7 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
   const [kanal, setKanal] = useState<{ obuna: boolean; nom: string; url: string } | null>(null)
   const [tugmadan, setTugmadan] = useState(false) // botdagi tugma bilan kirgan: shakl ko‘rinadigan joyga suriladi
   const [sorov, setSorov] = useState<{ token: string; kim: string; tel: string } | null>(null) // tugmadagi hisob: egasi tasdiqlamaguncha arizaga bog‘lanmaydi
+  const [raqamsiz, setRaqamsiz] = useState(false) // Telegram ichida: hisob tanilgan, telefon raqami hali yo‘q
   const [pending, start] = useTransition()
   const quti = useRef<HTMLDivElement>(null)
   const holat = useRef(onHolat)
@@ -137,8 +140,40 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
         await bogla(token, url, r.kim)
       })
   })
+  // Telegram ichida ochilgan: hisob allaqachon tanilgan, kod so‘ralmaydi
+  const ilovadan = async (): Promise<boolean> => {
+    await ilovaOch()
+    const r = await safeCall(() => ilovaTasdiq(shakl ?? ''), { xato: ALOQA })
+    if ('token' in r) {
+      setRaqamsiz(false)
+      setYoqilgan(true)
+      holat.current?.(true)
+      await bogla(r.token, '', r.kim)
+      return true
+    }
+    setRaqamsiz('raqam' in r)
+    if ('raqam' in r) setYoqilgan(true)
+    return false
+  }
+  const raqamBer = () =>
+    start(async () => {
+      setXato('')
+      const w = await webApp()
+      if (!w?.requestContact) return setXato('Oynani yoping va botda telefon raqamingizni yuboring.')
+      if (!(await new Promise<boolean>((r) => w.requestContact!(r)))) return setXato('Ariza uchun telefon raqamingiz kerak.')
+      // raqam botga xabar bo‘lib boradi: server uni yozib ulgurguncha bir necha marta so‘raladi
+      for (let i = 0; i < 8; i++) {
+        if (await ilovadan()) return
+        await new Promise((r) => setTimeout(r, 1000))
+      }
+      setXato('Raqam hali kelmadi. Tugmani qayta bosing.')
+    })
   useEffect(() => {
-    if (!joy) return
+    if (shakl && ilovada()) start(async () => void (await ilovadan())) // faqat ariza shakllarida: “Chiqish”dan keyin kabinet o‘zi qayta ochilmasin
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- faqat sahifa ochilganda
+  }, [])
+  useEffect(() => {
+    if (!joy || ilovada()) return
     const oqi = () => {
       const k = SHAKL_KALITI.exec(window.location.hash)?.[1]
       if (k) window.history.replaceState(null, '', window.location.pathname + window.location.search)
@@ -230,6 +265,14 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
                 Yo‘q, boshqa hisob
               </button>
             </div>
+          ) : raqamsiz ? (
+            <>
+              <button type="button" className="tg-t__b" onClick={raqamBer} disabled={pending} data-xato={err ? '' : undefined}>
+                <Belgi />
+                {pending ? 'Tekshirilmoqda…' : 'Telefon raqamimni yuborish'}
+              </button>
+              <small>Raqamni Telegramning o‘zi yuboradi, uni yozish shart emas.</small>
+            </>
           ) : !havola ? (
             <>
               {shart && (

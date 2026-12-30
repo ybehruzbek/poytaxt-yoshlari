@@ -22,6 +22,7 @@ import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { initTekshir } from '@/lib/tgchat/panel'
+import { ilovaUnut } from '@/lib/tgchat/ilova-sessiya'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import { db } from '@/lib/tgchat/yozish'
 
@@ -60,31 +61,6 @@ export async function kabinetKirish(token: string): Promise<R> {
     return { ok: true, message: 'Kabinetingiz ochilmoqda…' }
   } catch (e) {
     logError('kabinet-kirish', e)
-    return KIRISH_XATO
-  }
-}
-
-/** Botdagi “Kabinet” tugmasi: sayt Telegram ichida ochiladi, imzosi tekshiriladi. Parol ham, kod ham so‘ralmaydi */
-export async function kabinetTelegram(init: string): Promise<R> {
-  if (typeof init !== 'string') return SORAV
-  if (rateLimited(await ip(), 'telegram')) return KOP
-  try {
-    const tgId = await initTekshir(init)
-    if (!tgId) return { ok: false, message: 'Kirish muddati tugagan. Oynani yoping va botdagi “Kabinet” tugmasini qayta bosing.' }
-    const c = (await (await db()).find({ collection: 'tg-chats', where: { chatId: { equals: tgId } }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
-    // telefonda boshqa Telegram hisobi ochilgan bo‘lsa, avvalgi hisobning kabineti ko‘rinib qolmaydi
-    if (!c || !(await kabinetBormi(c.id))) {
-      await kabinetYop()
-      await sessiyaUnut()
-      return { ok: false, message: 'Bu Telegram hisobi bilan hali ariza berilmagan. Avval a’zo bo‘ling: botda “A’zo bo‘lish” tugmasini bosing.' }
-    }
-    await kabinetOch(c.id)
-    const y = await yetakchiByChat(c.id)
-    if (!y) await sessiyaUnut()
-    else await sessiyaOch(y) // yetakchi o‘z kabinetiga qayta kirmasdan o‘tadi
-    return { ok: true, message: '' }
-  } catch (e) {
-    logError('kabinet-telegram', e)
     return KIRISH_XATO
   }
 }
@@ -172,6 +148,7 @@ export async function kabinetChiqish(hamma = false): Promise<void> {
   await kabinetYop()
   // Telegram ichida yetakchi kabineti ham birga ochiladi: chiqishda u ham yopiladi
   await (hamma === true ? sessiyaYop() : sessiyaUnut())
+  await ilovaUnut()
 }
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim() : '')

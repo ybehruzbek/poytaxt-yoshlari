@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { kabinetTelegram } from '@/app/(frontend)/actions/kabinet'
 import { Kabinet } from '@/components/kabinet/Kabinet'
 import { Kirish } from '@/components/kabinet/Kirish'
 import { BOLIMLAR } from '@/components/kabinet/bolimlar'
@@ -36,7 +35,7 @@ export default async function KabinetRoute(props: { params: Promise<{ locale: Lo
       </header>
       <section className="sec gv-sec">
         <div className="wrap">
-          <TgKirish amal={kabinetTelegram} ochiq={!!chat} />
+          <TgKirish tur="kabinet" ochiq={!!chat} />
           <TgFayl />
           {chat ? <Kabinet locale={locale} b={b.v} m={await kabinetMalumot(chat)} yangi={await yangiKirgan()} /> : <Kirish locale={locale} />}
         </div>
