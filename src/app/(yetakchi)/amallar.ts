@@ -279,7 +279,9 @@ export async function ozimSaqla(fd: FormData): Promise<R> {
     const sana = satr(fd.get('saylangan'), 10) || y.appointedAt
     const sx = sana === y.appointedAt ? null : saylanganXatosi(y.post, sana)
     if (sx) return xato(sx, 'saylangan')
-    const muddat = sana === y.appointedAt ? (y.certValidUntil ?? '') : rahbarMuddati(y.post, sana)
+    // yetakchi o‘z vakolatini o‘zi uzaytira olmaydi: muddat faqat qisqarishi mumkin, uzaytirishni Kengash paneldan qiladi
+    const hisob = rahbarMuddati(y.post, sana)
+    const muddat = sana === y.appointedAt || !y.certValidUntil || hisob > y.certValidUntil ? (y.certValidUntil ?? '') : hisob
     const l = farq([['lastName', 'Familiyasi', y.lastName, i.familiya], ['firstName', 'Ismi', y.firstName, i.ism], ['patronymic', 'Otasining ismi', y.patronymic, i.ota], ['course', 'Kursi', y.course, course], ['major', 'Ta’lim yo‘nalishi', y.major, major], ['appointedAt', 'Saylangan sana', y.appointedAt, sana], ['certValidUntil', 'Amal qilish muddati', y.certValidUntil, muddat]])
     const jinsi = isJins(jins) && jins !== y.gender ? jins : null
     const photo = await suratQoy(fd)
