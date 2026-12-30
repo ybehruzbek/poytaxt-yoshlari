@@ -6,6 +6,7 @@ import { darajaNomi, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { jamiSoat, volDarajaNomi } from '@/lib/guvohnoma/volontyor-daraja'
+import { qatnashgan } from '@/lib/tadbir/baza'
 import { getYaqinTadbirlar } from '@/lib/cms/tadbirlar'
 import { db } from '@/lib/tgchat/yozish'
 import type { Achievement, Membership, Officer, TgChat, Volunteer } from '@/payload-types'
@@ -56,6 +57,8 @@ export async function kabinetMalumot(chat: TgChat) {
   const soatlar = [...((vol && guvohnomaHolati(vol, bugunSana()) !== 'bekor' && vol.hours) || [])].sort((a, b) => b.date.localeCompare(a.date))
   const yil = `${Number(bugunSana().slice(0, 4)) - 1}${bugunSana().slice(4)}`
 
+  const davomat = await qatnashgan(chat.id) // QR kod bilan tasdiqlangan tadbirlari
+
   const H = { kut: ['Ko‘rib chiqilmoqda', 'sariq'], ha: ['Qabul qilindi', 'yashil'], yoq: ['Rad etildi', 'qizil'] } as const
   const holat = (s: string): readonly [string, Rang] => (s === 'qabul' ? H.ha : s === 'rad' ? H.yoq : H.kut)
   const q = (k: string, t: string, izoh: string, sana: string, [h, c]: readonly [string, Rang]): ArizaQator => ({ k, t, izoh, sana: bugunSana(new Date(sana)), holat: h, c })
@@ -82,7 +85,8 @@ export async function kabinetMalumot(chat: TgChat) {
     keyingi: amal.azo ? (yuqoriBosqichlar(amal.azo.level)[0] ?? null) : null,
     soatlar,
     jami: jamiSoat(soatlar),
-    yillikTadbir: soatlar.filter((s) => s.date >= yil).length,
+    yillikTadbir: soatlar.filter((s) => s.date >= yil).length + davomat.filter((s) => s.sana >= yil).length,
+    davomat,
     yutuqlar: yutuqlar as Achievement[],
     tadbirlar,
     arizalar,

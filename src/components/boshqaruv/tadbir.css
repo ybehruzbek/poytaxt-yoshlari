@@ -1,0 +1,130 @@
+.tb {
+  display: grid;
+  gap: 16px;
+}
+.tb__s {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+.tb__s > div {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(83 40 34 / 0.08);
+}
+.tb__s b {
+  display: block;
+  font: 700 26px/1.2 var(--f-head);
+}
+.tb__s span {
+  color: #6b5a55;
+  font-size: 14px;
+}
+.tb__k {
+  padding: 20px;
+}
+.tb__k h2 {
+  margin-bottom: 12px;
+  font: 700 18px/1.3 var(--f-head);
+}
+.tb__f {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+.tb__f label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-weight: 600;
+}
+.tb__f .keng {
+  grid-column: 1 / -1;
+}
+.tb__f .bel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tb__t {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.tb__j {
+  overflow-x: auto;
+}
+.tb__j table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+}
+.tb__j :is(th, td) {
+  padding: 11px 10px;
+  border-top: 1px solid #efe8e3;
+  text-align: left;
+  vertical-align: top;
+}
+.tb__j th {
+  border: 0;
+  color: #6b5a55;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.tb__j small {
+  display: block;
+  color: #6b5a55;
+}
+.tb__j select,
+.tb__j input {
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid #ddd0c8;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+}
+.tb__j input[type='number'] {
+  width: 66px;
+}
+.tb .err {
+  color: #a3341f;
+}
+.tb .ok {
+  color: #23694a;
+}
+/* zaldagi ekran: butun oynani egallaydi */
+.tb-ek {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2.4vh;
+  padding: 4vh 4vw;
+  background: #faf6f3;
+  color: #532822;
+  text-align: center;
+}
+.tb-ek h1 {
+  max-width: 24ch;
+  font: 800 clamp(26px, 4.4vw, 60px) / 1.12 var(--f-head);
+}
+.tb-ek img {
+  width: min(56vh, 80vw);
+  height: auto;
+  padding: 2vh;
+  border-radius: 28px;
+  background: #fff;
+}
+.tb-ek p {
+  font-size: clamp(18px, 2vw, 30px);
+}
+.tb-ek a {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+}

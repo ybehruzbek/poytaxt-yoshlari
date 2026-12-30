@@ -25,14 +25,14 @@ export default async function KabinetRoute(props: { params: Promise<{ locale: Lo
   const { locale, bolim } = await props.params
   const b = BOLIMLAR.find((x) => x.v === (bolim?.[0] ?? ''))
   const ich = bolim?.[1] ?? ''
-  if (!b || (bolim?.length ?? 0) > 2 || (ich && (b.v !== 'xabarlar' || !/^(yetakchi|kengash|murojaat|yangi|m\d{1,9})$/.test(ich)))) notFound()
+  if (!b || (bolim?.length ?? 0) > 2 || (ich && !(b.v === 'xabarlar' && /^(yetakchi|kengash|murojaat|yangi|m\d{1,9})$/.test(ich)) && !(b.v === 'tadbirlar' && /^t\d{1,9}$/.test(ich)))) notFound()
   const chat = await kabinetChat()
   return (
     <div className="az gv kbn">
       <header className="pg-head">
         <div className="wrap">
-          <PageCrumbs locale={locale} path="/kabinet" extra={[{ label: 'Shaxsiy kabinet', href: b.v ? '/kabinet' : undefined }, ...(chat && b.v ? [{ label: b.t, href: ich ? `/kabinet/${b.v}` : undefined }] : []), ...(chat && ich ? [{ label: ICH[ich] ?? 'Murojaat' }] : [])]} />
-          <h1 className="h2 pg-title">{chat && ich ? (ICH[ich] ?? 'Murojaat') : chat && b.v ? b.t : 'Shaxsiy kabinet'}</h1>
+          <PageCrumbs locale={locale} path="/kabinet" extra={[{ label: 'Shaxsiy kabinet', href: b.v ? '/kabinet' : undefined }, ...(chat && b.v ? [{ label: b.t, href: ich ? `/kabinet/${b.v}` : undefined }] : []), ...(chat && ich ? [{ label: ICH[ich] ?? (b.v === 'tadbirlar' ? 'Tadbir' : 'Murojaat') }] : [])]} />
+          <h1 className="h2 pg-title">{chat && ich ? (ICH[ich] ?? (b.v === 'tadbirlar' ? 'Tadbir' : 'Murojaat')) : chat && b.v ? b.t : 'Shaxsiy kabinet'}</h1>
         </div>
       </header>
       <section className="sec gv-sec">

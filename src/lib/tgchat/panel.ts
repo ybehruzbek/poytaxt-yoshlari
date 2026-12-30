@@ -35,11 +35,8 @@ export async function menyuTugmasi(tgId: string, yoq: boolean): Promise<void> {
 }
 
 const YOSH = 10 * 60
-/**
- * Mini App ochilganda Telegram beradigan ma’lumot: bot kaliti bilan imzolangan, soxtalashtirib bo‘lmaydi. 10 daqiqadan eskisi va
- * bir marta ishlatilgani qabul qilinmaydi. Qaytadi: Telegram foydalanuvchi raqami.
- */
-export async function initTekshir(init: string): Promise<string | null> {
+/** Imzosi to‘g‘ri ma’lumotning egasi. O‘zi hech narsani ochmaydi: muddati va bir martaligi initTekshir’da tekshiriladi */
+export function imzoEgasi(init: string): { id: string; hash: string; sana: number } | null {
   // kalit bo‘lmasa imzoni tekshirib bo‘lmaydi: hech kim kirmaydi
   if (!botYoqilgan() || !init || init.length > 4096) return null
   const p = new URLSearchParams(init)
@@ -49,8 +46,6 @@ export async function initTekshir(init: string): Promise<string | null> {
   const kalit = createHmac('sha256', 'WebAppData').update(process.env.TG_CHAT_BOT_TOKEN!.trim()).digest()
   const togri = createHmac('sha256', kalit).update(matn).digest('hex')
   if (!/^[0-9a-f]{64}$/.test(hash) || !timingSafeEqual(Buffer.from(hash), Buffer.from(togri))) return null
-  const farq = Date.now() / 1000 - Number(p.get('auth_date'))
-  if (!(farq > -60 && farq < YOSH)) return null
   let id: unknown
   try {
     id = (JSON.parse(p.get('user') ?? '{}') as { id?: unknown }).id
@@ -58,6 +53,17 @@ export async function initTekshir(init: string): Promise<string | null> {
     return null
   }
   if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 1) return null
-  const r = await (await drizzle()).execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${`panel:${hash}`}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "key"`)
-  return r.rows.length ? String(id) : null
+  return { id: String(id), hash, sana: Number(p.get('auth_date')) }
+}
+
+/**
+ * Mini App ochilganda Telegram beradigan ma’lumot: bot kaliti bilan imzolangan, soxtalashtirib bo‘lmaydi. 10 daqiqadan eskisi va
+ * bir marta ishlatilgani qabul qilinmaydi. Qaytadi: Telegram foydalanuvchi raqami.
+ */
+export async function initTekshir(init: string): Promise<string | null> {
+  const e = imzoEgasi(init)
+  const farq = Date.now() / 1000 - (e?.sana ?? 0)
+  if (!e || !(farq > -60 && farq < YOSH)) return null
+  const r = await (await drizzle()).execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${`panel:${e.hash}`}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "key"`)
+  return r.rows.length ? e.id : null
 }

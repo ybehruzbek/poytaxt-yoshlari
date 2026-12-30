@@ -1,5 +1,6 @@
 import { LUGAT_BOT } from './lugat-bot'
 import { LUGAT_SAYT } from './lugat-sayt'
+import { LUGAT_TADBIR } from './lugat-tadbir'
 
 /**
  * Ruscha chiqarish: matnlar kod va bazada o‘zbekcha qoladi, chiqish paytida lug‘atdan almashtiriladi (bot — tgchat/api.ts, sahifalar —
@@ -14,7 +15,7 @@ function yukla(): Map<string, string> {
   if (aniq) return aniq
   aniq = new Map()
   andozalar = []
-  for (const q of `${LUGAT_BOT}\n${LUGAT_SAYT}`.split('\n')) {
+  for (const q of `${LUGAT_BOT}\n${LUGAT_SAYT}\n${LUGAT_TADBIR}`.split('\n')) {
     const i = q.indexOf(' => ')
     if (i < 0) continue
     const [uz, ru] = [q.slice(0, i).trim(), q.slice(i + 4).trim()]

@@ -23,6 +23,8 @@ import { xodimBuyrugi, xodimgaUla, xodimHuquqi, xodimKochdi } from './xodim'
 import { blokBelgila } from './blok'
 import { BLOK_OGOH, BLOK_RAD } from './blok-matn'
 import { TIL_BUYRUQ, tilSora, tilTugma } from './til'
+import { isTadbirStart, tadbirStart, tadbirTugma } from '@/lib/tadbir/xabar'
+
 import { tugmaKimniki } from './til-kesh'
 import { salomBer } from './salom'
 
@@ -117,6 +119,10 @@ export async function kelgan(u: Update): Promise<void> {
       const text = kop(c.from.id) ? undefined : await orinTugma(await suhbat(c.from), c.message.message_id).catch((e) => (logError('telegram-orin', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.'))
       return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
     }
+    if (c.data?.startsWith('e:') && c.message?.chat.type === 'private') {
+      const text = kop(c.from.id) ? undefined : await tadbirTugma(await suhbat(c.from), c.data.slice(0, 64)).catch((e) => (logError('telegram-tadbir', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.'))
+      return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
+    }
     if (c.data === 'f:a' && c.message?.chat.type === 'private') {
       if (!kop(c.from.id)) await azoBoshla(await suhbat(c.from)).catch((e) => logError('telegram-azo', e))
       return void (await tg('answerCallbackQuery', { callback_query_id: c.id }).catch(() => null))
@@ -160,6 +166,7 @@ export async function kelgan(u: Update): Promise<void> {
     const x = await stolXodimi(chat.chatId)
     if (x) return stolOch(x)
   }
+  if (start?.[1] && isTadbirStart(start[1])) return tadbirStart(chat, start[1])
   if (start?.[1] === 'yetakchim') return yetakchimMenyu(chat)
   if (start) {
     if (start[1] && (await kodYubor(start[1], chat))) return

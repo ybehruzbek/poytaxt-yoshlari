@@ -17,7 +17,7 @@ export async function ismRuSaqla(x: IsmRu): Promise<{ ok: boolean; message: stri
     const m = amal.azo ?? amal.rahbar ?? amal.vol
     if (!m) return { ok: false, message: 'Guvohnoma topilmadi yoki amal qilmaydi.' }
     const t = ismTekshir(m, x && typeof x === 'object' ? x : { f: '', i: '', o: '' })
-    if (!t) return { ok: false, message: 'Kirillcha ism guvohnomadagi ismga mos kelmadi. Hujjatingizdagidek yozing.' }
+    if (!t) return { ok: false, message: 'Kirillcha ism guvohnomadagi ismga mos kelmadi. Hujjatingizda boshqacha yozilgan bo‘lsa, Kengashga yozing.' }
     await (await db()).update({ collection: 'tg-chats', id: c.id, data: { ismRu: ismYozuvi(m, t) }, overrideAccess: true })
     return { ok: true, message: 'Saqlandi. Ism guvohnomaning ruscha ko‘rinishiga qo‘shildi.' }
   } catch (e) {

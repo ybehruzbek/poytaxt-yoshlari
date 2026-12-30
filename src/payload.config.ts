@@ -28,6 +28,7 @@ import { NewsRatings } from './collections/NewsRatings'
 import { NewsReactions } from './collections/NewsReactions'
 import { TashkilotIshi } from './collections/TashkilotIshi'
 import { XodimJurnali } from './collections/XodimJurnali'
+import { MeetPeople, Meets } from './collections/Uchrashuvlar'
 import { TgChats, TgGroups, TgNotices, TgLinks, TgMessages, TgReplies } from './collections/TelegramChat'
 import { TextErrors } from './collections/TextErrors'
 import { Files } from './collections/Files'
@@ -129,6 +130,8 @@ export default buildConfig({
     CertCounters,
     LevelRequests,
     TgChats,
+    Meets,
+    MeetPeople,
     XodimJurnali,
     TashkilotIshi,
     TgMessages,

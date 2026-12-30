@@ -34,6 +34,7 @@ export const TgChats: CollectionConfig = {
     { name: 'ytQoralama', type: 'textarea' }, // yetakchi botda yozgan, hali yuborilmagan e’lon
     { name: 'til', type: 'text' }, // “uz” yoki “ru”: bot va kabinet shu tilda; bo‘sh — hali tanlamagan
     { name: 'ismRu', type: 'json', access: { read: () => false } }, // guvohnomaning ruscha ko‘rinishi uchun odam tasdiqlagan kirillcha ism (guvohnoma/ism-ru.ts)
+    { name: 'tadbirYoq', type: 'checkbox', defaultValue: false }, // tadbir takliflari botga kelmasin (kabinetda ko‘rinaveradi)
     { name: 'ytElonYoq', type: 'checkbox', defaultValue: false },
     // yetakchi bo‘lmagan arizachi botda faoliyat turini tanlayapti (tgchat/faoliyat.ts)
     { name: 'arizaHolat', type: 'json', access: { read: () => false } },

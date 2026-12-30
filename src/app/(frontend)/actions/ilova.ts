@@ -3,15 +3,16 @@
 import { headers } from 'next/headers'
 
 import { muallifByChat, yetakchiByChat } from '@/lib/guvohnoma/rahbar'
-import { sessiyaOch, sessiyaUnut } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { sessiyaEgasi, sessiyaOch, sessiyaUnut } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { kabinetBormi } from '@/lib/kabinet/malumot'
 import { kabinetChat, kabinetOch, kabinetYop } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { ilovaChati, ilovaUnut, ilovaYoz } from '@/lib/tgchat/ilova-sessiya'
-import { initTekshir } from '@/lib/tgchat/panel'
+import { imzoEgasi, initTekshir } from '@/lib/tgchat/panel'
 import { isShakl } from '@/lib/tgchat/sahifa'
 import { ilovaKaliti } from '@/lib/tgchat/tasdiq'
+import { idsi } from '@/lib/tadbir/baza'
 import { db } from '@/lib/tgchat/yozish'
 import { isTil } from '@/lib/til/til'
 import { tilYoz } from '@/lib/til/til-server'
@@ -30,6 +31,11 @@ export async function ilovaKirish(init: string): Promise<Ilova> {
   try {
     const tgId = await initTekshir(init)
     if (!tgId) {
+      // sahifa yangilandi: imzo ishlatilgan, lekin shu odam allaqachon tanilgan. Yangi huquq berilmaydi, bori saqlanadi
+      const egasi = imzoEgasi(init)
+      const id = egasi && (await ilovaChati())
+      const c = id ? await (await db()).findByID({ collection: 'tg-chats', id, depth: 0, overrideAccess: true, disableErrors: true }) : null
+      if (c && c.chatId === egasi?.id) return { ok: true, kabinet: (await kabinetChat())?.id === c.id, yetakchi: idsi((await sessiyaEgasi())?.tgChat) === c.id, message: '' }
       await ilovaUnut() // kim ochgani aniqlanmadi: oldingi hisobning tasdig‘i arizaga bog‘lanib qolmasin
       return YOQ('Kirish muddati tugagan. Oynani yoping va botdagi tugmani qayta bosing.')
     }

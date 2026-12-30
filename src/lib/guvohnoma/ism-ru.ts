@@ -18,18 +18,10 @@ export function kirill(s: string): string {
 export const ismTaklif = (m: Egasi): IsmRu => ({ f: kirill(m.lastName ?? ''), i: kirill(m.firstName ?? ''), o: kirill(m.patronymic ?? '') })
 const asl = (m: Egasi) => [m.lastName, m.firstName, m.patronymic].map((x) => (x ?? '').trim()).join('|')
 
-const YAQIN: Record<string, string> = { ё: 'е', э: 'е', ы: 'и', й: 'и', ю: 'у', я: 'а', о: 'а', щ: 'ш', ъ: '', ь: '', х: 'к', ц: 'с', ж: 'з', дж: 'з' }
-const suyak = (s: string) => [...s.toLowerCase().replace(/(?:ович|евич|овна|евна|ич| угли| кизи)$/, '').replace(/дж/g, 'ж').replace(/[^а-яё]/g, '')].map((h) => YAQIN[h] ?? h).join('').replace(/(.)\1+/g, '$1')
-function masofa(a: string, b: string): number {
-  let q = Array.from({ length: b.length + 1 }, (_, i) => i)
-  for (let i = 1; i <= a.length; i++) {
-    const y = [i]
-    for (let j = 1; j <= b.length; j++) y[j] = Math.min(q[j] + 1, y[j - 1] + 1, q[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
-    q = y
-  }
-  return q[b.length]
-}
-/** Guvohnomaga begona ism yozilmasin: kirillcha yozuv lotinchasiga mos bo‘lishi kerak. Mos kelsa — tozalangan ism, aks holda null */
+// yozilishi har xil bo‘ladigan harflar bitta ko‘rinishga keltiriladi: Диер — Диёр, Жамшид — Джамшид, Элдор — Эльдор, Юлдаш — Йулдош
+const YAQIN: Record<string, string> = { ё: 'и', э: 'и', е: 'и', ы: 'и', й: 'и', ю: 'у', я: 'а', о: 'а', щ: 'ш', ъ: '', ь: '', ц: 'с' }
+const suyak = (s: string) => [...s.toLowerCase().replace(/(?:ович|евич|овна|евна|ич| угли| кизи)$/, '').replace(/дж/g, 'ж').replace(/[^а-яё]/g, '')].map((h) => YAQIN[h] ?? h).join('').replace(/и(?=[уа])/g, '').replace(/(.)\1+/g, '$1')
+/** Guvohnomaga begona ism yozilmasin: kirillcha yozuv lotinchasiga harfma-harf mos bo‘lishi kerak, faqat yuqoridagi yozilish farqlari o‘tadi. Mos kelsa — tozalangan ism, aks holda null */
 export function ismTekshir(m: Egasi, x: IsmRu): IsmRu | null {
   const t = ismTaklif(m)
   const r = {} as IsmRu
@@ -40,8 +32,7 @@ export function ismTekshir(m: Egasi, x: IsmRu): IsmRu | null {
       continue
     }
     if (!/^[А-ЯЁа-яё][А-ЯЁа-яё -]{0,59}$/.test(s)) return null
-    const [a, b] = [suyak(s), suyak(t[k])]
-    if (masofa(a, b) > Math.max(1, Math.floor(b.length * 0.34))) return null
+    if (!t[k] || suyak(s) !== suyak(t[k])) return null
     r[k] = katta(s.toLowerCase())
   }
   return r

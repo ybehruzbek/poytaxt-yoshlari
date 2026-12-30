@@ -48,6 +48,7 @@ const CHEGARA = {
   rating: [30, 5_000], // maqola bahosi va reaksiyasi
   guvohnoma: [1_200, 60_000], // guvohnoma fayllari
   tekshiruv: [300, 30_000], // QR tekshiruvi
+  tadbir: [200, 60_000], // tadbirga yozilish va davomat: bitta yordamchi ketma-ket skanerlaydi
   telegram: [900, 60_000], // Telegram tasdig‘i
   kabinet: [20, 5_000], // kabinetga parol bilan kirish
   'kabinet-hisob': [10, 20_000], // bitta login va manzil juftligi; sutkalik chegara bazada (lib/kabinet/sessiya.ts)

@@ -101,6 +101,8 @@ export interface Config {
     'cert-counters': CertCounter;
     'level-requests': LevelRequest;
     'tg-chats': TgChat;
+    meets: Meet;
+    'meet-people': MeetPerson;
     'xodim-jurnali': XodimJurnali;
     'tashkilot-ishi': TashkilotIshi;
     'tg-messages': TgMessage;
@@ -172,6 +174,8 @@ export interface Config {
     'cert-counters': CertCountersSelect<false> | CertCountersSelect<true>;
     'level-requests': LevelRequestsSelect<false> | LevelRequestsSelect<true>;
     'tg-chats': TgChatsSelect<false> | TgChatsSelect<true>;
+    meets: MeetsSelect<false> | MeetsSelect<true>;
+    'meet-people': MeetPeopleSelect<false> | MeetPeopleSelect<true>;
     'xodim-jurnali': XodimJurnaliSelect<false> | XodimJurnaliSelect<true>;
     'tashkilot-ishi': TashkilotIshiSelect<false> | TashkilotIshiSelect<true>;
     'tg-messages': TgMessagesSelect<false> | TgMessagesSelect<true>;
@@ -1376,6 +1380,7 @@ export interface TgChat {
     | number
     | boolean
     | null;
+  tadbirYoq?: boolean | null;
   ytElonYoq?: boolean | null;
   arizaHolat?:
     | {
@@ -1527,6 +1532,67 @@ export interface LevelRequest {
   reason?: string | null;
   note?: string | null;
   openKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "meets".
+ */
+export interface Meet {
+  id: number;
+  title: string;
+  text?: string | null;
+  start: string;
+  end: string;
+  place: string;
+  map?: string | null;
+  status: 'qoralama' | 'ochiq' | 'yopiq' | 'yakunlandi' | 'bekor';
+  audience: 'hamma' | 'talaba' | 'oquvchi' | 'ishlaydi' | 'koordinator' | 'tashkilot';
+  places?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  limit?: number | null;
+  friends?: boolean | null;
+  secret: string;
+  inviteAt?: string | null;
+  inviteDone?: boolean | null;
+  by?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "meet-people".
+ */
+export interface MeetPerson {
+  id: number;
+  meet: number | Meet;
+  chat?: (number | null) | TgChat;
+  key: string;
+  token: string;
+  name?: string | null;
+  place?: string | null;
+  phone?: string | null;
+  status: 'taklif' | 'boradi' | 'navbat' | 'bormaydi';
+  answeredAt?: string | null;
+  inviter?: (number | null) | TgChat;
+  cameAt?: string | null;
+  cameHow?: ('qr' | 'zal' | 'qolda') | null;
+  cameBy?: string | null;
+  role: 'qatnashchi' | 'yordamchi' | 'volontyor' | 'tashkilotchi';
+  hours?: number | null;
+  hoursAdded?: boolean | null;
+  scanner?: boolean | null;
+  rating?: number | null;
+  feedback?: string | null;
+  sent?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2212,6 +2278,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tg-chats';
         value: number | TgChat;
+      } | null)
+    | ({
+        relationTo: 'meets';
+        value: number | Meet;
+      } | null)
+    | ({
+        relationTo: 'meet-people';
+        value: number | MeetPerson;
       } | null)
     | ({
         relationTo: 'xodim-jurnali';
@@ -3187,11 +3261,63 @@ export interface TgChatsSelect<T extends boolean = true> {
   ytQoralama?: T;
   til?: T;
   ismRu?: T;
+  tadbirYoq?: T;
   ytElonYoq?: T;
   arizaHolat?: T;
   pubToken?: T;
   pubOn?: T;
   pubKor?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "meets_select".
+ */
+export interface MeetsSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  start?: T;
+  end?: T;
+  place?: T;
+  map?: T;
+  status?: T;
+  audience?: T;
+  places?: T;
+  limit?: T;
+  friends?: T;
+  secret?: T;
+  inviteAt?: T;
+  inviteDone?: T;
+  by?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "meet-people_select".
+ */
+export interface MeetPeopleSelect<T extends boolean = true> {
+  meet?: T;
+  chat?: T;
+  key?: T;
+  token?: T;
+  name?: T;
+  place?: T;
+  phone?: T;
+  status?: T;
+  answeredAt?: T;
+  inviter?: T;
+  cameAt?: T;
+  cameHow?: T;
+  cameBy?: T;
+  role?: T;
+  hours?: T;
+  hoursAdded?: T;
+  scanner?: T;
+  rating?: T;
+  feedback?: T;
+  sent?: T;
   updatedAt?: T;
   createdAt?: T;
 }

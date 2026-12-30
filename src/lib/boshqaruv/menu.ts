@@ -45,6 +45,7 @@ export const MENU: MenuGroup[] = [
     t: 'Odamlar va tashkilotlar',
     roles: KIRUVCHI,
     items: [
+      { t: 'Tadbirlar', href: '/boshqaruv/tadbirlar', icon: 'calendar' },
       { t: 'A’zolar', href: '/boshqaruv/azolar', icon: 'users' },
       { t: 'Yetakchilar', href: '/boshqaruv/yetakchilar', icon: 'flag' },
       { t: 'Tashkilotlar', href: '/boshqaruv/tashkilotlar', icon: 'folder' },

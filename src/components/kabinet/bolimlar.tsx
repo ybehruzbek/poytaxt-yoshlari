@@ -2,6 +2,7 @@
 export const BOLIMLAR = [
   { v: '', t: 'Umumiy', d: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z' },
   { v: 'xabarlar', t: 'Xabarlar', d: 'M4 5h16v11.5H9.5L5.5 20v-3.5H4z' },
+  { v: 'tadbirlar', t: 'Tadbirlar', d: 'M4 6.5h16V20H4zM4 11h16M8 4v4M16 4v4' },
   { v: 'malumotlarim', t: 'Ma’lumotlarim', d: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 20c1-4 4-6 8-6s7 2 8 6' },
   { v: 'guvohnomalarim', t: 'Guvohnomalarim', d: 'M3 6h18v12H3zM3 10h18M7 15h4' },
   { v: 'faoliyatim', t: 'Faoliyatim', d: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2' },

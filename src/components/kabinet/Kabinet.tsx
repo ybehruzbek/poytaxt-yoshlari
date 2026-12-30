@@ -18,6 +18,11 @@ import { Belgi as IlBelgi } from '@/components/ilova/Belgi'
 import { Qator as IlQator } from '@/components/ilova/Qismlar'
 import { yetakchiJufti, yetakchiKartasi } from '@/lib/kabinet/suhbat'
 
+import { Obro, Tadbirlarim } from '@/components/tadbir/Royxat'
+import { Tadbir } from '@/components/tadbir/Tadbir'
+import { VAZIFA } from '@/lib/tadbir/ball'
+import { tadbirOl } from '@/lib/tadbir/baza'
+import { tadbirlarim, tadbirSahifa } from '@/lib/tadbir/korish'
 import { ismRu, ismTaklif } from '@/lib/guvohnoma/ism-ru'
 
 import { Chiq } from './Chiq'
@@ -57,7 +62,8 @@ async function Umumiy({ L, m }: { L: (h: string) => string; m: KabinetMalumot })
   const koord = rahbar && YETAKCHI_KORADI.includes(rahbar.post) ? rahbar : null
   const qoldi = Math.max(0, 5 - m.yillikTadbir)
   const faolga = m.keyingi?.v === 'faol'
-  const tadbir = m.tadbirlar[0]
+  const { oldinda } = await tadbirlarim(m.chat.id)
+  const tadbir = oldinda.find((t) => t.holat !== 'bormaydi')
   const j = await yetakchiJufti(m.chat.id)
   const y = 'y' in j ? await yetakchiKartasi(j.y) : null
   const volMuddati = !!m.vol && guvohnomaHolati(m.vol, bugunSana()) === 'muddati'
@@ -77,7 +83,7 @@ async function Umumiy({ L, m }: { L: (h: string) => string; m: KabinetMalumot })
     !azo && !m.azoKutmoqda && <IlQator key="a" b="karta" t="A’zolik arizasini to‘ldiring" izoh="Tasdiqlangach, elektron guvohnoma olasiz" href={L('/boglanish/azo-bolish')} />,
     m.ochiq > 0 && <IlQator key="k" b="ariza" t={m.ochiq === 1 ? 'Arizangiz ko‘rib chiqilmoqda' : `${m.ochiq} ta arizangiz ko‘rib chiqilmoqda`} izoh="Natija shu yerda va botda ko‘rinadi" href={L('/kabinet/arizalarim')} />,
     guv && !guv.photo && <IlQator key="s" b="odam" t="Suratingizni qo‘shing" izoh="Guvohnomangizda surat o‘rni bo‘sh turibdi" href={L('/kabinet/malumotlarim')} />,
-    tadbir && <IlQator key="t" b="taqvim" t={tadbir.title} izoh={`Eng yaqin tadbir, ${nuqtali(tadbir.date)}`} href={L('/faoliyat/tadbirlar')} />,
+tadbir && <IlQator key="t" b="taqvim" t={tadbir.title} izoh={`${tadbir.kun}, soat ${tadbir.soat}. ${tadbir.joy}`} qiymat={tadbir.holat === 'boradi' ? 'Borasiz' : 'Javob bering'} href={L(`/kabinet/tadbirlar/t${tadbir.id}`)} />,
   ].filter(Boolean)
   return (
     <div className="il-b">
@@ -106,7 +112,7 @@ async function Umumiy({ L, m }: { L: (h: string) => string; m: KabinetMalumot })
       )}
       <nav className="il-tort" aria-label="Asosiy bo‘limlar">
         <Link href={L('/kabinet/xabarlar')}><IlBelgi n="suhbat" />Xabarlar</Link>
-        <Link href={L('/faoliyat/tadbirlar')}><IlBelgi n="taqvim" />Tadbirlar</Link>
+        <Link href={L('/kabinet/tadbirlar')}><IlBelgi n="taqvim" />Tadbirlar{oldinda.length > 0 && <small>{oldinda.length} ta</small>}</Link>
         <Link href={L('/kabinet/yutuqlarim')}><IlBelgi n="yetakchi" />Yutuqlarim{m.yutuqlar.length > 0 && <small>{m.yutuqlar.length} ta</small>}</Link>
         <Link href={L('/kabinet/xabarlar/murojaat')}><IlBelgi n="xat" />Murojaat</Link>
       </nav>
@@ -135,6 +141,11 @@ async function Umumiy({ L, m }: { L: (h: string) => string; m: KabinetMalumot })
       </ul>
     </div>
   )
+}
+
+async function TadbirKor({ id, m }: { id: number; m: KabinetMalumot }) {
+  const t = await tadbirSahifa(await tadbirOl(id), m.chat)
+  return t ? <Tadbir t={t} /> : <section className="kbn-k"><p>Bu tadbir topilmadi yoki u boshqa yoshlar uchun.</p></section>
 }
 
 async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean }) {
@@ -246,10 +257,13 @@ function Faoliyatim({ m }: { m: KabinetMalumot }) {
   return (
     <section className="kbn-k">
       <h3>
-        Tasdiqlangan soatlar: {son(m.jami)}, tadbirlar: {m.soatlar.length}
+        Tasdiqlangan soatlar: {son(m.jami)}, tadbirlar: {m.soatlar.length + m.davomat.length}
       </h3>
-      {m.soatlar.length ? (
+      {m.soatlar.length || m.davomat.length ? (
         <ul className="kbn-l">
+          {m.davomat.map((s) => (
+            <Qator key={`d${s.id}`} d={belgi('tadbirlar')} t={s.title} s={nuqtali(s.sana)} o={<strong>{VAZIFA[s.vazifa].t}</strong>} />
+          ))}
           {m.soatlar.map((s) => (
             <Qator key={s.id} d={belgi('faoliyatim')} t={s.title} s={[nuqtali(s.date), s.task].filter(Boolean).join(', ')} o={<strong>{son(s.hours)} soat</strong>} />
           ))}
@@ -262,7 +276,7 @@ function Faoliyatim({ m }: { m: KabinetMalumot }) {
 }
 
 const PASTKI: [Bolim, string][] = [['', 'Umumiy'], ['guvohnomalarim', 'Guvohnoma'], ['xabarlar', 'Xabarlar'], ['yutuqlarim', 'Yutuqlar']]
-const BOSHQA: Bolim[] = ['malumotlarim', 'faoliyatim', 'qr-sahifam', 'arizalarim', 'sozlamalar']
+const BOSHQA: Bolim[] = ['tadbirlar', 'malumotlarim', 'faoliyatim', 'qr-sahifam', 'arizalarim', 'sozlamalar']
 
 /** Kabinet: chapda bo‘limlar (telefonda pastki qator), o‘ngda tanlangan bo‘lim */
 export function Kabinet({ locale, b, m, yangi, ich }: P) {
@@ -304,10 +318,11 @@ export function Kabinet({ locale, b, m, yangi, ich }: P) {
       </nav>
       <div className="kbn-m">
         {b === '' && <Umumiy L={L} m={m} />}
+        {b === 'tadbirlar' && (ich ? <TadbirKor id={Number(ich.slice(1))} m={m} /> : <Tadbirlarim L={L} chat={m.chat} />)}
         {b === 'xabarlar' && <Xabarlar L={L} m={m} ich={ich} />}
         {b === 'malumotlarim' && <Malumotlarim m={m} yangi={yangi} />}
         {b === 'guvohnomalarim' && <Guvohnomalarim L={L} m={m} />}
-        {b === 'faoliyatim' && <Faoliyatim m={m} />}
+        {b === 'faoliyatim' && <><Obro chat={m.chat.id} /><Faoliyatim m={m} /></>}
         {b === 'yutuqlarim' && <Yutuqlar guvohnomali={!!(m.amal.azo || m.amal.vol || m.amal.rahbar)} l={m.yutuqlar.map((y) => ({ id: y.id, status: y.status, kind: y.kind, title: y.title, izoh: [yutuqIzohi(y), y.text].filter(Boolean).join('. '), fayl: !!y.file, link: y.link ?? '', qaror: y.decidedAt ? nuqtali(y.decidedAt.slice(0, 10)) : '', sabab: y.status === 'rad' ? (y.reason ?? '') : '' }))} yil={Number(bugunSana().slice(0, 4))} oy={bugunSana().slice(0, 7)} />}
         {b === 'qr-sahifam' && <QrSahifa on={!!m.chat.pubOn} kor={korinishOqi(m.chat.pubKor)} url={m.chat.pubToken ? pubHavola(m.chat.pubToken) : ''} mumkin={!!(m.amal.azo || m.amal.vol || m.amal.rahbar)} />}
         {b === 'arizalarim' && (
