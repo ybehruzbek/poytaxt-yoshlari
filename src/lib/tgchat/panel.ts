@@ -11,7 +11,8 @@ import { botYoqilgan, tg } from './api'
 import { db, drizzle, matnYubor } from './yozish'
 
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
-export const PANEL_BUYRUQ = /^\/panel(?:@\w+)?\s*$/i
+/** /panel; xodimlar ko‘pincha /admin yoki /admin_panel deb yozadi */
+export const PANEL_BUYRUQ = /^\/(?:panel|admin(?:[_ -]?panel)?)(?:@\w+)?\s*$/i
 
 const manzil = (yol: string) => `${SITE}/boshqaruv/tg?yol=${encodeURIComponent(panelYoli(yol))}`
 /** Telegram ichida ochiladigan tugma (Mini App faqat https’da ishlaydi; lokalda oddiy havola) */
@@ -23,7 +24,7 @@ export async function xodimTop(tgId: string): Promise<User | null> {
 
 /** /panel: faqat hisobi bog‘langan xodimga ochiladi */
 export async function panelXabari(chat: TgChat): Promise<void> {
-  if (!(await xodimTop(chat.chatId))) return matnYubor(chat, 'Bu buyruq faqat Telegram hisobi boshqaruv paneliga bog‘langan Kengash xodimlari uchun.')
+  if (!(await xodimTop(chat.chatId))) return matnYubor(chat, 'Bu Telegram hisobi boshqaruv paneliga bog‘lanmagan. Buyruq faqat Kengash xodimlari uchun.\n\nXodim bo‘lsangiz, panelga brauzerda parol bilan kiring va “Hisobim” sahifasidagi “Panel Telegram botda” bo‘limida hisobingizni bog‘lang.')
   await tg('sendMessage', { chat_id: chat.chatId, text: 'Boshqaruv paneli shu yerning o‘zida ochiladi.', reply_markup: { inline_keyboard: [[tugma('Boshqaruv paneli', '/boshqaruv')]] } })
 }
 
