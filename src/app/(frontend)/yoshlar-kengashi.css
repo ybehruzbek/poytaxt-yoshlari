@@ -118,7 +118,7 @@
 }
 .yk-g {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
   gap: 14px;
   margin: 0;
   padding: 0;
@@ -145,7 +145,6 @@
   overflow: hidden;
   width: 84px;
   height: 112px;
-  border-bottom: 5px solid var(--r, #dfc6b4); /* yo‘nalish rangi */
   border-radius: 16px;
   background: #fff;
 }
@@ -160,40 +159,11 @@
   padding-top: 14%;
   fill: color-mix(in srgb, #532822 20%, transparent);
 }
-.yk-s[data-rang='sariq'] {
-  --r: #ffd25a;
-}
-.yk-s[data-rang='yashil'] {
-  --r: #b4dac7;
-}
-.yk-s[data-rang='archa'] {
-  --r: #8ac7aa;
-}
-.yk-s[data-rang='olov'] {
-  --r: #ffbea0;
-}
-.yk-s[data-rang='kok'] {
-  --r: #b0d5ff;
-}
-.yk-s[data-rang='pushti'] {
-  --r: #ffb9be;
-}
-.yk-s[data-rang='kulrang'] {
-  --r: #e3dedb;
-}
 .yk-k h3 {
   margin: 0;
-  font: 800 16px/1.2 var(--f-head);
+  font: 800 15px/1.25 var(--f-head); /* familiya, ism va otasining ismi hamma kartada bir xil */
   color: var(--navy);
   overflow-wrap: break-word;
-}
-.yk-k h3 .is-ota {
-  margin-top: 1px;
-  font-size: 14px;
-  font-weight: 700;
-}
-.yk-k h3.is-uzun {
-  font-size: 14.5px;
 }
 .yk-k h3 span {
   display: block;
@@ -345,12 +315,14 @@
     padding: 0 18px 18px;
   }
 }
+@media (max-width: 340px) {
+  .yk-k h3 {
+    font-size: 13px;
+  }
+}
 @media (max-width: 360px) {
   .yk-s {
     width: 72px;
     height: 96px;
-  }
-  .yk-k h3.is-uzun {
-    font-size: 13px;
   }
 }

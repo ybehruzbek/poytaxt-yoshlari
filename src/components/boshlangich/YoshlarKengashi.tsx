@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { Rasm } from '@/components/yangiliklar/Rasm'
 import { CATEGORY_TONE, type NewsCard } from '@/lib/news'
 
-import { ottTuri, YONALISHLAR } from '@/lib/guvohnoma/kengash-nomi'
+import { ottTuri } from '@/lib/guvohnoma/kengash-nomi'
 import type { Azo, YoshlarKengashi as Tarkib } from '@/lib/guvohnoma/kengash'
 
 import type { Otm } from './data'
@@ -17,10 +17,6 @@ const Soya = () => (
   </svg>
 )
 
-/** Har bir yo‘nalishning o‘z rangi bor: universitet va fakultet koordinatorlari bir qarashda bog‘lanadi */
-const RANG = ['sariq', 'yashil', 'archa', 'olov', 'kok', 'pushti', 'kulrang']
-const rang = (nom: string) => RANG[(YONALISHLAR as readonly string[]).findIndex((y) => nom.startsWith(y))] ?? 'oddiy'
-
 /** Bitta uzun so‘z tor kartaga sig‘maydi: bunday ro‘yxat kengroq kartalarda chiqadi */
 const qator = (l: Azo[]) => (l.some((a) => a.ism.split(' ').slice(0, 2).some((x) => x.length > 14)) ? 'yk-g is-keng' : 'yk-g')
 
@@ -28,14 +24,14 @@ function Karta({ a }: { a: Azo }) {
   const [familiya, ism, ...ota] = a.ism.split(' ').filter(Boolean)
   return (
     <li className="yk-k" title={[a.ism, ...a.izoh.split('\n')].filter(Boolean).join(', ')}>
-      <div className="yk-s" data-rang={rang(a.nom)}>
+      <div className="yk-s">
         {a.surat ? <img src={a.surat} alt={a.ism} width={480} height={640} loading="lazy" /> : <Soya />}
       </div>
       <div>
-        <h3 className={Math.max(familiya.length, ism?.length ?? 0) > 12 ? 'is-uzun' : undefined}>
-          {familiya} <span>{ism}</span> {ota.length > 0 && <span className="is-ota">{ota.join(' ')}</span>}
+        <h3>
+          {familiya} <span>{ism}</span> {ota.length > 0 && <span>{ota.join(' ')}</span>}
         </h3>
-        <p>{a.nom.replace(/ koordinatori$/, '')}</p>
+        <p>{a.nom}</p>
       </div>
     </li>
   )
