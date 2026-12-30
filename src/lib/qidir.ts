@@ -31,7 +31,7 @@ export function mosmi(sorov: string, ...matn: (string | null | undefined)[]): bo
 /** Nomning bosh harflaridan chiqmaydigan, lekin odamlar ko‘p yozadigan qisqartmalar → rasmiy nomdagi so‘zlar */
 const LAQAB: Record<string, string> = {
   kiut: 'toshkent kimyo xalqaro', tkxu: 'toshkent kimyo xalqaro',
-  wiut: 'vestminster', westminster: 'vestminster', webster: 'vebster',
+  wiut: 'vestminster', westminster: 'vestminster', vebster: 'webster',
   tatu: 'toshkent axborot texnologiyalari', tuit: 'toshkent axborot texnologiyalari', tuitt: 'toshkent axborot texnologiyalari',
   uzmu: 'ozbekiston milliy universiteti', nuu: 'ozbekiston milliy universiteti', nuuz: 'ozbekiston milliy universiteti',
   uzdjtu: 'ozbekiston davlat jahon tillari', uzswlu: 'ozbekiston davlat jahon tillari', inyaz: 'jahon tillari',

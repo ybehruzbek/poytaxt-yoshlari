@@ -1261,7 +1261,7 @@ export const OTMS: Otm[] = [
     },
   },
   {
-    otm: 'Toshkent shahridagi Vebster universitetining ta’lim dasturlarini amalga oshirish Markazi',
+    otm: 'Webster University in Tashkent',
     type: 'xorijiy',
     leader: {
       slug: 'irisboyev-islombek',
