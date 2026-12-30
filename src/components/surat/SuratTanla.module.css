@@ -1,0 +1,35 @@
+.qator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.surat {
+  width: 48px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.tugma {
+  position: relative;
+  cursor: pointer;
+}
+.tugma:focus-within {
+  outline: 3px solid #ffd24d;
+  outline-offset: 2px;
+}
+/* ko‘rinmaydi, lekin klaviatura va ekran o‘qigichga ochiq qoladi */
+.fayl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.nom {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  opacity: 0.75;
+}

@@ -5,6 +5,7 @@ import { type FormEvent, type ReactNode, useState, useTransition } from 'react'
 
 import { arizaJoyiSaqla, azoSaqla, koordinatorChiqar, koordinatorSaqla, ottSora, ozimSaqla, sahifaSaqla, sahifaSora } from '@/app/(yetakchi)/amallar'
 import { muallifQil } from '@/app/(yetakchi)/material-amallar'
+import { SuratTanla } from '@/components/surat/SuratTanla'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { JINS } from '@/lib/shaxs'
 import type { SaytMalumot } from '@/lib/yetakchi/malumot'
@@ -112,7 +113,13 @@ const Jins = ({ joriy }: { joriy: string }) => (
     </select>
   </M>
 )
-const Surat = () => <M t="Guvohnomadagi surat" izoh="O‘zgartirmasangiz, hozirgisi qoladi. Oq fonda, yuzi aniq ko‘ringan surat."><input name="surat" type="file" accept="image/jpeg,image/png,image/webp" /></M>
+const Surat = () => (
+  <div className="is-keng yk-surat-m">
+    <span>Guvohnomadagi surat</span>
+    <SuratTanla name="surat" tugma="yk-t is-oq is-kich" />
+    <small>O‘zgartirmasangiz, hozirgisi qoladi. Oq fonda, yuzi aniq ko‘ringan surat.</small>
+  </div>
+)
 const Oxir = ({ pending, xabar, t = 'Saqlash' }: { pending: boolean; xabar: ReactNode; t?: string }) => (
   <div className="is-keng yk-oxir">
     <button type="submit" className="yk-t" disabled={pending}>{pending ? 'Bajarilmoqda…' : t}</button>

@@ -1213,3 +1213,14 @@
   gap: 12px;
   font-weight: 600;
 }
+.yk-surat-m {
+  display: grid;
+  gap: 7px;
+}
+.yk-surat-m > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.yk-surat-m > small {
+  color: var(--muted);
+}

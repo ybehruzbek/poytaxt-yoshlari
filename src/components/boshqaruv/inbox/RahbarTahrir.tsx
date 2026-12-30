@@ -9,6 +9,7 @@ import { fakultetNomi, KURSLAR, ottTuri, YONALISHLAR, yonalishNomi } from '@/lib
 import { YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { rahbarFarqlari, type RahbarMalumot, rahbarTahrirMatni, SURAT_FARQI } from '@/lib/guvohnoma/rahbar-tahrir'
+import { SuratTanla } from '@/components/surat/SuratTanla'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { ismShakli, otaIsmi } from '@/lib/ism'
 import { isJins, JINS } from '@/lib/shaxs'
@@ -134,10 +135,8 @@ export function RahbarTahrir({ id, raqam, t, say, yop }: P) {
       </div>
       {raqam && toza.certValidUntil !== asl.certValidUntil && <p className="ix__tahrir-kor">Amal qilish muddati: <b>{nuqtali(toza.certValidUntil)}</b></p>}
       <div className="f">
-        <label className="lbl" htmlFor={`${uid}-photo`}>
-          Yangi surat (almashtirmasangiz, hozirgisi qoladi)
-        </label>
-        <input id={`${uid}-photo`} className="inp" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setSurat(e.target.files?.[0] ?? null)} />
+        <span className="lbl">Yangi surat (almashtirmasangiz, hozirgisi qoladi)</span>
+        <SuratTanla tugma="btn btn-ghost btn-sm" onTanla={setSurat} />
       </div>
       {raqam && (
         <div className="f">
