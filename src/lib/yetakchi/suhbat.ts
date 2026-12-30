@@ -16,6 +16,7 @@ import { db, drizzle, matnYubor } from '@/lib/tgchat/yozish'
 import type { LeaderMessage, LeaderThread, Officer, TgChat } from '@/payload-types'
 
 import { azoTop, type Odam, odamByChat, yetakchiChati } from './azolar'
+import { blokXatosi } from '@/lib/tgchat/blok'
 
 /**
  * Yetakchi va a’zo o‘rtasidagi yozishma. Ikkalasi ham telefon raqamini ko‘rmaydi: xabarni bot yetkazadi.
@@ -83,9 +84,7 @@ export async function botdan(chat: TgChat, bosh: string, oxir: string, m: Mazmun
   } else r = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text: html(MATN_MAX), parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup })
   return { copy: `${chat.chatId}:${r.message_id}`, fileId: r.photo?.at(-1)?.file_id ?? r.document?.file_id }
 }
-export const botBloklandi = async (chat: number, e: unknown) => {
-  if (e instanceof TgXato && e.kod === 403) await (await db()).update({ collection: 'tg-chats', id: chat, data: { blocked: true }, overrideAccess: true }).catch(() => null)
-}
+export const botBloklandi = (chat: number, e: unknown) => blokXatosi(chat, e).catch(() => null)
 
 /** Bot orqali yetkazadi va narigi tomondagi nusxaning raqamini yozib qo‘yadi: unga yozilgan javob shu suhbatga tushadi */
 async function yetkaz(chat: TgChat, x: LeaderMessage, bosh: string, oxir: string, m: Mazmun, tugmalar: Tugma[]): Promise<boolean> {

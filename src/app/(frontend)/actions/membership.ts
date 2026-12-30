@@ -24,10 +24,11 @@ import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { obunaXatosi } from '@/lib/tgchat/obuna'
-import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
+import { BLOK_ESLATMA, BLOK_OGOH, BLOK_RAD } from '@/lib/tgchat/blok-matn'
+import { azomi, tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
-export type MemberField = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'gender' | 'citizenship' | 'phone' | 'email' | 'place' | 'telegram' | 'photo' | 'agree' | 'consent'
+export type MemberField = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'gender' | 'citizenship' | 'phone' | 'email' | 'place' | 'telegram' | 'photo' | 'agree' | 'consent' | 'blok'
 export type MemberState = {
   ok: boolean
   message: string
@@ -71,7 +72,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken')), true).catch(() => null) : null
   const phoneNorm = tgTasdiq?.chat.phone || telefonNorm(phone) || ''
   if (!errors.birthDate) {
-    const x = yoshXatosi(birthDate, bugun, !!(await saylanganMuddati(tgTasdiq?.chat.id)))
+    const x = yoshXatosi(birthDate, bugun, !!(await saylanganMuddati(tgTasdiq?.chat.id, { lastName, firstName })))
     if (x) errors.birthDate = x
   }
   if (!phoneNorm && !botYoqilgan()) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
@@ -82,6 +83,10 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (!isJins(gender)) errors.gender = 'Jinsingizni tanlang.'
   // bot ulangan bo‘lsa, Telegram tasdig‘i majburiy: guvohnoma darhol berilgani uchun soxta arizalarni cheklaydi
   if (botYoqilgan() && !tgTasdiq) errors.telegram = fd.get('tgToken') ? 'Tasdiq muddati tugagan yoki ariza allaqachon yuborilgan. Botni tekshiring: javob kelgan bo‘lishi mumkin. Kelmagan bo‘lsa, hisobingizni qaytadan tasdiqlang.' : 'Telegram hisobingiz tasdiqlanmagan. Botni oching va undan kelgan 6 xonali kodni kiriting.'
+  // bot bloklangani uchun guvohnomasi bekor qilingan odam: birinchisida ogohlantiriladi, ikkinchisida guvohnoma qayta berilmaydi
+  const blok = tgTasdiq?.chat.blokSoni ?? 0
+  if (tgTasdiq && blok >= 2) errors.blok = BLOK_RAD
+  else if (tgTasdiq && blok && fd.get('blokOk') !== 'on' && !(await azomi(tgTasdiq.chat.id))) errors.blok = BLOK_OGOH
   if (fd.get('agree') !== 'on') errors.agree = 'Ustav bilan tanishganingizni tasdiqlang.'
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
 
@@ -173,10 +178,10 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
         if (suhbat) after(() => xabarBer(suhbat, 'A’zolik arizangiz Kengashga yuborildi. Ma’lumotlaringiz tekshirilgach, natija shu yerga keladi.'))
         return { ok: true, message: 'Ma’lumotlaringiz qo‘shimcha tekshiriladi. Natija Telegramingizga keladi.' }
       }
-      const g = await yangiGuvohnoma(payload, birthDate, tgTasdiq?.chat.id)
+      const g = await yangiGuvohnoma(payload, birthDate, malumot)
       const ariza = await payload.create({ collection: 'memberships', data: { ...malumot, ...g, status: 'qabul' }, overrideAccess: true })
       // guvohnoma Telegramga javobdan keyin yuboriladi — odam sahifani kutib qolmaydi
-      if (tgTasdiq) after(() => guvohnomaYubor(ariza.id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.', 'azo', true))
+      if (tgTasdiq) after(() => guvohnomaYubor(ariza.id, `Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.${blok ? `\n\n${BLOK_ESLATMA}\n` : ''}`, 'azo', true))
       return { ok: true, token: g.certToken, message: 'Arizangiz qabul qilindi.' }
     })
   } catch (err) {

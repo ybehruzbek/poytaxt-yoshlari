@@ -10,6 +10,7 @@ import { db, drizzle } from '@/lib/tgchat/yozish'
 import type { LeaderPost, Officer } from '@/payload-types'
 
 import { elonOluvchilar, yetakchiChati } from './azolar'
+import { blokXatosi } from '@/lib/tgchat/blok'
 
 export const ELON_MAX = 1500
 /** E’lon sarlavhasi: a’zo e’longa javob (Reply) yozsa, xabar yetakchiga borishi shundan bilinadi */
@@ -68,7 +69,7 @@ export async function elonTarqat(id: number): Promise<void> {
         })
         await d.execute(sql`UPDATE "leader_posts" SET "sent" = "sent" + 1, "updated_at" = now() WHERE "id" = ${id}`)
       } catch (x) {
-        if (x instanceof TgXato && x.kod === 403) await d.execute(sql`UPDATE "tg_chats" SET "blocked" = true WHERE "id" = ${c.id}`)
+        if (x instanceof TgXato && x.kod === 403) await blokXatosi(Number(c.id), x)
         else logError('yetakchi-elon', x)
       }
       await new Promise((r) => setTimeout(r, 65))

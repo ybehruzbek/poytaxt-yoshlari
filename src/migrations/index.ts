@@ -44,6 +44,7 @@ import * as migration_20261230_110446_yetakchi_javobi_vaqti from './20261230_110
 import * as migration_20261230_112606_bot_faoliyat from './20261230_112606_bot_faoliyat';
 import * as migration_20261230_154151_tg_havola_sahifa from './20261230_154151_tg_havola_sahifa';
 import * as migration_20261230_181500_tuzatish_tasdiq from './20261230_181500_tuzatish_tasdiq';
+import * as migration_20261230_183758_blok_soni from './20261230_183758_blok_soni';
 
 export const migrations = [
   {
@@ -274,6 +275,11 @@ export const migrations = [
   {
     up: migration_20261230_181500_tuzatish_tasdiq.up,
     down: migration_20261230_181500_tuzatish_tasdiq.down,
-    name: '20261230_181500_tuzatish_tasdiq'
+    name: '20261230_181500_tuzatish_tasdiq',
+  },
+  {
+    up: migration_20261230_183758_blok_soni.up,
+    down: migration_20261230_183758_blok_soni.down,
+    name: '20261230_183758_blok_soni'
   },
 ];

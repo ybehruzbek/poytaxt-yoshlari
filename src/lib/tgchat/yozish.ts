@@ -46,9 +46,7 @@ export async function yoz(chat: number, { botda, ...y }: Yozuv): Promise<boolean
 
 type Yuborilgan = { message_id: number; document?: { file_id: string }; photo?: { file_id: string }[] }
 
-async function bloklandi(chat: number, e: unknown) {
-  if (e instanceof TgXato && e.kod === 403) await (await db()).update({ collection: 'tg-chats', id: chat, data: { blocked: true }, overrideAccess: true }).catch(() => null)
-}
+const bloklandi = async (chat: number, e: unknown) => (await import('./blok')).blokXatosi(chat, e).catch(() => null)
 
 /** Kengash yozsa yoki “shu yerga yozing” deb so‘rasa, a’zoning yetakchi bilan ochiq suhbati yopiladi: javobi Kengashga keladi */
 const kengashga = async (chat: number, by?: string, text = '') => {

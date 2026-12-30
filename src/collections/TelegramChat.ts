@@ -15,6 +15,7 @@ export const TgChats: CollectionConfig = {
     { name: 'name', type: 'text' },
     { name: 'phone', type: 'text', index: true }, // Telegram tasdiqlagan raqam: odam uni botdagi tugma orqali yuborgan
     { name: 'blocked', type: 'checkbox', defaultValue: false },
+    { name: 'blokSoni', type: 'number', defaultValue: 0 }, // bot bloklangani uchun guvohnomasi necha marta bekor qilingan: 1 — ogohlantiriladi, 2 — qayta berilmaydi (tgchat/blok.ts)
     { name: 'closed', type: 'checkbox', defaultValue: false },
     { name: 'unread', type: 'number', defaultValue: 0, index: true },
     { name: 'lastText', type: 'text' },

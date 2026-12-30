@@ -1352,6 +1352,7 @@ export interface TgChat {
   name?: string | null;
   phone?: string | null;
   blocked?: boolean | null;
+  blokSoni?: number | null;
   closed?: boolean | null;
   unread?: number | null;
   lastText?: string | null;
@@ -3160,6 +3161,7 @@ export interface TgChatsSelect<T extends boolean = true> {
   name?: T;
   phone?: T;
   blocked?: T;
+  blokSoni?: T;
   closed?: T;
   unread?: T;
   lastText?: T;

@@ -22,6 +22,7 @@ import { kindBySlug } from './inbox-config'
 import { ustunYoz } from './ustun'
 import { ruxsatYoq } from './ruxsat'
 import { qayd } from './jurnal'
+import { azolikMuddatiniMosla } from '@/lib/guvohnoma/saylangan'
 
 type R = { ok: boolean; message: string }
 
@@ -247,6 +248,11 @@ export async function setCertRevoked(id: number, bekor: boolean, qayta = false):
       return payload.update({ collection: 'memberships', id, data: { certRevokedAt: bekor ? new Date().toISOString() : null, certReissue: bekor && qayta }, depth: 0, overrideAccess: true })
     })
     if (typeof m === 'string') return { ok: false, message: m }
+    if (!bekor && typeof m.tgChat === 'number') {
+      await azolikMuddatiniMosla(m.tgChat)
+      // bot bloklangani uchun butunlay yopilgan bo‘lsa, xodimning tiklashi uni yana bitta imkoniyatga qaytaradi
+      await (await drizzle()).execute(sql`UPDATE "tg_chats" SET "blok_soni" = 1 WHERE "id" = ${m.tgChat} AND "blok_soni" >= 2`)
+    }
     await qayd('memberships', id, bekor ? 'Guvohnoma bekor qilindi' : 'Guvohnoma tiklandi', bekor && qayta ? 'Ma’lumoti xato: qayta to‘ldirishga ruxsat berildi' : undefined)
     const suhbat = typeof m.tgChat === 'number' ? m.tgChat : null
     if (suhbat && m.certNo) {

@@ -20,6 +20,8 @@ import { YETAKCHIM_BUYRUQ, yetakchimMenyu, yetakchimTugma, yetakchimXabari } fro
 import { SAVOLLAR, savolJavobi, savolTugma } from './savol'
 import { stolMatni, stolOch, stolTugma, stolXodimi } from './stol'
 import { xodimBuyrugi, xodimgaUla, xodimHuquqi, xodimKochdi } from './xodim'
+import { blokBelgila } from './blok'
+import { BLOK_OGOH, BLOK_RAD } from './blok-matn'
 
 type User = { id: number; first_name?: string; last_name?: string; username?: string }
 type Fayl = { file_id: string; file_name?: string }
@@ -68,6 +70,8 @@ async function suhbat(u: User): Promise<TgChat> {
 /** “A’zo bo‘lish”: raqami ma’lum odamga ariza tasdiqlangan holda ochiladi, saytda kod so‘ralmaydi. A’zo bo‘lsa — kabineti */
 async function azoBoshla(chat: TgChat): Promise<void> {
   if (await azomi(chat.id)) return kabinetXabari(chat)
+  if ((chat.blokSoni ?? 0) >= 2) return matnYubor(chat, BLOK_RAD)
+  if (chat.blokSoni) await matnYubor(chat, BLOK_OGOH)
   if (!chat.phone) return void (await raqamSora(chat, 'A’zo bo‘lish uchun telefon raqamingiz kerak.', 'Shundan so‘ng ariza sahifasi ochiladi.'))
   await matnYubor(chat, 'Pastdagi tugmani bosib, arizani to‘ldiring. Telegram hisobingiz tasdiqlangan holda ochiladi, kod so‘ralmaydi. Tugma 1 soat amal qiladi, uni boshqalarga yubormang.', undefined, [await arizaTugmasi(chat, 'azo')])
 }
@@ -118,8 +122,8 @@ export async function kelgan(u: Update): Promise<void> {
   const b = u.my_chat_member
   if (b && GURUH.test(b.chat.type)) return void (await Promise.all([guruhHuquqi(b.chat, b.new_chat_member), xodimHuquqi(b.chat, b.new_chat_member)]))
   if (b && b.chat.type === 'private') {
-    const blocked = b.new_chat_member.status === 'kicked'
-    await (await db()).update({ collection: 'tg-chats', where: { chatId: { equals: String(b.chat.id) } }, data: { blocked }, overrideAccess: true })
+    if (b.new_chat_member.status === 'kicked') return blokBelgila({ chatId: String(b.chat.id) })
+    await (await db()).update({ collection: 'tg-chats', where: { chatId: { equals: String(b.chat.id) } }, data: { blocked: false }, overrideAccess: true })
     return
   }
   const m = u.message

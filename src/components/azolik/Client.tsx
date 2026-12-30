@@ -9,6 +9,7 @@ import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { ismNamuna, ismShakli, OTA_IZOH, otaIsmi } from '@/lib/ism'
 import { telefonKorinish } from '@/lib/telefon'
+import { BLOK_RAD } from '@/lib/tgchat/blok-matn'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { useKorsat, useQoralama, useTayyor, useXatogaOt } from '@/lib/shakl'
 
@@ -175,6 +176,7 @@ export function OnlineForm({ ottlar, ustavHref, savolHref, guvohnomaHref }: { ot
 
   const [yuborildi, setYuborildi] = useState(0)
   const [tgSon, setTgSon] = useState(0)
+  const [blok, setBlok] = useState<string | null>(null) // bot bloklangani uchun ogohlantirish: rozilik belgisi bilan qayta yuboriladi
   const tayyor = useTayyor()
   const natija = useKorsat<HTMLDivElement>(state?.ok)
   useXatogaOt(form, yuborildi)
@@ -239,7 +241,8 @@ export function OnlineForm({ ottlar, ustavHref, savolHref, guvohnomaHref }: { ot
         const fd = new FormData(e.currentTarget)
         start(async () => {
           const r = await safeCall(() => submitMembership(fd), { ok: false, message: NET_ERR }, fd)
-          setState(r)
+          setState(r.errors?.blok && r.errors.blok !== BLOK_RAD ? { ...r, errors: { ...r.errors, blok: 'Ogohlantirish bilan tanishganingizni belgilang.' } } : r)
+          if (r.errors?.blok) setBlok(r.errors.blok)
           if (r.ok) tozala()
           if (r.errors?.telegram && fd.get('tgToken') && !obunaYozuvi(r.errors.telegram)) setTgSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
           if (!r.ok) setYuborildi((n) => n + 1)
@@ -294,6 +297,17 @@ export function OnlineForm({ ottlar, ustavHref, savolHref, guvohnomaHref }: { ot
         <span>Shaxsiy ma’lumotlarimning a’zolikni rasmiylashtirish va guvohnoma berish maqsadida qayta ishlanishiga roziman.</span>
       </label>
       {err('consent') && <small className="az-err">{err('consent')}</small>}
+      {blok && (
+        <>
+          <p className="az-err az-ogoh" role="alert">{blok}</p>
+          {blok !== BLOK_RAD && (
+            <label className="az-check">
+              <input type="checkbox" name="blokOk" required aria-invalid={err('blok') ? true : undefined} />
+              <span>Ogohlantirish bilan tanishdim, botni bloklamayman.</span>
+            </label>
+          )}
+        </>
+      )}
       <Xatolar state={state} />
       <button type="submit" className="btn btn-primary" disabled={pending || !tayyor}>
         {pending ? 'Yuborilmoqda…' : 'Arizani yuborish'}
