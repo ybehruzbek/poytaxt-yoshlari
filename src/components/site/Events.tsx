@@ -81,7 +81,7 @@ export async function Events({ locale }: { locale: Locale }) {
                   </span>
                 </span>
                 {/* rasmi yo‘q tadbirda ustun bo‘sh qoladi: yorliq va tugma joyidan siljimaydi */}
-                {e.img ? <img sizes="200px" srcSet={nusxalar(e.img, e.eni)} src={e.img} alt="" loading="lazy" decoding="async" style={{ '--r': e.nisbat } as CSSProperties} /> : <span className="ev-row-bosh" />}
+                {e.img ? <img sizes="(max-width: 600px) 90vw, 200px" srcSet={nusxalar(e.img, e.eni)} src={e.img} alt="" loading="lazy" decoding="async" style={{ '--r': e.nisbat } as CSSProperties} /> : <span className="ev-row-bosh" />}
                 <span className="ev-row-l">{leftLabel(e.left)}</span>
                 <span className="more-btn"><More /></span>
               </Link>

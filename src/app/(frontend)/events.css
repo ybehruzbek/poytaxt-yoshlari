@@ -252,12 +252,26 @@
 
 @media (max-width: 900px) {
   .ev-rows > li > a {
-    grid-template-columns: 64px 1fr;
+    grid-template-columns: 64px 1fr 150px;
     gap: 14px;
   }
-  .ev-rows img,
-  .ev-row-bosh,
+  .ev-rows img {
+    width: min(150px, calc(130px * var(--r, 1.4142)));
+  }
   .ev-row-l {
+    display: none;
+  }
+}
+/* telefonda poster matn ostida, kattaroq: yozuvi o‘qiladi, nisbati saqlanadi */
+@media (max-width: 600px) {
+  .ev-rows > li > a {
+    grid-template-columns: 64px 1fr;
+  }
+  .ev-rows img {
+    grid-column: 1 / -1;
+    width: min(100%, calc(300px * var(--r, 1.4142)));
+  }
+  .ev-row-bosh {
     display: none;
   }
 }
