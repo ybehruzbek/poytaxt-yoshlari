@@ -130,6 +130,23 @@ function Fakultet({ joriy, l }: { joriy: string; l: string[] }) {
   )
 }
 
+/** Yo‘nalishni ro‘yxatdan tanlash yoki OTT ixtisosligidan kelib chiqib yangisini yozish */
+function Yonalish({ joriy, l }: { joriy: string; l: readonly string[] }) {
+  const [yoz, setYoz] = useState(false)
+  return (
+    <div className="is-keng">
+      <M t="Yo‘nalishi" izoh={yoz ? '“Yo‘nalishi” va “koordinatori” so‘zlarisiz yozing.' : undefined}>
+        {yoz ? (
+          <input name="yonalish" defaultValue={joriy} maxLength={60} required />
+        ) : (
+          <select name="yonalish" defaultValue={joriy}>{[...new Set([joriy, ...l])].map((x) => <option key={x}>{x}</option>)}</select>
+        )}
+      </M>
+      <button type="button" className="yk-hav" onClick={() => setYoz(!yoz)}>{yoz ? 'Ro‘yxatdan tanlash' : 'Nomini tuzatish yoki yangisini yozish'}</button>
+    </div>
+  )
+}
+
 /** Koordinator kartasi: tahrirlash va tarkibdan chiqarish so‘rovi */
 export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k: KoordinatorT; yonalishlar: readonly string[]; fakultetlar: string[]; kurslar: { t: string; l: string[] }[] }) {
   const { pending, bajar, xabar } = useAmal()
@@ -170,11 +187,7 @@ export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k:
           </M>
           <M t="Ta’lim yo‘nalishi"><input name="talim" defaultValue={k.talim} maxLength={100} /></M>
           <Ism f={k.familiya} i={k.ismi} o={k.otasi} />
-          {k.post !== 'fakultet' && (
-            <M t="Yo‘nalishi">
-              <select name="yonalish" defaultValue={k.yonalish}>{[...new Set([k.yonalish, ...yonalishlar])].map((x) => <option key={x}>{x}</option>)}</select>
-            </M>
-          )}
+          {k.post !== 'fakultet' && <Yonalish joriy={k.yonalish} l={yonalishlar} />}
           {k.post !== 'yonalish' && <Fakultet joriy={k.fakultet} l={fakultetlar} />}
           <M t="Jinsi">
             <select name="jins" defaultValue={k.jins}>

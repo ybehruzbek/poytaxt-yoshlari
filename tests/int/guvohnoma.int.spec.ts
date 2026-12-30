@@ -26,7 +26,7 @@ import { panelYoli } from '@/lib/boshqaruv/panel-yoli'
 import { havolaTozala, korinishOqi, yutuqIzohi } from '@/lib/kabinet/yutuq-turi'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { qidiruvMatni, telefonKorinish, telefonNorm } from '@/lib/telefon'
-import { fakultetGuruhlari, fakultetNomi, ismShakli, KURSLAR, ottTuri, qisqaNom, talimNomi, talimTogri, toliqNom } from '@/lib/guvohnoma/kengash-nomi'
+import { fakultetGuruhlari, fakultetNomi, ismShakli, KURSLAR, ottTuri, qisqaNom, talimNomi, talimTogri, toliqNom, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
 import { och, shifrla } from '@/lib/maxfiy'
 import { parolTogri, parolXatosi, parolXesh, yangiParol } from '@/lib/guvohnoma/kabinet-parol'
 import { hisobotMatni, xabarlarniYig } from '@/lib/tgchat/xodim-matn'
@@ -342,6 +342,24 @@ describe('fakultet nomi', () => {
     expect(fakultetGuruhlari(l).map((x) => [x.nom, x.azolar.length])).toEqual([['Dizayn fakulteti', 4], ['Iqtisodiyot fakulteti', 1]])
     expect(fakultetNomi('Dizayn Fakulteti')).toBe('Dizayn fakulteti')
     expect(fakultetNomi('Tabiiy fanlar oliy maktabi')).toBe('Tabiiy fanlar oliy maktabi')
+  })
+})
+
+describe('qo‘lda yozilgan yo‘nalish nomi', () => {
+  it('ortiqcha so‘zlar olinadi, ro‘yxatdagi nom o‘z yozuviga keladi', () => {
+    for (const [yozilgan, kutilgan] of [
+      ['Targ‘ibot koordinatori', 'Targ‘ibot'],
+      ['Talaba qizlar koordinatori', 'Talaba qizlar'],
+      ['talaba  qizlar yo‘nalishi koordinatori', 'Talaba qizlar'],
+      ['yoshlar daftari va metsenatlik dasturlari', '“Yoshlar daftari” va metsenatlik dasturlari'],
+      ['MEDIA', 'Media'],
+      ['Media bo‘yicha koordinator', 'Media'],
+      ['Ekologiya va yashil hudud', 'Ekologiya va yashil hudud'],
+      ['Talabalar turar joyi', 'Talabalar turar joyi'],
+      ['Kasbiy yo‘nalishlarni rivojlantirish', 'Kasbiy yo‘nalishlarni rivojlantirish'],
+      ['Koordinator', ''],
+    ])
+      expect(yonalishNomi(yozilgan)).toBe(kutilgan)
   })
 })
 

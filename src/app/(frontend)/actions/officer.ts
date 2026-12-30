@@ -7,7 +7,7 @@ import { getPayload } from 'payload'
 
 import { FUQAROLIK, type Fuqarolik, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
-import { fakultetNomi, KURSLAR, talimTogri, toliqNom, YONALISHLAR } from '@/lib/guvohnoma/kengash-nomi'
+import { fakultetNomi, KURSLAR, talimTogri, toliqNom, YONALISHLAR, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
 import { FAKULTET_MAX, fakultetTogri, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
@@ -73,7 +73,7 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   const fakultetli = post === 'fakultet' || post === 'fakyonalish'
   const tanlangan = str(fd.get('direction'))
   const asosiy = (YONALISHLAR as readonly string[]).includes(tanlangan)
-  const direction = !yonalishli ? '' : asosiy ? tanlangan : tanlangan === 'boshqa' ? nomJoriy(str(fd.get('directionOther'))) : ''
+  const direction = !yonalishli ? '' : asosiy ? tanlangan : tanlangan === 'boshqa' ? yonalishNomi(nomJoriy(str(fd.get('directionOther')))) : ''
   if (yonalishli && !asosiy && !fakultetTogri(direction)) errors.direction = tanlangan === 'boshqa' ? `Yo‘nalish nomini lotin yozuvida, nuqta va havolasiz kiriting (${FAKULTET_MAX} belgigacha).` : 'Yo‘nalishingizni tanlang.'
   const faculty = fakultetli ? fakultetNomi(nomJoriy(str(fd.get('faculty')))) : ''
   if (fakultetli && !fakultetTogri(faculty)) errors.faculty = `Fakultet nomini lotin yozuvida, nuqta va havolasiz kiriting (${FAKULTET_MAX} belgigacha).`

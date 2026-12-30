@@ -1,6 +1,16 @@
 /** Boshlang‘ich tashkilot yoshlar kengashi: asosiy yo‘nalishlar va faoliyat turining to‘liq nomi (server va brauzer) */
 export const YONALISHLAR = ['Intellektual loyihalar', 'Besh tashabbus loyihalari', 'Harbiy-vatanparvarlik loyihalari', 'Tadbirkorlik va innovatsion loyihalar', '“Yoshlar daftari” va metsenatlik dasturlari', 'Talaba qizlar', 'Media'] as const
 
+/**
+ * Qo‘lda yozilgan yo‘nalish: ortiqcha “yo‘nalishi” va “koordinatori” so‘zlari olinadi (saytda va guvohnomada o‘zi qo‘shiladi),
+ * ro‘yxatdagi nomning o‘zi yozilgan bo‘lsa, ro‘yxatdagi yozuvi qaytadi.
+ */
+export function yonalishNomi(s: string): string {
+  const t = s.trim().replace(/\s+/g, ' ').replace(/(?:(?:^|[\s,-]+)(?:bosh |bo‘yicha )?(?:yo['`´‘’ʻʼ]?nalish(?:i|lari)?|[ck]oo?rdinator(?:i|lari)?))+$/iu, '').trim()
+  const asl = (x: string) => x.toLocaleLowerCase('uz').replace(/[^\p{L}\p{N}]/gu, '')
+  return YONALISHLAR.find((y) => asl(y) === asl(t)) ?? t.replace(/^\p{Ll}/u, (c) => c.toLocaleUpperCase('uz'))
+}
+
 /** “Menejment” → “Menejment fakulteti” */
 export const fakultetNomi = (s: string) => {
   const t = s.trim().replace(/\s+/g, ' ').replace(/(?<=\S )(fakulteti?)$/i, (x) => x.toLowerCase())

@@ -6,7 +6,7 @@ import { after } from 'next/server'
 
 import { APPEAL_FILE_TYPES } from '@/collections/Appeals'
 import { toJoriyAlifbo } from '@/lib/alifbo'
-import { fakultetNomi, KURSLAR, talimTogri, YONALISHLAR } from '@/lib/guvohnoma/kengash-nomi'
+import { fakultetNomi, KURSLAR, talimTogri, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
 import { fakultetTogri } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
@@ -276,9 +276,9 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
     const major = toJoriyAlifbo(bir(satr(fd.get('talim'), 100)))
     if (course && !KURS.includes(course)) return xato('Kursni ro‘yxatdan tanlang.', 'kurs')
     if (major && !talimTogri(major)) return xato('Ta’lim yo‘nalishini lotin harflarida yozing.', 'talim')
-    const direction = o.post === 'fakultet' ? '' : bir(satr(fd.get('yonalish'), 60))
+    const direction = o.post === 'fakultet' ? '' : yonalishNomi(toJoriyAlifbo(bir(satr(fd.get('yonalish'), 60))))
     const faculty = o.post === 'yonalish' ? '' : fakultetNomi(toJoriyAlifbo(satr(fd.get('fakultet'), 60)))
-    if (o.post !== 'fakultet' && direction !== o.direction && !(YONALISHLAR as readonly string[]).includes(direction)) return xato('Yo‘nalishni ro‘yxatdan tanlang.', 'yonalish')
+    if (o.post !== 'fakultet' && direction !== o.direction && !fakultetTogri(direction)) return xato('Yo‘nalish nomini lotin yozuvida, nuqta va havolasiz kiriting.', 'yonalish')
     if (o.post !== 'yonalish' && !fakultetTogri(faculty)) return xato('Fakultet nomini to‘g‘ri yozing.', 'fakultet')
 
     const sana = satr(fd.get('saylangan'), 10)
