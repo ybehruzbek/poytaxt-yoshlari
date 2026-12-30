@@ -9,6 +9,7 @@ import { Header } from '@/components/site/Header'
 import { LoopGuard } from '@/components/site/LoopGuard'
 import { PageMotion } from '@/components/site/PageMotion'
 import { ScrollRail } from '@/components/site/ScrollRail'
+import { EskiOyna } from '@/components/site/EskiOyna'
 import { TextErrorReport } from '@/components/site/TextErrorReport'
 import { Alifbo } from '@/components/site/Alifbo'
 import { Typograf } from '@/components/site/Typograf'
@@ -121,6 +122,7 @@ export default async function LocaleLayout(props: {
         <Typograf />
         {locale === 'uz' && <Alifbo />}
         <TextErrorReport />
+        <EskiOyna />
         <Qish />
         <CfBeacon />
         <JsonLd data={organizationLd(Object.values(socials).filter(Boolean))} />

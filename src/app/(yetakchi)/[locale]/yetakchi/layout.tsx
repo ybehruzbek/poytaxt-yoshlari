@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { EskiOyna } from '@/components/site/EskiOyna'
 import { Inter, Montserrat } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
@@ -47,6 +48,7 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
             <YetakchiKirish />
           </main>
         )}
+        <EskiOyna />
       </body>
     </html>
   )

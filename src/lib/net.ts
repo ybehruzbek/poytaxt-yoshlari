@@ -5,6 +5,8 @@
 export const NET_ERR = 'Aloqa uzildi. Kiritilgan ma’lumotlar saqlangan, iltimos, qayta yuboring.'
 
 export const ESKI_OYNA = 'Sayt shu orada yangilandi. Yozganlaringizni nusxalab oling, sahifani yangilang va qaytadan yuboring.'
+/** Eskirgan sahifa haqidagi oynani ochadigan hodisa (components/site/EskiOyna.tsx) */
+export const ESKI_BELGI = 'sayt:yangilandi'
 
 const MB = 1024 * 1024
 export const HAJM_XATO = 'Fayllarning umumiy hajmi 10 MB dan oshmasin. Kichikroq fayl tanlang yoki ularni kamaytiring.'
@@ -38,7 +40,9 @@ export async function safeCall<T>(fn: () => Promise<T>, fallback: T, fd?: FormDa
     const matn = err instanceof Error ? err.message : String(err)
     console.error('[server amali]', matn)
     // sayt yangilangan, bu oynadagi kod esa eski: qayta yuborish yordam bermaydi
-    if (/server action/i.test(matn) && /not found|find/i.test(matn) && fallback && typeof fallback === 'object') {
+    const eski = /server action/i.test(matn) && /not found|find/i.test(matn)
+    if (eski && typeof window !== 'undefined') window.dispatchEvent(new Event(ESKI_BELGI))
+    if (eski && fallback && typeof fallback === 'object') {
       const x = fallback as Record<string, unknown>
       for (const k of ['message', 'xato']) if (typeof x[k] === 'string') return { ...x, [k]: ESKI_OYNA } as T
     }

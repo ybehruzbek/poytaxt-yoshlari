@@ -33,6 +33,7 @@ export function useQoralama(form: RefObject<HTMLFormElement | null>, kalit: stri
   useEffect(() => {
     const f = form.current
     if (!f) return
+    f.setAttribute('data-qoralama', '')
     try {
       const x = JSON.parse(sessionStorage.getItem(k) ?? '{}') as Record<string, string>
       for (const n of maydonlar) {
