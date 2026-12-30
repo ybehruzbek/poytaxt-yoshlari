@@ -8,6 +8,7 @@ import type { CSSProperties, ReactElement } from 'react'
 import sharp from 'sharp'
 
 import { toYangiAlifbo } from '@/lib/alifbo'
+import { ruscha as tarjima, tashkilotRu } from '@/lib/til/ruscha'
 import type { Membership, Officer, Volunteer } from '@/payload-types'
 
 import { type Daraja, FUQAROLIK, isDaraja } from './daraja'
@@ -18,6 +19,7 @@ import { nuqtali } from './muddat'
 import { a4Pdf, kartaPdf } from './pdf'
 import { qrKod } from './qr'
 import joy from './shablon/joy.json'
+import joyRu from './shablon/ru/joy.json'
 import { isVolDaraja, type VolDaraja } from './volontyor-daraja'
 
 /**
@@ -35,8 +37,10 @@ const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').rep
 
 type Joy = { x: number; y: number; w: number; h: number; fs: number; lh: number }
 const J = joy as unknown as Record<string, Record<string, Joy>>
+const JRU = joyRu as unknown as Record<string, Record<string, Joy>>
+const joyi = (ru?: Ru) => (ru ? JRU : J)
 
-/** O‘zbekcha-ruscha ko‘rinish: `ism` — odam tasdiqlagan kirillcha yozuv, bo‘lmasa faqat lotincha chiqadi */
+/** Ruscha-inglizcha ko‘rinish: `ism` — odam tasdiqlagan kirillcha yozuv, bo‘lmasa faqat lotincha chiqadi */
 export type Ru = { ism: IsmRu | null }
 const shablon = (tur: string, d: string, Z = EKRAN, ru?: Ru) => path.join(ASOS, 'shablon', ru ? 'ru' : '', `${Z === BOSMA ? 'bosma-' : ''}${tur}-${d}.webp`)
 
@@ -78,23 +82,25 @@ function Qator({ Z, j, matn, eni, ong, qalin }: { Z: number; j: Joy; matn: strin
   return <div style={st}>{matn}</div>
 }
 
-/** Ism qatori: ruscha ko‘rinishda lotinchasi ostida kirillchasi. `tor` — qatorlar orasida joy kam bo‘lgan kartalar */
+/** Ism qatori: ruscha ko‘rinishda kirillchasi asosiy, ostida pasportdagi lotinchasi. `tor` — qatorlar orasida joy kam bo‘lgan kartalar */
 function Ism({ kr, tor, ...x }: { Z: number; j: Joy; matn: string; eni: number; qalin?: boolean; kr?: string; tor?: boolean }) {
   if (!kr) return <Qator {...x} />
   const { j } = x
   const k = kr.toLocaleUpperCase('ru')
   return tor ? (
     <>
-      <Qator {...x} j={{ ...j, y: j.y - 1.5, h: j.h * 0.68, fs: j.fs * 0.8 }} />
-      <Qator {...x} matn={k} qalin={false} j={{ ...j, y: j.y + j.h * 0.68 - 1.5, h: j.h * 0.42, fs: j.fs * 0.56 }} />
+      <Qator {...x} matn={k} j={{ ...j, y: j.y - j.h * 0.1, h: j.h * 0.62, fs: j.fs * 0.76 }} />
+      <Qator {...x} qalin={false} j={{ ...j, y: j.y + j.h * 0.6, h: j.h * 0.38, fs: j.fs * 0.48 }} />
     </>
   ) : (
     <>
-      <Qator {...x} />
-      <Qator {...x} matn={k} qalin={false} j={{ ...j, y: j.y + j.h - 0.5, h: 19, fs: 16.5 }} />
+      <Qator {...x} matn={k} />
+      <Qator {...x} qalin={false} j={{ ...j, y: j.y + j.h - 0.5, h: 19, fs: 16.5 }} />
     </>
   )
 }
+/** Yo‘nalish, fakultet va fuqarolik: lug‘atda ruschasi bo‘lsa, ruscha. Tashkilot nomi til/tashkilot.ts da: firma va brendlar o‘z holicha qoladi */
+const ruQiymat = (s: string, ru?: Ru) => (ru ? (tarjima(s) ?? s.split(', ').map((q) => tarjima(q) ?? yangi(q)).join(', ')) : yangi(s))
 
 /** Matn qatlami: shaffof PNG */
 async function qatlam(ich: ReactElement, Z: number): Promise<Buffer> {
@@ -128,13 +134,13 @@ async function suratOqi(photo: Membership['photo'], j: Joy, Z: number): Promise<
 
 /** Old tomoni: 1712 × 1080, chop etish uchun 2568 × 1620 */
 async function old(m: Membership, Z = EKRAN, ru?: Ru): Promise<Buffer> {
-  const surat = await suratOqi(m.photo, J.suratli.surat, Z)
+  const surat = await suratOqi(m.photo, joyi(ru).suratli.surat, Z)
   const tur = surat ? 'suratli' : 'suratsiz'
-  const j = J[tur]
+  const j = joyi(ru)[tur]
   const eniIsm = surat ? 226 : 400
   const fuq = FUQAROLIK.find((f) => f.v === m.citizenship) ?? FUQAROLIK[0]
   // “17-maktab” chiziqchada ikki qatorga bo‘linmasin (U+2011)
-  const tashkilot = yangi(m.place).replace(/(\d)-(?=\p{L})/gu, '$1\u2011')
+  const tashkilot = ((ru && tashkilotRu(m.place)) || yangi(m.place)).replace(/(\d)-(?=\p{L})/gu, '$1\u2011')
   const n = [...tashkilot].length
   const tfs = n <= 90 ? j.tashkilot.fs : n <= 130 ? 16 : 13.5
   const matn = await qatlam(
@@ -144,7 +150,7 @@ async function old(m: Membership, Z = EKRAN, ru?: Ru): Promise<Buffer> {
       <Ism Z={Z} j={j.ota} matn={katta(m.patronymic || '—')} eni={eniIsm} qalin={!surat} kr={ru?.ism?.o} tor={!surat} />
       <Qator Z={Z} j={j.raqam} matn={m.certNo ?? ''} />
       <Qator Z={Z} j={j.tugilgan} matn={nuqtali(m.birthDate)} />
-      <Qator Z={Z} j={j.fuqarolik} matn={katta(fuq.karta)} eni={surat ? 236 : 214} />
+      <Qator Z={Z} j={j.fuqarolik} matn={ru ? ruQiymat(fuq.karta, ru).toLocaleUpperCase('ru') : katta(fuq.karta)} eni={surat ? 236 : 214} />
       <Qator Z={Z} j={j.berilgan} matn={nuqtali(m.certIssuedAt)} ong={!!surat} />
       <Qator Z={Z} j={j.amal} matn={nuqtali(m.certValidUntil)} ong={!!surat} />
       <div
@@ -169,7 +175,7 @@ async function old(m: Membership, Z = EKRAN, ru?: Ru): Promise<Buffer> {
     Z,
   )
   // o‘quvchi va ishlaydigan a’zoda “Boshlang‘ich tashkilot” yozuvi o‘rniga “O‘qish joyi” yoki “Ish joyi” qo‘yiladi
-  const yorliq = m.band === 'ishlaydi' || m.band === 'oquvchi' ? [{ input: shablon(`yorliq-${m.band}`, tur, Z, ru), left: Math.round(J.yorliq[tur].x * Z), top: Math.round(J.yorliq[tur].y * Z) }] : []
+  const yorliq = m.band === 'ishlaydi' || m.band === 'oquvchi' ? [{ input: shablon(`yorliq-${m.band}`, tur, Z, ru), left: Math.round(joyi(ru).yorliq[tur].x * Z), top: Math.round(joyi(ru).yorliq[tur].y * Z) }] : []
   return sharp(shablon(tur, darajasi(m), Z, ru))
     .composite([...yorliq, ...(surat ? [{ input: surat, left: Math.round(j.surat.x * Z), top: Math.round(j.surat.y * Z) }] : []), { input: matn }])
     .png({ compressionLevel: 1 })
@@ -181,12 +187,12 @@ export const tekshiruvHavolasi = (kod: string) => `${SITE}/uz/tekshiruv/${kod}`
 
 /** Yetakchi yoki koordinator guvohnomasining old tomoni */
 async function rahbarOld(m: Officer, Z = EKRAN, ru?: Ru): Promise<Buffer> {
-  const j = J.rahbar
+  const j = joyi(ru).rahbar
   // surat oq hoshiya (5 birlik) ichida turadi
   const jS = { ...j.surat, x: j.surat.x + 5, y: j.surat.y + 5, w: j.surat.w - 10, h: j.surat.h - 10 }
   const surat = await suratOqi(m.photo, jS, Z)
-  const tashkilot = yangi(m.place)
-  const birlik = m.post === 'yetakchi' ? nuqtali(m.appointedAt) : yangi(m.unit ?? '')
+  const tashkilot = ((ru && tashkilotRu(m.place)) || yangi(m.place))
+  const birlik = m.post === 'yetakchi' ? nuqtali(m.appointedAt) : ruQiymat(m.unit ?? '', ru)
   // uzun fakultet nomi maydonning o‘zida ikki qatorga tushadi
   const uzun = [...birlik].length > 20
   const matn = await qatlam(
@@ -226,7 +232,7 @@ export function qrHavola(havola: string, tomon: number): Buffer {
 
 /** Volontyor guvohnomasining old tomoni: QR kod shu yerda, tadbirda skanerlash uchun */
 async function volOld(m: Volunteer, Z = EKRAN, ru?: Ru): Promise<Buffer> {
-  const j = J.vol
+  const j = joyi(ru).vol
   const d = volDarajasi(m)
   const surat = await suratOqi(m.photo, j.surat, Z)
   const matn = await qatlam(
@@ -235,7 +241,7 @@ async function volOld(m: Volunteer, Z = EKRAN, ru?: Ru): Promise<Buffer> {
       <Ism Z={Z} j={j.ism} matn={katta(m.firstName ?? '')} eni={340} kr={ru?.ism?.i} />
       <Ism Z={Z} j={j.ota} matn={katta(m.patronymic || '—')} eni={340} kr={ru?.ism?.o} />
       <Qator Z={Z} j={j.tugilgan} matn={nuqtali(m.birthDate)} />
-      <Qator Z={Z} j={j.yonalish} matn={katta((d === 'lider' && m.team) || m.direction || '')} eni={300} />
+      <Qator Z={Z} j={j.yonalish} matn={ruQiymat((d === 'lider' && m.team) || m.direction || '', ru).toLocaleUpperCase('ru')} eni={300} />
       <Qator Z={Z} j={j.raqam} matn={m.certNo ?? ''} />
       <Qator Z={Z} j={j.berilgan} matn={nuqtali(m.certIssuedAt)} ong />
       <Qator Z={Z} j={j.amal} matn={nuqtali(m.certValidUntil)} ong />
@@ -252,7 +258,7 @@ const oldi = (h: Hujjat, Z = EKRAN) => (h.tur === 'azo' ? old(h.m, Z, h.ru) : h.
 
 /** Orqa tomoni */
 async function orqa({ tur, m, ru }: Hujjat, Z = EKRAN): Promise<Buffer> {
-  const j = tur === 'azo' ? J.orqa : tur === 'volontyor' ? J.volorqa : J.rahbarorqa
+  const j = tur === 'azo' ? joyi(ru).orqa : tur === 'volontyor' ? joyi(ru).volorqa : joyi(ru).rahbarorqa
   const matn = await qatlam(
     <Varaq>
       <Qator Z={Z} j={j.raqam} matn={m.certNo ?? ''} />

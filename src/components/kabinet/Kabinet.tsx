@@ -235,7 +235,7 @@ function Guvohnomalarim({ L, m }: { L: (h: string) => string; m: KabinetMalumot 
                     Batafsil
                   </a>
                 </div>
-                <small>O‘zbekcha-ruscha ko‘rinishi</small>
+                <small>Ruscha-inglizcha ko‘rinishi</small>
                 <div className="kbn-nlar">
                   {[['old.webp', 'Ko‘rish'], ['guvohnoma.pdf', 'Karta PDF'], ['guvohnoma-a4.pdf', 'A4 PDF'], ['stori.jpg', 'Stories']].map(([f, nom], i) => (
                     <a key={f} className="kbn-kich" href={`${asos}/${f}?til=ru${i ? '&yuklash' : `&v=${encodeURIComponent(m.chat.updatedAt)}`}`} {...(i ? { download: true } : { target: '_blank' })}>

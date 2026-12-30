@@ -721,14 +721,14 @@ Kamida bir yil tashabbuskor sifatida faoliyat yuritgan va yoshlarni birlashtirga
 Guvohnomaning amal qilish muddati tugagan. => Срок действия удостоверения истек.
 Guvohnoma bekor qilingan. => Удостоверение аннулировано.
 Guvohnoma O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashining rasmiy sayti (yoshkent.uz) orqali berilgan. Egasining shaxsi shaxsni tasdiqlovchi hujjat bilan solishtiriladi. => Удостоверение выдано через официальный сайт Ташкентского городского Кенгаша Союза молодежи Узбекистана (yoshkent.uz). Личность владельца проверяется по документу, удостоверяющему личность.
-O‘zbekcha-ruscha ko‘rinishi => На узбекском и русском
+Ruscha-inglizcha ko‘rinishi => На русском и английском
 Ko‘rish => Посмотреть
 Ismingizning kirillcha yozilishi => Ваше имя на кириллице
-Guvohnomaning o‘zbekcha-ruscha ko‘rinishida shu yozuv chiqadi. => Так имя будет написано в узбекско-русском удостоверении.
+Guvohnomaning ruscha-inglizcha ko‘rinishida shu yozuv chiqadi. => Так имя будет написано в русско-английском удостоверении.
 Hujjatingizdagi yozuv bilan solishtiring va tasdiqlang. Tasdiqlanmaguncha guvohnomada faqat lotincha ism turadi. => Сверьте с документом и подтвердите. До подтверждения в удостоверении остается только имя латиницей.
 Yozuv to‘g‘ri, tasdiqlayman => Все верно, подтверждаю
 Kirillcha ism guvohnomadagi ismga mos kelmadi. Hujjatingizda boshqacha yozilgan bo‘lsa, Kengashga yozing. => Имя на кириллице не соответствует имени в удостоверении. Если в документе написано иначе, напишите в Кенгаш.
-Saqlandi. Ism guvohnomaning ruscha ko‘rinishiga qo‘shildi. => Сохранено. Имя добавлено в узбекско-русское удостоверение.
+Saqlandi. Ism guvohnomaning ruscha ko‘rinishiga qo‘shildi. => Сохранено. Имя добавлено в русско-английское удостоверение.
 5 ta tadbirdan {0} tasi tasdiqlangan => Подтверждено мероприятий: {0} из 5
 , tadbirlar: => , мероприятий:
 tug‘ilgan sanangiz va => дата рождения и
@@ -753,6 +753,15 @@ Animatsiya va bezaklar o‘chadi, matn qatorlari kengroq, havolalar tagiga chizi
 Otangizning ismini “o‘g‘li” yoki “qizi” bilan yozing, masalan: “Anvar o‘g‘li” yoki “Anvar qizi”. Hujjatingizda “Karimovich” yoki “Karimovna” shaklida bo‘lsa, shunday yozing. => Отчество пишите с “o‘g‘li” или “qizi”, например: “Anvar o‘g‘li” или “Anvar qizi”. Если в документе указано “Karimovich” или “Karimovna”, пишите так.
 PDF, JPG, PNG, Word · 10 MB gacha (ixtiyoriy) => PDF, JPG, PNG, Word · до 10 МБ (необязательно)
 Boshqa fayl tanlash uchun bosing => Нажмите, чтобы выбрать другой файл
+O‘zbekiston / UZB => Узбекистан / UZB
+Fuqaroligi yo‘q / XXA => Без гражданства / XXA
+Intellektual loyihalar => Интеллектуальные проекты
+Besh tashabbus loyihalari => Проекты пяти инициатив
+Harbiy-vatanparvarlik loyihalari => Военно-патриотические проекты
+Tadbirkorlik va innovatsion loyihalar => Предпринимательство и инновации
+“Yoshlar daftari” va metsenatlik dasturlari => “Молодежная тетрадь” и меценатство
+Talaba qizlar => Студентки
+Media => Медиа
 Kabinet va bot tanlangan tilda ishlaydi. => Кабинет и бот работают на выбранном языке.
 Bir yil davomida Ittifoqning kamida 5 ta tadbirida ishtirok etgan a’zolarga beriladi. => Присваивается членам, которые за год приняли участие не менее чем в 5 мероприятиях Союза.
 `

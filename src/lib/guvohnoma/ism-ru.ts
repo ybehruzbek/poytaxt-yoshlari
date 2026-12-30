@@ -1,4 +1,4 @@
-/** Guvohnomaning o‘zbekcha-ruscha ko‘rinishidagi kirillcha ism: tizim taklif qiladi, odam o‘zi tasdiqlaydi. Tasdiqlanmaguncha karta faqat lotincha ism bilan chiqadi */
+/** Guvohnomaning ruscha-inglizcha ko‘rinishidagi kirillcha ism: tizim taklif qiladi, odam o‘zi tasdiqlaydi. Tasdiqlanmaguncha karta faqat lotincha ism bilan chiqadi */
 export type IsmRu = { f: string; i: string; o: string }
 type Egasi = { lastName?: string | null; firstName?: string | null; patronymic?: string | null }
 

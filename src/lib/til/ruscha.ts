@@ -2,6 +2,7 @@ import { LUGAT_BOT } from './lugat-bot'
 import { LUGAT_MENYU } from './lugat-menyu'
 import { LUGAT_SAYT } from './lugat-sayt'
 import { LUGAT_TADBIR } from './lugat-tadbir'
+import { tashkilotRu } from './tashkilot'
 
 /**
  * Ruscha chiqarish: matnlar kod va bazada o‘zbekcha qoladi, chiqish paytida lug‘atdan almashtiriladi (bot — tgchat/api.ts, sahifalar —
@@ -45,7 +46,7 @@ function qator(s: string): string | null {
     if (!r) continue
     const q: Record<string, string> = {}
     x.tartib.forEach((k, i) => (q[k] = r[i + 1]))
-    return x.ru.replace(/\{(\d)(?:#([^}]*))?\}/g, (_, k: string, so: string | undefined) => (so ? shakl(Number(q[k]), so.split('|')) : (ruscha(q[k] ?? '') ?? q[k] ?? '')))
+    return x.ru.replace(/\{(\d)(?:#([^}]*))?\}/g, (_, k: string, so: string | undefined) => (so ? shakl(Number(q[k]), so.split('|')) : (ruscha(q[k] ?? '') ?? tashkilotRu(q[k] ?? '') ?? q[k] ?? '')))
   }
   return null
 }
@@ -65,3 +66,5 @@ export function ruscha(matn: string): string | null {
   }
   return r === null ? null : `${bosh}${r}${oxir}`
 }
+
+export { tashkilotRu }

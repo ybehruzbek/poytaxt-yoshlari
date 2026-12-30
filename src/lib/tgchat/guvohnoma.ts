@@ -17,7 +17,7 @@ import { bosqichXabari } from './bosqich'
 import { storiBelgisi, storiIzohi, TARMOQ_XABARI, tarmoqTugmalari } from './stori'
 import { db, faylYubor, matnYubor, type Tugma } from './yozish'
 
-/** Botni ruscha ishlatadigan odamga guvohnomaning o‘zbekcha-ruscha ko‘rinishi boradi */
+/** Botni ruscha ishlatadigan odamga guvohnomaning ruscha-inglizcha ko‘rinishi boradi */
 const tilida = async (h: Hujjat): Promise<Hujjat> => (h.m.tgChat && typeof h.m.tgChat === 'object' && h.m.tgChat.til === 'ru' ? ruscha(h) : h)
 
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
@@ -134,7 +134,7 @@ export async function guvohnomaOchir(chatId: number, raqam: string, sabab: 'beko
     const payload = await db()
     const chat = await payload.findByID({ collection: 'tg-chats', id: chatId, depth: 0, overrideAccess: true })
     const nomlar = [`guvohnoma-${raqam}.jpg`, `guvohnoma-${raqam}.pdf`, `guvohnoma-${raqam}-A4.pdf`, `stories-${raqam}.jpg`, `guvohnoma-${raqam}-RU.jpg`, `guvohnoma-${raqam}-RU.pdf`, `guvohnoma-${raqam}-RU-A4.pdf`]
-    const r = await payload.find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chatId } }, { dir: { equals: 'out' } }, { fileName: { in: nomlar } }] }, limit: 100, depth: 0, pagination: false, overrideAccess: true })
+    const r = await payload.find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chatId } }, { dir: { equals: 'out' } }, { fileName: { in: nomlar } }] }, limit: 0, depth: 0, pagination: false, overrideAccess: true })
     for (const x of r.docs) {
       const mid = Number(x.key?.split(':').at(-1))
       if (!mid) continue

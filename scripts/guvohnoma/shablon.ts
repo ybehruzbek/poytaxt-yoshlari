@@ -24,28 +24,43 @@ import sharp from 'sharp'
 import { toYangiAlifbo } from '../../src/lib/alifbo'
 
 const ILDIZ = path.resolve(import.meta.dirname, '../..')
-/** TIL=ru: inglizcha yozuvlar o‘rniga ruscha (o‘zbekcha-ruscha guvohnoma). Joylashuv bir xil, joy.json o‘zgarmaydi. Saytdagi namunalar: public/img/guvohnoma/ru (FAQAT=namuna) */
+/** TIL=ru: o‘zbekcha yozuvlar o‘rniga ruscha (ruscha-inglizcha guvohnoma). Matn uzunligi boshqa, shuning uchun joylashuvi ham o‘ziniki: shablon/ru/joy.json. Saytdagi namunalar: public/img/guvohnoma/ru (FAQAT=namuna) */
 const RU = process.env.TIL === 'ru'
 const RUSCHA: Record<string, string> = {
-  Surname: 'Фамилия', 'Given name': 'Имя', Patronymic: 'Отчество', 'Card No.': '№ карты', 'Date of birth': 'Дата рождения', Citizenship: 'Гражданство', 'Date of issue': 'Дата выдачи', 'Date of expiry': 'Срок действия',
-  'Primary organisation': 'Первичная организация', 'Place of study': 'Место учебы', 'Place of work': 'Место работы', Phone: 'Телефон', 'Confirmed hours': 'Подтвержденные часы',
-  'Uzbekistan Youth Union': 'Союз молодежи Узбекистана', 'Uzbekistan Youth Union, Tashkent City Council': 'Союз молодежи Узбекистана, Ташкентский городской Кенгаш',
-  'Membership card': 'Карта члена', 'Volunteer card': 'Карта волонтера', 'Youth leader card': 'Удостоверение лидера молодежи', 'Coordinator card': 'Удостоверение координатора',
-  MEMBER: 'ЧЛЕН СОЮЗА', 'ACTIVE MEMBER': 'АКТИВИСТ', INITIATOR: 'ИНИЦИАТОР', 'LEADING MEMBER': 'ПЕРЕДОВИК', VOLUNTEER: 'ВОЛОНТЕР', 'TEAM LEADER': 'ЛИДЕР ВОЛОНТЕРОВ', 'HEAD VOLUNTEER': 'ГЛАВНЫЙ ВОЛОНТЕР',
-  'Youth Leader': 'Лидер молодежи', 'Faculty Coordinator': 'Координатор факультета', 'Direction Coordinator': 'Координатор направления', 'Faculty Direction Coordinator': 'Координатор направления факультета', 'Faculty Direction': 'Направление факультета', 'Regional Coordinator': 'Региональный координатор',
-  'Elected on': 'Дата избрания', Faculty: 'Факультет', Direction: 'Направление', 'Regional group': 'Региональная группа', Area: 'Направление', Team: 'Команда',
-  'The holder is a member of the Uzbekistan Youth Union.': 'Владелец является членом Союза молодежи Узбекистана.', 'The holder is an active member of the Uzbekistan Youth Union.': 'Владелец является активистом Союза молодежи Узбекистана.',
-  'The holder is an initiator member of the Uzbekistan Youth Union.': 'Владелец является инициатором Союза молодежи Узбекистана.', 'The holder is a leading member of the Uzbekistan Youth Union.': 'Владелец является передовиком Союза молодежи Узбекистана.',
-  'The holder is the youth leader of the primary organisation.': 'Владелец является лидером молодежи первичной организации.', 'The holder is a faculty coordinator of the primary organisation.': 'Владелец является координатором факультета первичной организации.',
-  'The holder is a direction coordinator of the primary organisation.': 'Владелец является координатором направления первичной организации.', 'The holder is a direction coordinator of the faculty youth council.': 'Владелец является координатором направления молодежного кенгаша факультета.',
-  'The holder is a volunteer of the Council.': 'Владелец является волонтером Кенгаша.', 'The holder is a volunteer team leader of the Council.': 'Владелец является лидером волонтеров Кенгаша.', 'The holder is a head volunteer of the Council.': 'Владелец является главным волонтером Кенгаша.',
-  'The holder coordinates a regional group of universities.': 'Владелец координирует региональную группу вузов.',
-  'Not an identity document. Not transferable.': 'Не заменяет документ, удостоверяющий личность, и не передается другому лицу.', 'Scan the QR code to verify this card.': 'Подлинность проверяется по QR-коду.',
-  'Scan the QR code on the front to verify the card and hours.': 'Подлинность и часы проверяются по QR-коду на лицевой стороне.',
-  'If found, return to: 4 Universitet Street, Olmazor District, Tashkent.': 'Найденное удостоверение просим вернуть: г. Ташкент, Алмазарский район, ул. Университетская, 4.',
-  'Void when the holder’s term ends or they leave the post.': 'Теряет силу по окончании полномочий или при освобождении от должности.',
+  Familiyasi: 'Фамилия', Ismi: 'Имя', 'Otasining ismi': 'Отчество', 'Guvohnoma raqami': 'Номер', 'Tug‘ilgan sanasi': 'Дата рождения', Fuqaroligi: 'Гражданство', 'Berilgan sana': 'Дата выдачи', 'Amal qilish muddati': 'Срок действия',
+  'Boshlang‘ich tashkilot': 'Первичная организация', 'O‘qish joyi': 'Место учебы', 'Ish joyi': 'Место работы', Telefon: 'Телефон', 'Tasdiqlangan soatlari': 'Подтвержденные часы',
+  'A’zolik guvohnomasi': 'Удостоверение члена', 'Volontyor guvohnomasi': 'Удостоверение волонтера', 'Yoshlar yetakchisi guvohnomasi': 'Удостоверение лидера молодежи', 'Koordinator guvohnomasi': 'Удостоверение координатора',
+  'O‘zbekiston yoshlar ittifoqi': 'Союз молодежи Узбекистана', 'Toshkent shahar hududiy Kengashi': 'Ташкентский городской Кенгаш',
+  'A’ZO': 'ЧЛЕН', FAOL: 'АКТИВИСТ', TASHABBUSKOR: 'ИНИЦИАТОР', PESHQADAM: 'ПЕРЕДОВИК', VOLONTYOR: 'ВОЛОНТЕР', 'LIDER VOLONTYOR': 'ЛИДЕР ВОЛОНТЕРОВ', 'BOSH VOLONTYOR': 'ГЛАВНЫЙ ВОЛОНТЕР', YETAKCHI: 'ЛИДЕР', KOORDINATOR: 'КООРДИНАТОР',
+  'Yoshlar yetakchisi': 'Лидер молодежи', 'Fakultet koordinatori': 'Координатор факультета', 'Yo‘nalish koordinatori': 'Координатор направления', 'Fakultet yo‘nalish koordinatori': 'Координатор направления факультета', 'Hududiy koordinator': 'Региональный координатор',
+  'Saylangan sana': 'Дата избрания', Fakulteti: 'Факультет', 'Yo‘nalishi': 'Направление', 'Yo‘nalishi va fakulteti': 'Направление, факультет', 'Hududiy guruhi': 'Региональная группа', Jamoasi: 'Команда',
+  'Guvohnoma egasi O‘zbekiston yoshlar ittifoqining a’zosi hisoblanadi.': 'Владелец является членом Союза молодежи Узбекистана.', 'Guvohnoma egasi O‘zbekiston yoshlar ittifoqining faol a’zosi hisoblanadi.': 'Владелец является активистом Союза молодежи Узбекистана.',
+  'Guvohnoma egasi O‘zbekiston yoshlar ittifoqining tashabbuskor a’zosi hisoblanadi.': 'Владелец является инициатором Союза молодежи Узбекистана.', 'Guvohnoma egasi O‘zbekiston yoshlar ittifoqining peshqadam a’zosi hisoblanadi.': 'Владелец является передовиком Союза молодежи Узбекистана.',
+  'Guvohnoma egasi boshlang‘ich tashkilotning yoshlar yetakchisi hisoblanadi.': 'Владелец является лидером молодежи первичной организации.', 'Guvohnoma egasi boshlang‘ich tashkilotning fakultet koordinatori hisoblanadi.': 'Владелец является координатором факультета первичной организации.',
+  'Guvohnoma egasi boshlang‘ich tashkilotning yo‘nalish koordinatori hisoblanadi.': 'Владелец является координатором направления первичной организации.', 'Guvohnoma egasi fakultet yoshlar kengashining yo‘nalish koordinatori hisoblanadi.': 'Владелец является координатором направления молодежного кенгаша факультета.',
+  'Guvohnoma egasi oliy ta’lim tashkilotlari hududiy guruhining koordinatori hisoblanadi.': 'Владелец координирует региональную группу вузов.',
+  'Guvohnoma egasi Kengashning volontyori hisoblanadi.': 'Владелец является волонтером Кенгаша.', 'Guvohnoma egasi Kengashning lider volontyori hisoblanadi.': 'Владелец является лидером волонтеров Кенгаша.', 'Guvohnoma egasi Kengashning bosh volontyori hisoblanadi.': 'Владелец является главным волонтером Кенгаша.',
+  'Guvohnoma shaxsni tasdiqlovchi hujjat o‘rnini bosmaydi va boshqa shaxsga berilmaydi.': 'Не заменяет документ, удостоверяющий личность, и не передается другому лицу.', 'Haqiqiyligi QR kod orqali tekshiriladi.': 'Подлинность проверяется по QR-коду.',
+  'Haqiqiyligi va tasdiqlangan volontyorlik soatlari old tomondagi QR kod orqali tekshiriladi.': 'Подлинность и часы волонтерства проверяются по QR-коду на лицевой стороне.',
+  'Topib olingan guvohnomani quyidagi manzilga topshirish so‘raladi: Toshkent shahri, Olmazor tumani, Universitet ko‘chasi, 4-uy.': 'Найденное удостоверение просим вернуть по адресу: г.\u00a0Ташкент, Алмазарский район, ул. Университетская, 4.',
+  'Vakolat muddati tugaganda yoki lavozimdan ozod etilganda guvohnoma o‘z kuchini yo‘qotadi.': 'Теряет силу по окончании срока полномочий или при освобождении от должности.',
+  // faqat namunadagi qiymatlar
+  Abdurahmonov: 'Абдурахмонов', Muhammadali: 'Мухаммадали', 'Abdulaziz o‘g‘li': 'Абдулазиз угли', 'O‘zbekiston / UZB': 'Узбекистан / UZB', 'Dasturiy injiniring': 'Информатика', 'Volontyorlik va xayriya': 'Волонтерство', 'Talaba qizlar': 'Студентки', '1-guruh': 'Группа 1', Ekologiya: 'Экология', 'Ekologiya, 1-jamoa': 'Экология, команда 1', NAMUNA: 'ОБРАЗЕЦ',
+}
+const QOLADI = /^(Muhammad al-Xorazmiy|[\d\s.+/-]+$|V-0000)/
+/** Bitta yozuvning ruschasi. “Familiyasi / ” kabi bo‘laklar va chetdagi takrorlangan so‘zlar ham shu yerda */
+function ruschasi(t: string): string {
+  const s = t.replace(/\s+/g, ' ').trim()
+  if (!s || s === '/' || QOLADI.test(s)) return t
+  const yorliq = s.replace(/ ?\/$/, '')
+  if (RUSCHA[yorliq]) return t.replace(t.trim(), `${RUSCHA[yorliq]}${yorliq === s ? '' : ' /'}`)
+  const soz = Object.keys(RUSCHA).find((k) => k === k.toUpperCase() && s.split(k).join('').trim() === '')
+  if (soz) return t.split(soz).join(RUSCHA[soz])
+  yetishmaydi.add(s)
+  return t
 }
 const yetishmaydi = new Set<string>()
+const sigmadi = new Set<string>()
 const CHIQ = path.join(ILDIZ, 'src/lib/guvohnoma/shablon', RU ? 'ru' : '')
 const NAMUNA = path.join(ILDIZ, 'public/img/guvohnoma', RU ? 'ru' : '')
 
@@ -139,7 +154,7 @@ function kartaFoni(d: Daraja, yon: boolean) {
 }
 
 /* ---------- matnlar ---------- */
-const LOGO = `<img class="logo" src="data:image/png;base64,${fs.readFileSync(path.join(ILDIZ, 'public/img/ittifoq-logo-uz.png')).toString('base64')}">`
+const LOGO = `<img class="logo" src="data:image/png;base64,${fs.readFileSync(path.join(ILDIZ, 'public/img/ittifoq-logo-uz.png'.replace('-uz', RU ? '-ru' : '-uz'))).toString('base64')}">`
 const f = (uz: string, en: string, qiymat: string, v: string, c = '') =>
   `<div class="f ${c}"><small>${uz} / <span lang="en">${en}</span></small><b data-v="${v}">${qiymat}</b></div>`
 
@@ -269,20 +284,53 @@ async function main() {
       ;(window as unknown as { __n: Text[] }).__n = n
       return n.map((x) => x.data)
     })
-    await p.evaluate((v) => (window as unknown as { __n: Text[] }).__n.forEach((n, i) => (n.data = v[i])), matnlar.map(toYangiAlifbo))
+    await p.evaluate((v) => (window as unknown as { __n: Text[] }).__n.forEach((n, i) => (n.data = v[i])), matnlar.map(RU ? ruschasi : toYangiAlifbo))
     if (RU) {
-      const qoldi = await p.evaluate((ru) => {
-        const w = document.createTreeWalker(document.getElementById('x')!, NodeFilter.SHOW_TEXT)
-        const yoq: string[] = []
-        while (w.nextNode()) {
-          const n = w.currentNode as Text
-          const t = n.data.replace(/\s+/g, ' ').trim()
-          if (ru[t]) n.data = n.data.replace(n.data.trim(), ru[t])
-          else if (t && n.parentElement!.closest('[lang=en]')) yoq.push(t)
+      // ruscha matn uzunroq: joyiga sig‘maganining harfi kichraytiriladi, hech narsa kartadan yoki qo‘shni yozuvdan oshmaydi
+      await p.evaluate(() => document.fonts.ready.then(() => null))
+      await p.evaluate('globalThis.__name = (f) => f') // esbuild qo‘shadigan yordamchi sahifada yo‘q
+      const oshdi = await p.evaluate(() => {
+        const x = document.getElementById('x')!
+        const K = x.getBoundingClientRect()
+        const eni = (e: Element) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect() }
+        const sig = (e: HTMLElement, joy: () => boolean) => { let f = parseFloat(getComputedStyle(e).fontSize); const eng = f * 0.62; while (!joy() && f > eng) e.style.fontSize = `${(f -= 0.25)}px` }
+        x.querySelectorAll<HTMLElement>('.sb p, .sb h1').forEach((e) => sig(e, () => eni(e).width <= e.parentElement!.getBoundingClientRect().width - 44))
+// lavozim nomi va inglizchasi bitta chiziqda: avval inglizchasi 11 pikselgacha, keyin nomning o‘zi kichrayadi
+        x.querySelectorAll<HTMLElement>('.lv').forEach((e) => {
+          const [b, q] = [e.querySelector<HTMLElement>('b')!, e.querySelector<HTMLElement>('span')!]
+          const sigdi = () => eni(b).width + eni(q).width + 18 <= e.getBoundingClientRect().width
+          for (const [t, eng] of [[q, 11], [b, 17], [q, 8.5]] as const) for (let f = parseFloat(getComputedStyle(t).fontSize); !sigdi() && f > eng; ) t.style.fontSize = `${(f -= 0.25)}px`
+        })
+        // ruscha logotip kengroq: sarlavhaga tegmasin
+        x.querySelectorAll<HTMLElement>('.logo').forEach((e) => {
+          const g = e.getBoundingClientRect()
+          const eng = x.querySelector('.sb,.bosh') ? 226 : 232
+          if (g.width > eng) { e.style.width = `${eng}px`; e.style.height = 'auto'; e.style.marginTop = `${(g.height * (1 - eng / g.width)) / 2}px` }
+        })
+        x.querySelectorAll<HTMLElement>('.tash small').forEach((e) => sig(e, () => eni(e).right <= K.right - 74 && eni(e).width <= 304))
+        // o‘ngdagi tasma: daraja nomi inglizchasiga tegmasin
+        const st = [...x.querySelectorAll<SVGTextElement>('svg text')].filter((e) => e.getBoundingClientRect().left > K.left + 780)
+        for (const a of st) for (const c of st) {
+          const [fa, fc] = [a, c].map((e) => parseFloat(getComputedStyle(e).fontSize))
+          if (fa <= fc) continue
+          let f = fa
+          const teg = () => { const [p, q] = [a.getBoundingClientRect(), c.getBoundingClientRect()]; return p.top < q.bottom + 10 && q.top < p.bottom + 10 }
+          while (teg() && f > 13) { f -= 0.5; a.setAttribute('font-size', String(f)); a.style.fontSize = `${f}px` }
         }
-        return yoq
-      }, RUSCHA)
-      qoldi.forEach((t) => yetishmaydi.add(t))
+        x.querySelectorAll<HTMLElement>('.bosh h1, .bosh p, .om h2, .om h4, .om h3').forEach((e) => sig(e, () => eni(e).right <= K.right - 84 || (!!e.closest('.om') && eni(e).right <= K.right - 34)))
+        x.querySelectorAll<HTMLElement>('.us span').forEach((e) => sig(e, () => eni(e).left >= eni(e.parentElement!.querySelector('b')!).right + 14))
+        x.querySelectorAll<HTMLElement>('.f small').forEach((e) => sig(e, () => { const s = x.querySelector('.surat')?.getBoundingClientRect(); const r = eni(e); return !s || r.right < s.left - 6 || r.left >= s.right || r.top >= s.bottom || r.bottom <= s.top }))
+        // orqa tomondagi gaplar pastki naqshga tushib ketmasin
+        const om = x.querySelector<HTMLElement>('.om')
+        if (om) for (let k = 0; k < 16 && [...om.querySelectorAll('p')].some((e) => eni(e).bottom > K.bottom - 104); k++) om.querySelectorAll<HTMLElement>('p').forEach((e) => { const c = getComputedStyle(e); e.style.fontSize = `${parseFloat(c.fontSize) - 0.25}px`; e.style.lineHeight = `${parseFloat(c.lineHeight) - 0.35}px` })
+        // tekshiruv: karta chetidan chiqqan yoki ustma-ust tushgan yozuvlar
+        const l = [...x.querySelectorAll<HTMLElement>('h1,h2,h3,h4,p,small,b,.lv span,.us span')].filter((e) => e.textContent!.trim() && !e.closest('svg'))
+        const y: string[] = []
+        for (const e of l) { const r = eni(e); if (r.left < K.left + 8 || r.right > K.right - 8 || r.bottom > K.bottom - 40) y.push(`chet: ${e.textContent!.trim().slice(0, 50)}`) }
+        for (const a of l) for (const b of l) { if (a === b || a.contains(b) || b.contains(a)) continue; const [p, q] = [eni(a), eni(b)]; if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 4 && q.top < p.bottom - 4 && a.compareDocumentPosition(b) & 4) y.push(`ustma-ust: ${a.textContent!.trim().slice(0, 30)} / ${b.textContent!.trim().slice(0, 30)}`) }
+        return y
+      })
+      if (!cls.includes('plakat')) oshdi.forEach((t) => sigmadi.add(`${cls}: ${t}`))
     }
     await p.evaluate(() => document.fonts.ready.then(() => null))
   }
@@ -332,9 +380,9 @@ async function main() {
       }
   }
   if (process.env.FAQAT === 'yorliq') {
-    Object.assign(joy, JSON.parse(fs.readFileSync(path.join(ILDIZ, 'src/lib/guvohnoma/shablon/joy.json'), 'utf8')))
+    Object.assign(joy, JSON.parse(fs.readFileSync(path.join(CHIQ, 'joy.json'), 'utf8')))
     await yorliqlar()
-    if (!RU) fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+    fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
     await b.close()
     return
   }
@@ -350,9 +398,9 @@ async function main() {
     }
   }
   if (process.env.FAQAT === 'volontyor') {
-    Object.assign(joy, JSON.parse(fs.readFileSync(path.join(ILDIZ, 'src/lib/guvohnoma/shablon/joy.json'), 'utf8')))
+    Object.assign(joy, JSON.parse(fs.readFileSync(path.join(CHIQ, 'joy.json'), 'utf8')))
     await volontyorlar()
-    if (!RU) fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+    fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
     await b.close()
     return
   }
@@ -388,8 +436,8 @@ async function main() {
   await rahbarlar(LAVOZIM)
   await volontyorlar()
   if (process.env.FAQAT !== 'namuna') await yorliqlar()
-  if (RU) console.log('tarjimasi yo‘q:', [...yetishmaydi])
-  if (!RU && process.env.FAQAT !== 'namuna') fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+  if (RU) console.log('tarjimasi yo‘q:', [...yetishmaydi], 'sig‘magan:', [...sigmadi])
+  if (process.env.FAQAT !== 'namuna') fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
   await b.close()
 }
 

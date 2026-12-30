@@ -50,6 +50,8 @@ export function tilQoy(til: Til) {
 }
 /** Hozirgi o‘girish: joriy alifboda qolsa — null. Ruscha lug‘at faqat kerak bo‘lganda yuklanadi */
 let ogir: ((s: string) => string) | null = null
+/** Tashkilot nomlari. Tanlash ro‘yxatlarida o‘zbekcha qoladi: odam u yerda nomni o‘zbekcha yozib qidiradi */
+let joyRu: ((s: string) => string | null) | null = null
 
 /** Ruscha sahifada namuna rasmlari ham ruschasiga almashadi: <img data-ru-src> */
 const rasmAsl = new Map<HTMLImageElement, [string, string]>()
@@ -85,7 +87,7 @@ function convText(node: Text) {
   // React matnni yangilagan bo'lsa — yangi asl matn
   if (prev && cur === prev.yangi) return
   // tor joyda (telefon menyusi) ruschasi qisqaroq yoziladi: data-ru
-  const yangi = (document.documentElement.lang === 'ru' && node.parentElement?.dataset.ru) || ogir!(cur)
+  const yangi = (document.documentElement.lang === 'ru' && node.parentElement?.dataset.ru) || (joyRu && !node.parentElement?.closest('[role=listbox],select') && joyRu(cur)) || ogir!(cur)
   if (yangi === cur) return
   // qiymati yozilmagan variantda qiymat — matnning o‘zi: shaklda joriy alifbodagisi yuborilaveradi
   const p = node.parentElement
@@ -153,6 +155,7 @@ export function Alifbo() {
       restore()
       rasmlar(document, false)
       ogir = null
+      joyRu = null
     }
     const on = () => {
       // <head> — sahifa sarlavhasi (brauzer varag'i) ham; boshqa sahifaga o'tilganda Next.js uni yangilaydi
@@ -182,6 +185,7 @@ export function Alifbo() {
       if (abc === 'yangi') html.setAttribute('data-alifbo', 'yangi')
       else html.removeAttribute('data-alifbo')
       const uz = abc === 'yangi' ? toYangiAlifbo : (s: string) => s
+      joyRu = lugat?.tashkilotRu ?? null
       ogir = lugat ? (s) => lugat.ruscha(s) ?? uz(s) : abc === 'yangi' ? toYangiAlifbo : null
       if (ogir) on()
       if (lugat) rasmlar(document, true)

@@ -7,7 +7,7 @@ import { ismRuSaqla } from '@/app/(frontend)/actions/ism-ru'
 import type { IsmRu as Ism } from '@/lib/guvohnoma/ism-ru'
 import { NET_ERR, safeCall } from '@/lib/net'
 
-/** Guvohnomaning o‘zbekcha-ruscha ko‘rinishi uchun ism: tizim yozib beradi, odam tekshirib tasdiqlaydi */
+/** Guvohnomaning ruscha-inglizcha ko‘rinishi uchun ism: tizim yozib beradi, odam tekshirib tasdiqlaydi */
 export function IsmRu({ ism, bor }: { ism: Ism; bor: boolean }) {
   const router = useRouter()
   const [r, setR] = useState<{ ok: boolean; message: string } | null>(null)
@@ -28,7 +28,7 @@ export function IsmRu({ ism, bor }: { ism: Ism; bor: boolean }) {
       }}
     >
       <h3>Ismingizning kirillcha yozilishi</h3>
-      <p>{bor ? 'Guvohnomaning o‘zbekcha-ruscha ko‘rinishida shu yozuv chiqadi.' : 'Hujjatingizdagi yozuv bilan solishtiring va tasdiqlang. Tasdiqlanmaguncha guvohnomada faqat lotincha ism turadi.'}</p>
+      <p>{bor ? 'Guvohnomaning ruscha-inglizcha ko‘rinishida shu yozuv chiqadi.' : 'Hujjatingizdagi yozuv bilan solishtiring va tasdiqlang. Tasdiqlanmaguncha guvohnomada faqat lotincha ism turadi.'}</p>
       {([['f', 'Familiyasi', ism.f], ['i', 'Ismi', ism.i], ['o', 'Otasining ismi', ism.o]] as const).map(([n, t, v]) => (
         <label key={n} className="az-field">
           <span>{t}</span>
