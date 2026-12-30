@@ -56,7 +56,7 @@ export function ottTop(nom: string, royxat: string[]): string | null {
 }
 
 /** Hamma OTT nomida uchraydigan so‘zlar: o‘xshashlikni bildirmaydi */
-const UMUMIY = /^(universitet\w*|university|institut\w*|institute|akademiya\w*|academy|davlat|state|nomidagi|named|filial\w*|branch|shahridagi|shahri|shahar|city|toshkent|tashkent|ozbekiston\w*|uzbekistan|respublikasi|republic|milliy|national|xalqaro|halqaro|international|huzuridagi|vazirligi|fakulteti?|oliy|talim|south|north|korea|koreya|russia|rossiya)$/
+const UMUMIY = /^(universitet\w*|university|institut\w*|institute|akademiya\w*|academy|davlat|state|nomidagi|named|filial\w*|branch|shahridagi|shahri|shahar|city|toshkent|tashkent|ozbekiston\w*|uzbekistan|respublikasi|republic|milliy|national|xalqaro|halqaro|international|huzuridagi|vazirligi|fakulteti?|oliy|oliygoh\w*|talim|south|north|korea|koreya|russia|rossiya)$/
 /** Bitta harf farqi (yetishmagan, ortiqcha yoki almashgan): “iqtisodiot” va “iqtisodiyot” */
 function birHarf(a: string, b: string): boolean {
   if (Math.abs(a.length - b.length) > 1) return false
@@ -85,7 +85,7 @@ export function oxshashOttlar(nom: string, royxat: string[]): string[] {
       // shahri ham mos kelsa, oldinroq turadi
       return { x, soni: mos.length, n: mos.reduce((a, w) => a + ogirlik.get(w)!, 0) + (l.some((z) => UMUMIY.test(z) && z.length > 6 && hamma.includes(z)) ? 0.001 : 0) }
     })
-    .filter((y) => y.n > 0.12 || (y.soni > 1 && y.soni === s.length))
+    .filter((y) => y.n > 0.12 || (y.soni > 1 && y.soni * 2 > s.length))
     .sort((a, b) => b.soni - a.soni || b.n - a.n || a.x.length - b.x.length)
   // eng yaxshisidan ancha kam mos kelganlari chalg‘itmasin
   return l.filter((y) => y.soni === l[0].soni).slice(0, 3).map((y) => y.x)
