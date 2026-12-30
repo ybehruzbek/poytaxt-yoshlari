@@ -23,7 +23,7 @@ export function VolontyorToldirish({ token, jins }: { token: string; jins: Jins 
         e.preventDefault()
         const fd = new FormData(e.currentTarget)
         start(async () => {
-          const r = await safeCall(() => volontyorToldir(token, fd), { ok: false, message: NET_ERR })
+          const r = await safeCall(() => volontyorToldir(token, fd), { ok: false, message: NET_ERR }, fd)
           if (r.ok) window.location.reload()
           else setXato(r.message)
         })

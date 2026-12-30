@@ -6,8 +6,33 @@ export const NET_ERR = 'Aloqa uzildi. Kiritilgan ma’lumotlar saqlangan, iltimo
 
 export const ESKI_OYNA = 'Sayt shu orada yangilandi. Yozganlaringizni nusxalab oling, sahifani yangilang va qaytadan yuboring.'
 
-export async function safeCall<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
+const MB = 1024 * 1024
+export const HAJM_XATO = 'Fayllarning umumiy hajmi 10 MB dan oshmasin. Kichikroq fayl tanlang yoki ularni kamaytiring.'
+
+/**
+ * Yuborishdan oldin: 3 MB dan katta suratlar brauzerning o‘zida kichraytiriladi. Fayllar jami 10 MB dan oshsa — false:
+ * server bunday so‘rovni oxirigacha o‘qimaydi (next.config.ts, proxyClientMaxBodySize) va sababi noma’lum xato chiqardi.
+ */
+async function hajmMosla(fd: FormData) {
+  let jami = 0
+  for (const nom of new Set(fd.keys())) {
+    const l = fd.getAll(nom)
+    if (!l.some((x) => x instanceof File && x.size > 0)) continue
+    fd.delete(nom)
+    for (const x of l) {
+      const katta = x instanceof File && x.size > 3 * MB && x.type.startsWith('image/')
+      const y = katta ? await (await import('@/lib/boshqaruv/siqish')).siqish(x).catch(() => x) : x
+      if (y instanceof File) jami += y.size
+      fd.append(nom, y)
+    }
+  }
+  return jami <= 10 * MB
+}
+
+/** `fd` berilsa, undagi fayllar hajmi avval chegaraga moslanadi */
+export async function safeCall<T>(fn: () => Promise<T>, fallback: T, fd?: FormData): Promise<T> {
   try {
+    if (fd && !(await hajmMosla(fd))) return { ...fallback, message: HAJM_XATO }
     return await fn()
   } catch (err) {
     const matn = err instanceof Error ? err.message : String(err)

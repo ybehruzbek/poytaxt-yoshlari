@@ -14,9 +14,9 @@ function useAmal() {
   const router = useRouter()
   const [x, setX] = useState<X | null>(null)
   const [pending, start] = useTransition()
-  const bajar = (f: () => Promise<X>, keyin?: () => void) =>
+  const bajar = (f: () => Promise<X>, keyin?: () => void, fd?: FormData) =>
     start(async () => {
-      const r = await safeCall(f, { ok: false, message: NET_ERR } as X)
+      const r = await safeCall(f, { ok: false, message: NET_ERR } as X, fd)
       setX(r)
       if (!r.ok) return
       keyin?.()
@@ -160,7 +160,7 @@ export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k:
         </div>
       )}
       {o === 'tahrir' && (
-        <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => koordinatorSaqla(k.id, fd), () => setO('')))}>
+        <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => koordinatorSaqla(k.id, fd), () => setO(''), fd))}>
           <M t="Kursi">
             <select name="kurs" defaultValue={k.kurs}>
               <option value="">Ko‘rsatilmagan</option>

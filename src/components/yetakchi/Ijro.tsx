@@ -28,7 +28,7 @@ export function IjroAmal({ id, holat, telegram }: { id: number; holat: 'yetakchi
     fd.set('id', String(id))
     fd.set('amal', o)
     start(async () => {
-      const r = await safeCall(() => ijroAmal(fd), { ok: false, message: NET_ERR })
+      const r = await safeCall(() => ijroAmal(fd), { ok: false, message: NET_ERR }, fd)
       setX(r)
       if (r.ok) (setO(''), setFayl(''))
       router.refresh()

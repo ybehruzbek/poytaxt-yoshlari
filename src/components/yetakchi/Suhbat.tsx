@@ -34,7 +34,7 @@ export function Suhbat({ suhbat, azo, l, asos, yopiq }: P) {
     else fd.set('azo', String(azo))
     start(async () => {
       setXato('')
-      const r = await safeCall(() => xabarYoz(fd), { ok: false, message: NET_ERR } as Awaited<ReturnType<typeof xabarYoz>>)
+      const r = await safeCall(() => xabarYoz(fd), { ok: false, message: NET_ERR } as Awaited<ReturnType<typeof xabarYoz>>, fd)
       if (!r.ok) setXato(r.message)
       if (!r.ok && !r.id) return
       f.reset()

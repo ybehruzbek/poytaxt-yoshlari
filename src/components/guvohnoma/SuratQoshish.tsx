@@ -29,7 +29,7 @@ export function SuratQoshish({ token, bor, kabinet }: { token: string; bor: bool
         e.preventDefault()
         const fd = new FormData(e.currentTarget)
         start(async () => {
-          const r = await safeCall(() => suratQoshish(token, fd), { ok: false, message: NET_ERR })
+          const r = await safeCall(() => suratQoshish(token, fd), { ok: false, message: NET_ERR }, fd)
           if ('tasdiq' in r) setTasdiq(true) // kabinetga kirganiga 10 daqiqadan oshgan
           if (r.ok) window.location.reload()
           else setXato(r.message)

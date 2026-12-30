@@ -55,9 +55,9 @@ export function Yutuqlar({ l, yil, oy }: { l: Y[]; yil: number; oy: string }) {
   const [xabar, setXabar] = useState<{ ok: boolean; message: string } | null>(null)
   const [sora, setSora] = useState<number | null>(null)
   const [pending, start] = useTransition()
-  const bajar = (f: () => Promise<{ ok: boolean; message: string }>, keyin?: () => void) =>
+  const bajar = (f: () => Promise<{ ok: boolean; message: string }>, keyin?: () => void, fd?: FormData) =>
     start(async () => {
-      const r = await safeCall(f, { ok: false, message: NET_ERR })
+      const r = await safeCall(f, { ok: false, message: NET_ERR }, fd)
       setXabar(r)
       if (!r.ok) return
       keyin?.()
@@ -96,7 +96,7 @@ export function Yutuqlar({ l, yil, oy }: { l: Y[]; yil: number; oy: string }) {
             const fd = new FormData(e.currentTarget)
             const f = fd.get('file')
             if (f instanceof File && f.size > FAYL_MAX) return setXabar({ ok: false, message: 'Fayl hajmi 10 MB dan oshmasin.' })
-            bajar(() => yutuqQosh(fd), () => { setOchiq(false); setFayl('') })
+            bajar(() => yutuqQosh(fd), () => { setOchiq(false); setFayl('') }, fd)
           }}
         >
           <h3>Yangi ma’lumot</h3>

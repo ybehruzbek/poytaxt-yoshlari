@@ -32,7 +32,7 @@ export async function bosqichAriza(token: string, fd: FormData): Promise<R> {
   const files = fd.getAll('files').filter((f): f is File => f instanceof File && f.size > 0)
   if (text.length < 30 || text.length > 3000) return xato('Qilgan ishlaringizni kamida 30 ta belgi bilan yozing.')
   if (files.length > 3) return xato('Ko‘pi bilan 3 ta fayl biriktiring.')
-  if (files.some((f) => f.size > APPEAL_FILE_MAX)) return xato('Har bir fayl hajmi 10 MB dan oshmasin.')
+  if (files.reduce((s, f) => s + f.size, 0) > APPEAL_FILE_MAX) return xato('Fayllarning umumiy hajmi 10 MB dan oshmasin.')
   if (files.some((f) => !APPEAL_FILE_TYPES.includes(f.type) || !FAYL.test(f.name))) return xato('Faqat PDF, JPG, PNG, WEBP yoki Word fayl biriktiring.')
   if (rateLimited(clientIp(await headers()), 'kalit')) return xato('Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.')
 

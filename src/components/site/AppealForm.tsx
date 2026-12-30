@@ -43,7 +43,7 @@ export function AppealForm() {
       return
     }
     start(async () => {
-      const res = await safeCall(() => submitAppeal(fd), { ok: false, message: NET_ERR })
+      const res = await safeCall(() => submitAppeal(fd), { ok: false, message: NET_ERR }, fd)
       setState(res)
       if (res.ok) {
         form.reset()

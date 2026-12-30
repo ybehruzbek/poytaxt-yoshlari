@@ -15,8 +15,10 @@ const nextConfig: NextConfig = {
   // sahifa keshi faqat xotirada (50 MB): ortig‘i eskisidan boshlab chiqariladi
   cacheHandler: path.resolve(dirname, 'scripts/isr/xotira.cjs'),
   experimental: {
-    // murojaat shaklidagi fayl (10 MB gacha) uchun
-    serverActions: { bodySizeLimit: '11mb' },
+    // shakllardagi fayl (jami 10 MB gacha) va so‘rovning o‘z ortiqchasi uchun; ikkinchisi — proxy.ts dan o‘tadigan
+    // so‘rov chegarasi: u 10 MB turganda ortig‘i kesilib, shakl “Unexpected end of form” xatosi bilan to‘xtardi
+    serverActions: { bodySizeLimit: '12mb' },
+    proxyClientMaxBodySize: '12mb',
   },
   // guvohnoma shablonlari va shriftlari ishlash vaqtida diskdan o‘qiladi — standalone yig‘ishga qo‘shiladi
   outputFileTracingIncludes: { '/api/guvohnoma/**': ['./src/lib/guvohnoma/shablon/**', './src/lib/guvohnoma/shrift/**'] },

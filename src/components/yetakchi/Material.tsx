@@ -89,7 +89,7 @@ export function MaterialTahrir({ id, tur, asl, org, asos, yetakchi, ochiriladi }
           <span role="status">{saqlandi === 'ha' ? 'Qoralama saqlangan' : saqlandi === 'kut' ? 'Saqlanmoqda…' : 'Saqlanmadi'}</span>
           <button type="button" className="yk-hav" onClick={() => setKorinish(!korinish)}>{korinish ? 'Tahrirga qaytish' : 'Saytdagi ko‘rinishi'}</button>
         </div>
-        {korinish ? <Korinish tur={tur} m={m} org={org} /> : <MaterialShakli tur={tur} m={m} set={ozgardi} yukla={(fd) => safeCall(() => rasmYukla(fd), XATO)} tasdiq />}
+        {korinish ? <Korinish tur={tur} m={m} org={org} /> : <MaterialShakli tur={tur} m={m} set={ozgardi} yukla={(fd) => safeCall(() => rasmYukla(fd), XATO, fd)} tasdiq />}
       </section>
       <aside className="mt-yon">
         <section className="yk-k">

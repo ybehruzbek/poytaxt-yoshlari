@@ -49,7 +49,7 @@ export function MalumotTuzatish({ token, m, ottlar, kabinet }: { token: string; 
         e.preventDefault()
         const fd = new FormData(e.currentTarget)
         start(async () => {
-          const r = await safeCall(() => malumotTuzat(token, fd), { ok: false, message: NET_ERR })
+          const r = await safeCall(() => malumotTuzat(token, fd), { ok: false, message: NET_ERR }, fd)
           if ('tasdiq' in r) setTasdiq(true) // kabinetga kirganiga 10 daqiqadan oshgan
           if (!r.ok) return setXato(r.message)
           if ('yangilandi' in r && r.yangilandi) return window.location.reload()

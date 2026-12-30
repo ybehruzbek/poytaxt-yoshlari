@@ -10,7 +10,7 @@ import { getPayloadClient, getUser } from './auth'
 export type MediaItem = { id: number; url: string; thumb: string; alt: string; w?: number | null; h?: number | null; name?: string; size?: string }
 export type LibCol = 'media' | 'files'
 
-const MAX = 10 * 1024 * 1024 // hujjatlar: 10 MB — server action çegarasi 11 MB (next.config.ts)
+const MAX = 10 * 1024 * 1024 // hujjatlar: 10 MB — server action çegarasi 12 MB (next.config.ts)
 /** rasmlar brauzerda siqib yuboriladi (lib/boshqaruv/siqish.ts) — serverga 2 MB dan katta rasm kelmasligi kerak */
 const RASM_MAX = 2 * 1024 * 1024
 const TYPES: Record<LibCol, string[]> = {

@@ -92,7 +92,7 @@ export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohn
         e.preventDefault()
         const fd = new FormData(e.currentTarget)
         start(async () => {
-          const r = await safeCall(() => submitOfficer(fd), { ok: false, message: NET_ERR })
+          const r = await safeCall(() => submitOfficer(fd), { ok: false, message: NET_ERR }, fd)
           setState(r)
           if (r.ok) qoralamaTozala()
           if (r.errors?.telegram && fd.get('tgToken') && !obunaYozuvi(r.errors.telegram)) setTgSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan

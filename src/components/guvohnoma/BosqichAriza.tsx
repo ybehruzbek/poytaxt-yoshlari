@@ -20,8 +20,9 @@ export function BosqichAriza({ token, bosqichlar }: { token: string; bosqichlar:
       onSubmit={(e) => {
         e.preventDefault()
         const fd = new FormData(e.currentTarget)
+        if (fd.getAll('files').length > 3) return setXato('Ko‘pi bilan 3 ta fayl biriktiring.')
         start(async () => {
-          const r = await safeCall(() => bosqichAriza(token, fd), { ok: false, message: NET_ERR })
+          const r = await safeCall(() => bosqichAriza(token, fd), { ok: false, message: NET_ERR }, fd)
           if (r.ok) window.location.reload()
           else setXato(r.message)
         })
@@ -51,7 +52,7 @@ export function BosqichAriza({ token, bosqichlar }: { token: string; bosqichlar:
       <label className="az-yukla is-fayl">
         <span>
           <b>Dalil fayllarini biriktirish</b>
-          <small>{fayllar.length ? fayllar.join(', ') : 'Sertifikat, surat yoki hujjat: 3 tagacha, har biri 10 MB gacha (PDF, JPG, PNG, WEBP, Word).'}</small>
+          <small>{fayllar.length ? fayllar.join(', ') : 'Sertifikat, surat yoki hujjat: 3 tagacha, jami 10 MB gacha (PDF, JPG, PNG, WEBP, Word).'}</small>
         </span>
         <input type="file" name="files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" onChange={(e) => setFayllar([...(e.target.files ?? [])].map((f) => f.name))} />
       </label>
