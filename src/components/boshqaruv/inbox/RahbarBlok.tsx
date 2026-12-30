@@ -8,7 +8,7 @@ import { bekorQil, kabinetKorsat, kabinetParol, radEt, sahifaSuratiOlib, tasdiql
 import type { Kirish } from '@/lib/guvohnoma/kabinet'
 import { HOLAT } from '@/lib/guvohnoma/daraja'
 import { YETAKCHI_EMAS } from '@/lib/guvohnoma/lavozim'
-import { vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { rahbarMuddati } from '@/lib/guvohnoma/muddat'
 
 import { xato } from '../amal'
 import { Icon } from '../Icon'
@@ -175,7 +175,7 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, tugadi }: P) {
               value={sana}
               onChange={(e) => {
                 setSana(e.target.value)
-                if (e.target.value) setMuddat(vakolatOxiri(e.target.value))
+                if (e.target.value) setMuddat(rahbarMuddati(r.post, e.target.value))
               }}
             />
           </label>

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { OTTLAR } from '@/config/ottlar'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { fakultetTogri } from '@/lib/guvohnoma/lavozim'
-import { amalQilishMuddati, bugunSana, nuqtali, sanaTogri, vakolatOxiri, yosh, yoshXatosi } from '@/lib/guvohnoma/muddat'
+import { amalQilishMuddati, bugunSana, nuqtali, rahbarMuddati, sanaTogri, saylanganXatosi, vakolatOxiri, yosh, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { a4Pdf, kartaPdf } from '@/lib/guvohnoma/pdf'
 import { qrKod } from '@/lib/guvohnoma/qr'
 import { mosmi, qisqartma } from '@/lib/qidir'
@@ -51,6 +51,18 @@ describe('guvohnoma: sana va muddat', () => {
     expect(vakolatOxiri('2026-09-15')).toBe('2029-03-14')
     expect(vakolatOxiri('2026-08-31')).toBe('2029-02-27')
     expect(vakolatOxiri('2025-08-31')).toBe('2028-02-28')
+  })
+  it('yetakchida chegara yo‘q: avvalgi muddatlar o‘tgan bo‘lsa, joriysining oxiri; koordinatorda 2,5 yil', () => {
+    const b = '2026-12-30'
+    expect(rahbarMuddati('yetakchi', '2026-09-15', b)).toBe('2029-03-14')
+    expect(rahbarMuddati('yetakchi', '2023-09-21', b)).toBe('2028-09-20')
+    expect(rahbarMuddati('yetakchi', '2018-01-10', b)).toBe('2028-01-09')
+    expect(rahbarMuddati('yetakchi', '2024-06-30', b)).toBe('2029-06-29') // birinchi muddat kecha tugagan
+    expect(rahbarMuddati('fakultet', '2023-09-21', b)).toBe('2026-03-20')
+    expect(saylanganXatosi('yetakchi', '2018-01-10', b)).toBeNull()
+    expect(saylanganXatosi('yonalish', '2023-09-21', b)).toMatch(/2,5 yil/)
+    expect(saylanganXatosi('yetakchi', '0201-01-10', b)).toBeTruthy()
+    expect(saylanganXatosi('yetakchi', '2027-01-10', b)).toBeTruthy()
   })
   it('bugungi sana Toshkent vaqti bo‘yicha', () => {
     expect(bugunSana(new Date('2026-12-31T19:30:00Z'))).toBe('2027-01-01')

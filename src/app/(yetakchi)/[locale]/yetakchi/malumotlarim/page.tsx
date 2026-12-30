@@ -43,7 +43,7 @@ export default async function Malumotlarim(props: { params: Promise<{ locale: st
       <section className="yk-k">
         <h2>Guvohnomadagi ma’lumotlaringiz</h2>
         <p>Saqlansa, darhol kuchga kiradi: yangilangan guvohnomangiz Telegramga yuboriladi, raqami o‘zgarmaydi. Ismingiz saytda ham yangilanadi.</p>
-        <OzimForma key={y.updatedAt} m={{ f: y.lastName, i: y.firstName, o: y.patronymic ?? '', jins: y.gender ?? '', kurs: y.course ?? '', talim: y.major ?? '' }} kurslar={KURSLAR} />
+        <OzimForma key={y.updatedAt} m={{ f: y.lastName, i: y.firstName, o: y.patronymic ?? '', jins: y.gender ?? '', kurs: y.course ?? '', talim: y.major ?? '', sana: y.appointedAt }} kurslar={KURSLAR} />
       </section>
       <section className="yk-k">
         <h2>Boshqa oliy ta’lim tashkilotiga o‘tish</h2>

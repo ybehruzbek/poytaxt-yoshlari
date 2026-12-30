@@ -6,7 +6,7 @@ import { toJoriyAlifbo } from '@/lib/alifbo'
 import { FUQAROLIK, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { KURSLAR, talimTogri, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
 import { type Lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
-import { bugunSana, nuqtali, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { bugunSana, rahbarMuddati, saylanganXatosi } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { type RahbarFarqi, rahbarFarqlari, type RahbarMalumot, rahbarMalumoti, rahbarTahrirMatni, SURAT_FARQI } from '@/lib/guvohnoma/rahbar-tahrir'
@@ -77,10 +77,10 @@ async function tekshir(o: Officer, fd: FormData): Promise<{ d: RahbarMalumot } |
   }
   d.appointedAt = s('appointedAt', 10)
   if (d.appointedAt !== asl.appointedAt) {
-    if (!sanaTogri(d.appointedAt) || d.appointedAt > bugunSana()) return { xato: 'Saylangan sanani to‘g‘ri kiriting.' }
     // muddat saylangan sanadan hisoblanadi: o‘tib ketgan bo‘lsa, guvohnoma shu zahoti kuchini yo‘qotar edi
-    if (o.certNo) d.certValidUntil = vakolatOxiri(d.appointedAt)
-    if (o.certNo && d.certValidUntil <= bugunSana()) return { xato: `Bu sana bilan guvohnoma muddati o‘tgan bo‘ladi: ${nuqtali(d.certValidUntil)}. Vakolat 2,5 yil amal qiladi.` }
+    const x = saylanganXatosi(d.post, d.appointedAt)
+    if (x) return { xato: x }
+    if (o.certNo) d.certValidUntil = rahbarMuddati(d.post, d.appointedAt)
   }
   return { d }
 }

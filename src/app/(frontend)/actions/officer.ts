@@ -9,7 +9,7 @@ import { FUQAROLIK, type Fuqarolik, guvohnomaHolati } from '@/lib/guvohnoma/dara
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
 import { fakultetNomi, KURSLAR, talimTogri, toliqNom, YONALISHLAR, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
 import { FAKULTET_MAX, fakultetTogri, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
-import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { bugunSana, sanaTogri, saylanganXatosi } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { amaldagiYetakchi, kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { yangiKod, yangiToken } from '@/lib/guvohnoma/raqam'
@@ -86,8 +86,10 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   const unit = [direction, faculty].filter(Boolean).join(', ')
 
   if (!sanaTogri(appointedAt)) errors.appointedAt = `${L.sana}ni to‘liq kiriting.`
-  else if (appointedAt > bugun) errors.appointedAt = 'Sana bugungi kundan keyin bo‘lishi mumkin emas.'
-  else if (vakolatOxiri(appointedAt) <= bugun) errors.appointedAt = 'Ko‘rsatilgan sanadan boshlab 2,5 yillik vakolat muddati tugagan.'
+  else {
+    const x = saylanganXatosi(post, appointedAt, bugun)
+    if (x) errors.appointedAt = x
+  }
   if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang.'
   else if (photo.size > SURAT_MAX) errors.photo = 'Surat hajmi 8 MB dan oshmasin.'
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'

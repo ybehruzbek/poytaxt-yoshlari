@@ -13,7 +13,7 @@ import { oxshashOttlar } from '@/lib/joy-nomi'
 import { DAVO } from '@/lib/tgchat/faoliyat'
 import { malumotOl, type TahrirMalumot, volMalumoti } from '@/lib/guvohnoma/tahrir-matn'
 import { JOYI_TOGRI, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
-import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { bugunSana, nuqtali, rahbarMuddati } from '@/lib/guvohnoma/muddat'
 import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { amaldagi, amaldagiYetakchi, kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { getOtts } from '@/lib/cms/biz'
@@ -76,6 +76,7 @@ export type InboxItem = {
 }
 /** Yetakchi yoki koordinator: tasdiqlash uchun ma’lumot va berilgan guvohnoma */
 export type Rahbar = {
+  post: string
   raqam: string | null
   holat: Holat | null
   bekor: boolean
@@ -380,7 +381,8 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         sana: o.appointedAt,
         sanaNomi: L.sana,
         birlik: o.unit ?? '',
-        muddat: vakolatOxiri(o.appointedAt),
+        post: o.post as string,
+        muddat: rahbarMuddati(o.post, o.appointedAt),
         kabinet: isAdmin && amaldagi(o) ? { berilgan: o.kabinetAt ? nuqtali(bugunSana(new Date(o.kabinetAt))) : null, ozi: !!o.kabinetOzi } : null,
         ogoh,
         tahrir:

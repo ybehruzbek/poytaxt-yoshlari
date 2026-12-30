@@ -3,7 +3,7 @@
 import { sql } from '@payloadcms/db-postgres'
 
 import { kabinetBer, type Kirish } from '@/lib/guvohnoma/kabinet'
-import { vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { rahbarMuddati } from '@/lib/guvohnoma/muddat'
 import { logError } from '@/lib/log-error'
 import { och } from '@/lib/maxfiy'
 import { SITE } from '@/lib/seo'
@@ -57,7 +57,7 @@ export async function birgaTasdiqla(royxat: number[]): Promise<R> {
       !o || o.status !== 'yangi' || o.certNo ? { ok: false, message: 'allaqachon ko‘rib chiqilgan' }
       : o.leaderReview !== 'ha' ? { ok: false, message: 'OTT yetakchisi tasdiqlamagan' }
       : !o.photo ? { ok: false, message: 'surati yo‘q' }
-      : await tasdiqla(id, o.appointedAt, vakolatOxiri(o.appointedAt), o.unit ?? '')
+      : await tasdiqla(id, o.appointedAt, rahbarMuddati(o.post, o.appointedAt), o.unit ?? '')
     if (r.ok) n++
     else xatolar.push(`${o?.name ?? `№ ${id}`}: ${r.message}`)
   }

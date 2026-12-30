@@ -128,7 +128,7 @@ const Oxir = ({ pending, xabar, t = 'Saqlash' }: { pending: boolean; xabar: Reac
 )
 
 /** Yetakchining guvohnomasidagi o‘z ma’lumoti: darhol yangilanadi */
-export function OzimForma({ m, kurslar }: { m: { f: string; i: string; o: string; jins: string; kurs: string; talim: string }; kurslar: Kurslar }) {
+export function OzimForma({ m, kurslar }: { m: { f: string; i: string; o: string; jins: string; kurs: string; talim: string; sana: string }; kurslar: Kurslar }) {
   const { pending, bajar, xabar } = useAmal()
   return (
     <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => ozimSaqla(fd), undefined, fd))}>
@@ -136,6 +136,7 @@ export function OzimForma({ m, kurslar }: { m: { f: string; i: string; o: string
       <Jins joriy={m.jins} />
       <Kurs joriy={m.kurs} kurslar={kurslar} />
       <M t="Ta’lim yo‘nalishi"><input name="talim" defaultValue={m.talim} maxLength={100} /></M>
+      <M t="Saylangan sana" izoh="Avvalgi muddatlarda ham yetakchi bo‘lgan bo‘lsangiz, birinchi marta saylangan sanangizni ko‘rsating."><input name="saylangan" type="date" defaultValue={m.sana} required /></M>
       <Surat />
       <Oxir pending={pending} xabar={xabar} />
     </form>

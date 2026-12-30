@@ -36,10 +36,33 @@ export function amalQilishMuddati(tugilgan: string): string {
 }
 
 /** Ustavga ko‘ra boshlang‘ich tashkilot yetakchisi 2,5 yil muddatga saylanadi: sanadan 30 oy o‘tib, bir kun oldin tugaydi */
-export function vakolatOxiri(sana: string): string {
+export function vakolatOxiri(sana: string, davr = 1): string {
   const [y, o, k] = sana.split('-').map(Number)
-  const oxirgiKun = new Date(Date.UTC(y, o - 1 + 31, 0)).getUTCDate() // 31-avgust + 30 oy → 28-fevral
-  return new Date(Date.UTC(y, o - 1 + 30, Math.min(k, oxirgiKun)) - 86400000).toISOString().slice(0, 10)
+  const oxirgiKun = new Date(Date.UTC(y, o + 30 * davr, 0)).getUTCDate() // 31-avgust + 30 oy → 28-fevral
+  return new Date(Date.UTC(y, o - 1 + 30 * davr, Math.min(k, oxirgiKun)) - 86400000).toISOString().slice(0, 10)
+}
+
+/** Koordinator bir muddatga belgilanadi; yetakchi esa qayta saylanadi, uning avvalgi muddatlari ham hisobga olinadi */
+const BIR_MUDDAT = ['fakultet', 'yonalish', 'fakyonalish']
+
+/**
+ * Guvohnomaning amal qilish muddati. Yetakchi birinchi marta saylangan sanasini ko‘rsatadi (chegara yo‘q, 2026-12-30 qarori):
+ * avvalgi 2,5 yillik muddatlar o‘tgan bo‘lsa, joriy muddatning oxiri olinadi. Koordinatorda faqat birinchi muddat.
+ */
+export function rahbarMuddati(post: string, sana: string, bugun = bugunSana()): string {
+  if (BIR_MUDDAT.includes(post) || !sanaTogri(sana) || sana < ENG_ESKI) return vakolatOxiri(sana)
+  let davr = 1
+  while (vakolatOxiri(sana, davr) <= bugun) davr++
+  return vakolatOxiri(sana, davr)
+}
+const ENG_ESKI = '2000-01-01'
+
+/** Saylangan sana to‘g‘rimi: xato matni yoki null */
+export function saylanganXatosi(post: string, sana: string, bugun = bugunSana()): string | null {
+  if (!sanaTogri(sana) || sana < ENG_ESKI) return 'Saylangan sanani to‘g‘ri kiriting.'
+  if (sana > bugun) return 'Sana bugungi kundan keyin bo‘lishi mumkin emas.'
+  const oxiri = rahbarMuddati(post, sana, bugun)
+  return oxiri <= bugun ? `Bu sana bilan guvohnoma muddati o‘tgan bo‘ladi: ${nuqtali(oxiri)}. Koordinator 2,5 yil muddatga belgilanadi.` : null
 }
 
 /** 2006-03-15 → 15.03.2006 */

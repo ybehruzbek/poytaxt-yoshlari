@@ -8,7 +8,7 @@ import { qayd } from '@/lib/boshqaruv/jurnal'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { kabinetBer } from '@/lib/guvohnoma/kabinet'
 import { lavozim, tasdiqTosigi, YETAKCHI_EMAS } from '@/lib/guvohnoma/lavozim'
-import { bugunSana, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { bugunSana, rahbarMuddati, sanaTogri } from '@/lib/guvohnoma/muddat'
 import { yangiRahbarRaqam } from '@/lib/guvohnoma/raqam'
 import { logError } from '@/lib/log-error'
 import { yetakchiEmasXabari } from '@/lib/tgchat/faoliyat'
@@ -47,10 +47,10 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
   const [sana, muddat, bugun] = [str(sanaIn, 10), str(muddatIn, 10), bugunSana()]
   if (!sanaTogri(sana) || sana > bugun) return { ok: false, message: 'Saylangan sanani to‘g‘ri kiriting.' }
   if (!sanaTogri(muddat) || muddat <= bugun) return { ok: false, message: 'Amal qilish muddati bugungi kundan keyin bo‘lishi kerak.' }
-  if (muddat > vakolatOxiri(sana)) return { ok: false, message: 'Amal qilish muddati saylangan sanadan boshlab 2,5 yildan oshmaydi.' }
   const payload = await getPayloadClient()
   const db = await drizzle()
   const a = await payload.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })
+  if (a && muddat > rahbarMuddati(a.post, sana, bugun)) return { ok: false, message: 'Amal qilish muddati joriy 2,5 yillik muddatdan oshmaydi.' }
   const tosiq = a && !a.certNo ? (tasdiqTosigi(a) ?? (await bandTosigi(a))) : null
   if (tosiq) return { ok: false, message: tosiq }
   if (typeof a?.tgChat === 'number') {

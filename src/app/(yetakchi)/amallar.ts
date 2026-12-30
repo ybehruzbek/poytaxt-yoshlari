@@ -8,7 +8,7 @@ import { APPEAL_FILE_TYPES } from '@/collections/Appeals'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { fakultetNomi, KURSLAR, talimTogri, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
 import { type Lavozim, lavozim } from '@/lib/guvohnoma/lavozim'
-import { bugunSana, nuqtali, sanaTogri, vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { nuqtali, rahbarMuddati, saylanganXatosi } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
@@ -248,6 +248,9 @@ function ismOl(fd: FormData, jins: string | null | undefined): { familiya: strin
 }
 const farq = (l: [string, string, string | null | undefined, string][]): Farq[] => l.filter(([, , a, b]) => bir(a ?? '') !== bir(b)).map(([k, t, a, b]) => ({ k, t, eski: a ?? '', yangi: b }))
 
+/** Jurnal va xabarda sanalar 21.09.2023 ko‘rinishida */
+const sanaliq = (l: Farq[]): Farq[] => l.map((d) => (d.k === 'appointedAt' || d.k === 'certValidUntil' ? { ...d, eski: nuqtali(d.eski), yangi: nuqtali(d.yangi) } : d))
+
 /** Shakldagi yangi surat: tanlanmagan bo‘lsa — null */
 async function suratQoy(fd: FormData): Promise<number | null | R> {
   const f = fd.get('surat')
@@ -273,7 +276,11 @@ export async function ozimSaqla(fd: FormData): Promise<R> {
     if (major && major !== y.major && !talimTogri(major)) return xato('Ta’lim yo‘nalishini lotin harflarida yozing.', 'talim')
     const ism = [i.familiya, i.ism, i.ota].filter(Boolean).join(' ')
     if (ism !== y.name && !yaqinOdam(await asosiyIsm(y), { lastName: i.familiya, firstName: i.ism })) return xato('Yangi ism Kengash tasdiqlagan ismdan juda farq qiladi. Yetakchi almashgan bo‘lsa, yangi yetakchi saytda o‘zi ariza beradi. O‘zingizning ismingiz bo‘lsa, Kengashga yozing.', 'ism')
-    const l = farq([['lastName', 'Familiyasi', y.lastName, i.familiya], ['firstName', 'Ismi', y.firstName, i.ism], ['patronymic', 'Otasining ismi', y.patronymic, i.ota], ['course', 'Kursi', y.course, course], ['major', 'Ta’lim yo‘nalishi', y.major, major]])
+    const sana = satr(fd.get('saylangan'), 10) || y.appointedAt
+    const sx = sana === y.appointedAt ? null : saylanganXatosi(y.post, sana)
+    if (sx) return xato(sx, 'saylangan')
+    const muddat = sana === y.appointedAt ? (y.certValidUntil ?? '') : rahbarMuddati(y.post, sana)
+    const l = farq([['lastName', 'Familiyasi', y.lastName, i.familiya], ['firstName', 'Ismi', y.firstName, i.ism], ['patronymic', 'Otasining ismi', y.patronymic, i.ota], ['course', 'Kursi', y.course, course], ['major', 'Ta’lim yo‘nalishi', y.major, major], ['appointedAt', 'Saylangan sana', y.appointedAt, sana], ['certValidUntil', 'Amal qilish muddati', y.certValidUntil, muddat]])
     const jinsi = isJins(jins) && jins !== y.gender ? jins : null
     const photo = await suratQoy(fd)
     if (photo && typeof photo === 'object') return photo
@@ -282,7 +289,7 @@ export async function ozimSaqla(fd: FormData): Promise<R> {
     const o = { ...y, photo: typeof y.photo === 'object' ? (y.photo?.id ?? null) : y.photo, tgChat: typeof y.tgChat === 'object' ? (y.tgChat?.id ?? null) : y.tgChat } as Officer
     const r = await koordinatorTuzat(o, { ...Object.fromEntries(l.map((d) => [d.k, d.yangi])), ...(jinsi && { gender: jinsi }), ...(photo && { photo }) })
     if (!r.ok) return (await suratOlib(photo), xato('Ma’lumot shu orada o‘zgardi. Sahifani yangilang.'))
-    const yozuv: Farq[] = [...l, ...(jinsi ? [{ k: 'gender', t: 'Jinsi', eski: jinsNomi(y.gender), yangi: jinsNomi(jinsi) }] : []), ...(photo ? [{ k: 'photo', t: 'Guvohnomadagi surat', eski: '', yangi: 'Yangi surat qo‘yildi' }] : [])]
+    const yozuv: Farq[] = [...sanaliq(l), ...(jinsi ? [{ k: 'gender', t: 'Jinsi', eski: jinsNomi(y.gender), yangi: jinsNomi(jinsi) }] : []), ...(photo ? [{ k: 'photo', t: 'Guvohnomadagi surat', eski: '', yangi: 'Yangi surat qo‘yildi' }] : [])]
     await jurnal(y, o, 'yetakchi', yozuv, photo && typeof o.photo === 'number' ? o.photo : undefined)
     if (ism !== y.name) await saytdaIsm(y, ism).catch((e) => logError('yetakchi-kabinet', e))
     revalidatePath(KENGASH, 'page')
@@ -393,10 +400,10 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
     const { post, direction, faculty } = joy.j
 
     const sana = satr(fd.get('saylangan'), 10)
-    if (!sanaTogri(sana) || sana > bugunSana()) return xato('Saylangan sanani to‘g‘ri kiriting.', 'saylangan')
     // muddat saylangan sanadan hisoblanadi: o‘tib ketgan bo‘lsa, guvohnoma shu zahoti kuchini yo‘qotar edi
-    const muddat = sana === o.appointedAt ? (o.certValidUntil ?? '') : vakolatOxiri(sana)
-    if (sana !== o.appointedAt && muddat <= bugunSana()) return xato(`Bu sana bilan guvohnoma muddati o‘tgan bo‘ladi: ${nuqtali(muddat)}. Vakolat 2,5 yil amal qiladi.`, 'saylangan')
+    const sx = sana === o.appointedAt ? null : saylanganXatosi(post, sana)
+    if (sx) return xato(sx, 'saylangan')
+    const muddat = sana === o.appointedAt ? (o.certValidUntil ?? '') : rahbarMuddati(post, sana)
 
     type Q = [string, string, string | null | undefined, string]
     const l = farq([
@@ -428,7 +435,7 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
     // jurnalda eski qiymatlar va almashtirilgan surat qoladi: Kengash kim nimani o‘zgartirganini ko‘radi
     const yozuv: Farq[] = [
       ...(turi ? [{ k: 'post', t: 'Faoliyat turi', eski: lavozim(o.post).t as string, yangi: lavozim(post).t as string }] : []),
-      ...l.map((d) => (d.k === 'appointedAt' || d.k === 'certValidUntil' ? { ...d, eski: nuqtali(d.eski), yangi: nuqtali(d.yangi) } : d)),
+      ...sanaliq(l),
       ...(jinsi ? [{ k: 'gender', t: 'Jinsi', eski: jinsNomi(o.gender), yangi: jinsNomi(jinsi) }] : []),
       ...(photo ? [{ k: 'photo', t: 'Guvohnomadagi surat', eski: '', yangi: 'Yangi surat qo‘yildi' }] : []),
     ]

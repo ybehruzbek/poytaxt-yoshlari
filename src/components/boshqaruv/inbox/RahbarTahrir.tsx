@@ -7,7 +7,7 @@ import { rahbarTahrir } from '@/lib/boshqaruv/rahbar-tahrir-actions'
 import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
 import { fakultetNomi, KURSLAR, ottTuri, YONALISHLAR, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
 import { YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
-import { nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { nuqtali, rahbarMuddati } from '@/lib/guvohnoma/muddat'
 import { rahbarFarqlari, type RahbarMalumot, rahbarTahrirMatni, SURAT_FARQI } from '@/lib/guvohnoma/rahbar-tahrir'
 import { SuratTanla } from '@/components/surat/SuratTanla'
 import { toJoriyAlifbo } from '@/lib/alifbo'
@@ -44,7 +44,7 @@ export function RahbarTahrir({ id, raqam, t, say, yop }: P) {
     major: x.major === asl.major ? x.major : toJoriyAlifbo(x.major.trim()),
     direction: x.post === 'fakultet' ? '' : x.direction === asl.direction ? x.direction : yonalishNomi(toJoriyAlifbo(x.direction)),
     faculty: x.post === 'yonalish' ? '' : x.faculty === asl.faculty ? x.faculty : fakultetNomi(toJoriyAlifbo(x.faculty)),
-    certValidUntil: raqam && x.appointedAt && x.appointedAt !== asl.appointedAt ? vakolatOxiri(x.appointedAt) : asl.certValidUntil,
+    certValidUntil: raqam && x.appointedAt && x.appointedAt !== asl.appointedAt ? rahbarMuddati(x.post, x.appointedAt) : asl.certValidUntil,
   }
   if (!koordinator) Object.assign(toza, { direction: asl.direction, faculty: asl.faculty })
   const l = [...rahbarFarqlari(asl, toza), ...(surat ? [SURAT_FARQI] : [])]

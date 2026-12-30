@@ -20,7 +20,7 @@ import { SURATLAR } from '@/lib/guvohnoma/chizish'
 import { darajaNomi, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
 import { lavozim, tasdiqTosigi, YETAKCHI_EMAS } from '@/lib/guvohnoma/lavozim'
-import { bugunSana, nuqtali, vakolatOxiri } from '@/lib/guvohnoma/muddat'
+import { bugunSana, nuqtali, rahbarMuddati } from '@/lib/guvohnoma/muddat'
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { oxshashOttlar } from '@/lib/joy-nomi'
@@ -106,7 +106,7 @@ const yetakchi: StolBolimi = {
     const javob = !o.leaderReview ? false : q('OTT yetakchisining javobi', o.leaderReview === 'ha' ? `tasdiqladi${o.leaderReviewAt ? `, ${sanaVaqt(o.leaderReviewAt)}` : ''}` : `rad etdi${o.leaderNote ? `, sababi: ${o.leaderNote}` : ''}`)
     return {
       nom: o.name,
-      matn: yig(`<b>${X(o.name)}</b>`, X(toliqNom(o)), '', q(lavozim(o.post).sana, nuqtali(o.appointedAt)), q('Amal qilish muddati', nuqtali(vakolatOxiri(o.appointedAt))), q('Kursi', o.course), q('Ta’lim yo‘nalishi', o.major), javob, tosiq ? `\n${X(tosiq)}` : !o.photo && 'Surati yo‘q: tasdiqlash uchun panelda ko‘rib chiqing', o.post === 'yetakchi' && boshqa ? `\n<b>${yaqinIsm(boshqa, o.name) ? 'Saytda ism boshqacha yozilgan, bir odam ekanini tekshiring' : 'Saytda bu OTT yetakchisi boshqa'}:</b> ${X(boshqa)}` : false, !!o.note?.includes(DAVO) && X(DAVO), '', kutdi(o.createdAt)),
+      matn: yig(`<b>${X(o.name)}</b>`, X(toliqNom(o)), '', q(lavozim(o.post).sana, nuqtali(o.appointedAt)), q('Amal qilish muddati', nuqtali(rahbarMuddati(o.post, o.appointedAt))), q('Kursi', o.course), q('Ta’lim yo‘nalishi', o.major), javob, tosiq ? `\n${X(tosiq)}` : !o.photo && 'Surati yo‘q: tasdiqlash uchun panelda ko‘rib chiqing', o.post === 'yetakchi' && boshqa ? `\n<b>${yaqinIsm(boshqa, o.name) ? 'Saytda ism boshqacha yozilgan, bir odam ekanini tekshiring' : 'Saytda bu OTT yetakchisi boshqa'}:</b> ${X(boshqa)}` : false, !!o.note?.includes(DAVO) && X(DAVO), '', kutdi(o.createdAt)),
       surat: await suratOl(o.photo),
       sabablar: o.post === 'yetakchi' ? [YETAKCHI_EMAS, ...(yetakchi.sabablar ?? [])] : undefined,
       amallar: [...(o.photo && !tosiq ? [{ k: 'ha', t: 'Tasdiqlash' }] : []), { k: 'rad', t: 'Rad etish', rad: true }],
@@ -118,7 +118,7 @@ const yetakchi: StolBolimi = {
     if (amal === 'rad') return radEt(raqam(id), matn)
     const o = await (await db()).findByID({ collection: 'officers', id: raqam(id), depth: 0, overrideAccess: true, disableErrors: true })
     if (!o || amal !== 'ha') return NOTOGRI
-    return tasdiqla(o.id, o.appointedAt, vakolatOxiri(o.appointedAt), o.unit ?? '')
+    return tasdiqla(o.id, o.appointedAt, rahbarMuddati(o.post, o.appointedAt), o.unit ?? '')
   },
 }
 
