@@ -1,6 +1,6 @@
 import { FAYLLAR } from '@/lib/guvohnoma/chizish'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
-import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
+import { ruscha, tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
@@ -23,15 +23,17 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
     if (!h?.m.certNo) return xato(404)
     const m = h.m
     if (guvohnomaHolati(m, bugunSana()) === 'bekor') return xato(410)
-    const b = await navbatda(() => f.chiz(h), 'karta')
-    const yuklash = new URL(req.url).searchParams.has('yuklash')
+    const q = new URL(req.url).searchParams
+    const ru = q.get('til') === 'ru'
+    const b = await navbatda(async () => f.chiz(ru ? await ruscha(h) : h), 'karta')
+    const yuklash = q.has('yuklash')
     const kengaytma = fayl.slice(fayl.lastIndexOf('.'))
     return new Response(new Uint8Array(b), {
       headers: {
         'Content-Type': f.tur,
         'Cache-Control': 'private, no-store',
         'X-Robots-Tag': 'noindex',
-        'Content-Disposition': `${yuklash ? 'attachment' : 'inline'}; filename="${fayl.startsWith('stori') ? 'stories' : 'guvohnoma'}-${m.certNo}${fayl.includes('-a4') ? '-A4' : ''}${kengaytma}"`,
+        'Content-Disposition': `${yuklash ? 'attachment' : 'inline'}; filename="${fayl.startsWith('stori') ? 'stories' : 'guvohnoma'}-${m.certNo}${fayl.includes('-a4') ? '-A4' : ''}${ru ? '-RU' : ''}${kengaytma}"`,
       },
     })
   } catch (err) {

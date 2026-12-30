@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { TilTanlov } from '@/components/site/TilTanlov'
 import { Eshik } from '@/components/ilova/Eshik'
 import { Qator } from '@/components/ilova/Qismlar'
 import type { Locale } from '@/i18n/config'
@@ -23,6 +24,7 @@ export default async function Ilova(props: { params: Promise<{ locale: Locale }>
 
   return (
       <div className="il is-yangi">
+        <TilTanlov />
         <h1>{m?.ochiq ? 'Arizangiz ko‘rib chiqilmoqda' : <>Bu guvohnoma Sizniki bo‘lishi mumkin</>}</h1>
         <p className="il-izoh">{m?.ochiq ? 'Natija shu suhbatga keladi. Qayta yuborish shart emas.' : 'O‘qiysizmi, ishlaysizmi yoki xizmat qilasizmi: 14 yoshdan 30 yoshgacha har bir yosh a’zo bo‘la oladi. Bepul.'}</p>
         <div className="il-karta">

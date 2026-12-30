@@ -3,6 +3,7 @@ import 'server-only'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { ruscha } from '@/lib/guvohnoma/hujjat'
 import { ikkiPdf, kartaJpeg, storiJpeg } from '@/lib/guvohnoma/chizish'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import type { Hujjat } from '@/lib/guvohnoma/hujjat'
@@ -15,6 +16,9 @@ import { botYoqilgan, tg } from './api'
 import { bosqichXabari } from './bosqich'
 import { storiBelgisi, storiIzohi, TARMOQ_XABARI, tarmoqTugmalari } from './stori'
 import { db, faylYubor, matnYubor, type Tugma } from './yozish'
+
+/** Botni ruscha ishlatadigan odamga guvohnomaning o‘zbekcha-ruscha ko‘rinishi boradi */
+const tilida = async (h: Hujjat): Promise<Hujjat> => (h.m.tgChat && typeof h.m.tgChat === 'object' && h.m.tgChat.til === 'ru' ? ruscha(h) : h)
 
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 
@@ -57,7 +61,7 @@ export async function guvohnomaYubor(id: number, kirish: string, tur: Tur = 'azo
   const men = ++tartib
   ketmoqda.set(kalit, men)
   try {
-    let h = await hujjatOl(id, tur)
+    let h = await tilida(await hujjatOl(id, tur))
     const raqam = h.m.certNo
     const chat = h.m.tgChat && typeof h.m.tgChat === 'object' ? h.m.tgChat : null
     // bekor qilingan guvohnoma saytdagi kabi botdan ham berilmaydi
@@ -67,7 +71,7 @@ export async function guvohnomaYubor(id: number, kirish: string, tur: Tur = 'azo
     // navbat kutilganda guvohnoma bekor qilingan, almashgan yoki qayta yuborilgan bo‘lishi mumkin: eski nusxa ketmaydi
     const eskirdi = async () => {
       if (ketmoqda.get(kalit) !== men) return true
-      h = await hujjatOl(id, tur)
+      h = await tilida(await hujjatOl(id, tur))
       const c = h.m.tgChat && typeof h.m.tgChat === 'object' ? h.m.tgChat : null
       return h.m.certNo !== raqam || c?.id !== chat.id || !!c.blocked || guvohnomaHolati(h.m, bugunSana()) === 'bekor'
     }

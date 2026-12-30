@@ -3,6 +3,7 @@ import 'server-only'
 import net from 'node:net'
 
 import { yangiAlifboda } from './alifbo'
+import { chatTili } from './til-kesh'
 
 /**
  * Yozishmalar boti (Telegram Bot API). Kanalga yangilik yuboradigan botdan (TG_BOT_TOKEN) alohida:
@@ -62,7 +63,7 @@ export async function sekin(): Promise<void> {
 
 /** Bot API amali. Xato matnida token bo‘lmaydi. */
 export async function tg<T = unknown>(amal: string, body?: Record<string, unknown> | FormData, kutish = 20_000): Promise<T> {
-  const b = yangiAlifboda(body)
+  const b = yangiAlifboda(body, await chatTili(body))
   for (let i = 1; ; i++) {
     try {
       return await birMarta<T>(amal, b, kutish)

@@ -45,6 +45,7 @@ import * as migration_20261230_112606_bot_faoliyat from './20261230_112606_bot_f
 import * as migration_20261230_154151_tg_havola_sahifa from './20261230_154151_tg_havola_sahifa';
 import * as migration_20261230_181500_tuzatish_tasdiq from './20261230_181500_tuzatish_tasdiq';
 import * as migration_20261230_183758_blok_soni from './20261230_183758_blok_soni';
+import * as migration_20261230_202443_til from './20261230_202443_til';
 
 export const migrations = [
   {
@@ -280,6 +281,11 @@ export const migrations = [
   {
     up: migration_20261230_183758_blok_soni.up,
     down: migration_20261230_183758_blok_soni.down,
-    name: '20261230_183758_blok_soni'
+    name: '20261230_183758_blok_soni',
+  },
+  {
+    up: migration_20261230_202443_til.up,
+    down: migration_20261230_202443_til.down,
+    name: '20261230_202443_til'
   },
 ];

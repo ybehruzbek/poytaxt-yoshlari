@@ -18,8 +18,11 @@ import { Belgi as IlBelgi } from '@/components/ilova/Belgi'
 import { Qator as IlQator } from '@/components/ilova/Qismlar'
 import { yetakchiJufti, yetakchiKartasi } from '@/lib/kabinet/suhbat'
 
+import { ismRu, ismTaklif } from '@/lib/guvohnoma/ism-ru'
+
 import { Chiq } from './Chiq'
 import { Belgi, type Bolim, BOLIMLAR, YUKLA } from './bolimlar'
+import { IsmRu } from './IsmRu'
 import { QrSahifa } from './QrSahifa'
 import { Sozlamalar } from './Sozlamalar'
 import { Xabarlar, Yuz } from './Xabarlar'
@@ -183,6 +186,8 @@ function Guvohnomalarim({ L, m }: { L: (h: string) => string; m: KabinetMalumot 
     m.vol && { t: 'Volontyor guvohnomasi', x: m.vol },
     m.rahbar && { t: lavozim(m.rahbar.post).bosh, x: m.rahbar },
   ].filter((x) => !!x)
+  const egasi = m.amal.azo ?? m.amal.rahbar ?? m.amal.vol
+  const kirill = egasi && ismRu(egasi, m.chat.ismRu)
   if (!l.length)
     return (
       <section className="kbn-k">
@@ -219,11 +224,20 @@ function Guvohnomalarim({ L, m }: { L: (h: string) => string; m: KabinetMalumot 
                     Batafsil
                   </a>
                 </div>
+                <small>O‘zbekcha-ruscha ko‘rinishi</small>
+                <div className="kbn-nlar">
+                  {[['old.webp', 'Ko‘rish'], ['guvohnoma.pdf', 'Karta PDF'], ['guvohnoma-a4.pdf', 'A4 PDF'], ['stori.jpg', 'Stories']].map(([f, nom], i) => (
+                    <a key={f} className="kbn-kich" href={`${asos}/${f}?til=ru${i ? '&yuklash' : `&v=${encodeURIComponent(m.chat.updatedAt)}`}`} {...(i ? { download: true } : { target: '_blank' })}>
+                      {nom}
+                    </a>
+                  ))}
+                </div>
               </>
             )}
           </section>
         )
       })}
+      {egasi && <IsmRu ism={kirill ?? ismTaklif(egasi)} bor={!!kirill} />}
     </div>
   )
 }
@@ -266,7 +280,7 @@ export function Kabinet({ locale, b, m, yangi, ich }: P) {
       </nav>
       <nav className="kbn-past" aria-label="Kabinet bo‘limlari">
         {PASTKI.map(([v, t]) => (
-          <Link key={v} href={L(`/kabinet${v ? `/${v}` : ''}`)} aria-current={v === b ? 'page' : undefined}>
+          <Link key={v} data-ru={v === 'guvohnomalarim' ? 'Карта' : undefined} href={L(`/kabinet${v ? `/${v}` : ''}`)} aria-current={v === b ? 'page' : undefined}>
             <Belgi d={belgi(v)} s={22} />
             {t}
           </Link>

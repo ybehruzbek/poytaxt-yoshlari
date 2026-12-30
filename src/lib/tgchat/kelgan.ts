@@ -22,6 +22,8 @@ import { stolMatni, stolOch, stolTugma, stolXodimi } from './stol'
 import { xodimBuyrugi, xodimgaUla, xodimHuquqi, xodimKochdi } from './xodim'
 import { blokBelgila } from './blok'
 import { BLOK_OGOH, BLOK_RAD } from './blok-matn'
+import { TIL_BUYRUQ, tilSora, tilTugma } from './til'
+import { tugmaKimniki } from './til-kesh'
 import { salomBer } from './salom'
 
 type User = { id: number; first_name?: string; last_name?: string; username?: string }
@@ -93,6 +95,14 @@ export async function kelgan(u: Update): Promise<void> {
   // xabar ostidagi tugma: faqat shaxsiy suhbatda. Javob qaytmasa, tugma telefonda “aylanib” qoladi
   if (u.callback_query) {
     const c = u.callback_query
+    tugmaKimniki(c.id, String(c.from.id))
+    if (c.data?.startsWith('l:') && c.message?.chat.type === 'private') {
+      if (!kop(c.from.id)) {
+        const chat = await suhbat(c.from)
+        if (await tilTugma(chat, c.data, c.message.message_id)) await salomBer(chat).catch((e) => logError('telegram-til', e))
+      }
+      return void (await tg('answerCallbackQuery', { callback_query_id: c.id }).catch(() => null))
+    }
     // xodimning ish stoli: javob natija bilan birga ko‘rsatiladi
     if (c.data?.startsWith('s:') && c.message?.chat.type === 'private') {
       const x = await stolXodimi(String(c.from.id))
@@ -153,11 +163,12 @@ export async function kelgan(u: Update): Promise<void> {
   if (start?.[1] === 'yetakchim') return yetakchimMenyu(chat)
   if (start) {
     if (start[1] && (await kodYubor(start[1], chat))) return
-    if (!start[1]) return salomBer(chat)
+    if (!start[1]) return chat.til ? salomBer(chat) : tilSora(chat)
     await matnYubor(chat, (await tasdiqlanganmi(start[1], chat)) ? 'Telegram hisobingiz allaqachon tasdiqlangan. Saytga qaytib, davom eting.' : 'Tasdiqlash havolasining muddati tugagan. Iltimos, saytdagi shaklda tasdiqlashni qaytadan boshlang.')
     return
   }
 
+  if (TIL_BUYRUQ.test(m.text ?? '')) return tilSora(chat)
   if (BOSQICH_BUYRUQ.test(m.text ?? '')) return bosqichXabari(chat)
   if (YETAKCHIM_BUYRUQ.test(m.text ?? '')) return yetakchimMenyu(chat)
   if (KABINET_BUYRUQ.test(m.text ?? '')) return (await yetakchiByChat(chat.id)) ? yetakchimMenyu(chat) : kabinetXabari(chat)

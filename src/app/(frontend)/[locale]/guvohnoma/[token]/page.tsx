@@ -1,3 +1,4 @@
+import { tilOqi } from '@/lib/til/til-server'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
@@ -36,6 +37,7 @@ export default async function GuvohnomaRoute(props: { params: Promise<{ locale: 
   const m = h.m
   const holat = guvohnomaHolati(m, bugunSana())
   const asos = `/api/guvohnoma/${token}`
+  const ru = (await tilOqi()) === 'ru'
   const bosqich = Math.max(0, DARAJALAR.findIndex((d) => d.v === m.level))
   return (
     <div className="gv">
@@ -59,11 +61,11 @@ export default async function GuvohnomaRoute(props: { params: Promise<{ locale: 
             <>
               <div className="gv-karta">
                 {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
-                <img src={`${asos}/old.webp`} width={1712} height={1080} alt="Guvohnomaning old tomoni" />
+                <img src={`${asos}/old.webp${ru ? '?til=ru' : ''}`} width={1712} height={1080} alt="Guvohnomaning old tomoni" />
                 {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
-                <img src={`${asos}/orqa.webp`} width={1712} height={1080} alt="Guvohnomaning orqa tomoni" />
+                <img src={`${asos}/orqa.webp${ru ? '?til=ru' : ''}`} width={1712} height={1080} alt="Guvohnomaning orqa tomoni" />
               </div>
-              <Amallar asos={asos} raqam={m.certNo ?? ''} />
+              <Amallar ru={ru} asos={asos} raqam={m.certNo ?? ''} />
               {holat === 'haqiqiy' && (
                 <div className="gv-qosh">
                   {!m.photo && <h2 className="h2">Guvohnomaga surat qo‘shish</h2>}

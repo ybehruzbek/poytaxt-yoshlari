@@ -12,6 +12,7 @@ import type { Membership, Officer, Volunteer } from '@/payload-types'
 
 import { type Daraja, FUQAROLIK, isDaraja } from './daraja'
 import type { Hujjat } from './hujjat'
+import type { IsmRu } from './ism-ru'
 import { lavozim } from './lavozim'
 import { nuqtali } from './muddat'
 import { a4Pdf, kartaPdf } from './pdf'
@@ -35,7 +36,9 @@ const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').rep
 type Joy = { x: number; y: number; w: number; h: number; fs: number; lh: number }
 const J = joy as unknown as Record<string, Record<string, Joy>>
 
-const shablon = (tur: string, d: string, Z = EKRAN) => path.join(ASOS, 'shablon', `${Z === BOSMA ? 'bosma-' : ''}${tur}-${d}.webp`)
+/** O‘zbekcha-ruscha ko‘rinish: `ism` — odam tasdiqlagan kirillcha yozuv, bo‘lmasa faqat lotincha chiqadi */
+export type Ru = { ism: IsmRu | null }
+const shablon = (tur: string, d: string, Z = EKRAN, ru?: Ru) => path.join(ASOS, 'shablon', ru ? 'ru' : '', `${Z === BOSMA ? 'bosma-' : ''}${tur}-${d}.webp`)
 
 let shriftlar: Promise<{ name: string; data: Buffer; weight: 600 | 700; style: 'normal' }[]> | null = null
 export const shrift = () =>
@@ -75,6 +78,24 @@ function Qator({ Z, j, matn, eni, ong, qalin }: { Z: number; j: Joy; matn: strin
   return <div style={st}>{matn}</div>
 }
 
+/** Ism qatori: ruscha ko‘rinishda lotinchasi ostida kirillchasi. `tor` — qatorlar orasida joy kam bo‘lgan kartalar */
+function Ism({ kr, tor, ...x }: { Z: number; j: Joy; matn: string; eni: number; qalin?: boolean; kr?: string; tor?: boolean }) {
+  if (!kr) return <Qator {...x} />
+  const { j } = x
+  const k = kr.toLocaleUpperCase('ru')
+  return tor ? (
+    <>
+      <Qator {...x} j={{ ...j, y: j.y - 1.5, h: j.h * 0.68, fs: j.fs * 0.8 }} />
+      <Qator {...x} matn={k} qalin={false} j={{ ...j, y: j.y + j.h * 0.68 - 1.5, h: j.h * 0.42, fs: j.fs * 0.56 }} />
+    </>
+  ) : (
+    <>
+      <Qator {...x} />
+      <Qator {...x} matn={k} qalin={false} j={{ ...j, y: j.y + j.h - 0.5, h: 19, fs: 16.5 }} />
+    </>
+  )
+}
+
 /** Matn qatlami: shaffof PNG */
 async function qatlam(ich: ReactElement, Z: number): Promise<Buffer> {
   const r = new ImageResponse(ich, { width: W * Z, height: H * Z, fonts: await shrift() })
@@ -106,7 +127,7 @@ async function suratOqi(photo: Membership['photo'], j: Joy, Z: number): Promise<
 }
 
 /** Old tomoni: 1712 × 1080, chop etish uchun 2568 × 1620 */
-async function old(m: Membership, Z = EKRAN): Promise<Buffer> {
+async function old(m: Membership, Z = EKRAN, ru?: Ru): Promise<Buffer> {
   const surat = await suratOqi(m.photo, J.suratli.surat, Z)
   const tur = surat ? 'suratli' : 'suratsiz'
   const j = J[tur]
@@ -118,9 +139,9 @@ async function old(m: Membership, Z = EKRAN): Promise<Buffer> {
   const tfs = n <= 90 ? j.tashkilot.fs : n <= 130 ? 16 : 13.5
   const matn = await qatlam(
     <Varaq>
-      <Qator Z={Z} j={j.familiya} matn={katta(m.lastName ?? '')} eni={eniIsm} qalin={!surat} />
-      <Qator Z={Z} j={j.ism} matn={katta(m.firstName ?? '')} eni={eniIsm} qalin={!surat} />
-      <Qator Z={Z} j={j.ota} matn={katta(m.patronymic || '—')} eni={eniIsm} qalin={!surat} />
+      <Ism Z={Z} j={j.familiya} matn={katta(m.lastName ?? '')} eni={eniIsm} qalin={!surat} kr={ru?.ism?.f} tor={!surat} />
+      <Ism Z={Z} j={j.ism} matn={katta(m.firstName ?? '')} eni={eniIsm} qalin={!surat} kr={ru?.ism?.i} tor={!surat} />
+      <Ism Z={Z} j={j.ota} matn={katta(m.patronymic || '—')} eni={eniIsm} qalin={!surat} kr={ru?.ism?.o} tor={!surat} />
       <Qator Z={Z} j={j.raqam} matn={m.certNo ?? ''} />
       <Qator Z={Z} j={j.tugilgan} matn={nuqtali(m.birthDate)} />
       <Qator Z={Z} j={j.fuqarolik} matn={katta(fuq.karta)} eni={surat ? 236 : 214} />
@@ -148,8 +169,8 @@ async function old(m: Membership, Z = EKRAN): Promise<Buffer> {
     Z,
   )
   // o‘quvchi va ishlaydigan a’zoda “Boshlang‘ich tashkilot” yozuvi o‘rniga “O‘qish joyi” yoki “Ish joyi” qo‘yiladi
-  const yorliq = m.band === 'ishlaydi' || m.band === 'oquvchi' ? [{ input: shablon(`yorliq-${m.band}`, tur, Z), left: Math.round(J.yorliq[tur].x * Z), top: Math.round(J.yorliq[tur].y * Z) }] : []
-  return sharp(shablon(tur, darajasi(m), Z))
+  const yorliq = m.band === 'ishlaydi' || m.band === 'oquvchi' ? [{ input: shablon(`yorliq-${m.band}`, tur, Z, ru), left: Math.round(J.yorliq[tur].x * Z), top: Math.round(J.yorliq[tur].y * Z) }] : []
+  return sharp(shablon(tur, darajasi(m), Z, ru))
     .composite([...yorliq, ...(surat ? [{ input: surat, left: Math.round(j.surat.x * Z), top: Math.round(j.surat.y * Z) }] : []), { input: matn }])
     .png({ compressionLevel: 1 })
     .toBuffer()
@@ -159,7 +180,7 @@ async function old(m: Membership, Z = EKRAN): Promise<Buffer> {
 export const tekshiruvHavolasi = (kod: string) => `${SITE}/uz/tekshiruv/${kod}`
 
 /** Yetakchi yoki koordinator guvohnomasining old tomoni */
-async function rahbarOld(m: Officer, Z = EKRAN): Promise<Buffer> {
+async function rahbarOld(m: Officer, Z = EKRAN, ru?: Ru): Promise<Buffer> {
   const j = J.rahbar
   // surat oq hoshiya (5 birlik) ichida turadi
   const jS = { ...j.surat, x: j.surat.x + 5, y: j.surat.y + 5, w: j.surat.w - 10, h: j.surat.h - 10 }
@@ -170,9 +191,9 @@ async function rahbarOld(m: Officer, Z = EKRAN): Promise<Buffer> {
   const uzun = [...birlik].length > 20
   const matn = await qatlam(
     <Varaq>
-      <Qator Z={Z} j={j.familiya} matn={katta(m.lastName)} eni={272} />
-      <Qator Z={Z} j={j.ism} matn={katta(m.firstName)} eni={272} />
-      <Qator Z={Z} j={j.ota} matn={katta(m.patronymic || '—')} eni={272} />
+      <Ism Z={Z} j={j.familiya} matn={katta(m.lastName)} eni={272} kr={ru?.ism?.f} tor />
+      <Ism Z={Z} j={j.ism} matn={katta(m.firstName)} eni={272} kr={ru?.ism?.i} tor />
+      <Ism Z={Z} j={j.ota} matn={katta(m.patronymic || '—')} eni={272} kr={ru?.ism?.o} tor />
       {uzun ? (
         <div style={{ position: 'absolute', left: j.maydon.x * Z, top: (j.maydon.y + 0.5) * Z, width: 262 * Z, display: 'flex', fontSize: ([...birlik].length > 46 ? 12.4 : 14) * Z, lineHeight: 1.04, fontWeight: 600, letterSpacing: -0.1 * Z, wordBreak: 'break-word' }}>{birlik}</div>
       ) : (
@@ -185,7 +206,7 @@ async function rahbarOld(m: Officer, Z = EKRAN): Promise<Buffer> {
     </Varaq>,
     Z,
   )
-  return sharp(shablon('rahbar', m.post, Z))
+  return sharp(shablon('rahbar', m.post, Z, ru))
     .composite([...(surat ? [{ input: surat, left: Math.round(jS.x * Z), top: Math.round(jS.y * Z) }] : []), { input: matn }])
     .png({ compressionLevel: 1 })
     .toBuffer()
@@ -204,15 +225,15 @@ export function qrHavola(havola: string, tomon: number): Buffer {
 }
 
 /** Volontyor guvohnomasining old tomoni: QR kod shu yerda, tadbirda skanerlash uchun */
-async function volOld(m: Volunteer, Z = EKRAN): Promise<Buffer> {
+async function volOld(m: Volunteer, Z = EKRAN, ru?: Ru): Promise<Buffer> {
   const j = J.vol
   const d = volDarajasi(m)
   const surat = await suratOqi(m.photo, j.surat, Z)
   const matn = await qatlam(
     <Varaq>
-      <Qator Z={Z} j={j.familiya} matn={katta(m.lastName ?? '')} eni={340} />
-      <Qator Z={Z} j={j.ism} matn={katta(m.firstName ?? '')} eni={340} />
-      <Qator Z={Z} j={j.ota} matn={katta(m.patronymic || '—')} eni={340} />
+      <Ism Z={Z} j={j.familiya} matn={katta(m.lastName ?? '')} eni={340} kr={ru?.ism?.f} />
+      <Ism Z={Z} j={j.ism} matn={katta(m.firstName ?? '')} eni={340} kr={ru?.ism?.i} />
+      <Ism Z={Z} j={j.ota} matn={katta(m.patronymic || '—')} eni={340} kr={ru?.ism?.o} />
       <Qator Z={Z} j={j.tugilgan} matn={nuqtali(m.birthDate)} />
       <Qator Z={Z} j={j.yonalish} matn={katta((d === 'lider' && m.team) || m.direction || '')} eni={300} />
       <Qator Z={Z} j={j.raqam} matn={m.certNo ?? ''} />
@@ -221,16 +242,16 @@ async function volOld(m: Volunteer, Z = EKRAN): Promise<Buffer> {
     </Varaq>,
     Z,
   )
-  return sharp(shablon('vol', d, Z))
+  return sharp(shablon('vol', d, Z, ru))
     .composite([...(surat ? [{ input: surat, left: Math.round(j.surat.x * Z), top: Math.round(j.surat.y * Z) }] : []), { input: qrRasm(m.certCode ?? '', Math.round(j.qr.w * Z)), left: Math.round(j.qr.x * Z), top: Math.round(j.qr.y * Z) }, { input: matn }])
     .png({ compressionLevel: 1 })
     .toBuffer()
 }
 
-const oldi = (h: Hujjat, Z = EKRAN) => (h.tur === 'azo' ? old(h.m, Z) : h.tur === 'volontyor' ? volOld(h.m, Z) : rahbarOld(h.m, Z))
+const oldi = (h: Hujjat, Z = EKRAN) => (h.tur === 'azo' ? old(h.m, Z, h.ru) : h.tur === 'volontyor' ? volOld(h.m, Z, h.ru) : rahbarOld(h.m, Z, h.ru))
 
 /** Orqa tomoni */
-async function orqa({ tur, m }: Hujjat, Z = EKRAN): Promise<Buffer> {
+async function orqa({ tur, m, ru }: Hujjat, Z = EKRAN): Promise<Buffer> {
   const j = tur === 'azo' ? J.orqa : tur === 'volontyor' ? J.volorqa : J.rahbarorqa
   const matn = await qatlam(
     <Varaq>
@@ -238,7 +259,7 @@ async function orqa({ tur, m }: Hujjat, Z = EKRAN): Promise<Buffer> {
     </Varaq>,
     Z,
   )
-  return sharp(tur === 'azo' ? shablon('orqa', darajasi(m), Z) : tur === 'volontyor' ? shablon('volorqa', volDarajasi(m), Z) : shablon('rahbarorqa', m.post, Z))
+  return sharp(tur === 'azo' ? shablon('orqa', darajasi(m), Z, ru) : tur === 'volontyor' ? shablon('volorqa', volDarajasi(m), Z, ru) : shablon('rahbarorqa', m.post, Z, ru))
     .composite([...(tur === 'volontyor' ? [] : [{ input: qrRasm(m.certCode ?? '', Math.round(j.qr.w * Z)), left: Math.round(j.qr.x * Z), top: Math.round(j.qr.y * Z) }]), { input: matn }])
     .png({ compressionLevel: 1 })
     .toBuffer()

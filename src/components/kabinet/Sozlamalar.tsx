@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import { kabinetChiqish, kabinetHavola, kabinetParolQoy } from '@/app/(frontend)/actions/kabinet'
+import { TilTanlov } from '@/components/site/TilTanlov'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 /** Parol (ixtiyoriy) va chiqish. `yangi` — oxirgi 10 daqiqada kirilgan: joriy parol so‘ralmaydi */
@@ -21,6 +22,11 @@ export function Sozlamalar({ bor, yangi, login, telegram }: { bor: boolean; yang
   const tur = korinsin ? 'text' : 'password'
   return (
     <>
+      <section className="kbn-k">
+        <h3>Til</h3>
+        <p>Kabinet va bot tanlangan tilda ishlaydi.</p>
+        <TilTanlov />
+      </section>
       <section className="kbn-k">
         <h3>Telegram orqali kirish</h3>
         <p>

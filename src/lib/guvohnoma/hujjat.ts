@@ -3,10 +3,18 @@ import 'server-only'
 import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
 
+import { type IsmRu, ismRu } from './ism-ru'
 import type { Membership, Officer, Volunteer } from '@/payload-types'
 
 /** Guvohnoma egasi: oddiy a’zo, yetakchi/koordinator yoki volontyor */
-export type Hujjat = { tur: 'azo'; m: Membership } | { tur: 'rahbar'; m: Officer } | { tur: 'volontyor'; m: Volunteer }
+export type Hujjat = ({ tur: 'azo'; m: Membership } | { tur: 'rahbar'; m: Officer } | { tur: 'volontyor'; m: Volunteer }) & { /** o‘zbekcha-ruscha ko‘rinish */ ru?: { ism: IsmRu | null } }
+
+/** Guvohnomaning o‘zbekcha-ruscha ko‘rinishi: raqami, muddati va QR kodi o‘sha */
+export async function ruscha(h: Hujjat): Promise<Hujjat> {
+  const c = h.m.tgChat
+  const chat = typeof c === 'number' ? await (await getPayload({ config })).findByID({ collection: 'tg-chats', id: c, depth: 0, overrideAccess: true, disableErrors: true }) : c
+  return { ...h, ru: { ism: ismRu(h.m, chat?.ismRu) } }
+}
 
 async function bitta(where: Where): Promise<Hujjat | null> {
   const payload = await getPayload({ config })

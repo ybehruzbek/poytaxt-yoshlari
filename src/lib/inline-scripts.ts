@@ -1,3 +1,5 @@
+import { RU_ZONA } from './til/til'
+
 /**
  * <head> dagi kiçik skriptlar (sahifa çizilişidan oldin bajariladi). Bu fayl kod — imlo tekşiruvidan
  * çiqarilgan (scripts/imlo.ts → SKIP_FILES), çunki satrlar içida JavaScript bor.
@@ -27,7 +29,7 @@ export const LOAD_GATE = `(function(){if(document.visibilityState!=='hidden')ret
  * o'girilguncha sahifa bir lahza yashiriladi (“abc-wait”) — joriy alifbodagi matn ko'rinib qolmaydi.
  * Faqat o'zbekcha sahifalarda qo'yiladi. JS ishlamasa yoki xato bo'lsa CSS 1,5 soniyadan keyin baribir ko'rsatadi.
  */
-export const ALIFBO_GATE = `try{if('TelegramWebviewProxy' in window||localStorage.getItem('alifbo')==='yangi'){var d=document.documentElement;d.classList.add('abc-wait');d.setAttribute('data-alifbo','yangi')}}catch(e){}`
+export const ALIFBO_GATE = `try{var t=/[?&]til=(uz|ru)\\b/.exec(location.search);if(t)document.cookie='til='+t[1]+';path=/;max-age=31536000;samesite=lax'+(location.protocol==='https:'?';secure':'');var d=document.documentElement,y='TelegramWebviewProxy' in window||localStorage.getItem('alifbo')==='yangi';if(y)d.setAttribute('data-alifbo','yangi');if(y||/(?:^|; )til=ru/.test(document.cookie)&&${RU_ZONA}.test(location.pathname))d.classList.add('abc-wait')}catch(e){}`
 
 /**
  * Yangi yil bezagi (components/qish): muddat ichida <html data-qish> qo'yiladi. Oxirgi kun — 2027-yil 15-yanvar

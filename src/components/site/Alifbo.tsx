@@ -1,8 +1,10 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 
 import { toYangiAlifbo } from '@/lib/alifbo'
+import { RU_ZONA, type Til, TIL_COOKIE, TIL_EVENT } from '@/lib/til/til'
 
 import './alifbo.css'
 
@@ -40,6 +42,15 @@ export function setAlifbo(v: AlifboTur) {
   window.dispatchEvent(new CustomEvent(ALIFBO_EVENT, { detail: v }))
 }
 
+/** Bot, kabinet va ariza shakllari uchun tanlangan til (cookie: server ham o‘qiydi) */
+export const joriyTil = (): Til => (new RegExp(`(?:^|; )${TIL_COOKIE}=ru`).test(document.cookie) ? 'ru' : 'uz')
+export function tilQoy(til: Til) {
+  document.cookie = `${TIL_COOKIE}=${til}; path=/; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`
+  window.dispatchEvent(new Event(TIL_EVENT))
+}
+/** Hozirgi o‘girish: joriy alifboda qolsa — null. Ruscha lug‘at faqat kerak bo‘lganda yuklanadi */
+let ogir: ((s: string) => string) | null = null
+
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'CODE', 'PRE', 'NOSCRIPT'])
 const ATTRS = ['alt', 'title', 'placeholder', 'aria-label', 'aria-description', 'label']
 
@@ -58,7 +69,8 @@ function convText(node: Text) {
   const prev = textAsl.get(node)
   // React matnni yangilagan bo'lsa — yangi asl matn
   if (prev && cur === prev.yangi) return
-  const yangi = toYangiAlifbo(cur)
+  // tor joyda (telefon menyusi) ruschasi qisqaroq yoziladi: data-ru
+  const yangi = (document.documentElement.lang === 'ru' && node.parentElement?.dataset.ru) || ogir!(cur)
   if (yangi === cur) return
   // qiymati yozilmagan variantda qiymat — matnning o‘zi: shaklda joriy alifbodagisi yuborilaveradi
   const p = node.parentElement
@@ -69,13 +81,13 @@ function convText(node: Text) {
 }
 
 function convAttrs(el: Element) {
-  if (skipEl(el)) return
+  if (el.closest('[data-alifbo="off"],[contenteditable]')) return // maydonning o‘zi emas, undagi namuna (placeholder) o‘giriladi
   for (const a of ATTRS) {
     const cur = el.getAttribute(a)
     if (!cur) continue
     const rec = attrAsl.get(el) ?? {}
     if (rec[a] && rec[a].yangi === cur) continue
-    const yangi = toYangiAlifbo(cur)
+    const yangi = ogir!(cur)
     if (yangi === cur) continue
     rec[a] = { joriy: cur, yangi }
     attrAsl.set(el, rec)
@@ -112,16 +124,25 @@ function restore() {
 }
 
 export function Alifbo() {
+  const yol = usePathname()
+  const ruZona = RU_ZONA.test(yol)
   useEffect(() => {
     const html = document.documentElement
     let mo: MutationObserver | null = null
+    let holat = ''
+    let tugadi = false
 
+    const off = () => {
+      mo?.disconnect()
+      mo = null
+      restore()
+      ogir = null
+    }
     const on = () => {
-      html.setAttribute('data-alifbo', 'yangi')
       // <head> — sahifa sarlavhasi (brauzer varag'i) ham; boshqa sahifaga o'tilganda Next.js uni yangilaydi
       walk(document.head)
       walk(document.body)
-      mo ??= new MutationObserver((list) => {
+      mo = new MutationObserver((list) => {
         for (const m of list) {
           if (m.type === 'characterData') convText(m.target as Text)
           else if (m.type === 'attributes') convAttrs(m.target as Element)
@@ -132,22 +153,33 @@ export function Alifbo() {
       mo.observe(document.head, opts)
       mo.observe(document.body, opts)
     }
-    const off = () => {
-      mo?.disconnect()
-      mo = null
-      restore()
-      html.removeAttribute('data-alifbo')
+    const qoy = async () => {
+      const abc = getAlifbo()
+      const til = ruZona ? joriyTil() : 'uz'
+      const yangiHolat = `${til}:${abc}`
+      if (yangiHolat === holat) return
+      holat = yangiHolat
+      const lugat = til === 'ru' ? await import('@/lib/til/ruscha').catch(() => null) : null
+      if (tugadi || holat !== yangiHolat) return
+      off()
+      html.lang = lugat ? 'ru' : 'uz'
+      if (abc === 'yangi') html.setAttribute('data-alifbo', 'yangi')
+      else html.removeAttribute('data-alifbo')
+      const uz = abc === 'yangi' ? toYangiAlifbo : (s: string) => s
+      ogir = lugat ? (s) => lugat.ruscha(s) ?? uz(s) : abc === 'yangi' ? toYangiAlifbo : null
+      if (ogir) on()
+      html.classList.remove('abc-wait')
     }
+    void qoy()
 
-    if (getAlifbo() === 'yangi') on()
-    html.classList.remove('abc-wait')
-
-    const onChange = (e: Event) => ((e as CustomEvent<AlifboTur>).detail === 'yangi' ? on() : off())
-    window.addEventListener(ALIFBO_EVENT, onChange)
+    window.addEventListener(ALIFBO_EVENT, qoy)
+    window.addEventListener(TIL_EVENT, qoy)
     return () => {
-      window.removeEventListener(ALIFBO_EVENT, onChange)
+      tugadi = true
+      window.removeEventListener(ALIFBO_EVENT, qoy)
+      window.removeEventListener(TIL_EVENT, qoy)
       off()
     }
-  }, [])
+  }, [ruZona])
   return null
 }

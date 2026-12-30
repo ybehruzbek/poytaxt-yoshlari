@@ -1,3 +1,4 @@
+import { tilOqi } from '@/lib/til/til-server'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
 import type { Locale } from '@/i18n/config'
 import { guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
@@ -9,9 +10,10 @@ import { Amallar } from './Amallar'
 import { VolontyorToldirish } from './VolontyorToldirish'
 
 /** Volontyorning shaxsiy sahifasi: guvohnoma, daftarcha (tasdiqlangan soatlar) yoki yetishmayotgan ma’lumotni to‘ldirish */
-export function VolontyorSahifa({ locale, token, m }: { locale: Locale; token: string; m: Volunteer }) {
+export async function VolontyorSahifa({ locale, token, m }: { locale: Locale; token: string; m: Volunteer }) {
   const holat = m.certNo ? guvohnomaHolati(m, bugunSana()) : null
   const asos = `/api/guvohnoma/${token}`
+  const ru = (await tilOqi()) === 'ru'
   const soatlar = [...(m.hours ?? [])].sort((a, b) => b.date.localeCompare(a.date))
   return (
     <div className="gv">
@@ -43,11 +45,11 @@ export function VolontyorSahifa({ locale, token, m }: { locale: Locale; token: s
                 <>
                   <div className="gv-karta">
                     {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
-                    <img src={`${asos}/old.webp`} width={1712} height={1080} alt="Guvohnomaning old tomoni" />
+                    <img src={`${asos}/old.webp${ru ? '?til=ru' : ''}`} width={1712} height={1080} alt="Guvohnomaning old tomoni" />
                     {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
-                    <img src={`${asos}/orqa.webp`} width={1712} height={1080} alt="Guvohnomaning orqa tomoni" />
+                    <img src={`${asos}/orqa.webp${ru ? '?til=ru' : ''}`} width={1712} height={1080} alt="Guvohnomaning orqa tomoni" />
                   </div>
-                  <Amallar asos={asos} raqam={m.certNo ?? ''} />
+                  <Amallar ru={ru} asos={asos} raqam={m.certNo ?? ''} />
                 </>
               )}
             </>

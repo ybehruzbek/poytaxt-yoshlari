@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 /** Yuklab olish, storiga ulashish va sahifa havolasidan nusxa olish. `kabinet`: yetakchi kabinetida sahifa havolasi yo‘q, tugmalar kabinet uslubida */
-export function Amallar({ asos, raqam, rahbar, kabinet }: { asos: string; raqam: string; rahbar?: boolean; kabinet?: boolean }) {
+export function Amallar({ asos, raqam, rahbar, kabinet, ru }: { ru?: boolean; asos: string; raqam: string; rahbar?: boolean; kabinet?: boolean }) {
   const [asosiy, oddiy] = kabinet ? ['yk-t', 'yk-t is-oq'] : ['btn btn-primary', 'btn btn-ghost']
   const [holat, setHolat] = useState<'' | 'tayyor' | 'nusxa' | 'xato'>('')
 
@@ -11,7 +11,7 @@ export function Amallar({ asos, raqam, rahbar, kabinet }: { asos: string; raqam:
   const stori = async () => {
     setHolat('tayyor')
     try {
-      const r = await fetch(`${asos}/stori.jpg`)
+      const r = await fetch(`${asos}/stori.jpg${ru ? '?til=ru' : ''}`)
       if (!r.ok) throw new Error(String(r.status))
       const b = await r.blob()
       const f = new File([b], `stories-${raqam}.jpg`, { type: 'image/jpeg' })
@@ -44,10 +44,10 @@ export function Amallar({ asos, raqam, rahbar, kabinet }: { asos: string; raqam:
   return (
     <div className="gv-amal">
       <div className="gv-tugma">
-        <a className={asosiy} href={`${asos}/guvohnoma.pdf?yuklash`} download>
+        <a className={asosiy} href={`${asos}/guvohnoma.pdf?yuklash${ru ? '&til=ru' : ''}`} download>
           Karta uchun PDF
         </a>
-        <a className={asosiy} href={`${asos}/guvohnoma-a4.pdf?yuklash`} download>
+        <a className={asosiy} href={`${asos}/guvohnoma-a4.pdf?yuklash${ru ? '&til=ru' : ''}`} download>
           A4 varaq uchun PDF
         </a>
         <button type="button" className={oddiy} onClick={stori} disabled={holat === 'tayyor'}>

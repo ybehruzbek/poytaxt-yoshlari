@@ -1,5 +1,6 @@
 import { type Ilova, ilovaKirish } from '@/app/(frontend)/actions/ilova'
 import { NET_ERR, safeCall } from '@/lib/net'
+import { TIL_EVENT } from '@/lib/til/til'
 
 type WebApp = {
   initData?: string
@@ -37,5 +38,7 @@ export const ilovaOch = (): Promise<Ilova | null> =>
     w.ready?.()
     w.expand?.()
     w.disableVerticalSwipes?.() // uzun sahifani surganda oyna yopilib ketmasin
-    return safeCall(() => ilovaKirish(w.initData!), { ok: false, kabinet: false, yetakchi: false, message: NET_ERR })
+    const r = await safeCall(() => ilovaKirish(w.initData!), { ok: false, kabinet: false, yetakchi: false, message: NET_ERR })
+    window.dispatchEvent(new Event(TIL_EVENT)) // tili botda tanlangan bo‘lishi mumkin
+    return r
   })())

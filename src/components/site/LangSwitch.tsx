@@ -5,7 +5,10 @@ import { useEffect, useRef, useState } from 'react'
 
 import { type Locale, isLive, localeLabels, locales } from '@/i18n/config'
 
-import { type AlifboTur, getAlifbo, setAlifbo } from './Alifbo'
+import { tilTanla } from '@/app/(frontend)/actions/til'
+import { RU_ZONA } from '@/lib/til/til'
+
+import { type AlifboTur, getAlifbo, setAlifbo, tilQoy } from './Alifbo'
 
 type P = { locale: Locale; path: string }
 
@@ -94,12 +97,18 @@ export function LangSwitch({ locale, path }: P) {
                   lang={l}
                   className={l === locale ? 'on' : undefined}
                   aria-current={l === locale ? 'true' : undefined}
-                  onClick={() => setOpen(false)}
+                  onClick={() => (tilQoy('uz'), void tilTanla('uz').catch(() => null), setOpen(false))}
                 >
                   <b>{l.toUpperCase()}</b>
                   <span>{localeLabels[l]}</span>
                   {l === locale && <Check />}
                 </Link>
+              ) : l === 'ru' && RU_ZONA.test(hrefOf('uz', path)) ? (
+                // kabinet va ariza shakllari ruscha ham ishlaydi
+                <button type="button" lang="ru" className="lx-til" onClick={() => (tilQoy('ru'), void tilTanla('ru').catch(() => null), setOpen(false))}>
+                  <b>RU</b>
+                  <span>{localeLabels.ru}</span>
+                </button>
               ) : (
                 // tarjimasi hali tayyor emas — bosilmaydi
                 <span className="lx-soon" aria-disabled="true">

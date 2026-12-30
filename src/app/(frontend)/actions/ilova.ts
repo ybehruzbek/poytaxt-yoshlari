@@ -13,6 +13,8 @@ import { initTekshir } from '@/lib/tgchat/panel'
 import { isShakl } from '@/lib/tgchat/sahifa'
 import { ilovaKaliti } from '@/lib/tgchat/tasdiq'
 import { db } from '@/lib/tgchat/yozish'
+import { isTil } from '@/lib/til/til'
+import { tilYoz } from '@/lib/til/til-server'
 
 export type Ilova = { ok: boolean; kabinet: boolean; yetakchi: boolean; message: string }
 const YOQ = (message: string): Ilova => ({ ok: false, kabinet: false, yetakchi: false, message })
@@ -42,6 +44,7 @@ export async function ilovaKirish(init: string): Promise<Ilova> {
       return YOQ('Avval botda “Start” tugmasini bosing.')
     }
     await ilovaYoz(c.id)
+    if (isTil(c.til)) await tilYoz(c.til)
     const kabinet = await kabinetBormi(c.id)
     if (kabinet) await kabinetOch(c.id)
     return { ok: true, kabinet, yetakchi: !!y, message: '' }

@@ -1,4 +1,5 @@
 /** Yetakchi yoki koordinatorning shaxsiy sahifasi: ariza holati, guvohnoma; yetakchida — koordinatorlar arizalari */
+import { tilOqi } from '@/lib/til/til-server'
 import Link from 'next/link'
 
 import { PageCrumbs } from '@/components/site/PageCrumbs'
@@ -21,11 +22,12 @@ import { ParolQoyish } from './ParolQoyish'
 import { Tavsiyalar } from './Tavsiyalar'
 import { Chiqish } from './YetakchiKirish'
 
-export function RahbarSahifa({ locale, token, m }: { locale: string; token: string; m: Officer }) {
+export async function RahbarSahifa({ locale, token, m }: { locale: string; token: string; m: Officer }) {
   const L = lavozim(m.post)
   const berilgan = m.status === 'qabul' && !!m.certNo
   const holat = berilgan ? guvohnomaHolati(m, bugunSana()) : null
   const asos = `/api/guvohnoma/${token}`
+  const ru = (await tilOqi()) === 'ru'
   const manzil = `/${locale}/yetakchi`
   const yetakchiKoradi = YETAKCHI_KORADI.includes(m.post)
   const qadamlar = [
@@ -58,11 +60,11 @@ export function RahbarSahifa({ locale, token, m }: { locale: string; token: stri
                 <>
                   <div className="gv-karta">
                     {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
-                    <img src={`${asos}/old.webp`} width={1712} height={1080} alt="Guvohnomaning old tomoni" />
+                    <img src={`${asos}/old.webp${ru ? '?til=ru' : ''}`} width={1712} height={1080} alt="Guvohnomaning old tomoni" />
                     {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
-                    <img src={`${asos}/orqa.webp`} width={1712} height={1080} alt="Guvohnomaning orqa tomoni" />
+                    <img src={`${asos}/orqa.webp${ru ? '?til=ru' : ''}`} width={1712} height={1080} alt="Guvohnomaning orqa tomoni" />
                   </div>
-                  <Amallar asos={asos} raqam={m.certNo ?? ''} rahbar />
+                  <Amallar ru={ru} asos={asos} raqam={m.certNo ?? ''} rahbar />
                   {holat === 'haqiqiy' && yetakchiKoradi && typeof m.tgChat === 'number' && (
                     <div className="gv-qosh">
                       <SuratQoshish token={token} bor={!!m.photo} />
