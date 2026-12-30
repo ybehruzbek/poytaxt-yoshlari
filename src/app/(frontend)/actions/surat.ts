@@ -38,10 +38,10 @@ const birovniki = async (suratlar: number[], chat: number | null) =>
     UNION ALL SELECT 1 FROM "volunteers" WHERE "photo_id" IN (SELECT id FROM s) AND ("tg_chat_id" IS DISTINCT FROM ${chat}::int OR ${chat}::int IS NULL) AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL LIMIT 1`)
   ).rows.length > 0
 
-/** Koordinatorning faqat oxirgi avvalgi surati saqlanadi: undan oldingilari, boshqa joyda ishlatilmasa, o‘chiriladi */
+/** Koordinatorning ikki avvalgi surati saqlanadi: birinchisi (Kengash tasdiqlagani) va oxirgisi. Oradagilari, boshqa joyda ishlatilmasa, o‘chiriladi */
 async function eskilariniOchir(id: number, qolsin: number | null): Promise<void> {
   const r = await (await drizzle()).execute(sql`SELECT p."id" FROM "membership_photos" p WHERE p."id" <> ${qolsin ?? 0}
-    AND p."id" IN (SELECT substring("izoh" from '№ ([0-9]+)$')::int FROM "xodim_jurnali" WHERE "tur" = 'officers' AND "yozuv" = ${id} AND "amal" = ${ALMASHDI})
+    AND p."id" IN (SELECT substring("izoh" from '№ ([0-9]+)$')::int FROM "xodim_jurnali" WHERE "tur" = 'officers' AND "yozuv" = ${id} AND "amal" = ${ALMASHDI} AND "izoh" IS NOT NULL ORDER BY "id" OFFSET 1)
     AND NOT EXISTS (SELECT 1 FROM "officers" WHERE "photo_id" = p."id" OR "page_photo_id" = p."id") AND NOT EXISTS (SELECT 1 FROM "memberships" WHERE "photo_id" = p."id")
     AND NOT EXISTS (SELECT 1 FROM "volunteers" WHERE "photo_id" = p."id") AND NOT EXISTS (SELECT 1 FROM "leader_requests" WHERE "photo_id" = p."id")`)
   const payload = await getPayload({ config })
