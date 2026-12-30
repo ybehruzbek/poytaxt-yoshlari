@@ -27,6 +27,20 @@ export const SHU_TELEGRAM = 'Shu Telegram hisobi bilan boshqa ism yoki tug‘ilg
 export const ROYXATSIZ = 'O‘qish joyi OTTlar ro‘yxatida topilmadi. Nomi to‘g‘riligini tekshiring.'
 /** Xodim o‘qish joyini ro‘yxatdan tanlagach, tekshiruv sababi o‘rniga ko‘rinadi */
 export const JOYI_TOGRI = 'O‘qish joyi ro‘yxatdagi nomga to‘g‘rilangan. Qolgan ma’lumotlarni tekshirib, guvohnoma bering.'
+/**
+ * Arizani rad etish sabablari: birinchisi tekshiruvning o‘zi topgan sabab, xodim boshqasini tanlashi yoki yozishi mumkin.
+ * Matn arizachiga yuboriladi, shuning uchun boshqa a’zoning ma’lumoti yozilmaydi.
+ */
+export function radSabablari(sabab: string | null | undefined, o: { takror: boolean; joyTogri?: boolean }): string[] {
+  if (sabab === TUZATISH) return ['So‘ralgan o‘zgarish tasdiqlanmadi', 'Ism yoki familiya hujjatdagidek yozilmagan']
+  const topilgan =
+    sabab === ROYXATSIZ ? (o.joyTogri ? '' : 'O‘qish joyi oliy ta’lim tashkilotlari ro‘yxatida topilmadi')
+    : sabab === SURAT_BEGONA ? 'Yuklangan surat boshqa a’zoning guvohnomasida ham bor'
+    : sabab === SHU_TELEGRAM ? 'Shu Telegram hisobi bilan boshqa shaxsga guvohnoma berilgan'
+    : sabab?.startsWith(OZ_FARQI) ? 'Arizadagi ma’lumot amaldagi guvohnomangizdagidan farq qiladi'
+    : o.takror ? 'Shu ism va tug‘ilgan sana bilan guvohnoma avval berilgan' : ''
+  return [...(topilgan ? [topilgan] : []), 'Arizadagi ma’lumotlar tasdiqlanmadi', 'Ism yoki familiya hujjatdagidek yozilmagan', 'Surat talabga mos emas']
+}
 /** Ariza berilganda guvohnoma shu Telegram hisobiniki edi: qaror paytida ham shunday bo‘lishi shart. Boshqa sabablarda hisob ataylab almashishi mumkin */
 export const oziniki = (sabab: string | null | undefined) => !!sabab && ([TUZATISH, SURAT_BEGONA, SHU_TELEGRAM, ROYXATSIZ].includes(sabab) || sabab.startsWith(OZ_FARQI))
 export type Takror = { tur: 'yangilash' | 'tekshir' | 'band'; m: Membership; sabab: string; izoh?: string }

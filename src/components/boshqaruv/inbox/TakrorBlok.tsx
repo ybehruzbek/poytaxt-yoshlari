@@ -13,6 +13,7 @@ import { xato } from '../amal'
 import { TahrirBlok } from './TahrirBlok'
 
 type Q = 'osha' | 'boshqa' | 'rad'
+const BOSHQA = 'boshqa-sabab'
 const SAVOL: Record<Q, [string, string]> = {
   osha: ['Bu o‘sha odam: eski guvohnoma shu arizadagi ma’lumot va surat bilan yangilansinmi? Raqami o‘zgarmaydi.', 'Ha, eskisini yangilash'],
   boshqa: ['Bu boshqa odam: unga yangi raqamli guvohnoma berilsinmi?', 'Ha, yangi guvohnoma berish'],
@@ -24,11 +25,14 @@ export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorAriza
   const router = useRouter()
   const [q, setQ] = useState<Q | null>(null)
   const [tahrir, setTahrir] = useState(false)
+  const [sabab, setSabab] = useState(t.radSabablari[0] ?? BOSHQA)
+  const [matn, setMatn] = useState('')
+  const radSababi = sabab === BOSHQA ? matn.trim() : sabab
   const savol = t.tuzatish && q !== 'boshqa' ? (q === 'rad' ? ['So‘rov rad etilsinmi? Guvohnoma o‘zgarmaydi.', 'Ha, rad etish'] : ['Guvohnoma shu ma’lumot bilan yangilansinmi? Raqami o‘zgarmaydi, a’zoga nima o‘zgargani yoziladi.', 'Ha, tuzatish']) : t.yolgiz && q === 'boshqa' ? ['Ma’lumotlar to‘g‘rimi? Arizachiga guvohnoma beriladi.', 'Ha, guvohnoma berish'] : q ? SAVOL[q] : ['', '']
   const [pending, start] = useTransition()
   const bajar = (x: Q) =>
     start(async () => {
-      const r = await takrorQaror(id, x).catch((e) => ({ ...xato(e), id: undefined }))
+      const r = await takrorQaror(id, x, x === 'rad' ? radSababi : '').catch((e) => ({ ...xato(e), id: undefined }))
       say(r.message, !r.ok)
       setQ(null)
       if (r.id) router.replace(`/boshqaruv/kiruvchi/azolik?holat=all&id=${r.id}`)
@@ -67,8 +71,17 @@ export function TakrorBlok({ id, t, isAdmin, say }: { id: number; t: TakrorAriza
         <p>Qarorni administrator qabul qiladi.</p>
       ) : q ? (
         <div className="ix__tasdiq">
-          <p>{savol[0]}</p>
-          <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(q)}>
+          <p>{savol[0]}{q === 'rad' && ' Sababi arizachiga yuboriladi.'}</p>
+          {q === 'rad' && (
+            <>
+              <select className="inp" aria-label="Rad etish sababi" value={sabab} onChange={(e) => setSabab(e.target.value)}>
+                {t.radSabablari.map((s) => <option key={s}>{s}</option>)}
+                <option value={BOSHQA}>Boshqa sabab</option>
+              </select>
+              {sabab === BOSHQA && <input className="inp" aria-label="Sabab matni" placeholder="Sababni yozing" maxLength={300} value={matn} onChange={(e) => setMatn(e.target.value)} />}
+            </>
+          )}
+          <button type="button" className="btn btn-primary btn-sm" disabled={pending || (q === 'rad' && radSababi.length < 5)} onClick={() => bajar(q)}>
             {pending ? 'Bajarilmoqda…' : savol[1]}
           </button>
           <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => setQ(null)}>

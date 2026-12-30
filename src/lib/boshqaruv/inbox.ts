@@ -12,7 +12,7 @@ import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { oxshashOttlar } from '@/lib/joy-nomi'
 import { DAVO } from '@/lib/tgchat/faoliyat'
 import { malumotOl, type TahrirMalumot, volMalumoti } from '@/lib/guvohnoma/tahrir-matn'
-import { JOYI_TOGRI, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
+import { JOYI_TOGRI, radSabablari, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
 import { bugunSana, nuqtali, rahbarMuddati } from '@/lib/guvohnoma/muddat'
 import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { amaldagi, amaldagiYetakchi, kengashOttlari } from '@/lib/guvohnoma/rahbar'
@@ -98,7 +98,7 @@ export type Rahbar = {
 }
 /** Avval guvohnoma olgan bo‘lishi mumkin bo‘lgan odamning arizasi: ikkala yozuvni solishtirish */
 /** `yolgiz` — o‘xshash a’zo yo‘q, faqat ariza ma’lumoti tekshiriladi */
-export type TakrorArizasi = { sabab: string; yolgiz: boolean; tuzatish: boolean; raqam: string; amalda: boolean; qatorlar: { t: string; eski: string; yangi: string }[]; suratEski: string | null; suratYangi: string | null; /** guvohnomadan oldin tuzatish; a’zoning o‘z so‘rovida — yo‘q */ tahrir: { asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; joy: { takliflar: string[]; ogoh: string } | null } | null }
+export type TakrorArizasi = { sabab: string; /** rad etish sabablari, birinchisi tekshiruv topgani */ radSabablari: string[]; yolgiz: boolean; tuzatish: boolean; raqam: string; amalda: boolean; qatorlar: { t: string; eski: string; yangi: string }[]; suratEski: string | null; suratYangi: string | null; /** guvohnomadan oldin tuzatish; a’zoning o‘z so‘rovida — yo‘q */ tahrir: { asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; joy: { takliflar: string[]; ogoh: string } | null } | null }
 /** A’zolik bosqichiga ariza: Kengash qarori uchun ma’lumot */
 export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { name: string; url: string }[]; sabab: string }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
@@ -237,10 +237,10 @@ async function arizaTahriri(m: Membership): Promise<TakrorArizasi['tahrir']> {
 async function takrorBloki(eski: Membership | null, m: Membership): Promise<TakrorArizasi> {
   const t = takrorTayyorla(eski, m)
   const tahrir = await arizaTahriri(m)
-  return { ...t, tahrir, ...(m.checkReason === ROYXATSIZ && tahrir && !tahrir.joy ? { sabab: JOYI_TOGRI } : {}) }
+  return { ...t, tahrir, radSabablari: radSabablari(m.checkReason, { takror: !!eski, joyTogri: !!tahrir && !tahrir.joy }), ...(m.checkReason === ROYXATSIZ && tahrir && !tahrir.joy ? { sabab: JOYI_TOGRI } : {}) }
 }
 
-function takrorTayyorla(e: Membership | null, y: Membership): Omit<TakrorArizasi, 'tahrir'> {
+function takrorTayyorla(e: Membership | null, y: Membership): Omit<TakrorArizasi, 'tahrir' | 'radSabablari'> {
   const tg = (m: Membership | null) => (m?.tgChat && typeof m.tgChat === 'object' ? [telefonKorinish(m.tgChat.phone), m.tgChat.username ? `@${m.tgChat.username}` : m.tgChat.name].filter(Boolean).join(', ') : '')
   const surat = (m: Membership | null) => (m?.photo && typeof m.photo === 'object' ? (m.photo.url ?? null) : null)
   const q = (t: string, f: (m: Membership) => string | null | undefined) => ({ t, eski: (e && f(e)) || '', yangi: f(y) || '' })

@@ -24,7 +24,7 @@ import { bugunSana, nuqtali, rahbarMuddati } from '@/lib/guvohnoma/muddat'
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { oxshashOttlar } from '@/lib/joy-nomi'
-import { JOYI_TOGRI, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
+import { JOYI_TOGRI, radSabablari, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
 import { telefonKorinish } from '@/lib/telefon'
 import { isNatija, NATIJA } from '@/lib/yetakchi/ijro-matn'
 import { yaqinIsm } from '@/lib/yetakchi/malumot'
@@ -186,13 +186,14 @@ const tahrirlash: StolBolimi = {
       ),
       surat: tuzatish ? null : await suratOl(a.photo),
       amallar: tuzatish
-        ? [...(boshqaHisob ? [] : [{ k: 'osha', t: 'Tasdiqlash' }]), { k: 'rad1', t: 'Rad etish', sora: 'So‘rov rad etilsinmi? Guvohnoma o‘zgarmaydi, a’zoga xabar boradi.' }]
+        ? [...(boshqaHisob ? [] : [{ k: 'osha', t: 'Tasdiqlash' }]), { k: 'rad', t: 'Rad etish', rad: true }]
         : [
             ...(e && !boshqaHisob ? [{ k: 'osha', t: 'O‘sha odam', sora: 'Bu o‘sha odam: eski guvohnoma shu arizadagi ma’lumot bilan yangilansinmi? Raqami o‘zgarmaydi.' }] : []),
             ...takliflar.map((x) => ({ k: `j${hammasi.indexOf(x)}`, t: qisqart(x, 60).replace(' (davomi panelda)', ''), sora: `O‘qish joyi “${x}” deb yozilib, guvohnoma berilsinmi?` })),
             e ? { k: 'boshqa', t: 'Boshqa odam', sora: 'Bu boshqa odam: unga yangi raqamli guvohnoma berilsinmi?' } : { k: 'boshqa', t: joysiz ? 'Yozilganicha berish' : 'Guvohnoma berish', sora: `Yangi raqamli guvohnoma berilsinmi? O‘qish yoki ish joyi: ${a.place}.` },
-            { k: 'rad1', t: 'Rad etish', sora: 'Ariza rad etilsinmi? Arizachiga xabar boradi.' },
+            { k: 'rad', t: 'Rad etish', rad: true },
           ],
+      sabablar: radSabablari(a.checkReason, { takror: !!e, joyTogri: !joysiz }),
       yol: HAMMASI('azolik', a.id),
       iz: izi([a.updatedAt, e?.updatedAt, e?.id, tg(a)?.id, tg(e ?? a)?.id, takliflar]),
     }
@@ -208,7 +209,7 @@ const tahrirlash: StolBolimi = {
       const r = await arizaJoyi(n, a.place, ott)
       return r.ok ? takrorQaror(n, 'boshqa') : r
     }
-    return amal === 'osha' || amal === 'boshqa' ? takrorQaror(n, amal) : amal === 'rad1' ? takrorQaror(n, 'rad') : NOTOGRI
+    return amal === 'osha' || amal === 'boshqa' ? takrorQaror(n, amal) : amal === 'rad' ? takrorQaror(n, 'rad', matn) : NOTOGRI
   },
 }
 

@@ -12,16 +12,18 @@ import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 
 import { after, revalidatePath } from './keyin'
 import { getPayloadClient, getUser } from './auth'
-import { isId } from './guard'
+import { isId, str } from './guard'
 import { ruxsatYoq } from './ruxsat'
 import { qayd } from './jurnal'
 
 type R = { ok: boolean; message: string; id?: number }
 
 /** “Tekshirish kerak” arizasi: o‘sha odam (eskisi yangilanadi), boshqa odam (yangi guvohnoma) yoki rad */
-export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'): Promise<R> {
+export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad', /** rad etilganda arizachiga yuboriladi */ sababIn = ''): Promise<R> {
   if ((await getUser())?.role !== 'admin') return { ok: false, message: await ruxsatYoq('Qarorni faqat administrator qabul qiladi.') }
   if (!isId(id) || !['osha', 'boshqa', 'rad'].includes(qaror)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  const sabab = str(sababIn, 300).trim().replace(/\.$/, '')
+  if (qaror === 'rad' && sabab.length < 5) return { ok: false, message: 'Rad etish sababini tanlang yoki yozing, u arizachiga yuboriladi.' }
   const payload = await getPayloadClient()
   const o = { collection: 'memberships', depth: 0, overrideAccess: true } as const
   try {
@@ -44,8 +46,8 @@ export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad'):
       const suhbat = typeof a.tgChat === 'number' ? a.tgChat : null
       try {
         if (qaror === 'rad') {
-          if (suhbat) after(() => xabarBer(suhbat, tuzatish ? 'Ma’lumotni tuzatish so‘rovingiz rad etildi, guvohnomangiz o‘zgarmadi. Savolingiz bo‘lsa, shu yerga yozing.' : 'A’zolik arizangiz rad etildi. Savolingiz bo‘lsa, shu yerga yozing.'))
-          await qayd('memberships', id, tuzatish ? 'Tuzatish so‘rovi rad etildi' : 'Ariza rad etildi')
+          if (suhbat) after(() => xabarBer(suhbat, tuzatish ? `Ma’lumotni tuzatish so‘rovingiz rad etildi, guvohnomangiz o‘zgarmadi.\nSababi: ${sabab}.\n\nSavolingiz bo‘lsa, shu yerga yozing.` : `A’zolik arizangiz rad etildi.\nSababi: ${sabab}.\n\nKamchilikni bartaraf etib, qayta ariza berishingiz mumkin. Savolingiz bo‘lsa, shu yerga yozing.`))
+          await qayd('memberships', id, tuzatish ? 'Tuzatish so‘rovi rad etildi' : 'Ariza rad etildi', sabab)
           return { ok: true, message: tuzatish ? 'So‘rov rad etildi, guvohnoma o‘zgarmadi' : 'Ariza rad etildi' }
         }
         if (qaror === 'boshqa') {
