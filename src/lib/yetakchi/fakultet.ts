@@ -43,8 +43,11 @@ export async function fakultetNomla(y: Officer, eski: string, yangiIn: string, f
     const yozuv = [{ k: 'faculty', t: 'Fakulteti', eski: o.faculty ?? '', yangi }]
     if (!o.certNo) {
       const r = await (await drizzle()).execute(sql`UPDATE "officers" SET "faculty" = ${yangi}, "unit" = ${birlik({ ...o, faculty: yangi })}, "updated_at" = now() WHERE "id" = ${o.id} AND "place" = ${y.place} AND "cert_no" IS NULL AND "updated_at" = ${o.updatedAt}::timestamptz RETURNING "id"`)
-      if (r.rows.length) ariza++
-      else qoldi++
+      if (r.rows.length) {
+        ariza++
+        await jurnal(y, o, 'koordinator', yozuv)
+        fon(() => ozgarishXabari(y, o, yozuv, false, ''))
+      } else qoldi++
       continue
     }
     const k = await koordinatorTop(y, o.id)
