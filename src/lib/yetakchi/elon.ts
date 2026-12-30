@@ -5,7 +5,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
-import { botYoqilgan, tg, TgXato } from '@/lib/tgchat/api'
+import { botYoqilgan, sekin, tg, TgXato, vaqtincha } from '@/lib/tgchat/api'
 import { db, drizzle } from '@/lib/tgchat/yozish'
 import type { LeaderPost, Officer } from '@/payload-types'
 
@@ -60,6 +60,7 @@ export async function elonTarqat(id: number): Promise<void> {
       const kalit = `elon:${id}:${c.id}`
       const band = await d.execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${kalit}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "key"`)
       if (!band.rows.length) continue
+      await sekin()
       const yubor = () => tg('sendMessage', { chat_id: c.chatId, text, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup: { inline_keyboard: [[{ text: 'Yetakchimga yozish', callback_data: 'y:yoz' }], [{ text: 'E’lonlarni o‘chirish', callback_data: 'y:elon:yoq' }]] } })
       try {
         await yubor().catch(async (x) => {
@@ -71,8 +72,13 @@ export async function elonTarqat(id: number): Promise<void> {
       } catch (x) {
         if (x instanceof TgXato && x.kod === 403) await blokXatosi(Number(c.id), x)
         else logError('yetakchi-elon', x)
+        if (vaqtincha(x)) {
+          // aloqa uzilgan: shu odamning belgisi olinadi, e’lon keyingi daqiqalarda shu joydan davom etadi
+          await d.execute(sql`DELETE FROM "tg_notices" WHERE "key" = ${kalit}`)
+          await d.execute(sql`UPDATE "leader_posts" SET "updated_at" = now() WHERE "id" = ${id}`)
+          return
+        }
       }
-      await new Promise((r) => setTimeout(r, 65))
     }
     await d.execute(sql`UPDATE "leader_posts" SET "status" = 'tugadi', "updated_at" = now() WHERE "id" = ${id}`)
   } catch (e) {
@@ -85,5 +91,5 @@ export async function elonTarqat(id: number): Promise<void> {
 /** Har daqiqada: server qayta ishga tushgani uchun to‘xtab qolgan e’lon davom ettiriladi */
 export async function elonDavom(): Promise<void> {
   const r = await (await drizzle()).execute(sql`SELECT "id" FROM "leader_posts" WHERE "status" = 'ketmoqda' AND "updated_at" < now() - interval '2 minutes' LIMIT 5`)
-  for (const x of r.rows) await elonTarqat(Number(x.id))
+  for (const x of r.rows) void elonTarqat(Number(x.id)) // kutilmaydi: boshqa eslatmalar to‘xtab qolmasin
 }

@@ -34,7 +34,7 @@ export async function botniUla(): Promise<void> {
   if (SITE.startsWith('https://')) {
     for (let i = 0; i < 5; i++) {
       try {
-        await tg('setWebhook', { url: `${SITE}/api/telegram`, secret_token: webhookSiri(), allowed_updates, max_connections: 5 })
+        await tg('setWebhook', { url: `${SITE}/api/telegram`, secret_token: webhookSiri(), allowed_updates, max_connections: 20 })
         return
       } catch (e) {
         logError('telegram-webhook', e)

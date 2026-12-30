@@ -255,18 +255,20 @@ export async function xodimBuyrugi(chat: GuruhChat, matn: string, mavzu?: number
 
 /* ---------- yangi yozuvlar ---------- */
 
-async function yangiXabarlar(beri: string): Promise<Xabar[]> {
+/** `guruh` — guruhga yuborilganlari bazaning o‘zida chiqarib tashlanadi: aks holda chegara (LIMIT) eskilari bilan to‘lib, yangilari ikki kun kechikardi */
+async function yangiXabarlar(beri: string, guruh = false): Promise<Xabar[]> {
   const d = await drizzle()
   const q = async (s: ReturnType<typeof sql>) => (await d.execute(s)).rows as Record<string, string | number | null>[]
+  const yoq = (kalit: string, jadval: string) => (guruh ? sql`AND NOT EXISTS (SELECT 1 FROM "tg_notices" n WHERE n."key" = ${kalit} || ${sql.identifier(jadval)}."id")` : sql``)
   const [tuz, ijr, mur, azo, rah, bos, vol, suh, mat, yut, sor, mat2] = await Promise.all([
     q(sql`SELECT "id", "target_name" AS name, "place" FROM "leader_requests" WHERE "created_at" > ${beri}::timestamptz AND "status" = 'bajarildi' AND "kind" = 'koordinator' AND "data"::text ~ '"(lastName|firstName|patronymic|direction|faculty|appointedAt|photo)"' ORDER BY "id" LIMIT 100`),
     q(sql`SELECT s."id", s."kind"::text AS kind, s."appeal_id" AS murojaat, a."ijro_place" AS place FROM "appeal_steps" s JOIN "appeals" a ON a."id" = s."appeal_id" WHERE s."side" = 'yetakchi' AND s."kind" IN ('natija', 'izoh', 'qaytardi') AND s."created_at" > ${beri}::timestamptz ORDER BY s."id" LIMIT 200`),
-    q(sql`SELECT "id", "type"::text AS type, "name" FROM "appeals" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 200`),
-    q(sql`SELECT "id", "name", "place", "status"::text AS status, "cert_no" AS raqam FROM "memberships" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 500`),
+    q(sql`SELECT "id", "type"::text AS type, "name" FROM "appeals" WHERE "created_at" > ${beri}::timestamptz ${yoq('murojaat:', 'appeals')} ORDER BY "id" LIMIT 200`),
+    q(sql`SELECT "id", "name", "place", "status"::text AS status, "cert_no" AS raqam FROM "memberships" WHERE "created_at" > ${beri}::timestamptz ${yoq('azo:', 'memberships')} ORDER BY ("status" IN ('tekshir', 'takror')) DESC, "id" LIMIT 500`),
     q(sql`SELECT "id", "name", "place", "unit", "post"::text AS post, "status"::text AS status, "leader_review"::text AS javob, "created_at" > ${beri}::timestamptz AS yangi FROM "officers" WHERE "created_at" > ${beri}::timestamptz OR ("updated_at" > ${beri}::timestamptz AND "leader_review" IS NOT NULL AND "status" = 'yangi') ORDER BY "id" LIMIT 200`),
     q(sql`SELECT "id", "name", "place", "level"::text AS level, "status"::text AS status, "leader_review"::text AS javob, "created_at" > ${beri}::timestamptz AS yangi FROM "level_requests" WHERE "created_at" > ${beri}::timestamptz OR ("updated_at" > ${beri}::timestamptz AND "leader_review" IS NOT NULL AND "status" = 'yangi') ORDER BY "id" LIMIT 200`),
-    q(sql`SELECT "id", "name", "place" FROM "volunteers" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 200`),
-    q(sql`SELECT "id", "name", "username", "unread", floor(extract(epoch from "last_at") / 3600)::bigint AS soat FROM "tg_chats" WHERE "unread" > 0 AND "last_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 100`),
+    q(sql`SELECT "id", "name", "place" FROM "volunteers" WHERE "created_at" > ${beri}::timestamptz ${yoq('volontyor:', 'volunteers')} ORDER BY "id" LIMIT 200`),
+    q(sql`SELECT "id", "name", "username", "unread", floor(extract(epoch from "last_at") / 3600)::bigint AS soat FROM "tg_chats" WHERE "unread" > 0 AND "last_at" > ${beri}::timestamptz ORDER BY "last_at" DESC LIMIT 300`),
     q(sql`SELECT "id", "page" FROM "text_errors" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 100`),
     q(sql`SELECT "id", "name", "title" FROM "achievements" WHERE "created_at" > ${beri}::timestamptz AND "status" = 'yangi' ORDER BY "id" LIMIT 200`),
     q(sql`SELECT "id", "target_name" AS name, "place" FROM "leader_requests" WHERE "created_at" > ${beri}::timestamptz AND "status" = 'kutmoqda' ORDER BY "id" LIMIT 100`),
@@ -340,7 +342,7 @@ export async function xodimTekshir(): Promise<void> {
   const och = new Set<Bolim>(m.ochirilgan ?? [])
   const now = Date.now()
   const beri = new Date(Math.max(now - 2 * KUN, Date.parse(m.ulangan ?? '') || now)).toISOString()
-  const xabarlar = (await yangiXabarlar(beri)).filter((x) => !och.has(x.bolim))
+  const xabarlar = (await yangiXabarlar(beri, true)).filter((x) => !och.has(x.bolim))
   const yangi = await bandQil(xabarlar.map((x) => x.kalit))
   const navbat = xabarlarniYig(xabarlar.filter((x) => yangi.has(x.kalit)))
 
@@ -421,6 +423,12 @@ export function xodimTaymeri(): void {
       logError('telegram-orin', e)
     }
     try {
+      const { arizaEslat } = await import('./ariza-eslatma')
+      await arizaEslat()
+    } catch (e) {
+      logError('ariza-eslatma', e)
+    }
+    try {
       await elonDavom()
     } catch (e) {
       logError('yetakchi-elon', e)
@@ -436,5 +444,7 @@ export function xodimTaymeri(): void {
   setTimeout(tick, 20_000)
   setInterval(tick, 60_000)
   // eski kalitlar kerak emas: xabarlar faqat oxirgi 2 kundan yig‘iladi
-  setInterval(() => void drizzle().then((d) => d.execute(sql`DELETE FROM "tg_notices" WHERE "created_at" < now() - interval '30 days'`)).catch((e) => logError('telegram-xodim', e)), KUN)
+  const tozala = () => void drizzle().then((d) => d.execute(sql`DELETE FROM "tg_notices" WHERE "created_at" < now() - interval '30 days'`)).catch((e) => logError('telegram-xodim', e))
+  setTimeout(tozala, 10 * 60_000) // sayt har kuni yangilansa ham ishlaydi
+  setInterval(tozala, KUN)
 }

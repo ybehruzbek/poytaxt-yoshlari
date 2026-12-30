@@ -169,6 +169,8 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
+      // bo‘sh ulanish topilmasa, so‘rov cheksiz osilib turmaydi, xato bilan tugaydi
+      connectionTimeoutMillis: 20_000,
       // build paytida har bir işçi jarayon öz pool'ini oçadi: 10 tadan bölsa, köp yadroli serverda
       // Postgres'ning 100 ta ulaniş çegarasi tugaydi (“too many clients”) va sahifalar yiğilmaydi
       max: Number(process.env.DB_POOL_MAX) || (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NODE_ENV !== 'production' ? 5 : 15),

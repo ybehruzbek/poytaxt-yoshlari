@@ -50,6 +50,9 @@ export async function yoz(chat: number, { botda, ...y }: Yozuv): Promise<boolean
   return true
 }
 
+/** Bot javob bera olmagan xabarning yozuvi olib tashlanadi: Telegram uni qayta yuborganda yangidan ko‘riladi */
+export const yozuvOchir = async (key: string) => (await drizzle()).execute(sql`DELETE FROM "tg_messages" WHERE "key" = ${key} AND "dir" = 'in'`).catch(() => null)
+
 type Yuborilgan = { message_id: number; document?: { file_id: string }; photo?: { file_id: string }[] }
 
 const bloklandi = async (chat: number, e: unknown) => (await import('./blok')).blokXatosi(chat, e).catch(() => null)

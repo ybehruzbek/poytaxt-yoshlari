@@ -6,9 +6,9 @@ import { getFaqs } from '@/lib/cms/aloqa'
 import { SITE } from '@/lib/seo'
 import type { TgChat } from '@/payload-types'
 
-import { tg } from './api'
+import { tg, vaqtincha } from './api'
 import { mosSavol } from './savol-mos'
-import { db, drizzle, matnYubor, yoz } from './yozish'
+import { db, drizzle, matnYubor, yoz, yozuvOchir } from './yozish'
 
 /**
  * Ko‘p beriladigan savollar botda. Javoblar saytdagi “Savollar” sahifasi bilan bitta bazadan olinadi (panel: Savol va javoblar,
@@ -96,6 +96,9 @@ export async function savolJavobi(chat: TgChat, matn: string, key: string): Prom
     text,
     link_preview_options: { is_disabled: true },
     reply_markup: { inline_keyboard: [batafsil(f), [{ text: 'Javob topdim', callback_data: 'f:ok' }, { text: XODIMGA, callback_data: `f:x:${kalit(f)}` }]].filter((q) => q.length) },
+  }).catch(async (e) => {
+    if (vaqtincha(e)) await yozuvOchir(key) // javob bormadi: Telegram xabarni qayta yuborganda yana uriniladi
+    throw e
   })
   await yoz(chat.id, { dir: 'out', text, key: `${chat.chatId}:${x.message_id}` })
   return true

@@ -20,13 +20,19 @@ const och = (s: string) => s.split('.').map((x) => Buffer.from(x, 'base64'))
 /** Surat izlari xotirada turadi (biri 1,5 KB) va har safar faqat yangilari o‘qiladi: a’zolar ko‘paygani bilan ariza sekinlashmaydi */
 const izlar = new Map<number, Buffer[]>()
 let oxirgi = 0
+const BOLAK = 2000
 async function izlarniOl(): Promise<void> {
   // oxirgi 500 tasi qayta ko‘riladi: iz suratdan keyinroq yozilgan yoki tranzaksiya kech tugagan bo‘lishi mumkin
-  const r = await (await drizzle()).execute(sql`SELECT "id", "iz" FROM "membership_photos" WHERE "id" > ${Math.max(0, oxirgi - 500)} AND "iz" IS NOT NULL ORDER BY "id"`)
-  for (const x of r.rows) {
-    const id = Number(x.id)
-    if (!izlar.has(id)) izlar.set(id, och(String(x.iz)))
-    oxirgi = Math.max(oxirgi, id)
+  // bo‘lib-bo‘lib o‘qiladi: server qayta ishga tushganda hammasi birdaniga xotiraga olinmaydi
+  for (let dan = Math.max(0, oxirgi - 500); ; ) {
+    const r = await (await drizzle()).execute(sql`SELECT "id", "iz" FROM "membership_photos" WHERE "id" > ${dan} AND "iz" IS NOT NULL ORDER BY "id" LIMIT ${BOLAK}`)
+    for (const x of r.rows) {
+      const id = Number(x.id)
+      if (!izlar.has(id)) izlar.set(id, och(String(x.iz)))
+      dan = Math.max(dan, id)
+    }
+    oxirgi = Math.max(oxirgi, dan)
+    if (r.rows.length < BOLAK) return
   }
 }
 
@@ -44,7 +50,12 @@ export async function oxshashSuratlar(payload: Payload, iz: string, ozi?: number
   await izlarniOl()
   const y = och(iz)
   // hammasi hammasi bilan: saytdan olingan (qirqilgan) begona surat qayta yuklansa, u yangi suratning aslida topiladi
-  const mos = [...izlar].filter(([id, l]) => id !== ozi && l.some((x) => y.some((v) => izFarqi(x, v) <= BIR_XIL))).map(([id]) => id)
+  const mos: number[] = []
+  let i = 0
+  for (const [id, l] of [...izlar]) {
+    if (++i % BOLAK === 0) await new Promise((r) => setImmediate(r)) // boshqa so‘rovlar kutib qolmasin
+    if (id !== ozi && l.some((x) => y.some((v) => izFarqi(x, v, BIR_XIL) <= BIR_XIL))) mos.push(id)
+  }
   if (!mos.length) return []
   // surat shu orada o‘chirilgan bo‘lishi mumkin
   const bor = new Set((await payload.find({ ...o, where: { id: { in: mos } }, limit: 0, select: {} })).docs.map((s) => s.id))

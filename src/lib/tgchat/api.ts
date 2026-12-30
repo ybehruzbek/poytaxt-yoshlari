@@ -61,6 +61,9 @@ export async function sekin(): Promise<void> {
   if (faylVaqti > now) await kutib(faylVaqti - now)
 }
 
+/** Xabar aniq yetib bormagan vaqtinchalik uzilish: keyinroq qayta yuborsa bo‘ladi, ikki marta bormaydi */
+export const vaqtincha = (e: unknown) => e instanceof TgXato && (e.kod === 429 || e.kod >= 500 || ulanmadi(e))
+
 /** Bot API amali. Xato matnida token bo‘lmaydi. */
 export async function tg<T = unknown>(amal: string, body?: Record<string, unknown> | FormData, kutish = 20_000): Promise<T> {
   const b = yangiAlifboda(body, await chatTili(body))
@@ -88,8 +91,8 @@ async function birMarta<T>(amal: string, body: Record<string, unknown> | FormDat
       signal: AbortSignal.timeout(kutish),
       cache: 'no-store',
     }))
-  } catch {
-    throw new TgXato(0, `${amal}: Telegram bilan aloqa yo‘q`)
+  } catch (e) {
+    throw Object.assign(new TgXato(0, `${amal}: Telegram bilan aloqa yo‘q`), { cause: (e as { cause?: unknown })?.cause })
   }
   const j = (await r.json().catch(() => null)) as { ok?: boolean; result?: T; description?: string; parameters?: { retry_after?: number } } | null
   if (!j?.ok) throw new TgXato(r.status, `${amal}: ${j?.description ?? r.status}`, j?.parameters?.retry_after ?? 1)
