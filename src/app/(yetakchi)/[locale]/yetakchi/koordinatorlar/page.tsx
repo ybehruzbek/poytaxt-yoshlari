@@ -9,6 +9,7 @@ import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { SITE } from '@/lib/seo'
 import { hamkasblar } from '@/lib/yetakchi/orin'
 import { koordinatorlarim } from '@/lib/yetakchi/sorov'
+import { takrorHolati } from '@/lib/yetakchi/takror-ariza'
 import { ottFakultetlari } from '@/lib/yetakchi/tuzatish'
 
 import '@/app/(frontend)/guvohnoma.css'
@@ -19,6 +20,7 @@ export default async function KoordinatorlarSahifa() {
   const y = await sessiyaYetakchisi()
   if (!y) return null
   const [yangi, tarkib, korilgan, fakultetlar, hamkasb] = await Promise.all([kutayotganlar(y.place), koordinatorlarim(y), koribChiqilganlar(y.place), ottFakultetlari(y.place), hamkasblar(y.place)])
+  const takror = new Map(await Promise.all(yangi.map(async (a) => [a.id, await takrorHolati(a.id)] as const)))
   const royxat = { yonalishlar: YONALISHLAR, fakultetlar }
   const boshqa = korilgan.filter((x) => !x.yaxshi)
   return (
@@ -29,7 +31,7 @@ export default async function KoordinatorlarSahifa() {
       {yangi.length > 0 && (
         <section className="yk-qism">
           <h2>Yangi arizalar</h2>
-          <Koordinatorlar arizalar={yangi.map((a) => ({ ...a, hamkasb: hamkasb({ id: a.id, post: a.joy.post, unit: a.birlik }) }))} royxat={royxat} />
+          <Koordinatorlar arizalar={yangi.map((a) => ({ ...a, takror: takror.get(a.id), hamkasb: hamkasb({ id: a.id, post: a.joy.post, unit: a.birlik }) }))} royxat={royxat} />
         </section>
       )}
       <section className="yk-qism">

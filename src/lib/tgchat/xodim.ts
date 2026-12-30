@@ -199,7 +199,7 @@ async function hisobla(dan: Date, gacha: Date): Promise<Hisob> {
     (SELECT count(*) FROM "volunteers" WHERE "created_at" >= ${a}::timestamptz AND "created_at" < ${b}::timestamptz)::int AS y5,
     (SELECT count(*) FROM "appeals" WHERE "status" IN ('yangi', 'jarayonda') AND ("ijro" IS NULL OR "ijro" = 'natija'))::int AS k1,
     (SELECT count(*) FROM "memberships" WHERE "status" = 'tekshir')::int AS k2,
-    (SELECT count(*) FROM "officers" WHERE "status" = 'yangi')::int AS k3,
+    (SELECT count(*) FROM "officers" WHERE "status" = 'yangi' AND ("post" NOT IN ('fakultet', 'yonalish', 'fakyonalish') OR "leader_review" IS NOT NULL))::int AS k3,
     (SELECT count(*) FROM "level_requests" WHERE "status" = 'yangi')::int AS k4,
     (SELECT count(*) FROM "volunteers" WHERE "status" = 'yangi')::int AS k5,
     (SELECT count(*) FROM "tg_chats" WHERE "kut_at" IS NOT NULL AND "closed" IS NOT TRUE)::int AS k6,

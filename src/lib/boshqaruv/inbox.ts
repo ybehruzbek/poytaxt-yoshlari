@@ -39,6 +39,8 @@ export const kutayotgan = (slug: InboxSlug): string[] => (slug === 'memberships'
  * A’zolikdagi “yangi” — 2026-yil 24-dekabrgacha eski shaklda berilgan arizalar: ular bo‘yicha qaror kutilmaydi.
  */
 export function kutSharti(slug: InboxSlug): Where {
+  // koordinator arizasi Kengashga faqat yetakchi ko‘rgandan keyin keladi; yetakchisi yo‘q OTTlarniki alohida varaqda turadi
+  if (slug === 'officers') return { and: [{ status: { in: kutayotgan(slug) } }, { or: [{ post: { not_in: [...YETAKCHI_KORADI] } }, { leaderReview: { exists: true } }] }] }
   if (slug !== 'appeals') return { status: { in: kutayotgan(slug) } }
   return { or: [{ status: { equals: 'yangi' } }, { and: [{ status: { equals: 'jarayonda' } }, { or: [{ ijro: { exists: false } }, { ijro: { equals: 'natija' } }, { and: [{ ijro: { equals: 'yetakchida' } }, { ijroMuddat: { less_than: bugunSana() } }] }] }] }] }
 }
@@ -183,10 +185,11 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
   if (faoliyat) and.push(faoliyat)
   // faqat ro‘yxatni toraytiradi: varaqlar va javoblar soni o‘zgarmaydi
   const korik: Where[] = kind.slug === 'officers' && p.holat === 'kut' && p.korik && Object.hasOwn(KORIK, p.korik) ? [KORIK[p.korik]] : []
-  const holat = p.holat === 'kut' || kind.statuses.some((s) => s.v === p.holat) ? p.holat! : null
+  const yetakchisiz = kind.slug === 'officers' && p.holat === 'yetakchisiz'
+  const holat = yetakchisiz || p.holat === 'kut' || kind.statuses.some((s) => s.v === p.holat) ? p.holat! : null
   const page = Math.max(1, Number.parseInt(p.sahifa ?? '1', 10) || 1)
 
-  const holatSharti: Where[] = holat ? [holat === 'kut' ? kutSharti(kind.slug) : { status: { equals: holat } }] : []
+  const holatSharti: Where[] = holat ? [yetakchisiz ? KORIK.kim : holat === 'kut' ? kutSharti(kind.slug) : { status: { equals: holat } }] : []
   // har bir faoliyat turidan shu holatda nechta borligi: tanlangan turdan qat’i nazar ko‘rinadi
   const turlar = kind.slug === 'officers' ? Promise.all(LAVOZIMLAR.map(async (l) => [l.v, (await payload.count({ collection: 'officers', where: { and: [...qidiruv, ...holatSharti, { post: { equals: l.v } }] }, overrideAccess: true })).totalDocs] as const)) : null
   const javoblar =
@@ -207,6 +210,7 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
     payload.count({ collection: kind.slug, where: { and }, overrideAccess: true }),
     ...kind.statuses.map((s) => payload.count({ collection: kind.slug, where: { and: [...and, { status: { equals: s.v } }] }, overrideAccess: true })),
   ])
+  const kim = kind.slug === 'officers' ? (await payload.count({ collection: 'officers', where: { and: [...and, KORIK.kim] }, overrideAccess: true })).totalDocs : 0
   const son = Object.fromEntries(kind.statuses.map((s, i) => [s.v, counts[i + 1].totalDocs])) as Record<string, number>
   return {
     faoliyat: turlar ? (Object.fromEntries(await turlar) as Record<Lavozim, number>) : null,
@@ -216,7 +220,7 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
     totalPages: res.totalPages,
     totalDocs: res.totalDocs,
     holat: holat ?? 'all',
-    counts: { ...son, all: counts[0].totalDocs, kut: (await kutmoqda).totalDocs } as Record<string, number>,
+    counts: { ...son, yetakchisiz: kim, all: counts[0].totalDocs, kut: (await kutmoqda).totalDocs } as Record<string, number>,
   }
 }
 

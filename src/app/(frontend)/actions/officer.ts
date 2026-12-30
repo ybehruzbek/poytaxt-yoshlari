@@ -18,7 +18,9 @@ import { toJoriyAlifbo } from '@/lib/alifbo'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
 import { yaqinIsm } from '@/lib/yetakchi/malumot'
+import { koordinatorligi, koordinatormi } from '@/lib/yetakchi/bitta'
 import { arizaTasdiqla } from '@/lib/yetakchi/orin'
+import { takrorOtkaz, takrorYop } from '@/lib/yetakchi/takror-ariza'
 import { isJins } from '@/lib/shaxs'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
@@ -98,7 +100,14 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   if (rateLimited(clientIp(await headers()), 'yetakchi')) return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   const obuna = tg ? await obunaXatosi(tg.chat, 'ariza') : null
   if (obuna) return { ok: false, errors: { telegram: obuna }, message: BELGILANGAN }
-  if (tg) {
+  if (koordinatormi(post)) {
+    // bir vaqtda bitta koordinatorlik: o‘rni o‘zgargan odam qayta ariza bermaydi, yetakchisi uni kabinetida almashtiradi
+    const k = { chat: tg?.chat.id ?? null, phone: phoneNorm }
+    const kutmoqda = await koordinatorligi(k, 'kutmoqda')
+    if (kutmoqda) return { ok: false, errors: kutmoqda.ozi ? { telegram: `Sizda koordinatorlikka ariza bor: ${kutmoqda.unit}. Bir vaqtda bitta koordinatorlikka ariza beriladi. Ma’lumotni o‘zgartirish kerak bo‘lsa, yoshlar yetakchingizga yozing, u arizangizni o‘zi tuzatadi.` } : { phone: 'Bu telefon raqami bilan koordinatorlikka ariza berilgan. Bir vaqtda bitta koordinatorlikka ariza beriladi.' }, message: BELGILANGAN }
+    const amalda = await koordinatorligi(k, 'amalda', { kun: bugunSana(new Date(Date.now() + 30 * 86_400_000)) })
+    if (amalda) return { ok: false, errors: amalda.ozi ? { telegram: `Siz allaqachon koordinatorsiz: ${amalda.certNo}, ${amalda.unit}. Bir vaqtda bitta koordinatorlik mumkin. Yo‘nalishingiz yoki fakultetingiz o‘zgargan bo‘lsa, yoshlar yetakchingizga yozing, u guvohnomangizni o‘zi yangilaydi.` } : { phone: 'Bu telefon raqami egasida koordinator guvohnomasi bor. Bir vaqtda bitta koordinatorlik mumkin.' }, message: BELGILANGAN }
+  } else if (tg) {
     // bitta odamga bir faoliyat turi bo‘yicha bitta ariza va bitta amaldagi guvohnoma; muddati tugashiga bir oy qolsa, yangisi olinadi
     const bor = (await (await getPayload({ config })).find({ collection: 'officers', where: { and: [{ tgChat: { equals: tg.chat.id } }, { post: { equals: post } }, { status: { in: ['yangi', 'tavsiya', 'qabul'] } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs
     if (bor.some((o) => o.status !== 'qabul')) return { ok: false, errors: { telegram: 'Bu Telegram hisobi bilan shu faoliyat turiga ariza berilgan. Natija botga keladi.' }, message: BELGILANGAN }
@@ -106,7 +115,7 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
     if (amalda) return { ok: false, errors: { telegram: `Sizda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${amalda.certNo}. Ma’lumoti o‘zgargan bo‘lsa, botga yozing.` }, message: BELGILANGAN }
   }
   if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
-  const r = await navbatda(() => suratTayyorla(photo as File), true)
+  const r = await navbatda(() => suratTayyorla(photo as File), 'surat')
   if ('xato' in r) return { ok: false, errors: { photo: r.xato }, message: BELGILANGAN }
   const { surat } = r
   if (tg && !(await tg.ishlat().catch(() => false))) return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: BELGILANGAN }
@@ -174,20 +183,42 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   }
 }
 
+/** Amaldagi koordinatorning yangi arizasidagi ma’lumot uning guvohnomasiga o‘tadi, ariza yopiladi */
+export async function takrorArizaOtkaz(id: number): Promise<{ ok: boolean; message: string }> {
+  if (!Number.isSafeInteger(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  try {
+    const y = await sessiyaYetakchisi()
+    if (!y) return { ok: false, message: 'Kabinetga qayta kiring: bu amal faqat amaldagi yoshlar yetakchisiga ruxsat etilgan.' }
+    if (rateLimited(String(y.id), 'yetakchi-tahrir')) return { ok: false, message: 'Amallar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.' }
+    return await takrorOtkaz(y, id, after)
+  } catch (err) {
+    logError('takror-ariza', err)
+    return { ok: false, message: 'Amalni bajarib bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
+  }
+}
+
 /** OTT yetakchisi o‘z koordinatorining arizasini tasdiqlaydi yoki rad etadi. Yakuniy qarorni administrator qabul qiladi. */
 export async function koordinatorJavob(id: number, ha: boolean, sababIn = ''): Promise<{ ok: boolean; message: string }> {
   const sabab = ha || typeof sababIn !== 'string' ? '' : sababIn.replace(/\s+/g, ' ').trim().slice(0, 300)
   if (!Number.isSafeInteger(id) || typeof ha !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
-  if (!ha && sabab.length < 5) return { ok: false, message: 'Rad etish sababini yozing: uni Kengash ko‘radi.' }
+  if (!ha && sabab.length < 5) return { ok: false, message: 'Rad etish sababini yozing: u arizachiga yuboriladi.' }
   try {
     const y = await sessiyaYetakchisi()
     if (!y) return { ok: false, message: 'Kabinetga qayta kiring: bu amal faqat amaldagi yoshlar yetakchisiga ruxsat etilgan.' }
-    if (ha) return await arizaTasdiqla(y, id)
+    if (ha) return await arizaTasdiqla(y, id, after)
+    // koordinatorning ortiqcha arizasi Kengashga bormaydi, shu yerda yopiladi
+    const t = await takrorYop(y, id, after)
+    if (t) return t
     // bitta amal: shu payt administrator qaror qilib ulgurgan bo‘lsa, uning qarori o‘zgarmaydi
-    const r = await (await drizzle()).execute(sql`UPDATE "officers" SET "status" = 'yangi', "leader_review" = 'yoq', "leader_note" = ${sabab || null}, "leader_review_at" = now(), "updated_at" = now()
-      WHERE "id" = ${id} AND "status" = 'tavsiya' AND "place" = ${y.place} AND "post" IN ('fakultet', 'yonalish', 'fakyonalish') AND "cert_no" IS NULL RETURNING "id"`)
-    if (!r.rows.length) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
-    return { ok: true, message: 'Ariza bo‘yicha rad javobingiz Kengashga yuborildi.' }
+    const r = await (await drizzle()).execute(sql`UPDATE "officers" SET "status" = 'rad', "leader_review" = 'yoq', "leader_note" = ${sabab || null}, "leader_review_at" = now(), "updated_at" = now()
+      WHERE "id" = ${id} AND "status" = 'tavsiya' AND "place" = ${y.place} AND "post" IN ('fakultet', 'yonalish', 'fakyonalish') AND "cert_no" IS NULL RETURNING "id", "tg_chat_id" AS chat, COALESCE("unit", '') AS unit`)
+    const o = r.rows[0] as { chat: number | null; unit: string } | undefined
+    if (!o) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
+    // yetakchining rad javobi yakuniy: ariza Kengash navbatiga tushmaydi, sababi arizachining o‘ziga boradi
+    await (await drizzle()).execute(sql`INSERT INTO "xodim_jurnali" ("tur", "yozuv", "amal", "izoh", "kim", "updated_at", "created_at") VALUES ('officers', ${id}, 'Yetakchi arizani rad etdi', ${sabab}, ${`Yetakchi: ${y.name}`}, now(), now())`)
+    const { chat, unit } = o
+    if (chat) after(() => xabarBer(chat, `Koordinatorlikka arizangizni oliy ta’lim tashkilotingizning yoshlar yetakchisi rad etdi${unit ? `: ${unit}` : ''}.\nSababi: ${sabab.replace(/\.$/, '')}.\n\nMa’lumotni to‘g‘rilab, qayta ariza berishingiz mumkin. Savolingiz bo‘lsa, shu yerga yozing.`))
+    return { ok: true, message: chat ? 'Ariza rad etildi, sababi arizachiga yuborildi.' : 'Ariza rad etildi.' }
   } catch (err) {
     logError('yetakchi-javob', err)
     return { ok: false, message: 'Amalni bajarib bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }

@@ -16,6 +16,7 @@ import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { yoriqnomaBer } from '@/lib/tgchat/orin'
 import { drizzle, type Tx } from '@/lib/tgchat/yozish'
+import { koordinatorligi, koordinatormi } from '@/lib/yetakchi/bitta'
 import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
 
 /**
@@ -52,7 +53,10 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
   if (a && muddat > rahbarMuddati(a.post, sana, bugun)) return { ok: false, message: 'Amal qilish muddati joriy 2,5 yillik muddatdan oshmaydi.' }
   const tosiq = a && !a.certNo ? tasdiqTosigi(a) : null
   if (tosiq) return { ok: false, message: tosiq }
-  if (typeof a?.tgChat === 'number') {
+  if (a && koordinatormi(a.post)) {
+    const bor = await koordinatorligi({ chat: typeof a.tgChat === 'number' ? a.tgChat : null, phone: a.phone, bundan: id }, 'amalda')
+    if (bor) return { ok: false, message: `Bu odam allaqachon koordinator: ${bor.certNo}, ${bor.unit}. Bir vaqtda bitta koordinatorlik mumkin. Ma’lumoti o‘zgargan bo‘lsa, o‘sha guvohnoma tahrirlanadi, bu ariza rad etiladi.` }
+  } else if (typeof a?.tgChat === 'number') {
     const bor = (await payload.find({ collection: 'officers', where: { and: [{ id: { not_equals: id } }, { tgChat: { equals: a.tgChat } }, { post: { equals: a.post } }, { status: { equals: 'qabul' } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs.find((o) => o.certNo && guvohnomaHolati(o, bugun) === 'haqiqiy')
     if (bor) return { ok: false, message: `Bu odamda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${bor.certNo}. Avval uni bekor qiling yoki bu arizani rad eting.` }
   }

@@ -10,6 +10,7 @@ import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma
 import { db, drizzle, type Tx } from '@/lib/tgchat/yozish'
 import type { Officer } from '@/payload-types'
 
+import { koordinatorligi } from './bitta'
 import type { Farq } from './malumot'
 import { jurnal, koordinatorTop } from './sorov'
 import { javobKut, javobYoli } from './suhbat'
@@ -39,14 +40,28 @@ export function joyTogri(j: Joy): { j: Joy } | { xato: string; k: string } {
 const qulf = (tx: Tx, place: string) => tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`officers:${place}`}))`)
 
 /** Yetakchi arizani tasdiqlaydi. Bitta yo‘nalishda nechta koordinator bo‘lishini uning o‘zi hal qiladi */
-export async function arizaTasdiqla(y: Officer, id: number): Promise<R> {
-  return (await drizzle()).transaction(async (tx) => {
+export async function arizaTasdiqla(y: Officer, id: number, fon: (f: () => Promise<unknown>) => void): Promise<R> {
+  const yopilgan: { chat: number; unit: string }[] = []
+  const natija = await (await drizzle()).transaction(async (tx): Promise<R> => {
     await qulf(tx, y.place)
-    const o = (await tx.execute(sql`SELECT "post"::text AS post, "unit" FROM "officers" WHERE "id" = ${id} AND "status" = 'tavsiya' AND "place" = ${y.place} AND "cert_no" IS NULL FOR UPDATE`)).rows[0] as { post: string; unit: string | null } | undefined
+    const o = (await tx.execute(sql`SELECT "post"::text AS post, "phone", "tg_chat_id" AS chat FROM "officers" WHERE "id" = ${id} AND "status" = 'tavsiya' AND "place" = ${y.place} AND "cert_no" IS NULL FOR UPDATE`)).rows[0] as { post: string; phone: string | null; chat: number | null } | undefined
     if (!o || !YETAKCHI_KORADI.includes(o.post as Lavozim)) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
+    const amalda = await koordinatorligi({ chat: o.chat, phone: o.phone, bundan: id }, 'amalda', { tx })
+    if (amalda) return { ok: false, message: 'Bu odam allaqachon koordinator, bir vaqtda bitta koordinatorlik mumkin. Sahifani yangilang: ariza ma’lumotini guvohnomasiga o‘tkazish yoki arizani yopish mumkin.' }
+    // bir odamning shu tashkilotdagi boshqa arizalari yopiladi: Kengashga faqat yetakchi tanlagan bittasi boradi
+    if (o.chat) {
+      const b = await tx.execute(sql`UPDATE "officers" SET "status" = 'rad', "note" = ${`Yopildi: yetakchi shu odamning № ${id} arizasini tasdiqladi.`}, "updated_at" = now()
+        WHERE "tg_chat_id" = ${o.chat} AND "id" <> ${id} AND "place" = ${y.place} AND "post" IN ('fakultet', 'yonalish', 'fakyonalish') AND "status" IN ('yangi', 'tavsiya') AND "cert_no" IS NULL RETURNING "id", COALESCE("unit", '') AS unit`)
+      for (const x of b.rows) {
+        yopilgan.push({ chat: o.chat, unit: String(x.unit) })
+        await tx.execute(sql`INSERT INTO "xodim_jurnali" ("tur", "yozuv", "amal", "izoh", "kim", "updated_at", "created_at") VALUES ('officers', ${Number(x.id)}, 'Ortiqcha ariza yopildi', ${`Tasdiqlangani: № ${id}`}, ${`Yetakchi: ${y.name}`}, now(), now())`)
+      }
+    }
     await tx.execute(sql`UPDATE "officers" SET "status" = 'yangi', "leader_review" = 'ha', "leader_note" = NULL, "leader_review_at" = now(), "updated_at" = now() WHERE "id" = ${id}`)
-    return { ok: true, message: 'Ariza tasdiqlandi va Kengashga yuborildi.' }
+    return { ok: true, message: `Ariza tasdiqlandi va Kengashga yuborildi.${yopilgan.length ? ' Shu odamning boshqa arizasi yopildi.' : ''}` }
   })
+  if (natija.ok) for (const x of yopilgan) fon(() => xabarBer(x.chat, `Yoshlar yetakchingiz arizalaringizdan bittasini tasdiqladi, chunki bir vaqtda bitta koordinatorlik mumkin. Yopilgan ariza: ${x.unit}. Qayta ariza berish shart emas.`))
+  return natija
 }
 
 /** Guvohnomasi hali berilmagan ariza: yetakchida turgan yoki u tasdiqlab, Kengashga o‘tgan */

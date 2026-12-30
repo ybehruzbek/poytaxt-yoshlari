@@ -15,6 +15,7 @@ import { getPayloadClient, getUser, telegramSessiya } from './auth'
 import { ids, isId } from './guard'
 import { ruxsatYoq } from './ruxsat'
 import { qayd } from './jurnal'
+import { koordinatorligi, koordinatormi } from '@/lib/yetakchi/bitta'
 import { orinBand, radYadro, tasdiqlaYadro } from '@/lib/guvohnoma/rahbar-qaror'
 
 type R = { ok: boolean; message: string }
@@ -95,11 +96,15 @@ export async function bekorQil(id: number, bekor: boolean): Promise<R> {
     // tekshiruv va tiklash bitta qulf ostida: shu payt o‘ringa boshqa odam tasdiqlanib qolmaydi
     const t = await (await drizzle()).transaction(async (tx) => {
       const kim = await orinBand(tx, id)
-      if (kim) return { kim, soni: 0 }
+      if (kim) return { kim, bor: null, soni: 0 }
+      const e = (await tx.execute(sql`SELECT "post"::text AS post, "tg_chat_id" AS chat, "phone" FROM "officers" WHERE "id" = ${id}`)).rows[0] as { post: string; chat: number | null; phone: string | null } | undefined
+      const bor = e && koordinatormi(e.post) ? await koordinatorligi({ chat: e.chat, phone: e.phone, bundan: id }, 'amalda', { tx }) : null
+      if (bor) return { kim: null, bor, soni: 0 }
       const x = await tx.execute(sql`UPDATE "officers" SET "cert_revoked_at" = NULL, "updated_at" = now() WHERE "id" = ${id} AND "status" = 'qabul' RETURNING "id"`)
-      return { kim: null, soni: x.rows.length }
+      return { kim: null, bor: null, soni: x.rows.length }
     })
     if (t.kim) return { ok: false, message: `Bu OTTda amaldagi yetakchi bor: ${t.kim}. Avval uning guvohnomasini bekor qiling.` }
+    if (t.bor) return { ok: false, message: `Bu odamda boshqa koordinator guvohnomasi bor: ${t.bor.certNo}, ${t.bor.unit}. Bir vaqtda bitta koordinatorlik mumkin.` }
     if (!t.soni) return { ok: false, message: 'Guvohnoma topilmadi.' }
   }
   const o = bekor

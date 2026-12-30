@@ -10,6 +10,8 @@ import { yangiRahbarRaqam } from '@/lib/guvohnoma/raqam'
 import { db, drizzle, type Tx } from '@/lib/tgchat/yozish'
 import type { Officer } from '@/payload-types'
 
+import { koordinatorligi, koordinatormi } from './bitta'
+
 /**
  * Yetakchi koordinatorning guvohnoma raqamidan boshqa hamma ma’lumotini o‘zi tahrirlaydi (foydalanuvchi qarori, 2026-12-30):
  * Kengash tasdig‘i kutilmaydi, har bir o‘zgarish eski qiymati bilan jurnalda qoladi.
@@ -62,6 +64,10 @@ export async function koordinatorTuzat(o: Officer, t: Tuzatish): Promise<{ ok: t
     if (turi && typeof o.tgChat === 'number') {
       const b = await tx.execute(sql`SELECT "cert_no" FROM "officers" WHERE "id" <> ${o.id} AND "tg_chat_id" = ${o.tgChat} AND "post"::text = ${n.post} AND "status" = 'qabul' AND "cert_revoked_at" IS NULL AND ("cert_valid_until" IS NULL OR "cert_valid_until" >= ${bugunSana()}) LIMIT 1`)
       if (b.rows[0]) return { ok: false as const, xato: `Bu odamda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${b.rows[0].cert_no}.` }
+    }
+    if (turi && koordinatormi(n.post)) {
+      const b = await koordinatorligi({ chat: typeof o.tgChat === 'number' ? o.tgChat : null, phone: null, bundan: o.id }, 'amalda', { tx })
+      if (b) return { ok: false as const, xato: `Bu odamda boshqa koordinator guvohnomasi ham bor: ${b.certNo}. Bir vaqtda bitta koordinatorlik mumkin.` }
     }
     // satr band qilingandan keyingina yangi raqam olinadi: raqamlar bekorga sarflanmaydi
     const q = await tx.execute(sql`SELECT 1 FROM "officers" WHERE "id" = ${o.id} AND "place" = ${o.place} AND "status" = 'qabul' AND "cert_revoked_at" IS NULL AND "updated_at" = ${o.updatedAt}::timestamptz FOR UPDATE`)
