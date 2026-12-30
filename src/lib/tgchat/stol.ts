@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -148,6 +149,10 @@ async function navbatdagi(keyin?: number): Promise<{ o: Officer; orni: number; j
   return o ? { o, orni: i + 1, jami: l.length } : { jami: l.length }
 }
 
+/** Kartada ko‘ringan ma’lumotning izi: “Tasdiqlash” aynan ko‘rilgan holatga tegishli bo‘ladi */
+const iz = (o: Officer) =>
+  createHash('sha256').update(JSON.stringify([o.name, o.post, o.place, o.unit, o.direction, o.appointedAt, o.course, o.major, o.leaderReview, o.leaderNote, o.photo && typeof o.photo === 'object' ? o.photo.id : o.photo])).digest('hex').slice(0, 10)
+
 async function suratOl(o: Officer): Promise<Buffer | null> {
   const f = o.photo && typeof o.photo === 'object' ? o.photo.filename : null
   return f ? readFile(path.join(SURATLAR, path.basename(f))).catch(() => null) : null
@@ -184,7 +189,7 @@ async function arizaKorsat(u: User, keyin?: number, natija = ''): Promise<void> 
     matn: kartaMatni(o, `${n.orni} / ${n.jami}`, natija),
     surat: await suratOl(o),
     tugmalar: [
-      [cb('Tasdiqlash', `yet:ha:${o.id}`), cb('Rad etish', `yet:rad:${o.id}`)],
+      [cb('Tasdiqlash', `yet:ha:${o.id}:${iz(o)}`), cb('Rad etish', `yet:rad:${o.id}`)],
       [cb('Keyingisi', `yet:k:${o.id}`), MENYU],
       [panelTugmasi('Panelda ochish', `/boshqaruv/kiruvchi/yetakchilar?holat=all&id=${o.id}`)],
     ],
@@ -201,9 +206,9 @@ async function radSorovi(u: User, id: number): Promise<void> {
   })
 }
 /** “Ortga”: shu arizaning o‘zi qaytadan chiqadi */
-async function shuAriza(u: User, id: number): Promise<void> {
+async function shuAriza(u: User, id: number, natija = ''): Promise<void> {
   const r = await (await drizzle()).execute(sql`SELECT "id" FROM "officers" WHERE "status" = 'yangi' AND "cert_no" IS NULL AND ("created_at", "id") < (SELECT "created_at", "id" FROM "officers" WHERE "id" = ${id}) ORDER BY "created_at" DESC, "id" DESC LIMIT 1`)
-  return arizaKorsat(u, r.rows[0] ? Number(r.rows[0].id) : undefined)
+  return arizaKorsat(u, r.rows[0] ? Number(r.rows[0].id) : undefined, natija)
 }
 
 /** Ish stolidagi tugma bosildi. Qaytadi: ekran tepasida qisqa ko‘rinadigan javob */
@@ -215,7 +220,7 @@ export async function stolTugma(u: User, data: string, msg?: number): Promise<st
   if (!data.startsWith('s:yet')) return undefined
   if (u.role !== 'admin') return 'Bu bo‘lim bo‘yicha qarorni faqat administrator qabul qiladi.'
   if (data === 's:yet') return void (await arizaKorsat(u))
-  const m = /^s:yet:(ha|rad|k|o|rm|rs):(\d{1,9})(?::(\d))?$/.exec(data)
+  const m = /^s:yet:(ha|rad|k|o|rm|rs):(\d{1,9})(?::([0-9a-f]{1,10}))?$/.exec(data)
   if (!m) return undefined
   const id = Number(m[2])
   if (m[1] === 'k') return void (await arizaKorsat(u, id))
@@ -231,6 +236,10 @@ export async function stolTugma(u: User, data: string, msg?: number): Promise<st
     return 'Allaqachon ko‘rib chiqilgan'
   }
   if (m[1] === 'ha') {
+    if (m[3] !== iz(o)) {
+      await shuAriza(u, id, 'Ariza ma’lumoti o‘zgargan. Yangi holatini ko‘rib, qaytadan qaror qiling.')
+      return 'Ariza o‘zgargan, qayta ko‘ring'
+    }
     if (!o.photo) return 'Surati yo‘q: uni panelda ko‘rib chiqing'
     const r = await tasdiqlaYadro(u, fon, id, o.appointedAt, vakolatOxiri(o.appointedAt), o.unit ?? '')
     if (!r.ok) {

@@ -80,6 +80,8 @@ export async function xodimUz(): Promise<void> {
   if (!g) return
   // shu guruh qayta ulansa, bo‘limlar ikki marta ochilmasin
   const { mavzu, ochirilgan, avvalgi } = malumot(g)
+  // uzilgan guruhdagi eski xabarlarga endi tegilmaydi, ularning nusxasi ham saqlanmaydi
+  await (await drizzle()).execute(sql`UPDATE "tg_notices" SET "chat" = NULL, "msg" = NULL, "matn" = NULL WHERE "msg" IS NOT NULL`)
   await yangila(g.id, { chatId: null, title: null, data: { ochirilgan, avvalgi: g.chatId ? { chat: g.chatId, mavzu: mavzu ?? {} } : avvalgi }, codeHash: null, codeAt: null })
 }
 
@@ -122,6 +124,12 @@ async function yopiqmi(g: TgGroup): Promise<boolean> {
   await xodimUz()
   await jonat(String(g.chatId), 'Guruh ommaviy qilingani uchun saytdan uzildi. Arizalar haqidagi xabarlar faqat yopiq guruhga yuboriladi.').catch(() => null)
   return false
+}
+
+/** Hozir ulangan va hali ham yopiq guruh: eski xabarni yangilashdan oldin ham tekshiriladi */
+export async function yopiqGuruh(): Promise<string | null> {
+  const g = await top()
+  return g?.chatId && (await yopiqmi(g)) ? String(g.chatId) : null
 }
 
 const kutib = new Map<string, number>()
