@@ -56,7 +56,7 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
   const [shart, setShart] = useState<{ nom: string; url: string } | null>(null) // obuna shart bo‘lgan kanal: tasdiqdan oldin ham ko‘rinadi
   const [kanal, setKanal] = useState<{ obuna: boolean; nom: string; url: string } | null>(null)
   const [tugmadan, setTugmadan] = useState(false) // botdagi tugma bilan kirgan: shakl ko‘rinadigan joyga suriladi
-  const [sorov, setSorov] = useState<{ token: string; kim: string } | null>(null) // tugmadagi hisob: egasi tasdiqlamaguncha arizaga bog‘lanmaydi
+  const [sorov, setSorov] = useState<{ token: string; kim: string; tel: string } | null>(null) // tugmadagi hisob: egasi tasdiqlamaguncha arizaga bog‘lanmaydi
   const [pending, start] = useTransition()
   const quti = useRef<HTMLDivElement>(null)
   const holat = useRef(onHolat)
@@ -110,7 +110,9 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
   useEffect(() => {
     davom.current = (token, url, botdan) =>
       start(async () => {
-        const r = await safeCall(() => tgHolat(token), { xato: ALOQA })
+        const x = await safeCall(() => tgHolat(token), { xato: ALOQA })
+        // bot tugmasida doim tasdiqlangan kalit bo‘ladi: kod kutayotgan havola manzildan qabul qilinmaydi
+        const r = botdan && 'ochiq' in x ? { xato: 'Bu havola yaroqsiz. Hisobingizni shu yerda tasdiqlang.' } : x
         if ('xato' in r) {
           if (botdan) {
             setYoqilgan(true)
@@ -128,7 +130,7 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
         if (botdan) {
           setKim('')
           setHavola(null)
-          setSorov({ token, kim: r.kim })
+          setSorov({ token, kim: r.kim, tel: r.tel })
           setTugmadan(true)
           return
         }
@@ -219,7 +221,7 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
           ) : sorov ? (
             <div className="tg-t__q" role="group" aria-label="Telegram hisobini tasdiqlash">
               <p>
-                Ariza <b>{sorov.kim}</b> Telegram hisobiga bog‘lanadi. Natija va guvohnoma ham shu hisobga boradi. Bu Sizning hisobingizmi?
+                Ariza <b>{sorov.kim}</b> Telegram hisobiga bog‘lanadi{sorov.tel && <>, telefon raqamining oxiri: <b>{sorov.tel}</b></>}. Natija va guvohnoma ham shu hisobga boradi. Bu Sizning hisobingizmi?
               </p>
               <button type="button" className="tg-t__b" disabled={pending} onClick={() => start(() => bogla(sorov.token, '', sorov.kim))}>
                 Ha, meniki

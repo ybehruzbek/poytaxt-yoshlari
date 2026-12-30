@@ -35,7 +35,7 @@ export async function tgObuna(token: string, tur: ObunaTuri = 'ariza'): Promise<
 }
 
 /** Saqlab qo‘yilgan yoki botdagi tugma orqali kelgan kalit hali yaroqlimi */
-export async function tgHolat(token: string): Promise<{ kim: string } | { ochiq: true } | { xato: string }> {
+export async function tgHolat(token: string): Promise<{ kim: string; tel: string } | { ochiq: true } | { xato: string }> {
   if (typeof token !== 'string' || rateLimited(clientIp(await headers()), 'telegram')) return { xato: KOP }
   try {
     return (await kalitHolati(token)) ?? { xato: 'Tugmaning muddati tugagan yoki u ishlatilgan. Hisobingizni shu yerda qaytadan tasdiqlang.' }

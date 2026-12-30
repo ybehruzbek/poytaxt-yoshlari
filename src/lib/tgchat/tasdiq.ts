@@ -61,11 +61,11 @@ export const azomi = async (chat: number) =>
   (await (await db()).count({ collection: 'memberships', where: { and: [{ tgChat: { equals: chat } }, { status: { not_equals: 'rad' } }, { certRevokedAt: { exists: false } }] }, overrideAccess: true })).totalDocs > 0
 
 /** Kalitning holati: tasdiqlangan bo‘lsa — kimniki, kod kutilayotgan bo‘lsa — ochiq. Eskirgan yoki ishlatilgan bo‘lsa — null */
-export async function kalitHolati(token: string): Promise<{ kim: string } | { ochiq: true } | null> {
+export async function kalitHolati(token: string): Promise<{ kim: string; tel: string } | { ochiq: true } | null> {
   const l = await topish(token)
   if (!l?.sahifa) return null
   if (!l.verifiedAt) return { ochiq: true }
-  return l.chat && typeof l.chat === 'object' ? { kim: kimi(l.chat) } : null
+  return l.chat && typeof l.chat === 'object' ? { kim: kimi(l.chat), tel: (l.chat.phone ?? '').slice(-2) } : null
 }
 const kimi = (c: TgChat | null) => (c?.username ? `@${c.username}` : (c?.name ?? 'Telegram'))
 
