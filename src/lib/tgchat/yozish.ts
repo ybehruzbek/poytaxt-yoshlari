@@ -15,7 +15,7 @@ export type Tx = { execute: (q: unknown) => Promise<{ rows: Record<string, unkno
 export const drizzle = async () => ((await db()).db as unknown as { drizzle: Tx & { transaction: <T>(f: (tx: Tx) => Promise<T>) => Promise<T> } }).drizzle
 
 /** Xabar ostidagi tugma: havola yoki botning o‘zi javob beradigan amal */
-export type Tugma = Havola | { text: string; callback_data: string }
+export type Tugma = Havola | { text: string; callback_data: string } | { text: string; web_app: { url: string } }
 type Kind = NonNullable<TgMessage['fileKind']>
 type Yozuv = { dir: 'in' | 'out' | 'tizim'; text?: string; fileId?: string; fileName?: string; fileKind?: Kind; by?: string; key?: string; /** javobini bot bergan: xodimdan javob kutilmaydi */ botda?: boolean }
 

@@ -5,7 +5,8 @@ import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
 import { YetakchiKirish } from '@/components/guvohnoma/YetakchiKirish'
-import { TgKirish } from '@/components/yetakchi/TgKirish'
+import { yetakchiTelegram } from '@/app/(frontend)/actions/yetakchi'
+import { TgKirish } from '@/components/telegram/TgKirish'
 import { Yon } from '@/components/yetakchi/Yon'
 import { isLocale } from '@/i18n/config'
 import { amaldagi } from '@/lib/guvohnoma/rahbar'
@@ -44,7 +45,7 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <a href={`/${locale}`}><img src="/img/logo-uz.webp" width={150} height={68} alt="O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi" /></a>
             <h1>Yoshlar yetakchisi kabineti</h1>
-            <TgKirish />
+            <TgKirish amal={yetakchiTelegram} />
             <YetakchiKirish />
           </main>
         )}

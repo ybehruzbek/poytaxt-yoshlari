@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation'
 import Script from 'next/script'
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react'
 
-import { yetakchiTelegram } from '@/app/(frontend)/actions/yetakchi'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 const obuna = () => () => {}
@@ -13,8 +12,11 @@ const telegramda = () => /tgWebAppData=/.test(window.location.hash)
 
 type Tg = { WebApp?: { initData?: string; ready?: () => void; expand?: () => void } }
 
-/** Kabinet botdagi tugma bilan ochilsa, parol so‘ralmaydi: Telegram imzosi tekshiriladi. Oddiy brauzerda hech narsa qilmaydi */
-export function TgKirish() {
+/**
+ * Kabinet (a’zoniki ham, yetakchiniki ham) botdagi tugma bilan ochilsa, parol so‘ralmaydi: Telegram imzosi tekshiriladi. Oddiy brauzerda hech narsa qilmaydi.
+ * `ochiq` — sessiya bor: baribir tekshiriladi, telefonda Telegram hisobi almashgan bo‘lsa, kabinet ham almashadi. Bunda xato ko‘rsatilmaydi
+ */
+export function TgKirish({ amal, ochiq = false }: { amal: (init: string) => Promise<{ ok: boolean; message: string }>; ochiq?: boolean }) {
   const router = useRouter()
   const tgda = useSyncExternalStore(obuna, telegramda, () => false)
   const boldi = useRef(false)
@@ -25,17 +27,18 @@ export function TgKirish() {
     boldi.current = true
     w.ready?.()
     w.expand?.()
-    setHolat({ kutish: true, xato: '' })
-    const r = await safeCall(() => yetakchiTelegram(w.initData!), { ok: false, message: NET_ERR })
-    if (r.ok) router.refresh()
-    else setHolat({ kutish: false, xato: r.message })
-  }, [router])
+    setHolat({ kutish: !ochiq, xato: '' })
+    const r = await safeCall(() => amal(w.initData!), { ok: false, message: NET_ERR })
+    setHolat({ kutish: false, xato: r.ok ? '' : r.message })
+    // ochiq kabinet rad etilsa ham yangilanadi: server uni yopgan bo‘lishi mumkin (boshqa Telegram hisobi)
+    if (r.ok || ochiq) router.refresh()
+  }, [router, amal, ochiq])
   if (!tgda) return null
   return (
     <>
       <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" onReady={() => void kir()} />
-      {holat.kutish && <p className="yk-kut" role="status">Kabinetingiz ochilmoqda…</p>}
-      {holat.xato && <p className="yk-xato" role="alert">{holat.xato}</p>}
+      {holat.kutish && <p className="yk-kut az-izoh" role="status">Kabinetingiz ochilmoqda…</p>}
+      {holat.xato && !ochiq && <p className="yk-xato az-err" role="alert">{holat.xato}</p>}
     </>
   )
 }
