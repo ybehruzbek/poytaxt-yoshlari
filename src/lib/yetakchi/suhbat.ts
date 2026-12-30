@@ -290,7 +290,7 @@ const maxfiyXabar = (s: string) => /^(Kontakt|Joylashuv): /.test(s) || ['kod', '
 // tartib muhim: avval sana va guvohnoma raqami tanib olinadi (ular qoladi), keyin telefon, keyin 6 xonali kod
 const AJR = String.raw`[\s().,/\-\u2010-\u2015]{0,3}`
 const QOLADI = String.raw`\d{1,2}\.\d{1,2}\.(?:19|20)\d{2}(?!\d)|20\d{2}-\d{4,5}(?!\d)`
-const RAQAMLAR = new RegExp(String.raw`(?<!\d)(?:(${QOLADI})|(\+?\d(?:(?!${AJR}(?<!\d)(?:${QOLADI}))${AJR}\d){8,14})|(\d{3}[\s.\-\u2010-\u2015]?\d{3}))(?!\d)`, 'g')
+const RAQAMLAR = new RegExp(String.raw`(?<!\d)(?:(${QOLADI})|(\+?\d(?:(?!${AJR}(?<!\d)(?:${QOLADI}))${AJR}\d){8,})|(\d{3}[\s.\-\u2010-\u2015]?\d{3}))(?!\d)`, 'g')
 /** Matn ichidagi telefon raqami (qanday ajratib yozilgan bo‘lmasin) va 6 xonali kod yopiladi; guvohnoma raqami, sana va fakultet raqami qoladi */
 export const raqamsiz = (s: string) => s.replace(RAQAMLAR, (x, qoladi, tel) => (qoladi ? x : tel ? '[telefon raqami]' : '[kod]'))
 
