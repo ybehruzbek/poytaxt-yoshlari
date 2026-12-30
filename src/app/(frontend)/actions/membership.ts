@@ -86,6 +86,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   // bot bloklangani uchun guvohnomasi bekor qilingan odam: birinchisida ogohlantiriladi, ikkinchisida guvohnoma qayta berilmaydi
   const blok = tgTasdiq?.chat.blokSoni ?? 0
   if (tgTasdiq && blok >= 2) errors.blok = BLOK_RAD
+  else if (tgTasdiq?.chat.blocked) errors.telegram = 'Siz botni bloklagansiz, guvohnoma yetib bormaydi. Botni blokdan chiqarib, Telegram hisobingizni qayta tasdiqlang.'
   else if (tgTasdiq && blok && fd.get('blokOk') !== 'on' && !(await azomi(tgTasdiq.chat.id))) errors.blok = BLOK_OGOH
   if (fd.get('agree') !== 'on') errors.agree = 'Ustav bilan tanishganingizni tasdiqlang.'
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'

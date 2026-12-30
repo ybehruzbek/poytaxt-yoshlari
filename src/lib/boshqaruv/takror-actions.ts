@@ -42,6 +42,10 @@ export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad', 
         if (bor && bor.id !== eski?.id) await payload.update({ ...o, id, data: { dupOf: bor.id } })
         if (bor) return { ok: false, message: `Bu odamda amaldagi guvohnoma bor: ${bor.certNo}. Ma’lumoti o‘zgargan bo‘lsa, “O‘sha odam” tugmasini bosing.` }
       }
+      if (qaror === 'boshqa' && typeof a.tgChat === 'number') {
+        const c = await payload.findByID({ collection: 'tg-chats', id: a.tgChat, depth: 0, overrideAccess: true, disableErrors: true })
+        if ((c?.blokSoni ?? 0) >= 2) return { ok: false, message: 'Bu odam ogohlantirilganidan keyin botni yana bloklagan, unga guvohnoma qayta berilmaydi. Istisno qilish uchun avvalgi guvohnomasini tiklang.' }
+      }
       if (!(await bandQil(id, qaror === 'rad' ? 'rad' : 'qabul'))) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
       const suhbat = typeof a.tgChat === 'number' ? a.tgChat : null
       try {
