@@ -193,3 +193,16 @@
   text-align: center;
   box-shadow: 0 10px 30px rgb(59 27 23 / 0.28);
 }
+
+/* “Ha, bu men” */
+.tg-ha {
+  min-height: 40px;
+  margin-left: 6px;
+  padding: 0 18px;
+  border: 1.5px solid #532822;
+  border-radius: 999px;
+  background: #fff;
+  color: #532822;
+  font: 600 15px/1 var(--f-body);
+  cursor: pointer;
+}

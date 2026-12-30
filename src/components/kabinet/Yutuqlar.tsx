@@ -45,7 +45,7 @@ function OyTanlash({ name, t, oy, davom }: { name: string; t: string; oy: string
 }
 
 /** Yutuqlar ro‘yxati va qo‘shish shakli. Har bir yutuqda kim tasdiqlagani aniq ko‘rinadi */
-export function Yutuqlar({ l, yil, oy }: { l: Y[]; yil: number; oy: string }) {
+export function Yutuqlar({ l, yil, oy, guvohnomali }: { l: Y[]; yil: number; oy: string; guvohnomali: boolean }) {
   const router = useRouter()
   const shakl = useRef<HTMLFormElement>(null)
   const [ochiq, setOchiq] = useState(false)
@@ -262,7 +262,7 @@ export function Yutuqlar({ l, yil, oy }: { l: Y[]; yil: number; oy: string }) {
           <p>Yutuq, ko‘nikma, til va tajribangizni qo‘shing. Ular portfolioda ham chiqadi.</p>
         )}
       </section>
-      {l.length > 0 && (
+      {(guvohnomali || l.length > 0) && (
         <section className="kbn-k kbn-port">
           <div>
             <h3>Portfolio</h3>

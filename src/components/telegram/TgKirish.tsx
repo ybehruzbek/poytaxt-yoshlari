@@ -42,7 +42,7 @@ export function TgKirish({ tur, ochiq = false }: { tur: keyof typeof YOQ; ochiq?
       {kim && (
         <p className="yk-kut az-izoh" role="status">
           Bu havola <b>{kim}</b> kabinetini ochadi. Bu Sizning hisobingiz bo‘lmasa, davom etmang.{' '}
-          <button type="button" className="kbn-kich" onClick={() => void kir()}>
+          <button type="button" className="tg-ha" onClick={() => void kir()}>
             Ha, bu men
           </button>
         </p>

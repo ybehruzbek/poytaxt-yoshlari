@@ -18,20 +18,3 @@ export const Qator = ({ b, t, izoh, qiymat, href, rasm }: { b?: BelgiNomi; t: st
   )
   return <li>{href.startsWith('/') ? <Link href={href} prefetch={false}>{ich}</Link> : <a href={href}>{ich}</a>}</li>
 }
-
-const PASTKI: { h: string; t: string; b: BelgiNomi }[] = [
-  { h: '/ilova', t: 'Asosiy', b: 'uy' },
-  { h: '/faoliyat/tadbirlar', t: 'Tadbirlar', b: 'taqvim' },
-  { h: '/ilova/murojaat', t: 'Murojaat', b: 'suhbat' },
-  { h: '/kabinet', t: 'Kabinet', b: 'odam' },
-]
-export const Pastki = ({ L, joriy }: { L: (h: string) => string; joriy: string }) => (
-  <nav className="il-past" aria-label="Bo‘limlar">
-    {PASTKI.map((x) => (
-      <Link key={x.h} href={L(x.h)} aria-current={x.h === joriy ? 'page' : undefined} prefetch={false}>
-        <Belgi n={x.b} />
-        {x.t}
-      </Link>
-    ))}
-  </nav>
-)

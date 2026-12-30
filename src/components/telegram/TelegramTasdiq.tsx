@@ -142,7 +142,12 @@ export function TelegramTasdiq({ majburiy, tugma = 'Telegram orqali tasdiqlash',
   })
   // Telegram ichida ochilgan: hisob allaqachon tanilgan, kod so‘ralmaydi
   const ilovadan = async (): Promise<boolean> => {
-    await ilovaOch()
+    const k = await ilovaOch()
+    if (k && !k.ok) {
+      setYoqilgan(true)
+      setXato(k.message)
+      return false
+    }
     const r = await safeCall(() => ilovaTasdiq(shakl ?? ''), { xato: ALOQA })
     if ('token' in r) {
       setRaqamsiz(false)

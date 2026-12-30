@@ -13,6 +13,7 @@ import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { initTekshir } from '@/lib/tgchat/panel'
+import { ilovaUnut } from '@/lib/tgchat/ilova-sessiya'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import { db } from '@/lib/tgchat/yozish'
 
@@ -91,5 +92,6 @@ export async function yetakchiChiqish(): Promise<void> {
   await sessiyaYop()
   const id = typeof chat === 'object' ? chat?.id : chat
   if (id) await versiyaOshir(id)
+  await ilovaUnut()
   await kabinetYop() // shaxsiy kabinet ham shu yerdan ochilgan bo‘lishi mumkin
 }

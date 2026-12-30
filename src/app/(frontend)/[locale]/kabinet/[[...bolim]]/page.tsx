@@ -16,6 +16,7 @@ import '../../../guvohnoma.css'
 import '../../../kabinet.css'
 import '@/components/telegram/telegram.css'
 
+const ICH: Record<string, string> = { yetakchi: 'Yetakchim bilan suhbat', kengash: 'Kengash bilan suhbat', murojaat: 'Murojaat', yangi: 'Yetakchimga murojaat' }
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: { absolute: 'Shaxsiy kabinet' }, robots: { index: false, follow: false }, referrer: 'no-referrer' }
 
@@ -23,21 +24,22 @@ export const metadata: Metadata = { title: { absolute: 'Shaxsiy kabinet' }, robo
 export default async function KabinetRoute(props: { params: Promise<{ locale: Locale; bolim?: string[] }> }) {
   const { locale, bolim } = await props.params
   const b = BOLIMLAR.find((x) => x.v === (bolim?.[0] ?? ''))
-  if (!b || (bolim?.length ?? 0) > 1) notFound()
+  const ich = bolim?.[1] ?? ''
+  if (!b || (bolim?.length ?? 0) > 2 || (ich && (b.v !== 'xabarlar' || !/^(yetakchi|kengash|murojaat|yangi|m\d{1,9})$/.test(ich)))) notFound()
   const chat = await kabinetChat()
   return (
     <div className="az gv kbn">
       <header className="pg-head">
         <div className="wrap">
-          <PageCrumbs locale={locale} path="/kabinet" extra={[{ label: 'Shaxsiy kabinet', href: b.v ? '/kabinet' : undefined }, ...(chat && b.v ? [{ label: b.t }] : [])]} />
-          <h1 className="h2 pg-title">{chat && b.v ? b.t : 'Shaxsiy kabinet'}</h1>
+          <PageCrumbs locale={locale} path="/kabinet" extra={[{ label: 'Shaxsiy kabinet', href: b.v ? '/kabinet' : undefined }, ...(chat && b.v ? [{ label: b.t, href: ich ? `/kabinet/${b.v}` : undefined }] : []), ...(chat && ich ? [{ label: ICH[ich] ?? 'Murojaat' }] : [])]} />
+          <h1 className="h2 pg-title">{chat && ich ? (ICH[ich] ?? 'Murojaat') : chat && b.v ? b.t : 'Shaxsiy kabinet'}</h1>
         </div>
       </header>
       <section className="sec gv-sec">
         <div className="wrap">
           <TgKirish tur="kabinet" ochiq={!!chat} />
           <TgFayl />
-          {chat ? <Kabinet locale={locale} b={b.v} m={await kabinetMalumot(chat)} yangi={await yangiKirgan()} /> : <Kirish locale={locale} />}
+          {chat ? <Kabinet locale={locale} b={b.v} m={await kabinetMalumot(chat)} yangi={await yangiKirgan()} ich={ich} /> : <Kirish locale={locale} />}
         </div>
       </section>
     </div>

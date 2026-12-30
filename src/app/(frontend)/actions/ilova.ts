@@ -27,7 +27,10 @@ export async function ilovaKirish(init: string): Promise<Ilova> {
   if (await cheklov()) return YOQ('Urinishlar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.')
   try {
     const tgId = await initTekshir(init)
-    if (!tgId) return YOQ('Kirish muddati tugagan. Oynani yoping va botdagi tugmani qayta bosing.')
+    if (!tgId) {
+      await ilovaUnut() // kim ochgani aniqlanmadi: oldingi hisobning tasdig‘i arizaga bog‘lanib qolmasin
+      return YOQ('Kirish muddati tugagan. Oynani yoping va botdagi tugmani qayta bosing.')
+    }
     const c = (await (await db()).find({ collection: 'tg-chats', where: { chatId: { equals: tgId } }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
     const oldingi = await kabinetChat()
     if (oldingi && oldingi.id !== c?.id) await kabinetYop()
