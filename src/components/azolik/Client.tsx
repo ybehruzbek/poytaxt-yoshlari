@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 
 import { type MemberField, type MemberState, submitMembership } from '@/app/(frontend)/actions/membership'
 import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
-import { bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
+import { bugunSana, YOSHI_OSHGAN, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { ismNamuna, ismShakli, OTA_IZOH, otaIsmi } from '@/lib/ism'
@@ -20,7 +20,7 @@ import { SuratNamuna } from './SuratNamuna'
 
 // yoshi to‘g‘ri kelmaydiganlar ham haqiqiy yilini tanlab, sababini ko‘radi
 const MAX_YEAR = new Date().getFullYear() - 8
-const MIN_YEAR = new Date().getFullYear() - 45
+const MIN_YEAR = new Date().getFullYear() - 75 // saylanganlarda yosh chegarasi yo‘q
 const YEARS = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MAX_YEAR - i)
 const OYLAR = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 const ikki = (n: number) => String(n).padStart(2, '0')
@@ -234,7 +234,8 @@ export function OnlineForm({ ottlar, ustavHref, savolHref, guvohnomaHref }: { ot
       }}
       onSubmit={(e) => {
         e.preventDefault()
-        if (yoshXato) return setYuborildi((n) => n + 1) // yoshi to‘g‘ri kelmasa, ariza yuborilmaydi
+        // 30 yoshdan oshgan yetakchi yoki koordinatorni server Telegram hisobi orqali taniydi, shu sababli uning arizasi to‘xtatilmaydi
+        if (yoshXato && yoshXato !== YOSHI_OSHGAN) return setYuborildi((n) => n + 1) // yoshi to‘g‘ri kelmasa, ariza yuborilmaydi
         const fd = new FormData(e.currentTarget)
         start(async () => {
           const r = await safeCall(() => submitMembership(fd), { ok: false, message: NET_ERR }, fd)

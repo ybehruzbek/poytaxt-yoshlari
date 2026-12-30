@@ -345,7 +345,7 @@ export async function azoSaqla(id: number, korilgan: string, fd: FormData): Prom
         const m = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true, disableErrors: true })
         if (!m?.certNo || m.place !== y.place || m.updatedAt !== korilgan) return xato('Ma’lumot shu orada o‘zgargan. Sahifani yangilab, qaytadan tuzating.')
         const eski = malumotOl(m)
-        const t = await tahrirTekshir({ ...eski, email: '', lastName: k('familiya'), firstName: k('ism'), patronymic: k('ota'), birthDate: k('tugilgan', 10), gender: k('jins', 10), citizenship: k('fuqarolik', 20) })
+        const t = await tahrirTekshir({ ...eski, email: '', lastName: k('familiya'), firstName: k('ism'), patronymic: k('ota'), birthDate: k('tugilgan', 10), gender: k('jins', 10), citizenship: k('fuqarolik', 20) }, false, m.tgChat)
         if ('xato' in t) return xato(t.xato)
         const d = { ...t.data, email: eski.email, place: eski.place, region: eski.region, band: eski.band }
         const yoz = (amali: string, izoh: string) => payload.create({ collection: 'xodim-jurnali', data: { tur: 'memberships', yozuv: id, amal: amali, izoh: izoh.slice(0, 500), kim: `Yetakchi: ${y.name}` }, overrideAccess: true }).catch((e) => logError('xodim-jurnali', e))

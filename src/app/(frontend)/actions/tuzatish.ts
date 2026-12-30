@@ -42,7 +42,7 @@ export async function malumotTuzat(token: string, fd: FormData): Promise<R> {
   const t = await tahrirTekshir({ ...kutgan, ...Object.fromEntries(['lastName', 'firstName', 'patronymic', 'birthDate', 'gender'].map((k) => {
     const y = str(fd.get(k))
     return [k, y === (asl as Record<string, string>)[k] ? (kutgan as Record<string, string>)[k] : y]
-  })), email: str(fd.get('email')).trim() || kutgan.email, ...(joy ? { ...joy.joy, region: joy.joy.region ?? '' } : {}) })
+  })), email: str(fd.get('email')).trim() || kutgan.email, ...(joy ? { ...joy.joy, region: joy.joy.region ?? '' } : {}) }, false, h.m.tgChat)
   if ('xato' in t) return { ok: false, message: t.xato }
   if (!ozgarishlar(asl, t.data).length) return { ok: false, message: 'Hech narsa o‘zgarmadi.' }
 

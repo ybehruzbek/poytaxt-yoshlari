@@ -13,12 +13,13 @@ import type { Membership, Officer } from '@/payload-types'
 import { FUQAROLIK, guvohnomaHolati } from './daraja'
 import { amalQilishMuddati, bugunSana, sanaTogri, yoshXatosi } from './muddat'
 import { ottlarRoyxati } from './ottlar'
+import { saylanganMuddati } from './saylangan'
 import { birOdam } from './shaxs-kaliti'
 import { ISM, ismJoriy } from './surat'
 import { type Kim, malumotOl, type Ozgarish, ozgarishlar, tahrirMatni, type TahrirMalumot } from './tahrir-matn'
 
 /** Xodim yoki a’zo tuzatgan ma’lumot arizadagi qoidalar bilan tekshiriladi va bitta shaklga keltiriladi */
-export async function tahrirTekshir(x: TahrirMalumot, /** a’zolikdagi yosh chegarasi volontyorga tegishli emas */ yoshsiz = false): Promise<{ data: TahrirMalumot; royxatsiz: boolean } | { xato: string }> {
+export async function tahrirTekshir(x: TahrirMalumot, /** a’zolikdagi yosh chegarasi volontyorga tegishli emas */ yoshsiz = false, /** a’zoning Telegrami: saylangan yetakchiga yosh chegarasi yo‘q */ chat: Membership['tgChat'] = null): Promise<{ data: TahrirMalumot; royxatsiz: boolean } | { xato: string }> {
   const s = Object.fromEntries(Object.entries(malumotOl(x)).map(([k, v]) => [k, String(v).trim().replace(/\s+/g, ' ')])) as TahrirMalumot
   const [lastName, firstName] = [s.lastName, s.firstName].map((v) => ismShakli(ismJoriy(v)))
   if (!ISM.test(lastName)) return { xato: 'Familiyani lotin yozuvida kiriting.' }
@@ -28,8 +29,8 @@ export async function tahrirTekshir(x: TahrirMalumot, /** a’zolikdagi yosh che
   const ota = otaIsmi(s.patronymic.slice(0, 60), s.gender)
   if (ota.xato || !ISM.test(s.patronymic) || !ISM.test(ota.nom)) return { xato: ota.xato ?? 'Otasining ismini lotin yozuvida kiriting.' }
   if (!sanaTogri(s.birthDate)) return { xato: 'Tug‘ilgan sanani to‘liq kiriting.' }
-  const yosh = yoshXatosi(s.birthDate, bugunSana())
-  if (yosh && !yoshsiz) return { xato: yosh }
+  const yosh = yoshsiz ? null : yoshXatosi(s.birthDate, bugunSana(), !!(await saylanganMuddati(chat)))
+  if (yosh) return { xato: yosh }
   if (!FUQAROLIK.some((f) => f.v === s.citizenship)) return { xato: 'Fuqaroligini tanlang.' }
   if (s.email && (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.email) || s.email.length > 160)) return { xato: 'Elektron pochta manzilini to‘g‘ri kiriting.' }
   if (!isBand(s.band)) return { xato: 'O‘qishi yoki ishlashini tanlang.' }
@@ -62,7 +63,7 @@ export async function tahrirSaqla(payload: Payload, eski: Membership, d: TahrirM
     await payload.update({
       collection: 'memberships',
       id: eski.id,
-      data: { ...(Object.fromEntries(l.map((o) => [o.k, d[o.k] || null])) as Partial<Membership>), name: [d.lastName, d.firstName, d.patronymic].join(' '), birthYear: Number(d.birthDate.slice(0, 4)), certValidUntil: amalQilishMuddati(d.birthDate) },
+      data: { ...(Object.fromEntries(l.map((o) => [o.k, d[o.k] || null])) as Partial<Membership>), name: [d.lastName, d.firstName, d.patronymic].join(' '), birthYear: Number(d.birthDate.slice(0, 4)), certValidUntil: amalQilishMuddati(d.birthDate, await saylanganMuddati(eski.tgChat)) },
       overrideAccess: true,
     })
   return l

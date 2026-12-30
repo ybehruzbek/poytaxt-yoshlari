@@ -5,7 +5,7 @@
 
 /** Aʼzolik şartlari (4.2, 4.3-bandlar) */
 export const CONDITIONS = [
-  { k: '14–30', t: 'Yosh', d: '14 yoshga to‘lgan va 30 yoshdan oshmagan shaxslar a’zo bo‘lishi mumkin.', band: '4.2' },
+  { k: '14–30', t: 'Yosh', d: '14 yoshga to‘lgan va 30 yoshdan oshmagan shaxslar a’zo bo‘lishi mumkin. Saylanadigan organlarga saylanganlarga yuqori yosh chegarasi qo‘llanilmaydi.', band: '4.2' },
   {
     k: 'Fuqarolik',
     t: 'Maqom',

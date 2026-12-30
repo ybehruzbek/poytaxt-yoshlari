@@ -11,6 +11,7 @@ import type { Membership } from '@/payload-types'
 
 import { guvohnomaHolati } from './daraja'
 import { amalQilishMuddati, bugunSana } from './muddat'
+import { saylanganMuddati } from './saylangan'
 import { yangiKod, yangiRaqam, yangiToken } from './raqam'
 import { OZ_FARQI } from './tahrir-matn'
 import { birOdam, oxshashOdam } from './shaxs-kaliti'
@@ -108,15 +109,15 @@ export async function yangila(payload: Payload, eski: Membership, y: Malumot): P
   const chat = (m: Malumot) => (m.tgChat && typeof m.tgChat === 'object' ? m.tgChat.id : (m.tgChat ?? null))
   const almashdi = !!chat(y) && chat(y) !== chat(eski)
   const data = Object.fromEntries(MALUMOT.map((k) => [k, y[k] ?? null])) as Malumot
-  await payload.update({ collection: 'memberships', id: eski.id, data: { ...data, tgChat: y.tgChat ?? eski.tgChat, certValidUntil: amalQilishMuddati(y.birthDate!), ...(almashdi ? { certToken: yangiToken() } : {}) }, overrideAccess: true })
+  await payload.update({ collection: 'memberships', id: eski.id, data: { ...data, tgChat: y.tgChat ?? eski.tgChat, certValidUntil: amalQilishMuddati(y.birthDate!, await saylanganMuddati(y.tgChat ?? eski.tgChat)), ...(almashdi ? { certToken: yangiToken() } : {}) }, overrideAccess: true })
   const surat = typeof eski.photo === 'object' ? eski.photo?.id : eski.photo
   const yangi = typeof y.photo === 'object' ? y.photo?.id : y.photo
   if (surat && surat !== yangi) await payload.delete({ collection: 'membership-photos', id: surat, overrideAccess: true }).catch((e) => logError('surat', e))
 }
 
-export const yangiGuvohnoma = async (payload: Payload, birthDate: string) => {
+export const yangiGuvohnoma = async (payload: Payload, birthDate: string, chat?: Membership['tgChat']) => {
   const bugun = bugunSana()
-  return { level: 'azo' as const, certNo: await yangiRaqam(payload, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: amalQilishMuddati(birthDate), certToken: yangiToken(), certCode: yangiKod() }
+  return { level: 'azo' as const, certNo: await yangiRaqam(payload, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: amalQilishMuddati(birthDate, await saylanganMuddati(chat)), certToken: yangiToken(), certCode: yangiKod() }
 }
 
 /** Tekshirilayotgan arizani bitta xodim band qiladi: tugma ikki marta bosilsa, ikkinchisi hech narsa qilmaydi */

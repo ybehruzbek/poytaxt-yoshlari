@@ -11,6 +11,7 @@ import { db, drizzle, type Tx } from '@/lib/tgchat/yozish'
 import type { Officer } from '@/payload-types'
 
 import { koordinatorligi, koordinatormi, koordinatorQulfi } from './bitta'
+import { azolikMuddatiniMosla } from '@/lib/guvohnoma/saylangan'
 
 /**
  * Yetakchi koordinatorning guvohnoma raqamidan boshqa hamma ma’lumotini o‘zi tahrirlaydi (foydalanuvchi qarori, 2026-12-30):
@@ -55,7 +56,7 @@ export async function koordinatorTuzat(o: Officer, t: Tuzatish): Promise<{ ok: t
   // yetakchida birlik yo‘q, hududiy koordinatorda u guruh nomi: ikkalasi ham o‘zgarmaydi
   const unit = YETAKCHI_KORADI.includes(n.post) ? birlik(n) : (o.unit ?? '')
   const turi = n.post !== o.post
-  return (await drizzle()).transaction(async (tx) => {
+  const natija = await (await drizzle()).transaction(async (tx) => {
     for (const p of [...new Set([o.place, n.place])].sort()) await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`officers:${p}`}))`)
     if (n.post !== 'hududiy' && (turi || 'direction' in t || 'faculty' in t || 'place' in t)) {
       const band = await orinEgasi(tx, o.id, n.place, n.post, unit)
@@ -80,4 +81,7 @@ export async function koordinatorTuzat(o: Officer, t: Tuzatish): Promise<{ ok: t
       WHERE "id" = ${o.id}`)
     return { ok: true as const, raqam }
   })
+  // vakolat muddati o‘zgarsa, a’zolik muddati ham moslanadi
+  if (natija.ok) await azolikMuddatiniMosla(o.tgChat)
+  return natija
 }

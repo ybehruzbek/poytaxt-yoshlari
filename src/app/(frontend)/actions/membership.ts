@@ -9,6 +9,7 @@ import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
+import { saylanganMuddati } from '@/lib/guvohnoma/saylangan'
 import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
 import { tahrirXabari } from '@/lib/guvohnoma/tahrir'
@@ -64,15 +65,15 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (!ISM.test(otasi) || !ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
   else if (ota.xato) errors.patronymic = ota.xato
   if (!sanaTogri(birthDate)) errors.birthDate = 'Tug‘ilgan sanangizni to‘liq kiriting.'
-  else {
-    const x = yoshXatosi(birthDate, bugun)
-    if (x) errors.birthDate = x
-  }
   if (!FUQAROLIK.some((f) => f.v === citizenship)) errors.citizenship = 'Fuqaroligingizni tanlang.'
   // yagona shakl: +998901234567 (takror tekshiruvi va saqlash uchun)
   // raqam Telegramdan olinadi (hisob egasiniki ekani tasdiqlangan); bot ulanmagan bo‘lsa, shaklda yoziladi
   const tgTasdiq = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken')), true).catch(() => null) : null
   const phoneNorm = tgTasdiq?.chat.phone || telefonNorm(phone) || ''
+  if (!errors.birthDate) {
+    const x = yoshXatosi(birthDate, bugun, !!(await saylanganMuddati(tgTasdiq?.chat.id)))
+    if (x) errors.birthDate = x
+  }
   if (!phoneNorm && !botYoqilgan()) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160)
     errors.email = 'Elektron pochta manzilini to‘g‘ri kiriting.'
@@ -172,7 +173,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
         if (suhbat) after(() => xabarBer(suhbat, 'A’zolik arizangiz Kengashga yuborildi. Ma’lumotlaringiz tekshirilgach, natija shu yerga keladi.'))
         return { ok: true, message: 'Ma’lumotlaringiz qo‘shimcha tekshiriladi. Natija Telegramingizga keladi.' }
       }
-      const g = await yangiGuvohnoma(payload, birthDate)
+      const g = await yangiGuvohnoma(payload, birthDate, tgTasdiq?.chat.id)
       const ariza = await payload.create({ collection: 'memberships', data: { ...malumot, ...g, status: 'qabul' }, overrideAccess: true })
       // guvohnoma Telegramga javobdan keyin yuboriladi — odam sahifani kutib qolmaydi
       if (tgTasdiq) after(() => guvohnomaYubor(ariza.id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.', 'azo', true))

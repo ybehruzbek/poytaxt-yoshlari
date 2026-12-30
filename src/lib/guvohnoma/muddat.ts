@@ -18,21 +18,25 @@ export function yosh(tugilgan: string, bugun: string): number {
   return bugun.slice(5) < tugilgan.slice(5) ? farq - 1 : farq
 }
 
-/** A’zolik yoshi (Ustavning 4.2-bandi): 14 yoshdan 30 yoshgacha. Yosh to‘g‘ri kelmasa — sababi, to‘g‘ri kelsa — null */
-export function yoshXatosi(tugilgan: string, bugun: string): string | null {
+export const YOSHI_OSHGAN =
+  '30 yoshdan oshganlarga a’zolik guvohnomasi faqat saylanadigan organga saylangan bo‘lsa beriladi (Ustavning 4.2 va 4.3-bandlari). Yoshlar yetakchisi yoki koordinator bo‘lsangiz, avval shu faoliyat guvohnomasini oling va arizani o‘sha Telegram hisobingiz bilan yuboring.'
+
+/** A’zolik yoshi (Ustavning 4.2-bandi): 14 yoshdan 30 yoshgacha. Saylanadigan organga saylanganlarga yuqori chegara yo‘q (4.3-band). Yosh to‘g‘ri kelmasa — sababi, to‘g‘ri kelsa — null */
+export function yoshXatosi(tugilgan: string, bugun: string, saylangan = false): string | null {
   const y = yosh(tugilgan, bugun)
   if (y < 14) {
     const [yil, o, k] = tugilgan.split('-').map(Number)
     const boshi = new Date(Date.UTC(yil + 14, o - 1, k)).toISOString()
     return `Siz hali 14 yoshga to‘lmagansiz, shu sababli a’zolik guvohnomasi berilmaydi. Ustavning 4.2-bandiga muvofiq, ${nuqtali(boshi)} sanasidan boshlab ariza yuborishingiz mumkin.`
   }
-  return y > 30 ? 'Siz 30 yoshdan oshgansiz, shu sababli a’zolik guvohnomasi berilmaydi (Ustavning 4.2-bandi).' : null
+  return y > 30 && !saylangan ? YOSHI_OSHGAN : null
 }
 
-/** Ustavning 4.2 va 4.6-bandlari: a’zolik 30 yoshdan oshguncha — 31 yoshga to‘lishdan bir kun oldin tugaydi */
-export function amalQilishMuddati(tugilgan: string): string {
+/** Ustavning 4.2 va 4.6-bandlari: a’zolik 30 yoshdan oshguncha — 31 yoshga to‘lishdan bir kun oldin tugaydi. `saylangan` — yetakchi yoki koordinator vakolatining oxiri: undan oldin tugamaydi (4.3-band) */
+export function amalQilishMuddati(tugilgan: string, saylangan: string | null = null): string {
   const [y, o, k] = tugilgan.split('-').map(Number)
-  return new Date(Date.UTC(y + 31, o - 1, k) - 86400000).toISOString().slice(0, 10)
+  const oxiri = new Date(Date.UTC(y + 31, o - 1, k) - 86400000).toISOString().slice(0, 10)
+  return saylangan && saylangan > oxiri ? saylangan : oxiri
 }
 
 /** Ustavga ko‘ra boshlang‘ich tashkilot yetakchisi 2,5 yil muddatga saylanadi: sanadan 30 oy o‘tib, bir kun oldin tugaydi */

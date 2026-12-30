@@ -51,7 +51,7 @@ export async function takrorQaror(id: number, qaror: 'osha' | 'boshqa' | 'rad', 
           return { ok: true, message: tuzatish ? 'So‘rov rad etildi, guvohnoma o‘zgarmadi' : 'Ariza rad etildi' }
         }
         if (qaror === 'boshqa') {
-          const m = await payload.update({ ...o, id, data: { ...(await yangiGuvohnoma(payload, a.birthDate!)), dupOf: null } })
+          const m = await payload.update({ ...o, id, data: { ...(await yangiGuvohnoma(payload, a.birthDate!, a.tgChat)), dupOf: null } })
           after(() => guvohnomaYubor(id, 'Tabriklaymiz! Siz O‘zbekiston yoshlar ittifoqi a’zosisiz.', 'azo', true))
           await qayd('memberships', id, 'Boshqa odam deb topildi, guvohnoma berildi', m.certNo ?? undefined)
           return { ok: true, message: `Yangi guvohnoma berildi: ${m.certNo}` }

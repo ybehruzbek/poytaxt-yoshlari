@@ -1,8 +1,8 @@
 import Link from 'next/link'
 
 const TURLAR = [
-  { k: 'azo', href: '/boglanish/azo-bolish', t: 'A’zolik guvohnomasi', d: '14–30 yoshdagi barcha yoshlar uchun.' },
-  { k: 'rahbar', href: '/boglanish/yetakchi-guvohnomasi', t: 'Yetakchi va koordinatorlar guvohnomasi', d: 'Faqat oliy ta’lim tashkilotida saylangan yoshlar yetakchilari va koordinatorlar uchun.' },
+  { k: 'azo', href: '/boglanish/azo-bolish', t: 'A’zolik guvohnomasi', d: '14–30 yoshdagi barcha yoshlar va saylangan yetakchi va koordinatorlar uchun.' },
+  { k: 'rahbar', href: '/boglanish/yetakchi-guvohnomasi', t: 'Yetakchi va koordinatorlar guvohnomasi', d: 'Faqat oliy ta’lim tashkilotida saylangan yoshlar yetakchilari va koordinatorlar uchun. Yosh chegarasi yo‘q.' },
 ] as const
 
 /** Sahifa boshida: qaysi guvohnoma kimga berilishi. Odam o‘ziga tegishli arizani shu yerdan tanlaydi. */

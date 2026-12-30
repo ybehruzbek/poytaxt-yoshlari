@@ -26,9 +26,10 @@ export async function guvohnomaTahrir(id: number, asl: TahrirMalumot, yangi: Tah
   if (user?.role !== 'admin' && user?.role !== 'operator') return { ok: false, message: await ruxsatYoq() }
   if (!isId(id) || !asl || !yangi || typeof izoh !== 'string' || izoh.length > IZOH_MAX) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   try {
-    const t = await tahrirTekshir(yangi)
-    if ('xato' in t) return { ok: false, message: t.xato }
     const payload = await getPayloadClient()
+    const egasi = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true, disableErrors: true })
+    const t = await tahrirTekshir(yangi, false, egasi?.tgChat)
+    if ('xato' in t) return { ok: false, message: t.xato }
     const r = await birmaBir(async (): Promise<R> => {
       const m = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true, disableErrors: true })
       if (!m?.certNo || guvohnomaHolati(m, bugunSana()) === 'bekor') return { ok: false, message: 'Guvohnoma topilmadi yoki bekor qilingan.' }
@@ -75,9 +76,9 @@ export async function arizaTahrir(id: number, asl: TahrirMalumot, yangi: TahrirM
   if ((await getUser())?.role !== 'admin') return { ok: false, message: await ruxsatYoq('Arizani faqat administrator tuzatadi.') }
   if (!isId(id) || !asl || !yangi) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   try {
-    const t = await tahrirTekshir(yangi)
-    if ('xato' in t) return { ok: false, message: t.xato }
     const m = await ochiqAriza(id)
+    const t = await tahrirTekshir(yangi, false, m?.tgChat)
+    if ('xato' in t) return { ok: false, message: t.xato }
     if (!m || ozgarishlar(malumotOl(asl), m).length) return YOPILGAN
     const l = ozgarishlar(m, t.data)
     if (!l.length) return { ok: false, message: 'Hech narsa o‘zgarmadi.' }

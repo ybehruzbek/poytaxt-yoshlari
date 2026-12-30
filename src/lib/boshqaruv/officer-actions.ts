@@ -17,6 +17,7 @@ import { ruxsatYoq } from './ruxsat'
 import { qayd } from './jurnal'
 import { koordinatorligi, koordinatormi, koordinatorQulfi } from '@/lib/yetakchi/bitta'
 import { orinBand, radYadro, tasdiqlaYadro } from '@/lib/guvohnoma/rahbar-qaror'
+import { azolikMuddatiniMosla } from '@/lib/guvohnoma/saylangan'
 
 type R = { ok: boolean; message: string }
 const BRAUZER: R = { ok: false, message: 'Yetakchi parolini ko‘rish va yangilash uchun panelga brauzerda parol bilan kiring.' }
@@ -112,6 +113,7 @@ export async function bekorQil(id: number, bekor: boolean): Promise<R> {
     ? (await payload.update({ collection: 'officers', where: { and: [{ id: { equals: id } }, { status: { equals: 'qabul' } }] }, data: { certRevokedAt: new Date().toISOString() }, depth: 0, overrideAccess: true })).docs[0]
     : await payload.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })
   if (!o) return { ok: false, message: 'Guvohnoma topilmadi.' }
+  await azolikMuddatiniMosla(o.tgChat)
   await qayd('officers', id, bekor ? 'Guvohnoma bekor qilindi' : 'Guvohnoma tiklandi')
   if (typeof o.tgChat === 'number') {
     const suhbat = o.tgChat

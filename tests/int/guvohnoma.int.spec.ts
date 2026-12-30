@@ -203,7 +203,7 @@ describe('a’zolik yoshi', () => {
     expect(yoshXatosi('2012-12-25', '2026-12-25')).toBeNull()
     expect(yoshXatosi('2012-12-26', '2026-12-25')).toContain('26.12.2026')
     expect(yoshXatosi('1995-12-26', '2026-12-25')).toBeNull()
-    expect(yoshXatosi('1995-12-25', '2026-12-25')).toContain('30 yoshdan oshgansiz')
+    expect(yoshXatosi('1995-12-25', '2026-12-25')).toContain('30 yoshdan oshgan')
   })
 })
 

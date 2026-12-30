@@ -18,6 +18,7 @@ import { yoriqnomaBer } from '@/lib/tgchat/orin'
 import { drizzle, type Tx } from '@/lib/tgchat/yozish'
 import { koordinatorligi, koordinatormi, koordinatorQulfi } from '@/lib/yetakchi/bitta'
 import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
+import { azolikMuddatiniMosla } from './saylangan'
 
 /**
  * Yetakchi va koordinator arizasi bo‘yicha qaror. Panel (officer-actions.ts) va bot (tgchat/stol.ts) bitta shu koddan o‘tadi:
@@ -85,6 +86,7 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
       depth: 0,
       overrideAccess: true,
     })
+    await azolikMuddatiniMosla(o.tgChat)
     fon(async () => {
       await guvohnomaYubor(id, `Arizangiz tasdiqlandi. ${lavozim(o.post).bosh} tayyor.`, 'rahbar')
       // yetakchiga kabinet logini va paroli o‘zi yaratiladi va faqat uning Telegramiga boradi
