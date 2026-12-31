@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: '12mb',
   },
   // guvohnoma shablonlari va shriftlari ishlash vaqtida diskdan o‘qiladi — standalone yig‘ishga qo‘shiladi
-  outputFileTracingIncludes: { '/api/guvohnoma/**': ['./src/lib/guvohnoma/shablon/**', './src/lib/guvohnoma/shrift/**'] },
+  outputFileTracingIncludes: { '/api/guvohnoma/**': ['./src/lib/guvohnoma/shablon/**', './src/lib/guvohnoma/shrift/**'], '/boshqaruv/tabriknoma': ['./src/lib/tabrik/shablon/**', './src/lib/tabrik/shrift/**'] },
   images: {
     // 124/248 va 280/560 — “Yetakchilik maktabi” portretlarining ekrandagi aniq o'lchami (oddiy va zich ekran)
     imageSizes: [32, 48, 64, 96, 124, 128, 248, 256, 280, 384, 560],

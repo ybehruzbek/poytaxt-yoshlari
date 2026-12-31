@@ -1,0 +1,119 @@
+// @vitest-environment node
+import { createServer, type Server } from 'node:http'
+
+import { sql } from '@payloadcms/db-postgres'
+import sharp from 'sharp'
+import { afterAll, beforeAll, expect, it, vi } from 'vitest'
+
+vi.mock('server-only', () => ({}))
+
+const BOSH = 970000
+const yetdi: { chat: string; rasm: Buffer; izoh: string }[] = []
+let uzilsin = true
+let server: Server
+
+/** Soxta Telegram: haqiqiy botga hech narsa bormaydi */
+beforeAll(async () => {
+  server = createServer((q, s) => {
+    const b: Buffer[] = []
+    q.on('data', (x) => b.push(x))
+    q.on('end', async () => {
+      const f = await new Response(Buffer.concat(b), { headers: { 'Content-Type': q.headers['content-type'] ?? '' } }).formData()
+      const chat = String(f.get('chat_id'))
+      const javob = (kod: number, j: object) => (s.writeHead(kod, { 'Content-Type': 'application/json' }), s.end(JSON.stringify(j)))
+      if (chat === `${BOSH + 6}`) return javob(403, { ok: false, description: 'Forbidden: bot was blocked by the user' })
+      if (chat === `${BOSH + 7}` && uzilsin) return javob(502, { ok: false, description: 'Bad Gateway' })
+      yetdi.push({ chat, rasm: Buffer.from(await (f.get('photo') as File).arrayBuffer()), izoh: String(f.get('caption')) })
+      javob(200, { ok: true, result: { message_id: yetdi.length, photo: [{ width: 1080, height: 1920 }] } })
+    })
+  })
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+  process.env.TG_API = `http://127.0.0.1:${(server.address() as { port: number }).port}`
+  process.env.TG_CHAT_BOT_TOKEN = '123456:SINOV_sinov_SINOV_sinov_SINOV'
+})
+
+const tozala = async () => {
+  const { drizzle } = await import('@/lib/tgchat/yozish')
+  const d = await drizzle()
+  await d.execute(sql`DELETE FROM "tg_notices" WHERE "key" LIKE 'tabrik:%'`)
+  for (const t of ['officers', 'memberships']) await d.execute(sql`DELETE FROM ${sql.raw(`"${t}"`)} WHERE "tg_chat_id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
+  await d.execute(sql`DELETE FROM "tg_chats" WHERE "id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
+}
+afterAll(async () => {
+  await tozala()
+  server.close()
+})
+
+it('har kimga o‘z guruhi bo‘yicha bir marta boradi, uzilsa davom etadi', async () => {
+  const { db, drizzle } = await import('@/lib/tgchat/yozish')
+  const y = await import('@/lib/tabrik/yubor')
+  const { bayramTop } = await import('@/lib/tabrik/bayramlar')
+  // muddati sinov kuniga bog‘liq bo‘lmasin
+  const b = { ...bayramTop('yangi-yil-2027')!, dan: '2000-01-01', gacha: '2099-01-01' }
+  type G = Parameters<typeof y.tabrikTarqat>[1]
+  const [tabrikBoshla, tabrikTarqat, tabrikToxtat] = [y.tabrikBoshla, y.tabrikTarqat, y.tabrikToxtat].map((f) => (g: G) => f(b, g))
+  const tabrikHolati = () => y.tabrikHolati(b)
+  await db()
+  await tozala()
+  const d = await drizzle()
+  // bazada boshqa yozuvlar bo‘lsa ham, faqat shu sinovdagilar sanaladi
+  const oldin = Object.fromEntries((await tabrikHolati()).map((x) => [x.v, x.jami]))
+  const biznikilar = () => yetdi.filter((x) => +x.chat >= BOSH && +x.chat < BOSH + 100)
+  for (let i = 1; i <= 9; i++) await d.execute(sql`INSERT INTO "tg_chats" ("id", "chat_id", "blocked") VALUES (${BOSH + i}, ${`${BOSH + i}`}, ${i === 4})`)
+  const azo = (i: number, o: { bekor?: boolean; muddat?: string } = {}) =>
+    d.execute(sql`INSERT INTO "memberships" ("name", "first_name", "last_name", "patronymic", "birth_year", "phone", "place", "tg_chat_id", "cert_no", "cert_valid_until", "cert_revoked_at")
+      VALUES ('Sinov', 'ODIL', 'SINOV', 'YUSUPOVICH', 2005, ${`+99890${BOSH + i}`}, 'Sinov OTT', ${BOSH + i}, ${`SINOV-A-${i}`}, ${o.muddat ?? '2099-01-01'}, ${o.bekor ? sql`now()` : sql`NULL`})`)
+  const rahbar = (i: number, post: string) =>
+    d.execute(sql`INSERT INTO "officers" ("name", "first_name", "last_name", "patronymic", "phone", "place", "appointed_at", "post", "status", "tg_chat_id", "cert_no", "cert_valid_until")
+      VALUES ('Sinov', 'Nilufar', 'Sinova', 'Anvar qizi', ${`+99891${BOSH + i}`}, 'Sinov OTT', '2026-01-01', ${sql.raw(`'${post}'`)}, 'qabul', ${BOSH + i}, ${`SINOV-R-${i}`}, '2099-01-01')`)
+  await rahbar(1, 'yetakchi')
+  await azo(1) // yetakchi ayni paytda a’zo ham: faqat yetakchi tabrigini oladi
+  await rahbar(2, 'fakultet')
+  await azo(2)
+  await azo(3)
+  await azo(4) // botni bloklagan
+  await azo(5, { bekor: true })
+  await azo(6) // yuborish paytida blok chiqadi
+  await azo(7) // birinchi urinishda Telegram ishlamaydi
+  await azo(8, { muddat: '2020-01-01' })
+  const holat = async (v: string) => (await tabrikHolati()).find((x) => x.v === v)!
+  expect((await holat('yetakchilar')).jami - oldin.yetakchilar).toBe(1)
+  expect((await holat('koordinatorlar')).jami - oldin.koordinatorlar).toBe(1)
+  expect((await holat('azolar')).jami - oldin.azolar).toBe(3)
+
+  // tasdiqsiz hech kimga bormaydi
+  await tabrikTarqat('azolar')
+  expect(yetdi).toHaveLength(0)
+
+  await tabrikBoshla('yetakchilar')
+  await tabrikTarqat('yetakchilar')
+  expect(biznikilar().map((x) => x.chat)).toEqual([`${BOSH + 1}`])
+  const m = await sharp(biznikilar()[0].rasm).metadata()
+  expect([m.width, m.height, m.format]).toEqual([1080, 1920, 'jpeg'])
+
+  await tabrikBoshla('azolar')
+  await tabrikTarqat('azolar')
+  expect((await holat('azolar')).qoldi).toBeGreaterThan(0) // uzilgan odam navbatda qoladi
+  uzilsin = false
+  await tabrikTarqat('azolar')
+  await Promise.all([tabrikTarqat('azolar'), tabrikTarqat('azolar')])
+  const kimga = biznikilar().map((x) => x.chat).sort()
+  expect(kimga).toEqual([1, 3, 7].map((i) => `${BOSH + i}`))
+  expect((await holat('azolar')).qoldi).toBe(0)
+
+  // tabrik sababli hech kimning guvohnomasi bekor bo‘lmaydi
+  expect((await d.execute(sql`SELECT "cert_revoked_at" FROM "memberships" WHERE "tg_chat_id" = ${BOSH + 6}`)).rows[0].cert_revoked_at).toBeNull()
+
+  // muddati o‘tgan bayram tasdiqlangan bo‘lsa ham bormaydi; har bir bayramning hisobi alohida
+  const eski = { ...b, v: 'sinov-bayrami', gacha: '2000-01-02' }
+  await y.tabrikBoshla(eski, 'yetakchilar')
+  await y.tabrikTarqat(eski, 'yetakchilar')
+  expect(biznikilar()).toHaveLength(3)
+  expect((await y.tabrikHolati(eski)).find((x) => x.v === 'yetakchilar')!.yetdi).toBe(0)
+
+  // to‘xtatilgan guruhga bormaydi
+  await tabrikBoshla('koordinatorlar')
+  await tabrikToxtat('koordinatorlar')
+  await tabrikTarqat('koordinatorlar')
+  expect(biznikilar()).toHaveLength(3)
+}, 60_000)
