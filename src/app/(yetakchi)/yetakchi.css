@@ -180,6 +180,10 @@
   font-weight: 500;
   text-decoration: none;
 }
+.yk-royx .chiq {
+  padding: 12px 14px;
+  border-radius: 14px;
+}
 .yk-royx a:hover {
   background: var(--soft);
 }
@@ -1285,7 +1289,8 @@
   .yk-past summary::-webkit-details-marker {
     display: none;
   }
-  .yk-past :is(a, summary) > svg {
+  .yk-past > a > svg,
+  .yk-past summary > svg {
     box-sizing: content-box;
     padding: 5px 17px;
   }
