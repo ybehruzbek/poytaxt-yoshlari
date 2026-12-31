@@ -446,7 +446,7 @@ export function xodimTaymeri(): void {
   setTimeout(tick, 20_000)
   setInterval(tick, 60_000)
   // eski kalitlar kerak emas: xabarlar faqat oxirgi 2 kundan yig‘iladi
-  const tozala = () => void drizzle().then((d) => d.execute(sql`DELETE FROM "tg_notices" WHERE "created_at" < now() - interval '30 days'`)).catch((e) => logError('telegram-xodim', e))
+  const tozala = () => void drizzle().then((d) => d.execute(sql`DELETE FROM "tg_notices" WHERE "created_at" < now() - interval '30 days' AND "key" NOT LIKE 'tabrik:%'`)).catch((e) => logError('telegram-xodim', e))
   setTimeout(tozala, 10 * 60_000) // sayt har kuni yangilansa ham ishlaydi
   setInterval(tozala, KUN)
 }

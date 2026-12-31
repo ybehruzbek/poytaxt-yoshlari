@@ -104,6 +104,8 @@ export interface Config {
     meets: Meet;
     'meet-people': MeetPerson;
     'xodim-jurnali': XodimJurnali;
+    bayramlar: Bayramlar;
+    'bayram-fonlari': BayramFonlari;
     anketalar: Anketalar;
     'tashkilot-ishi': TashkilotIshi;
     'tg-messages': TgMessage;
@@ -179,6 +181,8 @@ export interface Config {
     meets: MeetsSelect<false> | MeetsSelect<true>;
     'meet-people': MeetPeopleSelect<false> | MeetPeopleSelect<true>;
     'xodim-jurnali': XodimJurnaliSelect<false> | XodimJurnaliSelect<true>;
+    bayramlar: BayramlarSelect<false> | BayramlarSelect<true>;
+    'bayram-fonlari': BayramFonlariSelect<false> | BayramFonlariSelect<true>;
     anketalar: AnketalarSelect<false> | AnketalarSelect<true>;
     'tashkilot-ishi': TashkilotIshiSelect<false> | TashkilotIshiSelect<true>;
     'tg-messages': TgMessagesSelect<false> | TgMessagesSelect<true>;
@@ -1635,6 +1639,50 @@ export interface XodimJurnali {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bayramlar".
+ */
+export interface Bayramlar {
+  id: number;
+  nomi: string;
+  dan: string;
+  gacha: string;
+  izoh: string;
+  joy?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  yetakchilar?: (number | null) | BayramFonlari;
+  koordinatorlar?: (number | null) | BayramFonlari;
+  azolar?: (number | null) | BayramFonlari;
+  kim?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bayram-fonlari".
+ */
+export interface BayramFonlari {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "anketalar".
  */
 export interface Anketalar {
@@ -2363,6 +2411,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'xodim-jurnali';
         value: number | XodimJurnali;
+      } | null)
+    | ({
+        relationTo: 'bayramlar';
+        value: number | Bayramlar;
+      } | null)
+    | ({
+        relationTo: 'bayram-fonlari';
+        value: number | BayramFonlari;
       } | null)
     | ({
         relationTo: 'anketalar';
@@ -3423,6 +3479,40 @@ export interface XodimJurnaliSelect<T extends boolean = true> {
   xodim?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bayramlar_select".
+ */
+export interface BayramlarSelect<T extends boolean = true> {
+  nomi?: T;
+  dan?: T;
+  gacha?: T;
+  izoh?: T;
+  joy?: T;
+  yetakchilar?: T;
+  koordinatorlar?: T;
+  azolar?: T;
+  kim?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bayram-fonlari_select".
+ */
+export interface BayramFonlariSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

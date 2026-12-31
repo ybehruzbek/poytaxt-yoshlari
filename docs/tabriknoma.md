@@ -1,16 +1,19 @@
 # Bayram tabriknomalari
 
-Boshqaruv panelidagi “Tabriknomalar” bo‘limi bot orqali har bir yetakchi, koordinator va a’zoga ismi yozilgan tabriknoma yuboradi.
+Boshqaruv panelidagi “Tabriknomalar” bo‘limi bot orqali har bir yetakchi, koordinator va a’zoga ismi yozilgan tabriknoma yuboradi. Hammasi paneldan bajariladi, kod o‘zgartirilmaydi.
 
 ## Yangi bayram qo‘shish
 
-1. Uchta fon tayyorlanadi: `yetakchilar.webp`, `koordinatorlar.webp`, `azolar.webp`. O‘lchami 1080 × 1920, murojaat o‘rni bo‘sh qoldiriladi.
-2. Fonlar `src/lib/tabrik/shablon/{bayram}/` papkasiga qo‘yiladi, masalan `navroz-2027`.
-3. `src/lib/tabrik/bayramlar.ts` dagi ro‘yxatga bayram qo‘shiladi: nomi, yuborish kunlari, rasm ostidagi matn, ismning o‘rni va rangi.
-4. Panelda “O‘zimga yuborish” bosilib, ism joyiga to‘g‘ri tushgani tekshiriladi.
+1. “+ Yangi bayram”: nomi, yuborish kunlari (ko‘pi bilan 20 kun) va rasm ostidagi matn.
+2. “Rasm va matn”: har bir guruh uchun bitta tik rasm (1080 × 1920). “Hurmatli …” yoziladigan joy bo‘sh qoldiriladi.
+3. Rasmda ism turadigan joy bosiladi, harf o‘lchami va ranglari tanlanadi, saqlanadi.
+4. “Yuborish” bo‘limida “O‘zimga yuborish” bilan tekshiriladi, so‘ng guruhlarga yuboriladi yoki vaqti belgilanadi.
 
 ## Qoidalar
 
-- Har bir bayramning hisobi alohida: bir odamga bir bayramda faqat bitta tabriknoma boradi.
-- Yuborish faqat `dan` va `gacha` kunlari orasida ochiq, eski tabrik adashib ketmaydi.
-- `v` (papka nomi) yuborish boshlangandan keyin o‘zgartirilmaydi: hisob shu nom bilan yuritiladi.
+- Bir odamga bir bayramda bitta tabriknoma boradi, u ikki guruhda bo‘lsa ham.
+- Yuborishga ruxsat berilgach, bayram kunlari tugaguncha yangi guvohnoma olganlarga ham o‘zi boradi. “To‘xtatish” buni ham to‘xtatadi.
+- Aloqa uzilgani uchun yetmaganlar “Yetmadi” deb turadi, ularga qayta yuborish mumkin. Botni bloklaganlarga bormaydi.
+- Yuborish boshlangan guruhning rasmi va ism joyi qulflanadi. Yuborilgan bayram o‘chirilmaydi.
+- Rasmlar `private-uploads/tabrik` papkasida, hisob `tg_notices` jadvalida (`tabrik:{bayram}:…`) turadi.
+- 2027-yil Yangi yil tabrigi kod bilan qo‘shilgan: `src/lib/tabrik/bayramlar.ts` va `src/lib/tabrik/shablon`.

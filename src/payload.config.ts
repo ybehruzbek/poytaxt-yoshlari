@@ -38,6 +38,7 @@ import { Directions, Events, Projects } from './collections/Faoliyat'
 import { ActGroups, Acts, KengashDocs, Templates } from './collections/Hujjatlar'
 import { Albums, Oav, Press, Videos } from './collections/Axborot'
 import { Faqs } from './collections/Boglanish'
+import { BayramFonlari, Bayramlar } from './collections/Bayramlar'
 import { Aloqa } from './globals/Aloqa'
 import { Awards, Benefits, Contests, Grants, Stipends, VolDirections } from './collections/Imkoniyatlar'
 import { Natijalar } from './globals/Natijalar'
@@ -134,6 +135,8 @@ export default buildConfig({
     Meets,
     MeetPeople,
     XodimJurnali,
+    Bayramlar,
+    BayramFonlari,
     Anketalar,
     TashkilotIshi,
     TgMessages,

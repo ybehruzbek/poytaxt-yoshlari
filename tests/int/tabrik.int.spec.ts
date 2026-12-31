@@ -116,9 +116,38 @@ it('har kimga o‘z guruhi bo‘yicha bir marta boradi, uzilsa davom etadi', asy
   expect(biznikilar()).toHaveLength(3)
   expect((await y.tabrikHolati(eski)).find((x) => x.v === 'yetakchilar')!.yetdi).toBe(0)
 
+  // belgilangan vaqtgacha bormaydi, holatda reja ko‘rinadi; vaqti kelgach boradi
+  await y.tabrikBoshla(b, 'koordinatorlar', { kim: 'Sinov', vaqt: new Date(Date.now() + 3600_000) })
+  await tabrikTarqat('koordinatorlar')
+  expect(biznikilar()).toHaveLength(3)
+  const reja = await holat('koordinatorlar')
+  expect([!!reja.reja, reja.ketmoqda, reja.kim]).toEqual([true, false, 'Sinov'])
+
+  // uzilganlar “yetmadi” bo‘lib turadi va qayta yuboriladi; yetganlarga ikkinchi marta bormaydi
+  await d.execute(sql`DELETE FROM "tg_notices" WHERE "key" = ${`tabrik:yangi-yil-2027:yetdi:${BOSH + 3}`}`)
+  await d.execute(sql`UPDATE "tg_notices" SET "created_at" = now() - interval '10 minutes' WHERE "key" = ${`tabrik:yangi-yil-2027:olgan:${BOSH + 3}`}`)
+  expect((await holat('azolar')).xato).toBe(1)
+  expect(await y.tabrikQayta(b, 'azolar')).toBe(1)
+  await tabrikTarqat('azolar')
+  expect(biznikilar().map((x) => x.chat).sort()).toEqual([1, 3, 3, 7].map((i) => `${BOSH + i}`))
+
+  // keyin guvohnoma olgan odam o‘zi oladi, ro‘yxatda ismi bilan topiladi
+  await azo(9)
+  await tabrikTarqat('azolar')
+  expect(biznikilar().at(-1)!.chat).toBe(`${BOSH + 9}`)
+  const r = await y.tabrikRoyxati(b, { holat: 'yetdi', q: 'SINOV-A-9' })
+  expect(r.l.map((x) => [x.chat, x.guruh, x.holat])).toEqual([[BOSH + 9, 'azolar', 'yetdi']])
+
   // to‘xtatilgan guruhga bormaydi
   await tabrikBoshla('koordinatorlar')
   await tabrikToxtat('koordinatorlar')
   await tabrikTarqat('koordinatorlar')
-  expect(biznikilar()).toHaveLength(3)
+  expect(biznikilar()).toHaveLength(5)
 }, 60_000)
+
+it('ism joyi: chegaradan chiqqani va begona qiymat olinmaydi', async () => {
+  const { JOY, joyOl } = await import('@/lib/tabrik/bayramlar')
+  expect(joyOl(JOY)).toEqual(JOY)
+  for (const x of [{ y: 5000 }, { fs: 500 }, { rang: 'red;}' }, { ortada: 'ha' }, { x: Number.NaN }]) expect(joyOl({ ...JOY, ...x })).toBeNull()
+  expect(joyOl(null)).toBeNull()
+})

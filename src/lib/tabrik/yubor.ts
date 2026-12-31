@@ -6,10 +6,12 @@ import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { logError } from '@/lib/log-error'
 import { getSocials } from '@/lib/socials-server'
 import { botYoqilgan, sekin, tg, TgXato, vaqtincha } from '@/lib/tgchat/api'
+import { qidiruvMatni } from '@/lib/telefon'
 import { storiBelgisi, tarmoqTugmalari } from '@/lib/tgchat/stori'
 import { db, drizzle } from '@/lib/tgchat/yozish'
 
-import { type Bayram, BAYRAMLAR, type Guruh, type GuruhHolati, GURUHLAR, ochiqmi, TABRIK_FAYL } from './bayramlar'
+import { hammaBayram } from './baza'
+import { type Bayram, type Guruh, type GuruhHolati, GURUHLAR, type Holat, ochiqmi, TABRIK_FAYL, tayyormi } from './bayramlar'
 import { murojaatIsmi, tabrikRasmi } from './rasm'
 
 /**
@@ -17,24 +19,26 @@ import { murojaatIsmi, tabrikRasmi } from './rasm'
  *   tabrik:{bayram}:bosh:{guruh} — administrator shu guruhga yuborishni tasdiqlagan;
  *   tabrik:{bayram}:olgan:{chat} — shu odamga urinilgan: hech kimga, u ikki guruhda bo‘lsa ham, ikki marta bormaydi;
  *   tabrik:{bayram}:yetdi:{chat} — Telegram qabul qilgan.
- * Server o‘rtada qayta ishga tushsa, qolganidan davom etadi. Tasdiqdan bir kun o‘tgach yuborish o‘zi to‘xtaydi.
+ *   tabrik:{bayram}:xato:{chat} — Telegram qabul qilmadi, `matn`da sababi.
+ * “bosh” belgisining vaqti kelajakda bo‘lsa, yuborish o‘sha paytda boshlanadi. Belgi turgan va bayram kunlari tugamagan ekan,
+ * keyin guvohnoma olganlarga ham tabrik o‘zi boradi. Server o‘rtada qayta ishga tushsa, qolganidan davom etadi.
  */
-const kalit = (b: Bayram, tur: 'bosh' | 'olgan' | 'yetdi', kim: string | number = '') => `tabrik:${b.v}:${tur}:${kim}`
+const kalit = (b: Bayram, tur: 'bosh' | 'olgan' | 'yetdi' | 'xato', kim: string | number = '') => `tabrik:${b.v}:${tur}:${kim}`
 const BIR_VAQTDA = 3
 
 type Oluvchi = { id: number; chatId: string; guruh: Guruh; ism: string }
 
 const amalda = (t: string) => sql.raw(`${t}."cert_no" IS NOT NULL AND ${t}."cert_revoked_at" IS NULL AND (${t}."cert_valid_until" IS NULL OR ${t}."cert_valid_until" >= '${bugunSana()}')`)
 /** Har bir Telegram hisobi bitta guruhda: avval yetakchi, keyin koordinator, qolgani a’zo */
-const ROYXAT = () => sql`SELECT DISTINCT ON (x.chat) x.chat, x.guruh, x.ism, x.ota, c."chat_id" FROM (
-    SELECT o."tg_chat_id" chat, CASE WHEN o."post"::text = 'yetakchi' THEN 'yetakchilar' ELSE 'koordinatorlar' END guruh, o."first_name" ism, o."patronymic" ota, CASE WHEN o."post"::text = 'yetakchi' THEN 1 ELSE 2 END t, o."id"
+const ROYXAT = () => sql`SELECT DISTINCT ON (x.chat) x.chat, x.guruh, x.ism, x.ota, x.nom, x.raqam, c."chat_id", COALESCE(c."blocked", false) AS blok FROM (
+    SELECT o."tg_chat_id" chat, CASE WHEN o."post"::text = 'yetakchi' THEN 'yetakchilar' ELSE 'koordinatorlar' END guruh, o."first_name" ism, o."patronymic" ota, o."name" nom, o."cert_no" raqam, CASE WHEN o."post"::text = 'yetakchi' THEN 1 ELSE 2 END t, o."id"
       FROM "officers" o WHERE o."status" = 'qabul' AND ${amalda('o')}
     UNION ALL
-    SELECT m."tg_chat_id", 'azolar', m."first_name", m."patronymic", 3, m."id" FROM "memberships" m WHERE ${amalda('m')}
-  ) x JOIN "tg_chats" c ON c."id" = x.chat AND NOT COALESCE(c."blocked", false) ORDER BY x.chat, x.t, x."id" DESC`
+    SELECT m."tg_chat_id", 'azolar', m."first_name", m."patronymic", m."name", m."cert_no", 3, m."id" FROM "memberships" m WHERE ${amalda('m')}
+  ) x JOIN "tg_chats" c ON c."id" = x.chat ORDER BY x.chat, x.t, x."id" DESC`
 
 async function navbatdagilar(b: Bayram, guruh: Guruh): Promise<Oluvchi[]> {
-  const r = await (await drizzle()).execute(sql`SELECT r.* FROM (${ROYXAT()}) r WHERE r.guruh = ${guruh}
+  const r = await (await drizzle()).execute(sql`SELECT r.* FROM (${ROYXAT()}) r WHERE r.guruh = ${guruh} AND NOT r.blok
     AND NOT EXISTS (SELECT 1 FROM "tg_notices" n WHERE n."key" = ${kalit(b, 'olgan')} || r.chat) ORDER BY r.chat`)
   return r.rows.map((x) => ({ id: Number(x.chat), chatId: String(x.chat_id), guruh, ism: murojaatIsmi(x.ism as string, x.ota as string) }))
 }
@@ -43,20 +47,67 @@ const belgila = async (key: string) =>
   (await (await drizzle()).execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${key}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "key"`)).rows.length > 0
 const ochir = async (key: string) => void (await (await drizzle()).execute(sql`DELETE FROM "tg_notices" WHERE "key" = ${key}`))
 const ruxsatBor = async (b: Bayram, guruh: Guruh) =>
+  tayyormi(b, guruh) &&
   ochiqmi(b, bugunSana()) &&
-  (await (await drizzle()).execute(sql`SELECT 1 FROM "tg_notices" WHERE "key" = ${kalit(b, 'bosh', guruh)} AND "created_at" > now() - interval '1 day'`)).rows.length > 0
+  (await (await drizzle()).execute(sql`SELECT 1 FROM "tg_notices" WHERE "key" = ${kalit(b, 'bosh', guruh)} AND "created_at" <= now()`)).rows.length > 0
+
+/** Har bir oluvchi va uning holati. Urinilganiga 5 daqiqa bo‘lib, hali yetmagan bo‘lsa — “yetmadi” */
+const HOLATLI = (b: Bayram) => sql`(SELECT r.*, y."created_at" AS vaqt, x."matn" AS sabab,
+    CASE WHEN y."key" IS NOT NULL THEN 'yetdi' WHEN r.blok THEN 'blok' WHEN o."created_at" < now() - interval '5 minutes' OR x."key" IS NOT NULL THEN 'xato' ELSE 'navbat' END AS holat, o."key" IS NOT NULL AS urinilgan
+  FROM (${ROYXAT()}) r
+    LEFT JOIN "tg_notices" o ON o."key" = ${kalit(b, 'olgan')} || r.chat
+    LEFT JOIN "tg_notices" y ON y."key" = ${kalit(b, 'yetdi')} || r.chat
+    LEFT JOIN "tg_notices" x ON x."key" = ${kalit(b, 'xato')} || r.chat)`
 
 export async function tabrikHolati(b: Bayram): Promise<GuruhHolati[]> {
-  const r = await (await drizzle()).execute(sql`SELECT r.guruh, count(*)::int jami,
-      (count(*) FILTER (WHERE EXISTS (SELECT 1 FROM "tg_notices" n WHERE n."key" = ${kalit(b, 'yetdi')} || r.chat)))::int yetdi,
-      (count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM "tg_notices" n WHERE n."key" = ${kalit(b, 'olgan')} || r.chat)))::int qoldi
-    FROM (${ROYXAT()}) r GROUP BY r.guruh`)
-  return Promise.all(
-    GURUHLAR.map(async ({ v }) => {
-      const x = r.rows.find((y) => y.guruh === v)
-      return { v, jami: Number(x?.jami ?? 0), yetdi: Number(x?.yetdi ?? 0), qoldi: Number(x?.qoldi ?? 0), ketmoqda: await ruxsatBor(b, v) }
-    }),
-  )
+  const d = await drizzle()
+  const [r, k] = await Promise.all([
+    d.execute(sql`SELECT h.guruh, h.holat, count(*)::int n FROM ${HOLATLI(b)} h GROUP BY 1, 2`),
+    d.execute(sql`SELECT "key", "created_at", "matn" FROM "tg_notices" WHERE "key" LIKE ${`${kalit(b, 'bosh')}%`}`),
+  ])
+  const hozir = Date.now()
+  return GURUHLAR.map(({ v }) => {
+    const n = (h: Holat) => Number(r.rows.find((x) => x.guruh === v && x.holat === h)?.n ?? 0)
+    const bosh = k.rows.find((x) => x.key === kalit(b, 'bosh', v))
+    const vaqt = bosh ? new Date(bosh.created_at as string) : null
+    const reja = vaqt && vaqt.getTime() > hozir ? vaqt.toISOString() : null
+    return {
+      v,
+      tayyor: tayyormi(b, v),
+      jami: n('yetdi') + n('navbat') + n('xato'),
+      yetdi: n('yetdi'),
+      qoldi: n('navbat'),
+      xato: n('xato'),
+      blok: n('blok'),
+      ketmoqda: !!bosh && !reja && ochiqmi(b, bugunSana()),
+      reja,
+      kim: String(bosh?.matn ?? ''),
+    }
+  })
+}
+
+export type Qator = { chat: number; ism: string; raqam: string; guruh: Guruh; holat: Holat; vaqt: string | null; sabab: string }
+export const ROYXAT_BIR = 30
+/** Kimga yetgani ismma-ism: guruh, holat va ism yoki guvohnoma raqami bo‘yicha */
+export async function tabrikRoyxati(b: Bayram, f: { guruh?: Guruh; holat?: Holat; q?: string; bet?: number }): Promise<{ l: Qator[]; jami: number; bet: number; betlar: number }> {
+  const d = await drizzle()
+  const q = (f.q ?? '').trim().slice(0, 80)
+  const shart = sql`WHERE true ${f.guruh ? sql`AND h.guruh = ${f.guruh}` : sql``} ${f.holat ? sql`AND h.holat = ${f.holat}` : sql``} ${q ? sql`AND (h.nom ILIKE ${`%${qidiruvMatni(q).replace(/[%_\\]/g, '')}%`} OR h.raqam ILIKE ${`%${q.replace(/[%_\\]/g, '')}%`})` : sql``}`
+  const jami = Number((await d.execute(sql`SELECT count(*)::int n FROM ${HOLATLI(b)} h ${shart}`)).rows[0]?.n ?? 0)
+  const betlar = Math.max(1, Math.ceil(jami / ROYXAT_BIR))
+  const bet = Math.min(betlar, Math.max(1, Math.floor(f.bet ?? 1) || 1))
+  const r = await d.execute(sql`SELECT * FROM ${HOLATLI(b)} h ${shart} ORDER BY h.vaqt DESC NULLS FIRST, h.nom LIMIT ${ROYXAT_BIR} OFFSET ${(bet - 1) * ROYXAT_BIR}`)
+  return {
+    l: r.rows.map((x) => ({ chat: Number(x.chat), ism: String(x.nom), raqam: String(x.raqam), guruh: x.guruh as Guruh, holat: x.holat as Holat, vaqt: x.vaqt ? new Date(x.vaqt as string).toISOString() : null, sabab: String(x.sabab ?? '') })),
+    jami,
+    bet,
+    betlar,
+  }
+}
+
+/** Shu guruh rasmi bilan biror odamga urinilganmi: boshlangan guruhning rasmi va ism joyi o‘zgartirilmaydi */
+export async function boshlangan(b: Bayram, guruh?: Guruh): Promise<boolean> {
+  return (await (await drizzle()).execute(sql`SELECT 1 FROM ${HOLATLI(b)} h WHERE h.urinilgan ${guruh ? sql`AND h.guruh = ${guruh}` : sql``} LIMIT 1`)).rows.length > 0
 }
 
 type Surat = { message_id?: number; photo?: { file_id?: string; width: number; height: number }[] }
@@ -76,7 +127,7 @@ async function yubor(b: Bayram, chatId: string, guruh: Guruh, ism: string, izoh 
 /** Sinov: uchala tabriknoma faqat shu Telegram hisobiga boradi va hech qanday belgi qo‘yilmaydi */
 export async function tabrikSinovi(b: Bayram, chatId: string): Promise<{ eni: number; boyi: number }> {
   let s: Surat = {}
-  for (const g of GURUHLAR) s = await yubor(b, chatId, g.v, 'Odil Yusupovich', `SINOV. ${g.t} uchun tabriknoma. Bu xabar faqat Sizga yuborildi.\n\n${b.izoh}`)
+  for (const g of GURUHLAR.filter((x) => tayyormi(b, x.v))) s = await yubor(b, chatId, g.v, 'Odil Yusupovich', `SINOV. ${g.t} uchun tabriknoma. Bu xabar faqat Sizga yuborildi.\n\n${b.izoh}`)
   const o = s.photo?.at(-1)
   return { eni: o?.width ?? 0, boyi: o?.height ?? 0 }
 }
@@ -113,7 +164,10 @@ async function bittaga(b: Bayram, o: Oluvchi): Promise<boolean> {
     }
     // tabrik tufayli guvohnoma bekor qilinmasin: bu yerda faqat xabar bormasligi belgilanadi (blok.ts qoidasi ishlatilmaydi)
     if (e instanceof TgXato && e.kod === 403) await (await drizzle()).execute(sql`UPDATE "tg_chats" SET "blocked" = true, "updated_at" = now() WHERE "id" = ${o.id}`)
-    else logError('tabrik', e)
+    else {
+      logError('tabrik', e)
+      await (await drizzle()).execute(sql`INSERT INTO "tg_notices" ("key", "matn", "updated_at", "created_at") VALUES (${kalit(b, 'xato', o.id)}, ${e instanceof TgXato && e.kod ? 'Telegram xabarni qabul qilmadi' : 'Aloqa uzilgan, yetgani noma’lum'}, now(), now()) ON CONFLICT ("key") DO NOTHING`)
+    }
     return true
   }
 }
@@ -141,9 +195,20 @@ export async function tabrikTarqat(b: Bayram, guruh: Guruh): Promise<void> {
   }
 }
 
-export async function tabrikBoshla(b: Bayram, guruh: Guruh): Promise<void> {
-  const bosh = kalit(b, 'bosh', guruh)
-  if (!(await belgila(bosh))) await (await drizzle()).execute(sql`UPDATE "tg_notices" SET "created_at" = now(), "updated_at" = now() WHERE "key" = ${bosh}`)
+/** Ruxsat berish: hozir yoki belgilangan vaqtda. `kim` — tasdiqlagan administrator */
+export async function tabrikBoshla(b: Bayram, guruh: Guruh, o: { kim?: string; vaqt?: Date } = {}): Promise<void> {
+  const v = (o.vaqt ?? new Date()).toISOString()
+  await (await drizzle()).execute(sql`INSERT INTO "tg_notices" ("key", "matn", "updated_at", "created_at") VALUES (${kalit(b, 'bosh', guruh)}, ${o.kim ?? null}, now(), ${v}::timestamptz)
+    ON CONFLICT ("key") DO UPDATE SET "matn" = EXCLUDED."matn", "created_at" = EXCLUDED."created_at", "updated_at" = now()`)
+}
+/** Yetmaganlar navbatga qaytariladi (botni bloklaganlar emas). Nechta odam qaytgani */
+export async function tabrikQayta(b: Bayram, guruh: Guruh): Promise<number> {
+  const d = await drizzle()
+  const l = (await d.execute(sql`SELECT h.chat FROM ${HOLATLI(b)} h WHERE h.guruh = ${guruh} AND h.holat = 'xato'`)).rows.map((x) => Number(x.chat))
+  if (!l.length) return 0
+  const k = l.flatMap((c) => [kalit(b, 'olgan', c), kalit(b, 'xato', c)])
+  await d.execute(sql`DELETE FROM "tg_notices" WHERE "key" IN (SELECT json_array_elements_text(${JSON.stringify(k)}::json))`)
+  return l.length
 }
 export const tabrikToxtat = (b: Bayram, guruh: Guruh) => ochir(kalit(b, 'bosh', guruh))
 
@@ -151,7 +216,7 @@ export const tabrikToxtat = (b: Bayram, guruh: Guruh) => ochir(kalit(b, 'bosh', 
 export function tabrikTaymeri(): void {
   setInterval(() => {
     void (async () => {
-      for (const b of BAYRAMLAR) for (const { v } of GURUHLAR) if (await ruxsatBor(b, v)) await tabrikTarqat(b, v)
+      for (const b of await hammaBayram()) for (const { v } of GURUHLAR) if (await ruxsatBor(b, v)) await tabrikTarqat(b, v)
     })().catch((e) => logError('tabrik', e))
   }, 60_000)
 }

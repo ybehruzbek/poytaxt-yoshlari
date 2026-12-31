@@ -51,7 +51,7 @@ async function yozuv(b: Bayram, guruh: Guruh, ism: string): Promise<{ input: Buf
   const r = new ImageResponse(
     (
       <div style={{ display: 'flex', width: '100%', height: '100%', alignItems: 'baseline', paddingLeft: 40, paddingTop: 40, fontSize: FS, lineHeight: 1, whiteSpace: 'nowrap' }}>
-        <div style={{ display: 'flex', fontFamily: 'CormorantKursiv', fontWeight: 600, fontStyle: 'italic', color: b.kursiv, marginRight: FS * 0.2 }}>Hurmatli</div>
+        <div style={{ display: 'flex', fontFamily: 'CormorantKursiv', fontWeight: 600, fontStyle: 'italic', color: j.kursiv ?? b.kursiv, marginRight: FS * 0.2 }}>Hurmatli</div>
         <div style={{ display: 'flex', fontFamily: 'Cormorant', fontWeight: 700, color: j.rang }}>{`${kim}!`}</div>
       </div>
     ),
@@ -66,11 +66,21 @@ async function yozuv(b: Bayram, guruh: Guruh, ism: string): Promise<{ input: Buf
   return { input, left: Math.max(0, Math.min(W - w, Math.round(j.ortada ? j.x - w / 2 : j.x))), top: Math.round(j.y - CHIZIQ * k) }
 }
 
+/** Panelda yuklangan fonlar maxfiy papkada, kod bilan qo‘shilgan bayramniki shablon papkasida turadi */
+export const FON_PAPKA = 'private-uploads/tabrik'
+function fonYoli(b: Bayram, guruh: Guruh): string {
+  if (!b.fon) return path.join(ASOS, 'shablon', b.v, `${guruh}.webp`)
+  const nom = b.fon[guruh]
+  if (!nom) throw new Error('Tabriknoma rasmi yuklanmagan')
+  return path.join(process.cwd(), FON_PAPKA, path.basename(nom))
+}
+
 /** Tayyor tabriknoma (JPEG). Guvohnomalar navbati oldinda: tabriknoma faqat bo‘sh joy qolganda chiziladi */
-export const tabrikRasmi = (b: Bayram, guruh: Guruh, ism: string): Promise<Buffer> =>
+export const tabrikRasmi = (b: Bayram, guruh: Guruh, ism: string, yol: 'fon' | 'surat' = 'fon'): Promise<Buffer> =>
   navbatda(async () =>
-    sharp(path.join(ASOS, 'shablon', b.v, `${guruh}.webp`))
+    sharp(fonYoli(b, guruh))
       .composite([await yozuv(b, guruh, ism)])
       .jpeg({ quality: 92, chromaSubsampling: '4:4:4' })
       .toBuffer(),
+    yol,
   )
