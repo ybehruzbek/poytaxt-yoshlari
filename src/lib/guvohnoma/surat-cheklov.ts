@@ -57,6 +57,15 @@ export async function radQayd(chat: number): Promise<{ soni: number; yopiq: bool
 /** Kengash cheklovni oladi: hisob boshidan boshlanadi */
 export const cheklovOl = async (chat: number) => void (await (await drizzle()).execute(sql`UPDATE "tg_chats" SET "surat_yopiq" = false, "surat_rad" = 0, "surat_urin" = 0 WHERE "id" = ${chat}`))
 
+/** Shu surat boshqa odamning amaldagi guvohnomasida (a’zo, koordinator yoki volontyor) turibdimi. Telegrami ulanmagan a’zo uchun hammasi birovniki */
+export const birovniki = async (suratlar: number[], chat: number | null) =>
+  (
+    await (await drizzle()).execute(sql`WITH s AS (SELECT json_array_elements_text(${JSON.stringify(suratlar)}::json)::int AS id)
+    SELECT 1 FROM "memberships" WHERE ${chat}::int IS NOT NULL AND "photo_id" IN (SELECT id FROM s) AND ("tg_chat_id" IS DISTINCT FROM ${chat}::int OR ${chat}::int IS NULL) AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL
+    UNION ALL SELECT 1 FROM "officers" WHERE ("photo_id" IN (SELECT id FROM s) OR "page_photo_id" IN (SELECT id FROM s)) AND ("tg_chat_id" IS DISTINCT FROM ${chat}::int OR ${chat}::int IS NULL) AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL
+    UNION ALL SELECT 1 FROM "volunteers" WHERE "photo_id" IN (SELECT id FROM s) AND ("tg_chat_id" IS DISTINCT FROM ${chat}::int OR ${chat}::int IS NULL) AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL LIMIT 1`)
+  ).rows.length > 0
+
 /** Surat fayli faqat boshqa guvohnomada ishlatilmasa o‘chiriladi */
 export async function suratOchir(payload: Payload, id: number): Promise<void> {
   const r = await (await drizzle()).execute(sql`SELECT 1 FROM "memberships" WHERE "photo_id" = ${id} UNION ALL SELECT 1 FROM "officers" WHERE "photo_id" = ${id} OR "page_photo_id" = ${id} UNION ALL SELECT 1 FROM "volunteers" WHERE "photo_id" = ${id} UNION ALL SELECT 1 FROM "leader_requests" WHERE "photo_id" = ${id} LIMIT 1`)

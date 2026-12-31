@@ -6,8 +6,8 @@ import { getPayload } from 'payload'
 
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
-import { suratIzi } from '@/lib/guvohnoma/surat-izi'
-import { cheklovXatosi } from '@/lib/guvohnoma/surat-cheklov'
+import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
+import { birovniki, cheklovXatosi } from '@/lib/guvohnoma/surat-cheklov'
 import { SURAT_MAX, suratTasdiqXatosi, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { volBer, VOL_TABRIK, volYubor, YOSH_XATOSI, yoshCheklovi } from '@/lib/guvohnoma/volontyor'
 import { suratOchir, suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
@@ -54,6 +54,8 @@ export async function volontyorToldir(token: string, fd: FormData): Promise<{ ok
       const eski = tekis(v.name).split(' ')
       const mos = [s.data.lastName, s.data.firstName].some((x) => eski.includes(tekis(x)))
       if (!mos || v.birthYear !== s.data.birthYear) return { ok: false, message: 'Ism yoki tug‘ilgan yil arizangizdagidan farq qiladi. Xato bo‘lsa, botga yozing, Kengash uni to‘g‘rilaydi.' }
+      const oxshash = await oxshashSuratlar(payload, iz)
+      if (oxshash.length && (await birovniki(oxshash, tg.chat.id))) return { ok: false, message: 'Bu suratni qo‘yib bo‘lmaydi. O‘zingizning boshqa suratingizni yuklang yoki Kengashga murojaat qiling.' }
       photo = await suratSaqla(payload, r.surat, iz)
       await payload.update({ collection: 'volunteers', id, data: { ...s.data, photo }, overrideAccess: true })
       const y = await volBer(payload, id)

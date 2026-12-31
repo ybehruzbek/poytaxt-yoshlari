@@ -14,7 +14,7 @@ import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { SURAT_MAX, suratTasdiqXatosi, suratTayyorla } from '@/lib/guvohnoma/surat'
-import { cheklovXatosi, suratOchir } from '@/lib/guvohnoma/surat-cheklov'
+import { birovniki, cheklovXatosi, suratOchir } from '@/lib/guvohnoma/surat-cheklov'
 import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
 import { birmaBir } from '@/lib/guvohnoma/takror'
 import { yangiEgasi } from '@/lib/kabinet/sessiya'
@@ -29,15 +29,6 @@ import type { Officer } from '@/payload-types'
 
 const ALMASHDI = 'Koordinator suratini o‘zi almashtirdi'
 const KENGASH = '/(frontend)/[locale]/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/[slug]/yoshlar-kengashi'
-
-/** Shu surat boshqa odamning amaldagi guvohnomasida (a’zo, koordinator yoki volontyor) turibdimi. Telegrami ulanmagan a’zo uchun hammasi birovniki */
-const birovniki = async (suratlar: number[], chat: number | null) =>
-  (
-    await (await drizzle()).execute(sql`WITH s AS (SELECT json_array_elements_text(${JSON.stringify(suratlar)}::json)::int AS id)
-    SELECT 1 FROM "memberships" WHERE ${chat}::int IS NOT NULL AND "photo_id" IN (SELECT id FROM s) AND ("tg_chat_id" IS DISTINCT FROM ${chat}::int OR ${chat}::int IS NULL) AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL
-    UNION ALL SELECT 1 FROM "officers" WHERE ("photo_id" IN (SELECT id FROM s) OR "page_photo_id" IN (SELECT id FROM s)) AND ("tg_chat_id" IS DISTINCT FROM ${chat}::int OR ${chat}::int IS NULL) AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL
-    UNION ALL SELECT 1 FROM "volunteers" WHERE "photo_id" IN (SELECT id FROM s) AND ("tg_chat_id" IS DISTINCT FROM ${chat}::int OR ${chat}::int IS NULL) AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL LIMIT 1`)
-  ).rows.length > 0
 
 /** Koordinatorning ikki avvalgi surati saqlanadi: birinchisi (Kengash tasdiqlagani) va oxirgisi. Oradagilari, boshqa joyda ishlatilmasa, o‘chiriladi */
 async function eskilariniOchir(id: number, qolsin: number | null): Promise<void> {
