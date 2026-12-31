@@ -5783,3 +5783,9 @@ body.pv-open .edit {
     font-size: 11px;
   }
 }
+
+/* Rad etish sababi: tanlov, to‘liq matn va tugmalar orasidagi masofa */
+.ix__rad > .inp + *,
+.ix__rad > p + * {
+  margin-top: 12px;
+}

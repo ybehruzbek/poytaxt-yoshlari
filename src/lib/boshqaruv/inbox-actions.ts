@@ -12,6 +12,7 @@ import { isBand, isJins } from '@/lib/shaxs'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
 import { birmaBir, boshqaAmaldagi } from '@/lib/guvohnoma/takror'
+import { volRadXabari } from '@/lib/guvohnoma/volontyor-rad'
 import { volBekorXabari, volBer, VOL_TABRIK, volSora, volYubor } from '@/lib/guvohnoma/volontyor'
 import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
 import type { Achievement, Membership, Volunteer } from '@/payload-types'
@@ -41,7 +42,7 @@ const refresh = () => {
   revalidatePath('/boshqaruv')
 }
 
-export async function setInboxStatus(slug: string, id: number, status: string): Promise<R> {
+export async function setInboxStatus(slug: string, id: number, status: string, /** volontyorlik arizasi rad etilganda arizachiga yuboriladi */ sababIn = ''): Promise<R> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await staff()
   const kind = kindBySlug(slug)
@@ -49,6 +50,8 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
   if (!user || !kind || kind.slug === 'officers' || kind.slug === 'level-requests') return { ok: false, message: await ruxsatYoq() }
   const st = kind.statuses.find((s) => s.v === status)
   if (!st) return { ok: false, message: 'Noto‘g‘ri holat.' }
+  const sabab = str(sababIn, 300).trim().replace(/\s+/g, ' ')
+  if (kind.slug === 'volunteers' && status === 'rad' && sabab.length < 5) return { ok: false, message: 'Rad etish sababini tanlang yoki yozing, u arizachiga yuboriladi.' }
   const payload = await getPayloadClient()
   try {
     const e = (await payload.findByID({ collection: kind.slug, id, depth: 0, overrideAccess: true })) as { status?: string | null; tgChat?: number | null }
@@ -103,13 +106,13 @@ export async function setInboxStatus(slug: string, id: number, status: string): 
       const guvohnomali = v.status === 'qabul' && !!v.certNo && !v.certRevokedAt
       if (guvohnomali) {
         await payload.update({ collection: 'volunteers', id, data: { certRevokedAt: new Date().toISOString() }, overrideAccess: true })
-        after(() => volBekorXabari(v))
+        after(() => volBekorXabari(v, sabab))
       }
-      if (status === 'rad' && !guvohnomali) ayt('Volontyorga', 'Volontyorlik arizangiz tasdiqlanmadi. Savolingiz bo‘lsa, shu yerga yozing. Arizani qayta topshirishingiz mumkin.')
+      if (status === 'rad' && !guvohnomali) ayt('Volontyorga', volRadXabari(sabab))
       // guruhga kirib ulgurgan bo‘lishi mumkin: bot odamni o‘zi chiqarmaydi, xodim ogohlantiriladi
       if (v.status === 'qabul' && v.invitedAt) xabar += '. Guruh havolasi avval yuborilgan: zarur bo‘lsa, uni Telegram guruhidan o‘zingiz chiqaring'
     }
-    await qayd(kind.slug, id, `Holat: ${st.t}`)
+    await qayd(kind.slug, id, `Holat: ${st.t}`, kind.slug === 'volunteers' && status === 'rad' ? sabab : undefined)
     if (kind.slug === 'volunteers') after(() => guruhdaBelgila([`volontyor:${id}`], st.t))
     if (kind.slug === 'appeals') after(() => guruhdaBelgila([`murojaat:${id}`], st.t))
     refresh()

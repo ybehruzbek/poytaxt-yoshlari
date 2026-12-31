@@ -73,9 +73,9 @@ export async function volSora(payload: Payload, v: Volunteer): Promise<boolean> 
 export const darajaXabari = (v: Volunteer) => (v.level === 'volontyor' ? 'Volontyor guvohnomangiz yangilandi.' : `Tabriklaymiz! Endi Siz ${volDarajaNomi(v.level).toLocaleLowerCase('uz')}siz. Yangi guvohnomangizni yuboramiz, raqami o‘zgarmadi.`)
 
 /** Bekor qilingan guvohnoma botdan olib tashlanadi va egasiga aytiladi */
-export async function volBekorXabari(v: Volunteer): Promise<void> {
+export async function volBekorXabari(v: Volunteer, sabab = ''): Promise<void> {
   const chat = chatId(v)
   if (!chat || !v.certNo) return
   await guvohnomaOchir(chat, v.certNo)
-  await xabarBer(chat, `${v.certNo}-raqamli volontyor guvohnomangiz bekor qilindi. Savolingiz bo‘lsa, shu yerga yozing.`)
+  await xabarBer(chat, `${v.certNo}-raqamli volontyor guvohnomangiz bekor qilindi.${sabab ? `\nSababi: ${sabab.replace(/\.$/, '')}.\n\n` : ' '}Savolingiz bo‘lsa, shu yerga yozing.`)
 }

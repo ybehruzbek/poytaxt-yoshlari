@@ -25,6 +25,7 @@ import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { ozgarishlar } from '@/lib/guvohnoma/tahrir-matn'
 import { oxshashOttlar } from '@/lib/joy-nomi'
 import { JOYI_TOGRI, radSabablari, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
+import { volRadSabablari } from '@/lib/guvohnoma/volontyor-rad'
 import { telefonKorinish } from '@/lib/telefon'
 import { isNatija, NATIJA } from '@/lib/yetakchi/ijro-matn'
 import { yaqinIsm } from '@/lib/yetakchi/malumot'
@@ -262,12 +263,13 @@ const volontyor: StolBolimi = {
       nom: v.name,
       matn: yig(`<b>${X(v.name)}</b>`, X(v.place), '', q('Tug‘ilgan sanasi', v.birthDate ? nuqtali(v.birthDate) : String(v.birthYear)), q('Hududi', v.region), q('Yo‘nalishlari', v.dirs), q('Bandlik vaqti', v.time), v.about ? `\n${X(qisqart(v.about, 450))}` : false, '', kutdi(v.createdAt)),
       surat: await suratOl(v.photo),
-      amallar: [{ k: 'ha', t: 'Tasdiqlash' }, { k: 'rad1', t: 'Rad etish', sora: 'Ariza rad etilsinmi? Arizachiga xabar boradi.' }],
+      amallar: [{ k: 'ha', t: 'Tasdiqlash' }, { k: 'rad', t: 'Rad etish', rad: true }],
+      sabablar: volRadSabablari(v.region),
       yol: HAMMASI('volontyorlik', v.id),
       iz: izi(v.updatedAt),
     }
   },
-  bajar: async (id, amal) => (amal === 'ha' ? setInboxStatus('volunteers', raqam(id), 'qabul') : amal === 'rad1' ? setInboxStatus('volunteers', raqam(id), 'rad') : NOTOGRI),
+  bajar: async (id, amal, matn) => (amal === 'ha' ? setInboxStatus('volunteers', raqam(id), 'qabul') : amal === 'rad' ? setInboxStatus('volunteers', raqam(id), 'rad', matn) : NOTOGRI),
 }
 
 const murojaat: StolBolimi = {

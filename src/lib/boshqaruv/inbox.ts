@@ -13,6 +13,7 @@ import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
 import { oxshashOttlar } from '@/lib/joy-nomi'
 import { DAVO } from '@/lib/tgchat/faoliyat'
 import { malumotOl, type TahrirMalumot, volMalumoti } from '@/lib/guvohnoma/tahrir-matn'
+import { volRadSabablari } from '@/lib/guvohnoma/volontyor-rad'
 import { JOYI_TOGRI, radSabablari, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
 import { bugunSana, nuqtali, rahbarMuddati } from '@/lib/guvohnoma/muddat'
 import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
@@ -72,6 +73,8 @@ export type InboxItem = {
   shaxs?: { jins: string; band: string }
   /** Telegrami tasdiqlangan volontyor: qabul xabari qachon yuborilgan */
   volontyor?: { yuborilgan: string | null }
+  /** rad etishda tanlanadigan sabablar (volontyorlik) */
+  radSabablari?: string[]
   volGuvohnoma?: VolGuvohnoma
   /** Yutuq: rad sababi, qaror sanasi va shu dalilni yuborgan boshqa odamlar */
   yutuq?: { sabab: string; qaror: string; takror: { id: number; ism: string; nima: string; ozgarish: string }[] }
@@ -452,6 +455,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       ],
       shaxs: { jins: v.gender ?? '', band: v.band ?? '' },
       suhbat: tgSuhbat(v.tgChat),
+      radSabablari: volRadSabablari(v.region),
       volontyor: v.tgChat ? { yuborilgan: v.invitedAt ? sanaVaqt(v.invitedAt) : null } : undefined,
       volGuvohnoma:
         v.status === 'qabul' || v.certNo

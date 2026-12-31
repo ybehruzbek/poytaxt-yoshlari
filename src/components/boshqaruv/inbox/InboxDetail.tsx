@@ -15,6 +15,7 @@ import { xabar as say } from '../Xabar'
 import { BosqichBlok } from './BosqichBlok'
 import { GuvohnomaBlok } from './GuvohnomaBlok'
 import { IjroBlok } from './IjroBlok'
+import { RadSababi } from './RadSababi'
 import { RahbarBlok } from './RahbarBlok'
 import { ShaxsBlok } from './ShaxsBlok'
 import { TakrorBlok } from './TakrorBlok'
@@ -51,6 +52,7 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
   const [note, setNote] = useState(item.note ?? '')
   const [savedNote, setSavedNote] = useState(item.note ?? '')
   const [confirmDel, setConfirmDel] = useState(false)
+  const [rad, setRad] = useState(false)
   const [pending, start] = useTransition()
 
   // saqlanmagan izoh bilan varaq yopilsa — ogohlantirish (boshqa qatorga o‘tishda izoh o‘zi saqlanadi)
@@ -72,12 +74,15 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
     router.push(nextHref ?? backHref, { scroll: false })
   }
 
-  const changeStatus = (v: string) => {
+  const changeStatus = (v: string, sabab?: string) => {
     if (v === status) return
+    // sabab so‘raladigan rad: avval sababi tanlanadi, so‘ng xabar bilan birga ketadi
+    if (v === 'rad' && item.radSabablari && !sabab) return setRad(true)
+    setRad(false)
     const prev = status
     setStatus(v) // darhol körinadi, xato bölsa qaytariladi
     start(async () => {
-      const r = await setInboxStatus(item.slug, item.id, v).catch(xato)
+      const r = await setInboxStatus(item.slug, item.id, v, sabab).catch(xato)
       if (r.ok) return yakun(v, r.message)
       setStatus(prev)
       say(r.message, true)
@@ -137,6 +142,8 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
           </button>
         ))}
       </div>}
+
+      {rad && item.radSabablari && <RadSababi sabablar={item.radSabablari} pending={pending} rad={(s) => changeStatus('rad', s)} bekor={() => setRad(false)} />}
 
       {/* qaror kutayotgan ariza: surat, asosiy ma’lumot va tugmalar birinchi ekranda turadi, tafsiloti pastda */}
       {item.rahbar && !item.rahbar.raqam && <RahbarBlok key={`${item.id}-${item.status}-${item.rahbar.bekor}`} id={item.id} status={item.status} r={item.rahbar} isAdmin={isAdmin} say={say} copy={copy} tugadi={yakun} />}
