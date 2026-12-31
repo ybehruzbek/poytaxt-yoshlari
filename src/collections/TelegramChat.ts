@@ -21,6 +21,10 @@ export const TgChats: CollectionConfig = {
     { name: 'lastText', type: 'text' },
     { name: 'lastAt', type: 'date', index: true },
     { name: 'kutAt', type: 'date', index: true }, // odam yozgan va hali xodim javob bermagan birinchi xabar vaqti; javobdan yoki “Javob shart emas”dan keyin bo‘shaydi
+    // suhbat mavzusi (lib/mavzu.ts): dastur matndan qo‘yadi; `mavzuQol` — xodim o‘zi tanlagan, shu savol tugaguncha dastur almashtirmaydi
+    { name: 'mavzu', type: 'text', index: true },
+    { name: 'mavzuQol', type: 'checkbox', defaultValue: false },
+    { name: 'mavzuAt', type: 'date' },
     // shaxsiy kabinet: parol ixtiyoriy (faqat xeshi), sessiya versiyasi va xato urinishlar hisobi. Panel va API orqali o‘qilmaydi
     { name: 'kabinetHash', type: 'text', access: { read: () => false } },
     { name: 'kabinetVer', type: 'number', defaultValue: 0, access: { read: () => false } },

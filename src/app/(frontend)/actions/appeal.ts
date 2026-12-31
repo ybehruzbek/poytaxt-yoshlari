@@ -13,6 +13,7 @@ import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { obunaXatosi } from '@/lib/tgchat/obuna'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
+import { mavzuYangila } from '@/lib/tgchat/yozish'
 
 export type AppealField = 'type' | 'name' | 'phone' | 'email' | 'message' | 'telegram' | 'file'
 export type AppealState = {
@@ -96,6 +97,8 @@ export async function submitAppeal(fd: FormData): Promise<AppealState> {
       overrideAccess: true,
     })
     if (tgTasdiq) {
+      // panelda shu odamning suhbati murojaat mavzusi bilan turadi; shikoyat va taklif turidan bilinadi
+      if (type === 'ariza') await mavzuYangila(tgTasdiq.chat.id, message).catch((e) => logError('mavzu', e))
       after(() => xabarBer(tgTasdiq.chat.id, `Murojaatingiz qabul qilindi. Raqami: ${murojaat.id}. Javob shu yerga yuboriladi, qo‘shimcha savolingizni ham shu yerga yozishingiz mumkin.`))
       return { ok: true, message: 'Murojaatingiz qabul qilindi. Javob Telegram orqali beriladi.' }
     }

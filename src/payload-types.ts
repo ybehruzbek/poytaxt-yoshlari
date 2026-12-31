@@ -1364,6 +1364,9 @@ export interface TgChat {
   lastText?: string | null;
   lastAt?: string | null;
   kutAt?: string | null;
+  mavzu?: string | null;
+  mavzuQol?: boolean | null;
+  mavzuAt?: string | null;
   kabinetHash?: string | null;
   kabinetVer?: number | null;
   kabinetXato?: number | null;
@@ -3283,6 +3286,9 @@ export interface TgChatsSelect<T extends boolean = true> {
   lastText?: T;
   lastAt?: T;
   kutAt?: T;
+  mavzu?: T;
+  mavzuQol?: T;
+  mavzuAt?: T;
   kabinetHash?: T;
   kabinetVer?: T;
   kabinetXato?: T;

@@ -4,6 +4,7 @@ import config from '@payload-config'
 import { sql } from '@payloadcms/db-postgres'
 import { getPayload } from 'payload'
 
+import { mavzuTop } from '@/lib/mavzu'
 import type { TgChat, TgMessage } from '@/payload-types'
 
 import { sekin, tg, TgXato } from './api'
@@ -40,6 +41,7 @@ export async function yoz(chat: number, { botda, ...y }: Yozuv): Promise<boolean
   // o‘qilmaganlar soni bitta amal bilan oshiriladi (bir vaqtda kelgan xabarlar yo‘qolmaydi); yangi xabar suhbatni qayta ochadi
   // javob kutish birinchi javobsiz xabardan boshlanadi va faqat xodim yozganda tugaydi: suhbatni ochib ko‘rish yoki botning o‘z xabari yetmaydi
   const buyruq = /^\//.test(x.text ?? '')
+  if (x.dir === 'in' && !buyruq && !botda) await mavzuYangila(chat, x.text ?? '', x.fileKind)
   if (botda) return (await d.execute(sql`UPDATE "tg_chats" SET "last_text" = ${qisqa}, "last_at" = now() WHERE "id" = ${chat}`), true)
   await d.execute(
     x.dir === 'in'
@@ -48,6 +50,18 @@ export async function yoz(chat: number, { botda, ...y }: Yozuv): Promise<boolean
         sql`UPDATE "tg_chats" SET "last_text" = ${x.by ? sql`${qisqa}` : sql`CASE WHEN "kut_at" IS NULL THEN ${qisqa} ELSE "last_text" END`}, "last_at" = now()${x.by && !x.by.startsWith('raqam:') ? sql`, "kut_at" = NULL` : sql``} WHERE "id" = ${chat}`,
   )
   return true
+}
+
+/**
+ * Yangi xabar suhbat mavzusini yangilaydi. Matndan aniqlanmasa (“ha, shunday”), uch kun ichidagi avvalgi mavzu qoladi;
+ * xodim qo‘lda tanlagani ham shu savol davomida o‘zgarmaydi.
+ */
+export async function mavzuYangila(chat: number, matn: string, fayl?: string | null): Promise<void> {
+  const m = mavzuTop(matn, fayl)
+  await (await drizzle()).execute(sql`UPDATE "tg_chats" SET
+    "mavzu" = CASE WHEN "mavzu" IS NOT NULL AND "mavzu_at" > now() - interval '3 days' AND ("mavzu_qol" IS TRUE OR ${m} = 'boshqa') THEN "mavzu" ELSE ${m} END,
+    "mavzu_qol" = ("mavzu_qol" IS TRUE AND "mavzu" IS NOT NULL AND "mavzu_at" > now() - interval '3 days'),
+    "mavzu_at" = now() WHERE "id" = ${chat}`)
 }
 
 /** Bot javob bera olmagan xabarning yozuvi olib tashlanadi: Telegram uni qayta yuborganda yangidan ko‘riladi */
