@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 
-import { anketaOchir, anketaOl, anketaYoz, birlashtir, maxfiyOzgardi, odamOl, qoralamaSaqla } from '@/lib/anketa/baza'
+import { anketaOchir, anketaOl, anketaYoz, birlashtir, maxfiyOzgardi, odamOl, qoralamaSaqla, qoralamaUchun } from '@/lib/anketa/baza'
 import { KIM, OTA_YOSHI, ROZILIKLAR } from '@/lib/anketa/maydonlar'
 import { moslash, qadamlar, xatolar, yoshi } from '@/lib/anketa/tekshiruv'
 import { toJoriyAlifbo } from '@/lib/alifbo'
@@ -32,7 +32,8 @@ export async function anketaSaqla(javoblar: unknown): Promise<R> {
   try {
     const x = await anketaAzosi(c.id)
     if (!x) return YOPIQ
-    await qoralamaSaqla(x.m.id, x.daraja, birlashtir(await anketaOl(x.m.id), javoblar))
+    const a = await anketaOl(x.m.id)
+    await qoralamaSaqla(x.m.id, x.daraja, qoralamaUchun(a, birlashtir(a, javoblar), await yangiKirgan()))
     return { ok: true, message: 'Saqlandi' }
   } catch (e) {
     logError('anketa-saqla', e)
@@ -77,14 +78,15 @@ export async function anketaYubor(fd: FormData): Promise<R> {
         else ota = JSON.stringify({ ism, kim, tel, tur: fayl.type, fayl: Buffer.from(await fayl.arrayBuffer()).toString('base64') })
       }
     }
+    const yangi = await yangiKirgan()
     if (Object.keys(e).length) {
-      await qoralamaSaqla(x.m.id, x.daraja, j)
+      await qoralamaSaqla(x.m.id, x.daraja, qoralamaUchun(a, j, yangi))
       return { ok: false, message: 'Belgilangan maydonlarni to‘ldiring.', xatolar: e }
     }
     // topshirilgan anketadagi hujjat va yaqinlari ochiq qolgan qurilmadan almashtirib qo‘yilmasin
-    if (a?.toliqAt && (ota || maxfiyOzgardi(a, j)) && !(await yangiKirgan())) {
-      await qoralamaSaqla(x.m.id, x.daraja, j)
-      return { ok: false, message: 'Xavfsizlik uchun kabinetdan chiqib, qayta kiring va anketani darhol yuboring. Yozganlaringiz saqlangan.' }
+    if (a?.toliqAt && (ota || maxfiyOzgardi(a, j)) && !yangi) {
+      await qoralamaSaqla(x.m.id, x.daraja, qoralamaUchun(a, j, yangi))
+      return { ok: false, message: 'Hujjat va yaqinlaringiz haqidagi o‘zgarish xavfsizlik uchun saqlanmadi, qolgan javoblaringiz saqlangan. Kabinetdan chiqib, qayta kiring va ularni o‘zgartirib, darhol yuboring.' }
     }
     await anketaYoz(x.m.id, x.daraja, j, ota)
     const b = await anketaKeldi(x.m.id)

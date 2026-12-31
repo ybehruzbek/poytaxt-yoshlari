@@ -121,6 +121,15 @@ export function maxfiyOzgardi(a: Pick<Anketalar, 'member' | 'maxfiy'>, j: Javobl
   return [...MAXFIY].some((k) => JSON.stringify(eski[k] ?? null) !== JSON.stringify(yangi[k] ?? null))
 }
 
+/**
+ * Topshirilgan anketaning qoralamasi: hujjat va yaqinlari haqidagi o‘zgarish faqat yaqinda kirilgan sessiyadan olinadi. Aks holda
+ * topshirilgani qoladi: ochiq qolgan qurilmada yozib qo‘yilganini egasi keyin bilmasdan yuborib qo‘ymasin.
+ */
+export function qoralamaUchun(a: Pick<Anketalar, 'member' | 'maxfiy' | 'toliqAt'> | null, j: Javoblar, yangi: boolean): Javoblar {
+  if (!a?.toliqAt || yangi) return j
+  return { ...Object.fromEntries(Object.entries(j).filter(([k]) => !MAXFIY.has(k))), ...(maxfiyOch(a) ?? {}) }
+}
+
 export async function qoralamaSaqla(member: number, daraja: Daraja, j: Javoblar): Promise<void> {
   const q = shifrla(JSON.stringify(j), bog(member, 'qoralama'))
   await (await drizzle()).execute(sql`INSERT INTO "anketalar" ("member_id", "daraja", "qoralama", "updated_at", "created_at") VALUES (${member}, ${daraja}, ${q}, now(), now())

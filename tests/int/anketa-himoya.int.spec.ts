@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { maxfiyOzgardi } from '@/lib/anketa/baza'
+import { maxfiyOzgardi, qoralamaUchun } from '@/lib/anketa/baza'
 import { shifrla } from '@/lib/maxfiy'
 
 describe('topshirilgan anketadagi hujjat', () => {
@@ -10,5 +10,12 @@ describe('topshirilgan anketadagi hujjat', () => {
     expect(maxfiyOzgardi(a, { jshshir: '51303051234568', millat: 'O‘zbek' })).toBe(true)
     expect(maxfiyOzgardi(a, { jshshir: '51303051234567', millat: 'O‘zbek', tel2: '+998901234567' })).toBe(true)
     expect(maxfiyOzgardi(a, { millat: 'O‘zbek' })).toBe(true)
+  })
+  it('eski sessiyada yozilgan hujjat qoralamaga tushmaydi', () => {
+    const t = { ...a, toliqAt: '2026-12-31' }
+    const j = { jshshir: '59999999999999', tel2: '+998901234567', baho: '4,8' }
+    expect(qoralamaUchun(t, j, false)).toEqual({ baho: '4,8', jshshir: '51303051234567', millat: 'O‘zbek' })
+    expect(qoralamaUchun(t, j, true)).toEqual(j)
+    expect(qoralamaUchun(null, j, false)).toEqual(j) // hali topshirilmagan
   })
 })
