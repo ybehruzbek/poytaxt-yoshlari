@@ -267,6 +267,7 @@ export const OTT_BOSHQA_NOMI: Record<string, string[]> = {
   'O‘zbekiston Respublikasi Favqulodda vaziyatlar vazirligi akademiyasi': ['Favqulodda vaziyatlar vazirligi akademiyasi', 'FVV akademiyasi', 'FVV', 'Yong‘in xavfsizligi instituti'],
   'Davlat xavfsizlik xizmati akademiyasi': ['DXX akademiyasi', 'DXX'],
   'Tashkent Perfect University': ['Perfect University', 'Perfect universiteti', 'Toshkent Perfect universiteti'],
+  'Nizomiy Ganjaviy nomidagi O‘zbekiston milliy pedagogika universiteti': ['Nizomiy nomidagi Toshkent davlat pedagogika universiteti', 'Toshkent davlat pedagogika universiteti', 'O‘zbekiston milliy pedagogika universiteti', 'TDPU', 'Nizomiy universiteti'],
   'Webster University in Tashkent': ['Toshkent shahridagi Vebster universitetining ta’lim dasturlarini amalga oshirish Markazi', 'Vebster universiteti', 'Webster universiteti', 'Webster University'],
   'Bojxona instituti': ['Bojxona qo‘mitasi Bojxona instituti', 'Davlat bojxona qo‘mitasi Bojxona instituti'],
   'Jamoat xavfsizligi universiteti': ['Milliy gvardiya Jamoat xavfsizligi universiteti', 'Milliy gvardiya universiteti', 'Milliy gvardiya harbiy-texnik instituti'],

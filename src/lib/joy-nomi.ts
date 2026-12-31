@@ -50,9 +50,58 @@ export function ottTop(nom: string, royxat: string[]): string | null {
     if (bosh.length === 1) return bosh[0]
     if (q.length === 1) return q[0]
   }
+  const yozilgani = boshqachaYozilgan(nom, royxat)
+  if (yozilgani) return yozilgani
   const m = t.length > 5 ? royxat.filter((x) => mosmi(nom, x)) : []
   const mb = m.filter((x) => !/filial|fakultet|kampus/i.test(x))
-  return mb.length === 1 ? mb[0] : m.length === 1 ? m[0] : null
+  if (mb.length === 1) return mb[0]
+  // yagona mos kelgani filial bo‘lsa, yozilgan nomda shu filialnigina bildiradigan so‘z bo‘lishi kerak: “Toshkent davlat pedagogika universiteti” boshqa davlat universitetining filiali emas
+  return m.length === 1 && soz(nom).some((w) => w.length > 3 && !UMUMIY.test(w) && royxat.filter((x) => soz(x).some((z) => yaqin(w, z))).length === 1) ? m[0] : null
+}
+
+/** Inglizcha yoki boshqacha yoziladigan so‘zlar bitta ko‘rinishga keladi: “Tashkent International University” va “Toshkent xalqaro universiteti” */
+const MANO: Record<string, string> = {
+  tashkent: 'toshkent', uzbekistan: 'ozbekiston', uzbek: 'ozbek', samarkand: 'samarqand', bukhara: 'buhoro', andijan: 'andijon', fergana: 'fargona',
+  university: 'universitet', universty: 'universitet', institute: 'institut', academy: 'akademiya', school: 'maktab', branch: 'filial', campus: 'kampus',
+  international: 'halqaro', state: 'davlat', national: 'milliy', new: 'yangi', digital: 'raqamli', medical: 'tibbiyot', pedagogical: 'pedagogika', technical: 'tehnika',
+  technology: 'tehnologiya', technologies: 'tehnologiya', science: 'fan', sciences: 'fan', business: 'biznes', economics: 'iqtisodiyot', economic: 'iqtisodiyot', economy: 'iqtisodiyot',
+  law: 'yuridik', humanities: 'gumanitar', social: 'ijtimoiy', innovation: 'innovatsiya', innovative: 'innovatsiya', chemical: 'kimyo', diplomacy: 'diplomatiya', diplomatic: 'diplomatiya', perfekt: 'perfect',
+}
+const BOGLOVCHI = /^(va|and|of|the|in|at|shahridagi|shahrida|shahri|shahar|city|nomli)$/
+const ozak = (w: string) => MANO[w] ?? w.replace(/(larining|larini|lari|lar|ining|ning)$/, '').replace(/(?<=.{4})i$/, '')
+const kalit = (l: string[]) => [...new Set(l.filter((w) => !BOGLOVCHI.test(w)).map(ozak))].map((w) => MANO[w] ?? w)
+/** “… nomidagi” dan keyingi qismi: nomi kimga atalgani ko‘pincha yozilmaydi */
+const atalgan = (l: string[]) => {
+  const i = l.indexOf('nomidagi')
+  return i > 0 ? { kim: l.slice(0, i), qolgan: l.slice(i + 1) } : { kim: [], qolgan: l }
+}
+/** Har bir so‘zga aynan bitta mos so‘z topilsin; 6 harfdan uzun so‘zda bitta harf xatosi kechiriladi */
+function tengmi(a: string[], b: string[]): number | null {
+  if (a.length !== b.length) return null
+  const qoldi = [...b]
+  let xato = 0
+  for (const w of a.filter((z) => !b.includes(z))) {
+    const i = qoldi.findIndex((z) => !a.includes(z) && w.length > 5 && z.length > 5 && birHarf(birXil(w), birXil(z)))
+    if (i < 0) return null
+    qoldi.splice(i, 1)
+    xato++
+  }
+  return xato <= 2 ? xato : null
+}
+/** Ro‘yxatdagi nomning o‘zi, lekin inglizcha, imlo xatosi bilan yoki “nomidagi” qismisiz yozilgan. Faqat bitta OTTga to‘liq mos kelsa qaytadi */
+function boshqachaYozilgan(nom: string, royxat: string[]): string | null {
+  const n = atalgan(soz(nom))
+  if (kalit(n.qolgan).length < 2) return null
+  const mos = royxat.flatMap((x) => {
+    const r = atalgan(soz(x))
+    // ikkalasida ham kimning nomi borligi yozilgan bo‘lsa, u ham bir xil bo‘lishi shart
+    if (n.kim.length && r.kim.length && tengmi(kalit(n.kim), kalit(r.kim)) === null) return []
+    const m = tengmi(kalit(n.qolgan), kalit(r.qolgan))
+    return m === null ? [] : [{ x, m: m + (n.kim.length === r.kim.length ? 0 : 0.5) }]
+  })
+  const eng = Math.min(...mos.map((y) => y.m))
+  const l = [...new Set(mos.filter((y) => y.m === eng).map((y) => y.x))]
+  return l.length === 1 ? l[0] : null
 }
 
 /** Hamma OTT nomida uchraydigan so‘zlar: o‘xshashlikni bildirmaydi */
