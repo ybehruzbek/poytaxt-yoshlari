@@ -138,3 +138,47 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.tb__k > summary.btn {
+  width: fit-content;
+  list-style: none;
+}
+.tb__k > summary.btn::-webkit-details-marker {
+  display: none;
+}
+/* telefonda jadval emas, har tadbir alohida karta: holati va sonlari yonga surilmasdan ko‘rinadi */
+@media (max-width: 720px) {
+  .is-karta :is(table, tbody, tr) {
+    display: block;
+    min-width: 0;
+  }
+  .is-karta thead {
+    display: none;
+  }
+  .is-karta tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 14px 0;
+    border-top: 1px solid #efe8e3;
+  }
+  .is-karta tr:first-child {
+    border: 0;
+    padding-top: 0;
+  }
+  .is-karta td {
+    padding: 0;
+    border: 0;
+    font-weight: 600;
+  }
+  .is-karta td:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+  .is-karta td:nth-child(n + 3)::before {
+    content: attr(data-t);
+    display: block;
+    color: #6b5a55;
+    font-size: 13px;
+    font-weight: 500;
+  }
+}

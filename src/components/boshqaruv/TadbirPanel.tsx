@@ -120,7 +120,7 @@ export function QatnashchilarJadvali({ id, l, tahrir, tugadi }: { id: number; l:
       </div>
       <div className="tb__t" style={{ margin: '14px 0' }}>
         <input className="inp" style={{ maxWidth: 340 }} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ism, tashkilot yoki telefon" aria-label="Ro‘yxatdan qidirish" />
-        <a className="btn btn-sm btn-ghost" href={`/api/xodim/tadbir/${id}`} download>Excel uchun yuklash</a>
+        <a className="btn btn-sm btn-ghost" href={`/api/xodim/tadbir/${id}`} download>Excel’ga yuklash</a>
         {xabar}
       </div>
       <div className="tb__j">

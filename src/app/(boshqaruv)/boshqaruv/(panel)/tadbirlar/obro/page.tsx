@@ -26,7 +26,7 @@ export default async function Obro({ searchParams }: { searchParams: Promise<{ d
         </nav>
         <div className="card tb__k">
           <h2>Ball qanday hisoblanadi</h2>
-          <p>{Object.values(VAZIFA).map((v) => `${v.t.toLowerCase()}: ${v.b}`).join(', ')}, olib kelgan do‘sti: {DOST_BALL} (bir tadbirdan ko‘pi bilan {DOST_MAX} kishi). Ball faqat kelgani tasdiqlanganda beriladi.</p>
+          <p>{Object.values(VAZIFA).map((v, i) => `${i ? v.t.toLowerCase() : v.t}: ${v.b}`).join(', ')}, olib kelgan do‘sti: {DOST_BALL} (bir tadbirdan ko‘pi bilan {DOST_MAX} kishi). Ball faqat kelgani tasdiqlanganda beriladi.</p>
         </div>
         <div className="card tb__k tb__j">
           {l.length ? (

@@ -62,7 +62,7 @@ export default async function Yangiliklar({ searchParams }: P) {
 
   return (
     <>
-      <Top title="Yangiliklar" sub="Saytdagi barcha yangilik, e’lon, tadbir va tabriklar" crumbs={[{ t: 'Sayt kontenti' }, { t: 'Yangiliklar' }]}>
+      <Top title="Yangiliklar" sub="Saytdagi barcha yangilik, e’lon, tadbir va tabriklar" crumbs={[{ t: 'Sayt' }, { t: 'Yangiliklar' }]}>
         <Link className="btn btn-primary" href="/boshqaruv/yangiliklar/yangi">
           <Icon name="plus" size={18} />
           <span>Yangilik qo‘shish</span>

@@ -136,9 +136,9 @@ Boshqaruv panelida: **Kiruvchi xabarlar → A’zolik arizalari → arizani tanl
 - A’zolarning suratlari `private-uploads/azo-suratlari` papkasida, ochiq kirishsiz saqlanadi (`/app/private-uploads` volume’i).
 - Dizayn o‘zgarsa: `scripts/guvohnoma/shablon.ts` (ichida yo‘riqnoma bor).
 
-## A’zolar bazasi
+## A’zolar
 
-Boshqaruv panelidagi “A’zolar bazasi” sahifasida guvohnoma olgan hamma a’zolar bitta jadvalda ko‘rinadi: surat (bo‘lsa), ism, o‘qish joyi, telefon va Telegram username, bosqich, raqam, sana va holat. Qatorni bossangiz, a’zoning arizasi ochiladi: unda guvohnomaning ikki tomoni ko‘rinadi, PDF va Stories rasmi yuklab olinadi.
+Boshqaruv panelidagi “A’zolar” sahifasida guvohnoma olgan hamma a’zolar bitta jadvalda ko‘rinadi: surat (bo‘lsa), ism, o‘qish joyi, telefon va Telegram username, bosqich, raqam, sana va holat. Qatorni bossangiz, a’zoning arizasi ochiladi: unda guvohnomaning ikki tomoni ko‘rinadi, PDF va Stories rasmi yuklab olinadi.
 
 - Qidiruv: ism, telefon, elektron pochta, Telegram username yoki guvohnoma raqami. Saralash: o‘qish joyi, bosqich, holat.
 - Jinsi va o‘qishi yoki ishi (talaba, o‘quvchi, ishlaydi) bo‘yicha ham saralanadi. Avvalgi arizalarda ular ism va o‘qish joyidan taxminan to‘ldirilgan: xato yoki “Ko‘rsatilmagan” bo‘lsa, xodim arizaning ichida belgilaydi.
@@ -166,9 +166,9 @@ Ariza saytdagi “Yetakchi va koordinatorlar guvohnomasi” sahifasidan keladi (
 - Yetakchining kabineti: yoshkent.uz/uz/yetakchi. Bu manzilga saytning ochiq sahifalarida havola yo‘q. Guvohnomasi tasdiqlanganda login (guvohnoma raqami) va parol o‘zi yaratiladi va faqat uning Telegramiga boradi. Parolni unutgan yetakchi Telegram orqali kiradi. Birinchi kirishdan keyin yetakchi parolini o‘zi qo‘yadi. Administrator hozirgi parolni arizadagi “Login va parolni ko‘rsatish” bilan ko‘radi (har ko‘rish jurnalga yoziladi) yoki “Yangi parol yaratish” bilan yangilaydi: eskisi ishlamay qoladi. Bir sutkada 50 ta xato urinishdan keyin parol bilan kirish yopiladi, Telegram orqali kirish ochiq qoladi. `PAYLOAD_SECRET` almashtirilsa, eski parollar ko‘rinmaydi, lekin kirish ishlayveradi.
 - Kabinetda yetakchi faqat o‘z OTTidagi koordinatorlar arizalarini ko‘radi, tasdiqlaydi yoki rad etadi. Guvohnomasi bekor qilingan yetakchi kira olmaydi.
 
-## Yetakchilar bazasi
+## Yetakchilar
 
-“Yetakchilar bazasi” sahifasida guvohnoma olgan yoshlar yetakchilari va koordinatorlar alohida turadi: faoliyat turi, OTTi, telefoni, raqami, muddati va holati. OTT, faoliyat turi va holat bo‘yicha saralanadi, administrator Excel’ga yuklaydi. “Yetakchisi yo‘q OTTlar” bo‘limida guvohnomaga ega yetakchisi bo‘lmagan OTTlar ro‘yxati bor. Yangi arizalar esa “Kiruvchi xabarlar → Yetakchi arizalari”da ko‘riladi.
+“Yetakchilar” sahifasida guvohnoma olgan yoshlar yetakchilari va koordinatorlar alohida turadi: faoliyat turi, OTTi, telefoni, raqami, muddati va holati. OTT, faoliyat turi va holat bo‘yicha saralanadi, administrator Excel’ga yuklaydi. “Yetakchisi yo‘q OTTlar” bo‘limida guvohnomaga ega yetakchisi bo‘lmagan OTTlar ro‘yxati bor. Yangi arizalar esa “Kiruvchi xabarlar → Yetakchi arizalari”da ko‘riladi.
 
 ## Bosqich arizalari (Faol, Tashabbuskor, Peshqadam)
 

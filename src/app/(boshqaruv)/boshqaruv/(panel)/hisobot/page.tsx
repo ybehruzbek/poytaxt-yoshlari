@@ -74,7 +74,7 @@ export default async function HisobotSahifasi({ searchParams }: { searchParams: 
         <div className="stats hs-son">
           <Son ic="flag" rang="yellow" n={jami.yetakchi} dan={jami.ott} t="Guvohnomali yoshlar yetakchilari" izoh={`yetakchisi yo‘q: ${son(jami.ott - jami.yetakchi)}`} href="/boshqaruv/tashkilotlar?tur=yetakchisiz" />
           <Son ic="lock" rang="green" n={jami.kabinet} t="Ochilgan yetakchi kabinetlari" izoh="tizimda ro‘yxatdan o‘tgan" />
-          <Son ic="users" rang="blue" n={jami.azo} t="Guvohnomali a’zolar" izoh={`shu OTTlarda: ${son(jami.azoOtt)}`} href="/boshqaruv/azolar" />
+          <Son ic="users" rang="blue" n={jami.azo} t="Guvohnomali a’zolar" izoh={`shu OTTlarda: ${son(jami.azoOtt)}`} href="/boshqaruv/azolar?holat=haqiqiy" />
           <Son ic="folder" rang="orange" n={jami.fakultetlar} t="Koordinatori bor fakultetlar" izoh="koordinatorlar yozgan nom bo‘yicha" />
           <Son ic="shield" rang="yellow" n={jami.kengash} t="Yoshlar kengashlari tarkibi" izoh="yetakchi va koordinatorlar" />
           <Son ic="star" rang="green" n={jami.yonalish} t="Universitet yo‘nalish koordinatorlari" />

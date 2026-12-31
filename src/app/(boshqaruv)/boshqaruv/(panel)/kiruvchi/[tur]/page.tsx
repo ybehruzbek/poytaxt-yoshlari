@@ -43,6 +43,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
   const volontyorlik = volontyorTuri && botYoqilgan()
   const [list, guruh, item, tavsiyasiz] = await Promise.all([listInbox(kind, p), volontyorlik ? guruhHolati() : null, Number.isInteger(id) && id > 0 ? getInboxItem(kind, id, user.role === 'admin') : null, kind.slug === 'level-requests' && user.role === 'admin' ? tavsiyasizlar() : null])
 
+  const yozuv = kind.slug === 'text-errors' ? 'xabar' : kind.slug === 'achievements' ? 'yutuq' : 'ariza'
   const base = `/boshqaruv/kiruvchi/${kind.path}`
   const href = (patch: Partial<SP>) => {
     const q = new URLSearchParams()
@@ -53,7 +54,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
   // kutayotgan holat bitta bo‘lsa, birinchi varaq shu holatning o‘zi; bir nechta bo‘lsa — ular birga, keyin alohida
   const bir = kind.statuses.find((s) => s.v === kut[0])!
   const tabs = [
-    kut.length > 1 ? { v: 'kut', t: 'Javob kutmoqda' } : { v: 'kut', t: bir.t },
+    kut.length > 1 ? { v: 'kut', t: 'Qaror kutmoqda' } : { v: 'kut', t: bir.t },
     ...kind.statuses.filter((s) => (kut.length > 1 || !kut.includes(s.v)) && (s.v === p.holat || list.counts[s.v] > 0)),
     ...(list.counts.yetakchisiz > 0 || p.holat === 'yetakchisiz' ? [{ v: 'yetakchisiz', t: 'Yetakchisi yo‘q' }] : []),
     { v: 'all', t: 'Barchasi' },
@@ -126,7 +127,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
           {list.rows.length === 0 ? (
             <div className="empty-state">
               <Icon name="inbox" size={32} />
-              <b>{sp.q ? (list.counts.all > 0 ? 'Bu varaqda topilmadi, boshqa holatdagi yozuvlarda bor' : 'Qidiruv bo‘yicha hech narsa topilmadi') : ochiq === 'kut' ? 'Javob kutayotgan xabar yo‘q' : 'Bu holatda xabar yo‘q'}</b>
+              <b>{sp.q ? (list.counts.all > 0 ? 'Bu varaqda topilmadi, boshqa holatdagi yozuvlarda bor' : 'Qidiruv bo‘yicha hech narsa topilmadi') : ochiq === 'kut' ? `Qaror kutayotgan ${yozuv} yo‘q` : `Bu holatda ${yozuv} yo‘q`}</b>
               {ochiq !== 'all' && (sp.q || ochiq === 'kut') && list.counts.all > 0 && (
                 <Link className="btn btn-ghost" href={href({ holat: 'all', id: undefined })}>
                   Barchasini ko‘rsatish
@@ -172,13 +173,13 @@ export default async function Kiruvchi({ params, searchParams }: P) {
           ) : sp.id ? (
             <div className="card empty-state">
               <Icon name="alert" size={32} />
-              <b>Xabar topilmadi yoki o‘chirilgan</b>
+              <b>Yozuv topilmadi yoki o‘chirilgan</b>
             </div>
           ) : (
             <div className="card empty-state inbox__pick">
               <Icon name="inbox" size={32} />
-              <b>Xabarni tanlang</b>
-              <span>Chapdagi ro‘yxatdan xabarni bossangiz, u shu yerda ochiladi.</span>
+              <b>{list.rows.length ? 'Ro‘yxatdan birini tanlang' : `Bu yerda ${yozuv} yo‘q`}</b>
+              {list.rows.length > 0 && <Link className="btn btn-primary btn-sm" href={href({ id: String(list.rows[0].id) })} scroll={false}>Birinchisini ochish</Link>}
             </div>
           )}
         </section>

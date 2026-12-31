@@ -166,7 +166,7 @@ svg.i {
   background: #e6e1dc;
 }
 .search kbd {
-  font: 600 12px var(--f-body);
+  font: 600 13px var(--f-body);
   min-width: 28px;
   height: 28px;
   display: grid;
@@ -249,7 +249,7 @@ svg.i {
   border-radius: 11px;
   background: var(--orange);
   color: var(--brown);
-  font: 700 12px/22px var(--f-body);
+  font: 700 13px/22px var(--f-body);
   text-align: center;
 }
 .nav .chev {
@@ -380,7 +380,7 @@ svg.i {
   text-overflow: ellipsis;
 }
 .me__t small {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .me form {
@@ -584,7 +584,7 @@ svg.i {
   height: 26px;
   padding: 0 10px;
   border-radius: 13px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -666,7 +666,7 @@ a.stat:hover {
 }
 .stat small {
   display: block;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 3px;
 }
@@ -752,7 +752,7 @@ a.row:hover {
   display: grid;
   justify-items: end;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -779,7 +779,7 @@ a.row:hover {
 }
 .tabs button em {
   font-style: normal;
-  font-size: 12px;
+  font-size: 13px;
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
@@ -854,7 +854,7 @@ a.news:hover {
   overflow: hidden;
 }
 .news small {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .log li {
@@ -896,7 +896,7 @@ a.news:hover {
   font-weight: 600;
 }
 .log small {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -1145,7 +1145,7 @@ a.news:hover {
   background: none;
 }
 .dlg__in kbd {
-  font: 600 12px var(--f-body);
+  font: 600 13px var(--f-body);
   padding: 4px 8px;
   border-radius: 8px;
   background: var(--field);
@@ -1247,7 +1247,7 @@ a.news:hover {
 .lbl .hint {
   margin-left: auto;
   font-weight: 500;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1255,13 +1255,13 @@ a.news:hover {
   color: #b4461a;
 }
 .help {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 6px;
   line-height: 1.45;
 }
 .f-err {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: #b4461a;
   margin-top: 6px;
@@ -1368,7 +1368,7 @@ select.inp {
 }
 .seg a em {
   font-style: normal;
-  font-size: 12px;
+  font-size: 13px;
   padding: 1px 7px;
   border-radius: 10px;
   background: #fff;
@@ -1453,7 +1453,7 @@ select.inp {
   background: #fffaf0;
 }
 .thead {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
   padding-top: 12px;
@@ -1497,14 +1497,14 @@ select.inp {
 .trow .t small {
   display: inline-block;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: #8a5a00;
 }
 .c-st__izoh {
   display: block;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   color: #8a5a00;
 }
@@ -1805,7 +1805,7 @@ select.inp {
   color: var(--brown);
 }
 .cover-empty span {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .chips {
   display: flex;
@@ -1983,11 +1983,11 @@ select.inp {
 }
 .kbd-hint {
   margin-top: 20px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .kbd-hint kbd {
-  font: 600 11.5px var(--f-body);
+  font: 600 13px var(--f-body);
   padding: 2px 6px;
   border-radius: 6px;
   background: var(--field);
@@ -2135,7 +2135,7 @@ select.inp {
   top: 22px;
   left: 26px;
   right: 26px;
-  color: #b3aaa6;
+  color: #7d706a;
   pointer-events: none;
   font-size: 16px;
 }
@@ -2195,7 +2195,7 @@ select.inp {
   justify-content: space-between;
   gap: 12px;
   padding: 9px 16px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   border-top: 1px solid var(--line);
   background: #fdfbf9;
@@ -2298,7 +2298,7 @@ select.inp {
 .mp__cell.is-loading {
   display: grid;
   place-items: center;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   animation: pulse 0.9s ease-in-out infinite alternate;
 }
@@ -2314,7 +2314,7 @@ select.inp {
   place-items: center;
   background: var(--brown);
   color: #fff;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 .mp__grid .empty {
@@ -2533,7 +2533,7 @@ select.inp {
   justify-content: center;
   gap: 5px;
   padding: 0 5px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .inbox__list .ix__tur a em {
   padding: 0;
@@ -2577,7 +2577,7 @@ select.inp {
   vertical-align: middle;
 }
 .irow__when {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -2597,7 +2597,7 @@ select.inp {
 }
 .irow__tags .pill {
   height: 22px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 /* belgilash va birdaniga holat berish */
 .ommaviy {
@@ -2644,7 +2644,7 @@ select.inp {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -2734,7 +2734,7 @@ select.inp {
   background: #fff;
 }
 .ix__fields dt {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .ix__fields dd {
@@ -2775,7 +2775,7 @@ select.inp {
   color: var(--brown);
 }
 .ix__block h3 small {
-  font: 500 12.5px var(--f-body);
+  font: 500 13px var(--f-body);
   color: var(--muted);
 }
 .ix__block h3 + .ix__body + h3 {
@@ -2833,7 +2833,7 @@ select.inp {
   text-overflow: ellipsis;
 }
 .ix__file small {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .ix__guv-bosh {
@@ -3113,7 +3113,7 @@ select.inp {
   font-size: 13.5px;
 }
 .mp__doc small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -3363,7 +3363,7 @@ select.inp {
   padding: 0 6px;
   border-radius: 11px;
   background: var(--field);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -3447,7 +3447,7 @@ select.inp {
   font-size: 14px;
 }
 .file-pick a small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .file-pick button {
@@ -3473,7 +3473,7 @@ select.inp {
   gap: 6px;
   height: 100%;
   padding: 8px;
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
   color: var(--brown);
   overflow: hidden;
@@ -3592,7 +3592,7 @@ a.drow:hover {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .azolar .drow > .azolar__kim {
@@ -3792,7 +3792,7 @@ a.drow:hover {
   font-size: 14.5px;
 }
 .lib__file small {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .lib__side {
@@ -3841,7 +3841,7 @@ a.drow:hover {
   font-size: 13.5px;
 }
 .libd__meta dt {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .libd__meta dd {
@@ -3868,7 +3868,7 @@ a.drow:hover {
 }
 .libd__use small {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .libd__use b {
@@ -4024,7 +4024,7 @@ section.uedit {
   color: var(--brown);
 }
 .roles small {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.35;
 }
@@ -4102,7 +4102,7 @@ section.uedit {
   flex-direction: column;
   justify-content: space-between;
   height: 240px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -4157,7 +4157,7 @@ section.uedit {
   border-radius: 10px;
   background: var(--brown);
   color: #fff;
-  font-size: 12.5px;
+  font-size: 13px;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -4184,7 +4184,7 @@ section.uedit {
   display: grid;
   gap: 3px;
   margin-top: 8px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .st-x span {
@@ -4200,7 +4200,7 @@ section.uedit {
 }
 .st-unit {
   margin-left: auto;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .st-list {
@@ -4246,12 +4246,12 @@ section.uedit {
 .st-list small {
   text-align: right;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 .st-note {
   margin-top: 14px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .st-steps {
@@ -4262,7 +4262,7 @@ section.uedit {
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--field);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .st-live {
   position: relative;
@@ -4444,7 +4444,7 @@ section.uedit {
 }
 .pk-list li small {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .pk-list li.is-act {
@@ -4519,7 +4519,7 @@ section.uedit {
 .pk-week span {
   padding: 6px 0;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -4596,7 +4596,7 @@ section.uedit {
 .pk-tcol > span {
   padding: 8px 0 10px;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -4696,7 +4696,7 @@ section.uedit {
   place-items: center;
   height: 92px;
   background: linear-gradient(135deg, #c9d6e3, #aebfd0);
-  font-size: 12px;
+  font-size: 13px;
   color: #51657a;
 }
 .tg-prev-body {
@@ -4710,7 +4710,7 @@ section.uedit {
   white-space: pre-line;
 }
 .tg-prev-link {
-  color: #2a7bc0;
+  color: #1f6396;
 }
 .tg-prev-foot {
   white-space: pre-line;
@@ -4816,7 +4816,7 @@ body.pv-open .edit {
 .pv-note {
   margin: 0;
   padding: 0 18px 10px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .pv-box {
@@ -5576,7 +5576,7 @@ body.pv-open .edit {
   bottom: calc(100% + 3px);
   left: 50%;
   translate: -50% 0;
-  font: 600 11px/1 var(--f-body, inherit);
+  font: 600 13px/1 var(--f-body, inherit);
   color: #3d3532;
   white-space: nowrap;
 }
@@ -5651,7 +5651,7 @@ body.pv-open .edit {
 }
 .hs-t thead th {
   border-top: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
   color: var(--muted);
@@ -5780,7 +5780,7 @@ body.pv-open .edit {
 }
 @media (max-width: 640px) {
   .hs-chart .st-x {
-    font-size: 11px;
+    font-size: 13px;
   }
 }
 
@@ -5854,4 +5854,38 @@ body.pv-open .edit {
 }
 .guruh p.birdan__xato {
   color: #b4361a;
+}
+
+/* ============ TELEFON: BARMOQ BILAN BOSISH ============ */
+@media (max-width: 960px) {
+  .btn-sm,
+  .seg a,
+  .seg button {
+    min-height: 44px;
+  }
+  .ix__back,
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block: -10px;
+  }
+  .ix__back {
+    margin-block: 0 4px;
+  }
+  .me button {
+    width: 44px;
+    height: 44px;
+  }
+  .ix__copy {
+    width: 44px;
+    height: 44px;
+    margin-block: -8px;
+  }
+}
+@media (max-width: 640px) {
+  .top__end .btn-sm.btn-primary {
+    width: auto;
+    padding: 0 14px;
+  }
 }

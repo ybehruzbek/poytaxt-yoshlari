@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { Top } from '@/components/boshqaruv/Shell'
+import { Varaqlar } from '@/components/boshqaruv/Varaqlar'
 import { YetakchiSorov } from '@/components/boshqaruv/YetakchiSorov'
 import { getPayloadClient, requireUser } from '@/lib/boshqaruv/auth'
 import type { Farq } from '@/lib/yetakchi/malumot'
@@ -16,6 +17,7 @@ const SAVOL: Partial<Record<LeaderRequest['kind'], string>> = {
   biriktirish: 'Saytdagi sahifa shu yetakchi nomiga o‘tadi. Avvalgi yetakchining surati va ma’lumoti sahifadan olinadi, nusxasi jurnalda qoladi.',
   chiqarish: 'Guvohnoma bekor qilinadi va egasiga xabar boradi.',
 }
+const BIRDAN = 50
 const BOLIM = [['', 'So‘rovlar'], ['jurnal', 'O‘zgarishlar jurnali'], ['yozishma', 'Yozishma va murojaatlar'], ['elon', 'E’lonlar']] as const
 const HOLAT: Record<string, string> = { yangi: 'Javob kutmoqda', jarayonda: 'Ko‘rib chiqilmoqda', kengashda: 'Kengashga uzatilgan', yopildi: 'Hal qilindi' }
 const sana = (s: string) => new Date(s).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
@@ -28,22 +30,27 @@ const Farqlar = ({ d }: { d: unknown }) => (
 )
 
 /** Yetakchi kabinetlari nazorati: tasdiq kutayotgan so‘rovlar, jurnal, yozishmalar va e’lonlar. Faqat administrator */
-export default async function YetakchiKabinetlari({ searchParams }: { searchParams: Promise<{ bolim?: string; id?: string }> }) {
+export default async function YetakchiKabinetlari({ searchParams }: { searchParams: Promise<{ bolim?: string; id?: string; sahifa?: string }> }) {
   const user = await requireUser()
   if (user.role !== 'admin') redirect('/boshqaruv')
-  const { bolim = '', id } = await searchParams
+  const sp = await searchParams
+  const { bolim = '', id } = sp
   const b = BOLIM.some(([k]) => k === bolim) ? bolim : ''
   const payload = await getPayloadClient()
-  const o = { limit: 100, pagination: false, overrideAccess: true, sort: '-createdAt' } as const
-  const sorovlar = b === '' || b === 'jurnal' ? (await payload.find({ collection: 'leader-requests', where: { status: b ? { not_equals: 'kutmoqda' } : { equals: 'kutmoqda' } }, depth: 1, ...o })).docs : []
-  const suhbat = b === 'yozishma' ? (await payload.find({ collection: 'leader-threads', depth: 1, ...o, sort: '-lastAt' })).docs : []
-  const elon = b === 'elon' ? (await payload.find({ collection: 'leader-posts', depth: 0, ...o })).docs : []
+  const sahifa = Math.max(1, Number.parseInt(sp.sahifa ?? '1', 10) || 1)
+  const o = { limit: BIRDAN, page: sahifa, overrideAccess: true } as const
+  // kutayotgan so‘rovlarning eskisi birinchi turadi: navbat ko‘payganda ham e’tibordan chetda qolmaydi
+  const sr = b === '' || b === 'jurnal' ? await payload.find({ collection: 'leader-requests', where: { status: b ? { not_equals: 'kutmoqda' } : { equals: 'kutmoqda' } }, depth: 1, sort: b ? '-createdAt' : 'createdAt', ...o }) : null
+  const sh = b === 'yozishma' ? await payload.find({ collection: 'leader-threads', depth: 1, sort: '-lastAt', ...o }) : null
+  const el = b === 'elon' ? await payload.find({ collection: 'leader-posts', depth: 0, sort: '-createdAt', ...o }) : null
+  const [sorovlar, suhbat, elon] = [sr?.docs ?? [], sh?.docs ?? [], el?.docs ?? []]
+  const r = (sr ?? sh ?? el)!
   const ochiq = b === 'yozishma' && Number(id) ? await payload.findByID({ collection: 'leader-threads', id: Number(id), depth: 1, overrideAccess: true, disableErrors: true }) : null
   // yozishma maxfiy: kim ochgani server jurnalida qoladi
   if (ochiq) payload.logger.info(`[yetakchi-kabineti] yozishma ko‘rildi: xodim #${user.id}, suhbat #${ochiq.id}`)
   return (
     <>
-      <Top title="Yetakchi kabinetlari" crumbs={[{ t: 'Yetakchi kabinetlari' }]} />
+      <Top title="Yetakchi kabinetlari" crumbs={[{ t: 'Odamlar va tashkilotlar' }, { t: 'Yetakchi kabinetlari' }]} />
       <div className="content yks">
         <nav className="yks__n" aria-label="Bo‘limlar">
           {BOLIM.map(([k, t]) => <Link key={k} className={`btn btn-sm ${b === k ? 'btn-primary' : 'btn-ghost'}`} aria-current={b === k ? 'page' : undefined} href={`/boshqaruv/yetakchi-kabinetlari${k ? `?bolim=${k}` : ''}`}>{t}</Link>)}
@@ -79,6 +86,7 @@ export default async function YetakchiKabinetlari({ searchParams }: { searchPara
         )}
         {elon.map((e) => <article key={e.id} className="card yks__k"><h2>{e.place}</h2><p>{e.leaderName}, {sana(e.createdAt)}. Yetkazildi: {e.sent} / {e.total}</p>{e.fileId && <ElonFayl id={e.id} tur={e.fileKind} nom={e.fileName} />}{e.text && <p className="yks__m">{e.text}</p>}</article>)}
         {b === 'elon' && !elon.length && <div className="card empty-state">Hali e’lon yuborilmagan.</div>}
+        <Varaqlar sahifa={r.page ?? 1} sahifalar={r.totalPages} jami={r.totalDocs} birdan={BIRDAN} href={(n) => `/boshqaruv/yetakchi-kabinetlari?${new URLSearchParams({ ...(b && { bolim: b }), ...(n > 1 && { sahifa: String(n) }) })}`} />
       </div>
     </>
   )

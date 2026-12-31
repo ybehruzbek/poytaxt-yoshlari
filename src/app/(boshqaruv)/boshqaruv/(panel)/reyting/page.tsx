@@ -29,7 +29,7 @@ export default async function Reyting({ searchParams }: { searchParams: Promise<
     tezlik(d.bosh, d.oxir),
     bloklar(),
     payload.find({ collection: 'org-appeals', where: { status: { equals: 'yangi' } }, sort: 'dueAt', limit: 50, depth: 0, ...o }).then((r) => r.docs),
-    payload.find({ collection: 'org-materials', where: { and: [{ firstSentAt: { greater_than_equal: new Date(d.bosh).toISOString() } }, { firstSentAt: { less_than: new Date(d.oxir).toISOString() } }, { quality: { exists: true } }] }, limit: 20_000, depth: 0, ...o }).then((r) => r.docs),
+    payload.find({ collection: 'org-materials', where: { and: [{ firstSentAt: { greater_than_equal: new Date(d.bosh).toISOString() } }, { firstSentAt: { less_than: new Date(d.oxir).toISOString() } }, { quality: { exists: true } }] }, limit: 20_000, depth: 0, select: { title: true, place: true, quality: true, quality2: true, quality2By: true, scoredBy: true }, ...o }).then((r) => r.docs),
   ])
   const huquq = elonHuquqi(user)
   const tanlangan = (Array.isArray(s.t) ? s.t : s.t ? [s.t] : []).filter((x) => l.some((n) => n.place === x)).slice(0, 4)
@@ -53,7 +53,7 @@ export default async function Reyting({ searchParams }: { searchParams: Promise<
   ]
   return (
     <>
-      <Top keng title="Reyting va monitoring" crumbs={[{ t: 'Reyting va monitoring' }]}>
+      <Top keng title="Reyting va monitoring" crumbs={[{ t: 'Sayt' }, { t: 'Reyting va monitoring' }]}>
         <Chop />
         <a className="btn btn-primary" href={`/api/reyting?k=${d.kalit}`} download>Excel’ga yuklash</a>
       </Top>

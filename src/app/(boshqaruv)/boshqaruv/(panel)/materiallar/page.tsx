@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 
 import { BolimTugmasi, Vakolatlar } from '@/components/boshqaruv/MaterialPanel'
 import { Top } from '@/components/boshqaruv/Shell'
+import { Varaqlar } from '@/components/boshqaruv/Varaqlar'
 import { getPayloadClient, requireUser } from '@/lib/boshqaruv/auth'
 import { elonHuquqi, idOl } from '@/lib/material/oqim'
 import { type Holat, HOLATLAR, TURLAR, turi } from '@/lib/material/tur'
@@ -20,8 +21,10 @@ const GURUH: { k: string; t: string; h: Holat[] }[] = [
 ]
 const vaqt = (s?: string | null) => (s ? new Date(s).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '')
 
+const BIRDAN = 50
+
 /** Matbuot xizmati navbati: muddati yaqini birinchi */
-export default async function Materiallar({ searchParams }: { searchParams: Promise<{ holat?: string; tur?: string; tashkilot?: string }> }) {
+export default async function Materiallar({ searchParams }: { searchParams: Promise<{ holat?: string; tur?: string; tashkilot?: string; sahifa?: string }> }) {
   const user = await requireUser()
   if (user.role !== 'admin' && user.role !== 'muharrir') redirect('/boshqaruv')
   const s = await searchParams
@@ -29,11 +32,13 @@ export default async function Materiallar({ searchParams }: { searchParams: Prom
   const payload = await getPayloadClient()
   const hozirgi = new Date()
   const tur = TURLAR.some((t) => t.v === s.tur) ? s.tur : undefined
-  const where: Where = { and: [{ status: { in: g.h } }, ...(tur ? [{ kind: { equals: tur } }] : []), ...(s.tashkilot ? [{ place: { equals: s.tashkilot.slice(0, 200) } }] : [])] }
+  // varaqlardagi sonlar ham tanlangan tur va tashkilot bo‘yicha: ro‘yxat bilan bir xil chiqadi
+  const shart = (h: (typeof GURUH)[number]['h']): Where => ({ and: [{ status: { in: h } }, ...(tur ? [{ kind: { equals: tur } }] : []), ...(s.tashkilot ? [{ place: { equals: s.tashkilot.slice(0, 200) } }] : [])] })
+  const sahifa = Math.max(1, Number.parseInt(s.sahifa ?? '1', 10) || 1)
   const o = { overrideAccess: true } as const
   const [r, sonlar, xodimlar, tuzatish] = await Promise.all([
-    payload.find({ collection: 'org-materials', where, sort: g.k ? '-updatedAt' : 'dueAt', limit: 200, depth: 1, pagination: false, ...o }),
-    Promise.all(GURUH.map((x) => payload.count({ collection: 'org-materials', where: { status: { in: x.h } }, ...o }).then((n) => n.totalDocs))),
+    payload.find({ collection: 'org-materials', where: shart(g.h), sort: g.k ? '-updatedAt' : 'dueAt', limit: BIRDAN, page: sahifa, depth: 1, ...o }),
+    Promise.all(GURUH.map((x) => payload.count({ collection: 'org-materials', where: shart(x.h), ...o }).then((n) => n.totalDocs))),
     user.role === 'admin' ? payload.find({ collection: 'users', where: { role: { equals: 'muharrir' } }, sort: 'name', limit: 50, depth: 0, pagination: false, ...o }).then((x) => x.docs) : [],
     payload.find({ collection: 'org-logs', where: { and: [{ act: { equals: 'Tuzatish so‘radi' } }, { createdAt: { greater_than: new Date(hozirgi.getTime() - 14 * 86_400_000).toISOString() } }] }, sort: '-createdAt', limit: 20, depth: 1, pagination: false, ...o }).then((x) => x.docs),
   ])
@@ -41,7 +46,7 @@ export default async function Materiallar({ searchParams }: { searchParams: Prom
   const href = (p: Record<string, string | undefined>) => `/boshqaruv/materiallar?${new URLSearchParams(Object.entries({ holat: g.k || undefined, tur, tashkilot: s.tashkilot, ...p }).filter((x): x is [string, string] => !!x[1]))}`
   return (
     <>
-      <Top title="Tashkilot materiallari" crumbs={[{ t: 'Tashkilot materiallari' }]} />
+      <Top title="Tashkilot materiallari" crumbs={[{ t: 'Sayt' }, { t: 'Tashkilot materiallari' }]} />
       <div className="content yks">
         <nav className="yks__n" aria-label="Holati">{GURUH.map((x, i) => <Link key={x.k} className={`btn btn-sm ${x === g ? 'btn-primary' : 'btn-ghost'}`} aria-current={x === g ? 'page' : undefined} href={href({ holat: x.k || undefined })}>{x.t} {sonlar[i]}</Link>)}</nav>
         <nav className="yks__n" aria-label="Turi">
@@ -77,6 +82,7 @@ export default async function Materiallar({ searchParams }: { searchParams: Prom
         ) : (
           <div className="card empty-state">{g.k ? 'Bu yerda material yo‘q.' : 'Navbatda material yo‘q.'}</div>
         )}
+        <Varaqlar sahifa={r.page ?? 1} sahifalar={r.totalPages} jami={r.totalDocs} birdan={BIRDAN} href={(n) => href({ sahifa: n > 1 ? String(n) : undefined })} />
         {user.role === 'admin' && !g.k && <BolimTugmasi ochiq={await materialYoqilgan()} />}
         {user.role === 'admin' && !g.k && <Vakolatlar l={xodimlar.map((u) => ({ id: u.id, name: u.name, ha: elonHuquqi(u), muddat: u.elonMuddat ? new Date(u.elonMuddat).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' }) : '' }))} />}
       </div>

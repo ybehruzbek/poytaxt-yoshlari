@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { Icon } from '@/components/boshqaruv/Icon'
 import { Top } from '@/components/boshqaruv/Shell'
 import { TadbirShakli } from '@/components/boshqaruv/TadbirPanel'
 import { requireUser } from '@/lib/boshqaruv/auth'
@@ -18,17 +19,17 @@ export default async function Tadbirlar() {
   const [l, ottlar] = await Promise.all([tadbirlar(), ottlarRoyxati()])
   return (
     <>
-      <Top title="Tadbirlar" crumbs={[{ t: 'Tadbirlar' }]}><Link className="btn btn-sm btn-ghost" href="/boshqaruv/tadbirlar/obro">Yoshlar reytingi</Link></Top>
+      <Top title="Tadbirlar" crumbs={[{ t: 'Odamlar va tashkilotlar' }, { t: 'Tadbirlar' }]}><Link className="btn btn-sm btn-ghost" href="/boshqaruv/tadbirlar/obro">Yoshlar reytingi</Link></Top>
       <div className="content tb">
         <details className="card tb__k" open={!l.length}>
-          <summary><b>Yangi tadbir</b></summary>
+          <summary className="btn btn-sm btn-primary"><Icon name="plus" size={16} />Yangi tadbir</summary>
           <div style={{ marginTop: 16 }}><TadbirShakli ottlar={[...new Set(ottlar.flatMap((h) => h.ott))]} /></div>
         </details>
         {l.length > 0 && (
-          <div className="card tb__k tb__j">
+          <div className="card tb__k tb__j is-karta">
             <table>
               <thead><tr><th>Tadbir</th><th>Holati</th><th>Ro‘yxatda</th><th>Boradi</th><th>Navbatda</th><th>Keldi</th></tr></thead>
-              <tbody>{l.map((x) => <tr key={x.id}><td><Link href={`/boshqaruv/tadbirlar/${x.id}`}><b>{x.title}</b></Link><small>{kuni(x.start)}, soat {soati(x.start)}. {x.place}</small></td><td>{HOLATI[x.status]}</td><td>{x.taklif}</td><td>{x.boradi}</td><td>{x.navbat}</td><td>{x.keldi}</td></tr>)}</tbody>
+              <tbody>{l.map((x) => <tr key={x.id}><td><Link href={`/boshqaruv/tadbirlar/${x.id}`}><b>{x.title}</b></Link><small>{kuni(x.start)}, soat {soati(x.start)}. {x.place}</small></td><td data-t="Holati">{HOLATI[x.status]}</td><td data-t="Ro‘yxatda">{x.taklif}</td><td data-t="Boradi">{x.boradi}</td><td data-t="Navbatda">{x.navbat}</td><td data-t="Keldi">{x.keldi}</td></tr>)}</tbody>
             </table>
           </div>
         )}

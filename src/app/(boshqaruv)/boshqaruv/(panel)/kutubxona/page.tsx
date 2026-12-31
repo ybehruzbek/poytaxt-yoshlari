@@ -32,7 +32,7 @@ export default async function Kutubxona({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Top title="Kutubxona" sub="Saytdagi barcha rasmlar va yuklab olinadigan hujjatlar" crumbs={[{ t: 'Tizim' }, { t: 'Kutubxona' }]} />
+      <Top title={isFile ? 'Hujjat fayllari' : 'Rasmlar'} sub={isFile ? 'Saytdan yuklab olinadigan hujjatlar' : 'Saytdagi barcha rasmlar'} crumbs={[{ t: 'Sayt' }, { t: isFile ? 'Hujjat fayllari' : 'Rasmlar' }]} />
       <div className={item ? 'content lib has-item' : 'content lib'}>
         <section className="lib__main">
           <div className="toolbar">
@@ -75,7 +75,7 @@ export default async function Kutubxona({ searchParams }: { searchParams: Promis
             <ul className="lib__grid">
               {list.items.map((m) => (
                 <li key={m.id}>
-                  <Link href={href({ id: String(m.id) })} className={m.id === id ? 'lib__cell is-act' : 'lib__cell'} scroll={false} title={m.alt}>
+                  <Link href={href({ id: String(m.id) })} className={m.id === id ? 'lib__cell is-act' : 'lib__cell'} scroll={false} title={m.alt || undefined} aria-label={m.alt || m.name || 'Tavsifsiz rasm'}>
                     <img src={m.thumb} alt={m.alt} loading="lazy" />
                   </Link>
                 </li>

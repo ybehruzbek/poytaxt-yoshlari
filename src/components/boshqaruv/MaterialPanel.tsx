@@ -136,15 +136,18 @@ function Ichi({ id, tur, holat, asl, org, meniki, boshqasi, huquq, baho: b0, x, 
 export function BolimTugmasi({ ochiq }: { ochiq: boolean }) {
   const router = useRouter()
   const [x, setX] = useState<X | null>(null)
+  const [sorash, setSorash] = useState(false)
   const [pending, start] = useTransition()
   return (
     <section className="card mtp">
       <h2>{ochiq ? 'Bo‘lim yetakchilarga ochiq' : 'Bo‘lim hali yopiq'}</h2>
       <p>{ochiq ? 'Yetakchilar kabinetida “Materiallar” va “Reyting” bo‘limlari ko‘rinadi.' : 'Yetakchilar kabinetida “Materiallar” va “Reyting” bo‘limlari ko‘rinmaydi. Matbuot xizmati xodimlari va vakolatlari tayyor bo‘lgach, oching.'}</p>
-      <button type="button" className={`btn btn-sm ${ochiq ? 'btn-ghost' : 'btn-primary'}`} disabled={pending} onClick={() => start(async () => {
+      <button type="button" className={`btn btn-sm ${ochiq ? 'btn-ghost' : 'btn-primary'}`} disabled={pending} onClick={() => ochiq && !sorash ? setSorash(true) : start(async () => {
         setX(await safeCall(() => materialBolimi(!ochiq), XATO))
+        setSorash(false)
         router.refresh()
-      })}>{ochiq ? 'Bo‘limni yopish' : 'Bo‘limni ochish'}</button>
+      })}>{sorash ? 'Ha, hamma yetakchilar uchun yopilsin' : ochiq ? 'Bo‘limni yopish' : 'Bo‘limni ochish'}</button>
+      {sorash && <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSorash(false)}>Bekor qilish</button>}
       {x && <p className={x.ok ? 'mtp__ok' : 'err'} role="status">{x.message}</p>}
     </section>
   )

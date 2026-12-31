@@ -70,7 +70,7 @@
   border-radius: 99px;
   background: var(--yellow);
   color: var(--navy);
-  font: 700 12.5px/1.5 var(--f-body);
+  font: 700 13px/1.5 var(--f-body);
   text-align: center;
 }
 .yk-men {
@@ -1015,7 +1015,7 @@
     gap: 2px;
     padding: 6px 2px;
     border-radius: 13px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     text-decoration: none;
     list-style: none;
@@ -1035,7 +1035,7 @@
     left: calc(50% + 6px);
     min-width: 19px;
     padding: 0 5px;
-    font-size: 11.5px;
+    font-size: 13px;
   }
   .yk-past details > div {
     position: absolute;
@@ -1279,7 +1279,7 @@
 }
 .yk-ustun.is-kun div {
   min-width: 0;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .yk-ustun.is-kun i {
   min-height: 0;
@@ -1343,7 +1343,7 @@
     gap: 3px;
   }
   .yk-ustun.is-kun div {
-    font-size: 11px;
+    font-size: 13px;
   }
 }
 /* O‘zgarishlar tarixi */
@@ -1444,4 +1444,11 @@
 }
 .yk-past .abc-tan {
   margin-top: 8px;
+}
+
+/* kabinetda asosiy tugma bir xil: parol qo‘yishdagi ham */
+.yk .kb-t.is-ha {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--navy);
 }

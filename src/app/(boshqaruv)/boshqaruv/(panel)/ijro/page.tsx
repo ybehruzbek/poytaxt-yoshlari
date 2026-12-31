@@ -16,7 +16,7 @@ export default async function Ijro({ searchParams }: { searchParams: Promise<{ b
   const { l, sonlar, ottlar } = await ijroRoyxati(b)
   return (
     <>
-      <Top title="Murojaatlar ijrosi" crumbs={[{ t: 'Murojaatlar ijrosi' }]} />
+      <Top title="Murojaatlar ijrosi" crumbs={[{ t: 'Ish navbati' }, { t: 'Murojaatlar ijrosi' }]} />
       <div className="content yks">
         <nav className="yks__n" aria-label="Bo‘limlar">
           {(Object.keys(IJRO_BOLIM) as IjroBolimi[]).map((k) => (

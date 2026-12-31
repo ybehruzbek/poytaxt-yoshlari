@@ -27,7 +27,7 @@ export default async function Tadbir({ params }: { params: Promise<{ id: string 
   const davomat = !yopiq && davomatVaqti(t)
   return (
     <>
-      <Top title={t.title} sub={`${kuni(t.start)}, soat ${soati(t.start)}–${soati(t.end)}. ${t.place}. ${HOLATI[t.status]}, ${KIMGA[t.audience].toLowerCase()}`} crumbs={[{ t: 'Tadbirlar', href: '/boshqaruv/tadbirlar' }, { t: t.title }]}>
+      <Top keng title={t.title} sub={`${kuni(t.start)}, soat ${soati(t.start)}–${soati(t.end)}. ${t.place}. ${HOLATI[t.status]}, ${KIMGA[t.audience].toLowerCase()}`} crumbs={[{ t: 'Tadbirlar', href: '/boshqaruv/tadbirlar' }, { t: 'Tadbir' }]}>
         <Link className="btn btn-sm btn-primary" href={`/boshqaruv/tadbirlar/${t.id}/ekran`}>Zal uchun QR ekran</Link>
       </Top>
       <div className="content tb">

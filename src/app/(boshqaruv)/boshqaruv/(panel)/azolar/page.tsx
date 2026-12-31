@@ -10,7 +10,7 @@ import { requireUser } from '@/lib/boshqaruv/auth'
 import { azolar, type AzoSorov, bandTanlovi, bosqichTanlovi, holatTanlovi, jinsTanlovi } from '@/lib/boshqaruv/azolar'
 import { HOLAT } from '@/lib/guvohnoma/daraja'
 
-export const metadata = { title: 'A’zolar bazasi' }
+export const metadata = { title: 'A’zolar' }
 
 const TEL = 'Telefon va Telegram'
 const KALIT = ['guruh', 'q', 'ott', 'bosqich', 'holat', 'jins', 'band', 'sahifa'] as const
@@ -35,7 +35,7 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
 
   return (
     <>
-      <Top title="A’zolar bazasi" crumbs={[{ t: 'A’zolar bazasi' }]}>
+      <Top title="A’zolar" crumbs={[{ t: 'Odamlar va tashkilotlar' }, { t: 'A’zolar' }]}>
         {user.role === 'admin' && r.topildi > 0 && (
           <a className="btn btn-primary" href={href({ sahifa: undefined }, '/api/azolar')} download aria-label="Excel’ga yuklash">
             <Icon name="arrowdown" size={18} />

@@ -37,7 +37,7 @@ export const MENU: MenuGroup[] = [
         ],
       },
       { t: 'Murojaatlar', href: '/boshqaruv/suhbatlar', icon: 'chat', count: 'appeals' },
-      { t: 'Yetakchilar ijrosi', href: '/boshqaruv/ijro', icon: 'check', count: 'ijro' },
+      { t: 'Murojaatlar ijrosi', href: '/boshqaruv/ijro', icon: 'check', count: 'ijro' },
     ],
   },
   {

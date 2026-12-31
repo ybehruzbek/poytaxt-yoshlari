@@ -10,7 +10,7 @@ import { requireUser } from '@/lib/boshqaruv/auth'
 import { lavozimTanlovi, rahbarHolati, rahbarlar, type RahbarSorov } from '@/lib/boshqaruv/rahbarlar'
 import { HOLAT } from '@/lib/guvohnoma/daraja'
 
-export const metadata = { title: 'Yetakchilar bazasi' }
+export const metadata = { title: 'Yetakchilar' }
 
 const KALIT = ['guruh', 'q', 'lavozim', 'ott', 'holat', 'sahifa'] as const
 const USTUN = ['Faoliyat turi', 'Oliy ta’lim tashkiloti', 'Telefon va Telegram', 'Raqami', 'Muddati']
@@ -41,7 +41,7 @@ export default async function Yetakchilar({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <Top title="Yetakchilar bazasi" crumbs={[{ t: 'Yetakchilar bazasi' }]}>
+      <Top title="Yetakchilar" crumbs={[{ t: 'Odamlar va tashkilotlar' }, { t: 'Yetakchilar' }]}>
         {user.role === 'admin' && !ottlar && r.topildi > 0 && (
           <a className="btn btn-primary" href={href({ sahifa: undefined }, '/api/rahbarlar')} download aria-label="Excel’ga yuklash">
             <Icon name="arrowdown" size={18} />

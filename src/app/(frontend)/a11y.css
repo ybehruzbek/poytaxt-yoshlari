@@ -333,7 +333,7 @@ html[data-a11y-read] main .rv {
   padding: 5px 9px;
   border-radius: 99px;
   background: var(--soft);
-  font: 700 11.5px/1 var(--f-head);
+  font: 700 12.5px/1 var(--f-head);
   font-style: normal;
   color: var(--navy);
 }

@@ -7,7 +7,7 @@ import { isId } from '@/lib/boshqaruv/guard'
 import { murojaatSuhbati, suhbatlar, suhbatSoni, suhbatSonlari } from '@/lib/boshqaruv/suhbat'
 import { botYoqilgan } from '@/lib/tgchat/api'
 
-export const metadata = { title: 'Murojaat va suhbatlar' }
+export const metadata = { title: 'Murojaatlar' }
 
 /** Saytdan kelgan murojaatlar va bot orqali yozishmalar bitta navbatda. `?murojaat=17` — shu murojaat o‘z suhbati ichida ochiladi */
 export default async function SuhbatlarRoute({ searchParams }: { searchParams: Promise<{ id?: string; murojaat?: string }> }) {
@@ -29,7 +29,7 @@ export default async function SuhbatlarRoute({ searchParams }: { searchParams: P
   ])
   return (
     <>
-      <Top title="Murojaat va suhbatlar" crumbs={[{ t: 'Ish navbati' }, { t: 'Murojaat va suhbatlar' }]} />
+      <Top title="Murojaatlar" crumbs={[{ t: 'Ish navbati' }, { t: 'Murojaatlar' }]} />
       <Suhbatlar tur={tur} son={son} boshlangich={royxat} jami={jami} tanlangan={id} murojaat={mur} tayyor={tayyor.docs.map((d) => ({ id: d.id, text: d.text }))} ulangan={botYoqilgan()} isAdmin={user.role === 'admin'} />
     </>
   )
