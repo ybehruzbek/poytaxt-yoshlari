@@ -114,9 +114,9 @@ export async function tabrikTarqat(b: Bayram, guruh: Guruh): Promise<void> {
     let davom = true
     const ishchi = async () => {
       while (davom && i < l.length) {
-        const n = i++
-        if (n % 10 === 0 && !(await ruxsatBor(b, guruh))) davom = false // administrator to‘xtatdi yoki muddati o‘tdi
-        else if (!(await bittaga(b, l[n]))) davom = false
+        const o = l[i++]
+        // har bir odamdan oldin: administrator to‘xtatgan yoki muddati o‘tgan bo‘lsa, hech kimga bormaydi
+        if (!(await ruxsatBor(b, guruh)) || !(await bittaga(b, o))) davom = false
       }
     }
     await Promise.all(Array.from({ length: BIR_VAQTDA }, ishchi))
