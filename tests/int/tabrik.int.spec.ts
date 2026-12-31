@@ -138,6 +138,18 @@ it('har kimga o‘z guruhi bo‘yicha bir marta boradi, uzilsa davom etadi', asy
   const r = await y.tabrikRoyxati(b, { holat: 'yetdi', q: 'SINOV-A-9' })
   expect(r.l.map((x) => [x.chat, x.guruh, x.holat])).toEqual([[BOSH + 9, 'azolar', 'yetdi']])
 
+  // panelda qo‘shilgan bayram: tasdiqdan keyin matni yoki ism joyi o‘zgarsa, tasdiq kuchini yo‘qotadi
+  const p = { ...b, v: 'b999999', id: 999999, fon: { yetakchilar: 'yoq.webp' } }
+  await y.tabrikBoshla(p, 'yetakchilar', { vaqt: new Date(Date.now() - 1000) })
+  const ketadi = async (x: typeof p) => (await y.tabrikHolati(x)).find((h) => h.v === 'yetakchilar')!.ketmoqda
+  expect(await ketadi(p)).toBe(true)
+  for (const x of [{ ...p, izoh: 'Boshqa matn' }, { ...p, fon: { yetakchilar: 'boshqa.webp' } }, { ...p, joy: { ...p.joy, yetakchilar: { ...p.joy.yetakchilar, y: 100 } } }]) {
+    expect(await ketadi(x)).toBe(false)
+    await y.tabrikTarqat(x, 'yetakchilar')
+    expect(biznikilar()).toHaveLength(5)
+    expect(await y.boshlangan(x)).toBe(false) // hech kimga urinilmagan ham
+  }
+
   // to‘xtatilgan guruhga bormaydi
   await tabrikBoshla('koordinatorlar')
   await tabrikToxtat('koordinatorlar')

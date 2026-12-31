@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { createHash } from 'node:crypto'
+
 import { sql } from '@payloadcms/db-postgres'
 
 import { bugunSana } from '@/lib/guvohnoma/muddat'
@@ -25,6 +27,13 @@ import { murojaatIsmi, tabrikRasmi } from './rasm'
  */
 const kalit = (b: Bayram, tur: 'bosh' | 'olgan' | 'yetdi' | 'xato', kim: string | number = '') => `tabrik:${b.v}:${tur}:${kim}`
 const BIR_VAQTDA = 3
+/**
+ * Mazmun izi: matn, rasm va ism joyi. Tasdiqda shu iz yoziladi (`chat` ustuni) va har bir odamdan oldin solishtiriladi: tasdiqdan keyin
+ * mazmun o‘zgargan bo‘lsa yoki yuborayotgan jarayon eski nusxani ushlab turgan bo‘lsa, tabrik ketmaydi.
+ */
+const mazmunIzi = (b: Bayram, g: Guruh) => createHash('sha256').update(JSON.stringify([b.t, b.izoh, b.kursiv, b.fon?.[g] ?? '', Object.entries(b.joy[g]).sort()])).digest('hex').slice(0, 32)
+/** Kod bilan qo‘shilgan bayram paneldan o‘zgarmaydi: uning izsiz (eski) tasdig‘i ham amal qiladi */
+const IZI = (b: Bayram, g: Guruh) => (b.id ? sql`"chat" = ${mazmunIzi(b, g)}` : sql`true`)
 
 type Oluvchi = { id: number; chatId: string; guruh: Guruh; ism: string }
 
@@ -49,7 +58,7 @@ const ochir = async (key: string) => void (await (await drizzle()).execute(sql`D
 const ruxsatBor = async (b: Bayram, guruh: Guruh) =>
   tayyormi(b, guruh) &&
   ochiqmi(b, bugunSana()) &&
-  (await (await drizzle()).execute(sql`SELECT 1 FROM "tg_notices" WHERE "key" = ${kalit(b, 'bosh', guruh)} AND "created_at" <= now()`)).rows.length > 0
+  (await (await drizzle()).execute(sql`SELECT 1 FROM "tg_notices" WHERE "key" = ${kalit(b, 'bosh', guruh)} AND "created_at" <= now() AND ${IZI(b, guruh)}`)).rows.length > 0
 
 /** Har bir oluvchi va uning holati. Urinilganiga 5 daqiqa bo‘lib, hali yetmagan bo‘lsa — “yetmadi” */
 const HOLATLI = (b: Bayram) => sql`(SELECT r.*, y."created_at" AS vaqt, x."matn" AS sabab,
@@ -63,12 +72,12 @@ export async function tabrikHolati(b: Bayram): Promise<GuruhHolati[]> {
   const d = await drizzle()
   const [r, k] = await Promise.all([
     d.execute(sql`SELECT h.guruh, h.holat, count(*)::int n FROM ${HOLATLI(b)} h GROUP BY 1, 2`),
-    d.execute(sql`SELECT "key", "created_at", "matn" FROM "tg_notices" WHERE "key" LIKE ${`${kalit(b, 'bosh')}%`}`),
+    d.execute(sql`SELECT "key", "created_at", "matn", "chat" FROM "tg_notices" WHERE "key" LIKE ${`${kalit(b, 'bosh')}%`}`),
   ])
   const hozir = Date.now()
   return GURUHLAR.map(({ v }) => {
     const n = (h: Holat) => Number(r.rows.find((x) => x.guruh === v && x.holat === h)?.n ?? 0)
-    const bosh = k.rows.find((x) => x.key === kalit(b, 'bosh', v))
+    const bosh = k.rows.find((x) => x.key === kalit(b, 'bosh', v) && (!b.id || x.chat === mazmunIzi(b, v)))
     const vaqt = bosh ? new Date(bosh.created_at as string) : null
     const reja = vaqt && vaqt.getTime() > hozir ? vaqt.toISOString() : null
     return {
@@ -107,7 +116,10 @@ export async function tabrikRoyxati(b: Bayram, f: { guruh?: Guruh; holat?: Holat
 
 /** Yuborishga ruxsat berilgan yoki reja qo‘yilganmi. Shu paytda matn, kun va rasm o‘zgarmaydi: tasdiqlangan narsaning o‘zi boradi */
 export async function tasdiqlangan(b: Bayram, guruh?: Guruh): Promise<boolean> {
-  return (await (await drizzle()).execute(sql`SELECT 1 FROM "tg_notices" WHERE ${guruh ? sql`"key" = ${kalit(b, 'bosh', guruh)}` : sql`"key" LIKE ${`${kalit(b, 'bosh')}%`}`} LIMIT 1`)).rows.length > 0
+  const d = await drizzle()
+  for (const g of guruh ? [guruh] : GURUHLAR.map((x) => x.v))
+    if (ishda.has(`${b.v}:${g}`) || (await d.execute(sql`SELECT 1 FROM "tg_notices" WHERE "key" = ${kalit(b, 'bosh', g)} AND ${IZI(b, g)}`)).rows.length) return true
+  return false
 }
 
 /** Shu guruh rasmi bilan biror odamga urinilganmi: boshlangan guruhning rasmi va ism joyi o‘zgartirilmaydi */
@@ -203,8 +215,8 @@ export async function tabrikTarqat(b: Bayram, guruh: Guruh): Promise<void> {
 /** Ruxsat berish: hozir yoki belgilangan vaqtda. `kim` — tasdiqlagan administrator */
 export async function tabrikBoshla(b: Bayram, guruh: Guruh, o: { kim?: string; vaqt?: Date } = {}): Promise<void> {
   const v = (o.vaqt ?? new Date()).toISOString()
-  await (await drizzle()).execute(sql`INSERT INTO "tg_notices" ("key", "matn", "updated_at", "created_at") VALUES (${kalit(b, 'bosh', guruh)}, ${o.kim ?? null}, now(), ${v}::timestamptz)
-    ON CONFLICT ("key") DO UPDATE SET "matn" = EXCLUDED."matn", "created_at" = EXCLUDED."created_at", "updated_at" = now()`)
+  await (await drizzle()).execute(sql`INSERT INTO "tg_notices" ("key", "matn", "chat", "updated_at", "created_at") VALUES (${kalit(b, 'bosh', guruh)}, ${o.kim ?? null}, ${mazmunIzi(b, guruh)}, now(), ${v}::timestamptz)
+    ON CONFLICT ("key") DO UPDATE SET "matn" = EXCLUDED."matn", "chat" = EXCLUDED."chat", "created_at" = EXCLUDED."created_at", "updated_at" = now()`)
 }
 /** Yetmaganlar navbatga qaytariladi (botni bloklaganlar emas). Nechta odam qaytgani */
 export async function tabrikQayta(b: Bayram, guruh: Guruh): Promise<number> {

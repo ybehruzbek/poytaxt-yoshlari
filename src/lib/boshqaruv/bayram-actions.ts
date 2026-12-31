@@ -93,6 +93,8 @@ export async function fonYukla(fd: FormData): Promise<R> {
       return sharp(kelgan).rotate().resize(1080, 1920, { fit: 'fill' }).flatten({ background: '#ffffff' }).webp({ quality: 92 }).toBuffer()
     }, 'surat')
     if (typeof r === 'string') return xato(r)
+    // rasm ishlanayotganda yuborish tasdiqlangan bo‘lishi mumkin
+    if ((await boshlangan(b, guruh)) || (await tasdiqlangan(b, guruh))) return xato(TASDIQLANGAN)
     const p = await getPayloadClient()
     const eski = (await p.findByID({ collection: 'bayramlar', id: b.id, depth: 0, overrideAccess: true }))[guruh]
     const yangi = await p.create({ collection: 'bayram-fonlari', data: {}, file: { data: r, mimetype: 'image/webp', name: `bayram-${b.id}-${guruh}-${Date.now()}.webp`, size: r.length }, overrideAccess: true })
