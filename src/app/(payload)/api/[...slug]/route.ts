@@ -10,11 +10,11 @@ import {
   REST_PUT,
 } from '@payloadcms/next/routes'
 
-import { ochiqOqish, ochiqYozish } from '@/lib/rest-himoya'
+import { ochiqOqish, ochiqYozish, ochirish } from '@/lib/rest-himoya'
 
 export const GET = ochiqOqish(REST_GET(config) as never)
 export const POST = ochiqYozish(REST_POST(config) as never)
-export const DELETE = REST_DELETE(config)
+export const DELETE = ochirish(REST_DELETE(config) as never)
 export const PATCH = ochiqYozish(REST_PATCH(config) as never)
 export const PUT = ochiqYozish(REST_PUT(config) as never)
 export const OPTIONS = REST_OPTIONS(config)

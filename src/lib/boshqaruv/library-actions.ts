@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
 import { usageOf } from './library'
-import { ruxsatYoq } from './ruxsat'
+import { parolsiz, ruxsatYoq } from './ruxsat'
 
 type R = { ok: boolean; message: string }
 const kindOf = (k: string) => (k === 'files' ? 'files' : k === 'media' ? 'media' : null)
@@ -35,6 +35,8 @@ export async function deleteLibItem(kind: string, id: number): Promise<R> {
   const user = await getUser()
   const k = kindOf(kind)
   if (!user || !k || user.role !== 'admin') return { ok: false, message: await ruxsatYoq('O‘chirish faqat administratorga ruxsat etilgan.') }
+  const rad = await parolsiz()
+  if (rad) return { ok: false, message: rad }
   const used = await usageOf(k, id)
   if (used.length) return { ok: false, message: `O‘chirib bo‘lmaydi: ${used.length} joyda ishlatilgan.` }
   const payload = await getPayloadClient()

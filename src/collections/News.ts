@@ -3,7 +3,10 @@ import { APIError, type CollectionBeforeChangeHook, type CollectionConfig, slugF
 import { isEditor, kontentYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
 
+import type { User } from '@/payload-types'
+
 import { imloMatn, imloRichText } from '../lib/imlo-hook'
+import { elonHuquqi, TASHKILOTNIKI } from '../lib/material/vakolat'
 import { slugifyUz } from '../lib/slugify'
 
 export const NEWS_CATEGORIES = [
@@ -28,6 +31,18 @@ const havolalarTekshir: CollectionBeforeChangeHook = ({ data }) => {
   return data
 }
 
+/**
+ * Tashkilot materialidan chiqqan yangilikni saytga chiqarish, saytdagisini o‘zgartirish va olish — vakolatli xodimga. Qoida shu yerda:
+ * panel ham, REST ham, versiyani tiklash ham shundan o‘tadi. Server kodi (tasdiqlangan material) foydalanuvchisiz yozadi.
+ * `qoralama` belgisini faqat panel qo‘yadi: qoralama saqlanganda saytdagi nusxa o‘zgarmaydi.
+ */
+const tashkilotVakolati: CollectionBeforeChangeHook = ({ data, originalDoc, req, context }) => {
+  if (!req.user || context?.qoralama === true || !originalDoc?.org || elonHuquqi(req.user as User)) return data
+  // holatiga qaralmaydi: saytda turgan yangilikning oxirgi versiyasi qoralama bo‘lishi ham mumkin
+  throw new APIError(TASHKILOTNIKI, 403, null, true)
+}
+const faqatServer = { create: () => false, update: () => false }
+
 /** Yangiliklar. Saytda faqat "e'lon qilingan" (published) yangiliklar ko'rinadi. */
 export const News: CollectionConfig = {
   slug: 'news',
@@ -41,7 +56,7 @@ export const News: CollectionConfig = {
   defaultSort: '-publishedAt',
   versions: { drafts: true },
   hooks: {
-    beforeChange: [havolalarTekshir],
+    beforeChange: [havolalarTekshir, tashkilotVakolati],
     // saytda turgan (yoki saytdan olingan) yangilik o‘zgarsa, sahifalar darhol yangilanadi; qoralama saqlanishi saytga ta’sir qilmaydi
     afterChange: [({ doc, previousDoc }) => ([doc._status, previousDoc?._status].includes('published') ? saytniYangila() : undefined)],
     afterDelete: [() => saytniYangila()],
@@ -158,8 +173,8 @@ export const News: CollectionConfig = {
       ],
     },
     // boshlang‘ich tashkilotdan kelgan material (lib/material): muallifi, tashkiloti va bosh sahifaga chiqishi
-    { name: 'org', label: 'Boshlang‘ich tashkilot', type: 'text', index: true, admin: { readOnly: true, description: 'Material tashkilotdan kelgan bo‘lsa, o‘zi to‘ldiriladi' } },
-    { name: 'orgAuthor', label: 'Muallif (tashkilotdan)', type: 'text', admin: { readOnly: true } },
+    { name: 'org', label: 'Boshlang‘ich tashkilot', type: 'text', index: true, access: faqatServer, admin: { readOnly: true, description: 'Material tashkilotdan kelgan bo‘lsa, o‘zi to‘ldiriladi' } },
+    { name: 'orgAuthor', label: 'Muallif (tashkilotdan)', type: 'text', access: faqatServer, admin: { readOnly: true } },
     { name: 'onHome', label: 'Bosh sahifada ham ko‘rsatish', type: 'checkbox', defaultValue: false, admin: { condition: (d) => !!d?.org } },
     {
       name: 'tgId',

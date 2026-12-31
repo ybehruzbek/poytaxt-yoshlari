@@ -142,8 +142,7 @@ export async function rasmTayyorla(f: File): Promise<Buffer | null> {
 
 /* ---------- Matbuot xizmati ---------- */
 
-/** E’lon qilish va rad etish vakolati: administrator, matbuot xizmati rahbari yoki muddati tugamagan o‘rinbosar */
-export const elonHuquqi = (u: Pick<User, 'role' | 'elonVakolat' | 'elonMuddat'> | null | undefined) => u?.role === 'admin' || (u?.role === 'muharrir' && !!u.elonVakolat && (!u.elonMuddat || new Date(u.elonMuddat).getTime() > Date.now()))
+export { elonHuquqi } from './vakolat'
 
 /** Muharrir materialni o‘ziga oladi. Boshqasi 30 daqiqa ichida ishlagan bo‘lsa — uning ismi qaytadi */
 export async function band(id: number, user: Pick<User, 'id'>): Promise<{ ok: boolean; kim?: string }> {

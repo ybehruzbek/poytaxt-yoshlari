@@ -3,16 +3,26 @@ import 'server-only'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { BOT_SESSIYA } from '@/collections/Users'
+
 import { clientIp, rateLimited } from './rate-limit'
 
 type Ctx = { params: Promise<{ slug?: string[] }> }
 type H = (req: Request, ctx: Ctx) => Promise<Response>
 
 /** Token borligi yetmaydi, haqiqiyligi tekshiriladi: soxta cookie bilan cheklovdan o‘tib bo‘lmaydi */
-const kirgan = async (req: Request) => {
-  if (!/(?:^|;\s*)payload-token=/.test(req.headers.get('cookie') ?? '') && !req.headers.has('authorization')) return false
-  return Boolean((await (await getPayload({ config })).auth({ headers: req.headers })).user)
+const kim = async (req: Request): Promise<{ _sid?: string } | null> => {
+  if (!/(?:^|;\s*)payload-token=/.test(req.headers.get('cookie') ?? '') && !req.headers.has('authorization')) return null
+  return (await (await getPayload({ config })).auth({ headers: req.headers })).user as { _sid?: string } | null
 }
+const kirgan = async (req: Request) => !!(await kim(req))
+/**
+ * Bot ichida (parolsiz) ochilgan sessiya: panel amallaridagi `parolsiz()` qoidasi REST orqali ham amal qiladi, ya’ni o‘chirish va
+ * shaxsiy ma’lumotli ro‘yxatni ko‘chirish yopiq. Alohida faylni ochish mumkin.
+ */
+const parolsizKirgan = async (req: Request) => !!(await kim(req))?._sid?.startsWith(BOT_SESSIYA)
+const SHAXSIY = /^(memberships|officers|volunteers|appeals|achievements|level-requests|leader-|anketa|users|xodim-jurnali|tg-|membership-photos|appeal-files|meet)/i
+const PAROL = 'Bu amal uchun panelga brauzerda parol bilan kiring.'
 /** POST orqali yuborilgan o‘qish so‘rovi (Payload shunday ruxsat beradi): kirmagan odamga kerak emas */
 const yashirinOqish = (req: Request) => req.headers.has('x-payload-http-method-override') || req.headers.has('x-http-method-override')
 const rad = (status: number, message: string) => Response.json({ errors: [{ message }] }, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -27,9 +37,11 @@ const kirishCheklangan = (req: Request) => {
 export const ochiqOqish =
   (f: H): H =>
   async (req, ctx) => {
-    if (await kirgan(req)) return f(req, ctx)
     const u = new URL(req.url)
     if (u.pathname.includes('/file/')) return f(req, ctx)
+    const yol = ((await ctx.params).slug ?? []).filter(Boolean).join('/')
+    if (SHAXSIY.test(yol) && yol !== 'users/me' && (await parolsizKirgan(req))) return rad(403, PAROL)
+    if (await kirgan(req)) return f(req, ctx)
     const chek = (k: string, max: number) => {
       const n = Number(u.searchParams.get(k))
       if (u.searchParams.has(k) && !(n > 0 && n <= max) && !(k === 'depth' && n === 0)) u.searchParams.set(k, String(max))
@@ -46,7 +58,14 @@ export const ochiqYozish =
   async (req, ctx) => {
     const yol = ((await ctx.params).slug ?? []).filter(Boolean).join('/')
     if (/^users\/(login|forgot-password|reset-password|unlock)$/i.test(yol) && kirishCheklangan(req)) return rad(429, 'Urinishlar ko‘p. Birozdan keyin qayta urinib ko‘ring.')
+    if (yashirinOqish(req) && (await parolsizKirgan(req))) return rad(403, PAROL)
     const katta = !(Number(req.headers.get('content-length') ?? Infinity) <= 100_000)
     if ((katta || yashirinOqish(req)) && !(await kirgan(req))) return rad(401, 'Avval tizimga kiring.')
     return f(req, ctx)
   }
+
+/** O‘chirish faqat parol bilan kirilganda; kimga ruxsat borligini to‘plamning o‘zi tekshiradi */
+export const ochirish =
+  (f: H): H =>
+  async (req, ctx) =>
+    (await parolsizKirgan(req)) ? rad(403, PAROL) : f(req, ctx)

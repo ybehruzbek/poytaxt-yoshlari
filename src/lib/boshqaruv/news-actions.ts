@@ -5,7 +5,7 @@ import { sendNewsToChannel, tgPostEnabled, updateChannelPost } from '@/lib/tg/po
 import { type Payload, ValidationError } from 'payload'
 
 import { logError } from '@/lib/log-error'
-import { elonHuquqi } from '@/lib/material/oqim'
+import { elonHuquqi, TASHKILOTNIKI } from '@/lib/material/vakolat'
 import type { News, User } from '@/payload-types'
 
 import { getPayloadClient, getUser } from './auth'
@@ -125,7 +125,7 @@ export async function saveNews(id: number | null, input: NewsInput, mode: 'draft
       if (vaqt) return eskirgan(vaqt)
     }
     const doc = id
-      ? await payload.update({ collection: 'news', id, data, draft: mode === 'draft', locale: 'uz', user, overrideAccess: false })
+      ? await payload.update({ collection: 'news', id, data, draft: mode === 'draft', locale: 'uz', user, overrideAccess: false, context: { qoralama: mode === 'draft' } })
       : await payload.create({ collection: 'news', data: data as never, draft: mode === 'draft', locale: 'uz', user, overrideAccess: false })
     // e'lon qilinganda — kanalga (belgilangan, hali yuborilmagan va sanasi kelgan bo'lsa; kelajakdagisini taymer yuboradi)
     let tg: TgOutcome | undefined
@@ -144,7 +144,6 @@ export async function saveNews(id: number | null, input: NewsInput, mode: 'draft
 }
 
 /** Tashkilot materialidan chiqqan yangilikni e’lon qilish va saytdan olish — matbuot xizmati rahbarining vakolati (material-actions.ts dagi bilan bir xil) */
-const TASHKILOTNIKI = 'Bu yangilik boshlang‘ich tashkilot materialidan olingan. Uni e’lon qilish va saytdan olish matbuot xizmati rahbariga ruxsat etilgan.'
 async function tashkilotniki(payload: Awaited<ReturnType<typeof getPayloadClient>>, user: User, ids: number[]): Promise<boolean> {
   if (elonHuquqi(user)) return false
   return (await payload.count({ collection: 'news', where: { and: [{ id: { in: ids } }, { org: { exists: true } }] }, overrideAccess: true })).totalDocs > 0
