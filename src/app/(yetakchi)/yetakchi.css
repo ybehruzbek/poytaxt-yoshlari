@@ -1,6 +1,6 @@
 /* Yoshlar yetakchisi kabineti: kompyuterda chap menyu, telefonda (va Telegram ichida) pastki qator */
 .yk {
-  background: #faf6f2;
+  background: #eef2fb;
   color: var(--navy);
   font-size: 15.5px;
   line-height: 1.5;
@@ -8,7 +8,7 @@
 }
 .yk :is(h1, h2, h3, h4) {
   font-family: var(--f-head);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.25;
 }
 .yk a {
@@ -70,7 +70,7 @@
   border-radius: 99px;
   background: var(--yellow);
   color: var(--navy);
-  font: 700 13px/1.5 var(--f-body);
+  font: 600 13px/1.5 var(--f-body);
   text-align: center;
 }
 .yk-men {
@@ -101,8 +101,8 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: #f3ece6;
-  font-weight: 700;
+  background: #e6ecf9;
+  font-weight: 600;
   font-size: 14px;
   overflow: hidden;
 }
@@ -164,7 +164,7 @@
   border-radius: 99px;
   background: var(--yellow);
   color: var(--navy);
-  font: 700 15px/1.2 var(--f-body);
+  font: 600 15px/1.2 var(--f-body);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -177,7 +177,7 @@
   cursor: default;
 }
 .yk-t.is-oq {
-  border-color: #cbbab1;
+  border-color: #b9c6e6;
   background: #fff;
 }
 .yk-t.is-kich {
@@ -200,7 +200,7 @@
   min-height: 40px;
   background: none;
   color: var(--navy);
-  font: 700 15px var(--f-body);
+  font: 600 15px var(--f-body);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -208,7 +208,7 @@
   display: inline-block;
   padding: 3px 11px;
   border-radius: 99px;
-  background: #f3ece6;
+  background: #e6ecf9;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -218,7 +218,7 @@
   color: #17603a;
 }
 .yk-n.sariq {
-  background: #fff0c4;
+  background: #d5f1ee;
 }
 .yk-n.qizil {
   background: #fde3d6;
@@ -267,7 +267,7 @@
 }
 .yk-son b {
   display: block;
-  font: 800 30px/1.15 var(--f-head);
+  font: 600 30px/1.15 var(--f-head);
 }
 .yk-son span {
   color: var(--muted);
@@ -291,7 +291,7 @@
   align-items: center;
   gap: 12px;
   padding: 11px 0;
-  border-top: 1px solid #f3ece6;
+  border-top: 1px solid #e6ecf9;
 }
 .yk-l li:first-child {
   border-top: 0;
@@ -328,7 +328,7 @@
   min-height: 3px;
   margin: 4px 0 6px;
   border-radius: 9px 9px 0 0;
-  background: #ead9cd;
+  background: #cfe0f5;
 }
 .yk-ustun div:last-child i {
   background: var(--yellow);
@@ -358,7 +358,7 @@
 }
 .yk-qismlar a {
   padding: 10px 16px;
-  border: 1.5px solid #cbbab1;
+  border: 1.5px solid #b9c6e6;
   border-radius: 99px;
   background: #fff;
   color: var(--navy);
@@ -385,7 +385,7 @@
   width: 100%;
   min-height: 46px;
   padding: 10px 14px;
-  border: 1px solid #d9ccc3;
+  border: 1px solid #cdd7ef;
   border-radius: 13px;
   background: #fff;
   color: var(--navy);
@@ -414,7 +414,7 @@
 }
 .yk-jadval td {
   padding: 9px 10px;
-  border-top: 1px solid #f3ece6;
+  border-top: 1px solid #e6ecf9;
 }
 .yk-jadval td:first-child {
   display: flex;
@@ -465,7 +465,7 @@
   background: var(--soft);
 }
 .yk-royxat a[aria-current] {
-  background: #fff0c4;
+  background: #d5f1ee;
 }
 .yk-royxat a > span:nth-child(2) {
   flex: 1;
@@ -529,7 +529,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #f3ece6;
+  background: #e6ecf9;
   font-size: 19px;
   text-decoration: none;
 }
@@ -544,7 +544,7 @@
 }
 .yk-samal:has(+ .yk-yozuv) {
   padding-bottom: 12px;
-  border-bottom: 1px solid #f3ece6;
+  border-bottom: 1px solid #e6ecf9;
 }
 .yk-uzat {
   display: grid;
@@ -582,7 +582,7 @@
   max-width: min(78%, 560px);
   padding: 10px 14px;
   border-radius: 17px 17px 17px 5px;
-  background: #f3ece6;
+  background: #e6ecf9;
 }
 .yk-x.is-yetakchi > div {
   justify-self: end;
@@ -642,7 +642,7 @@
 .yk-chip a {
   flex: none;
   padding: 8px 16px;
-  border: 1px solid #d9ccc3;
+  border: 1px solid #cdd7ef;
   border-radius: 99px;
   background: #fff;
   font-weight: 600;
@@ -791,7 +791,7 @@
   font-size: 17px;
 }
 .yk-koord small {
-  font-weight: 700;
+  font-weight: 600;
 }
 .yk-koord p {
   color: var(--muted);
@@ -952,11 +952,11 @@
   min-height: 42px;
   margin-top: 12px;
   padding: 0 20px;
-  border: 1.5px solid #cbbab1;
+  border: 1.5px solid #b9c6e6;
   border-radius: 99px;
   background: #fff;
   color: var(--navy);
-  font: 700 15px var(--f-body);
+  font: 600 15px var(--f-body);
   cursor: pointer;
 }
 .yk .kb-parol {
@@ -1047,7 +1047,7 @@
     border: 1px solid var(--line);
     border-radius: 18px;
     background: #fff;
-    box-shadow: 0 14px 40px rgb(83 40 34 / 0.18);
+    box-shadow: 0 14px 40px rgb(20 36 92 / 0.18);
   }
   .yk-2,
   .yk-2.is-tahrir {
@@ -1125,7 +1125,7 @@
     gap: 4px 10px;
     align-items: center;
     padding: 12px 0;
-    border-top: 1px solid #f3ece6;
+    border-top: 1px solid #e6ecf9;
   }
   .yk-jadval tr:first-child {
     border-top: 0;
@@ -1199,8 +1199,8 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #f3ece6;
-  font: 700 14px/1 var(--f-head);
+  background: #e6ecf9;
+  font: 600 14px/1 var(--f-head);
   font-style: normal;
 }
 .yk-qadam .is-bor i {
@@ -1271,7 +1271,7 @@
 }
 /* Statistika: kunlik o‘sish va kengash tarkibi */
 .yk-osish b {
-  font: 800 22px/1.2 var(--f-head);
+  font: 600 22px/1.2 var(--f-head);
 }
 .yk-ustun.is-kun {
   gap: 6px;
@@ -1321,7 +1321,7 @@
 }
 .yk-tarkib dd {
   margin: 0;
-  font: 800 26px/1.2 var(--f-head);
+  font: 600 26px/1.2 var(--f-head);
 }
 .yk-2.is-teng {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1385,7 +1385,7 @@
   gap: 6px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #fdf6e3;
+  background: #e9effb;
 }
 .kb-takror p {
   margin: 0;
@@ -1422,7 +1422,7 @@
   flex: 1 1 260px;
   min-width: 0;
   padding: 9px 12px;
-  border: 1.5px solid #cbbab1;
+  border: 1.5px solid #b9c6e6;
   border-radius: 12px;
   font: inherit;
 }

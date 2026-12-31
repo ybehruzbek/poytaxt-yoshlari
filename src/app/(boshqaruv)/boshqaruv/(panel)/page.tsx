@@ -3,14 +3,19 @@ import type { Payload, Where } from 'payload'
 
 import { HisobotBlok } from '@/components/boshqaruv/Hisobot'
 import { Icon } from '@/components/boshqaruv/Icon'
+import { OsishChizigi, Papka } from '@/components/boshqaruv/Papka'
 import { Top } from '@/components/boshqaruv/Shell'
 import { NEWS_CATEGORIES } from '@/collections/News'
 import type { Media } from '@/payload-types'
 import { getPayloadClient, requireUser } from '@/lib/boshqaruv/auth'
 import { hisobot } from '@/lib/hisobot'
 import { logError } from '@/lib/log-error'
+import { kuni } from '@/lib/tadbir/xabar'
 import { bugungiIshlar } from '@/lib/boshqaruv/bugun'
-import { bugunSarlavha, kunOldin, oyChegaralari, oyNomi, qisqaVaqt, sanaVaqt } from '@/lib/boshqaruv/vaqt'
+import { navbatXavfsiz } from '@/lib/boshqaruv/navbat'
+import { tadbirlar } from '@/lib/boshqaruv/tadbir'
+import { son } from '@/lib/hisobot-turi'
+import { bugunSarlavha, kunOldin, kutgani, soatDaqiqa, oyChegaralari, oyNomi, qisqaVaqt, sanaVaqt } from '@/lib/boshqaruv/vaqt'
 
 export const metadata = { title: { absolute: 'Boshqaruv paneli' } }
 
@@ -19,6 +24,7 @@ const thumb = (img: unknown) => {
   const m = img as Media | null | undefined
   return m && typeof m === 'object' ? (m.sizes?.thumb?.url ?? m.url ?? null) : null
 }
+const harfi = (s: string) => ([...s.replace(/^[^\p{L}\d]+/u, '')][0] ?? '?').toLocaleUpperCase('uz')
 const safeCount = (p: Promise<{ totalDocs: number }>) => p.then((r) => r.totalDocs).catch(() => 0)
 
 async function content(payload: Payload) {
@@ -49,27 +55,23 @@ export default async function Dashboard() {
   const isContent = user.role === 'admin' || user.role === 'muharrir'
   // hisobot faqat a’zolar bilan ishlaydigan xodimlarga; u ochilmasa ham bugungi ishlar ko‘rinadi
   const hisobotli = user.role === 'admin' || user.role === 'operator'
-  const [ishlar, ct, h] = await Promise.all([
+  const [ishlar, navbat, yaqin, ct, h] = await Promise.all([
     bugungiIshlar(user.role),
+    navbatXavfsiz(user.role),
+    hisobotli ? tadbirlar().then((l) => l.filter((x) => x.start > new Date().toISOString() && x.status !== 'bekor').reverse().slice(0, 2)).catch(() => []) : [],
     isContent ? content(payload) : null,
     hisobotli ? hisobot(14).catch((e) => (logError('hisobot', e), null)) : null,
   ])
 
-  const first = user.name.split(/\s+/)[0]
   const jami = ishlar.reduce((n, x) => n + x.n, 0)
   const hozir = new Date().toISOString()
+  // eng muhim to‘rttasi papka bo‘lib turadi, qolgani bitta qatorda
+  const [asosiy, boshqa] = [ishlar.slice(0, 4), ishlar.slice(4)]
   const diff = ct ? ct.thisMonth - ct.lastMonth : 0
 
   return (
     <>
-      <Top
-        title={
-          <>
-            Xush kelibsiz, <span>{first}</span>
-          </>
-        }
-        sub={`${bugunSarlavha()}, ${jami > 0 ? `kutayotgan ishlar: ${jami}` : 'kutayotgan ish yo‘q'}`}
-      >
+      <Top title="Bugungi ishlar" sub={`${bugunSarlavha()}. ${jami > 0 ? `${jami} ta ish kutmoqda` : 'Kutayotgan ish yo‘q'}`}>
         <a className="btn btn-ghost" href="/uz" target="_blank" rel="noopener noreferrer">
           <Icon name="ext" size={18} />
           Saytni ochish
@@ -83,32 +85,102 @@ export default async function Dashboard() {
       </Top>
 
       <div className="content">
+        {asosiy.length > 0 && (
+          <div className="papkalar">
+            {asosiy.map((x, i) => (
+              <Papka key={x.kalit} href={x.href} n={x.n} t={x.q} izoh={x.izoh} asosiy={i === 0} yuzlar={navbat.filter((y) => y.kalit === x.kalit).map((y) => ({ id: y.id, surat: y.surat, harf: harfi(y.kim) }))} />
+            ))}
+          </div>
+        )}
+        {boshqa.length > 0 && (
+          <ul className="boshqa" aria-label="Boshqa ishlar">
+            {boshqa.map((x) => (
+              <li key={x.kalit}>
+                <Link href={x.href} title={x.izoh || undefined} prefetch={false}>
+                  {x.q}
+                  <b>{x.n}</b>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className={h ? 'ustun' : undefined}>
+          <section className="nvb" aria-labelledby="nvb-t">
+            <h2 id="nvb-t">Navbat</h2>
+            {navbat.length === 0 ? (
+              <div className="empty-state">
+                <Icon name="check" size={32} />
+                <b>Kutayotgan ish yo‘q</b>
+              </div>
+            ) : (
+              <ul>
+                {navbat.map((x) => {
+                  const kech = kunOldin(x.vaqt) >= 3
+                  return (
+                    <li key={x.id}>
+                      <Link href={x.href} prefetch={false}>
+                        {x.surat ? <img src={x.surat} alt="" width={46} height={46} loading="lazy" /> : <span className="ava" aria-hidden="true">{harfi(x.kim)}</span>}
+                        <span className="nvb__k">
+                          <b>{x.kim}</b>
+                          <small>{x.joy}</small>
+                        </span>
+                        <span className="nvb__m">
+                          {x.mazmun}
+                          <small>{x.tur}</small>
+                        </span>
+                        <time dateTime={x.vaqt} className={kech ? 'is-kech' : undefined}>
+                          {kutgani(x.vaqt)}
+                        </time>
+                        <span className="btn btn-sm btn-ghost">{x.amal}</span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
+          {h && (
+            <aside className="yon" aria-label="Umumiy holat">
+              <Link className="yon__k" href="/boshqaruv/azolar?holat=haqiqiy" prefetch={false}>
+                <h2>A’zolar</h2>
+                <b className="yon__n">{son(h.jami.azo)}</b>
+                <small>{`bugun ${son(h.jami.bugun)}, oxirgi ${h.davr} kunda ${son(h.azoKun.reduce((a, x) => a + x.n, 0))} nafar`}</small>
+                <OsishChizigi l={h.azoKun.map((x) => x.n)} />
+              </Link>
+              <Link className="yon__k" href="/boshqaruv/tashkilotlar?tur=yetakchisiz" prefetch={false}>
+                <h2>Yetakchisi bor OTTlar</h2>
+                <span className="yon__q">
+                  <b className="yon__n">{son(h.jami.yetakchi)}</b>
+                  <small>{`${son(h.jami.ott)} tadan`}</small>
+                </span>
+                <span className="yon__u" aria-hidden="true">
+                  <i style={{ width: `${Math.round((h.jami.yetakchi / Math.max(1, h.jami.ott)) * 100)}%` }} />
+                </span>
+              </Link>
+              {yaqin.length > 0 && (
+                <section className="yon__k">
+                  <h2>Yaqin tadbirlar</h2>
+                  <ul className="yon__t">
+                    {yaqin.map((x) => (
+                      <li key={x.id}>
+                        <Link href={`/boshqaruv/tadbirlar/${x.id}`} prefetch={false}>
+                          <span className="ava">{Number(kuni(x.start).slice(0, 2))}</span>
+                          <span>
+                            <b>{x.title}</b>
+                            <small>{`${soatDaqiqa(x.start)}, ${x.boradi} kishi yozilgan`}</small>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </aside>
+          )}
+        </div>
         {h && <HisobotBlok h={h} />}
         <div className={ct ? 'grid-dash' : 'stack'}>
           <div className="stack">
-            <section className="card">
-              <div className="card__head">
-                <h2>Bugungi ishlar</h2>
-              </div>
-              {ishlar.length === 0 ? (
-                <p className="empty">Kutayotgan ish yo‘q</p>
-              ) : (
-                <ul className="ish">
-                  {ishlar.map((x) => (
-                    <li key={x.kalit}>
-                      <Link href={x.href} prefetch={false}>
-                        <span className="ish__n">{x.n}</span>
-                        <span>
-                          <b>{x.t}</b>
-                          {x.izoh && <small>{x.izoh}</small>}
-                        </span>
-                        {x.shoshilinch ? <span className="pill no-dot t-pink">Shoshilinch</span> : <Icon name="chev" size={16} />}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
             {ct && (
         <div className="stats">
               <Link className="stat" href="/boshqaruv/yangiliklar" prefetch={false}>

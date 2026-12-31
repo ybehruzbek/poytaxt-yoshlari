@@ -26,7 +26,8 @@ export function qisqaVaqt(iso: string | Date, now = new Date()) {
   if (dayKey(d) === dayKey(n)) return `bugun, ${hm(d)}`
   if (dayKey(d) === dayKey(y)) return `kecha, ${hm(d)}`
   const base = `${d.getUTCDate()}-${OY[d.getUTCMonth()]}`.replace('-', '-⁠')
-  return d.getUTCFullYear() === n.getUTCFullYear() ? base : `${base},${NBSP}${d.getUTCFullYear()}`
+  // yil boshida “29-dekabr” o‘z-o‘zidan tushunarli: yili faqat yarim yildan eski sanada yoziladi
+  return d.getUTCFullYear() === n.getUTCFullYear() || n.getTime() - d.getTime() < 182 * 86400000 ? base : `${base},${NBSP}${d.getUTCFullYear()}`
 }
 
 /** “14-noyabr” · joriy yildan boshqa yilda “14-noyabr, 2024” */
@@ -40,6 +41,12 @@ export const soatDaqiqa = (iso: string | Date) => hm(tk(iso))
 
 /** “14-noyabr, 19:28” · joriy yildan boshqa yilda “14-noyabr, 2024, 19:28” */
 export const sanaVaqt = (iso: string | Date, now = new Date()) => `${sanaKun(iso, now)}, ${soatDaqiqa(iso)}`
+
+/** Qancha kutdi: “40 daqiqa”, “5 soat”, “3 kun” */
+export function kutgani(iso: string | Date, now = new Date()) {
+  const m = Math.max(1, Math.floor((now.getTime() - new Date(iso).getTime()) / 60000))
+  return m < 60 ? `${m}${NBSP}daqiqa` : m < 1440 ? `${Math.floor(m / 60)}${NBSP}soat` : `${Math.floor(m / 1440)}${NBSP}kun`
+}
 
 /** Necha kun oldin (butun kun) */
 export function kunOldin(iso: string | Date, now = new Date()) {

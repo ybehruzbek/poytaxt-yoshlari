@@ -27,7 +27,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #f7f3f0;
+  background: #eef1f9;
 }
 .tbk__r.is-yoq {
   padding: 16px;
@@ -37,7 +37,7 @@
 button.tbk__r.is-yoq {
   border-style: dashed;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--navy);
   cursor: pointer;
 }
@@ -76,7 +76,7 @@ button.tbk__r.is-yoq {
   gap: 2px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #f7f3f0;
+  background: #eef1f9;
 }
 .tbk__s dt {
   font-size: 14px;
@@ -85,7 +85,7 @@ button.tbk__r.is-yoq {
 .tbk__s dd {
   margin: 0;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .tbk__h {
@@ -223,7 +223,7 @@ button.tbk__r.is-yoq {
   height: 12px;
   overflow: hidden;
   border-radius: 999px;
-  background: #efe9e4;
+  background: #e1e5f2;
 }
 .tbk__p i {
   display: block;
@@ -374,7 +374,7 @@ button.tbk__r.is-yoq {
   border-radius: 50%;
   background: var(--field);
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
 }
 .tbk__bq .is-bajarildi i {
   color: #fff;
@@ -414,7 +414,7 @@ button.tbk__r.is-yoq {
 }
 .tbk__ram {
   position: absolute;
-  border: 1.5px dashed rgb(83 40 34 / 55%);
+  border: 1.5px dashed rgb(20 36 92 / 55%);
   border-radius: 6px;
   pointer-events: none;
 }

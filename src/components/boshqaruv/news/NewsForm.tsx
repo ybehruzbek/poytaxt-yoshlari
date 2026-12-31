@@ -9,7 +9,7 @@ import { deleteNews, type NewsInput, saveNews, type TgOutcome, unpublishNews } f
 
 import { sanaVaqt } from '@/lib/boshqaruv/vaqt'
 
-import { xato, YANGILANDI } from '../amal'
+import { xato, YANGILANDI, yuqoriga } from '../amal'
 import { SanaVaqt, Tanlov } from '../form/Pickers'
 import { Icon } from '../Icon'
 import { SaqlashXato, type SaqlashXatosi } from '../SaqlashXato'
@@ -146,7 +146,7 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
         setXatosi(maydonlar ? null : { t: r.message, eskirgan: 'eskirgan' in r && r.eskirgan })
         if (!auto) {
           say(r.message, true)
-          if (!maydonlar) window.scrollTo({ top: 0 })
+          if (!maydonlar) yuqoriga()
         }
         return
       }

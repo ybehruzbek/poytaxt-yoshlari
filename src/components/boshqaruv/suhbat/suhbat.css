@@ -3,7 +3,7 @@
   display: grid;
   grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
   gap: 16px;
-  height: calc(100dvh - 80px);
+  height: calc(100dvh - 230px);
   min-height: 460px;
 }
 .sx .card {
@@ -32,7 +32,7 @@
 .sx .seg button.is-act {
   background: #fff;
   color: var(--brown);
-  box-shadow: 0 1px 3px rgba(56, 40, 34, 0.1);
+  box-shadow: 0 1px 3px rgba(20, 36, 92, 0.1);
 }
 .sx .seg {
   display: grid;
@@ -69,7 +69,7 @@
   background: var(--field);
 }
 .sx__row.is-act {
-  background: #fffaec;
+  background: #eef3ff;
   border-color: var(--yellow);
 }
 .sx__rt {
@@ -108,11 +108,11 @@
   min-width: 22px;
   padding: 2px 6px;
   border-radius: 99px;
-  background: #ff7a45;
-  color: #3a1206;
+  background: #8fd9d4;
+  color: #0d2a63;
   font-size: 13px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
   text-align: center;
 }
@@ -142,8 +142,8 @@
   color: #7a5200;
 }
 .sx .seg em.is-yangi {
-  background: #ff7a45;
-  color: #3a1206;
+  background: #8fd9d4;
+  color: #0d2a63;
 }
 .sx__ogoh {
   margin: 0;
@@ -224,7 +224,7 @@
   padding: 18px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--side);
+  background: #f5f8fe;
 }
 .sx__x {
   display: flex;
@@ -276,7 +276,7 @@
   margin-top: 3px;
   font-size: 13px;
   text-align: right;
-  color: #6b625e;
+  color: #53608a;
 }
 .sx__puf img,
 .sx__puf video {
@@ -440,8 +440,8 @@
   font-style: normal;
 }
 .sx .t-brown {
-  background: #f1ede9;
-  color: #5b5350;
+  background: #e7eaf3;
+  color: #46548a;
 }
 .sx__band {
   display: grid;
@@ -470,7 +470,7 @@
   margin-bottom: 8px;
 }
 .sx__mur header b {
-  font: 700 15px var(--f-head);
+  font: 600 15px var(--f-head);
   color: var(--brown);
 }
 .sx__mur p {
@@ -584,7 +584,7 @@
 }
 .sx__yon h3 {
   margin: 0;
-  font: 700 15px var(--f-head);
+  font: 600 15px var(--f-head);
   color: var(--brown);
 }
 .sx__odam {
@@ -650,7 +650,7 @@
 }
 .sx__mrl button[aria-pressed='true'] {
   border-color: var(--yellow);
-  background: #fffaec;
+  background: #eef3ff;
 }
 .sx__amallar label {
   display: grid;

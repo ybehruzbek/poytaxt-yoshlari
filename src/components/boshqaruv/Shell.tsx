@@ -10,7 +10,7 @@ import { COLLAPSE_COOKIE, type CountKey, type MenuGroup, type MenuLink, type Pin
 import { qidir, type Topilma } from '@/lib/boshqaruv/qidiruv-actions'
 import { chiqish } from '@/lib/boshqaruv/session'
 
-import { Icon } from './Icon'
+import { Icon, type IconName } from './Icon'
 import { AlifboTanlov } from '@/components/site/AlifboTanlov'
 import { otsaBoladi } from './Saqlanmagan'
 import { Xabar } from './Xabar'
@@ -79,6 +79,12 @@ export function Shell({ initialCollapsed, menu, pinned, counts: serverdan, user,
     return () => window.removeEventListener('bq:menu', h)
   }, [])
 
+  // menyu uzun: tanlangan bo‘lim ko‘rinib turadi
+  const navEl = useRef<HTMLElement>(null)
+  useEffect(() => {
+    navEl.current?.querySelector('.is-act')?.scrollIntoView({ block: 'nearest' })
+  }, [path])
+
   // ⌘K / Ctrl+K va “/” — qidiruv
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -94,30 +100,61 @@ export function Shell({ initialCollapsed, menu, pinned, counts: serverdan, user,
   }, [])
 
 
+  const qidiruv = (
+    <button className="search" type="button" onClick={() => (setOpen(false), setSearch(true))}>
+      <Icon name="search" size={19} />
+      <span>Ism, telefon yoki raqam</span>
+      <kbd>⌘K</kbd>
+    </button>
+  )
+  const xodim = (
+    <div className="me">
+      <span className="ava" aria-hidden="true">
+        {user.initials}
+      </span>
+      <Link href="/boshqaruv/hisob" className="me__t" title="Hisobim">
+        <b>{user.name}</b>
+        <small>{user.role}</small>
+      </Link>
+      <form action={chiqish}>
+        <button type="submit" title="Chiqish">
+          <Icon name="logout" size={20} />
+        </button>
+      </form>
+    </div>
+  )
+  // telefonda pastki qator: rolning uch asosiy bo‘limi, qolgani menyuda
+  const bandlar = menu.flatMap((g) => g.items)
+  const kiruvchi = bandlar.some((x) => x.href === '/boshqaruv/suhbatlar')
+  const arizalar = bandlar.find((x) => x.t === 'Arizalar')?.sub ?? []
+  const past: { t: string; href: string; asos?: string; icon: IconName; n: number }[] = [
+    { t: 'Bugun', href: '/boshqaruv', icon: 'home', n: 0 },
+    ...(kiruvchi
+      ? [
+          { t: 'Murojaatlar', href: '/boshqaruv/suhbatlar', icon: 'chat' as const, n: counts.appeals ?? 0 },
+          { t: 'Arizalar', href: (arizalar.find((x) => x.count && counts[x.count]) ?? arizalar[0])?.href ?? '/boshqaruv', asos: '/boshqaruv/kiruvchi', icon: 'inbox' as const, n: jami(arizalar) },
+        ]
+      : [
+          { t: 'Yangiliklar', href: '/boshqaruv/yangiliklar', icon: 'news' as const, n: 0 },
+          { t: 'Materiallar', href: '/boshqaruv/materiallar', icon: 'upload' as const, n: counts['org-materials'] ?? 0 },
+        ]),
+  ]
+
   return (
     <div className={open ? 'bq is-menu' : 'bq'} data-collapsed={collapsed ? '1' : '0'} onClick={(e) => {
-      if (open && !(e.target as HTMLElement).closest('.side, .burger')) setOpen(false)
+      if (open && !(e.target as HTMLElement).closest('.side, .burger, .pastki button')) setOpen(false)
     }}>
       <aside className="side" aria-label="Asosiy menyu">
         <div className="brand">
-          <img src="/icon-192.png" alt="" />
-          <div className="brand__t">
-            <b>Boshqaruv paneli</b>
-            <small>Toshkent shahar Kengashi</small>
-          </div>
+          <img className="brand__logo" src="/img/logo-uz.webp" width={322} height={180} alt="O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi" />
+          <img className="brand__belgi" src="/icon-192.png" width={192} height={192} alt="" />
+          <b className="brand__t">Boshqaruv paneli</b>
           <button className="collapse" type="button" onClick={toggle} title={collapsed ? 'Menyuni yoyish' : 'Menyuni yig‘ish'}>
             <Icon name="layout" size={18} />
           </button>
         </div>
 
-        <button className="search" type="button" onClick={() => setSearch(true)} title="Qidiruv">
-          <Icon name="search" />
-          <span>Qidiruv</span>
-          <kbd>⌘K</kbd>
-          <kbd>/</kbd>
-        </button>
-
-        <nav className="nav" aria-label="Bo‘limlar">
+        <nav className="nav" aria-label="Bo‘limlar" ref={navEl}>
           {menu.map((grp, gi) => (
             <div className="nav__grp" key={grp.t ?? gi}>
               {grp.t && <p className="nav__lbl">{grp.t}</p>}
@@ -167,7 +204,7 @@ export function Shell({ initialCollapsed, menu, pinned, counts: serverdan, user,
               <p className="nav__lbl">Mahkamlangan</p>
               {pinned.map((p) => (
                 <Link key={p.href} href={p.href} className="pin" prefetch={false} title={p.t}>
-                  <span className={`letter letter--${p.color}`}>{p.t[0]}</span>
+                  <span className="letter">{p.t[0]}</span>
                   <span className="nav__t">{p.t}</span>
                 </Link>
               ))}
@@ -175,23 +212,38 @@ export function Shell({ initialCollapsed, menu, pinned, counts: serverdan, user,
           )}
         </nav>
 
-        <AlifboTanlov />
-
-        <div className="me">
-          <span className="ava">{user.initials}</span>
-          <Link href="/boshqaruv/hisob" className="me__t" title="Hisobim">
-            <b>{user.name}</b>
-            <small>{user.role}</small>
-          </Link>
-          <form action={chiqish}>
-            <button type="submit" title="Chiqish">
-              <Icon name="logout" size={18} />
-            </button>
-          </form>
+        <div className="side__past">
+          {qidiruv}
+          <AlifboTanlov />
+          {xodim}
         </div>
       </aside>
 
-      <main className="main">{children}</main>
+      <main className="main">
+        <div className="bar">
+          {qidiruv}
+          <AlifboTanlov />
+          {xodim}
+        </div>
+        {children}
+      </main>
+      <nav className="pastki" aria-label="Asosiy bo‘limlar">
+        {past.map((x) => (
+          <Link key={x.href} href={x.href} aria-current={isActive(x.asos ?? x.href, path) && !open ? 'page' : undefined} prefetch={false}>
+            <i>
+              <Icon name={x.icon} size={23} />
+            </i>
+            {x.t}
+            {x.n > 0 && <em>{x.n > 99 ? '99+' : x.n}</em>}
+          </Link>
+        ))}
+        <button type="button" aria-expanded={open} onClick={(e) => (e.stopPropagation(), setOpen((o) => !o))}>
+          <i>
+            <Icon name="menu" size={23} />
+          </i>
+          Menyu
+        </button>
+      </nav>
       <Xabar />
 
       {search && <SearchDialog menu={menu} pinned={pinned} onClose={() => setSearch(false)} />}

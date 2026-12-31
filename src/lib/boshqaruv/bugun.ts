@@ -10,7 +10,7 @@ import type { Role } from './menu'
 import { navbatSoni } from './suhbat'
 import { kunOldin } from './vaqt'
 
-export type Ish = { kalit: string; n: number; t: string; izoh: string; href: string; shoshilinch: boolean }
+export type Ish = { kalit: string; n: number; t: string; /** papkadagi qisqa nomi */ q: string; izoh: string; href: string; shoshilinch: boolean }
 
 const beri = (v: unknown) => {
   if (!v) return ''
@@ -19,7 +19,9 @@ const beri = (v: unknown) => {
 }
 
 /** Koordinator arizasi Kengashga yetakchi ko‘rgandan keyin keladi (inbox.ts dagi `kutSharti` bilan bir xil); yetakchisi yo‘q OTTlarniki alohida sanaladi */
-const KELGAN = sql`("post"::text NOT IN (${sql.join(YETAKCHI_KORADI.map((p) => sql`${p}`), sql`, `)}) OR "leader_review" IS NOT NULL)`
+export const KELGAN = sql`("post"::text NOT IN (${sql.join(YETAKCHI_KORADI.map((p) => sql`${p}`), sql`, `)}) OR "leader_review" IS NOT NULL)`
+
+const QISQA: Record<string, string> = { kech: 'Muddati o‘tgan', mur: 'Murojaatlar', natija: 'Yetakchi natijalari', yet: 'Yetakchilar', koo: 'Koordinatorlar', yoq: 'Yetakchisiz OTTlardan', azo: 'A’zolik arizalari', bos: 'A’zolik bosqichi', vol: 'Volontyorlar', yut: 'Yutuqlar', sor: 'Yetakchi so‘rovlari', mat: 'Materiallar', eti: 'E’tirozlar', xat: 'Matn xatolari' }
 
 /** Xodimning bugungi ishlari: muddati o‘tgani birinchi, keyin odam javob kutayotgani, so‘ng qarorlar. Ish yo‘q bo‘lgan tur ko‘rinmaydi */
 export async function bugungiIshlar(role: Role): Promise<Ish[]> {
@@ -46,11 +48,11 @@ export async function bugungiIshlar(role: Role): Promise<Ish[]> {
       (SELECT count(*) FROM "text_errors" WHERE "status"::text = 'yangi')::int AS xat, (SELECT min("created_at") FROM "text_errors" WHERE "status"::text = 'yangi') AS xat_v`)
   ).rows[0]
   const K = '/boshqaruv/kiruvchi'
-  const q = (kalit: string, t: string, href: string, kim: boolean, izoh?: string, shoshilinch = false): Ish => ({ kalit, n: kim ? Number(r[kalit] ?? 0) : 0, t, href, izoh: izoh ?? beri(r[`${kalit}_v`]), shoshilinch })
+  const q = (kalit: string, t: string, href: string, kim: boolean, izoh?: string, shoshilinch = false): Ish => ({ kalit, q: QISQA[kalit] ?? t, n: kim ? Number(r[kalit] ?? 0) : 0, t, href, izoh: izoh ?? beri(r[`${kalit}_v`]), shoshilinch })
   const admin = role === 'admin'
   return [
     q('kech', 'Yetakchida muddati o‘tgan murojaatlar', '/boshqaruv/ijro?bolim=kech', kiruvchi, 'yetakchiga eslating yoki o‘zingiz javob bering', true),
-    { kalit: 'mur', n: navbat?.n ?? 0, t: 'Javob kutayotgan murojaat va savollar', izoh: beri(navbat?.eski), href: '/boshqaruv/suhbatlar', shoshilinch: false },
+    { kalit: 'mur', q: QISQA.mur, n: navbat?.n ?? 0, t: 'Javob kutayotgan murojaat va savollar', izoh: beri(navbat?.eski), href: '/boshqaruv/suhbatlar', shoshilinch: false },
     q('natija', 'Yetakchi natijasi bo‘yicha qaror', '/boshqaruv/ijro?bolim=natija', kiruvchi),
     q('yet', 'Yetakchi arizalari', `${K}/yetakchilar?faoliyat=yetakchi`, admin),
     q('koo', 'Koordinator arizalari', `${K}/yetakchilar?faoliyat=koordinator`, admin, [Number(r.koo_ha) > 0 ? `${r.koo_ha} tasini yetakchi tasdiqlagan` : '', beri(r.koo_v)].filter(Boolean).join(', ')),

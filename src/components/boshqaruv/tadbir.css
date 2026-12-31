@@ -11,14 +11,14 @@
   padding: 16px 18px;
   border-radius: 18px;
   background: #fff;
-  box-shadow: 0 1px 3px rgb(83 40 34 / 0.08);
+  box-shadow: 0 1px 3px rgb(20 36 92 / 0.08);
 }
 .tb__s b {
   display: block;
-  font: 700 26px/1.2 var(--f-head);
+  font: 600 26px/1.2 var(--f-head);
 }
 .tb__s span {
-  color: #6b5a55;
+  color: #53608a;
   font-size: 14px;
 }
 .tb__k {
@@ -26,7 +26,7 @@
 }
 .tb__k h2 {
   margin-bottom: 12px;
-  font: 700 18px/1.3 var(--f-head);
+  font: 600 18px/1.3 var(--f-head);
 }
 .tb__f {
   display: grid;
@@ -63,19 +63,19 @@
 }
 .tb__j :is(th, td) {
   padding: 11px 10px;
-  border-top: 1px solid #efe8e3;
+  border-top: 1px solid #e0e4f2;
   text-align: left;
   vertical-align: top;
 }
 .tb__j th {
   border: 0;
-  color: #6b5a55;
+  color: #53608a;
   font-size: 13.5px;
   font-weight: 600;
 }
 .tb__j small {
   display: block;
-  color: #6b5a55;
+  color: #53608a;
 }
 .tb__j select,
 .tb__j input {
@@ -105,13 +105,13 @@
   justify-items: center;
   gap: 2.4vh;
   padding: 4vh 4vw;
-  background: #faf6f3;
-  color: #532822;
+  background: #eef2fb;
+  color: #1e3f9f;
   text-align: center;
 }
 .tb-ek h1 {
   max-width: 24ch;
-  font: 800 clamp(26px, 4.4vw, 60px) / 1.12 var(--f-head);
+  font: 600 clamp(26px, 4.4vw, 60px) / 1.12 var(--f-head);
 }
 .tb-ek img {
   width: min(56vh, 80vw);
@@ -160,7 +160,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     padding: 14px 0;
-    border-top: 1px solid #efe8e3;
+    border-top: 1px solid #e0e4f2;
   }
   .is-karta tr:first-child {
     border: 0;
@@ -177,7 +177,7 @@
   .is-karta td:nth-child(n + 3)::before {
     content: attr(data-t);
     display: block;
-    color: #6b5a55;
+    color: #53608a;
     font-size: 13px;
     font-weight: 500;
   }

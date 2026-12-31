@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { deleteDoc, saveDoc, saveGlobalDoc } from '@/lib/boshqaruv/docs-actions'
 import type { DocSchema, SField } from '@/lib/boshqaruv/schema-types'
 
-import { xato } from '../amal'
+import { xato, yuqoriga } from '../amal'
 import { Icon } from '../Icon'
 import { MediaPicker } from '../news/MediaPicker'
 import { SaqlashXato, type SaqlashXatosi } from '../SaqlashXato'
@@ -100,7 +100,7 @@ export function DocForm({ schema, id: id0, init, status: st0, updatedAt, rel, is
         setXatosi(maydonlar ? null : { t: r.message, eskirgan: 'eskirgan' in r && r.eskirgan })
         say(r.message, true)
         if (maydonlar) window.setTimeout(() => document.querySelector('.f-err')?.scrollIntoView({ block: 'center' }), 50)
-        else window.scrollTo({ top: 0 })
+        else yuqoriga()
         return
       }
       setXatosi(null)

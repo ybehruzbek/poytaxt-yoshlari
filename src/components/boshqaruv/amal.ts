@@ -15,3 +15,9 @@ export const xato = (e: unknown): Rad => {
 
 /** Eskirgan oyna haqidagi yozuvni o‘qib, matnni nusxalashga vaqt kerak: u uzoqroq turadi */
 export const xabarMuddati = (t: string, odatda = 3500) => (t === YANGILANDI ? 20000 : odatda)
+
+/** Sahifa boshiga: kompyuterda ish maydonining o‘zi, telefonda butun oyna aylanadi */
+export const yuqoriga = () => {
+  document.querySelector('.main')?.scrollTo({ top: 0 })
+  window.scrollTo({ top: 0 })
+}

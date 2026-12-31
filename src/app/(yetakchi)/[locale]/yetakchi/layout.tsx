@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Alifbo } from '@/components/site/Alifbo'
 import { ShaklOgohi } from '@/components/site/ShaklOgohi'
 import { EskiOyna } from '@/components/site/EskiOyna'
-import { Inter, Montserrat } from 'next/font/google'
+import { Golos_Text } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
@@ -24,8 +24,7 @@ import '@/components/telegram/telegram.css'
 import '@/components/material/material.css'
 import '../../yetakchi.css'
 
-const head = Montserrat({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--f-head', display: 'swap' })
-const body = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--f-body', display: 'swap' })
+const shrift = Golos_Text({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--f-golos', display: 'swap' })
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: { template: '%s — Yoshlar yetakchisi kabineti', default: 'Yoshlar yetakchisi kabineti' }, robots: { index: false, follow: false }, referrer: 'no-referrer', icons: { icon: '/favicon.ico' } }
@@ -36,7 +35,7 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
   if (!isLocale(locale)) notFound()
   const y = await sessiyaEgasi()
   return (
-    <html lang={locale} className={`${head.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={shrift.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: TG_GATE }} />
         {locale === 'uz' && <script dangerouslySetInnerHTML={{ __html: ALIFBO_GATE }} />}
