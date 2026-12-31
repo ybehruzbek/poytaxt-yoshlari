@@ -1,3 +1,4 @@
+import { ElonFayl } from '@/components/yetakchi/ElonFayl'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
@@ -76,7 +77,7 @@ export default async function YetakchiKabinetlari({ searchParams }: { searchPara
             {!suhbat.length && <p>Hali yozishma yo‘q.</p>}
           </div>
         )}
-        {elon.map((e) => <article key={e.id} className="card yks__k"><h2>{e.place}</h2><p>{e.leaderName}, {sana(e.createdAt)}. Yetkazildi: {e.sent} / {e.total}</p><p className="yks__m">{e.text}</p></article>)}
+        {elon.map((e) => <article key={e.id} className="card yks__k"><h2>{e.place}</h2><p>{e.leaderName}, {sana(e.createdAt)}. Yetkazildi: {e.sent} / {e.total}</p>{e.fileId && <ElonFayl id={e.id} tur={e.fileKind} nom={e.fileName} />}{e.text && <p className="yks__m">{e.text}</p>}</article>)}
         {b === 'elon' && !elon.length && <div className="card empty-state">Hali e’lon yuborilmagan.</div>}
       </div>
     </>

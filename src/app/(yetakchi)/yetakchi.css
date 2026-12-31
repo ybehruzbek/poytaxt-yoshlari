@@ -888,6 +888,50 @@
   gap: 14px;
   list-style: none;
 }
+.elon-fayl {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}
+.elon-fayl img {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  border-radius: 12px;
+}
+.yk-ilova-t {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.yk-ilova-f {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.yk-ilova-f img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.yk-ilova-f p {
+  flex: 1 1 140px;
+  min-width: 0;
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.yk-ilova-f span {
+  font-size: 14px;
+  color: var(--muted);
+}
 .yk-elonlar p {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

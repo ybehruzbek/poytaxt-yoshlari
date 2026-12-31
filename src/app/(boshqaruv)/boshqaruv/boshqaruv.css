@@ -5789,3 +5789,19 @@ body.pv-open .edit {
 .ix__rad > p + * {
   margin-top: 12px;
 }
+
+/* Yetakchi e’loniga biriktirilgan fayl */
+.elon-fayl {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}
+.elon-fayl img {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  border-radius: 12px;
+}

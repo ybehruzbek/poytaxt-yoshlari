@@ -62,6 +62,9 @@ export const LeaderPosts: CollectionConfig = {
     { name: 'leaderChat', type: 'relationship', relationTo: 'tg-chats', required: true },
     { name: 'leaderName', type: 'text', required: true },
     { name: 'text', type: 'textarea', required: true },
+    { name: 'fileId', type: 'text' }, // biriktirilgan rasm, video yoki hujjat: Telegramdagi raqami
+    { name: 'fileName', type: 'text' },
+    { name: 'fileKind', type: 'select', options: tanlov(['rasm', 'fayl', 'video']) },
     { name: 'status', type: 'select', required: true, defaultValue: 'ketmoqda', options: tanlov(['ketmoqda', 'tugadi']), index: true },
     { name: 'total', type: 'number', defaultValue: 0 },
     { name: 'sent', type: 'number', defaultValue: 0 },

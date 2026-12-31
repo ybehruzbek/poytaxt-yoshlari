@@ -1379,6 +1379,15 @@ export interface TgChat {
   ytRejim?: string | null;
   ytRejimAt?: string | null;
   ytQoralama?: string | null;
+  ytFayl?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   til?: string | null;
   ismRu?:
     | {
@@ -1839,6 +1848,9 @@ export interface LeaderPost {
   leaderChat: number | TgChat;
   leaderName: string;
   text: string;
+  fileId?: string | null;
+  fileName?: string | null;
+  fileKind?: ('rasm' | 'fayl' | 'video') | null;
   status: 'ketmoqda' | 'tugadi';
   total?: number | null;
   sent?: number | null;
@@ -3331,6 +3343,7 @@ export interface TgChatsSelect<T extends boolean = true> {
   ytRejim?: T;
   ytRejimAt?: T;
   ytQoralama?: T;
+  ytFayl?: T;
   til?: T;
   ismRu?: T;
   tadbirYoq?: T;
@@ -3590,6 +3603,9 @@ export interface LeaderPostsSelect<T extends boolean = true> {
   leaderChat?: T;
   leaderName?: T;
   text?: T;
+  fileId?: T;
+  fileName?: T;
+  fileKind?: T;
   status?: T;
   total?: T;
   sent?: T;

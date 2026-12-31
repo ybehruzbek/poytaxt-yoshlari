@@ -9,7 +9,7 @@ import { rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { azoByChat, elonOluvchilar, type Odam, odamByChat, yetakchiChati } from '@/lib/yetakchi/azolar'
 import { azoYozdi, kabinetTugmasi, type Mavzu, type Mazmun, mavzuNomi, murojaatOch, oluvchi, sonlar, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
-import { ELON_MAX, ELON_TUGADI, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
+import { ELON_FAYL_MAX, ELON_MAX, ELON_TUGADI, type ElonFayl, elonOch, elonTarqat, elonXabari } from '@/lib/yetakchi/elon'
 import { ijroJavobi, murojaatchiYozdi } from '@/lib/yetakchi/ijro'
 import type { LeaderThread, Officer, TgChat, TgMessage } from '@/payload-types'
 
@@ -138,12 +138,14 @@ export async function yetakchimTugma(chat: TgChat, data: string): Promise<void> 
 }
 
 /** `elonga` — yetakchining e’loniga javob (Reply) yozilgan */
-type Kelgan = { key: string; javobga?: string; elonga?: boolean; m: Mazmun }
+type Kelgan = { key: string; javobga?: string; elonga?: boolean; /** albom raqami */ albom?: string; m: Mazmun }
 /**
  * Shaxsiy suhbatda kelgan xabar yetakchi–a’zo yozishmasiga tegishlimi. Tegishli bo‘lsa — true:
  * u Kengashning umumiy yozishmalariga tushmaydi.
  */
 export async function yetakchimXabari(chat: TgChat, x: Kelgan): Promise<boolean> {
+  // albomning birinchi fayli e’longa olingan: qolganlari Kengashga xabar bo‘lib ketmasin
+  if (x.albom && olinganAlbom.has(`${chat.id}:${x.albom}`)) return true
   const payload = await db()
   // 1) yetkazilgan nusxaga javob (Reply): yetakchi ham, a’zo ham shunday yozishi mumkin
   if (x.javobga) {
@@ -296,6 +298,13 @@ async function yetakchiJavobi(chat: TgChat, t: LeaderThread, x: Kelgan): Promise
 
 /* ---------- yetakchi: hamma a’zoga birdan ---------- */
 
+/** E’longa olingan albomlar (oxirgi 200 tasi) */
+const olinganAlbom = new Set<string>()
+const albomQoy = (k: string) => {
+  olinganAlbom.add(k)
+  if (olinganAlbom.size > 200) olinganAlbom.delete(olinganAlbom.values().next().value!)
+}
+
 /** Tugmalar: y:e — yozishni boshlash, y:e:ha — yuborish, y:e:yoq — bekor qilish */
 async function elonTugma(chat: TgChat, amal: string): Promise<void> {
   const y = await yetakchiByChat(chat.id)
@@ -306,35 +315,52 @@ async function elonTugma(chat: TgChat, amal: string): Promise<void> {
   }
   if (amal === 'ha') {
     // qoralama bitta amal bilan olinadi: tugma ikki marta bosilsa, ikkinchisi bo‘sh topadi
-    const r = await (await drizzle()).execute(sql`UPDATE "tg_chats" c SET "yt_qoralama" = NULL, "yt_rejim" = NULL FROM (SELECT "id", "yt_qoralama" FROM "tg_chats" WHERE "id" = ${chat.id} FOR UPDATE) e WHERE c."id" = e."id" AND e."yt_qoralama" IS NOT NULL RETURNING e."yt_qoralama" AS matn`)
+    const r = await (await drizzle()).execute(sql`UPDATE "tg_chats" c SET "yt_qoralama" = NULL, "yt_fayl" = NULL, "yt_rejim" = NULL FROM (SELECT "id", "yt_qoralama", "yt_fayl" FROM "tg_chats" WHERE "id" = ${chat.id} FOR UPDATE) e WHERE c."id" = e."id" AND e."yt_qoralama" IS NOT NULL RETURNING e."yt_qoralama" AS matn, e."yt_fayl" AS fayl`)
     const matn = r.rows[0]?.matn as string | undefined
-    if (!matn) return void (await ayt(chat, 'Yuboriladigan xabar topilmadi. Uni qayta yozing.', [{ text: 'Hamma a’zoga xabar yuborish', callback_data: 'y:e' }]))
-    const e = await elonOch(y, matn)
+    if (matn === undefined) return void (await ayt(chat, 'Yuboriladigan xabar topilmadi. Uni qayta yozing.', [{ text: 'Hamma a’zoga xabar yuborish', callback_data: 'y:e' }]))
+    const e = await elonOch(y, matn, (r.rows[0].fayl as ElonFayl | null) ?? null)
     if (!e) return void (await ayt(chat, ELON_TUGADI))
-    await ayt(chat, `Xabar ${e.total ?? 0} a’zoga yuborilmoqda.\n\nJavob yozganlar shu yerda va kabinetingizning “Xabarlar” bo‘limida ko‘rinadi.`, [kabinetTugmasi('Javoblarni ko‘rish', `${SITE}/uz/yetakchi/xabarlar`)])
+    await ayt(chat, `Xabar ${e.total ?? 0} kishiga yuborilmoqda.\n\nJavob yozganlar shu yerda va kabinetingizning “Xabarlar” bo‘limida ko‘rinadi.`, [kabinetTugmasi('Javoblarni ko‘rish', `${SITE}/uz/yetakchi/xabarlar`)])
     void elonTarqat(e.id).then(async () => {
       const t = await (await db()).findByID({ collection: 'leader-posts', id: e.id, depth: 0, overrideAccess: true })
-      await ayt(chat, `Xabar yetkazildi: ${t.sent ?? 0} / ${t.total ?? 0} a’zo.`)
+      await ayt(chat, `Xabar yetkazildi: ${t.sent ?? 0} / ${t.total ?? 0} kishi.`)
     }).catch((x) => logError('yetakchi-elon', x))
     return
   }
   const soni = (await elonOluvchilar(y.place, chat.id)).length
   if (!soni) return void (await ayt(chat, 'Telegrami ulangan a’zolaringiz hali yo‘q.'))
   await rejimQoy(chat.id, 'elon')
-  await ayt(chat, `Xabar matnini yozing. U ${soni} a’zongizga birdan yuboriladi.\n\nYuborishdan oldin matnni yana bir marta ko‘rsataman.`, [{ text: 'Bekor qilish', callback_data: 'y:e:yoq' }])
+  await ayt(chat, `Xabar matnini yozing yoki izohi bilan bitta rasm, video yoxud hujjat yuboring. U ${soni} ta a’zo va koordinatoringizga birdan boradi.\n\nYuborishdan oldin xabarni yana bir marta ko‘rsataman.`, [{ text: 'Bekor qilish', callback_data: 'y:e:yoq' }])
 }
-const qoralamaQoy = async (id: number, matn: string | null) => void (await (await drizzle()).execute(sql`UPDATE "tg_chats" SET "yt_qoralama" = ${matn}, "yt_rejim" = NULL, "yt_rejim_at" = NULL WHERE "id" = ${id}`))
+const qoralamaQoy = async (id: number, matn: string | null, fayl: ElonFayl | null = null) => void (await (await drizzle()).execute(sql`UPDATE "tg_chats" SET "yt_qoralama" = ${matn}, "yt_fayl" = ${fayl ? JSON.stringify(fayl) : null}::jsonb, "yt_rejim" = NULL, "yt_rejim_at" = NULL WHERE "id" = ${id}`))
 
 async function elonMatni(chat: TgChat, x: Kelgan): Promise<boolean> {
   const y = await yetakchiByChat(chat.id)
   if (!y) return (await rejimQoy(chat.id, null), false)
   const text = x.m.text.trim()
   const BEKOR: Tugma = { text: 'Bekor qilish', callback_data: 'y:e:yoq' }
-  if (x.m.fayl) return (await ayt(chat, 'Hamma a’zoga faqat matnli xabar yuboriladi. Matnni yozing, kerak bo‘lsa, havola qo‘shing.', [BEKOR]), true)
+  const f = x.m.fayl
+  if (f) {
+    if (f.tur === 'ovoz') return (await ayt(chat, 'Ovozli xabar hammaga yuborilmaydi. Matn yozing yoki rasm, video, hujjat yuboring.', [BEKOR]), true)
+    if (text.length > ELON_FAYL_MAX) return (await ayt(chat, `Fayl izohi ${ELON_FAYL_MAX} belgidan oshmasin. Hozir: ${text.length}.`, [BEKOR]), true)
+    const fayl: ElonFayl = { id: f.id, nom: f.nom, tur: f.tur }
+    if (x.albom) albomQoy(`${chat.id}:${x.albom}`)
+    try {
+      // a’zolar aynan shuni ko‘radi: yuborib bo‘lmaydigan fayl (masalan, dumaloq video) shu yerda bilinadi
+      await tg(...elonXabari(chat.chatId, { place: y.place, leaderName: y.name, text }, fayl))
+    } catch (e) {
+      logError('yetakchi-elon', e)
+      return (await ayt(chat, 'Bu faylni hammaga yuborib bo‘lmaydi. Rasm, oddiy video yoki hujjat yuboring.', [BEKOR]), true)
+    }
+    await qoralamaQoy(chat.id, text, fayl)
+    const n = (await elonOluvchilar(y.place, chat.id)).length
+    await ayt(chat, `Yuqoridagi xabar ${n} kishiga yuborilsinmi? Yuborilgandan keyin qaytarib bo‘lmaydi.${x.albom ? '\n\nBir xabarda bitta fayl boradi: albomdan birinchisi olindi.' : ''}`, [{ text: 'Ha, yuborilsin', callback_data: 'y:e:ha' }, { text: 'Qaytadan yozish', callback_data: 'y:e' }, BEKOR])
+    return true
+  }
   if (text.length < 10) return (await ayt(chat, 'Xabarni to‘liqroq yozing: kamida 10 ta belgi.', [BEKOR]), true)
   if (text.length > ELON_MAX) return (await ayt(chat, `Xabar ${ELON_MAX} belgidan oshmasin. Hozir: ${text.length}.`, [BEKOR]), true)
   await qoralamaQoy(chat.id, text)
   const soni = (await elonOluvchilar(y.place, chat.id)).length
-  await ayt(chat, `Shu xabar ${soni} a’zoga yuborilsinmi? Yuborilgandan keyin qaytarib bo‘lmaydi.\n\n${text}`, [{ text: 'Ha, yuborilsin', callback_data: 'y:e:ha' }, { text: 'Matnni qayta yozish', callback_data: 'y:e' }, BEKOR])
+  await ayt(chat, `Shu xabar ${soni} kishiga yuborilsinmi? Yuborilgandan keyin qaytarib bo‘lmaydi.\n\n${text}`, [{ text: 'Ha, yuborilsin', callback_data: 'y:e:ha' }, { text: 'Matnni qayta yozish', callback_data: 'y:e' }, BEKOR])
   return true
 }

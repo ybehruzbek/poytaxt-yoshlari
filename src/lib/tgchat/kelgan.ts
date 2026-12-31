@@ -40,6 +40,8 @@ type Msg = {
   from?: User
   text?: string
   caption?: string
+  /** albom: bir nechta fayl birga yuborilganda hammasida bir xil */
+  media_group_id?: string
   photo?: Fayl[]
   document?: Fayl
   voice?: Fayl
@@ -48,7 +50,7 @@ type Msg = {
   video_note?: Fayl
   contact?: { phone_number: string; first_name?: string; user_id?: number }
   location?: { latitude: number; longitude: number }
-  reply_to_message?: { message_id: number; text?: string; from?: { is_bot?: boolean } }
+  reply_to_message?: { message_id: number; text?: string; caption?: string; from?: { is_bot?: boolean } }
 }
 export type Update = { update_id: number; message?: Msg; my_chat_member?: { chat: GuruhChat; new_chat_member: { status: string; can_invite_users?: boolean; can_manage_topics?: boolean } }; chat_join_request?: { chat: GuruhChat; from: User }; callback_query?: { id: string; from: User; data?: string; message?: { message_id: number; chat: GuruhChat } } }
 
@@ -230,7 +232,7 @@ export async function kelgan(u: Update): Promise<void> {
     (m.contact ? `Kontakt: ${m.contact.first_name ?? ''} ${m.contact.phone_number}` : m.location ? `Joylashuv: ${m.location.latitude}, ${m.location.longitude}` : f ? '' : 'Bu turdagi xabar panelda ko‘rsatilmaydi.')
   const oldingi = (await (await db()).find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chat.id } }, { dir: { equals: 'in' } }] }, sort: '-createdAt', limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
   // yoshlar yetakchisi bilan yozishma alohida turadi, Kengashning umumiy suhbatlariga tushmaydi
-  if (!m.contact && !m.location && (text || f) && (await yetakchimXabari(chat, { key: `${chat.chatId}:${m.message_id}`, javobga: m.reply_to_message ? `${chat.chatId}:${m.reply_to_message.message_id}` : undefined, elonga: !!m.reply_to_message?.from?.is_bot && elonmi(m.reply_to_message.text), m: { text: text.slice(0, 3000), ...(f && kind ? { fayl: { id: f.file_id, nom: f.file_name, tur: kind } } : {}) } }))) return
+  if (!m.contact && !m.location && (text || f) && (await yetakchimXabari(chat, { key: `${chat.chatId}:${m.message_id}`, javobga: m.reply_to_message ? `${chat.chatId}:${m.reply_to_message.message_id}` : undefined, elonga: !!m.reply_to_message?.from?.is_bot && elonmi(m.reply_to_message.text ?? m.reply_to_message.caption), albom: m.media_group_id, m: { text: text.slice(0, 3000), ...(f && kind ? { fayl: { id: f.file_id, nom: f.file_name, tur: kind } } : {}) } }))) return
   // saytga yoziladigan kod yoki raqam botga yozilgan, yoki xabar faqat minnatdorlik
   if (m.text && !m.reply_to_message && (await ozJavob(chat, m.text, `${chat.chatId}:${m.message_id}`))) return
   // ro‘yxatdagi savolga aynan mos kelsa, bot javob beradi; aks holda xabar odatdagidek xodimga boradi

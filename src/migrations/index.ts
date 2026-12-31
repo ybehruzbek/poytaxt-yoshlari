@@ -52,6 +52,7 @@ import * as migration_20261231_052745_xabar_navbati from './20261231_052745_xaba
 import * as migration_20261231_055747_surat_cheklovi from './20261231_055747_surat_cheklovi';
 import * as migration_20261231_084440_suhbat_mavzusi from './20261231_084440_suhbat_mavzusi';
 import * as migration_20261231_094441_anketalar from './20261231_094441_anketalar';
+import * as migration_20261231_131212_elon_fayli from './20261231_131212_elon_fayli';
 
 export const migrations = [
   {
@@ -322,6 +323,11 @@ export const migrations = [
   {
     up: migration_20261231_094441_anketalar.up,
     down: migration_20261231_094441_anketalar.down,
-    name: '20261231_094441_anketalar'
+    name: '20261231_094441_anketalar',
+  },
+  {
+    up: migration_20261231_131212_elon_fayli.up,
+    down: migration_20261231_131212_elon_fayli.down,
+    name: '20261231_131212_elon_fayli'
   },
 ];

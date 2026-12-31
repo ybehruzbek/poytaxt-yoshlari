@@ -26,7 +26,7 @@ import { rateLimited } from '@/lib/rate-limit'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db } from '@/lib/tgchat/yozish'
 import { azoTop } from '@/lib/yetakchi/azolar'
-import { ELON_MAX, ELON_TUGADI, elonOch, elonTarqat } from '@/lib/yetakchi/elon'
+import { ELON_FAYL_MAX, ELON_MAX, ELON_TUGADI, type ElonFayl, elonOch, elonQoldi, elonTarqat, elonYukla } from '@/lib/yetakchi/elon'
 import { ijroKengashga, ijroNatija, ijroQaytar, ijroTop, ijroYozish } from '@/lib/yetakchi/ijro'
 import { IJRO_MATN, isNatija, NATIJA_MIN } from '@/lib/yetakchi/ijro-matn'
 import { type Farq, farqlar, oshaOdam, sahifam, saytdaIsm, saytSaqla, saytTekshir, yaqinOdam } from '@/lib/yetakchi/malumot'
@@ -70,11 +70,15 @@ async function faylBuf(f: File) {
   const mime = FAYL[f.name.split('.').pop()?.toLowerCase() ?? '']
   return { data: Buffer.from(await f.arrayBuffer()), nom: f.name.replace(/[^\p{L}\p{N}._ -]/gu, '').slice(-80) || 'fayl', mime, rasm: RASM.includes(mime) }
 }
-async function faylOl(fd: FormData): Promise<Awaited<ReturnType<typeof faylBuf>> | R | null> {
+/** Video faqat e’longa biriktiriladi */
+const VIDEO: Record<string, string> = { mp4: 'video/mp4', mov: 'video/quicktime' }
+async function faylOl(fd: FormData, video = false): Promise<Awaited<ReturnType<typeof faylBuf>> | R | null> {
   const f = fd.get('fayl')
   if (!(f instanceof File) || !f.size) return null
   if (f.size > 10 * 1024 * 1024) return xato('Fayl hajmi 10 MB dan oshmasin.')
-  return FAYL[f.name.split('.').pop()?.toLowerCase() ?? ''] ? faylBuf(f) : xato('Rasm, PDF, Word yoki Excel fayl yuboring.')
+  const v = video && VIDEO[f.name.split('.').pop()?.toLowerCase() ?? '']
+  if (v) return { ...(await faylBuf(f)), mime: v }
+  return FAYL[f.name.split('.').pop()?.toLowerCase() ?? ''] ? faylBuf(f) : xato(`Rasm, ${video ? 'video (MP4), ' : ''}PDF, Word yoki Excel fayl yuboring.`)
 }
 
 /** A’zoga xabar: mavjud suhbatga (thread) yoki a’zolar ro‘yxatidan (azo) */
@@ -143,16 +147,30 @@ export async function kengashgaUzat(id: number, izoh: string): Promise<R> {
   })
 }
 
-/** Hamma a’zolarga e’lon: kuniga uchtagacha */
-export async function elonYubor(matn: string): Promise<R> {
+/** Hamma a’zo va koordinatorlarga e’lon: kuniga uchtagacha, xohlasa bitta fayl bilan */
+export async function elonYubor(fd: FormData): Promise<R> {
   return amal('yetakchi-yozish', async (y) => {
-    const text = satr(matn, ELON_MAX + 1)
-    if (text.length < 10) return xato('E’lon matnini to‘liqroq yozing.')
-    if (text.length > ELON_MAX) return xato(`E’lon ${ELON_MAX} belgidan oshmasin.`)
-    const e = await elonOch(y, text)
+    const text = satr(fd.get('matn'), ELON_MAX + 1)
+    const f = await faylOl(fd, true)
+    if (f && 'ok' in f) return f
+    if (!f && text.length < 10) return xato('E’lon matnini to‘liqroq yozing.')
+    if (text.length > (f ? ELON_FAYL_MAX : ELON_MAX)) return xato(f ? `Fayl bilan yuborilganda matn ${ELON_FAYL_MAX} belgidan oshmasin.` : `E’lon ${ELON_MAX} belgidan oshmasin.`)
+    if (!(await elonQoldi(y))) return xato(ELON_TUGADI)
+    let fayl: ElonFayl | null = null
+    if (f) {
+      const c = y.tgChat && typeof y.tgChat === 'object' ? y.tgChat : await (await db()).findByID({ collection: 'tg-chats', id: y.tgChat ?? 0, depth: 0, overrideAccess: true, disableErrors: true })
+      if (!c) return xato('Telegram hisobingiz topilmadi.')
+      try {
+        fayl = await elonYukla(y, c.chatId, text, f)
+      } catch (e) {
+        logError('yetakchi-elon-yuklash', e)
+        return xato('E’lon yuborilmadi: Telegram bu faylni qabul qilmadi yoki aloqa uzildi. Botni to‘xtatib qo‘ymaganingizni tekshirib, qayta urinib ko‘ring.')
+      }
+    }
+    const e = await elonOch(y, text, fayl)
     if (!e) return xato(ELON_TUGADI)
     after(() => elonTarqat(e.id))
-    return { ok: true, message: `E’lon yuborilmoqda: ${e.total ?? 0} a’zo.` }
+    return { ok: true, message: `E’lon yuborilmoqda: ${e.total ?? 0} kishi.` }
   })
 }
 

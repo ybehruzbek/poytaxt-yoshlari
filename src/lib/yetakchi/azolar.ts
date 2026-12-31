@@ -82,10 +82,13 @@ export async function odamByChat(chat: number, place?: string, arizachi = false)
   return o ? { id: null, name: String(o.name), place: String(o.place), level: null as never, tgChat: chat } : null
 }
 
-/** E’lon oluvchilar: Telegrami ochiq va e’londan voz kechmagan a’zolar (yetakchining o‘zi hisobga kirmaydi) */
+/** E’lon oluvchilar: Telegrami ochiq va e’londan voz kechmagan a’zolar hamda guvohnomali koordinatorlar. Ikkalasi bo‘lsa ham, bir marta; yetakchining o‘zi kirmaydi */
 export async function elonOluvchilar(place: string, ozi: number | null): Promise<{ id: number; chatId: string }[]> {
-  const r = await (await drizzle()).execute(sql`SELECT DISTINCT c."id", c."chat_id" FROM "memberships" m JOIN "tg_chats" c ON c."id" = m."tg_chat_id"
-    WHERE ${shart(place)} AND NOT COALESCE(c."blocked", false) AND NOT COALESCE(c."yt_elon_yoq", false) AND c."id" <> ${ozi ?? 0} ORDER BY c."id"`)
+  const r = await (await drizzle()).execute(sql`SELECT c."id", c."chat_id" FROM "tg_chats" c
+    WHERE (EXISTS (SELECT 1 FROM "memberships" m WHERE m."tg_chat_id" = c."id" AND ${shart(place)})
+      OR EXISTS (SELECT 1 FROM "officers" o WHERE o."tg_chat_id" = c."id" AND o."place" = ${place} AND o."post"::text IN (${sql.join(YETAKCHI_KORADI.map((p) => sql`${p}`), sql`, `)})
+        AND o."status" = 'qabul' AND o."cert_no" IS NOT NULL AND o."cert_revoked_at" IS NULL AND (o."cert_valid_until" IS NULL OR o."cert_valid_until" >= ${bugunSana()})))
+    AND NOT COALESCE(c."blocked", false) AND NOT COALESCE(c."yt_elon_yoq", false) AND c."id" <> ${ozi ?? 0} ORDER BY c."id"`)
   return r.rows.map((x) => ({ id: Number(x.id), chatId: String(x.chat_id) }))
 }
 
