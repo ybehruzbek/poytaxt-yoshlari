@@ -2,6 +2,7 @@
 
 import { type ReactNode, useId, useMemo, useRef, useState, useTransition } from 'react'
 
+import { buYil } from '@/lib/guvohnoma/muddat'
 import { type OfficerField, type OfficerState, submitOfficer } from '@/app/(frontend)/actions/officer'
 import { KURSLAR } from '@/lib/guvohnoma/kengash-nomi'
 import { type Lavozim, lavozim } from '@/lib/guvohnoma/lavozim'
@@ -20,10 +21,8 @@ import { FakultetTanla } from './FakultetTanla'
 import { FaoliyatTuri } from './FaoliyatTuri'
 import { Qidiruv } from './Qidiruv'
 
-const YIL = new Date().getFullYear()
-const YILLAR = [YIL, YIL - 1, YIL - 2, YIL - 3]
 /** Yetakchi avvalgi muddatlarda ham saylangan bo‘lishi mumkin */
-const YILLAR_YETAKCHI = Array.from({ length: 15 }, (_, i) => YIL - i)
+const saylanganYillar = (yetakchi: boolean) => Array.from({ length: yetakchi ? 15 : 4 }, (_, i) => buYil() - i)
 
 /** Yoshlar yetakchisi va koordinator guvohnomasiga ariza */
 export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohnomaHref: string }) {
@@ -168,7 +167,7 @@ export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohn
           )}
         </div>
       )}
-      <SanaField name="appointedAt" label={post ? L.sana : 'Saylangan sana'} yillar={post === 'yetakchi' ? YILLAR_YETAKCHI : YILLAR} err={err('appointedAt')} />
+      <SanaField name="appointedAt" label={post ? L.sana : 'Saylangan sana'} yillar={saylanganYillar(post === 'yetakchi')} err={err('appointedAt')} />
       {post === 'yetakchi' && <p className="az-izoh">Avvalgi muddatlarda ham yetakchi bo‘lgan bo‘lsangiz, birinchi marta saylangan sanangizni ko‘rsating.</p>}
       <div className="az-row">
         {matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}

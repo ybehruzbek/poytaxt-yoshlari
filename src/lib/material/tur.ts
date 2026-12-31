@@ -95,7 +95,9 @@ export function oxshashlik(a: string, b: string): number {
 }
 
 const TZ = 5 * 3_600_000
-/** Ish vaqti (dushanba–juma, 9:00–18:00, Toshkent) bo‘yicha `soat` ish soatidan keyingi payt */
+/** Sanasi o‘zgarmaydigan ishlanmaydigan bayram kunlari (Mehnat kodeksi). Hayit kunlari har yili alohida e’lon qilinadi */
+const BAYRAM_KUNLARI = new Set(['01-01', '03-08', '03-21', '05-09', '09-01', '10-01', '12-08'])
+/** Ish vaqti (dushanba–juma, 9:00–18:00, Toshkent; bayram kunlari sanalmaydi) bo‘yicha `soat` ish soatidan keyingi payt */
 export function ishMuddati(bosh: Date, soat: number): Date {
   let t = bosh.getTime() + TZ
   let qoldi = soat * 3_600_000
@@ -103,7 +105,7 @@ export function ishMuddati(bosh: Date, soat: number): Date {
     const d = new Date(t)
     const kun = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
     const [och, yop] = [kun + 9 * 3_600_000, kun + 18 * 3_600_000]
-    const dam = d.getUTCDay() === 0 || d.getUTCDay() === 6
+    const dam = d.getUTCDay() === 0 || d.getUTCDay() === 6 || BAYRAM_KUNLARI.has(d.toISOString().slice(5, 10))
     if (dam || t >= yop) {
       t = kun + 24 * 3_600_000 + 9 * 3_600_000
       continue

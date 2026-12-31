@@ -1,5 +1,6 @@
 'use client'
 
+import { buYil } from '@/lib/guvohnoma/muddat'
 import { SanaUch } from '@/components/site/SanaUch'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, type ReactNode, useState, useTransition } from 'react'
@@ -137,7 +138,7 @@ export function OzimForma({ m, kurslar }: { m: { f: string; i: string; o: string
       <Jins joriy={m.jins} />
       <Kurs joriy={m.kurs} kurslar={kurslar} />
       <M t="Ta’lim yo‘nalishi"><input name="talim" defaultValue={m.talim} maxLength={100} /></M>
-      <M t="Saylangan sana" izoh="Avvalgi muddatlarda ham yetakchi bo‘lgan bo‘lsangiz, birinchi marta saylangan sanangizni ko‘rsating."><SanaUch name="saylangan" qiymat={m.sana} required yillar={[2017, new Date().getFullYear()]} /></M>
+      <M t="Saylangan sana" izoh="Avvalgi muddatlarda ham yetakchi bo‘lgan bo‘lsangiz, birinchi marta saylangan sanangizni ko‘rsating."><SanaUch name="saylangan" qiymat={m.sana} required yillar={[2017, buYil()]} /></M>
       <Surat />
       <Oxir pending={pending} xabar={xabar} />
     </form>
@@ -166,7 +167,7 @@ export function AzoForma({ m, fuqaroliklar }: { m: AzoT; fuqaroliklar: readonly 
     <form className="yk-f yk-ikki" method="post" onSubmit={yubor((fd) => bajar(() => azoSaqla(m.id, m.korilgan, fd), undefined, fd))}>
       <Ism f={m.f} i={m.i} o={m.o} />
       <Jins joriy={m.jins} />
-      <M t="Tug‘ilgan sanasi"><SanaUch name="tugilgan" qiymat={m.tugilgan} required yillar={[new Date().getFullYear() - 60, new Date().getFullYear() - 13]} /></M>
+      <M t="Tug‘ilgan sanasi"><SanaUch name="tugilgan" qiymat={m.tugilgan} required yillar={[buYil() - 60, buYil() - 13]} /></M>
       <M t="Fuqaroligi">
         <select name="fuqarolik" defaultValue={m.fuqarolik} required>
           {!m.fuqarolik && <option value="">Tanlang</option>}
@@ -297,7 +298,7 @@ export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k:
           <Ism f={k.familiya} i={k.ismi} o={k.otasi} />
           <Joy j={{ post: k.post, ott: k.ott, yonalish: k.yonalish, fakultet: k.fakultet }} yonalishlar={yonalishlar} fakultetlar={fakultetlar} />
           <Jins joriy={k.jins} />
-          <M t="Saylangan sana" izoh="Amal qilish muddati shu sanadan qayta hisoblanadi."><SanaUch name="saylangan" qiymat={k.saylangan} required yillar={[2017, new Date().getFullYear()]} /></M>
+          <M t="Saylangan sana" izoh="Amal qilish muddati shu sanadan qayta hisoblanadi."><SanaUch name="saylangan" qiymat={k.saylangan} required yillar={[2017, buYil()]} /></M>
           <Surat />
           <p className="is-keng yk-izoh">Saqlansa, darhol kuchga kiradi. Guvohnomadagi ma’lumot o‘zgarsa, shu raqam ({k.raqam}) bilan yangi guvohnoma shakllanadi va koordinatorning Telegramiga o‘zi boradi. Faoliyat turi o‘zgarsa, guvohnoma raqami ham yangilanadi.</p>
           <div className="is-keng yk-oxir">

@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- logotip PNG; SVG varianti kelganda almashtiriladi */
 import Link from 'next/link'
 
+import { buYil } from '@/lib/guvohnoma/muddat'
 import { getAloqa } from '@/lib/cms/aloqa'
 import { NAV } from '@/config/nav'
 import type { Locale } from '@/i18n/config'
@@ -12,7 +13,7 @@ import { Arrow, Svg } from './SocialPhones'
 import { WwwUzCounter } from './WwwUzCounter'
 
 const LOGO_ALT = 'O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi'
-const COPY = `© ${new Date().getFullYear()} O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi. Barcha huquqlar himoyalangan.`
+const copy = () => `© ${buYil()} O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi. Barcha huquqlar himoyalangan.`
 const NOTE = 'Ushbu veb-saytdagi ma’lumotlardan foydalanilganda havola ko‘rsatilishi shart.'
 
 /* Aloqa: Kengaşning rasmiy telefonlari va poçtasi — “Aloqa maʼlumotlari” sahifasi bilan bir manbadan */
@@ -42,7 +43,7 @@ function Bottom() {
   return (
     <div className="fb-bot">
       <div className="fb-legal">
-        <span>{COPY}</span>
+        <span>{copy()}</span>
         <span>{NOTE}</span>
         <span className="fb-typo">
           Matnda xato topsangiz, uni belgilang va{' '}

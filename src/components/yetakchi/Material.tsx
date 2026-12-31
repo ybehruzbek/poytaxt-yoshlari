@@ -44,8 +44,10 @@ export function MaterialTahrir({ id, tur, asl, org, asos, yetakchi, ochiriladi }
   const [pending, start] = useTransition()
   const oxirgi = useRef(m)
   const navbat = useRef<Promise<unknown>>(Promise.resolve())
+  const kutmoqda = useRef(false)
   const saqla = useCallback(() => {
     const v = oxirgi.current
+    kutmoqda.current = false
     navbat.current = navbat.current.then(async () => {
       const r = await safeCall(() => materialSaqla(id, v), XATO)
       if (oxirgi.current === v) setSaqlandi(r.ok ? 'ha' : 'xato')
@@ -55,6 +57,7 @@ export function MaterialTahrir({ id, tur, asl, org, asos, yetakchi, ochiriladi }
   }, [id])
   const ozgardi = (v: Mazmun) => {
     oxirgi.current = v
+    kutmoqda.current = true
     setM(v)
     setSaqlandi('kut')
     setX(null)
@@ -64,6 +67,10 @@ export function MaterialTahrir({ id, tur, asl, org, asos, yetakchi, ochiriladi }
     const t = setTimeout(() => void saqla(), 1500)
     return () => clearTimeout(t)
   }, [m, saqlandi, saqla])
+  // yozib bo‘lib, darhol boshqa bo‘limga o‘tilsa ham oxirgi o‘zgarish saqlanadi
+  useEffect(() => () => {
+    if (kutmoqda.current) void saqla()
+  }, [saqla])
   // saqlanmagan matn bilan oyna yopilmasin
   useEffect(() => {
     if (saqlandi === 'ha') return
@@ -74,6 +81,7 @@ export function MaterialTahrir({ id, tur, asl, org, asos, yetakchi, ochiriladi }
   const yetishmaydi = tekshiruv(tur, m).filter((t) => t.shart && !t.ok).length
   const bajar = (f: () => Promise<X>, keyin?: () => void) =>
     start(async () => {
+      if (kutmoqda.current) await saqla()
       await navbat.current
       const r = await safeCall(f, XATO)
       setX(r)

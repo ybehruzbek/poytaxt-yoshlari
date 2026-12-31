@@ -2,14 +2,14 @@
 
 import { useState } from 'react'
 
+import { buYil } from '@/lib/guvohnoma/muddat'
 import { IsmKorinishi, SanaField } from '@/components/azolik/Client'
 import { JinsMaydoni } from '@/components/azolik/Joy'
 import { ismNamuna, OTA_IZOH } from '@/lib/ism'
 import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 
 type K = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'gender'
-const YIL = new Date().getFullYear()
-const YILLAR = Array.from({ length: 21 }, (_, i) => YIL - 15 - i)
+const yillar = () => Array.from({ length: 21 }, (_, i) => buYil() - 15 - i)
 
 /** Volontyor arizasi va guvohnomasi uchun umumiy qism: ism (guvohnomadagi ko‘rinishi bilan), tug‘ilgan sana, jinsi */
 export function ShaxsMaydonlari({ err, tozala, jinsi = null }: { err?: (k: K) => string | undefined; tozala?: (k: K) => void; jinsi?: Jins | null }) {
@@ -34,7 +34,7 @@ export function ShaxsMaydonlari({ err, tozala, jinsi = null }: { err?: (k: K) =>
         {matn(2, 'patronymic', 'Otasining ismi', 'additional-name')}
       </div>
       <p className="az-izoh">{OTA_IZOH}</p>
-      <SanaField err={err?.('birthDate')} yillar={YILLAR} />
+      <SanaField err={err?.('birthDate')} yillar={yillar()} />
       <JinsMaydoni taxmin={taxmin} err={taxmin ? undefined : err?.('gender')} tozala={() => tozala?.('gender')} onTanla={setJins} />
       <IsmKorinishi fio={fio.map((x) => x.trim())} jins={jins ?? taxmin} />
     </>

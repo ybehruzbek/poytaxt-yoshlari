@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 
 import { type MemberField, type MemberState, submitMembership } from '@/app/(frontend)/actions/membership'
 import { FUQAROLIK } from '@/lib/guvohnoma/daraja'
-import { bugunSana, YOSHI_OSHGAN, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
+import { buYil, bugunSana, YOSHI_OSHGAN, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { ismNamuna, ismShakli, OTA_IZOH, otaIsmi } from '@/lib/ism'
@@ -20,14 +20,13 @@ import { suratKorish } from './surat'
 import { SuratNamuna } from './SuratNamuna'
 
 // yoshi to‘g‘ri kelmaydiganlar ham haqiqiy yilini tanlab, sababini ko‘radi
-const MAX_YEAR = new Date().getFullYear() - 8
-const MIN_YEAR = new Date().getFullYear() - 75 // saylanganlarda yosh chegarasi yo‘q
-const YEARS = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MAX_YEAR - i)
+// saylanganlarda yosh chegarasi yo‘q
+const tugilganYillar = () => Array.from({ length: 68 }, (_, i) => buYil() - 8 - i)
 const OYLAR = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 const ikki = (n: number) => String(n).padStart(2, '0')
 
 /** Sana: kun, oy, yil alohida tanlanadi — telefonda qulay va hamma brauzerda bir xil */
-export function SanaField({ err, name = 'birthDate', label = 'Tug‘ilgan sanasi', yillar = YEARS, azoYoshi }: { err?: string; name?: string; label?: string; yillar?: number[]; azoYoshi?: (xato: string | null) => void }) {
+export function SanaField({ err, name = 'birthDate', label = 'Tug‘ilgan sanasi', yillar = tugilganYillar(), azoYoshi }: { err?: string; name?: string; label?: string; yillar?: number[]; azoYoshi?: (xato: string | null) => void }) {
   const [k, setK] = useState('')
   const [o, setO] = useState('')
   const [y, setY] = useState('')

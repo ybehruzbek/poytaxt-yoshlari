@@ -169,10 +169,12 @@ export function NewsForm({ init, categories, kinds, authors, versions, isAdmin, 
               : 'Qoralama saqlandi',
           !!(r.tg && !r.tg.ok),
         )
-      if (!id) {
-        setId(r.id)
-        router.replace(`/boshqaruv/yangiliklar/${r.id}`)
-      } else router.refresh()
+      if (!id) setId(r.id)
+      // manzil almashsa, shakl bazadagi nusxadan qayta ochiladi. Shuning uchun avtomatik saqlashda va saqlash paytida
+      // yozish davom etgan bo‘lsa, sahifa joyida qoladi: yozilayotgan matn yo‘qolmaydi
+      if (auto || dRef.current !== yuborilgan) return
+      if (window.location.pathname.endsWith('/yangi')) router.replace(`/boshqaruv/yangiliklar/${r.id}`)
+      else router.refresh()
     },
      
     [id, saving, elon, savedAt, router],

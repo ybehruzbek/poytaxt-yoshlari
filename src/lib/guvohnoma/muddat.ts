@@ -4,6 +4,9 @@ const RE = /^(\d{4})-(\d{2})-(\d{2})$/
 /** Toshkent vaqti bo‘yicha bugungi sana */
 export const bugunSana = (now = new Date()) => new Date(now.getTime() + 5 * 3600 * 1000).toISOString().slice(0, 10)
 
+/** Toshkent vaqti bo‘yicha joriy yil. Har safar hisoblanadi: server qayta ishga tushmasa ham, yil almashganda eskirib qolmaydi */
+export const buYil = () => Number(bugunSana().slice(0, 4))
+
 /** Kalendarda haqiqatan bor sanami (31-fevral emas) */
 export function sanaTogri(s: string): boolean {
   const m = RE.exec(s)

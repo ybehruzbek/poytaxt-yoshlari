@@ -24,7 +24,9 @@ const qosh = (kun: string, n: number) => new Date(Date.parse(kun) + n * 86_400_0
 export function tayyorTol(x: TayyorBayram, bugun: string): { t: string; dan: string; gacha: string; izoh: string; kimga: Kimga } {
   const yil = Number(bugun.slice(0, 4))
   if (!x.kun) return { t: x.t, dan: '', gacha: '', izoh: x.matn, kimga: x.kimga }
-  let dan = `${yil}-${x.kun}`
+  // yangi yil tabrigi 31-dekabrdan yanvarning birinchi kunlarigacha: yil boshida ham o‘sha bayram ochiq turadi
+  const otgan = `${yil - 1}-${x.kun}`
+  let dan = qosh(otgan, x.davom) >= bugun ? otgan : `${yil}-${x.kun}`
   if (qosh(dan, x.davom) < bugun) dan = `${yil + 1}-${x.kun}`
   return { t: `${x.t}, ${Number(dan.slice(0, 4)) + (x.k === 'yangiyil' ? 1 : 0)}`, dan: dan < bugun ? bugun : dan, gacha: qosh(dan, x.davom), izoh: x.matn, kimga: x.kimga }
 }

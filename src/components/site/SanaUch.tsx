@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 
+import { buYil } from '@/lib/guvohnoma/muddat'
+
 import './sana-uch.css'
 
 const OYLAR = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
@@ -25,7 +27,7 @@ export function SanaUch({ name, qiymat = '', onChange, vaqt, required, yillar }:
     setX(y)
     onChange?.(yig(y))
   }
-  const yil = new Date().getFullYear()
+  const yil = buYil()
   const [bosh, oxir] = yillar ?? [yil - 1, yil + 2]
   const l = Array.from({ length: oxir - bosh + 1 }, (_, i) => String(oxir - i))
   if (x.y && !l.includes(x.y)) l.push(x.y)

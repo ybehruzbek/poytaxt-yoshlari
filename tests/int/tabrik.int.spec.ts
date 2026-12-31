@@ -187,6 +187,8 @@ it('tayyor bayramlar: eng yaqin sana, yil va kimga', async () => {
   expect(t('navroz', '2027-03-22')).toMatchObject({ dan: '2027-03-22', gacha: '2027-03-24' }) // bayram ketayotgan bo‘lsa, bugundan
   expect(t('navroz', '2027-03-25').dan).toBe('2028-03-21')
   expect(t('yangiyil', '2027-11-01')).toMatchObject({ t: 'Yangi yil, 2028', dan: '2027-12-31', gacha: '2028-01-05' })
+  expect(t('yangiyil', '2027-01-02')).toMatchObject({ t: 'Yangi yil, 2027', dan: '2027-01-02', gacha: '2027-01-05' }) // yil almashganda ham o‘sha bayram ochiq
+  expect(t('yangiyil', '2027-01-06')).toMatchObject({ t: 'Yangi yil, 2028', dan: '2027-12-31' })
   expect(t('mart8', '2027-01-01').kimga).toBe('ayol')
   expect(t('ramazon', '2027-01-01').dan).toBe('')
   expect(yaqinlari('2027-02-01')[0].k).toBe('mart8')

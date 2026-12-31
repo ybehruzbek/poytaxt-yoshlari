@@ -28,7 +28,9 @@ describe('Tashkilot materiallari', () => {
     const t = (s: string, n: number) => ishMuddati(new Date(`${s}+05:00`), n).toISOString()
     expect(t('2026-12-29T10:00:00', 4)).toBe('2026-12-29T09:00:00.000Z') // seshanba 14:00
     expect(t('2026-12-29T16:00:00', 9)).toBe('2026-12-30T11:00:00.000Z') // ertasi 16:00
-    expect(t('2027-01-01T17:00:00', 4)).toBe('2027-01-04T07:00:00.000Z') // juma → dushanba 12:00
+    expect(t('2027-01-08T17:00:00', 4)).toBe('2027-01-11T07:00:00.000Z') // juma → dushanba 12:00
+    expect(t('2026-12-31T15:00:00', 9)).toBe('2027-01-04T10:00:00.000Z') // 1-yanvar bayram: payshanba → dushanba 15:00
+    expect(t('2027-03-08T10:00:00', 4)).toBe('2027-03-09T08:00:00.000Z') // 8-mart dushanba bayram → seshanba 13:00
     expect(t('2027-01-02T12:00:00', 9)).toBe('2027-01-04T13:00:00.000Z') // shanba → dushanba 18:00
   })
   it('baho 20–100', () => {
