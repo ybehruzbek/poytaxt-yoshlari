@@ -6,9 +6,12 @@ import type { Jins } from './shaxs'
 const QOSHIMCHA = new Set(['o‘g‘li', 'qizi', 'uli', 'oglu', 'al', 'bin'])
 const bosh = (x: string) => x.toLocaleLowerCase('uz').replace(/(^|-)(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('uz'))
 
+/** Telefon klaviaturasida “o‘” o‘rniga yoziladigan harflar: “Jõraqulova”, “Jòraqulova” → “Jo‘raqulova”. Qoraqalpoqcha yozilgan ismga (“Úsenova”, “Ǵayratdin”) tegilmaydi */
+export const ismHarflari = (s: string) => (/[ÁáÚúǴǵŃńÍíı]/u.test(s) ? s : s.normalize('NFC').replace(/[ÕÒÔÓŌ]/g, 'O‘').replace(/[õòôóō]/g, 'o‘').replace(/([Oo]‘)['‘’ʻʼ`´]+/g, '$1'))
+
 /** “SHOMA’RUF”, “aliyev” → “Shoma’ruf”, “Aliyev”. Bosh va kichik harfi aralash so‘zga (“McDonald”) tegilmaydi */
 export const ismShakli = (s: string) =>
-  s
+  ismHarflari(s)
     .split(' ')
     .map((x) => {
       const k = x.toLocaleLowerCase('uz')
@@ -18,7 +21,7 @@ export const ismShakli = (s: string) =>
     .join(' ')
 
 const A = "['\u2018\u2019\u02BB\u02BC`´]?"
-const OGLI = `[ou]${A}\\s?[gq]${A}\\s?(?:h?li|il)`
+const OGLI = `[ou]${A}\\s?[gq]${A}\\s?(?:h?li|ili|il)`
 const QIZI = '[qk]iz[iy]?'
 const AJRATILGAN = new RegExp(`(?:^|[\\s-]+)(?:(${OGLI})|(${QIZI}))\\.?$`, 'iu')
 const QOSHILGAN = new RegExp(`(?<=\\p{L}{3})(?:([ou]${A}[gq]${A}li)|([qk]izi))$`, 'iu')
@@ -40,7 +43,7 @@ export type OtaIsmi = { nom: string; xato?: string }
  * Yozilgan qo‘shimcha avval olib tashlanadi, keyin jinsiga qarab bir marta qo‘shiladi. “Karimovich” o‘zgarmaydi.
  */
 export function otaIsmi(xom: string, jins: Jins | null): OtaIsmi {
-  let s = toJoriyAlifbo(xom.trim().replace(/\s+/g, ' '))
+  let s = ismHarflari(toJoriyAlifbo(xom.trim().replace(/\s+/g, ' ')))
   let yozilgan: Jins | null = null
   for (let i = 0; i < 3; i++) {
     const m = AJRATILGAN.exec(s) ?? QOSHILGAN.exec(s)
