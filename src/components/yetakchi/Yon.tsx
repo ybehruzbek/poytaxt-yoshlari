@@ -108,7 +108,7 @@ export function Yon({ asos, n, muallif, material }: { asos: string; n: Son; mual
       <aside className="yk-yon">
         <Link href="/uz" className="yk-logo" aria-label="Saytga o‘tish">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon-192.png" width={46} height={46} alt="" />
+          <img src="/img/logo-uz.webp" width={322} height={180} alt="" />
         </Link>
         <nav aria-label="Kabinet bo‘limlari">
           {menyuda.map((x) => band(x, true))}

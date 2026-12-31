@@ -70,21 +70,17 @@
   flex-direction: column;
   align-items: center;
   min-height: 0;
-  padding-top: 24px;
-}
-.yk-logo {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 62px;
-  height: 62px;
-  margin-bottom: 12px;
-  border-radius: 24px 7px;
   background: var(--sahifa);
 }
+/* to‘liq logotip ish oynasi fonida ochiq turadi, ko‘k menyu uning ostidan burilib boshlanadi (panelda ham shunday) */
+.yk-logo {
+  flex: none;
+  padding: 20px 0 14px;
+}
 .yk-logo img {
-  width: 46px;
-  height: 46px;
+  display: block;
+  width: 104px;
+  height: auto;
 }
 .yk-yon nav {
   flex: 1;
@@ -93,6 +89,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding-top: 26px;
+  border-radius: 0 50px 0 0;
+  background:
+    linear-gradient(190deg, rgb(30 63 159 / 0.35), rgb(30 63 159 / 0.95) 22%, rgb(30 63 159 / 0.96) 80%, rgb(30 63 159 / 0.6)),
+    var(--navy) url('/img/naqsh-och.svg');
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -211,7 +212,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--sahifa);
-  border-radius: 42px;
+  border-radius: 0 0 0 42px;
   scrollbar-width: thin;
   scrollbar-color: #c3cee9 transparent;
 }

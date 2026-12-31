@@ -50,7 +50,7 @@ export function Menyu({ asos, b, anketa }: { asos: string; b: Bolim; anketa: boo
       <aside className="yk-yon">
         <Link href="/uz" className="yk-logo" aria-label="Saytga o‘tish">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon-192.png" width={46} height={46} alt="" />
+          <img src="/img/logo-uz.webp" width={322} height={180} alt="" />
         </Link>
         <nav aria-label="Kabinet bo‘limlari">
           {MENYU.map((v) => band(v, true))}
