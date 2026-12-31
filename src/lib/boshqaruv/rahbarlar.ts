@@ -92,7 +92,7 @@ export async function rahbarlarExcel(s: RahbarSorov): Promise<{ fayl: Buffer; so
     ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Jinsi', 9], ['Fuqaroligi', 24], ['Faoliyat turi', 24], ['Fakultet, yo‘nalish yoki guruh', 30], ['Oliy ta’lim tashkiloti', 50], ['Kursi', 18], ['Ta’lim yo‘nalishi', 30], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
     ['Saylangan sana', 18], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18],
   ] as const
-  const fayl = xlsx(
+  const fayl = await xlsx(
     'Yetakchilar',
     ustun.map(([t, eni]) => ({ t, eni })),
     r.docs.map((o, i) => {

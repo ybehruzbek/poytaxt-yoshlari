@@ -16,7 +16,8 @@ import { getPayloadClient } from './auth'
 /** A’zolar bazasi: guvohnoma olganlar (sukut) va eski shakldan kelgan guvohnomasiz arizalar */
 export type AzoSorov = { guruh?: string; q?: string; ott?: string; bosqich?: string; holat?: string; jins?: string; band?: string; sahifa?: string }
 export const AZO_SAHIFADA = 50
-const EKSPORT_MAX = 50_000
+/** Excel varag‘iga sig‘adigan qatorlar soni 1 048 576 ta */
+const EKSPORT_MAX = 1_048_000
 
 const HOLATLAR: Holat[] = ['haqiqiy', 'muddati', 'bekor']
 export const holatTanlovi = HOLATLAR.map((v) => ({ v, t: HOLAT[v].t }))
@@ -97,25 +98,28 @@ export async function azolar(s: AzoSorov) {
 /** Tanlangan saralash bo‘yicha Excel fayl. Shaxsiy ma’lumot: faqat administrator yuklaydi (api/azolar) */
 export async function azolarExcel(s: AzoSorov): Promise<{ fayl: Buffer; soni: number }> {
   const payload = await getPayloadClient()
-  // 1000 tadan o‘qiladi va faqat matnli qatorlar yig‘iladi: hamma yozuv birdan ochilsa, server xotirasi yetmaydi
-  const qatorlar: string[][] = []
   const ustun = [
     ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Tug‘ilgan sana', 14], ['Jinsi', 9], ['Fuqaroligi', 24], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
     ['O‘qishi yoki ishi', 14], ['Hudud', 24], ['O‘qish yoki ish joyi', 50], ['A’zolik bosqichi', 16], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18], ['Ariza sanasi', 14],
   ] as const
-  for (let page = 1; qatorlar.length < EKSPORT_MAX; page++) {
-    const r = await payload.find({ collection: 'memberships', where: shart(s), sort: ['-createdAt', '-id'], limit: 1000, page, depth: 1, populate: CHAT, overrideAccess: true })
-    for (const m of r.docs) {
-      const x = qator(m)
-      const i = qatorlar.length
-      qatorlar.push([String(i + 1), m.name, m.birthDate ? nuqtali(m.birthDate) : String(m.birthYear), jinsNomi(m.gender), FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '', x.telefon, m.email ?? '', telefonKorinish(suhbat(m)?.phone), x.username, bandNomi(m.band), m.region ?? '', m.place, x.bosqich, x.raqam, m.certNo ? x.sana : '', nuqtali(m.certValidUntil), x.holat ? HOLAT[x.holat].t : '', sana(m.createdAt)])
+  // 1000 tadan o‘qiladi va darhol faylga yoziladi. Keyingi bo‘lak oxirgi yozuvdan davom etadi: shu payt yangi a’zo qo‘shilsa ham hech kim takrorlanmaydi va tushib qolmaydi
+  let soni = 0
+  async function* oqim() {
+    for (let oxirgi = 0; soni < EKSPORT_MAX; ) {
+      const r = await payload.find({ collection: 'memberships', where: oxirgi ? { and: [shart(s), { id: { less_than: oxirgi } }] } : shart(s), sort: '-id', limit: 1000, pagination: false, depth: 1, populate: CHAT, overrideAccess: true })
+      if (!r.docs.length) return
+      yield r.docs.map((m) => {
+        const x = qator(m)
+        return [String(++soni), m.name, m.birthDate ? nuqtali(m.birthDate) : String(m.birthYear), jinsNomi(m.gender), FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '', x.telefon, m.email ?? '', telefonKorinish(suhbat(m)?.phone), x.username, bandNomi(m.band), m.region ?? '', m.place, x.bosqich, x.raqam, m.certNo ? x.sana : '', nuqtali(m.certValidUntil), x.holat ? HOLAT[x.holat].t : '', sana(m.createdAt)]
+      })
+      if (r.docs.length < 1000) return
+      oxirgi = r.docs[r.docs.length - 1].id
     }
-    if (!r.hasNextPage) break
   }
-  const fayl = xlsx(
+  const fayl = await xlsx(
     'A’zolar',
     ustun.map(([t, eni]) => ({ t, eni })),
-    qatorlar,
+    oqim(),
   )
-  return { fayl, soni: qatorlar.length }
+  return { fayl, soni }
 }

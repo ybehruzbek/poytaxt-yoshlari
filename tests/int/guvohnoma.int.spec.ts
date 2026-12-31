@@ -1,4 +1,4 @@
-import { inflateRawSync } from 'node:zlib'
+import { crc32, inflateRawSync } from 'node:zlib'
 
 import { describe, expect, it } from 'vitest'
 
@@ -256,8 +256,8 @@ describe('guvohnoma: fayllar', () => {
 })
 
 describe('Excel fayl', () => {
-  it('ZIP tuzilishi to‘g‘ri, qiymatlar matn sifatida yoziladi', () => {
-    const b = xlsx('A’zolar', [{ t: 'Ism', eni: 20 }], [['=1+1 <b>'], ['\u0000Ali']])
+  it('ZIP tuzilishi to‘g‘ri, qiymatlar matn sifatida yoziladi', async () => {
+    const b = await xlsx('A’zolar', [{ t: 'Ism', eni: 20 }], [['=1+1 <b>'], ['\u0000Ali']])
     const oxir = b.length - 22
     expect(b.readUInt32LE(oxir)).toBe(0x06054b50)
     expect(b.readUInt16LE(oxir + 10)).toBe(6)
@@ -269,6 +269,19 @@ describe('Excel fayl', () => {
     expect(x).toContain('t="inlineStr"><is><t xml:space="preserve">=1+1 &lt;b&gt;</t>')
     expect(x).toContain('>Ali</t>')
     expect(x).not.toContain('<f>')
+  })
+  it('bo‘lib kelgan qatorlar tartib bilan yoziladi va chegarada to‘xtamaydi', async () => {
+    async function* oqim() {
+      for (let i = 0; i < 60; i++) yield Array.from({ length: 1000 }, (_, k) => [`A${i * 1000 + k}`])
+    }
+    const b = await xlsx('A’zolar', [{ t: 'Ism', eni: 20 }], oqim())
+    const joy = b.lastIndexOf(Buffer.from('PK\x03\x04', 'latin1'))
+    const bosh = joy + 30 + b.readUInt16LE(joy + 26)
+    const xom = inflateRawSync(b.subarray(bosh, bosh + b.readUInt32LE(joy + 18)))
+    expect(crc32(xom)).toBe(b.readUInt32LE(joy + 14))
+    const x = xom.toString()
+    expect(x).toContain('<row r="60001"><c r="A60001" t="inlineStr"><is><t xml:space="preserve">A59999</t>')
+    expect(x).toContain('<autoFilter ref="A1:A60001"/>')
   })
 })
 

@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   if (!d) return new Response(null, { status: 400 })
   try {
     const { l, yakun } = await reyting(d)
-    const fayl = xlsx(
+    const fayl = await xlsx(
       `Reyting ${d.kalit}`,
       [['Guruh', 24], ['O‘rin', 8], ['Boshlang‘ich tashkilot', 56], ['Umumiy ball', 13], ...KORSATKICH.map((k): [string, number] => [`${k.t} (${k.vazn})`, 22]), ['Yuborilgan', 12], ['E’lon qilingan', 15], ['Qaytarilgan', 13], ['Rad etilgan', 13], ['O‘rtacha sifat', 14], ['Ko‘rishlar', 12], ['Baho va reaksiyalar', 19], ['Oxirgi material', 16], ['Holati', 16]].map(([t, eni]) => ({ t: String(t), eni: Number(eni) })),
       l.map((n) => [n.guruh, n.orin ? String(n.orin) : '', n.place, v(n.ball), ...KORSATKICH.map((k) => (n.qism ? v(Math.round(n.qism[k.k] * k.vazn * 10) / 10) : '')), String(n.yuborilgan), String(n.elon), String(n.qaytarilgan), String(n.rad), v(n.sifat), String(n.korish), String(n.ovoz), n.oxirgi ? new Date(n.oxirgi).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' }) : '', yakun ? 'Yakunlangan' : 'Dastlabki']),

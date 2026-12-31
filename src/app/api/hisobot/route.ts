@@ -16,7 +16,7 @@ export async function GET(req: Request) {
     const davr = davrOl(new URL(req.url).searchParams.get('davr'))
     const { l } = await hisobot(davr)
     const ustunlar: [string, number][] = [['Oliy ta’lim tashkiloti', 60], ['Yoshlar yetakchisi', 36], ['Kabineti', 14], [SARA.azo, 11], [`Oxirgi ${davr} kunda qo‘shilgan`, 28], [SARA.kengash, 18], [SARA.yonalish, 25], [SARA.fakultet, 28], [SARA.fakyonalish, 33], ['Koordinatori bor fakultetlar', 29], [SARA.ariza, 17]]
-    const fayl = xlsx(
+    const fayl = await xlsx(
       'Hisobot',
       ustunlar.map(([t, eni]) => ({ t, eni })),
       [...l].sort((a, b) => b.azo - a.azo || a.ott.localeCompare(b.ott, 'uz')).map((x) => [x.ott, x.yetakchi || 'Guvohnoma olmagan', x.kabinet ? 'Ochilgan' : 'Ochilmagan', x.azo, x.yangi, x.kengash, x.yonalish, x.fakultet, x.fakyonalish, x.fakultetlar, x.ariza]),
