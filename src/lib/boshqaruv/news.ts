@@ -49,7 +49,8 @@ export async function listNews(p: ListParams) {
   const hozir = new Date().toISOString()
   const tahrirli = await tahrirliElonlar(payload)
   const [saytda, rejada] = [[...tahrirli].filter(([, s]) => s <= hozir), [...tahrirli].filter(([, s]) => s > hozir)].map((l) => l.map(([id]) => id))
-  const and: Where[] = []
+  // yangiligi o‘chirilgan eski versiyalar ro‘yxatga raqamsiz qator bo‘lib tushmaydi
+  const and: Where[] = [{ id: { exists: true } }]
   const q = qidiruvMatni(p.q ?? '')
   if (q) and.push({ title: { like: q } })
   if (p.turkum && CATEGORIES.some((c) => c.value === p.turkum)) and.push({ category: { equals: p.turkum } })

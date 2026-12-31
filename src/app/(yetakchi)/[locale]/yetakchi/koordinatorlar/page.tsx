@@ -11,7 +11,7 @@ import { SITE } from '@/lib/seo'
 import { fakultetlarim } from '@/lib/yetakchi/fakultet'
 import { hamkasblar } from '@/lib/yetakchi/orin'
 import { koordinatorlarim } from '@/lib/yetakchi/sorov'
-import { takrorHolati } from '@/lib/yetakchi/takror-ariza'
+import { takrorHolatlari } from '@/lib/yetakchi/takror-ariza'
 import { ottFakultetlari } from '@/lib/yetakchi/tuzatish'
 
 import '@/app/(frontend)/guvohnoma.css'
@@ -22,7 +22,7 @@ export default async function KoordinatorlarSahifa() {
   const y = await sessiyaYetakchisi()
   if (!y) return null
   const [yangi, tarkib, korilgan, fakultetlar, hamkasb, fak] = await Promise.all([kutayotganlar(y.place), koordinatorlarim(y), koribChiqilganlar(y.place), ottFakultetlari(y.place), hamkasblar(y.place), fakultetlarim(y.place)])
-  const takror = new Map(await Promise.all(yangi.map(async (a) => [a.id, await takrorHolati(a.id)] as const)))
+  const takror = await takrorHolatlari(yangi.map((a) => a.id))
   const royxat = { yonalishlar: YONALISHLAR, fakultetlar }
   const boshqa = korilgan.filter((x) => !x.yaxshi)
   return (

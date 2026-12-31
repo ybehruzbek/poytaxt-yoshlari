@@ -31,6 +31,17 @@ const farqi = (e: Officer, a: Officer): Farq[] => [
 const top = async (id: number) => (await db()).findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true }) as Promise<Officer | null>
 const amaldagisi = (a: Officer) => koordinatorligi({ chat: chatId(a), phone: a.phone, bundan: a.id }, 'amalda')
 
+/** Shu arizalardan qaysilarining egasida amaldagi koordinator guvohnomasi bo‘lishi mumkin: bitta so‘rov bilan saralanadi, qolganini `takrorHolati` aniqlaydi */
+export async function takrorHolatlari(ids: number[]): Promise<Map<number, TakrorHolati | null>> {
+  if (!ids.length) return new Map()
+  const r = await (await drizzle()).execute(sql`SELECT a."id" FROM "officers" a LEFT JOIN "tg_chats" ac ON ac."id" = a."tg_chat_id" WHERE a."id" IN (SELECT json_array_elements_text(${JSON.stringify(ids)}::json)::int)
+    AND EXISTS (SELECT 1 FROM "officers" e LEFT JOIN "tg_chats" ec ON ec."id" = e."tg_chat_id" WHERE e."id" <> a."id" AND e."status" = 'qabul' AND e."cert_no" IS NOT NULL AND e."cert_revoked_at" IS NULL
+      AND (e."tg_chat_id" = a."tg_chat_id" OR e."phone" = a."phone" OR ec."phone" = ac."phone"))`)
+  const l = new Map<number, TakrorHolati | null>()
+  for (const x of r.rows) l.set(Number(x.id), await takrorHolati(Number(x.id)))
+  return l
+}
+
 export async function takrorHolati(id: number): Promise<TakrorHolati | null> {
   const a = await top(id)
   const bor = a && (await amaldagisi(a))

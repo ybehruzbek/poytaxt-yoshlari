@@ -2,6 +2,7 @@ import 'server-only'
 
 import { sql } from '@payloadcms/db-postgres'
 
+import { YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { drizzle } from '@/lib/tgchat/yozish'
 
@@ -17,6 +18,9 @@ const beri = (v: unknown) => {
   return k > 0 ? `eng eskisi ${k} kundan beri kutmoqda` : 'hammasi bugun kelgan'
 }
 
+/** Koordinator arizasi Kengashga yetakchi ko‘rgandan keyin keladi (inbox.ts dagi `kutSharti` bilan bir xil); yetakchisi yo‘q OTTlarniki alohida sanaladi */
+const KELGAN = sql`("post"::text NOT IN (${sql.join(YETAKCHI_KORADI.map((p) => sql`${p}`), sql`, `)}) OR "leader_review" IS NOT NULL)`
+
 /** Xodimning bugungi ishlari: muddati o‘tgani birinchi, keyin odam javob kutayotgani, so‘ng qarorlar. Ish yo‘q bo‘lgan tur ko‘rinmaydi */
 export async function bugungiIshlar(role: Role): Promise<Ish[]> {
   const db = await drizzle()
@@ -29,7 +33,8 @@ export async function bugungiIshlar(role: Role): Promise<Ish[]> {
       (SELECT count(*) FROM "appeals" WHERE "ijro"::text = 'yetakchida' AND "ijro_muddat" < ${bugun})::int AS kech, (SELECT min("ijro_muddat") FROM "appeals" WHERE "ijro"::text = 'yetakchida' AND "ijro_muddat" < ${bugun}) AS kech_v,
       (SELECT count(*) FROM "appeals" WHERE "ijro"::text = 'natija')::int AS natija, (SELECT min("ijro_at") FROM "appeals" WHERE "ijro"::text = 'natija') AS natija_v,
       (SELECT count(*) FROM "officers" WHERE "status"::text = 'yangi' AND "post"::text = 'yetakchi')::int AS yet, (SELECT min("created_at") FROM "officers" WHERE "status"::text = 'yangi' AND "post"::text = 'yetakchi') AS yet_v,
-      (SELECT count(*) FROM "officers" WHERE "status"::text = 'yangi' AND "post"::text <> 'yetakchi')::int AS koo, (SELECT min("created_at") FROM "officers" WHERE "status"::text = 'yangi' AND "post"::text <> 'yetakchi') AS koo_v,
+      (SELECT count(*) FROM "officers" WHERE "status"::text = 'yangi' AND "post"::text <> 'yetakchi' AND ${KELGAN})::int AS koo, (SELECT min("created_at") FROM "officers" WHERE "status"::text = 'yangi' AND "post"::text <> 'yetakchi' AND ${KELGAN}) AS koo_v,
+      (SELECT count(*) FROM "officers" WHERE "status"::text = 'yangi' AND NOT ${KELGAN})::int AS yoq, (SELECT min("created_at") FROM "officers" WHERE "status"::text = 'yangi' AND NOT ${KELGAN}) AS yoq_v,
       (SELECT count(*) FROM "officers" WHERE "status"::text = 'yangi' AND "leader_review"::text = 'ha')::int AS koo_ha,
       (SELECT count(*) FROM "memberships" WHERE "status"::text = 'tekshir')::int AS azo, (SELECT min("created_at") FROM "memberships" WHERE "status"::text = 'tekshir') AS azo_v,
       (SELECT count(*) FROM "level_requests" WHERE "status"::text = 'yangi')::int AS bos, (SELECT min("created_at") FROM "level_requests" WHERE "status"::text = 'yangi') AS bos_v,
@@ -48,7 +53,8 @@ export async function bugungiIshlar(role: Role): Promise<Ish[]> {
     { kalit: 'mur', n: navbat?.n ?? 0, t: 'Javob kutayotgan murojaat va savollar', izoh: beri(navbat?.eski), href: '/boshqaruv/suhbatlar', shoshilinch: false },
     q('natija', 'Yetakchi natijasi bo‘yicha qaror', '/boshqaruv/ijro?bolim=natija', kiruvchi),
     q('yet', 'Yetakchi arizalari', `${K}/yetakchilar?faoliyat=yetakchi`, admin),
-    q('koo', 'Koordinator arizalari', `${K}/yetakchilar?faoliyat=koordinator${Number(r.koo_ha) > 0 ? '&korik=ha' : ''}`, admin, [Number(r.koo_ha) > 0 ? `${r.koo_ha} tasini yetakchi tasdiqlagan` : '', beri(r.koo_v)].filter(Boolean).join(', ')),
+    q('koo', 'Koordinator arizalari', `${K}/yetakchilar?faoliyat=koordinator`, admin, [Number(r.koo_ha) > 0 ? `${r.koo_ha} tasini yetakchi tasdiqlagan` : '', beri(r.koo_v)].filter(Boolean).join(', ')),
+    q('yoq', 'Yetakchisi yo‘q OTTlardan koordinator arizalari', `${K}/yetakchilar?holat=yetakchisiz`, admin),
     q('azo', 'Tekshirish kerak bo‘lgan a’zolik arizalari', `${K}/azolik`, admin),
     q('bos', 'A’zolik bosqichi arizalari', `${K}/bosqichlar`, admin),
     q('vol', 'Volontyorlik arizalari', `${K}/volontyorlik`, kiruvchi),

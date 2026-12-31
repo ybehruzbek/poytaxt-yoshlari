@@ -1,7 +1,10 @@
 import 'server-only'
 
+import type { Where } from 'payload'
+
 import { getPayloadClient } from './auth'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
+import { logError } from '@/lib/log-error'
 
 import { kutSharti } from './inbox'
 import type { CountKey, Role } from './menu'
@@ -12,24 +15,23 @@ const INBOX: Exclude<CountKey, 'ijro' | 'appeals' | 'leader-requests' | 'org-mat
 /** Javob kutayotgan xabarlar soni (yon menyu va bosh sahifa bir xil sonni ko‘rsatadi) — faqat ularni körişga ruxsati bor rollar uçun */
 export async function getCounts(role: Role): Promise<Partial<Record<CountKey, number>>> {
   const payload = await getPayloadClient()
-  const material = role === 'operator' ? 0 : await payload.count({ collection: 'org-materials', where: { status: { in: ['navbatda', 'korilmoqda'] } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
-  const etiroz = role === 'operator' ? 0 : await payload.count({ collection: 'org-appeals', where: { status: { equals: 'yangi' } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
-  if (role !== 'admin' && role !== 'operator') return { 'org-materials': material, 'org-appeals': etiroz }
+  // bitta son olinmasa, menyu ochilaveradi, lekin xato jurnalga yoziladi: “0” ish yo‘q degani emas
+  const son = (collection: Parameters<typeof payload.count>[0]['collection'], where: Where) =>
+    payload.count({ collection, where, overrideAccess: true }).then((r) => r.totalDocs).catch((e) => (logError(`menyu-son-${collection}`, e), 0))
+  const kontent = role !== 'operator'
+  const kiruvchi = role === 'admin' || role === 'operator'
   // bu arizalar bo‘yicha qarorni faqat administrator qabul qiladi: operatorga “kutmoqda” deb ko‘rsatilmaydi
   const FAQAT_ADMIN: string[] = ['memberships', 'officers', 'level-requests']
-  const res = await Promise.all(
-    INBOX.map((collection) =>
-      role === 'operator' && FAQAT_ADMIN.includes(collection) ? 0 :
-      payload
-        .count({ collection, where: kutSharti(collection), overrideAccess: true })
-        .then((r) => r.totalDocs)
-        .catch(() => 0),
-    ),
-  )
-  // Kengash qarorini kutayotgan natijalar va yetakchida muddati o‘tganlar
-  const ijro = await payload.count({ collection: 'appeals', where: { or: [{ ijro: { equals: 'natija' } }, { and: [{ ijro: { equals: 'yetakchida' } }, { ijroMuddat: { less_than: bugunSana() } }] }] }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
-  // murojaat va suhbatlar bitta navbatda
-  const navbat = await navbatSoni().then((r) => r.n).catch(() => 0)
-  const sorov = role === 'admin' ? await payload.count({ collection: 'leader-requests', where: { status: { equals: 'kutmoqda' } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0) : 0
+  const [material, etiroz, res, ijro, navbat, sorov] = await Promise.all([
+    kontent ? son('org-materials', { status: { in: ['navbatda', 'korilmoqda'] } }) : 0,
+    kontent ? son('org-appeals', { status: { equals: 'yangi' } }) : 0,
+    kiruvchi ? Promise.all(INBOX.map((c) => (role === 'operator' && FAQAT_ADMIN.includes(c) ? 0 : son(c, kutSharti(c))))) : [],
+    // Kengash qarorini kutayotgan natijalar va yetakchida muddati o‘tganlar
+    kiruvchi ? son('appeals', { or: [{ ijro: { equals: 'natija' } }, { and: [{ ijro: { equals: 'yetakchida' } }, { ijroMuddat: { less_than: bugunSana() } }] }] }) : 0,
+    // murojaat va suhbatlar bitta navbatda
+    kiruvchi ? navbatSoni().then((r) => r.n).catch((e) => (logError('menyu-son-suhbat', e), 0)) : 0,
+    role === 'admin' ? son('leader-requests', { status: { equals: 'kutmoqda' } }) : 0,
+  ])
+  if (!kiruvchi) return { 'org-materials': material, 'org-appeals': etiroz }
   return { ...Object.fromEntries(INBOX.map((k, i) => [k, res[i]])), appeals: navbat, ijro, 'leader-requests': sorov, 'org-materials': material, 'org-appeals': etiroz }
 }

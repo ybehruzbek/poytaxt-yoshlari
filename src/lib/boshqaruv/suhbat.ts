@@ -7,6 +7,8 @@ import { telefonKorinish, qidiruvMatni } from '@/lib/telefon'
 import { drizzle } from '@/lib/tgchat/yozish'
 import { sql } from '@payloadcms/db-postgres'
 
+import { cache } from 'react'
+
 import type { Appeal, AppealStep } from '@/payload-types'
 
 import { getPayloadClient, getUser } from './auth'
@@ -46,9 +48,9 @@ export const SUHBAT_BIRDAN = 60
 const MUROJAAT_KUTADI = () => sql`(a."status"::text = 'yangi' OR (a."status"::text = 'jarayonda' AND (a."ijro"::text = 'natija' OR (a."ijro"::text = 'yetakchida' AND a."ijro_muddat" < ${bugunSana()})
   OR ((a."ijro" IS NULL OR a."ijro"::text = 'qabul') AND NOT EXISTS (SELECT 1 FROM "appeal_steps" s WHERE s."appeal_id" = a."id" AND s."side"::text = 'kengash' AND s."kind"::text = 'xabar' AND s."created_at" > now() - interval '3 days')))))`
 
-/** Suhbatlar va Telegramsiz murojaatlar bitta ro‘yxatda */
-const HAMMASI = () => sql`WITH am AS (
-    SELECT a.*, ${MUROJAAT_KUTADI()} AS kutadi, a."status"::text <> 'yopildi' AS ochiq FROM "appeals" a
+/** Suhbatlar va Telegramsiz murojaatlar bitta ro‘yxatda. `id` berilsa, faqat shu suhbat hisoblanadi */
+const HAMMASI = (id?: number) => sql`WITH am AS (
+    SELECT a.*, ${MUROJAAT_KUTADI()} AS kutadi, a."status"::text <> 'yopildi' AS ochiq FROM "appeals" a ${id === undefined ? sql`` : id > 0 ? sql`WHERE a."tg_chat_id" = ${id}` : sql`WHERE a."id" = ${-id}`}
   ), am_chat AS (
     SELECT "tg_chat_id" AS chat, min("created_at") FILTER (WHERE kutadi) AS kut, COALESCE((array_agg("id" ORDER BY "id") FILTER (WHERE kutadi))[1], max("id") FILTER (WHERE ochiq)) AS raqam,
       bool_or(ochiq AND "type"::text = 'shikoyat') AS sh, bool_or(ochiq AND "type"::text = 'taklif') AS ta, string_agg('№ ' || "id" || ' ' || "name" || ' ' || "message", ' ') AS matn
@@ -58,7 +60,7 @@ const HAMMASI = () => sql`WITH am AS (
       LEAST(CASE WHEN c."closed" IS TRUE THEN NULL ELSE c."kut_at" END, m.kut) AS kut, (c."kut_at" IS NOT NULL AND c."closed" IS NOT TRUE) AS savol, m.raqam,
       CASE WHEN c."mavzu_qol" IS TRUE THEN c."mavzu" WHEN m.sh THEN 'shikoyat' WHEN m.ta THEN 'taklif' ELSE COALESCE(c."mavzu", 'boshqa') END AS mavzu,
       concat_ws(' ', c."name", c."username", c."phone", c."last_text", m.matn) AS izla
-    FROM "tg_chats" c LEFT JOIN am_chat m ON m.chat = c."id" WHERE c."last_at" IS NOT NULL OR m.chat IS NOT NULL
+    FROM "tg_chats" c LEFT JOIN am_chat m ON m.chat = c."id" WHERE (c."last_at" IS NOT NULL OR m.chat IS NOT NULL) ${id === undefined ? sql`` : sql`AND c."id" = ${id}`}
     UNION ALL
     SELECT -a."id", a."name", NULL, a."phone", a."message", a."created_at", 0, NOT a.ochiq, false, CASE WHEN a.kutadi THEN a."created_at" END, false, CASE WHEN a.ochiq THEN a."id" END,
       CASE a."type"::text WHEN 'ariza' THEN 'azolik' ELSE a."type"::text END, concat_ws(' ', '№ ' || a."id", a."name", a."phone", a."message")
@@ -93,20 +95,34 @@ const qator = (c: L): SuhbatQator => ({
   kimdan: Number(c.id) < 0 ? 'odam' : null,
 })
 
-export async function suhbatlar(o: Filtr & { son?: number }): Promise<SuhbatQator[]> {
-  const tartib = o.tur === 'kut' && !o.q ? sql`(mavzu = 'shikoyat') DESC, kut` : sql`vaqt DESC NULLS LAST`
-  const r = await (await drizzle()).execute(sql`${HAMMASI()} SELECT "id", kim, "username", telefon, oxirgi, vaqt, yangi, yopilgan, bloklangan, kut, savol, raqam, mavzu FROM l WHERE ${shart(o)} ORDER BY ${tartib}, "id" DESC LIMIT ${Math.min(o.son ?? SUHBAT_BIRDAN, 1000)}`)
+const tartibi = (o: Filtr) => (o.tur === 'kut' && !o.q ? sql`(mavzu = 'shikoyat') DESC, kut` : sql`vaqt DESC NULLS LAST`)
+const ROYXAT = (o: Filtr & { son?: number; otkaz?: number }) => sql`SELECT "id", kim, "username", telefon, oxirgi, vaqt, yangi, yopilgan, bloklangan, kut, savol, raqam, mavzu FROM l WHERE ${shart(o)} ORDER BY ${tartibi(o)}, "id" DESC LIMIT ${Math.min(o.son ?? SUHBAT_BIRDAN, 200)} OFFSET ${o.otkaz ?? 0}`
+const SONLAR = (o: Filtr) => sql`SELECT mavzu, count(*) FILTER (WHERE ${shart({ ...o, mavzu: null })})::int AS n, count(*) FILTER (WHERE kut IS NOT NULL)::int AS kut FROM l GROUP BY 1`
+type SonQatori = { mavzu: string; n: number; kut: number }
+const sonlari = (l: SonQatori[]): Sonlar => ({ kut: l.reduce((a, x) => a + x.kut, 0), mavzular: Object.fromEntries(l.filter((x) => isMavzu(x.mavzu) && x.n > 0).map((x) => [x.mavzu, x.n])) })
+
+export async function suhbatlar(o: Filtr & { son?: number; otkaz?: number }): Promise<SuhbatQator[]> {
+  const r = await (await drizzle()).execute(sql`${HAMMASI()} ${ROYXAT(o)}`)
   return oxirgiSoz((r.rows as L[]).map(qator))
+}
+
+/** Ro‘yxat va sonlar bitta so‘rovda: oyna buni har 4 soniyada so‘raydi, og‘ir hisob ikki marta bajarilmasin */
+export async function suhbatlarSonlari(o: Filtr): Promise<{ royxat: SuhbatQator[]; son: Sonlar }> {
+  const r = (await (await drizzle()).execute(sql`${HAMMASI()} SELECT (SELECT json_agg(x) FROM (${ROYXAT(o)}) x) AS royxat, (SELECT json_agg(x) FROM (${SONLAR(o)}) x) AS son`)).rows[0] as { royxat: L[] | null; son: SonQatori[] | null }
+  return { royxat: await oxirgiSoz((r.royxat ?? []).map(qator)), son: sonlari(r.son ?? []) }
 }
 
 /** Ro‘yxatda botning avtomatik matni emas, odamning yoki Kengashning oxirgi so‘zi ko‘rinadi. Javob kutilayotgan bo‘lsa — odamning savoli */
 async function oxirgiSoz(l: SuhbatQator[]): Promise<SuhbatQator[]> {
   const ids = l.filter((x) => x.id > 0).map((x) => x.id)
   if (!ids.length) return l
+  // har suhbatdan faqat oxirgi xabar olinadi: butun yozishma o‘qilmaydi (indeks: chat, created_at)
   const r = await (await drizzle()).execute(sql`SELECT DISTINCT ON (x.id) x.* FROM (
-      SELECT m."chat_id" AS id, m."dir"::text AS dir, m."text", m."file_name" AS fayl, m."file_kind"::text AS tur, m."created_at" AS vaqt
-        FROM "tg_messages" m JOIN "tg_chats" c ON c."id" = m."chat_id" WHERE m."chat_id" IN (SELECT json_array_elements_text(${JSON.stringify(ids)}::json)::int)
+      SELECT m.* FROM "tg_chats" c CROSS JOIN LATERAL (
+        SELECT m."chat_id" AS id, m."dir"::text AS dir, m."text", m."file_name" AS fayl, m."file_kind"::text AS tur, m."created_at" AS vaqt FROM "tg_messages" m WHERE m."chat_id" = c."id"
           AND (m."dir" = 'in' AND COALESCE(m."text", '') !~ '^/' OR (m."dir" = 'out' AND m."by" IS NOT NULL AND m."by" NOT LIKE 'raqam:%' AND (c."kut_at" IS NULL OR c."closed" IS TRUE)))
+          ORDER BY m."created_at" DESC LIMIT 1
+      ) m WHERE c."id" IN (SELECT json_array_elements_text(${JSON.stringify(ids)}::json)::int)
       UNION ALL
       SELECT a."tg_chat_id", 'in', a."message", NULL, NULL, a."created_at" FROM "appeals" a WHERE a."tg_chat_id" IN (SELECT json_array_elements_text(${JSON.stringify(ids)}::json)::int)
     ) x ORDER BY x.id, x.vaqt DESC`)
@@ -120,17 +136,13 @@ async function oxirgiSoz(l: SuhbatQator[]): Promise<SuhbatQator[]> {
 }
 
 /** Javob kutayotganlar soni va ochiq varaqdagi mavzular soni */
-export async function suhbatSonlari(o: Filtr): Promise<Sonlar> {
-  const r = await (await drizzle()).execute(sql`${HAMMASI()} SELECT mavzu, count(*) FILTER (WHERE ${shart({ ...o, mavzu: null })})::int AS n, count(*) FILTER (WHERE kut IS NOT NULL)::int AS kut FROM l GROUP BY 1`)
-  const l = r.rows as { mavzu: string; n: number; kut: number }[]
-  return { kut: l.reduce((a, x) => a + x.kut, 0), mavzular: Object.fromEntries(l.filter((x) => isMavzu(x.mavzu) && x.n > 0).map((x) => [x.mavzu, x.n])) }
-}
+export const suhbatSonlari = async (o: Filtr): Promise<Sonlar> => sonlari((await (await drizzle()).execute(sql`${HAMMASI()} ${SONLAR(o)}`)).rows as SonQatori[])
 
 /** Yon menyu va “Bugungi ishlar”dagi son: ro‘yxatning “Javobsiz” varag‘i bilan bir xil */
-export async function navbatSoni(): Promise<{ n: number; eski: string | null }> {
+export const navbatSoni = cache(async (): Promise<{ n: number; eski: string | null }> => {
   const r = (await (await drizzle()).execute(sql`${HAMMASI()} SELECT count(*)::int AS n, min(kut) AS eski FROM l WHERE kut IS NOT NULL`)).rows[0] as { n: number; eski: string | Date | null }
   return { n: r.n, eski: iso(r.eski) }
-}
+})
 
 export const suhbatSoni = async (o: Filtr) => ((await (await drizzle()).execute(sql`${HAMMASI()} SELECT count(*)::int AS n FROM l WHERE ${shart(o)}`)).rows[0] as { n: number }).n
 
@@ -139,7 +151,7 @@ const MUROJAAT_BIRDAN = 50
 export async function suhbat(id: number, oqildi: boolean): Promise<SuhbatToliq | null> {
   const payload = await getPayloadClient()
   const d = await drizzle()
-  const satr = (await d.execute(sql`${HAMMASI()} SELECT * FROM l WHERE "id" = ${id}`)).rows[0] as L | undefined
+  const satr = (await d.execute(sql`${HAMMASI(id)} SELECT * FROM l WHERE "id" = ${id}`)).rows[0] as L | undefined
   // yozishmasi hali boshlanmagan hisob ham ochiladi (shaxs kartasidan)
   const c = id > 0 ? await payload.findByID({ collection: 'tg-chats', id, depth: 0, overrideAccess: true, disableErrors: true }) : null
   if (!satr && !c) return null

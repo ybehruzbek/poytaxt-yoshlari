@@ -43,7 +43,15 @@ function NavLink({ l, path, children }: { l: MenuLink; path: string; children: R
 }
 
 /** Menyu, yiğiş tugmasi, qidiruv oynasi va asosiy panel. Sahifalar öz sarlavhasini <Top/> bilan beradi. */
-export function Shell({ initialCollapsed, menu, pinned, counts, user, children }: Props) {
+export function Shell({ initialCollapsed, menu, pinned, counts: serverdan, user, children }: Props) {
+  // “Murojaatlar” oynasi navbatni o‘zi yangilab turadi: menyudagi son ham shu bilan birga o‘zgaradi
+  const [navbat, setNavbat] = useState<{ n: number; asos: Props['counts'] } | null>(null)
+  useEffect(() => {
+    const h = (e: Event) => setNavbat({ n: Number((e as CustomEvent<number>).detail) || 0, asos: serverdan })
+    window.addEventListener('bq:navbat', h)
+    return () => window.removeEventListener('bq:navbat', h)
+  }, [serverdan])
+  const counts = navbat?.asos === serverdan && serverdan.appeals !== undefined ? { ...serverdan, appeals: navbat.n } : serverdan
   const path = usePathname()
   const [collapsed, setCollapsed] = useState(initialCollapsed)
   const [open, setOpen] = useState(false)

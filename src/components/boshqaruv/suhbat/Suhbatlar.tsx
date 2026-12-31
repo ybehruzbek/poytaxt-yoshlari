@@ -31,7 +31,6 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, ta
   const [royxat, setRoyxat] = useState(boshlangich)
   // oxirgi 60 tadan keyingilari “Yana ko‘rsatish” bilan qo‘shiladi
   const [eski, setEski] = useState<SuhbatQator[]>([])
-  const [sahifa, setSahifa] = useState(1)
   const [jami, setJami] = useState(jamiBosh)
   const [tur, setTur] = useState<Saralash>(turBosh)
   const [mavzu, setMavzu] = useState<Mavzu | null>(null)
@@ -50,6 +49,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, ta
   const [fayl, setFayl] = useState<File | null>(null)
   const [tayyor, setTayyor] = useState(tayyorBosh)
   const [tayyorOchiq, setTayyorOchiq] = useState(false)
+  const [yetakchigami, setYetakchigami] = useState<number | null>(null)
   const [toast, setToast] = useState<{ t: string; bad?: boolean } | null>(null)
   const [pending, start] = useTransition()
   const oxiri = useRef<HTMLDivElement>(null)
@@ -57,6 +57,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, ta
   const faylEl = useRef<HTMLInputElement>(null)
   const matnEl = useRef<HTMLTextAreaElement>(null)
   const joriy = useRef(id)
+  const filtr = useRef(`${turBosh}||`)
   const matn = id ? (qoralama[id] ?? '') : ''
   const setMatn = (v: string) => id && setQoralama((o) => ({ ...o, [id]: v }))
 
@@ -67,6 +68,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, ta
 
   const yangila = useCallback(async () => {
     const kim = joriy.current
+    const kalit = `${tur}|${q}|${mavzu ?? ''}`
     try {
       const [r, c] = await Promise.all([
         fetch(`/api/suhbat?${new URLSearchParams({ tur, q, mavzu: mavzu ?? '' })}`),
@@ -75,7 +77,10 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, ta
       if (!r.ok) throw new Error()
       const j = (await r.json()) as { royxat: SuhbatQator[]; son: Sonlar }
       const l = j.royxat.map((x) => (x.id === kim && document.visibilityState === 'visible' ? { ...x, yangi: 0 } : x))
+      // javob kelguncha varaq yoki qidiruv almashgan bo‘lsa, eski ro‘yxat yangisining ustiga yozilmaydi
+      if (filtr.current !== kalit) return
       setSon(j.son)
+      window.dispatchEvent(new CustomEvent('bq:navbat', { detail: j.son.kut }))
       // ochib turilgan suhbat o‘qilgan bo‘lsa ham, boshqasiga o‘tilguncha ro‘yxatdagi joyida qoladi
       setRoyxat((o) => {
         const i = o.findIndex((x) => x.id === kim)
@@ -89,6 +94,26 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, ta
     }
   }, [tur, q, mavzu])
 
+  useEffect(() => {
+    filtr.current = `${tur}|${q}|${mavzu ?? ''}`
+  }, [tur, q, mavzu])
+  // yozilayotgan javob boshqa sahifaga o‘tib qaytganda ham turadi (faqat shu varaqda, brauzer yopilguncha)
+  const tiklandi = useRef(false)
+  useEffect(() => {
+    if (!tiklandi.current) {
+      tiklandi.current = true
+      try {
+        const o = JSON.parse(sessionStorage.getItem('bq-qoralama') ?? 'null') as Record<number, string> | null
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage faqat brauzerda o‘qiladi
+        if (o && typeof o === 'object') setQoralama((x) => ({ ...o, ...x }))
+      } catch {}
+      return
+    }
+    try {
+      sessionStorage.setItem('bq-qoralama', JSON.stringify(Object.fromEntries(Object.entries(qoralama).filter(([, v]) => v.trim()))))
+    } catch {}
+  }, [qoralama])
+
   // varaq yoki qidiruv o‘zgarganda ro‘yxat boshidan boshlanadi va jami son qayta olinadi
   const birinchi = useRef(true)
   useEffect(() => {
@@ -98,7 +123,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, ta
     }
     let bekor = false
     const k = window.setTimeout(async () => {
-      const r = await yanaSuhbat(tur, mavzu ?? '', q, 1).catch(() => null)
+      const r = await yanaSuhbat(tur, mavzu ?? '', q, 0).catch(() => null)
       if (r && !bekor) setJami(r.jami)
     }, q ? 300 : 0)
     return () => {
@@ -111,16 +136,15 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, ta
     setMavzu(m)
     setQ(matn)
     setEski([])
-    setSahifa(1)
   }
   const qatorlar = eski.length ? [...royxat, ...eski.filter((x) => !royxat.some((y) => y.id === x.id))] : royxat
   const yana = () =>
     start(async () => {
-      const r = await yanaSuhbat(tur, mavzu ?? '', q, sahifa + 1).catch(xato)
+      const r = await yanaSuhbat(tur, mavzu ?? '', q, qatorlar.length).catch(xato)
       if ('ok' in r) return say(r.message, true)
-      setEski(r.qatorlar)
-      setJami(r.jami)
-      setSahifa(sahifa + 1)
+      setEski((o) => [...o, ...r.qatorlar.filter((x) => !o.some((y) => y.id === x.id))])
+      // qolgani boshqa varaqqa o‘tgan bo‘lsa, tugma ham yo‘qoladi
+      setJami(r.qatorlar.some((x) => !qatorlar.some((y) => y.id === x.id)) ? r.jami : qatorlar.length)
     })
 
   // 4 soniyada bir yangilanadi; varaq yashirin bo‘lsa, so‘rov yuborilmaydi
@@ -376,14 +400,16 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, ta
                   className="btn btn-ghost btn-sm"
                   disabled={pending}
                   onClick={() =>
-                    start(async () => {
+                    // bir bosishda ketib qolmasin: xabar yetakchiga borgach, qaytarib bo‘lmaydi
+                    yetakchigami !== s.suhbat.id ? setYetakchigami(s.suhbat.id) : start(async () => {
                       const r = await yetakchigaYubor(s.suhbat.id).catch(xato)
+                      setYetakchigami(null)
                       say(r.message, !r.ok)
                       await yangila()
                     })
                   }
                 >
-                  Yetakchisiga yuborish
+                  {yetakchigami === s.suhbat.id ? 'Tasdiqlang: yetakchisiga yuborilsin' : 'Yetakchisiga yuborish'}
                 </button>
                 </span>
               </p>

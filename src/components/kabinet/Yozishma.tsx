@@ -22,10 +22,22 @@ export function Yozishma({ kimga, suhbat, l, bosh, yopiq }: { kimga: 'yetakchi' 
   useEffect(() => {
     oxir.current?.scrollIntoView({ block: 'nearest' })
   }, [soni])
+  const oxirgi = l.at(-1)?.id ?? ''
   useEffect(() => {
-    const t = setInterval(() => document.visibilityState === 'visible' && router.refresh(), 8000)
+    let holat: string | null = null
+    const t = setInterval(async () => {
+      if (document.visibilityState !== 'visible') return
+      const r = await fetch(`/api/kabinet/suhbat?${new URLSearchParams({ kimga, ...(suhbat && { suhbat: String(suhbat) }) })}`).catch(() => null)
+      // kabinetdan chiqilgan bo‘lsa, sahifa kirish oynasini ko‘rsatadi
+      if (r?.status === 401) return router.refresh()
+      if (!r?.ok) return
+      const j = (await r.json().catch(() => null)) as { oxirgi: string; holat: string } | null
+      if (!j) return
+      if (j.oxirgi !== oxirgi || (holat !== null && holat !== j.holat)) router.refresh()
+      holat = j.holat
+    }, 8000)
     return () => clearInterval(t)
-  }, [router])
+  }, [router, kimga, suhbat, oxirgi])
   const yubor = () => {
     const f = forma.current
     if (!f || pending) return

@@ -100,7 +100,7 @@
 }
 .sx__rt small {
   flex: none;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .sx__rt em {
@@ -110,7 +110,7 @@
   border-radius: 99px;
   background: #ff7a45;
   color: #3a1206;
-  font-size: 12.5px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 700;
   line-height: 1.4;
@@ -129,7 +129,7 @@
   flex: none;
   gap: 4px;
   align-items: center;
-  font-size: 12px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 600;
   color: #2f7a55;
@@ -274,7 +274,7 @@
 .sx__puf time {
   display: block;
   margin-top: 3px;
-  font-size: 12.5px;
+  font-size: 13px;
   text-align: right;
   color: #6b625e;
 }
@@ -427,7 +427,7 @@
 }
 .sx__filtr small {
   margin-left: 3px;
-  font-size: 12px;
+  font-size: 13px;
   opacity: 0.7;
 }
 .sx__nishon > span {
@@ -593,7 +593,7 @@
   margin: 0;
 }
 .sx__odam dt {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .sx__odam dd {
@@ -781,7 +781,7 @@
   padding: 1px 7px;
   border-radius: 10px;
   background: var(--natural);
-  font-size: 12px;
+  font-size: 13px;
   font-style: normal;
 }
 .sx__kut-t {

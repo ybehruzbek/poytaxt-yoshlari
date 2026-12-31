@@ -25,7 +25,7 @@ export async function tashkilotlar(o: { tur?: string; q?: string }): Promise<{ l
     kengashOttlari(),
     db.execute(sql`SELECT p.place,
       (SELECT o."name" FROM "officers" o WHERE o."place" = p.place AND o."post"::text = 'yetakchi' AND ${AMALDA('o')} ORDER BY o."cert_issued_at" DESC LIMIT 1) AS yetakchi,
-      (SELECT count(*) FROM "memberships" m WHERE m."place" = p.place AND m."status"::text <> 'rad' AND m."cert_no" IS NOT NULL AND m."cert_revoked_at" IS NULL)::int AS azo,
+      (SELECT count(*) FROM "memberships" m WHERE m."place" = p.place AND m."status"::text <> 'rad' AND m."cert_no" IS NOT NULL AND m."cert_revoked_at" IS NULL AND (m."cert_valid_until" IS NULL OR m."cert_valid_until" >= ${bugunSana()}))::int AS azo,
       (SELECT count(*) FROM "officers" o WHERE o."place" = p.place AND o."post"::text NOT IN ('yetakchi', 'hududiy') AND ${AMALDA('o')})::int AS koord,
       (SELECT count(*) FROM "officers" o WHERE o."place" = p.place AND o."status"::text IN ('yangi', 'tavsiya'))::int AS ariza,
       EXISTS (SELECT 1 FROM "officers" o WHERE o."place" = p.place AND o."post"::text = 'yetakchi' AND o."status"::text = 'yangi') AS yariza,
