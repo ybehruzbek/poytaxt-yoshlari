@@ -70,6 +70,7 @@ export async function kabinetMalumot(chat: TgChat) {
     ...murojaatlar.map((m) => q(`m${m.id}`, `Murojaat: ${(APPEAL_TYPES.find((t) => t.value === m.type)?.label ?? '').toLocaleLowerCase('uz')}`, m.message.slice(0, 90), m.createdAt, m.status === 'yopildi' ? ['Yopildi', 'yashil'] : H.kut)),
   ].sort((a, b) => b.sana.localeCompare(a.sana))
 
+  const boshi = [yil, amal.azo?.certIssuedAt ?? ''].sort().at(-1)!
   const egasi = amal.azo ?? amal.vol ?? amal.rahbar ?? azo ?? vol ?? rahbar ?? azolar[0] ?? volontyorlar[0] ?? rahbarlar[0]
   return {
     chat,
@@ -85,7 +86,8 @@ export async function kabinetMalumot(chat: TgChat) {
     keyingi: amal.azo ? (yuqoriBosqichlar(amal.azo.level)[0] ?? null) : null,
     soatlar,
     jami: jamiSoat(soatlar),
-    yillikTadbir: soatlar.filter((s) => s.date >= yil).length + davomat.filter((s) => s.sana >= yil).length,
+    // “Faol” bosqichi uchun: oxirgi bir yilda va faqat a’zolik guvohnomasi berilgan kundan keyingi tadbirlar
+    yillikTadbir: soatlar.filter((s) => s.date >= boshi).length + davomat.filter((s) => s.sana >= boshi).length,
     davomat,
     yutuqlar: yutuqlar as Achievement[],
     tadbirlar,

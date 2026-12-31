@@ -17,7 +17,7 @@ import { takrorQaror } from '@/lib/boshqaruv/takror-actions'
 import { kunOldin, sanaVaqt } from '@/lib/boshqaruv/vaqt'
 import { sorovRad, sorovTasdiq } from '@/lib/boshqaruv/yetakchi-sorov-actions'
 import { SURATLAR } from '@/lib/guvohnoma/chizish'
-import { darajaNomi, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
+import { BOSQICH_SABABLARI, darajaNomi, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
 import { lavozim, tasdiqTosigi, YETAKCHI_EMAS } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali, rahbarMuddati } from '@/lib/guvohnoma/muddat'
@@ -220,7 +220,7 @@ const bosqich: StolBolimi = {
   qisqa: 'bosqich arizalari',
   admin: true,
   yol: '/boshqaruv/kiruvchi/bosqichlar',
-  sabablar: ['So‘ralgan bosqich talabi hali bajarilmagan', 'Tadbirlarda qatnashganini tasdiqlovchi dalil yetarli emas', 'Amalga oshirilgan g‘oya yoki loyiha ko‘rsatilmagan'],
+  sabablar: [...BOSQICH_SABABLARI],
   navbat: () => royxat(sql`SELECT "id", ${AT('created_at')} FROM "level_requests" WHERE "status" = 'yangi' ORDER BY "created_at", "id"`),
   async karta(id) {
     const x = await (await db()).findByID({ collection: 'level-requests', id: raqam(id), ...ol, depth: 2 })

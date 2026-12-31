@@ -106,7 +106,7 @@ export type Rahbar = {
 /** `yolgiz` — o‘xshash a’zo yo‘q, faqat ariza ma’lumoti tekshiriladi */
 export type TakrorArizasi = { sabab: string; /** rad etish sabablari, birinchisi tekshiruv topgani */ radSabablari: string[]; yolgiz: boolean; tuzatish: boolean; raqam: string; amalda: boolean; qatorlar: { t: string; eski: string; yangi: string }[]; suratEski: string | null; suratYangi: string | null; /** guvohnomadan oldin tuzatish; a’zoning o‘z so‘rovida — yo‘q */ tahrir: { asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; joy: { takliflar: string[]; ogoh: string } | null } | null }
 /** A’zolik bosqichiga ariza: Kengash qarori uchun ma’lumot */
-export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { name: string; url: string }[]; sabab: string }
+export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { name: string; url: string }[]; sabab: string; /** yetakchi tavsiya bermagan bo‘lsa, yozgan sababi: rad etishda shu tayyor turadi */ yetakchiIzohi: string }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
 /** Volontyor guvohnomasi: `kam` — yetishmayotgan ma’lumotlar, `raqam` bo‘lmasa hali berilmagan */
 export type VolGuvohnoma = { /** guvohnomasi bor va bekor qilinmagan: shaxsiy ma’lumoti tuzatiladi */ tahrir: { asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[] } | null; kam: string[]; raqam: string; holat: Holat | null; level: VolDaraja; direction: string; team: string; yonalishlar: string[]; soatlar: Soat[]; berilgan: string; muddat: string; sahifa: string; tekshiruv: string; bugun: string }
@@ -417,7 +417,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
       ],
       body: { t: 'Qilgan ishlari', v: q.text },
       suhbat: tgSuhbat(m?.tgChat),
-      bosqich: { azo: m?.certNo ? m.id : null, bosqich: q.level, fayllar: (q.files ?? []).flatMap((f) => (typeof f === 'object' && f.url ? [{ name: f.filename ?? 'fayl', url: f.url }] : [])), sabab: q.reason ?? '' },
+      bosqich: { yetakchiIzohi: q.leaderReview === 'yoq' ? (q.leaderNote ?? '') : '', azo: m?.certNo ? m.id : null, bosqich: q.level, fayllar: (q.files ?? []).flatMap((f) => (typeof f === 'object' && f.url ? [{ name: f.filename ?? 'fayl', url: f.url }] : [])), sabab: q.reason ?? '' },
     }
   }
   if (kind.slug === 'achievements') {

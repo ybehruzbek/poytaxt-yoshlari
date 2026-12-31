@@ -238,6 +238,40 @@
   color: #b4361a;
 }
 
+.gv-xabar.is-ogoh {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 14px;
+  font-weight: 500;
+  color: var(--brown, #532822);
+  background: #fff4d6;
+}
+.gv-xabar.is-ogoh p {
+  margin: 0;
+}
+/* Tayyor rad sabablari: bosilsa, izohga yoziladi */
+.gv-sabab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gv-sabab button {
+  padding: 8px 14px;
+  border: 1px solid var(--line, #ece7e3);
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.gv-sabab button[aria-pressed='true'] {
+  background: #fff4d6;
+}
+
 /* ---------- suratsiz guvohnomaga surat qo‘shish ---------- */
 .gv-qosh {
   display: grid;

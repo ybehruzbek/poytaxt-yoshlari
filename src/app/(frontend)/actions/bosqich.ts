@@ -7,7 +7,7 @@ import { getPayload } from 'payload'
 
 import { APPEAL_FILE_MAX, APPEAL_FILE_TYPES } from '@/collections/Appeals'
 import { yuqoriBosqichlar } from '@/lib/guvohnoma/bosqich'
-import { darajaNomi, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
+import { darajaNomi, FAOL_SHARTI, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
@@ -41,6 +41,7 @@ export async function bosqichAriza(token: string, fd: FormData): Promise<R> {
   const m = h.m
   const level = yuqoriBosqichlar(m.level).find((d) => d.v === fd.get('level'))?.v
   if (!level) return xato('Bosqichni tanlang.')
+  if (level === 'faol' && fd.get('shart') !== 'ha') return xato(FAOL_SHARTI)
 
   const payload = await getPayload({ config })
   const chat = typeof m.tgChat === 'number' && botYoqilgan() ? await payload.findByID({ collection: 'tg-chats', id: m.tgChat, depth: 0, overrideAccess: true, disableErrors: true }) : null

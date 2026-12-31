@@ -4,9 +4,17 @@
  */
 export const DARAJALAR = [
   { v: 'azo', t: 'A’zo', d: 'Saytda ro‘yxatdan o‘tib, Ittifoqqa a’zo bo‘lish istagini bildirgan yoshlarga ariza yuborilishi bilan beriladi.' },
-  { v: 'faol', t: 'Faol', d: 'Bir yil davomida Ittifoqning kamida 5 ta tadbirida ishtirok etgan a’zolarga beriladi.' },
+  { v: 'faol', t: 'Faol', d: 'A’zo bo‘lgandan keyin bir yil davomida Ittifoqning kamida 5 ta tadbirida ishtirok etganlarga beriladi.' },
   { v: 'tashabbuskor', t: 'Tashabbuskor', d: 'Kamida bitta g‘oyasi yoki loyihasi amalga oshirilgan faol a’zolarga Kengash tasdig‘i bilan beriladi.' },
   { v: 'peshqadam', t: 'Peshqadam', d: 'Kamida bir yil tashabbuskor sifatida faoliyat yuritgan va yoshlarni birlashtirgan a’zolarga Kengash qarori bilan beriladi.' },
+] as const
+
+export const FAOL_SHARTI = '“Faol” bosqichi uchun a’zo bo‘lgandan keyin kamida 5 ta tadbirda qatnashgan bo‘lishingiz kerak. Shart bajarilgach, ariza bering.'
+/** Bosqich arizasini rad etish sabablari: yetakchi, panel va botdagi ish stolida bir xil. Birinchisi eng ko‘p uchraydigani */
+export const BOSQICH_SABABLARI = [
+  'A’zo bo‘lgandan keyingi 5 ta tadbir hali to‘lmagan. Tadbirlarda qatnashib, qayta ariza bering',
+  'Tadbirlarda qatnashganini tasdiqlovchi dalil yetarli emas',
+  'Amalga oshirilgan g‘oya yoki loyiha ko‘rsatilmagan',
 ] as const
 
 export type Daraja = (typeof DARAJALAR)[number]['v']

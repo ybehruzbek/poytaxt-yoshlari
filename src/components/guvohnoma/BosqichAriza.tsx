@@ -3,10 +3,11 @@
 import { useState, useTransition } from 'react'
 
 import { bosqichAriza } from '@/app/(frontend)/actions/bosqich'
+import { FAOL_SHARTI } from '@/lib/guvohnoma/daraja'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 /** Keyingi a’zolik bosqichiga ariza: bosqich, qilingan ish va dalil fayllari */
-export function BosqichAriza({ token, bosqichlar }: { token: string; bosqichlar: { v: string; t: string; d: string }[] }) {
+export function BosqichAriza({ token, berilgan, bosqichlar }: { token: string; /** guvohnoma berilgan kun: 31.12.2026 */ berilgan: string; bosqichlar: { v: string; t: string; d: string }[] }) {
   const [level, setLevel] = useState(bosqichlar[0].v)
   const [fayllar, setFayllar] = useState<string[]>([])
   const [xato, setXato] = useState('')
@@ -20,6 +21,7 @@ export function BosqichAriza({ token, bosqichlar }: { token: string; bosqichlar:
       onSubmit={(e) => {
         e.preventDefault()
         const fd = new FormData(e.currentTarget)
+        if (level === 'faol' && fd.get('shart') !== 'ha') return setXato(FAOL_SHARTI)
         if (fd.getAll('files').length > 3) return setXato('Ko‘pi bilan 3 ta fayl biriktiring.')
         start(async () => {
           const r = await safeCall(() => bosqichAriza(token, fd), { ok: false, message: NET_ERR }, fd)
@@ -43,6 +45,16 @@ export function BosqichAriza({ token, bosqichlar }: { token: string; bosqichlar:
         </div>
         <small>{bosqichlar.find((b) => b.v === level)?.d}</small>
       </fieldset>
+      {level === 'faol' && (
+        <div className="gv-xabar is-ogoh">
+          <b>Avvalgi tadbirlar hisobga olinmaydi</b>
+          <p>Guvohnomangiz {berilgan} kuni berilgan. Faqat shu kundan keyin qatnashgan tadbirlaringiz hisoblanadi, kamida 5 ta bo‘lishi kerak.</p>
+          <label className="az-check">
+            <input type="checkbox" name="shart" value="ha" />
+            <span>A’zo bo‘lganimdan keyin kamida 5 ta tadbirda qatnashganman</span>
+          </label>
+        </div>
+      )}
       <label className="az-field">
         <span>
           Qilgan ishlaringiz <i aria-hidden="true">*</i>

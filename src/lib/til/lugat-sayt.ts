@@ -397,6 +397,10 @@ Keyingi bosqichga ariza => Заявление на следующую ступе
 Bosqich => Ступень
 Qilgan ishlaringiz => Что Вы сделали
 Qaysi tadbirlarda qatnashganingiz, qanday g‘oya yoki loyihani amalga oshirganingiz, sanasi va natijasi. => В каких мероприятиях участвовали, какую идею или проект реализовали, дата и результат.
+Avvalgi tadbirlar hisobga olinmaydi => Предыдущие мероприятия не учитываются
+Guvohnomangiz {0} kuni berilgan. Faqat shu kundan keyin qatnashgan tadbirlaringiz hisoblanadi, kamida 5 ta bo‘lishi kerak. => Удостоверение выдано {0}. Учитываются только мероприятия после этой даты, их должно быть не менее 5.
+A’zo bo‘lganimdan keyin kamida 5 ta tadbirda qatnashganman => После вступления я участвовал(а) не менее чем в 5 мероприятиях
+“Faol” bosqichi uchun a’zo bo‘lgandan keyin kamida 5 ta tadbirda qatnashgan bo‘lishingiz kerak. Shart bajarilgach, ariza bering. => Для ступени “Активист” нужно участие не менее чем в 5 мероприятиях после вступления. Подайте заявление, когда условие будет выполнено.
 Faollik a’zolik guvohnomasi berilgan kundan hisoblanadi: shu kundan keyingi ishlaringizni yozing. => Активность считается со дня выдачи удостоверения: укажите сделанное после этой даты.
 Dalil fayllarini biriktirish => Прикрепить подтверждения
 Sertifikat, surat yoki hujjat: 3 tagacha, jami 10 MB gacha (PDF, JPG, PNG, WEBP, Word). => Сертификат, фото или документ: до 3 файлов, всего до 10 МБ (PDF, JPG, PNG, WEBP, Word).
@@ -770,5 +774,5 @@ Tadbirkorlik va innovatsion loyihalar => Предпринимательство 
 Talaba qizlar => Студентки
 Media => Медиа
 Kabinet va bot tanlangan tilda ishlaydi. => Кабинет и бот работают на выбранном языке.
-Bir yil davomida Ittifoqning kamida 5 ta tadbirida ishtirok etgan a’zolarga beriladi. => Присваивается членам, которые за год приняли участие не менее чем в 5 мероприятиях Союза.
+A’zo bo‘lgandan keyin bir yil davomida Ittifoqning kamida 5 ta tadbirida ishtirok etganlarga beriladi. => Присваивается тем, кто после вступления за год принял участие не менее чем в 5 мероприятиях Союза.
 `

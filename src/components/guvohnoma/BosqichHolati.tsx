@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { bosqichArizalari, yuqoriBosqichlar } from '@/lib/guvohnoma/bosqich'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
+import { nuqtali } from '@/lib/guvohnoma/muddat'
 import type { Membership } from '@/payload-types'
 
 import { BosqichAriza } from './BosqichAriza'
@@ -42,7 +43,7 @@ export async function BosqichHolati({ token, m }: { token: string; m: Membership
               “{darajaNomi(a.level)}” bosqichiga avvalgi arizangiz rad etilgan. Sababi: {a.reason}
             </p>
           )}
-          <BosqichAriza token={token} bosqichlar={keyingi.map(({ v, t, d }) => ({ v, t, d }))} />
+          <BosqichAriza token={token} berilgan={nuqtali(m.certIssuedAt)} bosqichlar={keyingi.map(({ v, t, d }) => ({ v, t, d }))} />
         </>
       )}
     </div>

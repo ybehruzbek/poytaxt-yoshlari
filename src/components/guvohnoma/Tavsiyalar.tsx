@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import { bosqichTavsiya } from '@/app/(frontend)/actions/bosqich'
+import { BOSQICH_SABABLARI } from '@/lib/guvohnoma/daraja'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 type Ariza = { id: number; name: string; bosqich: string; text: string; files: { n: number; nom: string }[] }
@@ -31,7 +32,7 @@ export function Tavsiyalar({ arizalar }: { arizalar: Ariza[] }) {
         <p>Tavsiyangizni kutayotgan ariza yo‘q.</p>
       ) : (
         <>
-          <p>A’zoning yozganlari to‘g‘riligini tekshirib, tavsiya bering. Yakuniy qarorni Kengash qabul qiladi.</p>
+          <p>A’zoning yozganlari to‘g‘riligini tekshirib, tavsiya bering. “Faol” uchun faqat a’zolik guvohnomasi berilgandan keyingi 5 ta tadbir hisoblanadi. Yakuniy qarorni Kengash qabul qiladi.</p>
           <ul className="gv-koord is-keng">
             {arizalar.map((a) => (
               <li key={a.id}>
@@ -54,6 +55,13 @@ export function Tavsiyalar({ arizalar }: { arizalar: Ariza[] }) {
                   <span>Izohingiz (tavsiya bermasangiz, sababini yozing)</span>
                   <textarea rows={2} maxLength={500} value={izoh[a.id] ?? ''} onChange={(e) => setIzoh({ ...izoh, [a.id]: e.target.value })} />
                 </label>
+                <div className="gv-sabab" role="group" aria-label="Tayyor sabablar">
+                  {BOSQICH_SABABLARI.map((s) => (
+                    <button key={s} type="button" aria-pressed={izoh[a.id] === `${s}.`} onClick={() => setIzoh({ ...izoh, [a.id]: `${s}.` })}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
                 <div className="gv-tugma">
                   <button type="button" className="yk-t" disabled={pending} onClick={() => javob(a.id, true)}>
                     Tavsiya beraman

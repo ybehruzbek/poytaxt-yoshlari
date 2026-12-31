@@ -5,7 +5,7 @@ import { useState, useTransition } from 'react'
 
 import { bosqichBer, bosqichRad } from '@/lib/boshqaruv/bosqich-actions'
 import type { BosqichArizasi } from '@/lib/boshqaruv/inbox'
-import { darajaNomi } from '@/lib/guvohnoma/daraja'
+import { BOSQICH_SABABLARI, darajaNomi } from '@/lib/guvohnoma/daraja'
 
 import { xato } from '../amal'
 import { Icon } from '../Icon'
@@ -14,7 +14,7 @@ import { Karta } from './Karta'
 /** Bosqich arizasi bo‘yicha Kengash qarori: namunasi, bosqichni berish yoki sababi bilan rad etish */
 export function BosqichBlok({ id, status, b, isAdmin, say, radBoldi }: { id: number; status: string; b: BosqichArizasi; isAdmin: boolean; say: (t: string, bad?: boolean) => void; radBoldi: (xabar: string) => void }) {
   const router = useRouter()
-  const [sabab, setSabab] = useState('')
+  const [sabab, setSabab] = useState(b.yetakchiIzohi)
   const [rad, setRad] = useState(false)
   const [pending, start] = useTransition()
   const ochiq = status === 'yangi' || status === 'tavsiya' || status === 'anketa'
@@ -58,6 +58,10 @@ export function BosqichBlok({ id, status, b, isAdmin, say, radBoldi }: { id: num
               <p>Yuqorida “{darajaNomi(b.bosqich)}” guvohnomasining namunasi. Tugma bosilgandan keyingina bosqich beriladi va guvohnoma a’zoga yuboriladi.</p>
               {rad ? (
                 <>
+                  <select className="inp" aria-label="Tayyor sabab" value="" onChange={(e) => setSabab(e.target.value)}>
+                    <option value="">Tayyor sababni tanlash</option>
+                    {[...(b.yetakchiIzohi ? [b.yetakchiIzohi] : []), ...BOSQICH_SABABLARI].map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
                   <textarea className="inp" rows={3} maxLength={500} value={sabab} placeholder="Sababi a’zoga yuboriladi. Masalan: tadbirlarda qatnashganingizni tasdiqlovchi hujjat biriktirilmagan." onChange={(e) => setSabab(e.target.value)} aria-label="Rad etish sababi" />
                   <button type="button" className="btn btn-sm btn-red" disabled={pending} onClick={() => bajar(() => bosqichRad(id, sabab), radBoldi)}>
                     Rad etish va sababini yuborish
