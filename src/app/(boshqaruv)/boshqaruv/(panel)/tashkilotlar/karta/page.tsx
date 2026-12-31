@@ -6,9 +6,12 @@ import { IshShakli } from '@/components/boshqaruv/tashkilot/IshShakli'
 import { Royxatcha } from '@/components/boshqaruv/tashkilot/Royxatcha'
 import { Top } from '@/components/boshqaruv/Shell'
 import { requireUser } from '@/lib/boshqaruv/auth'
+import { foizMatn } from '@/lib/boshqaruv/qamrov'
 import { tashkilot } from '@/lib/boshqaruv/tashkilot'
+import { son } from '@/lib/hisobot-turi'
 
 export const metadata = { title: 'Tashkilot kartasi' }
+
 
 /** Bitta oliy ta’lim tashkiloti haqida hamma narsa: yetakchi, koordinatorlar, arizalar, a’zolar, murojaatlar va materiallar */
 export default async function Karta({ searchParams }: { searchParams: Promise<{ ott?: string }> }) {
@@ -63,7 +66,9 @@ export default async function Karta({ searchParams }: { searchParams: Promise<{ 
         <div className="karta__son">
           {(
             [
-              [t.son.azo, 'a’zo', `shu oyda ${t.son.oy}`, `/boshqaruv/azolar?ott=${p}`],
+              [t.talaba ? son(t.talaba) : '–', 'talaba', t.talaba ? 'rasmiy ma’lumot bo‘yicha' : 'soni kiritilmagan', ''],
+              [son(t.son.azo), 'a’zo', `shu oyda ${t.son.oy}`, `/boshqaruv/azolar?ott=${p}`],
+              [foizMatn(t.qamrov), 'talabalar qamrovi', t.talaba ? `${son(t.talabaAzo)} talaba a’zo` : '', ''],
               [t.son.yuqori, 'yuqori bosqichdagi a’zo', '', ''],
               [t.son.koord, 'koordinator', '', `/boshqaruv/yetakchilar?ott=${p}`],
               [t.son.ariza, 'kutayotgan ariza', '', ''],

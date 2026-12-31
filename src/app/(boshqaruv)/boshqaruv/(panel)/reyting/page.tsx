@@ -5,6 +5,7 @@ import { BlokForma, Chop, EtirozJavobi, QaytaBaho, Tanlov, Yakunlash } from '@/c
 import { Top } from '@/components/boshqaruv/Shell'
 import { Jadval, Tarkib, vergul } from '@/components/material/Reyting'
 import { getPayloadClient, requireUser } from '@/lib/boshqaruv/auth'
+import { talabalarSoni } from '@/lib/boshqaruv/tashkilot'
 import { bloklar, reyting, tezlik } from '@/lib/material/holat'
 import { elonHuquqi, idOl } from '@/lib/material/oqim'
 import { DAVRLAR, davrKaliti, davrOl, ENG_KAM, GURUHLAR, GURUHSIZ, isDavr, keyingi, KORSATKICH, oldingi, tanla } from '@/lib/material/reyting'
@@ -24,7 +25,8 @@ export default async function Reyting({ searchParams }: { searchParams: Promise<
   const d = (s.k && davrKaliti(s.k)) || davrOl(isDavr(s.davr) ? s.davr : 'oy', hozir)
   const payload = await getPayloadClient()
   const o = { overrideAccess: true, pagination: false } as const
-  const [{ l, yakun }, tz, bl, etirozlar, baholangan] = await Promise.all([
+  const [talaba, { l, yakun }, tz, bl, etirozlar, baholangan] = await Promise.all([
+    talabalarSoni(),
     reyting(d),
     tezlik(d.bosh, d.oxir),
     bloklar(),
@@ -42,6 +44,7 @@ export default async function Reyting({ searchParams }: { searchParams: Promise<
   const farqli = baholangan.filter((m) => m.quality2 != null && Math.abs(m.quality2 - (m.quality ?? 0)) > 20)
   const qator: [string, (n: (typeof t)[number]) => string][] = [
     ['O‘rni (guruhi)', (n) => `${n.orin ?? '–'} (${n.guruh})`],
+    ['Talabalar soni', (n) => (talaba.has(n.place) ? son(talaba.get(n.place)!) : 'Kiritilmagan')],
     ['Umumiy ball', (n) => (n.ball === null ? 'Ma’lumot yetarli emas' : vergul(n.ball))],
     ...KORSATKICH.map((k): [string, (n: (typeof t)[number]) => string] => [`${k.t}, ${k.vazn} balldan`, (n) => (n.qism ? vergul(Math.round(n.qism[k.k] * k.vazn * 10) / 10) : '–')]),
     ['Yuborilgan', (n) => String(n.yuborilgan)],
@@ -106,8 +109,8 @@ export default async function Reyting({ searchParams }: { searchParams: Promise<
             <section key={g} className="card yks__k">
               <h2>{g}: {x.length} ta</h2>
               {g === GURUHSIZ && <p className="mtp__og">Bu OTTlarning talabalar soni kiritilmagan, shuning uchun hammasi bitta guruhda solishtirilmoqda. Sonini <Link href="/boshqaruv/bolim/otts">OTTlar bo‘limida</Link> kiriting.</p>}
-              {korinadi.length > 0 && <Jadval l={korinadi} belgi={(n) => <><Link href={`${href}&t=${encodeURIComponent(n.place)}`}><b>{n.place}</b></Link>{bl.has(n.place) && <small className="mtp__kech"> Bloklangan, {sana(bl.get(n.place)!.until)} gacha</small>}</>} />}
-              {x.length > korinadi.length && <details><summary>Material yubormagan: {x.length - korinadi.length} ta</summary><ul className="ry-yo">{x.filter((n) => !n.yuborilgan).map((n) => <li key={n.place}><Link href={`${href}&t=${encodeURIComponent(n.place)}`}>{n.place}</Link></li>)}</ul></details>}
+              {korinadi.length > 0 && <Jadval l={korinadi} belgi={(n) => <><Link href={`${href}&t=${encodeURIComponent(n.place)}`}><b>{n.place}</b></Link>{talaba.has(n.place) && <small> {son(talaba.get(n.place)!)} talaba</small>}{bl.has(n.place) && <small className="mtp__kech"> Bloklangan, {sana(bl.get(n.place)!.until)} gacha</small>}</>} />}
+              {x.length > korinadi.length && <details><summary>Material yubormagan: {x.length - korinadi.length} ta</summary><ul className="ry-yo">{x.filter((n) => !n.yuborilgan).map((n) => <li key={n.place}><Link href={`${href}&t=${encodeURIComponent(n.place)}`}>{n.place}</Link>{talaba.has(n.place) && <small> {son(talaba.get(n.place)!)} talaba</small>}</li>)}</ul></details>}
             </section>
           )
         })}

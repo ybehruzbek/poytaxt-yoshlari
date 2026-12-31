@@ -5636,7 +5636,7 @@ body.pv-open .edit {
 }
 .tsh a {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 84px 120px;
+  grid-template-columns: minmax(0, 1fr) auto 118px 84px 74px 120px;
   align-items: center;
   gap: 8px 18px;
   padding: 12px 14px;
@@ -5792,7 +5792,7 @@ body.pv-open .edit {
 }
 @media (max-width: 760px) {
   .tsh a {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto auto auto 1fr;
   }
   .tsh__n,
   .tsh__b {
@@ -6249,4 +6249,9 @@ body.pv-open .edit {
     width: auto;
     padding: 0 14px;
   }
+}
+.ry-j td small,
+.ry-yo small {
+  color: var(--muted);
+  white-space: nowrap;
 }
