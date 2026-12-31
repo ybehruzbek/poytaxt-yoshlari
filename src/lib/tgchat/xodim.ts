@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 
 import { sql } from '@payloadcms/db-postgres'
 
+import { anketaTartibi } from '@/lib/anketa/baza'
 import { APPEAL_TYPE } from '@/lib/boshqaruv/inbox-config'
 import { bugunBoshi, oyNomi } from '@/lib/boshqaruv/vaqt'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
@@ -435,6 +436,7 @@ export function xodimTaymeri(): void {
     }
     try {
       await ijroEslat(tk(Date.now()).getUTCHours())
+      await anketaTartibi(tk(Date.now()).getUTCHours())
     } catch (e) {
       logError('ijro-eslatma', e)
     } finally {

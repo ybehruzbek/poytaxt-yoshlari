@@ -66,6 +66,7 @@ export const INBOX: InboxKind[] = [
     statuses: [
       { v: 'yangi', t: 'Qaror kutmoqda', tone: 'orange' },
       { v: 'tavsiya', t: 'OTT yetakchisida', tone: 'blue' },
+      { v: 'anketa', t: 'Anketa kutilmoqda', tone: 'yellow' },
       { v: 'qabul', t: 'Berilgan', tone: 'green', done: true },
       { v: 'rad', t: 'Rad etilgan', tone: 'pink', done: true },
     ],

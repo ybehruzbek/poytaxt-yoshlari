@@ -6,7 +6,7 @@ import { drizzle } from '@/lib/tgchat/yozish'
 
 const JADVAL = { appeals: 'appeals', memberships: 'memberships', volunteers: 'volunteers', officers: 'officers', 'level-requests': 'level_requests', achievements: 'achievements', 'text-errors': 'text_errors' } as const
 export type UstunJadvali = keyof typeof JADVAL
-type Ustun = 'status' | 'note' | 'gender' | 'band' | 'type'
+type Ustun = 'status' | 'note' | 'gender' | 'band' | 'type' | 'level'
 
 /**
  * Bitta ustunni yozadi. Payload `update` hujjatni o‘qib, hamma maydonini qayta yozadi: ikki xodim bir vaqtda ishlasa,

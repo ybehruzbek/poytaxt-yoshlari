@@ -17,6 +17,9 @@ import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
 import type { Achievement, Membership, Volunteer } from '@/payload-types'
 
 import { after, revalidatePath } from './keyin'
+import { yuqoriBosqichlar } from '@/lib/guvohnoma/bosqich'
+import { anketaOl, anketaYetarli, anketaYoqilgan } from '@/lib/anketa/baza'
+
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
 import { kindBySlug } from './inbox-config'
@@ -191,6 +194,9 @@ export async function setMemberLevel(id: number, level: string): Promise<R> {
   const user = await staff()
   if (user?.role !== 'admin') return { ok: false, message: await ruxsatYoq('A’zolik bosqichini faqat administrator o‘zgartiradi.') }
   try {
+    // anketa yig‘ish yoqilgan bo‘lsa, yuqori bosqich anketasiz berilmaydi
+    const hozir = (await (await getPayloadClient()).findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true, disableErrors: true }))?.level
+    if (yuqoriBosqichlar(hozir).some((d) => d.v === level) && (await anketaYoqilgan()) && !anketaYetarli(await anketaOl(id), level)) return { ok: false, message: `A’zo “${darajaNomi(level)}” bosqichi uchun anketani hali to‘ldirmagan. Bosqich arizasi ma’qullansa, anketa unga o‘zi yuboriladi.` }
     // shu bosqich allaqachon berilgan bo‘lsa, guvohnoma qayta yuborilmaydi (tugma ikki marta bosilganda ham)
     const r = await (await drizzle()).execute(sql`UPDATE "memberships" SET "level" = ${level}::"enum_memberships_level", "updated_at" = now() WHERE "id" = ${id} AND "cert_no" IS NOT NULL AND "level"::text IS DISTINCT FROM ${level} RETURNING "id"`)
     if (!r.rows.length) return { ok: false, message: `A’zo allaqachon shu bosqichda: ${darajaNomi(level)}` }

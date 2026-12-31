@@ -17,7 +17,7 @@ export function BosqichBlok({ id, status, b, isAdmin, say, radBoldi }: { id: num
   const [sabab, setSabab] = useState('')
   const [rad, setRad] = useState(false)
   const [pending, start] = useTransition()
-  const ochiq = status === 'yangi' || status === 'tavsiya'
+  const ochiq = status === 'yangi' || status === 'tavsiya' || status === 'anketa'
   const bajar = (f: () => Promise<{ ok: boolean; message: string }>, keyin?: (xabar: string) => void) =>
     start(async () => {
       const r = await f().catch(xato)
@@ -51,6 +51,7 @@ export function BosqichBlok({ id, status, b, isAdmin, say, radBoldi }: { id: num
         <div className="ix__block ix__guv">
           <h3>Kengash qarori</h3>
           {status === 'tavsiya' && <p>OTT yetakchisi hali tavsiya bermagan. Zarur bo‘lsa, uning javobini kutmasdan qaror qabul qilish mumkin.</p>}
+          {status === 'anketa' && <p>Ariza ma’qullangan. A’zo anketani to‘ldirib yuborishi bilan bosqich o‘zi beriladi. Tugma unga eslatma yuboradi.</p>}
           <Karta tur="azo" id={b.azo} v={b.bosqich} bekor={false} namuna={b.bosqich} />
           {isAdmin ? (
             <div className="ix__tasdiq">
@@ -69,7 +70,7 @@ export function BosqichBlok({ id, status, b, isAdmin, say, radBoldi }: { id: num
                 <>
                   <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(() => bosqichBer(id))}>
                     <Icon name="check" size={16} />
-                    {pending ? 'Bajarilmoqda…' : 'Bosqichni berish va a’zoga yuborish'}
+                    {pending ? 'Bajarilmoqda…' : status === 'anketa' ? 'Anketani eslatish' : 'Bosqichni berish va a’zoga yuborish'}
                   </button>
                   <button type="button" className="ix__del" onClick={() => setRad(true)}>
                     Rad etish
