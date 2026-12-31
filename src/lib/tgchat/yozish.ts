@@ -74,11 +74,12 @@ export async function matnYubor(chat: TgChat, text: string, by?: string, tugmala
   }
 }
 
-export async function faylYubor(chat: TgChat, f: { data: Buffer; nom: string; tur: string; rasm?: boolean; belgi?: { type: string; offset: number; length: number }[] }, izoh?: string, by?: string): Promise<void> {
+export async function faylYubor(chat: TgChat, f: { data: Buffer; nom: string; tur: string; rasm?: boolean; belgi?: { type: string; offset: number; length: number }[]; tugmalar?: Tugma[] }, izoh?: string, by?: string): Promise<void> {
   const fd = new FormData()
   fd.set('chat_id', chat.chatId)
   if (izoh) fd.set('caption', izoh.slice(0, 1024))
   if (izoh && f.belgi) fd.set('caption_entities', JSON.stringify(f.belgi))
+  if (f.tugmalar?.length) fd.set('reply_markup', JSON.stringify({ inline_keyboard: f.tugmalar.map((t) => [ichkarida(t)]) }))
   fd.set(f.rasm ? 'photo' : 'document', new Blob([new Uint8Array(f.data)], { type: f.tur }), f.nom)
   try {
     await sekin()

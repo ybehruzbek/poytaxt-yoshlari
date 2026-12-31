@@ -109,6 +109,7 @@ export interface Config {
     'tg-groups': TgGroup;
     'tg-notices': TgNotice;
     'tg-links': TgLink;
+    'tg-navbat': TgNavbat;
     'tg-replies': TgReply;
     'appeal-steps': AppealStep;
     'leader-threads': LeaderThread;
@@ -182,6 +183,7 @@ export interface Config {
     'tg-groups': TgGroupsSelect<false> | TgGroupsSelect<true>;
     'tg-notices': TgNoticesSelect<false> | TgNoticesSelect<true>;
     'tg-links': TgLinksSelect<false> | TgLinksSelect<true>;
+    'tg-navbat': TgNavbatSelect<false> | TgNavbatSelect<true>;
     'tg-replies': TgRepliesSelect<false> | TgRepliesSelect<true>;
     'appeal-steps': AppealStepsSelect<false> | AppealStepsSelect<true>;
     'leader-threads': LeaderThreadsSelect<false> | LeaderThreadsSelect<true>;
@@ -1698,6 +1700,28 @@ export interface TgLink {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-navbat".
+ */
+export interface TgNavbat {
+  id: number;
+  chat: number | TgChat;
+  matn: string;
+  tugmalar?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  n?: number | null;
+  keyin?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tg-replies".
  */
 export interface TgReply {
@@ -2311,6 +2335,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tg-links';
         value: number | TgLink;
+      } | null)
+    | ({
+        relationTo: 'tg-navbat';
+        value: number | TgNavbat;
       } | null)
     | ({
         relationTo: 'tg-replies';
@@ -3405,6 +3433,19 @@ export interface TgLinksSelect<T extends boolean = true> {
   attempts?: T;
   verifiedAt?: T;
   sahifa?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tg-navbat_select".
+ */
+export interface TgNavbatSelect<T extends boolean = true> {
+  chat?: T;
+  matn?: T;
+  tugmalar?: T;
+  n?: T;
+  keyin?: T;
   updatedAt?: T;
   createdAt?: T;
 }

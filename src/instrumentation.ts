@@ -13,6 +13,8 @@ export async function register() {
   // yozishmalar boti (lib/tgchat): token bo‘lsa — serverda webhook, lokalda so‘rab olish
   if (process.env.TG_CHAT_BOT_TOKEN?.trim()) {
     void import('./lib/tgchat/ulash').then((m) => m.botniUla())
+    // yetib bormagan avtomatik xabarlar qayta yuboriladi
+    void import('./lib/tgchat/navbat').then((m) => m.navbatTaymeri())
     // tadbirlar: taklif, eslatma va tadbirdan keyingi so‘rov
     void import('./lib/tadbir/xabar').then((m) => m.tadbirTaymeri())
     // xodimlar guruhi: yangi arizalar va hisobotlar (guruh ulanmagan bo‘lsa, hech narsa qilmaydi)

@@ -47,10 +47,12 @@ const BIR_VAQTDA = 10
 /** Bir ko‘rinish kuniga ko‘pi bilan shuncha marta: suhbat bir xil fayllar bilan to‘lmaydi */
 const KUNIGA = 5
 
-/** Tugma bosildi: karta rasmi va ikki xil PDF yuboriladi. Qaytgan matn qisqa bildirishnoma bo‘lib chiqadi */
+const PDF_TUGMA = /^g:p:(azo|rahbar|volontyor)$/
+/** Tugma bosildi: karta rasmi va ikki xil PDF yuboriladi (karta ostidagi tugmada faqat shu guvohnomaning PDF’lari). Qaytgan matn qisqa bildirishnoma bo‘lib chiqadi */
 export async function guvohnomaTugma(chat: TgChat, data: string): Promise<string | undefined> {
-  if (data !== 'g:ru' && data !== 'g:uz') return
-  const ru = data === 'g:ru'
+  const pdf = PDF_TUGMA.exec(data)?.[1] as Hujjat['tur'] | undefined
+  if (!pdf && data !== 'g:ru' && data !== 'g:uz') return
+  const ru = pdf ? chat.til === 'ru' : data === 'g:ru'
   if (ketmoqda.has(chat.id)) return 'Guvohnoma yuborilmoqda, biroz kuting.'
   if (ketmoqda.size >= BIR_VAQTDA || navbatTola(30) || navbatHolati().fon >= 60) return 'Hozir so‘rovlar ko‘p. Bir daqiqadan keyin qayta bosing.'
   ketmoqda.add(chat.id)
@@ -58,9 +60,10 @@ export async function guvohnomaTugma(chat: TgChat, data: string): Promise<string
   try {
     const n = await (await db()).count({ collection: 'tg-messages', where: { and: [{ chat: { equals: chat.id } }, { dir: { equals: 'out' } }, { fileName: { like: ru ? '-RU-A4.pdf' : '-A4.pdf' } }, ...(ru ? [] : [{ fileName: { not_like: '-RU' } }]), { createdAt: { greater_than: new Date(Date.now() - 86_400_000).toISOString() } }] }, overrideAccess: true })
     if (n.totalDocs >= KUNIGA) return 'Bugun guvohnoma bir necha marta yuborildi, u yuqorida turibdi. Kabinetdan ham yuklab olasiz.'
+    if (pdf && !(await amaldagilar(chat.id)).some((x) => x.tur === pdf)) return 'Bu guvohnoma endi amal qilmaydi.'
     boshlandi = true
-    void yubor(chat, ru).catch((e) => logError('guvohnoma-sora', e)).finally(() => ketmoqda.delete(chat.id))
-    return 'Guvohnoma tayyorlanmoqda, shu yerga keladi.'
+    void yubor(chat, ru, pdf).catch((e) => logError('guvohnoma-sora', e)).finally(() => ketmoqda.delete(chat.id))
+    return pdf ? 'PDF tayyorlanmoqda, shu yerga keladi.' : 'Guvohnoma tayyorlanmoqda, shu yerga keladi.'
   } finally {
     if (!boshlandi) ketmoqda.delete(chat.id)
   }
@@ -77,16 +80,19 @@ async function hozirgi(x: Hujjat, chat: number, ru: boolean): Promise<Hujjat | n
   const h = { tur: x.tur, m } as Hujjat
   return ru ? ruscha(h) : h
 }
-async function yubor(chat: TgChat, ru: boolean): Promise<void> {
+/** `faqat` — karta suhbatda turibdi, shu guvohnomaning PDF’lari kerak */
+async function yubor(chat: TgChat, ru: boolean, faqat?: Hujjat['tur']): Promise<void> {
   const oxiri = ru ? '-RU' : ''
   let ism = true
-  for (const x of await amaldagilar(chat.id)) {
+  for (const x of (await amaldagilar(chat.id)).filter((y) => !faqat || y.tur === faqat)) {
     const raqam = x.m.certNo
     const chiz = <T>(f: (h: Hujjat) => Promise<T>, yol: 'karta' | 'fon') => navbatda(async () => { const h = await hozirgi(x, chat.id, ru); if (h && ru && !h.ru?.ism) ism = false; return h && f(h) }, yol)
     const amalda = async () => !!(await hozirgi(x, chat.id, false))
-    const rasm = await chiz(kartaJpeg, 'karta')
-    if (!rasm || !(await amalda())) continue
-    await faylYubor(chat, { data: rasm, nom: `guvohnoma-${raqam}${oxiri}.jpg`, tur: 'image/jpeg', rasm: true }, `Guvohnoma raqami: ${raqam}`)
+    if (!faqat) {
+      const rasm = await chiz(kartaJpeg, 'karta')
+      if (!rasm || !(await amalda())) continue
+      await faylYubor(chat, { data: rasm, nom: `guvohnoma-${raqam}${oxiri}.jpg`, tur: 'image/jpeg', rasm: true }, `Guvohnoma raqami: ${raqam}`)
+    }
     const pdf = await chiz(ikkiPdf, 'fon')
     if (!pdf || !(await amalda())) continue
     await faylYubor(chat, { data: pdf.karta, nom: `guvohnoma-${raqam}${oxiri}.pdf`, tur: 'application/pdf' }, 'Karta printeri yoki bosmaxona uchun PDF: 85,6 × 54 mm.')

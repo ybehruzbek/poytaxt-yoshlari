@@ -107,6 +107,20 @@ export const TgNotices: CollectionConfig = {
   ],
 }
 
+/** Hali yetib bormagan avtomatik xabarlar (lib/tgchat/navbat.ts): yuborilgach yozuv o‘chiriladi */
+export const TgNavbat: CollectionConfig = {
+  slug: 'tg-navbat',
+  admin: { hidden: true },
+  access: { read: () => false, create: () => false, update: () => false, delete: () => false },
+  fields: [
+    { name: 'chat', type: 'relationship', relationTo: 'tg-chats', required: true, index: true },
+    { name: 'matn', type: 'textarea', required: true },
+    { name: 'tugmalar', type: 'json' },
+    { name: 'n', type: 'number', defaultValue: 0 }, // nechta urinish bo‘lgani
+    { name: 'keyin', type: 'date', index: true }, // shu vaqtdan keyin qayta uriniladi
+  ],
+}
+
 /** Xodimlar uchun tayyor javoblar */
 export const TgReplies: CollectionConfig = {
   slug: 'tg-replies',
