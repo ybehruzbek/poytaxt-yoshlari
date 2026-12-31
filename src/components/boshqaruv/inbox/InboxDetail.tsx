@@ -198,6 +198,14 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
         </div>
       )}
 
+      {item.guvohnoma && item.guvohnoma.daraja !== 'azo' && (
+        <div className="ix__block">
+          <Link className="btn btn-ghost btn-sm" href={`/boshqaruv/azolar/${item.id}`} prefetch={false}>
+            Bosqich anketasi
+          </Link>
+        </div>
+      )}
+
       {item.guvohnoma && <GuvohnomaBlok key={`${item.guvohnoma.daraja}-${item.guvohnoma.bekor}`} id={item.id} g={item.guvohnoma} isAdmin={isAdmin} say={say} copy={copy} />}
 
       {item.volGuvohnoma && <VolontyorBlok key={`${item.id}-${item.status}-${item.volGuvohnoma.raqam}-${item.volGuvohnoma.holat}`} id={item.id} g={item.volGuvohnoma} isAdmin={isAdmin} say={say} copy={copy} />}
