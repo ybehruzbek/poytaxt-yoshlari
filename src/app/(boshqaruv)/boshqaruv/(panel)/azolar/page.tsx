@@ -46,7 +46,7 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
       <div className="content">
         <div className="stats">
           <div className="stat">
-            <span className="stat__ic ic-orange">
+            <span className="stat__ic">
               <Icon name="users" size={24} />
             </span>
             <div>
@@ -59,7 +59,7 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
             </div>
           </div>
           <div className="stat">
-            <span className="stat__ic ic-green">
+            <span className="stat__ic">
               <Icon name="calendar" size={24} />
             </span>
             <div>
@@ -68,7 +68,7 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
             </div>
           </div>
           <div className="stat">
-            <span className="stat__ic ic-blue">
+            <span className="stat__ic">
               <Icon name="flag" size={24} />
             </span>
             <div>
@@ -77,7 +77,7 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
             </div>
           </div>
           <div className="stat">
-            <span className="stat__ic ic-orange">
+            <span className="stat__ic">
               <Icon name="star" size={24} />
             </span>
             <div>

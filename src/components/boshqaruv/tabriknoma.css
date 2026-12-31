@@ -27,7 +27,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #eef1f9;
+  background: #e1e7f4;
 }
 .tbk__r.is-yoq {
   padding: 16px;
@@ -76,7 +76,7 @@ button.tbk__r.is-yoq {
   gap: 2px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #eef1f9;
+  background: #e1e7f4;
 }
 .tbk__s dt {
   font-size: 14px;
@@ -223,7 +223,7 @@ button.tbk__r.is-yoq {
   height: 12px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e1e5f2;
+  background: #d5dced;
 }
 .tbk__p i {
   display: block;
@@ -328,7 +328,7 @@ button.tbk__r.is-yoq {
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--oq);
   font: inherit;
   color: inherit;
   text-align: left;

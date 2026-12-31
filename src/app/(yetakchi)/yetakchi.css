@@ -13,16 +13,18 @@
   --feruza: #137f79;
   --green: #1c7a55;
   --sky: #89a9f0;
-  --soft: #eff2fa;
-  --natural: #eff2fa;
-  --line: #e4e9f5;
+  --soft: #e2e8f5;
+  --natural: #e2e8f5;
+  --line: #d7e0f0;
   --muted: #53608a;
   --grey: #1a2448;
   --ink: #1a2448;
-  --bg: #fff;
-  --abc-fon: #eff2fa;
+  --sahifa: #ebeff7; /* ish oynasi: ko‘zni charchatmaydigan yumshoq fon */
+  --oq: #f8fafd; /* karta va maydonlar */
+  --bg: var(--oq);
+  --abc-fon: #e2e8f5;
   --abc-rang: #1e3f9f;
-  background: #dfe6f7;
+  background: #c9d5ef;
   color: var(--grey);
   font-family: var(--f-body), system-ui, sans-serif;
   font-size: 15.5px;
@@ -78,7 +80,7 @@
   height: 62px;
   margin-bottom: 12px;
   border-radius: 24px 7px;
-  background: #fff;
+  background: var(--sahifa);
 }
 .yk-logo img {
   width: 46px;
@@ -130,7 +132,7 @@
   min-height: 92px;
   margin: 4px 0;
   border-radius: 38px 10px;
-  background: #fff;
+  background: var(--sahifa);
   color: var(--navy);
   font-weight: 600;
 }
@@ -150,7 +152,7 @@
   color: #0c3a56 !important;
 }
 .yk-yon .is-oxir[aria-current] {
-  background: #fff !important;
+  background: var(--sahifa) !important;
   color: var(--navy) !important;
 }
 /* “Boshqa”: menyu yonida ochiladi */
@@ -166,7 +168,7 @@
   width: 268px;
   padding: 10px;
   border-radius: 24px;
-  background: #fff;
+  background: var(--oq);
   box-shadow: 0 18px 60px rgb(20 36 92 / 0.28);
 }
 .yk-royx a {
@@ -208,7 +210,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: #fff;
+  background: var(--sahifa);
   border-radius: 42px;
   scrollbar-width: thin;
   scrollbar-color: #c3cee9 transparent;
@@ -265,7 +267,7 @@
   width: 44px;
   height: 44px;
   border-radius: 36% 12%;
-  background: #dbe4f8;
+  background: #cfdbf3;
   color: var(--navy);
   font-weight: 600;
   font-size: 14px;
@@ -312,7 +314,7 @@
   padding: 20px 22px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #fff;
+  background: var(--oq);
 }
 .yk-k h2,
 .yk-qism h2 {
@@ -352,8 +354,8 @@
   color: var(--navy);
 }
 .yk-t.is-oq:hover:not(:disabled) {
-  border-color: #dfe7f8;
-  background: #dfe7f8;
+  border-color: #d3def3;
+  background: #d3def3;
 }
 .yk-t.is-kich {
   min-height: 42px;
@@ -384,7 +386,7 @@
   display: inline-block;
   padding: 3px 11px;
   border-radius: 99px;
-  background: #e6ecf9;
+  background: #d9e3f4;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -434,11 +436,11 @@
   height: 100%;
   padding: 18px 22px;
   border-radius: 34px 10px;
-  background: #f0f4fc;
+  background: #e3eaf7;
   text-decoration: none;
 }
 .yk-son a:hover {
-  background: #e3ebfa;
+  background: #d7e2f5;
 }
 .yk-son b {
   display: block;
@@ -468,7 +470,7 @@
   align-items: center;
   gap: 12px;
   padding: 11px 0;
-  border-top: 1px solid #e6ecf9;
+  border-top: 1px solid #d9e3f4;
 }
 .yk-l li:first-child {
   border-top: 0;
@@ -505,7 +507,7 @@
   min-height: 3px;
   margin: 4px 0 6px;
   border-radius: 9px 9px 0 0;
-  background: #cfe0f5;
+  background: #c4d7f0;
 }
 .yk-ustun div:last-child i {
   background: var(--yellow);
@@ -563,9 +565,9 @@
   width: 100%;
   min-height: 46px;
   padding: 10px 14px;
-  border: 1px solid #cdd7ef;
+  border: 1px solid #c2ceea;
   border-radius: 13px;
-  background: #fff;
+  background: var(--oq);
   color: var(--navy);
   font: 400 16px/1.45 var(--f-body);
 }
@@ -592,7 +594,7 @@
 }
 .yk-jadval td {
   padding: 9px 10px;
-  border-top: 1px solid #e6ecf9;
+  border-top: 1px solid #d9e3f4;
 }
 .yk-jadval td:first-child {
   display: flex;
@@ -632,7 +634,7 @@
 }
 .yk-suhbat > .yk-royxat {
   padding: 14px 0 14px 14px;
-  background: #f0f4fc;
+  background: #e3eaf7;
   overflow-y: auto;
 }
 .yk-royxat > p {
@@ -648,10 +650,10 @@
   text-decoration: none;
 }
 .yk-royxat a:hover {
-  background: #e3ebfa;
+  background: #d7e2f5;
 }
 .yk-royxat a[aria-current] {
-  background: #fff;
+  background: var(--oq);
 }
 .yk-royxat b {
   color: var(--navy);
@@ -718,7 +720,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #e6ecf9;
+  background: #d9e3f4;
   font-size: 19px;
   text-decoration: none;
 }
@@ -733,7 +735,7 @@
 }
 .yk-samal:has(+ .yk-yozuv) {
   padding-bottom: 12px;
-  border-bottom: 1px solid #e6ecf9;
+  border-bottom: 1px solid #d9e3f4;
 }
 .yk-uzat {
   display: grid;
@@ -771,7 +773,7 @@
   max-width: min(78%, 560px);
   padding: 10px 14px;
   border-radius: 6px 22px 22px;
-  background: #f0f4fc;
+  background: #e3eaf7;
 }
 .yk-x.is-yetakchi > div {
   justify-self: end;
@@ -831,9 +833,9 @@
 .yk-chip a {
   flex: none;
   padding: 8px 16px;
-  border: 1px solid #cdd7ef;
+  border: 1px solid #c2ceea;
   border-radius: 13px;
-  background: #fff;
+  background: var(--oq);
   font-weight: 500;
   text-decoration: none;
 }
@@ -1143,7 +1145,7 @@
   padding: 0 20px;
   border: 1.5px solid #b9c6e6;
   border-radius: 99px;
-  background: #fff;
+  background: var(--oq);
   color: var(--navy);
   font: 600 15px var(--f-body);
   cursor: pointer;
@@ -1166,7 +1168,7 @@
   width: min(100%, 480px);
   padding: 32px 34px 28px;
   border-radius: 34px;
-  background: #fff;
+  background: var(--oq);
   box-shadow: 0 30px 80px rgb(10 26 82 / 0.35);
 }
 .kir .az-form {
@@ -1214,7 +1216,7 @@
 
 @media (max-width: 980px) {
   .yk {
-    background: #fff;
+    background: var(--sahifa);
   }
   .yk::before {
     display: none;
@@ -1270,7 +1272,7 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
-    background: #fff;
+    background: var(--sahifa);
   }
   .yk-past > a,
   .yk-past summary {
@@ -1394,7 +1396,7 @@
     gap: 4px 10px;
     align-items: center;
     padding: 12px 0;
-    border-top: 1px solid #e6ecf9;
+    border-top: 1px solid #d9e3f4;
   }
   .yk-jadval tr:first-child {
     border-top: 0;
@@ -1468,7 +1470,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #e6ecf9;
+  background: #d9e3f4;
   font: 600 14px/1 var(--f-head);
   font-style: normal;
 }
@@ -1654,7 +1656,7 @@
   gap: 6px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #e9effb;
+  background: #dce5f6;
 }
 .kb-takror p {
   margin: 0;
@@ -1751,4 +1753,15 @@
 .yk .tg-ha {
   border-color: var(--navy);
   color: var(--navy);
+}
+
+/* maydon yonidagi tugma maydon bilan bir balandlikda turadi */
+.yk .kb-parol-q {
+  align-items: end;
+}
+.yk .kb-parol-q > :is(button, .kb-t),
+.yk .yk-qator > input + button {
+  min-height: 46px;
+  height: 46px;
+  margin: 0;
 }

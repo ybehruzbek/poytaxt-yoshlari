@@ -184,7 +184,7 @@ export default async function Dashboard() {
             {ct && (
         <div className="stats">
               <Link className="stat" href="/boshqaruv/yangiliklar" prefetch={false}>
-                <span className="stat__ic ic-green">
+                <span className="stat__ic">
                   <Icon name="news" size={24} />
                 </span>
                 <div>
@@ -206,7 +206,7 @@ export default async function Dashboard() {
                 </div>
               </Link>
               <Link className="stat" href="/boshqaruv/yangiliklar?holat=draft" prefetch={false}>
-                <span className="stat__ic ic-yellow">
+                <span className="stat__ic">
                   <Icon name="pen" size={24} />
                 </span>
                 <div>
@@ -255,25 +255,25 @@ export default async function Dashboard() {
                 </div>
                 <div className="quick">
                   <Link href="/boshqaruv/yangiliklar/yangi" prefetch={false}>
-                    <span className="stat__ic ic-green">
+                    <span className="stat__ic">
                       <Icon name="news" size={18} />
                     </span>
                     Yangilik qo‘shish
                   </Link>
                   <Link href="/boshqaruv/bolim/events/yangi" prefetch={false}>
-                    <span className="stat__ic ic-blue">
+                    <span className="stat__ic">
                       <Icon name="calendar" size={18} />
                     </span>
                     Tadbir e’lon qilish
                   </Link>
                   <Link href="/boshqaruv/bolim/grants/yangi" prefetch={false}>
-                    <span className="stat__ic ic-yellow">
+                    <span className="stat__ic">
                       <Icon name="star" size={18} />
                     </span>
                     Grant qo‘shish
                   </Link>
                   <Link href="/boshqaruv/bolim/kengash-docs/yangi" prefetch={false}>
-                    <span className="stat__ic ic-orange">
+                    <span className="stat__ic">
                       <Icon name="upload" size={18} />
                     </span>
                     Hujjat yuklash

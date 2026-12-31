@@ -4,9 +4,9 @@
 }
 .td-k {
   padding: 20px;
-  border: 1px solid #dae0f3;
+  border: 1px solid #ced7ee;
   border-radius: 22px;
-  background: #fff;
+  background: var(--oq);
   color: #1e3f9f;
 }
 .td-k h2 {
@@ -29,7 +29,7 @@
   justify-content: space-between;
   gap: 18px;
   padding: 10px 0;
-  border-top: 1px solid #dae0f3;
+  border-top: 1px solid #ced7ee;
 }
 .td-dl dt {
   color: #53608a;
@@ -52,7 +52,7 @@
   padding: 12px 20px;
   border: 1.5px solid #1e3f9f;
   border-radius: 999px;
-  background: #fff;
+  background: var(--oq);
   color: #1e3f9f;
   font: 600 16px/1.2 var(--f-body);
   text-align: center;
@@ -93,7 +93,7 @@
   justify-content: space-between;
   gap: 14px;
   padding: 9px 0;
-  border-top: 1px solid #dae0f3;
+  border-top: 1px solid #ced7ee;
 }
 .td-f {
   display: grid;
@@ -109,9 +109,9 @@
   width: 100%;
   min-height: 50px;
   padding: 12px 16px;
-  border: 1.5px solid #cdd7ef;
+  border: 1.5px solid #c2ceea;
   border-radius: 16px;
-  background: #fff;
+  background: var(--oq);
   color: inherit;
   font: 400 16px/1.4 var(--f-body);
 }
@@ -122,9 +122,9 @@
 .td-y button {
   flex: 1;
   min-height: 48px;
-  border: 1.5px solid #cdd7ef;
+  border: 1.5px solid #c2ceea;
   border-radius: 14px;
-  background: #fff;
+  background: var(--oq);
   color: #1e3f9f;
   font: 600 18px/1 var(--f-body);
   cursor: pointer;

@@ -72,14 +72,14 @@ export default async function HisobotSahifasi({ searchParams }: { searchParams: 
       </Top>
       <div className="content">
         <div className="stats hs-son">
-          <Son ic="flag" rang="yellow" n={jami.yetakchi} dan={jami.ott} t="Guvohnomali yoshlar yetakchilari" izoh={`yetakchisi yo‘q: ${son(jami.ott - jami.yetakchi)}`} href="/boshqaruv/tashkilotlar?tur=yetakchisiz" />
-          <Son ic="lock" rang="green" n={jami.kabinet} t="Ochilgan yetakchi kabinetlari" izoh="tizimda ro‘yxatdan o‘tgan" />
-          <Son ic="users" rang="blue" n={jami.azo} t="Guvohnomali a’zolar" izoh={`shu OTTlarda: ${son(jami.azoOtt)}`} href="/boshqaruv/azolar?holat=haqiqiy" />
-          <Son ic="folder" rang="orange" n={jami.fakultetlar} t="Koordinatori bor fakultetlar" izoh="koordinatorlar yozgan nom bo‘yicha" />
-          <Son ic="shield" rang="yellow" n={jami.kengash} t="Yoshlar kengashlari tarkibi" izoh="yetakchi va koordinatorlar" />
-          <Son ic="star" rang="green" n={jami.yonalish} t="Universitet yo‘nalish koordinatorlari" />
-          <Son ic="user-plus" rang="blue" n={jami.fakultet} t="Fakultet bosh koordinatorlari" />
-          <Son ic="list" rang="orange" n={jami.fakyonalish} t="Fakultet yo‘nalish koordinatorlari" />
+          <Son ic="flag" n={jami.yetakchi} dan={jami.ott} t="Guvohnomali yoshlar yetakchilari" izoh={`yetakchisi yo‘q: ${son(jami.ott - jami.yetakchi)}`} href="/boshqaruv/tashkilotlar?tur=yetakchisiz" />
+          <Son ic="lock" n={jami.kabinet} t="Ochilgan yetakchi kabinetlari" izoh="tizimda ro‘yxatdan o‘tgan" />
+          <Son ic="users" n={jami.azo} t="Guvohnomali a’zolar" izoh={`shu OTTlarda: ${son(jami.azoOtt)}`} href="/boshqaruv/azolar?holat=haqiqiy" />
+          <Son ic="folder" n={jami.fakultetlar} t="Koordinatori bor fakultetlar" izoh="koordinatorlar yozgan nom bo‘yicha" />
+          <Son ic="shield" n={jami.kengash} t="Yoshlar kengashlari tarkibi" izoh="yetakchi va koordinatorlar" />
+          <Son ic="star" n={jami.yonalish} t="Universitet yo‘nalish koordinatorlari" />
+          <Son ic="user-plus" n={jami.fakultet} t="Fakultet bosh koordinatorlari" />
+          <Son ic="list" n={jami.fakyonalish} t="Fakultet yo‘nalish koordinatorlari" />
         </div>
 
         <div className="toolbar" id="dinamika">

@@ -10,6 +10,9 @@ import { BOLIMLAR } from '@/lib/tgchat/xodim-matn'
 import { xato } from './amal'
 
 /** Xodimlar guruhi: ulash bosqichlari, holati va qaysi xabarlar borishi */
+/** Panelda bo‘lim nomi belgisiz: rangli belgi faqat Telegram guruhining o‘zida turadi */
+const nomi = (t: string) => t.replace(/^[^\p{L}]+/u, '')
+
 export function XodimGuruhi({ holat }: { holat: XodimHolati }) {
   const router = useRouter()
   const [ulash, setUlash] = useState<{ url: string; kod: string } | null>(null)
@@ -118,7 +121,7 @@ export function XodimGuruhi({ holat }: { holat: XodimHolati }) {
               <label>
                 <input type="checkbox" checked={!holat?.ochirilgan.includes(b.k)} disabled={!holat || pending} onChange={(e) => bajar(() => xodimBolim(b.k, e.target.checked))} />
                 <span>
-                  <b>{b.t}</b>
+                  <b>{nomi(b.t)}</b>
                   {b.d}
                 </span>
               </label>

@@ -47,10 +47,10 @@ export function KunGrafik({ l, birlik }: { l: Kun[]; birlik: string }) {
   )
 }
 
-export function Son({ ic, rang, n, dan, t, izoh, href }: { ic: IconName; rang: 'green' | 'yellow' | 'blue' | 'orange'; n: number; dan?: number; t: string; izoh?: string; href?: string }) {
+export function Son({ ic, n, dan, t, izoh, href }: { ic: IconName; n: number; dan?: number; t: string; izoh?: string; href?: string }) {
   const ichi = (
     <>
-      <span className={`stat__ic ic-${rang}`}>
+      <span className="stat__ic">
         <Icon name={ic} size={24} />
       </span>
       <div>
@@ -82,10 +82,10 @@ export function HisobotBlok({ h }: { h: Hisobot }) {
   return (
     <section className="hs-blok" aria-label="A’zolar va yoshlar kengashlari">
       <div className="stats hs-son">
-        <Son ic="users" rang="green" n={jami.azo} t="Guvohnomali a’zolar" izoh={`bugun qo‘shildi: ${son(jami.bugun)}`} href="/boshqaruv/azolar" />
-        <Son ic="flag" rang="yellow" n={jami.yetakchi} dan={jami.ott} t="Guvohnomali yoshlar yetakchilari" izoh={`kabineti ochilgan: ${son(jami.kabinet)}`} href="/boshqaruv/yetakchilar" />
-        <Son ic="shield" rang="blue" n={jami.kengash} t="Yoshlar kengashlari tarkibi" izoh={`koordinatorlar: ${son(jami.kengash - jami.yetakchi)}`} href={HISOBOT} />
-        <Son ic="folder" rang="orange" n={jami.fakultetlar} t="Koordinatori bor fakultetlar" izoh={`bosh koordinatorlar: ${son(jami.fakultet)}`} href={HISOBOT} />
+        <Son ic="users" n={jami.azo} t="Guvohnomali a’zolar" izoh={`bugun qo‘shildi: ${son(jami.bugun)}`} href="/boshqaruv/azolar" />
+        <Son ic="flag" n={jami.yetakchi} dan={jami.ott} t="Guvohnomali yoshlar yetakchilari" izoh={`kabineti ochilgan: ${son(jami.kabinet)}`} href="/boshqaruv/yetakchilar" />
+        <Son ic="shield" n={jami.kengash} t="Yoshlar kengashlari tarkibi" izoh={`koordinatorlar: ${son(jami.kengash - jami.yetakchi)}`} href={HISOBOT} />
+        <Son ic="folder" n={jami.fakultetlar} t="Koordinatori bor fakultetlar" izoh={`bosh koordinatorlar: ${son(jami.fakultet)}`} href={HISOBOT} />
       </div>
       <div className="st-grid">
         <section className="card">

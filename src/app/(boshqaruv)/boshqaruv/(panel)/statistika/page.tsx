@@ -146,7 +146,7 @@ function Ulanmagan() {
   return (
     <section className="card">
       <div className="empty-state">
-        <span className="stat__ic ic-yellow">
+        <span className="stat__ic">
           <Icon name="chart" size={24} />
         </span>
         <b>Statistika hali ulanmagan</b>
@@ -200,7 +200,7 @@ export default async function StatistikaPage(props: { searchParams: Promise<{ da
         <div className="content">
           <section className="card">
             <div className="empty-state">
-              <span className="stat__ic ic-orange">
+              <span className="stat__ic">
                 <Icon name="alert" size={24} />
               </span>
               <b>Cloudflare’dan ma’lumot olib bo‘lmadi</b>
@@ -220,7 +220,7 @@ export default async function StatistikaPage(props: { searchParams: Promise<{ da
       <div className="content">
         <div className="stats">
           <div className="stat">
-            <span className="stat__ic ic-green st-live">
+            <span className="stat__ic st-live">
               <Icon name="eye" size={24} />
             </span>
             <div>
@@ -230,7 +230,7 @@ export default async function StatistikaPage(props: { searchParams: Promise<{ da
             </div>
           </div>
           <div className="stat">
-            <span className="stat__ic ic-yellow">
+            <span className="stat__ic">
               <Icon name="users" size={24} />
             </span>
             <div>
@@ -242,7 +242,7 @@ export default async function StatistikaPage(props: { searchParams: Promise<{ da
             </div>
           </div>
           <div className="stat">
-            <span className="stat__ic ic-blue">
+            <span className="stat__ic">
               <Icon name="layout" size={24} />
             </span>
             <div>
@@ -254,7 +254,7 @@ export default async function StatistikaPage(props: { searchParams: Promise<{ da
             </div>
           </div>
           <div className="stat">
-            <span className="stat__ic ic-orange">
+            <span className="stat__ic">
               <Icon name="chart" size={24} />
             </span>
             <div>

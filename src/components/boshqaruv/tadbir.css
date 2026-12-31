@@ -10,7 +10,7 @@
 .tb__s > div {
   padding: 16px 18px;
   border-radius: 18px;
-  background: #fff;
+  background: var(--oq);
   box-shadow: 0 1px 3px rgb(20 36 92 / 0.08);
 }
 .tb__s b {
@@ -63,7 +63,7 @@
 }
 .tb__j :is(th, td) {
   padding: 11px 10px;
-  border-top: 1px solid #e0e4f2;
+  border-top: 1px solid #d4dbed;
   text-align: left;
   vertical-align: top;
 }
@@ -83,7 +83,7 @@
   padding: 0 8px;
   border: 1px solid #ddd0c8;
   border-radius: 10px;
-  background: #fff;
+  background: var(--oq);
   font: inherit;
 }
 .tb__j input[type='number'] {
@@ -105,7 +105,7 @@
   justify-items: center;
   gap: 2.4vh;
   padding: 4vh 4vw;
-  background: #eef2fb;
+  background: #e1e8f6;
   color: #1e3f9f;
   text-align: center;
 }
@@ -160,7 +160,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     padding: 14px 0;
-    border-top: 1px solid #e0e4f2;
+    border-top: 1px solid #d4dbed;
   }
   .is-karta tr:first-child {
     border: 0;

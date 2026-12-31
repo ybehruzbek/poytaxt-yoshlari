@@ -51,9 +51,9 @@
   width: 100%;
   min-height: 46px;
   padding: 10px 14px;
-  border: 1px solid #cdd7ef;
+  border: 1px solid #c2ceea;
   border-radius: 13px;
-  background: #fff;
+  background: var(--oq);
   color: #1e3f9f;
   font: 400 16px/1.5 inherit;
   font-family: inherit;
@@ -82,7 +82,7 @@
   width: 100%;
   aspect-ratio: 3 / 2;
   border-radius: 13px;
-  background: #e6ecf9;
+  background: #d9e3f4;
   object-fit: cover;
 }
 .mt-r em {
@@ -103,9 +103,9 @@
 .mt-r button {
   min-height: 34px;
   padding: 0 11px;
-  border: 1px solid #cdd7ef;
+  border: 1px solid #c2ceea;
   border-radius: 99px;
-  background: #fff;
+  background: var(--oq);
   color: #1e3f9f;
   font: 600 13.5px/1 inherit;
   font-family: inherit;
@@ -127,7 +127,7 @@
 }
 .mt-qosh:is(:hover, .is-ustida, :focus-within) {
   border-color: #1e3f9f;
-  background: #e9effb;
+  background: #dce5f6;
 }
 .mt-qosh input {
   position: absolute;
@@ -206,9 +206,9 @@
   display: grid;
   gap: 3px;
   padding: 14px 16px;
-  border: 1px solid #cdd7ef;
+  border: 1px solid #c2ceea;
   border-radius: 17px;
-  background: #fff;
+  background: var(--oq);
   color: #1e3f9f;
   font: inherit;
   text-align: left;
@@ -216,7 +216,7 @@
 }
 .mt-turlar button:hover {
   border-color: #1e3f9f;
-  background: #e9effb;
+  background: #dce5f6;
 }
 .mt-turlar span {
   font-size: 14px;
@@ -244,7 +244,7 @@
   width: 92px;
   height: 66px;
   border-radius: 13px;
-  background: #e6ecf9;
+  background: #d9e3f4;
   overflow: hidden;
 }
 .mt-ro-r img {
@@ -298,7 +298,7 @@
   max-height: 460px;
   border-radius: 17px;
   object-fit: contain;
-  background: #e6ecf9;
+  background: #d9e3f4;
 }
 .mt-kor figcaption {
   margin-top: 6px;
@@ -320,7 +320,7 @@
 .mt-kor .mt-imzo {
   margin: 16px 0 0;
   padding-top: 12px;
-  border-top: 1px solid #dce2f2;
+  border-top: 1px solid #d0d9ed;
   font-weight: 600;
 }
 .mt-katta {
@@ -400,7 +400,7 @@
   height: 30px;
   border: 0;
   border-radius: 9px;
-  background: #e6ecf9;
+  background: #d9e3f4;
   color: #1e3f9f;
   font: 600 13.5px/1 inherit;
   font-family: inherit;
@@ -417,9 +417,9 @@
 .mtp__q,
 .chip-l {
   padding: 6px 13px;
-  border: 1px solid #cdd7ef;
+  border: 1px solid #c2ceea;
   border-radius: 99px;
-  background: #fff;
+  background: var(--oq);
   color: #1e3f9f;
   font: 500 14px/1.35 inherit;
   font-family: inherit;
@@ -457,7 +457,7 @@
   gap: 8px 14px;
   align-items: center;
   padding-top: 10px;
-  border-top: 1px solid #dce2f2;
+  border-top: 1px solid #d0d9ed;
 }
 .mtp__v b {
   flex: 1;
@@ -472,9 +472,9 @@
 .yk-son.is-3 div {
   height: 100%;
   padding: 16px 20px;
-  border: 1px solid #dce2f2;
+  border: 1px solid #d0d9ed;
   border-radius: 20px;
-  background: #fff;
+  background: var(--oq);
 }
 @media (max-width: 1100px) {
   .mt-gr {
@@ -550,7 +550,7 @@
   grid-column: 1 / -1;
   height: 8px;
   border-radius: 8px;
-  background: #dce2f4;
+  background: #d0d9ef;
   overflow: hidden;
 }
 .ry-t u {
@@ -603,7 +603,7 @@
 }
 .ry-j :is(th, td) {
   padding: 10px 8px;
-  border-top: 1px solid #dce2f4;
+  border-top: 1px solid #d0d9ef;
   text-align: right;
   vertical-align: top;
 }
@@ -675,7 +675,7 @@
   display: grid;
   gap: 8px;
   padding: 14px 0;
-  border-top: 1px solid #dce2f4;
+  border-top: 1px solid #d0d9ef;
 }
 .ry-e :is(h3, p) {
   margin: 0;
@@ -719,7 +719,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2px 14px;
     padding: 12px 8px;
-    border-top: 1px solid #dce2f4;
+    border-top: 1px solid #d0d9ef;
   }
   .ry-j:not(.ry-taq) td {
     display: flex;

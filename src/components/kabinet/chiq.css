@@ -56,6 +56,6 @@
 }
 .chiq-s button + button {
   border-color: #c3cbe2;
-  background: #fff;
+  background: var(--oq);
   color: #1e3f9f;
 }

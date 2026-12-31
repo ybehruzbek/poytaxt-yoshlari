@@ -14,15 +14,17 @@
   --green: #2f9468;
   --pink: #ff939a;
   --blue: #89c0ff;
-  --natural: #e9effb;
+  --natural: #dce5f6;
   --grey: #1a2448;
   --muted: #53608a;
-  --line: #e4e9f5;
+  --line: #d7e0f0;
   --silver: #c3cee9;
   --side: #1e3f9f;
-  --page: #ffffff;
-  --field: #eff2fa;
-  --field-h: #e6ecf8;
+  --sahifa: #ebeff7; /* ish maydoni: ko‘zni charchatmaydigan yumshoq fon */
+  --oq: #f8fafd; /* karta va maydonlar */
+  --page: var(--sahifa);
+  --field: #e2e8f5;
+  --field-h: #d9e3f3;
   --r-pill: 14px;
   --r-card: 22px;
   --r-in: 14px;
@@ -30,7 +32,7 @@
   --dur: 180ms;
   --side-w: 270px;
   --ramka: 14px;
-  --abc-fon: #eff2fa;
+  --abc-fon: #e2e8f5;
   --abc-rang: #1e3f9f;
 }
 * {
@@ -110,7 +112,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #fff;
+  background: var(--sahifa);
   border-radius: 34px 0 0 34px;
 }
 .brand {
@@ -204,7 +206,7 @@ body {
 }
 /* tanlangan bo‘lim: logotipdagi barg shakli */
 .nav__a.is-act {
-  background: #fff;
+  background: var(--sahifa);
   color: var(--brown);
   font-weight: 600;
   border-radius: 18px 5px 18px 5px;
@@ -315,7 +317,7 @@ body {
   place-items: center;
   padding: 0 8px;
   border-radius: 9px;
-  background: #fff;
+  background: var(--oq);
   font: 500 13px var(--f-body);
 }
 .bar .abc-tan {
@@ -418,7 +420,7 @@ body {
   gap: 16px;
   min-height: 76px;
   padding: 10px 36px;
-  background: rgb(255 255 255 / 0.94);
+  background: rgb(235 239 247 / 0.94);
   backdrop-filter: blur(12px);
 }
 .burger {
@@ -483,7 +485,7 @@ body {
 /* planshet va telefon: ramkasiz, menyu yon tomondan chiqadi, asosiy bo‘limlar pastda */
 @media (max-width: 960px) {
   body {
-    background: #fff;
+    background: var(--sahifa);
   }
   .bq {
     display: block;
@@ -568,7 +570,7 @@ body {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
-    background: #fff;
+    background: var(--sahifa);
   }
   .pastki :is(a, button) {
     position: relative;
@@ -636,14 +638,14 @@ body {
   background: var(--field);
 }
 .btn-ghost:hover {
-  background: #dfe7f8;
+  background: #d3def3;
 }
 .btn[disabled] {
   opacity: 0.6;
   cursor: wait;
 }
 .card {
-  background: #fff;
+  background: var(--oq);
   border-radius: var(--r-card);
   border: 1px solid var(--line);
   padding: 22px;
@@ -700,11 +702,11 @@ body {
   color: #b4461a;
 }
 .t-blue {
-  background: #eaf3ff;
+  background: #dde9fa;
   color: #2f5f9e;
 }
 .t-pink {
-  background: #f1f4fb;
+  background: #e4eaf6;
   color: #a2363f;
 }
 .t-green {
@@ -723,7 +725,7 @@ body {
   gap: 20px;
 }
 .papka {
-  --p: #edf1fa;
+  --p: #e0e7f5;
   position: relative;
   display: grid;
   min-width: 0;
@@ -766,7 +768,7 @@ body {
   transition: background var(--dur);
 }
 .papka:hover {
-  --p: #e1e9f9;
+  --p: #d5e0f4;
 }
 .papka__yuz {
   display: flex;
@@ -778,13 +780,13 @@ body {
   margin-right: -9px;
   border: 2px solid var(--p);
   border-radius: 50%;
-  background: #fff;
+  background: var(--oq);
   object-fit: cover;
 }
 .papka__yuz i {
   display: grid;
   place-items: center;
-  background: #cdd9f4;
+  background: #c2d0ef;
   font: 600 14px var(--f-body);
 }
 .papka .papka__n {
@@ -880,7 +882,7 @@ body {
   transition: background var(--dur);
 }
 .nvb a:hover {
-  background: #eaf0fc;
+  background: #dde6f7;
 }
 .nvb a:hover .btn {
   background: var(--brown);
@@ -896,7 +898,7 @@ body {
 .nvb .ava {
   width: 46px;
   height: 46px;
-  background: #dbe4f8;
+  background: #cfdbf3;
   color: var(--brown);
 }
 .nvb :is(.nvb__k, .nvb__m) {
@@ -935,13 +937,13 @@ body {
   display: block;
   padding: 18px 20px;
   border-radius: 24px;
-  background: #f3f6fd;
+  background: #e6ecf8;
 }
 a.yon__k {
   transition: background var(--dur);
 }
 a.yon__k:hover {
-  background: #e9effb;
+  background: #dce5f6;
 }
 .yon h2 {
   font-size: 16px;
@@ -973,7 +975,7 @@ a.yon__k:hover {
   height: 9px;
   margin-top: 8px;
   border-radius: 9px;
-  background: #dbe3f5;
+  background: #cfdaf0;
 }
 .yon__u i {
   display: block;
@@ -986,7 +988,7 @@ a.yon__k:hover {
   list-style: none;
 }
 .yon__t li + li {
-  border-top: 1px solid #dfe6f5;
+  border-top: 1px solid #d3ddf0;
 }
 .yon__t a {
   display: flex;
@@ -1072,7 +1074,7 @@ a.yon__k:hover {
   align-content: start; /* bir qatordagi kartalarda raqamlar bir çiziqda turadi */
   padding: 18px;
   border-radius: var(--r-card);
-  background: #fff;
+  background: var(--oq);
   border: 1px solid var(--line);
   transition: border-color var(--dur), box-shadow var(--dur);
 }
@@ -1086,7 +1088,8 @@ a.stat:hover {
   border-radius: 14px;
   display: grid;
   place-items: center;
-  border: 1px solid;
+  background: var(--field);
+  color: var(--brown);
 }
 .stat b {
   display: block;
@@ -1118,26 +1121,6 @@ a.stat:hover {
 }
 .stat small em.down {
   color: #b4461a;
-}
-.ic-orange {
-  background: #ffefe6;
-  color: #c8521d;
-  border-color: #ffd2bb;
-}
-.ic-blue {
-  background: #eaf3ff;
-  color: #3b6ea8;
-  border-color: #cbe1ff;
-}
-.ic-green {
-  background: #e9f6ef;
-  color: #2e7d55;
-  border-color: #c4e6d3;
-}
-.ic-yellow {
-  background: #fff6dc;
-  color: #a77a00;
-  border-color: #bfe8e4;
 }
 .grid-dash {
   display: grid;
@@ -1225,11 +1208,11 @@ a.row:hover {
   height: 20px;
   padding: 0 6px;
   border-radius: 10px;
-  background: #fff;
+  background: var(--oq);
   line-height: 20px;
 }
 .tabs button.is-act {
-  background: #fff;
+  background: var(--oq);
   color: var(--brown);
   box-shadow: 0 1px 3px rgba(20, 36, 92, 0.1);
 }
@@ -1354,7 +1337,7 @@ a.news:hover {
 .login__card {
   width: 100%;
   max-width: 440px;
-  background: #fff;
+  background: var(--oq);
   border-radius: 34px;
   padding: 34px 36px 30px;
   box-shadow: 0 30px 80px rgb(10 26 82 / 0.35);
@@ -1406,7 +1389,7 @@ a.news:hover {
 }
 .inp:focus {
   border-color: var(--brown);
-  background: #fff;
+  background: var(--oq);
 }
 .inp-wrap .inp {
   padding-right: 52px;
@@ -1516,7 +1499,7 @@ a.news:hover {
 .dlg__box {
   width: 100%;
   max-width: 560px;
-  background: #fff;
+  background: var(--oq);
   border-radius: 20px;
   box-shadow: 0 24px 70px rgba(20, 36, 92, 0.25);
   overflow: hidden;
@@ -1625,7 +1608,7 @@ a.news:hover {
   background: rgba(255, 255, 255, 0.08);
 }
 .t-brown {
-  background: #e5e9f6;
+  background: #d8e0f1;
   color: var(--brown);
 }
 .pill.no-dot::before {
@@ -1664,7 +1647,7 @@ a.news:hover {
 .has-err,
 .inp.has-err {
   border-color: #e9825a !important;
-  background: #f5f8ff;
+  background: #e8eefa;
 }
 textarea.inp {
   height: auto;
@@ -1676,7 +1659,7 @@ textarea.inp {
 select.inp {
   appearance: none;
   padding-right: 40px;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23532822' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center;
+  background: var(--oq) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23532822' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center;
   cursor: pointer;
 }
 select.inp {
@@ -1766,10 +1749,10 @@ select.inp {
   font-size: 13px;
   padding: 1px 7px;
   border-radius: 10px;
-  background: #fff;
+  background: var(--oq);
 }
 .seg a.is-act {
-  background: #fff;
+  background: var(--oq);
   color: var(--brown);
   box-shadow: 0 1px 3px rgba(20, 36, 92, 0.1);
 }
@@ -1785,7 +1768,7 @@ select.inp {
   height: 46px;
   padding: 0 14px;
   border-radius: 14px;
-  background: #fff;
+  background: var(--oq);
   border: 1px solid var(--line);
   color: var(--muted);
   transition: border-color var(--dur);
@@ -1819,7 +1802,7 @@ select.inp {
   max-width: 180px;
 }
 .table {
-  background: #fff;
+  background: var(--oq);
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   overflow: hidden;
@@ -1845,7 +1828,7 @@ select.inp {
   background: #f9fafd;
 }
 .trow.is-sel {
-  background: #f5f8ff;
+  background: #e8eefa;
 }
 .thead {
   font-size: 13px;
@@ -2048,7 +2031,7 @@ select.inp {
   color: var(--silver);
 }
 .title-in.has-err {
-  background: #f5f8ff;
+  background: #e8eefa;
 }
 .hr {
   height: 1px;
@@ -2070,8 +2053,11 @@ select.inp {
   padding: 14px 16px;
   border-radius: 14px;
   background: var(--natural);
-  color: #6b4a1d;
+  color: var(--grey);
   font-size: 14px;
+}
+.note + .toolbar {
+  margin-top: 16px;
 }
 .note a {
   color: var(--brown);
@@ -2135,7 +2121,7 @@ select.inp {
   color: #b4461a;
 }
 .pub-danger button.is-red:hover {
-  background: #f2f4fb;
+  background: #e5eaf6;
   border-color: #ffc7b0;
 }
 .pub-confirm {
@@ -2176,7 +2162,7 @@ select.inp {
   color: var(--brown);
 }
 .cover__acts button:hover {
-  background: #fff;
+  background: var(--oq);
 }
 .cover-empty {
   width: 100%;
@@ -2215,7 +2201,7 @@ select.inp {
   font-size: 13.5px;
   font-weight: 600;
   color: #46548a;
-  background: #fff;
+  background: var(--oq);
   transition: background var(--dur), border-color var(--dur), color var(--dur);
 }
 .chips button:hover {
@@ -2239,7 +2225,7 @@ select.inp {
 }
 .tags:focus-within {
   border-color: var(--brown);
-  background: #fff;
+  background: var(--oq);
 }
 .tags > span {
   display: inline-flex;
@@ -2248,7 +2234,7 @@ select.inp {
   height: 32px;
   padding: 0 4px 0 12px;
   border-radius: 9px;
-  background: #fff;
+  background: var(--oq);
   box-shadow: 0 0 0 1px var(--line);
   font-size: 13px;
   font-weight: 600;
@@ -2289,7 +2275,7 @@ select.inp {
 }
 .slug:focus-within {
   border-color: var(--brown);
-  background: #fff;
+  background: var(--oq);
 }
 .slug b,
 .slug input {
@@ -2317,7 +2303,7 @@ select.inp {
   flex: none;
 }
 .slug button:hover {
-  background: #fff;
+  background: var(--oq);
   color: var(--brown);
 }
 .gallery {
@@ -2397,7 +2383,7 @@ select.inp {
 .ed {
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--oq);
   overflow: clip;
 }
 .ed:focus-within {
@@ -2467,7 +2453,7 @@ select.inp {
   min-width: 200px;
   padding: 6px;
   border-radius: 12px;
-  background: #fff;
+  background: var(--oq);
   box-shadow: 0 12px 32px rgba(20, 36, 92, 0.16), 0 0 0 1px var(--line);
   display: grid;
 }
@@ -2604,7 +2590,7 @@ select.inp {
   max-height: 84vh;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--oq);
   border-radius: 20px;
   box-shadow: 0 24px 70px rgba(20, 36, 92, 0.25);
   overflow: hidden;
@@ -2943,7 +2929,7 @@ select.inp {
   background: var(--field);
 }
 .irow.is-act {
-  background: #f5f8ff;
+  background: #e8eefa;
   border-color: #bfe8e4;
 }
 .irow__top {
@@ -3108,7 +3094,7 @@ select.inp {
   transition: background var(--dur), color var(--dur);
 }
 .ix__status button:hover:not(.is-act) {
-  background: #fff;
+  background: var(--oq);
   color: var(--brown);
 }
 .ix__status button.is-act {
@@ -3117,16 +3103,15 @@ select.inp {
 .ix__fields {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 1px;
   margin-top: 20px;
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
-  background: var(--line);
+  background: var(--oq);
 }
 .ix__fields > div {
   padding: 12px 14px;
-  background: #fff;
+  box-shadow: 1px 1px 0 var(--line);
 }
 .ix__fields dt {
   font-size: 13px;
@@ -3411,9 +3396,9 @@ select.inp {
 .ix__guv-sana input {
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid var(--line, #c8cdde);
+  border: 1px solid var(--line, #bdc5da);
   border-radius: 12px;
-  background: #fff;
+  background: var(--oq);
   font: inherit;
   font-size: 16px;
 }
@@ -3448,7 +3433,7 @@ select.inp {
   border: 1px solid var(--line);
 }
 .ix__del:hover {
-  background: #f2f4fb;
+  background: #e5eaf6;
   border-color: #ffc7b0;
 }
 @media (max-width: 1100px) {
@@ -3722,7 +3707,7 @@ select.inp {
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--oq);
 }
 .arr__row.has-err {
   border-color: #e9825a;
@@ -3784,12 +3769,12 @@ select.inp {
   color: var(--muted);
 }
 .arr__acts button:hover:not(:disabled) {
-  background: #fff;
+  background: var(--oq);
   color: var(--brown);
 }
 .arr__acts button.is-red:hover {
   color: #b4461a;
-  background: #f2f4fb;
+  background: #e5eaf6;
 }
 .arr__acts button:disabled {
   color: var(--silver);
@@ -4163,7 +4148,7 @@ a.drow:hover {
   padding: 12px 14px;
   border-radius: 14px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--oq);
   color: var(--brown);
 }
 .lib__file:hover {
@@ -4171,7 +4156,7 @@ a.drow:hover {
 }
 .lib__file.is-act {
   border-color: #bfe8e4;
-  background: #f5f8ff;
+  background: #e8eefa;
 }
 .lib__file span {
   min-width: 0;
@@ -4319,7 +4304,7 @@ a.drow:hover {
 .users > li {
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--oq);
 }
 .users > li.is-open {
   border-color: var(--silver);
@@ -4412,7 +4397,7 @@ section.uedit {
 }
 .roles button.is-act {
   border-color: var(--brown);
-  background: #f7f9fd;
+  background: #e9eff8;
 }
 .roles b {
   font-size: 14px;
@@ -4759,14 +4744,14 @@ section.uedit {
 }
 .pk.open .pk-btn {
   border-color: var(--brown);
-  background: #fff;
+  background: var(--oq);
 }
 /* asboblar qatoridagi ixcham variant (ro'yxat filtrlari) */
 .toolbar .pk-btn {
   height: 46px;
   padding: 0 12px 0 14px;
   border-radius: 14px;
-  background: #fff;
+  background: var(--oq);
   border: 1px solid var(--line);
   font-weight: 500;
   color: var(--brown);
@@ -4785,7 +4770,7 @@ section.uedit {
   min-width: 100%;
   padding: 6px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--oq);
   box-shadow: 0 12px 32px rgba(20, 36, 92, 0.16), 0 0 0 1px var(--line);
   animation: pk-in var(--dur) var(--ease);
 }
@@ -5081,7 +5066,7 @@ section.uedit {
 .tg-prev {
   overflow: hidden;
   border-radius: 14px;
-  background: #e7ebf0;
+  background: #dae2eb;
   font-size: 13px;
   line-height: 1.45;
   color: #1d2433;
@@ -5090,7 +5075,7 @@ section.uedit {
   display: grid;
   place-items: center;
   height: 92px;
-  background: linear-gradient(135deg, #c9d6e3, #aebfd0);
+  background: linear-gradient(135deg, #becdde, #aebfd0);
   font-size: 13px;
   color: #51657a;
 }
@@ -5139,7 +5124,7 @@ section.uedit {
 
 /* =====================  “Saytda ko‘rinishi” paneli (yangilik shakli)  ===================== */
 .btn.is-on {
-  background: var(--soft, #e9effb);
+  background: var(--soft, #dce5f6);
   border-color: currentColor;
 }
 .pv {
@@ -5152,7 +5137,7 @@ section.uedit {
   width: var(--pv-w);
   display: flex;
   flex-direction: column;
-  background: #e5e9f4;
+  background: #d8e0ef;
   border-left: 1px solid var(--line);
   box-shadow: -12px 0 32px rgba(20, 36, 92, 0.08);
 }
@@ -5254,7 +5239,7 @@ body.pv-open .edit {
   justify-items: start;
   margin: 14px 0;
   padding: 16px;
-  border: 1px solid var(--line, #dce2f2);
+  border: 1px solid var(--line, #d0d9ed);
   border-radius: 16px;
 }
 .ix__kabinet :is(h4, p, dl, dd) {
@@ -6254,4 +6239,34 @@ body.pv-open .edit {
 .ry-yo small {
   color: var(--muted);
   white-space: nowrap;
+}
+
+/* maydon yonidagi tugma maydon bilan bir balandlikda turadi */
+:is(input, select).inp ~ :is(.btn, .btn-sm),
+.tb__t:has(> .inp) > .btn,
+.tbk__q .btn {
+  align-self: center;
+  height: auto;
+  min-height: 50px;
+  margin: 0;
+  padding-inline: 20px;
+  border-radius: var(--r-in);
+}
+.ix__guv-amal .ix__del {
+  height: 36px;
+  border-radius: var(--r-pill);
+}
+@media (max-width: 860px) {
+  .ix__guv-amal .ix__del {
+    height: 44px;
+  }
+}
+.ix__block .btn {
+  vertical-align: middle;
+}
+input:is([type='checkbox'], [type='radio']) {
+  accent-color: var(--brown);
+}
+.mtp > .btn {
+  justify-self: start;
 }

@@ -37,7 +37,7 @@
   height: 112px;
   border: 3px solid #fff;
   border-radius: 34px 10px;
-  background: #dbe4f8;
+  background: #cfdbf3;
   color: var(--navy) !important;
   font: 600 34px/1 var(--f-head);
   text-decoration: none;
@@ -75,7 +75,7 @@
   content: '';
   position: absolute;
   top: 0;
-  background: var(--p, #e6edfb);
+  background: var(--p, #d9e4f6);
 }
 .gpap::before {
   left: 0;
@@ -110,7 +110,7 @@
   align-items: center;
   padding: 22px 22px 22px 24px;
   border-radius: 0 26px 26px;
-  background: #e6edfb;
+  background: #d9e4f6;
 }
 .gpap b {
   display: block;
@@ -172,15 +172,15 @@
   min-height: 92px;
   padding: 10px 18px 15px;
   border-radius: 0 18px 18px;
-  background: #e6edfb;
+  background: #d9e4f6;
   color: var(--navy);
   font-weight: 600;
 }
 .kpap a:hover {
-  --p: #d9e4f9;
+  --p: #cddbf4;
 }
 .kpap a:hover span {
-  background: #d9e4f9;
+  background: #cddbf4;
 }
 .kpap b {
   position: absolute;
@@ -239,10 +239,10 @@
   max-width: 520px;
   margin: 0 auto;
   padding: 20px 16px calc(112px + env(safe-area-inset-bottom));
-  background: #fff;
+  background: var(--sahifa);
 }
 body:has(.il) {
-  background: #fff;
+  background: var(--sahifa);
 }
 
 /* ============ SHAXSIY KABINET ============ */
@@ -361,7 +361,7 @@ body:has(.il) {
 .kbn-n.is-feruza { background: #dff3f1; color: #0a5f5c; }
 .kbn-n.is-yashil { background: #e3f4e7; color: #1f6b35; }
 .kbn-n.is-qizil { background: #fde8e2; color: #9c2f14; }
-.kbn-n.is-kul { background: #e6ecf9; color: #46548a; }
+.kbn-n.is-kul { background: #d9e3f4; color: #46548a; }
 .kbn-sonlar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -749,7 +749,7 @@ body:has(.il) {
 
 /* ============ ILOVA QISMLARI ============ */
 :is(.il, .il-b) {
-  --il-chiziq: #e4e9f5;
+  --il-chiziq: #d7e0f0;
   --il-kul: #53608a;
   color: var(--navy);
 }
@@ -794,7 +794,7 @@ body:has(.il) {
   margin-top: 14px;
   border: 1px solid var(--il-chiziq);
   border-radius: 22px;
-  background: #fff;
+  background: var(--oq);
 }
 .il-k {
   padding: 17px 18px 18px;
@@ -812,7 +812,7 @@ body:has(.il) {
 .il-kim li {
   padding: 6px 12px;
   border-radius: 99px;
-  background: #e6ecf9;
+  background: #d9e3f4;
   font-size: 14px;
   font-weight: 500;
 }
@@ -825,7 +825,7 @@ body:has(.il) {
   flex: 1;
   height: 8px;
   border-radius: 4px;
-  background: #d7dfef;
+  background: #cbd6ea;
 }
 .il-yol .on {
   background: #137f79;
@@ -845,7 +845,7 @@ body:has(.il) {
   text-decoration: none;
 }
 .il-l a:active {
-  background: #eff2fa;
+  background: #e2e8f5;
 }
 .il-l li + li a::before {
   position: absolute;
@@ -894,7 +894,7 @@ body:has(.il) {
   height: 44px;
   margin-left: -4px;
   border-radius: 50%;
-  background: #dbe4f8;
+  background: #cfdbf3;
   font: 600 17px/1 var(--f-head);
   overflow: hidden;
   place-items: center;
@@ -935,7 +935,7 @@ body:has(.il) {
   max-width: 520px;
   margin: 0 auto;
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
-  background: #eef2fb;
+  background: #e1e8f6;
 }
 .il-guruh {
   margin-top: 26px;
@@ -956,7 +956,7 @@ body:has(.il) {
 .il-kut i {
   height: 84px;
   border-radius: 22px;
-  background: #e6ecf9;
+  background: #d9e3f4;
 }
 .il-kut i:first-child {
   height: 220px;
@@ -1007,7 +1007,7 @@ body:has(.il) {
   max-width: min(82%, 520px);
   padding: 10px 14px;
   border-radius: 17px 17px 17px 5px;
-  background: #f0f4fc;
+  background: #e3eaf7;
 }
 .kbn-yoz > .is-men > div {
   justify-self: end;
@@ -1056,9 +1056,9 @@ body:has(.il) {
   min-height: 50px;
   max-height: 180px;
   padding: 13px 16px;
-  border: 1.5px solid #cdd7ef;
+  border: 1.5px solid #c2ceea;
   border-radius: 18px;
-  background: #fff;
+  background: var(--oq);
   color: inherit;
   font: 400 16px/1.4 var(--f-body);
   field-sizing: content;
@@ -1217,7 +1217,7 @@ body:has(.il) {
   left: 78px;
 }
 html[data-tg] body {
-  background: #eef2fb;
+  background: #e1e8f6;
 }
 
 /* ============ BU YERDAGI TUGMA VA MAYDONLAR ============ */
@@ -1239,7 +1239,7 @@ html[data-tg] body {
   color: var(--navy);
 }
 .yk .btn-ghost:hover {
-  background: #dfe7f8;
+  background: #d3def3;
   color: var(--navy);
 }
 .kbn-kich {
@@ -1247,7 +1247,7 @@ html[data-tg] body {
   background: var(--soft);
 }
 .kbn-kich:hover {
-  background: #dfe7f8;
+  background: #d3def3;
   color: var(--navy);
 }
 .kbn-ket {
@@ -1271,7 +1271,7 @@ html[data-tg] body {
 /* ro‘yxatdagi holat yozuvi */
 .yk .il-l em {
   padding: 4px 11px;
-  background: #e2e9fa;
+  background: #d6e0f5;
   color: var(--navy);
   font-weight: 500;
 }
