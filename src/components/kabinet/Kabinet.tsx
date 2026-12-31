@@ -176,7 +176,7 @@ async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean })
         ))}
       </dl>
       {haqiqiy ? (
-        <div className="gv-qosh">
+        <div className="gv-qosh" id="surat">
           <MalumotTuzatish token={a.certToken!} m={{ ...malumotOl(a), email: '' }} ottlar={await ottlarRoyxati()} kabinet={yangi} />
           <SuratQoshish token={a.certToken!} bor={!!a.photo} kabinet={yangi} />
         </div>
@@ -185,11 +185,13 @@ async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean })
       )}
       {v && (
         <div className="gv-qosh">
+          {!v.photo && <h3>Volontyor guvohnomasiga surat qo‘shish</h3>}
           <SuratQoshish token={v.certToken!} bor={!!v.photo} kabinet={yangi} tugma="Volontyor guvohnomasidagi suratni almashtirish" />
         </div>
       )}
       {k && (
         <div className="gv-qosh">
+          {!k.photo && <h3>Koordinator guvohnomasiga surat qo‘shish</h3>}
           <SuratQoshish rasmiy token={k.certToken!} bor={!!k.photo} kabinet={yangi} tugma={haqiqiy ? 'Koordinator guvohnomasidagi suratni almashtirish' : undefined} />
         </div>
       )}
@@ -227,6 +229,13 @@ function Guvohnomalarim({ L, m }: { L: (h: string) => string; m: KabinetMalumot 
             {h !== 'bekor' && (
               <>
                 <small>Amal qilish muddati: {nuqtali(x.certValidUntil)}</small>
+                {!x.photo && h === 'haqiqiy' && !('post' in x && x.post === 'yetakchi') && (
+                  <div className="kbn-nlar">
+                    <Link className="kbn-kich" href={L('/kabinet/malumotlarim#surat')}>
+                      Suratni qo‘shish
+                    </Link>
+                  </div>
+                )}
                 <div className="kbn-nlar">
                   <a className="kbn-kich" href={`${asos}/guvohnoma.pdf?yuklash`} download>
                     Karta PDF
