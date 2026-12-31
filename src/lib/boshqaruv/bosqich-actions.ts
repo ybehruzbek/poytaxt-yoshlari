@@ -11,7 +11,7 @@ import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
 
 import { after, revalidatePath } from './keyin'
-import { getPayloadClient, getUser } from './auth'
+import { getPayloadClient, getUser, telegramSessiya } from './auth'
 import { isId, str } from './guard'
 import { ruxsatYoq } from './ruxsat'
 import { qayd } from './jurnal'
@@ -59,4 +59,19 @@ export async function bosqichRad(id: number, sababIn: string): Promise<R> {
   after(() => guruhdaBelgila([`bosqich:${id}`, `bosqich:${id}:javob`], 'Rad etildi'))
   refresh()
   return { ok: true, message: 'Ariza rad etildi, sababi a’zoga yuborildi' }
+}
+
+const BIRDAN_MAX = 200
+/**
+ * Yetakchi tavsiya bermagan arizalarni birdan rad etish. Sabab — administrator ro‘yxatda ko‘rgan matn. Har biri bosqichRad dan o‘tadi:
+ * tarix, xabar va tekshiruv bittalab rad etilgandagi bilan bir xil. Shu orada tavsiya olgan yoki ko‘rib chiqilgani o‘tkazib yuboriladi.
+ */
+export async function bosqichRadBirdan(l: { id: number; sabab: string }[]): Promise<R> {
+  if ((await getUser())?.role !== 'admin') return { ok: false, message: await ruxsatYoq('Qarorni faqat administrator kiritadi.') }
+  if (await telegramSessiya()) return { ok: false, message: 'Birdan rad etish uchun panelga brauzerda parol bilan kiring.' }
+  if (!Array.isArray(l) || !l.length || l.length > BIRDAN_MAX || l.some((x) => !isId(x?.id) || typeof x.sabab !== 'string')) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  const mos = new Set((await (await drizzle()).execute(sql`SELECT "id" FROM "level_requests" WHERE "status" = 'yangi' AND "leader_review" = 'yoq' AND "id" IN (SELECT json_array_elements_text(${JSON.stringify(l.map((x) => x.id))}::json)::int)`)).rows.map((x) => Number(x.id)))
+  let n = 0
+  for (const x of l) if (mos.delete(x.id) && (await bosqichRad(x.id, x.sabab)).ok) n++
+  return n === l.length ? { ok: true, message: `${n} ta ariza rad etildi, sababi har biriga yuborilmoqda.` } : { ok: false, message: `${l.length} tadan ${n} tasi rad etildi. Qolganlari shu orada o‘zgargan, ularni alohida oching.` }
 }

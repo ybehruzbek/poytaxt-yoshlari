@@ -488,3 +488,9 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
     textError: { text: t.text, context: t.context ?? '', comment: t.comment ?? '', page: safePath(t.page) },
   }
 }
+
+/** Yetakchi tavsiya bermay, sababini yozgan va Kengash qarorini kutayotgan bosqich arizalari: birdan rad etish uchun, eng eskisi birinchi */
+export async function tavsiyasizlar() {
+  const r = await (await getPayloadClient()).find({ collection: 'level-requests', where: { and: [{ status: { equals: 'yangi' } }, { leaderReview: { equals: 'yoq' } }] }, sort: 'createdAt', limit: 200, depth: 0, pagination: false, overrideAccess: true })
+  return r.docs.filter((d) => (d.leaderNote ?? '').trim().length >= 5).map((d) => ({ id: d.id, ism: d.name, joy: d.place, bosqich: darajaNomi(d.level), sabab: d.leaderNote!.trim() }))
+}

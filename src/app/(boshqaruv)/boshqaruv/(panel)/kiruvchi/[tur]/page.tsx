@@ -3,13 +3,14 @@ import { notFound, redirect } from 'next/navigation'
 
 import { Icon } from '@/components/boshqaruv/Icon'
 import { Tanlov } from '@/components/boshqaruv/azolar/Tanlov'
+import { BirdanRad } from '@/components/boshqaruv/inbox/BirdanRad'
 import { GuruhBlok } from '@/components/boshqaruv/inbox/GuruhBlok'
 import { InboxDetail } from '@/components/boshqaruv/inbox/InboxDetail'
 import { Royxat } from '@/components/boshqaruv/inbox/Royxat'
 import { SearchBox } from '@/components/boshqaruv/inbox/SearchBox'
 import { Top } from '@/components/boshqaruv/Shell'
 import { requireUser } from '@/lib/boshqaruv/auth'
-import { getInboxItem, kutayotgan, listInbox } from '@/lib/boshqaruv/inbox'
+import { getInboxItem, kutayotgan, listInbox, tavsiyasizlar } from '@/lib/boshqaruv/inbox'
 import { kindByPath } from '@/lib/boshqaruv/inbox-config'
 import { isLavozim, LAVOZIMLAR } from '@/lib/guvohnoma/lavozim'
 import { BAND, JINS } from '@/lib/shaxs'
@@ -40,7 +41,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
   const id = Number(sp.id)
   const volontyorTuri = kind.slug === 'volunteers'
   const volontyorlik = volontyorTuri && botYoqilgan()
-  const [list, guruh, item] = await Promise.all([listInbox(kind, p), volontyorlik ? guruhHolati() : null, Number.isInteger(id) && id > 0 ? getInboxItem(kind, id, user.role === 'admin') : null])
+  const [list, guruh, item, tavsiyasiz] = await Promise.all([listInbox(kind, p), volontyorlik ? guruhHolati() : null, Number.isInteger(id) && id > 0 ? getInboxItem(kind, id, user.role === 'admin') : null, kind.slug === 'level-requests' && user.role === 'admin' ? tavsiyasizlar() : null])
 
   const base = `/boshqaruv/kiruvchi/${kind.path}`
   const href = (patch: Partial<SP>) => {
@@ -72,6 +73,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
       <div className={item ? 'content inbox has-item' : 'content inbox'}>
         <section className="inbox__list card">
           {volontyorlik && <GuruhBlok guruh={guruh} isAdmin={user.role === 'admin'} />}
+          {tavsiyasiz && <BirdanRad l={tavsiyasiz} />}
           <nav className="seg" aria-label="Holat">
             {tabs.map((t) => (
               <Link key={t.v} href={href({ holat: t.v === 'kut' ? undefined : t.v, korik: undefined, sahifa: undefined, id: undefined })} className={ochiq === t.v ? 'is-act' : undefined} scroll={false}>

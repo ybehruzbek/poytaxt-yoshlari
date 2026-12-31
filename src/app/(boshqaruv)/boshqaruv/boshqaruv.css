@@ -5805,3 +5805,53 @@ body.pv-open .edit {
   max-height: 260px;
   border-radius: 12px;
 }
+
+/* Bosqich arizalarini birdan rad etish */
+.birdan > label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.birdan__l {
+  display: grid;
+  max-height: 420px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.birdan__l label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 2px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.birdan__l input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+.birdan__l span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.birdan__l small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.birdan__t {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.guruh p.birdan__ok {
+  color: #1f6a45;
+}
+.guruh p.birdan__xato {
+  color: #b4361a;
+}
