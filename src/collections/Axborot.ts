@@ -6,6 +6,7 @@ import { ALBUM_TYPES, SERIES, VIDEO_TYPES } from '@/components/axborot/data'
 import { MEDIA_KINDS } from '@/components/axborot/oav'
 import { PRESS_KINDS } from '@/components/axborot/press'
 import { bandlar, boglanma, havola, kod, manzilNomi, matn, qator, rasmlar, sana, son, tanlov, uzunMatn } from '@/fields'
+import { faqatServer, tashkilotVakolati } from '@/lib/material/vakolat-qoida'
 import { saytManzil, yangilash } from '@/lib/revalidate'
 
 /** “Axborot xizmati”: fotoalbomlar, videolar, press-relizlar, OAVda Kengaş haqida */
@@ -27,7 +28,7 @@ export const Albums: CollectionConfig = {
   },
   defaultSort: '-date',
   access: kontent,
-  hooks: yangilash(),
+  hooks: { ...yangilash(), beforeChange: [tashkilotVakolati] },
   fields: [
     matn('title', 'Albom nomi', { majburiy: true }),
     qator(
@@ -37,8 +38,8 @@ export const Albums: CollectionConfig = {
     ),
     rasmlar('photos', 'Suratlar', { majburiy: true, izoh: 'Tartibni sudrab o‘zgartirish mumkin. Birinchi uchta surat albom kartasida ko‘rinadi.' }),
     son('post', 'Kanal posti raqami', { yonda: true, izoh: 'Telegram kanaldagi asl post (bo‘lsa).' }),
-    { name: 'org', label: 'Boshlang‘ich tashkilot', type: 'text', index: true, admin: { readOnly: true } },
-    { name: 'orgAuthor', label: 'Muallif (tashkilotdan)', type: 'text', admin: { readOnly: true } },
+    { name: 'org', label: 'Boshlang‘ich tashkilot', type: 'text', index: true, access: faqatServer, admin: { readOnly: true } },
+    { name: 'orgAuthor', label: 'Muallif (tashkilotdan)', type: 'text', access: faqatServer, admin: { readOnly: true } },
   ],
 }
 
@@ -56,7 +57,7 @@ export const Videos: CollectionConfig = {
   },
   defaultSort: '-date',
   access: kontent,
-  hooks: yangilash(),
+  hooks: { ...yangilash(), beforeChange: [tashkilotVakolati] },
   fields: [
     matn('title', 'Video nomi', { majburiy: true }),
     qator(
@@ -69,8 +70,8 @@ export const Videos: CollectionConfig = {
       tanlov('series', 'Turkum', SERIES.map((s) => ({ label: s.title, value: s.key })), { kenglik: '35%' }),
       son('sec', 'Davomiyligi (soniya)', { kenglik: '30%' }),
     ),
-    { name: 'org', label: 'Boshlang‘ich tashkilot', type: 'text', index: true, admin: { readOnly: true } },
-    { name: 'orgAuthor', label: 'Muallif (tashkilotdan)', type: 'text', admin: { readOnly: true } },
+    { name: 'org', label: 'Boshlang‘ich tashkilot', type: 'text', index: true, access: faqatServer, admin: { readOnly: true } },
+    { name: 'orgAuthor', label: 'Muallif (tashkilotdan)', type: 'text', access: faqatServer, admin: { readOnly: true } },
   ],
 }
 

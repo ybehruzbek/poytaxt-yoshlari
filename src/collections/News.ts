@@ -3,10 +3,8 @@ import { APIError, type CollectionBeforeChangeHook, type CollectionConfig, slugF
 import { isEditor, kontentYashirin } from '@/admin/access'
 import { G } from '@/admin/groups'
 
-import type { User } from '@/payload-types'
-
 import { imloMatn, imloRichText } from '../lib/imlo-hook'
-import { elonHuquqi, TASHKILOTNIKI } from '../lib/material/vakolat'
+import { faqatServer, tashkilotVakolati } from '../lib/material/vakolat-qoida'
 import { slugifyUz } from '../lib/slugify'
 
 export const NEWS_CATEGORIES = [
@@ -30,18 +28,6 @@ const havolalarTekshir: CollectionBeforeChangeHook = ({ data }) => {
   if (yomonHavola(data.content)) throw new APIError('Matndagi havola manzili noto‘g‘ri. U https:// bilan boshlansin.', 400, null, true)
   return data
 }
-
-/**
- * Tashkilot materialidan chiqqan yangilikni saytga chiqarish, saytdagisini o‘zgartirish va olish — vakolatli xodimga. Qoida shu yerda:
- * panel ham, REST ham, versiyani tiklash ham shundan o‘tadi. Server kodi (tasdiqlangan material) foydalanuvchisiz yozadi.
- * `qoralama` belgisini faqat panel qo‘yadi: qoralama saqlanganda saytdagi nusxa o‘zgarmaydi.
- */
-const tashkilotVakolati: CollectionBeforeChangeHook = ({ data, originalDoc, req, context }) => {
-  if (!req.user || context?.qoralama === true || !originalDoc?.org || elonHuquqi(req.user as User)) return data
-  // holatiga qaralmaydi: saytda turgan yangilikning oxirgi versiyasi qoralama bo‘lishi ham mumkin
-  throw new APIError(TASHKILOTNIKI, 403, null, true)
-}
-const faqatServer = { create: () => false, update: () => false }
 
 /** Yangiliklar. Saytda faqat "e'lon qilingan" (published) yangiliklar ko'rinadi. */
 export const News: CollectionConfig = {

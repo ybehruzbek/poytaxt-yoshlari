@@ -46,4 +46,20 @@ describe('Qoidalar REST orqali ham amal qiladi', () => {
     expect([x.title, x.org]).toEqual(['Qoralama', 'Sinov tashkiloti'])
     await yoz({ title: 'Vakolatli' }, true)
   }, 60_000)
+  it('tashkilotning fotoalbomi va videosi ham shu qoidada', async () => {
+    const p = await db()
+    for (const [collection, data] of [['videos', { title: 'Sinov video', youtubeId: 'hSJUcwB0qUM', org: 'Sinov tashkiloti' }], ['videos', { title: 'Kengash videosi', youtubeId: 'hSJUcwB0qUM' }]] as const) {
+      const d = await p.create({ collection, data: data as never, locale: 'uz', overrideAccess: true })
+      const yoz = (v: boolean) => p.update({ collection, id: d.id, data: { title: 'O‘zgardi', org: 'Boshqa' } as never, locale: 'uz', user: muharrir(v), overrideAccess: false })
+      try {
+        if ('org' in data) await expect(yoz(false)).rejects.toMatchObject({ status: 403 })
+        else await yoz(false)
+        const x = (await yoz(true)) as { title: string; org?: string | null }
+        expect([x.title, x.org ?? null]).toEqual(['O‘zgardi', 'org' in data ? 'Sinov tashkiloti' : null])
+      } finally {
+        await p.delete({ collection, id: d.id, overrideAccess: true })
+      }
+    }
+    for (const s of ['albums', 'videos'] as const) expect(p.collections[s].config.hooks.beforeChange.length).toBeGreaterThan(0)
+  }, 60_000)
 })

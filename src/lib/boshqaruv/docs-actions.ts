@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { ValidationError } from 'payload'
+import { APIError, ValidationError } from 'payload'
 
 import { logError } from '@/lib/log-error'
 import { slugifyUz } from '@/lib/slugify'
@@ -24,6 +24,7 @@ function fromError(e: unknown): DocSaveResult {
     for (const er of e.data.errors) fields[er.path] = er.message
     return { ok: false, message: `${Object.keys(fields).length} ta maydonni tekshiring`, fields }
   }
+  if (e instanceof APIError && e.status === 403 && e.isPublic) return { ok: false, message: e.message } // vakolat qoidasi: sababi xodimga aytiladi
   const msg = e instanceof Error ? e.message : ''
   if (/unique|duplicate|already/i.test(msg)) return { ok: false, message: 'Bunday qiymat allaqachon bor (masalan, sahifa manzili). Boshqasini yozing.' }
   logError('bolim-saqlash', e)
