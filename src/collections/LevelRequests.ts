@@ -27,6 +27,7 @@ export const LevelRequests: CollectionConfig = {
       options: [
         { label: 'Kengash qarorini kutmoqda', value: 'yangi' },
         { label: 'OTT yetakchisida', value: 'tavsiya' },
+        { label: 'Ma’qullandi, anketa kutilmoqda', value: 'anketa' },
         { label: 'Bosqich berildi', value: 'qabul' },
         { label: 'Rad etildi', value: 'rad' },
       ],

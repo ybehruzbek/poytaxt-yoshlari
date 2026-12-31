@@ -27,6 +27,7 @@ import { Authors } from './collections/Authors'
 import { NewsRatings } from './collections/NewsRatings'
 import { NewsReactions } from './collections/NewsReactions'
 import { TashkilotIshi } from './collections/TashkilotIshi'
+import { AnketaSozlama, Anketalar } from './collections/Anketalar'
 import { XodimJurnali } from './collections/XodimJurnali'
 import { MeetPeople, Meets } from './collections/Uchrashuvlar'
 import { TgChats, TgGroups, TgNavbat, TgNotices, TgLinks, TgMessages, TgReplies } from './collections/TelegramChat'
@@ -133,6 +134,7 @@ export default buildConfig({
     Meets,
     MeetPeople,
     XodimJurnali,
+    Anketalar,
     TashkilotIshi,
     TgMessages,
     TgGroups,
@@ -158,7 +160,7 @@ export default buildConfig({
     Files,
     Users,
   ].map((c) => ({ ...c, admin: { ...c.admin, hideAPIURL: true } })),
-  globals: [...[BoshSahifa, IttifoqSahifa, MarkaziyKengash, Natijalar, VolontyorlikSahifa, Aloqa, AzolikSahifa, Miqdorlar, Socials].map((g) => ({ ...g, admin: { hidden: kontentYashirin, ...g.admin, hideAPIURL: true } })), YetakchiSozlama],
+  globals: [...[BoshSahifa, IttifoqSahifa, MarkaziyKengash, Natijalar, VolontyorlikSahifa, Aloqa, AzolikSahifa, Miqdorlar, Socials].map((g) => ({ ...g, admin: { hidden: kontentYashirin, ...g.admin, hideAPIURL: true } })), YetakchiSozlama, AnketaSozlama],
   // sayt GraphQL ishlatmaydi; chuqur bog‘lanishli og‘ir so‘rovlar cheklanadi
   graphQL: { disable: true },
   maxDepth: 4,

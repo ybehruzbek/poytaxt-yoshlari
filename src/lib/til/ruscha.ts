@@ -1,3 +1,4 @@
+import { LUGAT_ANKETA } from './lugat-anketa'
 import { LUGAT_BOT } from './lugat-bot'
 import { LUGAT_MENYU } from './lugat-menyu'
 import { LUGAT_SAYT } from './lugat-sayt'
@@ -17,7 +18,7 @@ function yukla(): Map<string, string> {
   if (aniq) return aniq
   aniq = new Map()
   andozalar = []
-  for (const q of `${LUGAT_BOT}\n${LUGAT_SAYT}\n${LUGAT_TADBIR}\n${LUGAT_MENYU}`.split('\n')) {
+  for (const q of `${LUGAT_BOT}\n${LUGAT_SAYT}\n${LUGAT_TADBIR}\n${LUGAT_MENYU}\n${LUGAT_ANKETA}`.split('\n')) {
     const i = q.indexOf(' => ')
     if (i < 0) continue
     const [uz, ru] = [q.slice(0, i).trim(), q.slice(i + 4).trim()]

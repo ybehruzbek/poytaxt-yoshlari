@@ -104,6 +104,7 @@ export interface Config {
     meets: Meet;
     'meet-people': MeetPerson;
     'xodim-jurnali': XodimJurnali;
+    anketalar: Anketalar;
     'tashkilot-ishi': TashkilotIshi;
     'tg-messages': TgMessage;
     'tg-groups': TgGroup;
@@ -178,6 +179,7 @@ export interface Config {
     meets: MeetsSelect<false> | MeetsSelect<true>;
     'meet-people': MeetPeopleSelect<false> | MeetPeopleSelect<true>;
     'xodim-jurnali': XodimJurnaliSelect<false> | XodimJurnaliSelect<true>;
+    anketalar: AnketalarSelect<false> | AnketalarSelect<true>;
     'tashkilot-ishi': TashkilotIshiSelect<false> | TashkilotIshiSelect<true>;
     'tg-messages': TgMessagesSelect<false> | TgMessagesSelect<true>;
     'tg-groups': TgGroupsSelect<false> | TgGroupsSelect<true>;
@@ -224,6 +226,7 @@ export interface Config {
     miqdorlar: Miqdorlar;
     socials: Social;
     'yetakchi-sozlama': YetakchiSozlama;
+    'anketa-sozlama': AnketaSozlama;
   };
   globalsSelect: {
     'bosh-sahifa': BoshSahifaSelect<false> | BoshSahifaSelect<true>;
@@ -236,6 +239,7 @@ export interface Config {
     miqdorlar: MiqdorlarSelect<false> | MiqdorlarSelect<true>;
     socials: SocialsSelect<false> | SocialsSelect<true>;
     'yetakchi-sozlama': YetakchiSozlamaSelect<false> | YetakchiSozlamaSelect<true>;
+    'anketa-sozlama': AnketaSozlamaSelect<false> | AnketaSozlamaSelect<true>;
   };
   locale: 'uz' | 'ru' | 'en';
   widgets: {
@@ -1527,7 +1531,7 @@ export interface CertCounter {
  */
 export interface LevelRequest {
   id: number;
-  status: 'yangi' | 'tavsiya' | 'qabul' | 'rad';
+  status: 'yangi' | 'tavsiya' | 'anketa' | 'qabul' | 'rad';
   member?: (number | null) | Membership;
   name: string;
   place: string;
@@ -1617,6 +1621,32 @@ export interface XodimJurnali {
   izoh?: string | null;
   kim: string;
   xodim?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "anketalar".
+ */
+export interface Anketalar {
+  id: number;
+  member: number | Membership;
+  daraja: string;
+  ochiq?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  maxfiy?: string | null;
+  qoralama?: string | null;
+  otaRozilik?: string | null;
+  rozilik?: string | null;
+  toliqAt?: string | null;
+  sorovAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2321,6 +2351,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'xodim-jurnali';
         value: number | XodimJurnali;
+      } | null)
+    | ({
+        relationTo: 'anketalar';
+        value: number | Anketalar;
       } | null)
     | ({
         relationTo: 'tashkilot-ishi';
@@ -3374,6 +3408,23 @@ export interface XodimJurnaliSelect<T extends boolean = true> {
   izoh?: T;
   kim?: T;
   xodim?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "anketalar_select".
+ */
+export interface AnketalarSelect<T extends boolean = true> {
+  member?: T;
+  daraja?: T;
+  ochiq?: T;
+  maxfiy?: T;
+  qoralama?: T;
+  otaRozilik?: T;
+  rozilik?: T;
+  toliqAt?: T;
+  sorovAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4740,6 +4791,16 @@ export interface YetakchiSozlama {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "anketa-sozlama".
+ */
+export interface AnketaSozlama {
+  id: number;
+  yoqilgan?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bosh-sahifa_select".
  */
 export interface BoshSahifaSelect<T extends boolean = true> {
@@ -5542,6 +5603,16 @@ export interface SocialsSelect<T extends boolean = true> {
  */
 export interface YetakchiSozlamaSelect<T extends boolean = true> {
   materiallar?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "anketa-sozlama_select".
+ */
+export interface AnketaSozlamaSelect<T extends boolean = true> {
+  yoqilgan?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

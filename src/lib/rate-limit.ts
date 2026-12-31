@@ -52,6 +52,7 @@ const CHEGARA = {
   telegram: [900, 60_000], // Telegram tasdig‘i
   kabinet: [20, 5_000], // kabinetga parol bilan kirish
   'kabinet-hisob': [10, 20_000], // bitta login va manzil juftligi; sutkalik chegara bazada (lib/kabinet/sessiya.ts)
+  anketa: [400, 50_000], // anketa: yozilgani o‘zi saqlanib boradi
   yutuq: [30, 5_000], // kabinetdagi amallar, hisob bo‘yicha
   'yetakchi-yozish': [120, 10_000], // yetakchining xabarlari, hisob bo‘yicha
   'yetakchi-yangi': [40, 5_000], // yetakchi o‘zi boshlagan yangi yozishmalar

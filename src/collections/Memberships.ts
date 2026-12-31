@@ -64,7 +64,7 @@ export const Memberships: CollectionConfig = {
       faylOchir('membership-photos', 'photo'),
     ],
     // a’zo o‘chirilsa, yoshlar yetakchisi bilan yozishmasi va murojaatlari ham o‘chadi (bog‘lanish uzilishidan oldin)
-    beforeDelete: [({ req, id }) => req.payload.delete({ collection: 'leader-threads', where: { member: { equals: id } }, req, overrideAccess: true }).then(() => undefined)],
+    beforeDelete: [({ req, id }) => req.payload.delete({ collection: 'anketalar', where: { member: { equals: id } }, req, overrideAccess: true }).then(() => undefined), ({ req, id }) => req.payload.delete({ collection: 'leader-threads', where: { member: { equals: id } }, req, overrideAccess: true }).then(() => undefined)],
   },
   fields: [
     {
