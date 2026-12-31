@@ -403,7 +403,7 @@ describe('arizadagi ism va joy', () => {
     for (const x of ['Abdulaziz', 'Abdulaziz o‘g‘li', 'abdulaziz o`g`li', 'Abdulaziz ogli', 'ABDULAZIZ UGLI', 'Abdulaziz  o‘g‘li ', 'Abdulaziz o‘g‘li o‘g‘li']) expect(otaIsmi(x, 'erkak')).toEqual({ nom: 'Abdulaziz o‘g‘li' })
     expect(otaIsmi(otaIsmi('Abdulaziz', 'erkak').nom, 'erkak').nom).toBe('Abdulaziz o‘g‘li')
     // telefon klaviaturasida “o‘” o‘rniga boshqa harf yoki ortiqcha “i” yozilgani: qo‘shimcha ikki marta chiqmasin
-    for (const x of ['Shavkat Õg‘li', 'Shavkat Óg‘li', 'shavkat òg‘li', "Shavkat õgʻli", 'Shavkat O‘g‘ili', 'Shavkat Õg‘li o‘g‘li', 'Shavkat O‘g‘ili o‘g‘li']) expect(otaIsmi(x, 'erkak'), x).toEqual({ nom: 'Shavkat o‘g‘li' })
+    for (const x of ['Shavkat Õg‘li', 'Shavkat Óg‘li', 'Shavkat Õģli', 'Shavkat Òĝli', 'shavkat òg‘li', "Shavkat õgʻli", 'Shavkat O‘g‘ili', 'Shavkat Õg‘li o‘g‘li', 'Shavkat O‘g‘ili o‘g‘li']) expect(otaIsmi(x, 'erkak'), x).toEqual({ nom: 'Shavkat o‘g‘li' })
     expect(ismShakli('Jóraqulova')).toBe('Jo‘raqulova')
     expect(ismShakli('Õrinboyeva')).toBe('O‘rinboyeva')
     expect(ismShakli('Behrõzbek')).toBe('Behro‘zbek')
