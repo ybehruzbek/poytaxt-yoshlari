@@ -1347,7 +1347,9 @@ a.news:hover {
   display: grid;
   place-items: center;
   padding: 24px 16px;
-  background: linear-gradient(rgb(30 63 159 / 0.68), rgb(30 63 159 / 0.68));
+  background:
+    linear-gradient(rgb(30 63 159 / 0.68), rgb(30 63 159 / 0.68)),
+    var(--brown) url('/img/naqsh-och.svg');
 }
 .login__card {
   width: 100%;

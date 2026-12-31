@@ -9,7 +9,7 @@ import type { ReactNode } from 'react'
 import { YetakchiKirish } from '@/components/guvohnoma/YetakchiKirish'
 import { TgFayl } from '@/components/telegram/TgFayl'
 import { TgKirish } from '@/components/telegram/TgKirish'
-import { Yon } from '@/components/yetakchi/Yon'
+import { Ust, Yon } from '@/components/yetakchi/Yon'
 import { isLocale } from '@/i18n/config'
 import { amaldagi } from '@/lib/guvohnoma/rahbar'
 import { materialYoqilgan } from '@/lib/material/yoqilgan'
@@ -34,6 +34,7 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
   const { locale } = await props.params
   if (!isLocale(locale)) notFound()
   const y = await sessiyaEgasi()
+  const asos = `/${locale}/yetakchi`
   return (
     <html lang={locale} className={shrift.variable} suppressHydrationWarning>
       <head>
@@ -43,20 +44,25 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
       <body className="yk">
         {y ? (
           <div className="yk-gr">
-            <Yon asos={`/${locale}/yetakchi`} ism={`${y.lastName} ${y.firstName}`} ott={y.place} surat={y.photo ? `/api/yetakchi/koordinator/${y.id}` : ''} n={await sonlar(y)} muallif={!amaldagi(y)} material={await materialYoqilgan()} />
-            <main className="yk-m">
-              <TgKirish tur="yetakchi" ochiq />
-              {props.children}
+            <Yon asos={asos} n={await sonlar(y)} muallif={!amaldagi(y)} material={await materialYoqilgan()} />
+            <main className="yk-oq">
+              <Ust asos={asos} ism={`${y.lastName} ${y.firstName}`} ott={y.place} surat={y.photo ? `/api/yetakchi/koordinator/${y.id}` : ''} muallif={!amaldagi(y)} />
+              <div className="yk-m">
+                <TgKirish tur="yetakchi" ochiq />
+                {props.children}
+              </div>
             </main>
             <TgFayl />
           </div>
         ) : (
-          <main className="yk-kirish">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <a href={`/${locale}`}><img src="/img/logo-uz.webp" width={150} height={68} alt="O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi" /></a>
-            <h1>Yoshlar yetakchisi kabineti</h1>
-            <TgKirish tur="yetakchi" />
-            <YetakchiKirish />
+          <main className="kir">
+            <div className="kir__k">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <a href={`/${locale}`}><img className="kbn-logo" src="/img/logo-uz.webp" width={322} height={180} alt="O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi" /></a>
+              <h1>Yoshlar yetakchisi kabineti</h1>
+              <TgKirish tur="yetakchi" />
+              <YetakchiKirish />
+            </div>
           </main>
         )}
         <EskiOyna />

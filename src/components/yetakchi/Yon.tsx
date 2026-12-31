@@ -30,10 +30,35 @@ const HAMMASI: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
 const SHAXSIY = '/uz/kabinet'
 /** Telefonda pastki qatorda turadigan bo‘limlar */
 const ASOSIY = ['', '/koordinatorlar', '/murojaatlar', '/xabarlar']
-const QISQA: Record<string, string> = { '/koordinatorlar': 'Koordinator' }
+/** Kompyuterda ingichka menyuda turadiganlari, qolgani “Boshqa” ichida; “Sozlamalar” eng pastda */
+const MENYU = ['', '/xabarlar', '/murojaatlar', '/azolar', '/koordinatorlar', '/bosqichlar', '/elon', '/materiallar']
+const QISQA: Record<string, string> = { '/koordinatorlar': 'Koordinator', '/bosqichlar': 'Arizalar', '/elon': 'E’lon' }
 
-/** Chapdagi menyu; telefonda pastki qator va “Boshqa” ro‘yxati */
-export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: string; ism: string; ott: string; surat: string; n: Son; muallif: boolean; material: boolean }) {
+/** Ish oynasining ustki qatori: alifbo va yetakchining o‘zi; telefonda logotip */
+export function Ust({ asos, ism, ott, surat, muallif }: { asos: string; ism: string; ott: string; surat: string; muallif: boolean }) {
+  return (
+    <div className="yk-bar">
+      <Link href="/uz" className="yk-bar__logo" aria-label="Saytga o‘tish">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/img/logo-uz.webp" width={322} height={180} alt="" />
+      </Link>
+      <AlifboTanlov />
+      <Link href={`${asos}/${muallif ? 'sozlamalar' : 'malumotlarim'}`} className="yk-men" prefetch={false} aria-label={`${ism}, ${ott}`}>
+        <span>
+          <b>{ism}</b>
+          <small>{ott}</small>
+        </span>
+        <span className="yk-rasm">
+          {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy surat, umumiy rasm keshiga tushmasin */}
+          {surat && <img src={surat} alt="" />}
+        </span>
+      </Link>
+    </div>
+  )
+}
+
+/** Chapdagi ingichka menyu; telefonda pastki qator. Ikkalasida ham qolgan bo‘limlar “Boshqa” ro‘yxatida */
+export function Yon({ asos, n, muallif, material }: { asos: string; n: Son; muallif: boolean; material: boolean }) {
   const L = HAMMASI.filter((x) => (material || (x.y !== '/materiallar' && x.y !== '/reyting')) && (!muallif || x.y === '/materiallar' || x.y === '/sozlamalar'))
   const p = usePathname()
   const router = useRouter()
@@ -57,48 +82,46 @@ export function Yon({ asos, ism, ott, surat, n, muallif, material }: { asos: str
       <span>Shaxsiy kabinetim</span>
     </Link>
   )
+  const boshqa = (ichida: (typeof L)[number][], sozlama = true) => {
+    const l = ichida.filter((x) => sozlama || x.y !== '/sozlamalar')
+    const soni = l.reduce((s, x) => s + (x.n ? n[x.n] : 0), 0)
+    return (
+      <details key={p}>
+        <summary aria-current={l.some((x) => on(x.y)) ? 'page' : undefined}>
+          <Belgi n="boshqa" />
+          <span>Boshqa</span>
+          {soni > 0 && <em>{soni}</em>}
+        </summary>
+        <div className="yk-royx">
+          {l.map((x) => band(x))}
+          {shaxsiy}
+          <Chiq amal={yetakchiChiqish} izoh="Kabinet hamma qurilmalarda yopiladi." />
+          {sozlama && <AlifboTanlov />}
+        </div>
+      </details>
+    )
+  }
+  const menyuda = MENYU.flatMap((y) => L.filter((x) => x.y === y))
   const pastda = muallif ? L : L.filter((x) => ASOSIY.includes(x.y))
-  const qolgan = L.filter((x) => !pastda.includes(x))
-  const boshqada = qolgan.reduce((s, x) => s + (x.n ? n[x.n] : 0), 0)
   return (
     <>
       <aside className="yk-yon">
         <Link href="/uz" className="yk-logo" aria-label="Saytga o‘tish">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/img/logo-uz.webp" width={124} height={56} alt="" />
+          <img src="/icon-192.png" width={46} height={46} alt="" />
         </Link>
         <nav aria-label="Kabinet bo‘limlari">
-          {L.map((x) => band(x))}
-          {shaxsiy}
-          <Chiq amal={yetakchiChiqish} izoh="Kabinet hamma qurilmalarda yopiladi." />
+          {menyuda.map((x) => band(x, true))}
+          {boshqa(L.filter((x) => !menyuda.includes(x)), false)}
+          <Link href={`${asos}/sozlamalar`} className="is-oxir" aria-current={on('/sozlamalar') ? 'page' : undefined} prefetch={false}>
+            <Belgi n="sozlamalar" />
+            <span>Sozlamalar</span>
+          </Link>
         </nav>
-        <AlifboTanlov />
-        <Link href={`${asos}/${muallif ? 'sozlamalar' : 'malumotlarim'}`} className="yk-men" prefetch={false}>
-          <span className="yk-rasm">
-            {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy surat, umumiy rasm keshiga tushmasin */}
-            {surat && <img src={surat} alt="" />}
-          </span>
-          <span>
-            <b>{ism}</b>
-            <small>{ott}</small>
-          </span>
-        </Link>
       </aside>
       <nav className="yk-past" aria-label="Kabinet bo‘limlari">
         {pastda.map((x) => band(x, true))}
-        <details key={p}>
-          <summary aria-current={qolgan.some((x) => on(x.y)) ? 'page' : undefined}>
-            <Belgi n="boshqa" />
-            <span>Boshqa</span>
-            {boshqada > 0 && <em>{boshqada}</em>}
-          </summary>
-          <div>
-            {qolgan.map((x) => band(x))}
-            {shaxsiy}
-            <Chiq amal={yetakchiChiqish} izoh="Kabinet hamma qurilmalarda yopiladi." />
-            <AlifboTanlov />
-          </div>
-        </details>
+        {boshqa(L.filter((x) => !pastda.includes(x)))}
       </nav>
     </>
   )

@@ -23,7 +23,7 @@ export async function Xabarlar({ L, m, ich }: { L: (h: string) => string; m: Kab
     if (mid && !joriy) return <section className="kbn-k"><p>Murojaat topilmadi.</p></section>
     return <Yozishma kimga="yetakchi" suhbat={mid || undefined} l={joriy ? await yetakchiXabarlari(joriy) : []} bosh="Yetakchingizga birinchi xabarni yozing. Telefon raqamingiz unga ko‘rinmaydi." yopiq={'sabab' in j ? j.sabab : joriy?.status === 'kengashda' ? 'Murojaatingiz Kengashga uzatilgan. Qo‘shimchangizni Kengash bilan suhbatda yozing.' : undefined} />
   }
-  if (ich === 'murojaat') return <MurojaatTanlash L={L} yetakchi={(await suhbatRoyxati(chat)).yetakchi} m={m} />
+  if (ich === 'murojaat') return <MurojaatTanlash L={L} yetakchi={(await suhbatRoyxati(chat)).yetakchi} m={m} ichida />
   const r = await suhbatRoyxati(chat)
   return (
     <div className="il-b">

@@ -25,7 +25,7 @@
   padding: 13px 16px;
   border-radius: 16px;
   background: #fdeee9;
-  color: #532822;
+  color: #1e3f9f;
 }
 .chiq-s p {
   margin: 0;
@@ -55,7 +55,7 @@
   cursor: pointer;
 }
 .chiq-s button + button {
-  border-color: #dccfc9;
+  border-color: #c3cbe2;
   background: #fff;
-  color: #532822;
+  color: #1e3f9f;
 }

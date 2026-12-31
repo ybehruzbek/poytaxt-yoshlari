@@ -1,6 +1,6 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 
-import { kabinetChiqish } from '@/app/(frontend)/actions/kabinet'
 import { MalumotTuzatish } from '@/components/guvohnoma/MalumotTuzatish'
 import { SuratQoshish } from '@/components/guvohnoma/SuratQoshish'
 import { bandNomi, jinsNomi } from '@/lib/shaxs'
@@ -18,6 +18,7 @@ import { Belgi as IlBelgi } from '@/components/ilova/Belgi'
 import { Qator as IlQator } from '@/components/ilova/Qismlar'
 import { yetakchiJufti, yetakchiKartasi } from '@/lib/kabinet/suhbat'
 
+import { AlifboTanlov } from '@/components/site/AlifboTanlov'
 import { Obro, Tadbirlarim } from '@/components/tadbir/Royxat'
 import { Tadbir } from '@/components/tadbir/Tadbir'
 import { VAZIFA } from '@/lib/tadbir/ball'
@@ -28,9 +29,9 @@ import { ismRu, ismTaklif } from '@/lib/guvohnoma/ism-ru'
 import { anketaAzosi } from '@/lib/anketa/azo'
 
 import { AnketaBolimi } from './AnketaBolimi'
-import { Chiq } from './Chiq'
 import { Belgi, type Bolim, BOLIMLAR, YUKLA } from './bolimlar'
 import { IsmRu } from './IsmRu'
+import { Menyu } from './Menyu'
 import { QrSahifa } from './QrSahifa'
 import { Sozlamalar } from './Sozlamalar'
 import { Xabarlar, Yuz } from './Xabarlar'
@@ -89,15 +90,67 @@ async function Umumiy({ L, m, anketa }: { L: (h: string) => string; m: KabinetMa
     guv && !guv.photo && <IlQator key="s" b="odam" t="Suratingizni qo‘shing" izoh="Guvohnomangizda surat o‘rni bo‘sh turibdi" href={L('/kabinet/malumotlarim')} />,
 tadbir && <IlQator key="t" b="taqvim" t={tadbir.title} izoh={`${tadbir.kun}, soat ${tadbir.soat}. ${tadbir.joy}`} qiymat={tadbir.holat === 'boradi' ? 'Borasiz' : 'Javob bering'} href={L(`/kabinet/tadbirlar/t${tadbir.id}`)} />,
   ].filter(Boolean)
+  const rol = [azo && (azo.level === 'azo' || !azo.level ? 'Ittifoq a’zosi' : `Ittifoq a’zosi, “${darajaNomi(azo.level)}” bosqichi`), koord && 'Koordinator', rahbar?.post === 'yetakchi' && 'Yoshlar yetakchisi', vol && 'Volontyor'].filter(Boolean).join('. ')
   return (
-    <div className="il-b">
-      <section className="il-k il-men">
+    <div className="il-b kbn-bosh-s">
+      <section className="prof">
         {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
-        <Link className="il-yuz" href={L('/kabinet/malumotlarim')} aria-label="Suratim">{m.suratId ? <img src={`/api/kabinet/surat?v=${m.suratId}`} alt="" /> : [...m.ism][0]}</Link>
+        <Link className="prof__yuz" href={L('/kabinet/malumotlarim')} aria-label="Suratim">{m.suratId ? <img src={`/api/kabinet/surat?v=${m.suratId}`} alt="" /> : [...m.ism][0]}</Link>
         <div>
-          <h2>{m.ism}</h2>
-          <p>{[azo && (azo.level === 'azo' || !azo.level ? 'Ittifoq a’zosi' : `Ittifoq a’zosi, “${darajaNomi(azo.level)}” bosqichi`), koord && 'Koordinator', rahbar?.post === 'yetakchi' && 'Yoshlar yetakchisi', vol && 'Volontyor'].filter(Boolean).join('. ')}</p>
+          <h1>{m.ism}</h1>
+          <p>{rol || 'Yoshlar ittifoqi'}</p>
+          {m.joy && <p>{m.joy}</p>}
         </div>
+      </section>
+      {guv && (
+        <Link className="gpap" href={L('/kabinet/guvohnomalarim')}>
+          <span className="gpap__t">{azo ? 'A’zolik guvohnomasi' : koord ? 'Koordinator guvohnomasi' : rahbar ? 'Yetakchi guvohnomasi' : 'Volontyor guvohnomasi'}</span>
+          <span className="gpap__i">
+            <span>
+              <b>{guv.certNo}</b>
+              <small>{nuqtali(guv.certValidUntil)} gacha amal qiladi</small>
+            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
+            <img src={`/api/guvohnoma/${guv.certToken}/old.webp?v=${encodeURIComponent(guv.updatedAt)}`} width={1712} height={1080} alt="" />
+          </span>
+        </Link>
+      )}
+      {azo && m.keyingi && (
+        <section className="il-k kbn-bosqich">
+          <h2>{faolga && qoldi ? `“${m.keyingi.t}” bosqichigacha ${qoldi} ta tadbir` : `Keyingi bosqich: ${m.keyingi.t}`}</h2>
+          {faolga && (
+            <div className="yulduzlar" role="img" aria-label={`5 ta tadbirdan ${Math.min(5, m.yillikTadbir)} tasi tasdiqlangan`}>
+              {Array.from({ length: 5 }, (_, i) => (
+                <svg key={i} viewBox="0 0 100 100" width="32" height="32" className={i < m.yillikTadbir ? 'on' : undefined} aria-hidden="true">
+                  <path d="M50 1l14.500 13.900L84.700 15.300 85.100 35.500 99 50 85.100 64.500 84.700 84.700 64.500 85.100 50 99 35.500 85.100 15.300 84.700 14.900 64.500 1 50 14.900 35.500 15.300 15.300 35.500 14.900z" />
+                </svg>
+              ))}
+            </div>
+          )}
+          <p className="il-izoh">{m.keyingi.d}</p>
+          <a className="kbn-kich" href={L(`/guvohnoma/${azo.certToken}#bosqich`)}>Bosqichga ariza berish</a>
+        </section>
+      )}
+      {ishlar.length > 0 && (
+        <section className="il-guruh is-keng">
+          <h2>Siz uchun</h2>
+          <ul className="il-l">{ishlar}</ul>
+        </section>
+      )}
+      <nav className="kpap is-keng" aria-label="Asosiy bo‘limlar">
+        <Link href={L('/kabinet/xabarlar')}><span><IlBelgi n="suhbat" />Xabarlar</span></Link>
+        <Link href={L('/kabinet/tadbirlar')}><span><IlBelgi n="taqvim" />Tadbirlar{oldinda.length > 0 && <b>{oldinda.length}</b>}</span></Link>
+        <Link href={L('/kabinet/yutuqlarim')}><span><IlBelgi n="yetakchi" />Yutuqlarim{m.yutuqlar.length > 0 && <b>{m.yutuqlar.length}</b>}</span></Link>
+        <Link href={L('/kabinet/xabarlar/murojaat')}><span><IlBelgi n="xat" />Murojaat</span></Link>
+      </nav>
+      <ul className="il-l">
+        {y && <IlQator t={y.ism} izoh="Yoshlar yetakchingiz" qiymat="Yozish" href={L('/kabinet/xabarlar/yetakchi')} rasm={<Yuz {...y} />} />}
+        {koord && azo && <IlQator b="koordinator" t={koord.unit || koord.direction || koord.faculty || 'Koordinatorlik'} izoh={`Koordinator, ${koord.certNo}. Vakolat ${nuqtali(koord.certValidUntil)} gacha`} href={L('/kabinet/guvohnomalarim')} />}
+        {guv && <IlQator b="qr" t="QR sahifam" izoh="Yutuqlaringizni havola bilan ko‘rsatasiz" href={L('/kabinet/qr-sahifam')} />}
+        {!vol && !m.volKutmoqda && <IlQator b="volontyor" t={volMuddati ? 'Volontyor guvohnomamni uzaytiraman' : 'Volontyor bo‘laman'} href={L(volMuddati ? '/kabinet/xabarlar/kengash' : '/faoliyat/volontyorlik')} />}
+      </ul>
+      <section className="il-k il-men">
+        <h2>Ma’lumotlarim</h2>
         <dl>
           {rasmiy.filter(([, v]) => v).map(([t, v]) => (
             <div key={t}>
@@ -108,41 +161,6 @@ tadbir && <IlQator key="t" b="taqvim" t={tadbir.title} izoh={`${tadbir.kun}, soa
         </dl>
         <Link className="kbn-kich" href={L('/kabinet/malumotlarim')}>Ma’lumotlarimni ko‘rish va tuzatish</Link>
       </section>
-      {ishlar.length > 0 && (
-        <section className="il-guruh">
-          <h2>Siz uchun</h2>
-          <ul className="il-l">{ishlar}</ul>
-        </section>
-      )}
-      <nav className="il-tort" aria-label="Asosiy bo‘limlar">
-        <Link href={L('/kabinet/xabarlar')}><IlBelgi n="suhbat" />Xabarlar</Link>
-        <Link href={L('/kabinet/tadbirlar')}><IlBelgi n="taqvim" />Tadbirlar{oldinda.length > 0 && <small>{oldinda.length} ta</small>}</Link>
-        <Link href={L('/kabinet/yutuqlarim')}><IlBelgi n="yetakchi" />Yutuqlarim{m.yutuqlar.length > 0 && <small>{m.yutuqlar.length} ta</small>}</Link>
-        <Link href={L('/kabinet/xabarlar/murojaat')}><IlBelgi n="xat" />Murojaat</Link>
-      </nav>
-      {azo && m.keyingi && (
-        <section className="il-k">
-          <h2>{faolga && qoldi ? `“${m.keyingi.t}” bosqichigacha ${qoldi} ta tadbir` : `Keyingi bosqich: ${m.keyingi.t}`}</h2>
-          {faolga && <div className="il-yol" role="img" aria-label={`5 ta tadbirdan ${Math.min(5, m.yillikTadbir)} tasi tasdiqlangan`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < m.yillikTadbir ? 'on' : undefined} />)}</div>}
-          <p className="il-izoh">{m.keyingi.d}</p>
-          <a className="kbn-kich" href={L(`/guvohnoma/${azo.certToken}#bosqich`)}>Bosqichga ariza berish</a>
-        </section>
-      )}
-      <ul className="il-l">
-        {guv && (
-          <IlQator
-            t="Guvohnomam"
-            izoh={`${guv.certNo}, ${nuqtali(guv.certValidUntil)} gacha amal qiladi`}
-            href={L('/kabinet/guvohnomalarim')}
-            // eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin
-            rasm={<img className="il-mini" src={`/api/guvohnoma/${guv.certToken}/old.webp?v=${encodeURIComponent(guv.updatedAt)}`} width={1712} height={1080} alt="" loading="lazy" />}
-          />
-        )}
-        {koord && azo && <IlQator b="koordinator" t={koord.unit || koord.direction || koord.faculty || 'Koordinatorlik'} izoh={`Koordinator, ${koord.certNo}. Vakolat ${nuqtali(koord.certValidUntil)} gacha`} href={L('/kabinet/guvohnomalarim')} />}
-        {guv && <IlQator b="qr" t="QR sahifam" izoh="Yutuqlaringizni havola bilan ko‘rsatasiz" href={L('/kabinet/qr-sahifam')} />}
-        {y && <IlQator t={y.ism} izoh="Yoshlar yetakchingiz" qiymat="Yozish" href={L('/kabinet/xabarlar/yetakchi')} rasm={<Yuz {...y} />} />}
-        {!vol && !m.volKutmoqda && <IlQator b="volontyor" t={volMuddati ? 'Volontyor guvohnomamni uzaytiraman' : 'Volontyor bo‘laman'} href={L(volMuddati ? '/kabinet/xabarlar/kengash' : '/faoliyat/volontyorlik#ariza')} />}
-      </ul>
     </div>
   )
 }
@@ -294,51 +312,45 @@ function Faoliyatim({ m }: { m: KabinetMalumot }) {
   )
 }
 
-const PASTKI: [Bolim, string][] = [['', 'Umumiy'], ['guvohnomalarim', 'Guvohnoma'], ['xabarlar', 'Xabarlar'], ['yutuqlarim', 'Yutuqlar']]
-const BOSHQA: Bolim[] = ['tadbirlar', 'malumotlarim', 'anketa', 'faoliyatim', 'qr-sahifam', 'arizalarim', 'sozlamalar']
-
-/** Kabinet: chapda bo‘limlar (telefonda pastki qator), o‘ngda tanlangan bo‘lim */
-export async function Kabinet({ locale, b, m, yangi, ich }: P) {
+/** Kabinet karkasi yetakchinikidek: chapda ingichka ko‘k menyu (telefonda pastki qator), o‘ngda tanlangan bo‘lim */
+export async function Kabinet({ locale, b, m, yangi, ich, nomi, children }: P & { nomi: string; children?: ReactNode }) {
   const L = (h: string) => `/${locale}${h}`
   // anketa bo‘limi faqat to‘ldirishi kerak bo‘lgan yoki to‘ldirgan a’zoda ko‘rinadi
   const anketa = await anketaAzosi(m.chat.id)
-  const bolimlar = BOLIMLAR.filter((x) => x.v !== 'anketa' || anketa)
+  const guv = m.amal.azo ?? m.amal.rahbar ?? m.amal.vol
   return (
-    <div className="kbn-gr">
-      <nav className="kbn-nav" aria-label="Kabinet bo‘limlari">
-        {bolimlar.map((x) => (
-          <Link key={x.v} href={L(`/kabinet${x.v ? `/${x.v}` : ''}`)} aria-current={x.v === b ? 'page' : undefined} scroll={false}>
-            <Belgi d={x.d} />
-            {x.t}
+    <div className="yk-gr">
+      <Menyu asos={L('/kabinet')} b={b} anketa={!!anketa} />
+      <main className="yk-oq">
+        <div className="yk-bar">
+          <Link href={L('')} className="yk-bar__logo" aria-label="Saytga o‘tish">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/logo-uz.webp" width={322} height={180} alt="" />
           </Link>
-        ))}
-        <Chiq amal={kabinetChiqish.bind(null, false)} />
-      </nav>
-      <nav className="kbn-past" aria-label="Kabinet bo‘limlari">
-        {PASTKI.map(([v, t]) => (
-          <Link key={v} data-ru={v === 'guvohnomalarim' ? 'Карта' : undefined} href={L(`/kabinet${v ? `/${v}` : ''}`)} aria-current={v === b ? 'page' : undefined}>
-            <Belgi d={belgi(v)} s={22} />
-            {t}
+          <AlifboTanlov />
+          <Link href={L('/kabinet/malumotlarim')} className="yk-men" prefetch={false} aria-label={m.ism}>
+            <span>
+              <b>{m.ism}</b>
+              <small>{guv?.certNo ?? m.joy}</small>
+            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
+            <span className="yk-rasm">{m.suratId ? <img src={`/api/kabinet/surat?v=${m.suratId}`} alt="" /> : [...m.ism][0]}</span>
           </Link>
-        ))}
-        {/* key: bo‘lim almashganda ochiq ro‘yxat yopiladi */}
-        <details key={b} className={BOSHQA.includes(b) ? 'on' : undefined}>
-          <summary>
-            <Belgi d={belgi('sozlamalar')} s={22} />
-            Boshqa
-          </summary>
-          <div>
-            {BOSHQA.filter((v) => bolimlar.some((x) => x.v === v)).map((v) => (
-              <Link key={v} href={L(`/kabinet/${v}`)} aria-current={v === b ? 'page' : undefined}>
-                <Belgi d={belgi(v)} />
-                {BOLIMLAR.find((x) => x.v === v)!.t}
-              </Link>
-            ))}
-            <Chiq amal={kabinetChiqish.bind(null, false)} />
-          </div>
-        </details>
-      </nav>
-      <div className="kbn-m">
+        </div>
+        <div className="yk-m kbn">
+          {children}
+          {b !== '' && (
+            <header className="yk-bosh">
+              <div className="kbn-sarl">
+                {ich && (
+                  <Link href={L(`/kabinet/${b}`)} className="yk-orqa" aria-label="Orqaga">
+                    ←
+                  </Link>
+                )}
+                <h1>{nomi}</h1>
+              </div>
+            </header>
+          )}
         {b === '' && <Umumiy L={L} m={m} anketa={!!anketa && (!anketa.a?.toliqAt || anketa.kutmoqda || !!anketa.a.sorovAt)} />}
         {b === 'anketa' && <AnketaBolimi L={L} x={anketa} m={m} />}
         {b === 'tadbirlar' && (ich ? <TadbirKor id={Number(ich.slice(1))} m={m} /> : <Tadbirlarim L={L} chat={m.chat} />)}
@@ -362,7 +374,8 @@ export async function Kabinet({ locale, b, m, yangi, ich }: P) {
           </section>
         )}
         {b === 'sozlamalar' && <Sozlamalar bor={!!m.chat.kabinetHash} yangi={yangi} login={m.azo?.certNo ?? m.vol?.certNo ?? m.rahbar?.certNo ?? ''} telegram={m.chat.username ? `@${m.chat.username}` : (m.chat.name ?? 'Telegram')} />}
-      </div>
+        </div>
+      </main>
     </div>
   )
 }

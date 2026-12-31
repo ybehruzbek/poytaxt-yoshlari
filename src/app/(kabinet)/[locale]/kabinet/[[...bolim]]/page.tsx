@@ -1,0 +1,38 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+
+import { Kabinet } from '@/components/kabinet/Kabinet'
+import { Kirish } from '@/components/kabinet/Kirish'
+import { BOLIMLAR } from '@/components/kabinet/bolimlar'
+import { TgKirish } from '@/components/telegram/TgKirish'
+import type { Locale } from '@/i18n/config'
+import { kabinetMalumot } from '@/lib/kabinet/malumot'
+import { kabinetChat, yangiKirgan } from '@/lib/kabinet/sessiya'
+
+const ICH: Record<string, string> = { yetakchi: 'Yetakchim bilan suhbat', kengash: 'Kengash bilan suhbat', murojaat: 'Nima haqida yozmoqchisiz?', yangi: 'Yetakchimga murojaat' }
+export const dynamic = 'force-dynamic'
+export const metadata: Metadata = { title: { absolute: 'Shaxsiy kabinet' }, robots: { index: false, follow: false }, referrer: 'no-referrer' }
+
+/** A’zo, volontyor va yetakchilarning shaxsiy kabineti. Kirilmagan bo‘lsa — kirish oynasi */
+export default async function KabinetRoute(props: { params: Promise<{ locale: Locale; bolim?: string[] }> }) {
+  const { locale, bolim } = await props.params
+  const b = BOLIMLAR.find((x) => x.v === (bolim?.[0] ?? ''))
+  const ich = bolim?.[1] ?? ''
+  if (!b || (bolim?.length ?? 0) > 2 || (ich && !(b.v === 'xabarlar' && /^(yetakchi|kengash|murojaat|yangi|m\d{1,9})$/.test(ich)) && !(b.v === 'tadbirlar' && /^t\d{1,9}$/.test(ich)))) notFound()
+  const chat = await kabinetChat()
+  if (!chat)
+    return (
+      <main className="kir">
+        <div className="kir__k">
+          <TgKirish tur="kabinet" />
+          <Kirish locale={locale} />
+        </div>
+      </main>
+    )
+  const nomi = ich ? (ICH[ich] ?? (b.v === 'tadbirlar' ? 'Tadbir' : 'Murojaat')) : b.t
+  return (
+    <Kabinet locale={locale} b={b.v} m={await kabinetMalumot(chat)} yangi={await yangiKirgan()} ich={ich} nomi={nomi}>
+      <TgKirish tur="kabinet" ochiq />
+    </Kabinet>
+  )
+}

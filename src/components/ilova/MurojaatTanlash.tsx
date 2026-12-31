@@ -4,13 +4,13 @@ import type { YetakchiKarta } from '@/lib/kabinet/suhbat'
 import { Qator } from './Qismlar'
 
 /** Murojaatdan oldin mavzu tanlanadi: oliy ta’lim tashkilotidagi masala yetakchiga, qolgani Kengashga boradi. Shunda javob tezroq keladi */
-export function MurojaatTanlash({ L, yetakchi, m }: { L: (h: string) => string; yetakchi: YetakchiKarta | null; m: KabinetMalumot | null }) {
+export function MurojaatTanlash({ L, yetakchi, m, ichida }: { L: (h: string) => string; yetakchi: YetakchiKarta | null; m: KabinetMalumot | null; /** kabinet ichida: sahifa sarlavhasi tepada turibdi */ ichida?: boolean }) {
   const X = (h: string) => L(`/kabinet/xabarlar/${h}`)
   const egasi = m?.amal.azo ?? m?.amal.rahbar ?? null
   const talaba = !!egasi && (!('band' in egasi) || egasi.band === 'talaba')
   return (
     <div className="il-b">
-      <h1>Nima haqida yozmoqchisiz?</h1>
+      {!ichida && <h1>Nima haqida yozmoqchisiz?</h1>}
       <p className="il-izoh">Mavzuni to‘g‘ri tanlasangiz, xabaringiz kerakli odamga boradi va javob tezroq keladi.</p>
       <section className="il-guruh">
         <h2>O‘qish, ish yoki xizmat joyim bo‘yicha</h2>
