@@ -38,6 +38,7 @@ Javob beriladi => Дается ответ
 Ko‘rib chiqiladi => Рассматривается
 Yuboriladi => Отправляется
 Murojaat mazmunini bayon qiling => Изложите суть обращения
+Yoshlar ittifoqiga a’zo bo‘lish uchun murojaat yuborish shart emas. A’zolik arizasini to‘ldiring: guvohnoma Telegram orqali beriladi. => Чтобы вступить в Союз молодёжи, обращение отправлять не нужно. Заполните заявление на членство: удостоверение выдаётся через Telegram.
 Telefon raqamingiz tasdiqlangan hisobingizdan olinadi. Murojaatga javob ham Telegramga keladi. => Номер телефона берется из подтвержденного аккаунта. Ответ на обращение тоже придет в Telegram.
 Yoshlar ittifoqiga onlayn murojaat yuborish | Yoshlar ittifoqi Toshkent => Онлайн-обращение в Союз молодежи | Союз молодежи, Ташкент
 Aloqa ma’lumotlari => Контакты

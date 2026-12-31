@@ -1,10 +1,13 @@
 'use client'
 
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 
 import { type AppealField, type AppealState, submitAppeal } from '@/app/(frontend)/actions/appeal'
 import { Xatolar } from '@/components/site/Xatolar'
 import { obunaYozuvi, TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
+import { azolikIstagi } from '@/lib/mavzu'
 import { telefonKorinish } from '@/lib/telefon'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { useKorsat, useQoralama, useTayyor, useXatogaOt } from '@/lib/shakl'
@@ -14,8 +17,10 @@ const ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx'
 
 /** "Ariza, taklif yoki şikoyat" şakli — bazaga (admin paneldagi "Murojaatlar") yozadi */
 export function AppealForm() {
+  const { locale } = useParams<{ locale?: string }>()
   const formRef = useRef<HTMLFormElement>(null)
   const [state, setState] = useState<AppealState | null>(null)
+  const [azolik, setAzolik] = useState(false) // matn “a’zo bo‘lmoqchiman” mazmunida: unga murojaat emas, ariza kerak
   const [fileName, setFileName] = useState('')
   const [son, setSon] = useState(0) // yuborilgach, Telegram bloki boshidan ochiladi
   const [raqamsiz, setRaqamsiz] = useState(true) // bot ulangan: raqam Telegramdan olinadi
@@ -55,6 +60,7 @@ export function AppealForm() {
         form.reset()
         tozala()
         setFileName('')
+        setAzolik(false)
         setSon((n) => n + 1)
       } else if (res.errors?.telegram && fd.get('tgToken') && !obunaYozuvi(res.errors.telegram)) setSon((n) => n + 1) // tasdiq eskirgan yoki ishlatilgan
       if (!res.ok) setXatolik((n) => n + 1)
@@ -129,9 +135,17 @@ export function AppealForm() {
       </div>
       <label className="cb-field">
         <span>Xabar <i aria-hidden="true">*</i></span>
-        <textarea name="message" rows={3} required maxLength={4000} placeholder="Murojaat mazmunini bayon qiling" {...field('message')} />
+        <textarea name="message" rows={3} required maxLength={4000} placeholder="Murojaat mazmunini bayon qiling" onBlur={(e) => setAzolik(azolikIstagi(e.target.value))} {...field('message')} />
         {errEl('message')}
       </label>
+      {azolik && (
+        <p className="cb-azolik" role="status">
+          <span>Yoshlar ittifoqiga a’zo bo‘lish uchun murojaat yuborish shart emas. A’zolik arizasini to‘ldiring: guvohnoma Telegram orqali beriladi.</span>
+          <Link className="btn btn-primary" href={`/${locale ?? 'uz'}/boglanish/azo-bolish`}>
+            A’zolik arizasi
+          </Link>
+        </p>
+      )}
 
 
       <label className={`cb-file${fileName ? ' has' : ''}`}>

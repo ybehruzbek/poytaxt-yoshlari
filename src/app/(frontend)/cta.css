@@ -203,6 +203,23 @@
   border-color: #c2410c !important;
   background: color-mix(in srgb, var(--blue) 8%, var(--bg));
 }
+.cb-azolik {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--blue) 14%, var(--bg));
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--navy);
+}
+.cb-azolik span:first-child {
+  flex: 1 1 260px;
+}
 .cb-err {
   font-size: 13px;
   line-height: 1.4;
