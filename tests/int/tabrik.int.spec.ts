@@ -24,7 +24,7 @@ beforeAll(async () => {
       if (chat === `${BOSH + 6}`) return javob(403, { ok: false, description: 'Forbidden: bot was blocked by the user' })
       if (chat === `${BOSH + 7}` && uzilsin) return javob(502, { ok: false, description: 'Bad Gateway' })
       yetdi.push({ chat, rasm: Buffer.from(await (f.get('photo') as File).arrayBuffer()), izoh: String(f.get('caption')) })
-      javob(200, { ok: true, result: { message_id: yetdi.length, photo: [{ width: 1080, height: 1920 }] } })
+      javob(200, { ok: true, result: { message_id: yetdi.length, photo: [{ file_id: `sinov-rasm-${chat}`, width: 1080, height: 1920 }] } })
     })
   })
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
@@ -37,6 +37,7 @@ const tozala = async () => {
   const d = await drizzle()
   await d.execute(sql`DELETE FROM "tg_notices" WHERE "key" LIKE 'tabrik:%'`)
   for (const t of ['officers', 'memberships']) await d.execute(sql`DELETE FROM ${sql.raw(`"${t}"`)} WHERE "tg_chat_id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
+  await d.execute(sql`DELETE FROM "tg_messages" WHERE "file_id" LIKE 'sinov-rasm-%'`)
   await d.execute(sql`DELETE FROM "tg_chats" WHERE "id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
 }
 afterAll(async () => {
@@ -100,6 +101,10 @@ it('har kimga o‘z guruhi bo‘yicha bir marta boradi, uzilsa davom etadi', asy
   const kimga = biznikilar().map((x) => x.chat).sort()
   expect(kimga).toEqual([1, 3, 7].map((i) => `${BOSH + i}`))
   expect((await holat('azolar')).qoldi).toBe(0)
+
+  // har biriga bitta yozuv, rasmi bilan; suhbat ro‘yxatda yuqoriga ko‘tarilmaydi
+  const yozuv = (await d.execute(sql`SELECT m."chat_id", m."dir"::text AS dir, m."file_id", m."file_kind"::text AS tur, c."last_at" FROM "tg_messages" m JOIN "tg_chats" c ON c."id" = m."chat_id" WHERE m."chat_id" BETWEEN ${BOSH} AND ${BOSH + 99} ORDER BY 1`)).rows
+  expect(yozuv).toEqual([1, 3, 7].map((i) => ({ chat_id: BOSH + i, dir: 'out', file_id: `sinov-rasm-${BOSH + i}`, tur: 'rasm', last_at: null })))
 
   // tabrik sababli hech kimning guvohnomasi bekor bo‘lmaydi
   expect((await d.execute(sql`SELECT "cert_revoked_at" FROM "memberships" WHERE "tg_chat_id" = ${BOSH + 6}`)).rows[0].cert_revoked_at).toBeNull()

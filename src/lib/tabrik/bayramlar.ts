@@ -42,6 +42,9 @@ export const BAYRAMLAR: readonly Bayram[] = [
   },
 ]
 
+/** Suhbatdagi yozuv shu nom bilan boshlanadi: panelda tabrik avtomatik xabarlar orasida yig‘ilib qolmaydi */
+export const TABRIK_FAYL = 'Tabriknoma. '
+
 export const bayramTop = (v: unknown): Bayram | undefined => BAYRAMLAR.find((b) => b.v === v)
 export const ochiqmi = (b: Pick<Bayram, 'dan' | 'gacha'>, bugun: string) => b.dan <= bugun && bugun <= b.gacha
 /** Panelda birinchi ochiladigani: hozir ochiq bo‘lgan, bo‘lmasa eng oxirgi bayram */

@@ -2,6 +2,7 @@ import 'server-only'
 
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { isMavzu, type Mavzu } from '@/lib/mavzu'
+import { TABRIK_FAYL } from '@/lib/tabrik/bayramlar'
 import { telefonKorinish, qidiruvMatni } from '@/lib/telefon'
 import { drizzle } from '@/lib/tgchat/yozish'
 import { sql } from '@payloadcms/db-postgres'
@@ -24,7 +25,7 @@ export type SuhbatQator = { id: number; kim: string; username: string | null; te
 export type MurojaatTuri = Appeal['type']
 /** Lentadagi band: x — Telegram xabari, m — saytdan kelgan murojaat, q — murojaat ijrosidagi qadam */
 export type Band = { id: number; vaqt: string; text: string } & (
-  | { k: 'x'; dir: 'in' | 'out' | 'tizim'; by: string | null; fayl: { tur: string; nom: string } | null }
+  | { k: 'x'; dir: 'in' | 'out' | 'tizim'; by: string | null; /** bayram tabriknomasi: avtomatik bo‘lsa ham, alohida ko‘rinadi */ tabrik: boolean; fayl: { tur: string; nom: string } | null }
   | { k: 'm'; tur: MurojaatTuri; holat: Appeal['status']; fayl: { nom: string; url: string } | null }
   | { k: 'q'; murojaat: number; tomon: AppealStep['side']; tur: AppealStep['kind']; kim: string; fayl: string; xato: boolean }
 )
@@ -162,6 +163,7 @@ export async function suhbat(id: number, oqildi: boolean): Promise<SuhbatToliq |
       text: y.text ?? '',
       vaqt: y.createdAt,
       by: y.by && !y.by.startsWith('raqam:') ? y.by : null,
+      tabrik: !!y.fileName?.startsWith(TABRIK_FAYL),
       fayl: y.fileId ? { tur: y.fileKind ?? 'fayl', nom: y.fileName || (y.fileKind === 'rasm' ? 'Rasm' : 'Fayl') } : null,
     })),
     ...a.filter((y) => ochiqmi.has(y.id) || y.createdAt >= boshi).map((y): Band => {

@@ -7,9 +7,9 @@ import { logError } from '@/lib/log-error'
 import { getSocials } from '@/lib/socials-server'
 import { botYoqilgan, sekin, tg, TgXato, vaqtincha } from '@/lib/tgchat/api'
 import { storiBelgisi, tarmoqTugmalari } from '@/lib/tgchat/stori'
-import { drizzle } from '@/lib/tgchat/yozish'
+import { db, drizzle } from '@/lib/tgchat/yozish'
 
-import { type Bayram, BAYRAMLAR, type Guruh, type GuruhHolati, GURUHLAR, ochiqmi } from './bayramlar'
+import { type Bayram, BAYRAMLAR, type Guruh, type GuruhHolati, GURUHLAR, ochiqmi, TABRIK_FAYL } from './bayramlar'
 import { murojaatIsmi, tabrikRasmi } from './rasm'
 
 /**
@@ -59,7 +59,7 @@ export async function tabrikHolati(b: Bayram): Promise<GuruhHolati[]> {
   )
 }
 
-type Surat = { photo?: { width: number; height: number }[] }
+type Surat = { message_id?: number; photo?: { file_id?: string; width: number; height: number }[] }
 async function yubor(b: Bayram, chatId: string, guruh: Guruh, ism: string, izoh = b.izoh): Promise<Surat> {
   const rasm = await tabrikRasmi(b, guruh, ism)
   const tugmalar = tarmoqTugmalari(await getSocials())
@@ -84,13 +84,27 @@ export async function tabrikSinovi(b: Bayram, chatId: string): Promise<{ eni: nu
 const g = globalThis as { __tabrik?: Set<string> }
 const ishda = (g.__tabrik ??= new Set())
 
+/**
+ * Tabriknoma odamning suhbatida rasmi bilan ko‘rinadi. Suhbatning oxirgi vaqti ataylab o‘zgarmaydi (yoz() ishlatilmaydi):
+ * minglab tabrik “Suhbatlar” ro‘yxatida odamlarning savollarini pastga surib yubormasin. Yozilmay qolsa, tabrik qayta yuborilmaydi.
+ */
+async function suhbatgaYoz(b: Bayram, o: Oluvchi, s: Surat): Promise<void> {
+  try {
+    const data = { chat: o.id, dir: 'out' as const, text: b.izoh, fileId: s.photo?.at(-1)?.file_id, fileName: `${TABRIK_FAYL}${b.t}.jpg`, fileKind: 'rasm' as const, key: `${o.chatId}:${s.message_id}` }
+    await (await db()).create({ collection: 'tg-messages', data, overrideAccess: true })
+  } catch (e) {
+    logError('tabrik-suhbat', e)
+  }
+}
+
 /** Bitta odamga. false — aloqa uzilgan, yuborish vaqtincha to‘xtaydi */
 async function bittaga(b: Bayram, o: Oluvchi): Promise<boolean> {
   const olgan = kalit(b, 'olgan', o.id)
   if (!(await belgila(olgan))) return true
   try {
-    await yubor(b, o.chatId, o.guruh, o.ism)
+    const s = await yubor(b, o.chatId, o.guruh, o.ism)
     await belgila(kalit(b, 'yetdi', o.id))
+    await suhbatgaYoz(b, o, s)
     return true
   } catch (e) {
     if (vaqtincha(e)) {

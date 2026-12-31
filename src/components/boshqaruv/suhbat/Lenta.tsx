@@ -41,7 +41,7 @@ function Puf({ x }: { x: Xabar }) {
   return (
     <div className={`sx__x is-${x.dir}`}>
       <div className="sx__puf">
-        {x.dir === 'out' && <b>{x.by ? kengash(x.by) : 'Bot, avtomatik'}</b>}
+        {x.dir === 'out' && <b>{x.by ? kengash(x.by) : x.tabrik ? 'Tabriknoma' : 'Bot, avtomatik'}</b>}
         <Fayl x={x} />
         {x.text && <p>{x.text}</p>}
         <Vaqt v={x.vaqt} />
@@ -133,7 +133,7 @@ export function Lenta({ s, tanlangan }: { s: SuhbatToliq; tanlangan: number | nu
   const guruhlar: Band[][] = []
   for (const x of s.lenta) {
     const oldingi = guruhlar.at(-1)
-    const bot = (y: Band) => y.k === 'x' && y.dir === 'out' && !y.by
+    const bot = (y: Band) => y.k === 'x' && y.dir === 'out' && !y.by && !y.tabrik
     if (oldingi && bot(x) && bot(oldingi[0]) && kun(x.vaqt) === kun(oldingi[0].vaqt)) oldingi.push(x)
     else guruhlar.push([x])
   }
@@ -153,7 +153,7 @@ export function Lenta({ s, tanlangan }: { s: SuhbatToliq; tanlangan: number | nu
     return (
       <div key={`${x.k}${x.id}`} className="sx__band">
         {(i === 0 || kun(guruhlar[i - 1][0].vaqt) !== k) && <p className="sx__kun">{k}</p>}
-        {x.k === 'm' ? <Karta m={x} tanlangan={x.id === tanlangan} /> : x.k === 'q' ? <Qadami q={x} telegramsiz={s.suhbat.id < 0} /> : x.dir === 'out' && !x.by ? <Bot l={g as Xabar[]} /> : <Puf x={x} />}
+        {x.k === 'm' ? <Karta m={x} tanlangan={x.id === tanlangan} /> : x.k === 'q' ? <Qadami q={x} telegramsiz={s.suhbat.id < 0} /> : x.dir === 'out' && !x.by && !x.tabrik ? <Bot l={g as Xabar[]} /> : <Puf x={x} />}
       </div>
     )
   })
