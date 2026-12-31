@@ -122,6 +122,7 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
             Ma’lumotlarni tuzatish
           </button>
         )}
+        {g.sahifa && (<>
         <a className="btn btn-ghost btn-sm" href={g.sahifa} target="_blank" rel="noopener noreferrer">
           <Icon name="ext" size={16} />
           Guvohnomani ochish
@@ -130,6 +131,7 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
           <Icon name="copy" size={16} />
           A’zo uchun havola
         </button>
+        </>)}
         <a className="btn btn-ghost btn-sm" href={g.tekshiruv} target="_blank" rel="noopener noreferrer">
           <Icon name="ext" size={16} />
           Tekshiruv sahifasi

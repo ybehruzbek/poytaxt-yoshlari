@@ -7,6 +7,7 @@ import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
+import { orinEgasi as orinBand } from '@/lib/yetakchi/tuzatish'
 import { qulfdaYangila } from '@/lib/qulf'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
@@ -89,7 +90,11 @@ export async function sorovTasdiq(id: number): Promise<R> {
       }
       if (chat) after(() => xabarBer(chat, 'Saytdagi yetakchi sahifasi Sizga biriktirildi. Uni kabinetingizdagi “Mening sahifam” bo‘limida to‘ldiring.'))
     } else {
-      if (!(await qulfdaYangila('officers', o.id, yangi, sql`"status" = 'qabul' AND "cert_revoked_at" IS NULL AND "updated_at" = ${o.updatedAt}::timestamptz`))) return (await ochib(id), xato('Ma’lumot shu orada o‘zgargan yoki guvohnoma bekor qilingan. Sahifani yangilang.'))
+      if (!(await qulfdaYangila('officers', o.id, yangi, sql`"status" = 'qabul' AND "cert_revoked_at" IS NULL AND "updated_at" = ${o.updatedAt}::timestamptz`, async (tx) => {
+        // guvohnoma berish bilan umumiy navbat: ikki kishi bir vaqtda bitta OTTga yetakchi bo‘lib qolmasin
+        for (const p of [...new Set([o.place, yangi.place ?? o.place])].sort()) await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`officers:${p}`}))`)
+        return !yangi.place || !(await orinBand(tx, o.id, yangi.place, o.post, String(yangi.unit ?? o.unit ?? '')))
+      }))) return (await ochib(id), xato('Ma’lumot shu orada o‘zgargan yoki guvohnoma bekor qilingan. Sahifani yangilang.'))
       // saytdagi sahifada shu odam turgan bo‘lsa, ismi u yerda ham yangilanadi
       if (s.kind === 'yetakchi' && yangi.name !== o.name && !yangi.place) {
         const ott = await ottYozuvi(o.place)

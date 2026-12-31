@@ -1,4 +1,5 @@
 import { getPayloadClient, getUser } from '@/lib/boshqaruv/auth'
+import { parolsizJavob } from '@/lib/boshqaruv/ruxsat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { hisobot } from '@/lib/hisobot'
 import { davrOl, SARA } from '@/lib/hisobot-turi'
@@ -12,6 +13,8 @@ export const dynamic = 'force-dynamic'
 export async function GET(req: Request) {
   const user = await getUser()
   if (user?.role !== 'admin') return new Response(null, { status: 403, headers: { 'Cache-Control': 'no-store' } })
+  const rad = await parolsizJavob()
+  if (rad) return rad
   try {
     const davr = davrOl(new URL(req.url).searchParams.get('davr'))
     const { l } = await hisobot(davr)

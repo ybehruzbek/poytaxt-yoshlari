@@ -10,6 +10,7 @@ import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
 import { isBand, isJins } from '@/lib/shaxs'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+import { qulfdaYangila } from '@/lib/qulf'
 import { drizzle } from '@/lib/tgchat/yozish'
 import { birmaBir, boshqaAmaldagi } from '@/lib/guvohnoma/takror'
 import { volRadXabari } from '@/lib/guvohnoma/volontyor-rad'
@@ -25,7 +26,7 @@ import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
 import { kindBySlug } from './inbox-config'
 import { ustunYoz } from './ustun'
-import { ruxsatYoq } from './ruxsat'
+import { parolsiz, ruxsatYoq } from './ruxsat'
 import { qayd } from './jurnal'
 import { azolikMuddatiniMosla } from '@/lib/guvohnoma/saylangan'
 
@@ -96,10 +97,12 @@ export async function setInboxStatus(slug: string, id: number, status: string, /
         // qabul qilingan volontyorga xabar va yopiq guruh havolasi bir marta boradi
         const x = await volontyorgaXabar(id).catch(() => null)
         // ma’lumoti to‘liq bo‘lsa, guvohnoma darhol beriladi; eski shakldagi arizada yetishmayotgani so‘raladi
-        const g = await birmaBir(() => volBer(payload, id))
+        // guvohnoma berilmay qolsa, qabul bekor bo‘lmaydi: xodim buni biladi va guvohnomani alohida tugma bilan beradi
+        let berilmadi = false
+        const g = await birmaBir(() => volBer(payload, id)).catch((err) => (logError('volontyor-guvohnoma', err), (berilmadi = true), null))
         if (g) after(() => volYubor(g, VOL_TABRIK))
-        else if (chat) after(async () => void (await volSora(payload, await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true }))))
-        xabar = `${x ? `. ${x.message}` : ''}${g ? `. Guvohnoma berildi: ${g.certNo}` : chat ? '. Yetishmayotgan ma’lumot so‘raldi' : ''}`
+        else if (chat && !berilmadi) after(async () => void (await volSora(payload, await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true }))))
+        xabar = `${x ? `. ${x.message}` : ''}${g ? `. Guvohnoma berildi: ${g.certNo}` : berilmadi ? '. Guvohnoma berilmadi: “Guvohnoma berish” tugmasini bosing' : chat ? '. Yetishmayotgan ma’lumot so‘raldi' : ''}`
       }
       if (status === 'suhbat') ayt('Volontyorga', 'Volontyorlik arizangiz bo‘yicha suhbatga taklif qilindingiz. Suhbat vaqti va joyini Kengash mutaxassisi Sizga xabar qiladi.')
       // ro‘yxatdan chiqarilgan volontyorning guvohnomasi ham kuchini yo‘qotadi
@@ -164,6 +167,8 @@ export async function deleteInboxItem(slug: string, id: number): Promise<R> {
   const user = await getUser()
   const kind = kindBySlug(slug)
   if (!user || user.role !== 'admin' || !kind) return { ok: false, message: await ruxsatYoq('O‘chirish faqat administratorga ruxsat etilgan.') }
+  const rad = await parolsiz()
+  if (rad) return { ok: false, message: rad }
   const payload = await getPayloadClient()
   try {
     // a’zo o‘chirilsa, uning bosqich arizalari ham dalil fayllari bilan o‘chadi
@@ -201,7 +206,7 @@ export async function setMemberLevel(id: number, level: string): Promise<R> {
     const hozir = (await (await getPayloadClient()).findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true, disableErrors: true }))?.level
     if (yuqoriBosqichlar(hozir).some((d) => d.v === level) && (await anketaYoqilgan()) && !anketaYetarli(await anketaOl(id), level)) return { ok: false, message: `A’zo “${darajaNomi(level)}” bosqichi uchun anketani hali to‘ldirmagan. Bosqich arizasi ma’qullansa, anketa unga o‘zi yuboriladi.` }
     // shu bosqich allaqachon berilgan bo‘lsa, guvohnoma qayta yuborilmaydi (tugma ikki marta bosilganda ham)
-    const r = await (await drizzle()).execute(sql`UPDATE "memberships" SET "level" = ${level}::"enum_memberships_level", "updated_at" = now() WHERE "id" = ${id} AND "cert_no" IS NOT NULL AND "level"::text IS DISTINCT FROM ${level} RETURNING "id"`)
+    const r = await birmaBir(async () => (await drizzle()).execute(sql`UPDATE "memberships" SET "level" = ${level}::"enum_memberships_level", "updated_at" = now() WHERE "id" = ${id} AND "cert_no" IS NOT NULL AND "level"::text IS DISTINCT FROM ${level} RETURNING "id"`))
     if (!r.rows.length) return { ok: false, message: `A’zo allaqachon shu bosqichda: ${darajaNomi(level)}` }
     await qayd('memberships', id, `Bosqich berildi: ${darajaNomi(level)}`)
     after(() => guvohnomaYubor(id, `A’zolik bosqichingiz: ${darajaNomi(level)}. Yangilangan guvohnomangizni yuboramiz.`))
@@ -233,7 +238,8 @@ export async function suratniRadEt(id: number): Promise<R> {
   try {
     const eski = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true })
     if (typeof eski.photo !== 'number') return { ok: false, message: 'Bu guvohnomada surat yo‘q.' }
-    await payload.update({ collection: 'memberships', id, data: { photo: null }, overrideAccess: true })
+    // qator qulflab yangilanadi: shu paytda guvohnoma bekor qilinsa yoki bosqich berilsa, eskisiga qaytib qolmaydi
+    await qulfdaYangila('memberships', id, { photo: null })
     // fayl saqlanadi: shu surat qayta yuklansa, tanib olinadi (surat-cheklov.ts)
     await qayd('memberships', id, OLIB_TASHLANDI, `Talabga mos emas. ${avvalgiSurat(eski.photo)}`)
     const suhbat = eski.tgChat

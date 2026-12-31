@@ -7,7 +7,6 @@ import { faylOchir, maxfiySarlavha } from '@/lib/fayl-egasiz'
 import { notifyOnCreate } from '@/lib/notify'
 
 /** Murojaatlarni faqat admin va operator ko'radi/o'zgartiradi */
-const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
 
 /** Murojaatga biriktirilgan fayllar uchun ruxsat etilgan turlar va hajm */
 export const APPEAL_FILE_TYPES = [
@@ -35,7 +34,8 @@ export const AppealFiles: CollectionConfig = {
   labels: { singular: 'Murojaat fayli', plural: 'Murojaat fayllari' },
   admin: { group: G.murojaatlar, hidden: ({ user }) => user?.role !== 'admin' },
   access: {
-    read: staff,
+    // faqat bitta faylni ochish: ro‘yxatni to‘liq ko‘chirib bo‘lmaydi
+    read: ({ req }) => (req.user?.role === 'admin' || req.user?.role === 'operator') && !!req.pathname?.includes('/file/'),
     create: () => false, // faqat server action orqali (overrideAccess)
     update: () => false,
     delete: ({ req: { user } }) => user?.role === 'admin',
@@ -82,7 +82,7 @@ export const Appeals: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   access: {
-    read: staff,
+    read: ({ req: { user } }) => user?.role === 'admin', // operator panel orqali ko‘radi
     create: () => false, // faqat server action orqali (overrideAccess)
     update: () => false, // holat va izoh faqat panel amallari bilan
     delete: ({ req: { user } }) => user?.role === 'admin',

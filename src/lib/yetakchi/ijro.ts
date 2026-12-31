@@ -124,12 +124,17 @@ export async function ijroQayta(id: number, text: string, muddat: string, kim: s
 export async function ijroQabul(id: number, javob: string, kim: string): Promise<R> {
   const a = await topish(id)
   if (!a?.ijroPlace || !(await otkaz(id, ['natija'], sql`"ijro" = 'qabul', "ijro_yangi" = 0, "status" = 'yopildi'`))) return xato('Holat shu orada o‘zgargan. Sahifani yangilang.')
-  await qadamYoz(id, { side: 'kengash', kind: 'qabul', by: kim, text: javob })
-  const chat = idOl(a.tgChat)
-  if (chat) await xabarBer(chat, `${id}-raqamli murojaatingiz ko‘rib chiqildi va yopildi.\n\n${javob}\n\nO‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi`)
+  const q = await qadamYoz(id, { side: 'kengash', kind: 'qabul', by: kim, text: javob })
+  const chat = a.tgChat && typeof a.tgChat === 'object' ? a.tgChat : null
+  let bordi = true
+  if (chat)
+    await matnYubor(chat, `${id}-raqamli murojaatingiz ko‘rib chiqildi va yopildi.\n\n${javob}\n\nO‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi`, kim).catch(async () => {
+      bordi = false
+      if (q) await (await db()).update({ collection: 'appeal-steps', id: q.id, data: { failed: true } as never, overrideAccess: true }).catch(() => null)
+    })
   const yc = await yetakchiga(await amaldagiYetakchi(a.ijroPlace))
   if (yc) await xabarBer(yc.id, `Kengash natijangizni qabul qildi: ${raqam(a)} yopildi.`)
-  return { ok: true, message: chat ? 'Natija qabul qilindi, murojaatchiga javob yuborildi' : 'Natija qabul qilindi. Murojaatchining Telegrami yo‘q: javobni telefon yoki pochta orqali bering' }
+  return { ok: true, message: chat && !bordi ? 'Natija qabul qilindi, lekin javob Telegramga bormadi. Uni telefon yoki pochta orqali yetkazing' : chat ? 'Natija qabul qilindi, murojaatchiga javob yuborildi' : 'Natija qabul qilindi. Murojaatchining Telegrami yo‘q: javobni telefon yoki pochta orqali bering' }
 }
 
 /**

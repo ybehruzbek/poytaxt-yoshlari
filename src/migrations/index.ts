@@ -56,6 +56,7 @@ import * as migration_20261231_131212_elon_fayli from './20261231_131212_elon_fa
 import * as migration_20261231_152221_bayramlar from './20261231_152221_bayramlar';
 import * as migration_20261231_160648_bayram_kimga from './20261231_160648_bayram_kimga';
 import * as migration_20261231_172000_faol_qoidasi from './20261231_172000_faol_qoidasi';
+import * as migration_20261231_174104_tezlik_indekslari from './20261231_174104_tezlik_indekslari';
 
 export const migrations = [
   {
@@ -341,11 +342,16 @@ export const migrations = [
   {
     up: migration_20261231_160648_bayram_kimga.up,
     down: migration_20261231_160648_bayram_kimga.down,
-    name: '20261231_160648_bayram_kimga'
+    name: '20261231_160648_bayram_kimga',
   },
   {
     up: migration_20261231_172000_faol_qoidasi.up,
     down: migration_20261231_172000_faol_qoidasi.down,
     name: '20261231_172000_faol_qoidasi',
+  },
+  {
+    up: migration_20261231_174104_tezlik_indekslari.up,
+    down: migration_20261231_174104_tezlik_indekslari.down,
+    name: '20261231_174104_tezlik_indekslari'
   },
 ];

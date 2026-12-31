@@ -45,6 +45,7 @@ const CHEGARA = {
   volunteer: [150, 5_000], // volontyorlik arizasi
   yetakchi: [150, 5_000], // yetakchi va koordinatorlar arizasi
   kalit: [30, 5_000], // shaxsiy havola bilan bajariladigan amallar: ariza chegarasini egallamaydi
+  'rating-maqola': [15, 20_000], // bitta manzildan bitta maqolaga: baho reyting ballariga kiradi
   rating: [30, 5_000], // maqola bahosi va reaksiyasi
   guvohnoma: [1_200, 60_000], // guvohnoma fayllari
   tekshiruv: [300, 30_000], // QR tekshiruvi

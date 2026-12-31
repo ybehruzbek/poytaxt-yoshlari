@@ -4,7 +4,6 @@ import { G } from '@/admin/groups'
 import { faylOchir } from '@/lib/fayl-egasiz'
 import { YUTUQ_TURI } from '@/lib/kabinet/yutuq-turi'
 
-const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
 
 /** Shaxsiy kabinetga odam o‘zi kiritgan yutuq (diplom, sertifikat, loyiha). Hujjat biriktirilsa, Kengash tekshiradi */
 export const Achievements: CollectionConfig = {
@@ -12,7 +11,7 @@ export const Achievements: CollectionConfig = {
   labels: { singular: 'Yutuq', plural: 'Yutuqlar' },
   admin: { group: G.murojaatlar, hidden: murojaatYashirin, useAsTitle: 'title', defaultColumns: ['title', 'name', 'status', 'createdAt'] },
   defaultSort: '-createdAt',
-  access: { read: staff, create: () => false, update: () => false, delete: ({ req: { user } }) => user?.role === 'admin' },
+  access: { read: ({ req: { user } }) => user?.role === 'admin', create: () => false, update: () => false, delete: ({ req: { user } }) => user?.role === 'admin' },
   hooks: { afterDelete: [faylOchir('appeal-files', 'file')] },
   fields: [
     {

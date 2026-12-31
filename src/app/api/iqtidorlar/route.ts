@@ -1,4 +1,5 @@
 import { getPayloadClient, getUser } from '@/lib/boshqaruv/auth'
+import { parolsizJavob } from '@/lib/boshqaruv/ruxsat'
 import { iqtidorExcel } from '@/lib/boshqaruv/anketa'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { logError } from '@/lib/log-error'
@@ -10,6 +11,8 @@ export const dynamic = 'force-dynamic'
 export async function GET(req: Request) {
   const user = await getUser()
   if (user?.role !== 'admin') return new Response(null, { status: 403, headers: { 'Cache-Control': 'no-store' } })
+  const rad = await parolsizJavob()
+  if (rad) return rad
   try {
     const { fayl, soni } = await iqtidorExcel(Object.fromEntries(new URL(req.url).searchParams))
     ;(await getPayloadClient()).logger.info(`[iqtidorlar] Excel yuklandi: xodim #${user.id}, ${soni} ta yozuv`)

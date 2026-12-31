@@ -136,6 +136,7 @@ export function VolontyorBlok({ id, g, isAdmin, say, copy }: { id: number; g: Vo
                 Bir yilga uzaytirish
               </button>
             )}
+            {g.sahifa && (<>
             <a className="btn btn-ghost btn-sm" href={g.sahifa} target="_blank" rel="noopener noreferrer">
               <Icon name="ext" size={16} />
               Volontyor sahifasi
@@ -144,6 +145,7 @@ export function VolontyorBlok({ id, g, isAdmin, say, copy }: { id: number; g: Vo
               <Icon name="copy" size={16} />
               Volontyor uchun havola
             </button>
+            </>)}
             <a className="btn btn-ghost btn-sm" href={g.tekshiruv} target="_blank" rel="noopener noreferrer">
               <Icon name="ext" size={16} />
               Tekshiruv sahifasi

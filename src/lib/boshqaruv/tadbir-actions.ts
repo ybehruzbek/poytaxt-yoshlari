@@ -14,7 +14,9 @@ import type { Meet } from '@/payload-types'
 import { getUser } from './auth'
 import { isId, str } from './guard'
 import { after, revalidatePath } from './keyin'
-import { ruxsatYoq } from './ruxsat'
+import { birmaBir } from '@/lib/guvohnoma/takror'
+
+import { parolsiz, ruxsatYoq } from './ruxsat'
 import { ekran, taklifSoni } from './tadbir'
 
 export type R = { ok: boolean; message: string; id?: number }
@@ -96,6 +98,8 @@ export async function taklifHisobi(id: number): Promise<{ soni: number }> {
 }
 export async function taklifYubor(id: number): Promise<R> {
   return bilan(id, async (t) => {
+    const rad = await parolsiz()
+    if (rad) return xato(rad)
     if (t.status !== 'ochiq') return xato('Avval ro‘yxatni oching.')
     if (new Date(t.start) < new Date()) return xato('Tadbir boshlangan, taklif yuborilmaydi.')
     const r = await (await drizzle()).execute(sql`UPDATE "meets" SET "invite_at" = now(), "invite_done" = false, "updated_at" = now() WHERE "id" = ${id} AND ("invite_at" IS NULL OR "invite_done" = true) RETURNING "id"`)
@@ -192,8 +196,11 @@ export async function tadbirYakunla(id: number): Promise<R> {
       const band = await d.execute(sql`UPDATE "meet_people" SET "hours_added" = true WHERE "id" = ${Number(x.id)} AND COALESCE("hours_added", false) = false RETURNING "id"`)
       if (!band.rows.length) continue
       try {
+        // boshqa xodim shu paytda soat qo‘shsa yoki guvohnomani bekor qilsa, bittasi yo‘qolib qolmasin
+        await birmaBir(async () => {
         const v = await p.findByID({ collection: 'volunteers', id: Number(x.v), depth: 0, overrideAccess: true })
         await p.update({ collection: 'volunteers', id: v.id, data: { hours: [...(v.hours ?? []), { date: new Date(new Date(t.start).getTime() + 5 * 3600_000).toISOString().slice(0, 10), title: t.title.slice(0, 160), task: 'Volontyorlik', hours: Number(x.hours), by: kim }] }, overrideAccess: true })
+        })
         soni++
       } catch (e) {
         await d.execute(sql`UPDATE "meet_people" SET "hours_added" = false WHERE "id" = ${Number(x.id)}`)

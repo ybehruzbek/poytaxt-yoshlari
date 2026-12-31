@@ -30,7 +30,7 @@ export async function rateNews(newsId: number, value: number): Promise<RateResul
     return { ok: false, message: 'Baho 1 dan 5 gacha bo‘lishi kerak.' }
 
   const ip = clientIp(await headers())
-  if (rateLimited(ip, 'rating')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan so‘ng qayta urinib ko‘ring.' }
+  if (rateLimited(ip, 'rating') || rateLimited(`${ip}:${newsId}`, 'rating-maqola')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan so‘ng qayta urinib ko‘ring.' }
 
   try {
     const payload = await getPayload({ config })
@@ -72,7 +72,7 @@ export async function reactNews(newsId: number, kind: string): Promise<ReactResu
   if (!Number.isInteger(newsId) || newsId < 1 || !REACTIONS.includes(kind as ReactionKind))
     return { ok: false, message: 'Noto‘g‘ri reaksiya.' }
   const ip = clientIp(await headers())
-  if (rateLimited(ip, 'rating')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan so‘ng qayta urinib ko‘ring.' }
+  if (rateLimited(ip, 'rating') || rateLimited(`${ip}:${newsId}`, 'rating-maqola')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan so‘ng qayta urinib ko‘ring.' }
   try {
     const payload = await getPayload({ config })
     const pub = await payload.find({

@@ -109,8 +109,8 @@ export type TakrorArizasi = { sabab: string; /** rad etish sabablari, birinchisi
 export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { name: string; url: string }[]; sabab: string; /** yetakchi tavsiya bermagan bo‘lsa, yozgan sababi: rad etishda shu tayyor turadi */ yetakchiIzohi: string }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
 /** Volontyor guvohnomasi: `kam` — yetishmayotgan ma’lumotlar, `raqam` bo‘lmasa hali berilmagan */
-export type VolGuvohnoma = { /** guvohnomasi bor va bekor qilinmagan: shaxsiy ma’lumoti tuzatiladi */ tahrir: { asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[] } | null; kam: string[]; raqam: string; holat: Holat | null; level: VolDaraja; direction: string; team: string; yonalishlar: string[]; soatlar: Soat[]; berilgan: string; muddat: string; sahifa: string; tekshiruv: string; bugun: string }
-export type Guvohnoma = { malumot: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string; tekshiruv: string; surat: string | null; /** talabga mos bo‘lmagan surat takroran qo‘yilgani uchun yuklash yopilgan */ suratYopiq: boolean }
+export type VolGuvohnoma = { /** guvohnomasi bor va bekor qilinmagan: shaxsiy ma’lumoti tuzatiladi */ tahrir: { asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[] } | null; kam: string[]; raqam: string; holat: Holat | null; level: VolDaraja; direction: string; team: string; yonalishlar: string[]; soatlar: Soat[]; berilgan: string; muddat: string; /** shaxsiy havola faqat administratorga beriladi */ sahifa: string | null; tekshiruv: string; bugun: string }
+export type Guvohnoma = { malumot: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string | null; tekshiruv: string; surat: string | null; /** talabga mos bo‘lmagan surat takroran qo‘yilgani uchun yuklash yopilgan */ suratYopiq: boolean }
 
 const SEARCH: Record<InboxSlug, string[]> = {
   appeals: ['name', 'phone', 'email', 'message', 'tgChat.phone', 'tgChat.username'],
@@ -333,7 +333,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
             daraja: isDaraja(m.level) ? m.level : 'azo',
             holat: guvohnomaHolati(m, bugunSana()),
             bekor: !!m.certRevokedAt,
-            sahifa: `/uz/guvohnoma/${m.certToken}`,
+            sahifa: isAdmin ? `/uz/guvohnoma/${m.certToken}` : null,
             tekshiruv: `/uz/tekshiruv/${m.certCode}`,
             surat: m.photo && typeof m.photo === 'object' ? ((m.photo as MembershipPhoto).url ?? null) : null,
             suratYopiq: !!m.tgChat && (await suratYopiqmi(typeof m.tgChat === 'object' ? m.tgChat.id : m.tgChat)),
@@ -471,7 +471,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
               soatlar: [...(v.hours ?? [])].sort((a, b) => b.date.localeCompare(a.date)),
               berilgan: v.certIssuedAt ?? '',
               muddat: v.certValidUntil ?? '',
-              sahifa: `/uz/guvohnoma/${v.certToken}`,
+              sahifa: isAdmin ? `/uz/guvohnoma/${v.certToken}` : null,
               tekshiruv: `/uz/tekshiruv/${v.certCode}`,
               bugun: bugunSana(),
             }

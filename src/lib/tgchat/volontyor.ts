@@ -16,6 +16,7 @@ export async function volontyorgaXabar(id: number, qayta = false): Promise<{ ok:
   if (!botYoqilgan()) return { ok: false, message: 'Telegram bot ulanmagan, xabar yuborilmadi.' }
   const v = await (await db()).findByID({ collection: 'volunteers', id, depth: 1, overrideAccess: true, disableErrors: true })
   if (v?.status !== 'qabul') return { ok: false, message: 'Xabar faqat ro‘yxatga kiritilgan volontyorga yuboriladi.' }
+  if (v.certRevokedAt) return { ok: false, message: 'Volontyorning guvohnomasi bekor qilingan, guruhga taklif yuborilmaydi.' }
   const chat = v.tgChat && typeof v.tgChat === 'object' ? v.tgChat : null
   if (!chat) return { ok: false, message: 'Bu arizada Telegram tasdiqlanmagan. Volontyorga telefon orqali xabar bering.' }
   if (chat.blocked) return { ok: false, message: 'Volontyor botni bloklagan. Unga telefon orqali xabar bering.' }

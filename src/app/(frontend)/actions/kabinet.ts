@@ -18,6 +18,7 @@ import { raqamOl } from '@/lib/guvohnoma/lavozim'
 import { kabinetBormi, kabinetMalumot, raqamEgasi } from '@/lib/kabinet/malumot'
 import { kabinetChat, kabinetOch, kabinetYop, urinishBor, urinishTozala, versiyaOshir, yangiKirgan } from '@/lib/kabinet/sessiya'
 import { havolaTozala, isYutuqTuri, KORINISH, oyTogri, TIL_DARAJASI, TILLAR, YUTUQ_MAX, type YutuqTuri } from '@/lib/kabinet/yutuq-turi'
+import { qulfdaYangila } from '@/lib/qulf'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -126,7 +127,7 @@ export async function kabinetHavola(): Promise<R> {
     const p = await db()
     await birmaBir(async () => {
       for (const collection of ['memberships', 'volunteers', 'officers'] as const)
-        for (const m of (await p.find({ collection, where: { and: [{ tgChat: { equals: c.id } }, { certToken: { exists: true } }] }, limit: 50, depth: 0, pagination: false, overrideAccess: true })).docs) await p.update({ collection, id: m.id, data: { certToken: yangiToken() }, overrideAccess: true })
+        for (const m of (await p.find({ collection, where: { and: [{ tgChat: { equals: c.id } }, { certToken: { exists: true } }] }, limit: 50, depth: 0, pagination: false, overrideAccess: true })).docs) await qulfdaYangila(collection, m.id, { certToken: yangiToken() })
     })
     revalidatePath('/uz/kabinet', 'layout')
     return { ok: true, message: 'Havolalar almashtirildi. Eski havolalar endi ochilmaydi, guvohnomalaringiz kabinetda turibdi.' }

@@ -268,6 +268,7 @@ export async function kengashga(y: Officer, t: LeaderThread, izoh: string): Prom
   // bitta amal bilan band qilinadi: tugma ikki marta bosilsa ham bitta murojaat ochiladi
   const band = await (await drizzle()).execute(sql`UPDATE "leader_threads" SET "status" = 'kengashda', "unread" = 0, "updated_at" = now() WHERE "id" = ${t.id} AND "status" <> 'kengashda' RETURNING "id"`)
   if (!band.rows.length) return { ok: false, message: 'Bu murojaat Kengashga allaqachon uzatilgan.' }
+  let ochildi = false
   try {
     const yozgan = (await xabarlar(t.id)).filter((x) => x.dir === 'azo' && x.text).slice(-15).map((x) => x.text)
     const d = await payload.create({
@@ -275,12 +276,15 @@ export async function kengashga(y: Officer, t: LeaderThread, izoh: string): Prom
       data: { type: (t.topic ?? 'ariza') as never, status: 'yangi', name: a.name, phone: a.phone, email: a.email || undefined, tgChat: idOl(t.chat), message: yozgan.join('\n\n').slice(0, 5000) || 'Matn yozilmagan', note: `Yoshlar yetakchisi ${y.name} (${y.place}) uzatdi.${izoh ? `\nIzohi: ${izoh}` : ''}` },
       overrideAccess: true,
     })
+    ochildi = true
     await payload.update({ collection: 'leader-threads', id: t.id, data: { appeal: d.id }, overrideAccess: true })
     await yoz(t, { dir: 'tizim', m: { text: `Kengashga uzatildi.${izoh ? ` Izoh: ${izoh}` : ''}` } })
     await xabarBer(idOl(t.chat)!, `Murojaatingiz Toshkent shahar hududiy Kengashiga uzatildi. Javob shu yerda beriladi.\n\nUzatgan: ${y.name}, yoshlar yetakchisi.`)
     return { ok: true, message: 'Murojaat Kengashga uzatildi.' }
   } catch (e) {
     logError('yetakchi-uzatish', e)
+    // murojaat ochilgan bo‘lsa, holat qaytarilmaydi: aks holda ikkinchi bosishda takror murojaat ochilardi
+    if (ochildi) return { ok: true, message: 'Murojaat Kengashga uzatildi.' }
     await payload.update({ collection: 'leader-threads', id: t.id, data: { status: t.status }, overrideAccess: true }).catch(() => null)
     return { ok: false, message: 'Uzatib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
   }
@@ -302,6 +306,7 @@ export async function xodimdanYetakchiga(chatId: number): Promise<{ ok: boolean;
   const payload = await db()
   const c = await chatOl(chatId)
   if (!c?.kutAt) return { ok: false, message: 'Bu suhbatda javob kutayotgan xabar yo‘q.' }
+  if (c.mavzu === 'shikoyat') return { ok: false, message: 'Shikoyat yetakchiga yuborilmaydi: u yetakchining o‘zi haqida bo‘lishi mumkin. Kengash javob beradi yoki avval mavzusini o‘zgartiring.' }
   const a = await odamByChat(chatId, undefined, true)
   if (!a) return { ok: false, message: 'Bu odam a’zo yoki koordinator emas, yetakchisi aniqlanmadi.' }
   const y = await amaldagiYetakchi(a.place)

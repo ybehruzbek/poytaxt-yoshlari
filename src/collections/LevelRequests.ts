@@ -3,7 +3,6 @@ import type { Access, CollectionConfig } from 'payload'
 import { faylOchir } from '@/lib/fayl-egasiz'
 import { DARAJALAR } from '@/lib/guvohnoma/daraja'
 
-const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
 const bosqichlar = DARAJALAR.map((d) => ({ label: d.t, value: d.v }))
 
 /**
@@ -15,7 +14,7 @@ export const LevelRequests: CollectionConfig = {
   labels: { singular: 'Bosqich arizasi', plural: 'Bosqich arizalari' },
   admin: { hidden: true, useAsTitle: 'name' },
   defaultSort: '-createdAt',
-  access: { read: staff, create: () => false, update: () => false, delete: () => false },
+  access: { read: ({ req: { user } }) => user?.role === 'admin', create: () => false, update: () => false, delete: () => false },
   hooks: { afterDelete: [faylOchir('appeal-files', 'files')] },
   fields: [
     {

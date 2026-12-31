@@ -100,7 +100,7 @@ export async function guruhSorovi(chat: GuruhChat, kim: number): Promise<void> {
   if (!g || g.chatId !== String(chat.id)) return
   const v = await (await db()).count({
     collection: 'volunteers',
-    where: { and: [{ 'tgChat.chatId': { equals: String(kim) } }, { status: { equals: 'qabul' } }] },
+    where: { and: [{ 'tgChat.chatId': { equals: String(kim) } }, { status: { equals: 'qabul' } }, { certRevokedAt: { exists: false } }] },
     overrideAccess: true,
   })
   if (v.totalDocs) await tg('approveChatJoinRequest', { chat_id: chat.id, user_id: kim }).catch((e) => logError('telegram-guruh', e))

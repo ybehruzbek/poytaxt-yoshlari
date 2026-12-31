@@ -10,7 +10,7 @@ import { getPayloadClient, getUser } from './auth'
 import { boshSlug, eskirgan } from './docs'
 import { isId } from './guard'
 import { collectionSchema, globalSchema, toSaveData } from './schema'
-import { ruxsatYoq } from './ruxsat'
+import { parolsiz, ruxsatYoq } from './ruxsat'
 
 export type DocSaveResult =
   | { ok: true; id: number | null; status: 'draft' | 'published' | null; updatedAt: string }
@@ -94,6 +94,8 @@ export async function deleteDoc(slug: string, id: number): Promise<{ ok: boolean
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await getUser()
   if (!user || user.role !== 'admin') return { ok: false, message: await ruxsatYoq('O‘chirish faqat administratorga ruxsat etilgan.') }
+  const rad = await parolsiz()
+  if (rad) return { ok: false, message: rad }
   if (!(await collectionSchema(slug))) return { ok: false, message: 'Bunday bo‘lim yo‘q.' }
   const payload = await getPayloadClient()
   try {

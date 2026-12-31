@@ -5,13 +5,14 @@ import { sendNewsToChannel, tgPostEnabled, updateChannelPost } from '@/lib/tg/po
 import { type Payload, ValidationError } from 'payload'
 
 import { logError } from '@/lib/log-error'
-import type { News } from '@/payload-types'
+import { elonHuquqi } from '@/lib/material/oqim'
+import type { News, User } from '@/payload-types'
 
 import { getPayloadClient, getUser } from './auth'
 import { boshSlug, eskirgan } from './docs'
 import { ids as toIds, isId } from './guard'
 import { slugifyUz } from '@/lib/slugify'
-import { ruxsatYoq } from './ruxsat'
+import { parolsiz, ruxsatYoq } from './ruxsat'
 
 /** Shakldan keladigan maʼlumot (faqat uz tili; ruşça/inglizça tarjima keyinroq) */
 export type NewsInput = {
@@ -118,6 +119,7 @@ export async function saveNews(id: number | null, input: NewsInput, mode: 'draft
   }
 
   try {
+    if (id && mode === 'publish' && (await tashkilotniki(payload, user, [id]))) return { ok: false, message: TASHKILOTNIKI }
     if (id) {
       const vaqt = await ozgargan(payload, id, asos)
       if (vaqt) return eskirgan(vaqt)
@@ -141,6 +143,13 @@ export async function saveNews(id: number | null, input: NewsInput, mode: 'draft
   }
 }
 
+/** Tashkilot materialidan chiqqan yangilikni e’lon qilish va saytdan olish — matbuot xizmati rahbarining vakolati (material-actions.ts dagi bilan bir xil) */
+const TASHKILOTNIKI = 'Bu yangilik boshlang‘ich tashkilot materialidan olingan. Uni e’lon qilish va saytdan olish matbuot xizmati rahbariga ruxsat etilgan.'
+async function tashkilotniki(payload: Awaited<ReturnType<typeof getPayloadClient>>, user: User, ids: number[]): Promise<boolean> {
+  if (elonHuquqi(user)) return false
+  return (await payload.count({ collection: 'news', where: { and: [{ id: { in: ids } }, { org: { exists: true } }] }, overrideAccess: true })).totalDocs > 0
+}
+
 /** Saytdan oliş: eʼlon qilingan yangilik qoralamaga qaytadi. `updatedAt` — bitta yangilik olinganda uning yangi holati (tahrir shakli uchun) */
 export async function unpublishNews(idsIn: number[]): Promise<{ ok: boolean; message: string; updatedAt?: string }> {
   const ids = toIds(idsIn)
@@ -148,6 +157,7 @@ export async function unpublishNews(idsIn: number[]): Promise<{ ok: boolean; mes
   const user = await getUser()
   if (!user || !canEdit(user.role)) return { ok: false, message: await ruxsatYoq() }
   const payload = await getPayloadClient()
+  if (await tashkilotniki(payload, user, ids)) return { ok: false, message: TASHKILOTNIKI }
   let n = 0
   let updatedAt: string | undefined
   for (const id of ids) {
@@ -171,6 +181,7 @@ export async function publishNews(idsIn: number[]): Promise<{ ok: boolean; messa
   const user = await getUser()
   if (!user || !canEdit(user.role)) return { ok: false, message: await ruxsatYoq() }
   const payload = await getPayloadClient()
+  if (await tashkilotniki(payload, user, ids)) return { ok: false, message: TASHKILOTNIKI }
   let n = 0
   for (const id of ids) {
     try {
@@ -191,6 +202,8 @@ export async function deleteNews(idsIn: number[]): Promise<{ ok: boolean; messag
   if (!ids.length) return { ok: false, message: 'Hech narsa tanlanmagan.' }
   const user = await getUser()
   if (!user || user.role !== 'admin') return { ok: false, message: await ruxsatYoq('O‘chirish faqat administratorga ruxsat etilgan.') }
+  const rad = await parolsiz()
+  if (rad) return { ok: false, message: rad }
   const payload = await getPayloadClient()
   let n = 0
   let boglangan = false

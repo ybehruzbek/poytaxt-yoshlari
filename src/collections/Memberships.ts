@@ -7,7 +7,6 @@ import { BAND, JINS } from '@/lib/shaxs'
 
 /** Aʼzolik arizalarini faqat admin va operator köradi / özgartiradi */
 const admin: Access = ({ req: { user } }) => user?.role === 'admin'
-const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
 
 /**
  * A’zolikka ariza beruvchilarning 3×4 suratlari — MAXFIY: faqat admin va operator ko‘radi, a’zo o‘z guvohnomasida
@@ -18,7 +17,8 @@ export const MembershipPhotos: CollectionConfig = {
   labels: { singular: 'A’zo surati', plural: 'A’zolar suratlari' },
   admin: { group: G.murojaatlar, hidden: true },
   access: {
-    read: staff,
+    // faqat bitta faylni ochish: ro‘yxatni to‘liq ko‘chirib bo‘lmaydi
+    read: ({ req }) => (req.user?.role === 'admin' || req.user?.role === 'operator') && !!req.pathname?.includes('/file/'),
     create: () => false, // faqat server action orqali (overrideAccess)
     update: () => false,
     delete: ({ req: { user } }) => user?.role === 'admin',
@@ -96,7 +96,7 @@ export const Memberships: CollectionConfig = {
         { name: 'email', label: 'Elektron pochta', type: 'email' },
       ],
     },
-    { name: 'place', label: 'O‘qish yoki ish joyi', type: 'text', required: true },
+    { name: 'place', label: 'O‘qish yoki ish joyi', type: 'text', required: true, index: true },
     { type: 'row', fields: [
       { name: 'gender', label: 'Jinsi', type: 'select', index: true, options: JINS.map((x) => ({ label: x.t, value: x.v })) },
       { name: 'band', label: 'O‘qishi yoki ishi', type: 'select', index: true, options: BAND.map((x) => ({ label: x.t, value: x.v })) },

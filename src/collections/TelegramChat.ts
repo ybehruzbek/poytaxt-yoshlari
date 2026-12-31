@@ -1,8 +1,7 @@
-import type { Access, CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 
-/** Telegram bot orqali yozishmalar — MAXFIY: faqat admin va operator ko‘radi; yozish faqat server kodi orqali (lib/tgchat) */
-const staff: Access = ({ req: { user } }) => user?.role === 'admin' || user?.role === 'operator'
-const yopiq = { read: staff, create: () => false, update: () => false, delete: () => false }
+/** Telegram bot orqali yozishmalar — MAXFIY: REST yopiq (aks holda bitta so‘rov bilan hammasi ko‘chirilardi), panel server kodi orqali o‘qiydi */
+const yopiq = { read: () => false, create: () => false, update: () => false, delete: () => false }
 
 /** Bot bilan suhbat boshlagan odam (“Start” bosgan) */
 export const TgChats: CollectionConfig = {
@@ -58,6 +57,7 @@ export const TgMessages: CollectionConfig = {
   slug: 'tg-messages',
   admin: { hidden: true },
   access: yopiq,
+  indexes: [{ fields: ['chat', 'createdAt'] }], // suhbatning oxirgi xabari
   fields: [
     { name: 'chat', type: 'relationship', relationTo: 'tg-chats', required: true, index: true },
     { name: 'dir', type: 'select', required: true, options: ['in', 'out', 'tizim'].map((v) => ({ label: v, value: v })) },
