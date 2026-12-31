@@ -82,6 +82,11 @@ it('har kimga o‘z guruhi bo‘yicha bir marta boradi, uzilsa davom etadi', asy
   expect((await holat('koordinatorlar')).jami - oldin.koordinatorlar).toBe(1)
   expect((await holat('azolar')).jami - oldin.azolar).toBe(3)
 
+  // faqat ayollar uchun bayram: jinsi mos kelmaganlar ro‘yxatga kirmaydi
+  await d.execute(sql`UPDATE "memberships" SET "gender" = CASE WHEN "tg_chat_id" = ${BOSH + 3} THEN 'ayol' ELSE 'erkak' END::enum_memberships_gender WHERE "tg_chat_id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
+  const ayol = (await y.tabrikRoyxati({ ...b, kimga: 'ayol' }, { q: 'SINOV-A' })).l.map((x) => x.chat)
+  expect(ayol).toEqual([BOSH + 3])
+
   // tasdiqsiz hech kimga bormaydi
   await tabrikTarqat('azolar')
   expect(yetdi).toHaveLength(0)
@@ -143,7 +148,7 @@ it('har kimga o‘z guruhi bo‘yicha bir marta boradi, uzilsa davom etadi', asy
   await y.tabrikBoshla(p, 'yetakchilar', { vaqt: new Date(Date.now() - 1000) })
   const ketadi = async (x: typeof p) => (await y.tabrikHolati(x)).find((h) => h.v === 'yetakchilar')!.ketmoqda
   expect(await ketadi(p)).toBe(true)
-  for (const x of [{ ...p, izoh: 'Boshqa matn' }, { ...p, fon: { yetakchilar: 'boshqa.webp' } }, { ...p, joy: { ...p.joy, yetakchilar: { ...p.joy.yetakchilar, y: 100 } } }]) {
+  for (const x of [{ ...p, izoh: 'Boshqa matn' }, { ...p, fon: { yetakchilar: 'boshqa.webp' } }, { ...p, joy: { ...p.joy, yetakchilar: [{ ...p.joy.yetakchilar[0], y: 100 }] } }]) {
     expect(await ketadi(x)).toBe(false)
     await y.tabrikTarqat(x, 'yetakchilar')
     expect(biznikilar()).toHaveLength(5)
@@ -157,9 +162,32 @@ it('har kimga o‘z guruhi bo‘yicha bir marta boradi, uzilsa davom etadi', asy
   expect(biznikilar()).toHaveLength(5)
 }, 60_000)
 
-it('ism joyi: chegaradan chiqqani va begona qiymat olinmaydi', async () => {
-  const { JOY, joyOl } = await import('@/lib/tabrik/bayramlar')
-  expect(joyOl(JOY)).toEqual(JOY)
-  for (const x of [{ y: 5000 }, { fs: 500 }, { rang: 'red;}' }, { ortada: 'ha' }, { x: Number.NaN }]) expect(joyOl({ ...JOY, ...x })).toBeNull()
-  expect(joyOl(null)).toBeNull()
+it('yozuv: noma’lum maydon, chegaradan chiqqan yoki begona qiymat olinmaydi', async () => {
+  const { YOZUV, yozuvOl, yozuvlarOl } = await import('@/lib/tabrik/bayramlar')
+  expect(yozuvOl(YOZUV)).toEqual(YOZUV)
+  for (const x of [{ y: 5000 }, { fs: 500 }, { rang: 'red;}' }, { ortada: 'ha' }, { x: Number.NaN }, { matn: '{telefon}' }, { matn: ' ' }, { shrift: 'yoq' }]) expect(yozuvOl({ ...YOZUV, ...x })).toBeNull()
+  expect([yozuvlarOl(null), yozuvlarOl([]), yozuvlarOl(Array(5).fill(YOZUV))]).toEqual([null, null, null])
+})
+
+it('matnga har bir odamning ma’lumoti qo‘yiladi', async () => {
+  const { MUROJAAT, NAMUNALAR, toldir } = await import('@/lib/tabrik/bayramlar')
+  const t = (m: string, o = NAMUNALAR[0]) => toldir(m, o, 'a’zolarimiz').map((x) => x.t).join('')
+  expect(t(MUROJAAT)).toBe('Hurmatli Odil Yusupovich!')
+  expect(t('{familiya} {ism} {ota}')).toBe('Karimov Odil Yusupovich')
+  expect(t('{tashkilot}, № {raqam}')).toBe('Toshkent davlat iqtisodiyot universiteti, № 2026-00001')
+  expect(t(MUROJAAT, { ...NAMUNALAR[0], ota: '' })).toBe('Hurmatli Odil!')
+  expect(t(MUROJAAT, { ...NAMUNALAR[0], ism: '' })).toBe('Hurmatli a’zolarimiz!')
+  expect(t('{tashkilot}', { ...NAMUNALAR[0], tashkilot: '' })).toBe('')
+})
+
+it('tayyor bayramlar: eng yaqin sana, yil va kimga', async () => {
+  const { TAYYOR, tayyorTol, yaqinlari } = await import('@/lib/tabrik/tayyor')
+  const t = (k: string, bugun: string) => tayyorTol(TAYYOR.find((x) => x.k === k)!, bugun)
+  expect(t('navroz', '2026-12-31')).toMatchObject({ t: 'Navro‘z, 2027', dan: '2027-03-21', gacha: '2027-03-24', kimga: 'hamma' })
+  expect(t('navroz', '2027-03-22')).toMatchObject({ dan: '2027-03-22', gacha: '2027-03-24' }) // bayram ketayotgan bo‘lsa, bugundan
+  expect(t('navroz', '2027-03-25').dan).toBe('2028-03-21')
+  expect(t('yangiyil', '2027-11-01')).toMatchObject({ t: 'Yangi yil, 2028', dan: '2027-12-31', gacha: '2028-01-05' })
+  expect(t('mart8', '2027-01-01').kimga).toBe('ayol')
+  expect(t('ramazon', '2027-01-01').dan).toBe('')
+  expect(yaqinlari('2027-02-01')[0].k).toBe('mart8')
 })

@@ -4,10 +4,12 @@ Boshqaruv panelidagi “Tabriknomalar” bo‘limi bot orqali har bir yetakchi, 
 
 ## Yangi bayram qo‘shish
 
-1. “+ Yangi bayram”: nomi, yuborish kunlari (ko‘pi bilan 20 kun) va rasm ostidagi matn.
-2. “Rasm va matn”: har bir guruh uchun bitta tik rasm (1080 × 1920). “Hurmatli …” yoziladigan joy bo‘sh qoldiriladi.
-3. Rasmda ism turadigan joy bosiladi, harf o‘lchami va ranglari tanlanadi, saqlanadi.
-4. “Yuborish” bo‘limida “O‘zimga yuborish” bilan tekshiriladi, so‘ng guruhlarga yuboriladi yoki vaqti belgilanadi.
+1. “+ Yangi bayram”: tayyor ro‘yxatdan bayram tanlanadi, nomi, kunlari, matni va kimga borishi o‘zi to‘ladi. Ro‘yxat: `src/lib/tabrik/tayyor.ts`.
+2. “Otkritka va matn”: uchta rasm (1080 × 1920) birdan yuklanadi. Fayl nomida “yetakchi”, “koordinator” yoki “azo” bo‘lsa, o‘z guruhiga tushadi. Bitta rasm hamma guruhga qo‘yiladi. Dizayner uchun andoza: `public/hujjatlar/tabriknoma-andoza.png`.
+3. Rasmga to‘rttagacha yozuv qo‘yiladi. Matnda `{ism}`, `{ota}`, `{familiya}`, `{tashkilot}`, `{raqam}` har bir odamning ma’lumotiga almashadi, `*yulduzcha*` orasidagi so‘z ikkinchi rangda chiqadi.
+4. “O‘zimga yuborish” bilan tekshiriladi, so‘ng “Hamma guruhga birdan” vaqti belgilanadi yoki hozir yuboriladi.
+
+“Jonli holat” har 3–8 soniyada o‘zi yangilanadi: nechta odamga yetgani, tezligi va oxirgi yuborilganlar.
 
 ## Qoidalar
 

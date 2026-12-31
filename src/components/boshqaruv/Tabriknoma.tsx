@@ -1,43 +1,57 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useState, useTransition } from 'react'
+import { useState, useTransition } from 'react'
 
 import { SoatTanlov } from '@/components/site/SanaUch'
 import { tabrikQaytaYubor, tabrikSina, tabrikToxta, tabrikYubor } from '@/lib/boshqaruv/tabrik-actions'
-import { type Guruh, type GuruhHolati, GURUHLAR } from '@/lib/tabrik/bayramlar'
+import { type Guruh, GURUHLAR, type Kuzatuv } from '@/lib/tabrik/bayramlar'
 
 import { xato } from './amal'
 import { SanaVaqt } from './form/Pickers'
+import { TabrikJonli, useKuzatuv } from './TabrikJonli'
 import './tabriknoma.css'
 
-export type GuruhKorinish = GuruhHolati & { /** “21.03.2027, 09:00” */ rejaMatni: string }
-
 /** Tabriknoma yuborish: sinov, guruhlar holati, reja va tasdiqlash */
-export function Tabriknoma({ bayram, ochiq, muddat, dan, gacha, tugagan, holat, telegram, surat }: { bayram: string; ochiq: boolean; muddat: string; dan: string; /** 05.01.2027 */ gacha: string; tugagan: boolean; holat: GuruhKorinish[]; telegram: boolean; /** namuna rasmining yangilanish belgisi */ surat: string }) {
+export function Tabriknoma({ bayram, ochiq, muddat, dan, gacha, tugagan, boshi, telegram, surat }: { bayram: string; ochiq: boolean; muddat: string; dan: string; /** 05.01.2027 */ gacha: string; tugagan: boolean; boshi: Kuzatuv; telegram: boolean; /** namuna rasmining yangilanish belgisi */ surat: string }) {
   const router = useRouter()
   const [xabar, setXabar] = useState<{ t: string; ok: boolean } | null>(null)
-  const [sora, setSora] = useState<{ g: Guruh; tur: 'hozir' | 'reja' | 'qayta' } | null>(null)
+  const [sora, setSora] = useState<{ g: Guruh | 'hamma'; tur: 'hozir' | 'reja' | 'qayta' } | null>(null)
+  const { k, ol, uzildi } = useKuzatuv(bayram, boshi)
+  const holat = k.guruhlar
   const [kun, setKun] = useState(dan)
   const [soat, setSoat] = useState('09:00')
   const [pending, start] = useTransition()
-  const ketmoqda = holat.some((h) => h.ketmoqda && h.qoldi > 0)
-  useEffect(() => {
-    if (!ketmoqda) return
-    const t = setInterval(() => router.refresh(), 5000)
-    return () => clearInterval(t)
-  }, [ketmoqda, router])
-
   const bajar = (f: () => Promise<{ ok: boolean; message: string }>) =>
     start(async () => {
       const r = await f().catch(xato)
       setXabar({ t: r.message, ok: r.ok })
       if (r.ok) setSora(null)
+      await ol()
       router.refresh()
     })
   const tayyor = holat.some((h) => h.tayyor)
+  // hamma guruhga birdan: rasmi tayyor, hali yoqilmagan guruhlar
+  const birdan = holat.filter((h) => h.tayyor && !h.ketmoqda && !h.reja)
+  const hammaga = (vaqt: string) =>
+    bajar(async () => {
+      let oxirgi = { ok: false, message: 'Yuboriladigan guruh qolmagan.' }
+      for (const h of birdan) {
+        oxirgi = await tabrikYubor(bayram, h.v, h.qoldi, vaqt)
+        if (!oxirgi.ok) return oxirgi
+      }
+      return birdan.length > 1 && oxirgi.ok ? { ok: true, message: vaqt ? `${birdan.length} ta guruhga yuborish belgilangan vaqtda o‘zi boshlanadi.` : `${birdan.length} ta guruhga yuborish boshlandi.` } : oxirgi
+    })
+  const hs = sora?.g === 'hamma' ? sora.tur : null
+  const vaqtTanlov = (
+    <div className="tbk__v">
+      <div className="mayd"><span>Kuni</span><SanaVaqt value={kun} onChange={setKun} /></div>
+      <div className="mayd"><span>Soati</span><SoatTanlov className="inp" qiymat={soat} onChange={setSoat} required /></div>
+    </div>
+  )
   return (
     <div className="xg tbk">
+      <TabrikJonli k={k} uzildi={uzildi} gacha={gacha} tugagan={tugagan} />
       <section className="card xg__k">
         <div className="xg__bosh">
           <div>
@@ -51,6 +65,29 @@ export function Tabriknoma({ bayram, ochiq, muddat, dan, gacha, tugagan, holat, 
           </div>
         </div>
         {!ochiq && <p>{tugagan ? 'Bu bayram kunlari tugagan, tabrik endi yuborilmaydi.' : `Guruhlarga yuborish ${muddat} ochiq. Vaqtini hozirdan belgilab qo‘yish mumkin.`}</p>}
+        {birdan.length > 1 && !tugagan && (
+          <div className="tbk__ha">
+            <div>
+              <h2>Hamma guruhga birdan</h2>
+              <p>{birdan.map((h) => `${GURUHLAR.find((g) => g.v === h.v)!.t}: ${h.qoldi}`).join('. ')}. Har kimga o‘z ismi bilan boradi.</p>
+            </div>
+            {hs === 'reja' && vaqtTanlov}
+            {hs && <p>{hs === 'reja' ? 'Yuborish shu vaqtda o‘zi boshlanadi.' : `Jami ${birdan.reduce((n, h) => n + h.qoldi, 0)} kishiga hozir yuborilsinmi?`} Keyin guvohnoma olganlarga ham {gacha} gacha o‘zi boradi.</p>}
+            <div className="xg__amal">
+              {hs ? (
+                <>
+                  <button type="button" className="btn btn-primary btn-sm" disabled={pending || (hs === 'reja' && (!kun || !soat))} onClick={() => hammaga(hs === 'reja' ? `${kun}T${soat}` : '')}>{pending ? 'Bajarilmoqda…' : hs === 'reja' ? 'Shu vaqtda yuborilsin' : 'Ha, hammaga yuborilsin'}</button>
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => setSora(null)}>Bekor qilish</button>
+                </>
+              ) : (
+                <>
+                  <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => setSora({ g: 'hamma', tur: 'reja' })}>Vaqtini belgilash</button>
+                  {ochiq && <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => setSora({ g: 'hamma', tur: 'hozir' })}>Hozir yuborish</button>}
+                </>
+              )}
+            </div>
+          </div>
+        )}
         {xabar && (
           <p role="status" className={`tbk__x ${xabar.ok ? 'xg__ok' : 'xg__xato'}`}>
             {xabar.t}
@@ -84,12 +121,7 @@ export function Tabriknoma({ bayram, ochiq, muddat, dan, gacha, tugagan, holat, 
               ) : null}
               {h.kim && (h.ketmoqda || h.reja) && <p className="tbk__k">Tasdiqlagan: {h.kim}</p>}
 
-              {s === 'reja' && (
-                <div className="tbk__v">
-                  <div className="mayd"><span>Kuni</span><SanaVaqt value={kun} onChange={setKun} /></div>
-                  <div className="mayd"><span>Soati</span><SoatTanlov className="inp" qiymat={soat} onChange={setSoat} required /></div>
-                </div>
-              )}
+              {s === 'reja' && vaqtTanlov}
               {s === 'qayta' && <p>{h.xato} kishiga qayta yuborilsinmi? Aloqa uzilganda ba’zilariga yetgan bo‘lishi mumkin, ularga ikkinchi marta boradi.</p>}
               {s === 'hozir' && <p>{h.qoldi ? `${h.qoldi} kishiga hozir yuborilsinmi? ` : ''}Keyin guvohnoma olganlarga ham {gacha} gacha o‘zi boradi.</p>}
               <div className="xg__amal">

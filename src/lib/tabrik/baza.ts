@@ -3,7 +3,7 @@ import 'server-only'
 import { db } from '@/lib/tgchat/yozish'
 import type { Bayramlar } from '@/payload-types'
 
-import { type Bayram, BAYRAMLAR, type Guruh, GURUHLAR, JOY, joyOl } from './bayramlar'
+import { type Bayram, BAYRAMLAR, GURUHLAR, isKimga, YOZUV, yozuvlarOl } from './bayramlar'
 
 /** Panelda qo‘shilgan bayram kaliti “b12”: yuborish hisobi shu nom bilan yuritiladi, nomi o‘zgarsa ham kalit o‘zgarmaydi */
 const kalitdan = (v: unknown) => (typeof v === 'string' && /^b\d{1,9}$/.test(v) ? Number(v.slice(1)) : null)
@@ -15,7 +15,7 @@ function ayla(d: Bayramlar): Bayram {
     const f = d[v]
     if (f && typeof f === 'object' && f.filename) fon[v] = f.filename
   }
-  return { v: `b${d.id}`, id: d.id, t: d.nomi, dan: d.dan, gacha: d.gacha, izoh: d.izoh, kursiv: JOY.kursiv!, fon, joy: Object.fromEntries(GURUHLAR.map(({ v }) => [v, joyOl(joy[v]) ?? JOY])) as Record<Guruh, typeof JOY> }
+  return { v: `b${d.id}`, id: d.id, t: d.nomi, dan: d.dan, gacha: d.gacha, kimga: isKimga(d.kimga) ? d.kimga : 'hamma', izoh: d.izoh, fon, joy: Object.fromEntries(GURUHLAR.map(({ v }) => [v, yozuvlarOl(joy[v]) ?? [YOZUV]])) as Bayram['joy'] }
 }
 
 /** Hamma bayramlar, eng yangisi birinchi */

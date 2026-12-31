@@ -7,7 +7,7 @@ import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { logError } from '@/lib/log-error'
 import { type Bayram, GURUHLAR, isGuruh, ochiqmi, tayyormi } from '@/lib/tabrik/bayramlar'
 import { bayramOl } from '@/lib/tabrik/baza'
-import { tabrikBoshla, tabrikHolati, tabrikQayta, tabrikSinovi, tabrikTarqat, tabrikToxtat } from '@/lib/tabrik/yubor'
+import { tabrikBoshla, sinovBelgisi, tabrikHolati, tabrikQayta, tabrikSinovi, tabrikTarqat, tabrikToxtat } from '@/lib/tabrik/yubor'
 import { botYoqilgan } from '@/lib/tgchat/api'
 
 import { getUser, telegramSessiya } from './auth'
@@ -30,6 +30,8 @@ export async function tabrikSina(bayram: unknown): Promise<R> {
   if (!user.tgId) return xato('Avval “Hisobim” bo‘limida Telegram hisobingizni bog‘lang.')
   try {
     const o = await tabrikSinovi(b, user.tgId)
+    await sinovBelgisi(b)
+    revalidatePath(YOL)
     return { ok: true, message: `Namunalar Telegramingizga yuborildi. Telegramdagi o‘lchami: ${o.eni} × ${o.boyi}.` }
   } catch (e) {
     logError('tabrik-sinov', e)

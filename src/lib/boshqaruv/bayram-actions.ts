@@ -6,7 +6,7 @@ import sharp from 'sharp'
 import { bugunSana, sanaTogri } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
-import { type Bayram, GURUHLAR, isGuruh, joyOl } from '@/lib/tabrik/bayramlar'
+import { type Bayram, GURUHLAR, isGuruh, isKimga, yozuvlarOl } from '@/lib/tabrik/bayramlar'
 import { bayramOl } from '@/lib/tabrik/baza'
 import { boshlangan, tabrikToxtat, tasdiqlangan } from '@/lib/tabrik/yubor'
 
@@ -27,7 +27,7 @@ async function admin() {
   if (await telegramSessiya()) return xato('Bayramni o‘zgartirish uchun panelga brauzerda parol bilan kiring.')
   return { user }
 }
-const TASDIQLANGAN = 'Yuborish tasdiqlangan yoki rejalashtirilgan. O‘zgartirish uchun avval “Yuborish” bo‘limida uni to‘xtating.'
+const TASDIQLANGAN = 'Yuborish tasdiqlangan yoki rejalashtirilgan. O‘zgartirish uchun avval “Kuzatuv va yuborish” bo‘limida uni to‘xtating.'
 
 /** Panelda qo‘shilgan bayram. Kod bilan qo‘shilgani bu yerdan o‘zgarmaydi */
 async function top(v: unknown): Promise<(Bayram & { id: number }) | R> {
@@ -38,13 +38,15 @@ async function top(v: unknown): Promise<(Bayram & { id: number }) | R> {
 }
 
 /** Nomi, kunlari va rasm ostidagi matn. `v` bo‘lmasa, yangi bayram yaratiladi */
-export async function bayramSaqla(v: string | null, x: { t: string; dan: string; gacha: string; izoh: string }): Promise<R> {
+export async function bayramSaqla(v: string | null, x: { t: string; dan: string; gacha: string; izoh: string; kimga: string }): Promise<R> {
   const a = await admin()
   if ('ok' in a) return a
   const { user } = a
   const nomi = str(x?.t, 80).replace(/\s+/g, ' ').trim()
   const izoh = str(x?.izoh, 900).trim()
   const [dan, gacha] = [str(x?.dan, 10), str(x?.gacha, 10)]
+  const kimga = x?.kimga
+  if (!isKimga(kimga)) return xato('Tabrik kimlarga borishini tanlang.')
   if (nomi.length < 3 || nomi.length > 60) return xato('Bayram nomini yozing, 3–60 belgi.')
   if (!sanaTogri(dan) || !sanaTogri(gacha)) return xato('Boshlanish va tugash kunini tanlang.')
   if (gacha < dan) return xato('Tugash kuni boshlanish kunidan oldin bo‘lmasin.')
@@ -53,7 +55,7 @@ export async function bayramSaqla(v: string | null, x: { t: string; dan: string;
   if (izoh.length < 3 || izoh.length > 800) return xato('Rasm ostidagi matnni yozing, 800 belgigacha.')
   try {
     const p = await getPayloadClient()
-    const data = { nomi, dan, gacha, izoh }
+    const data = { nomi, dan, gacha, izoh, kimga }
     if (!v) {
       const d = await p.create({ collection: 'bayramlar', data: { ...data, kim: user.name }, overrideAccess: true })
       return tayyor('Bayram qo‘shildi. Endi uchta rasmni yuklang.', `b${d.id}`)
@@ -107,15 +109,29 @@ export async function fonYukla(fd: FormData): Promise<R> {
   }
 }
 
+/** Bir guruhning yozuvlari rasmi yuklangan boshqa guruhlarga ham qo‘yiladi (yuborish boshlanganlariga tegilmaydi) */
+export async function joyHammaga(v: string, joy: unknown): Promise<R> {
+  const b = await top(v)
+  if ('ok' in b) return b
+  const j = yozuvlarOl(joy)
+  if (!j) return xato('Yozuvlardan biri noto‘g‘ri: matni bo‘sh yoki noma’lum maydon yozilgan.')
+  const yangi = { ...b.joy }
+  let n = 0
+  for (const g of GURUHLAR) if (b.fon?.[g.v] && !(await boshlangan(b, g.v)) && !(await tasdiqlangan(b, g.v))) (n++, (yangi[g.v] = j))
+  if (!n) return xato(TASDIQLANGAN)
+  await (await getPayloadClient()).update({ collection: 'bayramlar', id: b.id, data: { joy: yangi }, overrideAccess: true })
+  return tayyor(`Yozuvlar ${n} ta guruhga qo‘yildi. Har birining namunasini ko‘rib chiqing.`)
+}
+
 export async function joySaqla(v: string, guruh: string, joy: unknown): Promise<R> {
   const b = await top(v)
   if ('ok' in b) return b
-  const j = joyOl(joy)
-  if (!isGuruh(guruh) || !j) return xato('Ism joyi noto‘g‘ri belgilangan.')
+  const j = yozuvlarOl(joy)
+  if (!isGuruh(guruh) || !j) return xato('Yozuvlardan biri noto‘g‘ri: matni bo‘sh yoki noma’lum maydon yozilgan.')
   if (await boshlangan(b, guruh)) return xato(BOSHLANGAN)
   if (await tasdiqlangan(b, guruh)) return xato(TASDIQLANGAN)
   await (await getPayloadClient()).update({ collection: 'bayramlar', id: b.id, data: { joy: { ...b.joy, [guruh]: j } }, overrideAccess: true })
-  return tayyor('Ism joyi saqlandi.')
+  return tayyor('Saqlandi.')
 }
 
 /** Hech kimga yuborilmagan bayram o‘chiriladi; yuborilgani hisob uchun qoladi */

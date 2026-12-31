@@ -1659,6 +1659,7 @@ export interface Bayramlar {
   yetakchilar?: (number | null) | BayramFonlari;
   koordinatorlar?: (number | null) | BayramFonlari;
   azolar?: (number | null) | BayramFonlari;
+  kimga?: string | null;
   kim?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -3493,6 +3494,7 @@ export interface BayramlarSelect<T extends boolean = true> {
   yetakchilar?: T;
   koordinatorlar?: T;
   azolar?: T;
+  kimga?: T;
   kim?: T;
   updatedAt?: T;
   createdAt?: T;

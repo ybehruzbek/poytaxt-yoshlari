@@ -54,6 +54,7 @@ import * as migration_20261231_084440_suhbat_mavzusi from './20261231_084440_suh
 import * as migration_20261231_094441_anketalar from './20261231_094441_anketalar';
 import * as migration_20261231_131212_elon_fayli from './20261231_131212_elon_fayli';
 import * as migration_20261231_152221_bayramlar from './20261231_152221_bayramlar';
+import * as migration_20261231_160648_bayram_kimga from './20261231_160648_bayram_kimga';
 
 export const migrations = [
   {
@@ -334,6 +335,11 @@ export const migrations = [
   {
     up: migration_20261231_152221_bayramlar.up,
     down: migration_20261231_152221_bayramlar.down,
-    name: '20261231_152221_bayramlar'
+    name: '20261231_152221_bayramlar',
+  },
+  {
+    up: migration_20261231_160648_bayram_kimga.up,
+    down: migration_20261231_160648_bayram_kimga.down,
+    name: '20261231_160648_bayram_kimga'
   },
 ];

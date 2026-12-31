@@ -27,6 +27,7 @@ export const Bayramlar: CollectionConfig = {
     { name: 'yetakchilar', type: 'relationship', relationTo: 'bayram-fonlari' },
     { name: 'koordinatorlar', type: 'relationship', relationTo: 'bayram-fonlari' },
     { name: 'azolar', type: 'relationship', relationTo: 'bayram-fonlari' },
+    { name: 'kimga', type: 'text' }, // hamma | ayol | erkak: 8-mart tabrigi faqat ayollarga boradi
     { name: 'kim', type: 'text' }, // yaratgan administrator
   ],
 }
