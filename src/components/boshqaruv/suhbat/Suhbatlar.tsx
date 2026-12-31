@@ -21,7 +21,8 @@ const TURLAR: { v: Saralash; t: string }[] = [
   { v: 'yopilgan', t: 'Yopilgan' },
 ]
 const javobBeriladi = (x: SuhbatToliq['murojaatlar'][number]) => x.holat !== 'yopildi' && x.ijro !== 'yetakchida' && x.ijro !== 'natija'
-const harf = (s: string) => (s.replace(/^[^\p{L}\d]+/u, '')[0] ?? '?').toLocaleUpperCase('uz')
+// harf butun olinadi: bezakli belgilar (𝓷) ikki bo‘lakdan iborat, yarmi olinsa sahifa brauzerda boshqacha chiqadi
+const harf = (s: string) => ([...s.replace(/^[^\p{L}\d]+/u, '')][0] ?? '?').toLocaleUpperCase('uz')
 
 type P = { son: Sonlar; tur: Saralash; boshlangich: SuhbatQator[]; jami: number; tanlangan: number | null; /** havola aynan shu murojaatga olib kelgan */ murojaat: number | null; tayyor: TayyorJavob[]; ulangan: boolean; isAdmin: boolean }
 
