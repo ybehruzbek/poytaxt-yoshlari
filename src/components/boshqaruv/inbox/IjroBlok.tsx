@@ -14,7 +14,8 @@ type Oyna = '' | 'javob' | 'javobsiz' | 'yonaltir' | 'izoh' | 'ol' | 'qayta' | '
 const vaqt = (s: string) => new Date(s).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 /** Murojaatni OTT yetakchisiga yo‘naltirish, ijro tarixi va natija bo‘yicha qaror */
-export function IjroBlok({ id, i, say, yopildi }: { id: number; i: IjroBlokM; say: (t: string, bad?: boolean) => void; yopildi: (xabar: string) => void }) {
+/** `suhbatda` — yon ustunda: javob suhbatning o‘zida yoziladi, qadamlar esa lentada ko‘rinadi */
+export function IjroBlok({ id, i, say, yopildi, suhbatda }: { suhbatda?: boolean; id: number; i: IjroBlokM; say: (t: string, bad?: boolean) => void; yopildi: (xabar: string) => void }) {
   const router = useRouter()
   const [oyna, setOyna] = useState<Oyna>('')
   const [place, setPlace] = useState(i.taklif)
@@ -62,13 +63,14 @@ export function IjroBlok({ id, i, say, yopildi }: { id: number; i: IjroBlokM; sa
           {i.natija && i.holat !== 'yetakchida' && `. ${i.natija}`}
         </p>
       ) : (
-        !i.yopiq && <p>Javobni shu yerda yozing. Masala oliy ta’lim tashkilotiga tegishli bo‘lsa, murojaatni yoshlar yetakchisiga yo‘naltiring.</p>
+        !i.yopiq && !suhbatda && <p>Javobni shu yerda yozing. Masala oliy ta’lim tashkilotiga tegishli bo‘lsa, murojaatni yoshlar yetakchisiga yo‘naltiring.</p>
       )}
 
       {!oyna && (
         <div className="ij__t">
-          {(!i.holat || i.holat === 'qabul') && !i.yopiq && <button type="button" className="btn btn-primary btn-sm" onClick={() => och('javob')}>Javob berish</button>}
+          {!suhbatda && (!i.holat || i.holat === 'qabul') && !i.yopiq && <button type="button" className="btn btn-primary btn-sm" onClick={() => och('javob')}>Javob berish</button>}
           {(!i.holat || i.holat === 'qabul') && !i.yopiq && <button type="button" className="btn btn-ghost btn-sm" onClick={() => och('yonaltir')}>Yetakchiga yo‘naltirish</button>}
+          {suhbatda && (!i.holat || i.holat === 'qabul') && !i.yopiq && <button type="button" className="btn btn-ghost btn-sm" onClick={() => och('javobsiz')}>Javobsiz yopish</button>}
           {i.holat === 'natija' && <button type="button" className="btn btn-primary btn-sm" onClick={() => och('qabul', oxirgi ? oxirgi.matn.split('\n').slice(1).join('\n') : '')}>Natijani qabul qilish</button>}
           {i.holat === 'natija' && <button type="button" className="btn btn-ghost btn-sm" onClick={() => och('qayta')}>Qayta ishlashga qaytarish</button>}
           {(i.holat === 'yetakchida' || i.holat === 'natija') && <button type="button" className="btn btn-ghost btn-sm" onClick={() => och('izoh')}>Yetakchiga izoh</button>}
@@ -124,7 +126,7 @@ export function IjroBlok({ id, i, say, yopildi }: { id: number; i: IjroBlokM; sa
         </div>
       )}
 
-      {i.qadamlar.length > 0 && (
+      {!suhbatda && i.qadamlar.length > 0 && (
         <ol className="ij__q">
           {i.qadamlar.map((x) => (
             <li key={x.id} data-tomon={x.tomon}>

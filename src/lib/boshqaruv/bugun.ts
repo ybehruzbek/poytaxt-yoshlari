@@ -6,6 +6,7 @@ import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { drizzle } from '@/lib/tgchat/yozish'
 
 import type { Role } from './menu'
+import { navbatSoni } from './suhbat'
 import { kunOldin } from './vaqt'
 
 export type Ish = { kalit: string; n: number; t: string; izoh: string; href: string; shoshilinch: boolean }
@@ -22,12 +23,11 @@ export async function bugungiIshlar(role: Role): Promise<Ish[]> {
   const kiruvchi = role === 'admin' || role === 'operator'
   const kontent = role === 'admin' || role === 'muharrir'
   const bugun = bugunSana()
+  const navbat = kiruvchi ? await navbatSoni() : null
   const r = (
     await db.execute(sql`SELECT
       (SELECT count(*) FROM "appeals" WHERE "ijro"::text = 'yetakchida' AND "ijro_muddat" < ${bugun})::int AS kech, (SELECT min("ijro_muddat") FROM "appeals" WHERE "ijro"::text = 'yetakchida' AND "ijro_muddat" < ${bugun}) AS kech_v,
       (SELECT count(*) FROM "appeals" WHERE "ijro"::text = 'natija')::int AS natija, (SELECT min("ijro_at") FROM "appeals" WHERE "ijro"::text = 'natija') AS natija_v,
-      (SELECT count(*) FROM "appeals" WHERE "status"::text IN ('yangi', 'jarayonda') AND "ijro" IS NULL)::int AS mur, (SELECT min("created_at") FROM "appeals" WHERE "status"::text IN ('yangi', 'jarayonda') AND "ijro" IS NULL) AS mur_v,
-      (SELECT count(*) FROM "tg_chats" WHERE "kut_at" IS NOT NULL AND "closed" IS NOT TRUE)::int AS suh, (SELECT min("kut_at") FROM "tg_chats" WHERE "kut_at" IS NOT NULL AND "closed" IS NOT TRUE) AS suh_v,
       (SELECT count(*) FROM "officers" WHERE "status"::text = 'yangi' AND "post"::text = 'yetakchi')::int AS yet, (SELECT min("created_at") FROM "officers" WHERE "status"::text = 'yangi' AND "post"::text = 'yetakchi') AS yet_v,
       (SELECT count(*) FROM "officers" WHERE "status"::text = 'yangi' AND "post"::text <> 'yetakchi')::int AS koo, (SELECT min("created_at") FROM "officers" WHERE "status"::text = 'yangi' AND "post"::text <> 'yetakchi') AS koo_v,
       (SELECT count(*) FROM "officers" WHERE "status"::text = 'yangi' AND "leader_review"::text = 'ha')::int AS koo_ha,
@@ -45,8 +45,7 @@ export async function bugungiIshlar(role: Role): Promise<Ish[]> {
   const admin = role === 'admin'
   return [
     q('kech', 'Yetakchida muddati o‘tgan murojaatlar', '/boshqaruv/ijro?bolim=kech', kiruvchi, 'yetakchiga eslating yoki o‘zingiz javob bering', true),
-    q('mur', 'Javob kutayotgan murojaatlar', `${K}/murojaatlar`, kiruvchi),
-    q('suh', 'Botda javob kutayotgan suhbatlar', '/boshqaruv/suhbatlar', kiruvchi),
+    { kalit: 'mur', n: navbat?.n ?? 0, t: 'Javob kutayotgan murojaat va savollar', izoh: beri(navbat?.eski), href: '/boshqaruv/suhbatlar', shoshilinch: false },
     q('natija', 'Yetakchi natijasi bo‘yicha qaror', '/boshqaruv/ijro?bolim=natija', kiruvchi),
     q('yet', 'Yetakchi arizalari', `${K}/yetakchilar?faoliyat=yetakchi`, admin),
     q('koo', 'Koordinator arizalari', `${K}/yetakchilar?faoliyat=koordinator${Number(r.koo_ha) > 0 ? '&korik=ha' : ''}`, admin, [Number(r.koo_ha) > 0 ? `${r.koo_ha} tasini yetakchi tasdiqlagan` : '', beri(r.koo_v)].filter(Boolean).join(', ')),

@@ -5,8 +5,9 @@ import { bugunSana } from '@/lib/guvohnoma/muddat'
 
 import { kutSharti } from './inbox'
 import type { CountKey, Role } from './menu'
+import { navbatSoni } from './suhbat'
 
-const INBOX: Exclude<CountKey, 'ijro' | 'tg-chats' | 'leader-requests' | 'org-materials' | 'org-appeals'>[] = ['appeals', 'memberships', 'officers', 'level-requests', 'volunteers', 'achievements', 'text-errors']
+const INBOX: Exclude<CountKey, 'ijro' | 'appeals' | 'leader-requests' | 'org-materials' | 'org-appeals'>[] = ['memberships', 'officers', 'level-requests', 'volunteers', 'achievements', 'text-errors']
 
 /** Javob kutayotgan xabarlar soni (yon menyu va bosh sahifa bir xil sonni ko‘rsatadi) — faqat ularni körişga ruxsati bor rollar uçun */
 export async function getCounts(role: Role): Promise<Partial<Record<CountKey, number>>> {
@@ -27,7 +28,8 @@ export async function getCounts(role: Role): Promise<Partial<Record<CountKey, nu
   )
   // Kengash qarorini kutayotgan natijalar va yetakchida muddati o‘tganlar
   const ijro = await payload.count({ collection: 'appeals', where: { or: [{ ijro: { equals: 'natija' } }, { and: [{ ijro: { equals: 'yetakchida' } }, { ijroMuddat: { less_than: bugunSana() } }] }] }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
-  const suhbat = await payload.count({ collection: 'tg-chats', where: { and: [{ kutAt: { exists: true } }, { closed: { not_equals: true } }] }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
+  // murojaat va suhbatlar bitta navbatda
+  const navbat = await navbatSoni().then((r) => r.n).catch(() => 0)
   const sorov = role === 'admin' ? await payload.count({ collection: 'leader-requests', where: { status: { equals: 'kutmoqda' } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0) : 0
-  return { ...Object.fromEntries(INBOX.map((k, i) => [k, res[i]])), ijro, 'tg-chats': suhbat, 'leader-requests': sorov, 'org-materials': material, 'org-appeals': etiroz }
+  return { ...Object.fromEntries(INBOX.map((k, i) => [k, res[i]])), appeals: navbat, ijro, 'leader-requests': sorov, 'org-materials': material, 'org-appeals': etiroz }
 }

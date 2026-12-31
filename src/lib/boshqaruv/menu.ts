@@ -8,7 +8,7 @@ import type { IconName } from '@/components/boshqaruv/Icon'
 export const COLLAPSE_COOKIE = 'bq-collapsed'
 
 export type Role = 'admin' | 'muharrir' | 'operator'
-export type CountKey = 'ijro' | 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'achievements' | 'text-errors' | 'tg-chats' | 'leader-requests' | 'org-materials' | 'org-appeals'
+export type CountKey = 'ijro' | 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'achievements' | 'text-errors' | 'leader-requests' | 'org-materials' | 'org-appeals'
 
 export type MenuLink = { t: string; href: string; eski?: boolean; count?: CountKey; roles?: Role[] }
 export type MenuItem = MenuLink & { icon: IconName; sub?: never }
@@ -36,9 +36,8 @@ export const MENU: MenuGroup[] = [
           { t: 'Yutuqlar', href: '/boshqaruv/kiruvchi/yutuqlar', count: 'achievements' },
         ],
       },
-      { t: 'Murojaatlar', href: '/boshqaruv/kiruvchi/murojaatlar', icon: 'send', count: 'appeals' },
+      { t: 'Murojaatlar', href: '/boshqaruv/suhbatlar', icon: 'chat', count: 'appeals' },
       { t: 'Yetakchilar ijrosi', href: '/boshqaruv/ijro', icon: 'check', count: 'ijro' },
-      { t: 'Telegram suhbatlari', href: '/boshqaruv/suhbatlar', icon: 'chat', count: 'tg-chats' },
     ],
   },
   {

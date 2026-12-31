@@ -1,56 +1,49 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
-import type { Saralash, SuhbatQator, SuhbatToliq, SuhbatXabar } from '@/lib/boshqaruv/suhbat'
-import { javobShartEmas, javobYubor, suhbatYopish, type TayyorJavob, tayyorOchir, tayyorQosh, yetakchigaYubor } from '@/lib/boshqaruv/suhbat-actions'
-import { bugunSarlavha, qisqaVaqt, soatDaqiqa } from '@/lib/boshqaruv/vaqt'
+import type { Saralash, Sonlar, SuhbatQator, SuhbatToliq } from '@/lib/boshqaruv/suhbat'
+import { javobShartEmas, javobYubor, mavzuQoy, suhbatYopish, type TayyorJavob, tayyorOchir, tayyorQosh, yetakchigaYubor, yonMalumot, type YonMalumot } from '@/lib/boshqaruv/suhbat-actions'
+import { APPEAL_TYPE } from '@/lib/boshqaruv/inbox-config'
+import { qisqaVaqt } from '@/lib/boshqaruv/vaqt'
+import { type Mavzu, MAVZULAR, mavzuBelgisi } from '@/lib/mavzu'
 
 import { xabarMuddati, xato, YANGILANDI } from '../amal'
 import { Icon } from '../Icon'
 import './suhbat.css'
+import { Lenta } from './Lenta'
 import { yanaSuhbat } from './yana'
+import { Yon } from './Yon'
 
 const TURLAR: { v: Saralash; t: string }[] = [
-  { v: 'yangi', t: 'O‘qilmagan' },
   { v: 'kut', t: 'Javobsiz' },
   { v: 'ochiq', t: 'Hammasi' },
   { v: 'yopilgan', t: 'Yopilgan' },
 ]
+const javobBeriladi = (x: SuhbatToliq['murojaatlar'][number]) => x.holat !== 'yopildi' && x.ijro !== 'yetakchida' && x.ijro !== 'natija'
 const harf = (s: string) => (s.replace(/^[^\p{L}\d]+/u, '')[0] ?? '?').toLocaleUpperCase('uz')
 
-function Fayl({ x }: { x: SuhbatXabar }) {
-  if (!x.fayl) return null
-  const src = `/api/suhbat/fayl/${x.id}`
-  if (x.fayl.tur === 'rasm')
-    return (
-      <a href={src} target="_blank" rel="noopener noreferrer">
-        {/* eslint-disable-next-line @next/next/no-img-element -- maxfiy fayl, faqat xodim sessiyasi bilan ochiladi */}
-        <img src={src} alt={x.fayl.nom} loading="lazy" />
-      </a>
-    )
-  if (x.fayl.tur === 'ovoz') return <audio controls preload="none" src={src} />
-  if (x.fayl.tur === 'video') return <video controls preload="none" src={src} />
-  return (
-    <a className="sx__fayl" href={src}>
-      <Icon name="file" size={20} />
-      <span>{x.fayl.nom}</span>
-    </a>
-  )
-}
+type P = { son: Sonlar; tur: Saralash; boshlangich: SuhbatQator[]; jami: number; tanlangan: number | null; /** havola aynan shu murojaatga olib kelgan */ murojaat: number | null; tayyor: TayyorJavob[]; ulangan: boolean; isAdmin: boolean }
 
-export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayyorBosh, ulangan, tur: turBosh, son: sonBosh }: { son: { yangi: number; kut: number }; tur: Saralash; boshlangich: SuhbatQator[]; jami: number; tanlangan: number | null; tayyor: TayyorJavob[]; ulangan: boolean }) {
+/** Murojaat va Telegram suhbatlari bitta oynada: chapda navbat, o‘rtada yozishma, yonda odam va murojaat bo‘yicha amallar */
+export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, tayyor: tayyorBosh, ulangan, tur: turBosh, son: sonBosh, isAdmin }: P) {
   const [royxat, setRoyxat] = useState(boshlangich)
   // oxirgi 60 tadan keyingilari “Yana ko‘rsatish” bilan qo‘shiladi
   const [eski, setEski] = useState<SuhbatQator[]>([])
   const [sahifa, setSahifa] = useState(1)
   const [jami, setJami] = useState(jamiBosh)
   const [tur, setTur] = useState<Saralash>(turBosh)
+  const [mavzu, setMavzu] = useState<Mavzu | null>(null)
   const [q, setQ] = useState('')
   const [son, setSon] = useState(sonBosh)
   const [id, setId] = useState(tanlangan)
   const [s, setS] = useState<SuhbatToliq | null>(null)
+  // yon ustunda ochiq murojaat; `nishon` — yozilayotgan javob qaysi murojaatga (null — oddiy xabar)
+  const [mur, setMur] = useState<number | null>(murojaat)
+  const [nishon, setNishon] = useState<number | null>(null)
+  const [yop, setYop] = useState(true)
+  const [yon, setYon] = useState<YonMalumot | null>(null)
+  const [yonOchiq, setYonOchiq] = useState(false)
   const [aloqa, setAloqa] = useState(true)
   const [qoralama, setQoralama] = useState<Record<number, string>>({})
   const [fayl, setFayl] = useState<File | null>(null)
@@ -75,11 +68,11 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
     const kim = joriy.current
     try {
       const [r, c] = await Promise.all([
-        fetch(`/api/suhbat?${new URLSearchParams({ tur, q })}`),
+        fetch(`/api/suhbat?${new URLSearchParams({ tur, q, mavzu: mavzu ?? '' })}`),
         kim ? fetch(`/api/suhbat/${kim}${document.visibilityState === 'visible' ? '?oqildi' : ''}`) : null,
       ])
       if (!r.ok) throw new Error()
-      const j = (await r.json()) as { royxat: SuhbatQator[]; son: { yangi: number; kut: number } }
+      const j = (await r.json()) as { royxat: SuhbatQator[]; son: Sonlar }
       const l = j.royxat.map((x) => (x.id === kim && document.visibilityState === 'visible' ? { ...x, yangi: 0 } : x))
       setSon(j.son)
       // ochib turilgan suhbat o‘qilgan bo‘lsa ham, boshqasiga o‘tilguncha ro‘yxatdagi joyida qoladi
@@ -93,7 +86,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
     } catch {
       setAloqa(false)
     }
-  }, [tur, q])
+  }, [tur, q, mavzu])
 
   // varaq yoki qidiruv o‘zgarganda ro‘yxat boshidan boshlanadi va jami son qayta olinadi
   const birinchi = useRef(true)
@@ -104,16 +97,17 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
     }
     let bekor = false
     const k = window.setTimeout(async () => {
-      const r = await yanaSuhbat(tur, q, 1).catch(() => null)
+      const r = await yanaSuhbat(tur, mavzu ?? '', q, 1).catch(() => null)
       if (r && !bekor) setJami(r.jami)
     }, q ? 300 : 0)
     return () => {
       bekor = true
       window.clearTimeout(k)
     }
-  }, [tur, q])
-  const saralash = (t: Saralash, matn: string) => {
+  }, [tur, q, mavzu])
+  const saralash = (t: Saralash, matn: string, m: Mavzu | null = null) => {
     setTur(t)
+    setMavzu(m)
     setQ(matn)
     setEski([])
     setSahifa(1)
@@ -121,7 +115,7 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
   const qatorlar = eski.length ? [...royxat, ...eski.filter((x) => !royxat.some((y) => y.id === x.id))] : royxat
   const yana = () =>
     start(async () => {
-      const r = await yanaSuhbat(tur, q, sahifa + 1).catch(xato)
+      const r = await yanaSuhbat(tur, mavzu ?? '', q, sahifa + 1).catch(xato)
       if ('ok' in r) return say(r.message, true)
       setEski(r.qatorlar)
       setJami(r.jami)
@@ -141,27 +135,73 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
     }
   }, [yangila, q, id])
 
-  // yangi xabarda pastga tushiladi — faqat xodim suhbat oxirida turgan bo‘lsa
-  const oxirgiId = s?.xabarlar.at(-1)?.id
   const suhbatId = s?.suhbat.id
+  // murojaatlari yuklangach yoki holati o‘zgargach: qaysi biri ochiq va javob qaysi biriga ketishi aniqlanadi
+  const holati = s ? `${s.suhbat.id}|${s.murojaatlar.map((x) => `${x.id}${x.holat}${x.ijro ?? ''}`).join()}` : ''
+  const [korilganHolat, setKorilganHolat] = useState('')
+  if (s && holati !== korilganHolat) {
+    setKorilganHolat(holati)
+    const boshqaSuhbat = korilganHolat.split('|')[0] !== String(s.suhbat.id)
+    const m = s.murojaatlar.find((x) => x.id === mur) ?? s.murojaatlar.find((x) => x.id === s.suhbat.murojaat) ?? s.murojaatlar[0] ?? null
+    setMur(m?.id ?? null)
+    const ochiq = (n: number | null) => s.murojaatlar.some((x) => x.id === n && javobBeriladi(x))
+    if (boshqaSuhbat || (nishon && !ochiq(nishon))) setNishon(ochiq(m?.id ?? null) ? m!.id : s.suhbat.bloklangan ? (s.murojaatlar.find(javobBeriladi)?.id ?? null) : null)
+    if (boshqaSuhbat) setYop(true)
+  }
+  const yonNavbat = useRef(0)
+  const yonYangila = useCallback(async (n: number, m: number | null) => {
+    // tez almashtirilganda kech kelgan eski javob yangisini bosib ketmaydi
+    const navbat = ++yonNavbat.current
+    const r = await yonMalumot(n, m).catch(() => null)
+    if (r && joriy.current === n && navbat === yonNavbat.current) setYon(r)
+  }, [])
+  useEffect(() => {
+    if (suhbatId && holati) void yonYangila(suhbatId, mur)
+  }, [suhbatId, mur, holati, yonYangila])
+
+  // yangi xabarda pastga tushiladi — faqat xodim suhbat oxirida turgan bo‘lsa
+  const oxirgi = s?.lenta.at(-1)
+  const oxirgiId = oxirgi && `${oxirgi.k}${oxirgi.id}`
   const korilgan = useRef<number | undefined>(undefined)
   useEffect(() => {
     const o = oyna.current
     if (!o) return
     const yangiSuhbat = korilgan.current !== suhbatId
-    if (yangiSuhbat || o.scrollHeight - o.scrollTop - o.clientHeight < 260) oxiri.current?.scrollIntoView({ block: 'end' })
+    const karta = yangiSuhbat && murojaat && document.getElementById(`murojaat-${murojaat}`)
+    if (karta) karta.scrollIntoView({ block: 'start' })
+    else if (yangiSuhbat || o.scrollHeight - o.scrollTop - o.clientHeight < 260) oxiri.current?.scrollIntoView({ block: 'end' })
     korilgan.current = suhbatId
-  }, [oxirgiId, suhbatId])
+  }, [oxirgiId, suhbatId, murojaat])
 
   const och = (n: number | null) => {
     joriy.current = n
     korilgan.current = undefined // ochilganda oxirgi xabarga tushiladi
     setId(n)
     setS(null)
+    setMur(null)
+    setNishon(null)
+    setYon(null)
+    setYonOchiq(false)
+    setKorilganHolat('')
     setFayl(null)
     setTayyorOchiq(false)
     window.history.replaceState(null, '', n ? `/boshqaruv/suhbatlar?id=${n}` : '/boshqaruv/suhbatlar')
   }
+
+  const murTanla = (n: number) => {
+    setMur(n)
+    if (s?.murojaatlar.some((x) => x.id === n && javobBeriladi(x))) setNishon(n)
+    setYonOchiq(false)
+    document.getElementById(`murojaat-${n}`)?.scrollIntoView({ block: 'center' })
+  }
+  const mavzula = (m: Mavzu) =>
+    s &&
+    start(async () => {
+      const ochiq = s.murojaatlar.find((x) => x.id === mur && x.holat !== 'yopildi')
+      const r = await mavzuQoy(s.suhbat.id, m, ochiq?.id ?? null).catch(xato)
+      say(r.message, !r.ok)
+      await yangila()
+    })
 
   const yubor = () => {
     if (!id || pending || (!matn.trim() && !fayl)) return
@@ -169,6 +209,8 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
     const fd = new FormData()
     fd.set('id', String(kimga))
     fd.set('matn', matn)
+    if (nishon) fd.set('murojaat', String(nishon))
+    if (nishon && yop) fd.set('yop', '1')
     if (fayl) fd.set('fayl', fayl)
     start(async () => {
       const r = await javobYubor(fd).catch((e) => (xato(e).message === YANGILANDI ? xato(e) : { ok: false, message: 'Aloqa uzildi. Xabar yuborilgan-yuborilmaganini suhbatdan tekshiring.' }))
@@ -176,34 +218,47 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
         setQoralama((o) => ({ ...o, [kimga]: '' }))
         setFayl(null)
         if (faylEl.current) faylEl.current.value = ''
-      } else say(r.message, true)
+      }
+      if (!r.ok || nishon) say(r.message, !r.ok)
       await yangila()
       oxiri.current?.scrollIntoView({ block: 'end' })
       matnEl.current?.focus()
     })
   }
 
+  const ochiqlari = s?.murojaatlar.filter(javobBeriladi) ?? []
+
   return (
-    <div className={id ? 'content sx has-item' : 'content sx'}>
+    <div className={['content sx', id && 'has-item', yonOchiq && 'yon-ochiq'].filter(Boolean).join(' ')}>
       <section className="card sx__list" aria-label="Suhbatlar">
         <nav className="seg" aria-label="Saralash">
           {TURLAR.map((t) => (
             <button key={t.v} type="button" className={tur === t.v && !q ? 'is-act' : undefined} onClick={() => saralash(t.v, '')}>
               {t.t}
-              {(t.v === 'yangi' || t.v === 'kut') && son[t.v] > 0 && <em className={t.v === 'yangi' ? 'is-yangi' : undefined}>{son[t.v]}</em>}
+              {t.v === 'kut' && son.kut > 0 && <em className="is-yangi">{son.kut}</em>}
             </button>
           ))}
         </nav>
         <label className="field-search">
           <Icon name="search" size={18} />
-          <input type="search" value={q} onChange={(e) => saralash(tur, e.target.value)} placeholder="Ism, username, raqam yoki matn bo‘yicha qidirish" aria-label="Qidirish" />
+          <input type="search" value={q} onChange={(e) => saralash(tur, e.target.value, mavzu)} placeholder="Ism, username, raqam yoki matn bo‘yicha qidirish" aria-label="Qidirish" />
         </label>
+        <div className="sx__filtr" role="group" aria-label="Mavzu bo‘yicha">
+          <button type="button" aria-pressed={!mavzu} onClick={() => saralash(tur, q)}>
+            Barchasi
+          </button>
+          {MAVZULAR.filter((m) => son.mavzular[m.v] || mavzu === m.v).map((m) => (
+            <button key={m.v} type="button" aria-pressed={mavzu === m.v} onClick={() => saralash(tur, q, mavzu === m.v ? null : m.v)}>
+              {m.t} <small>{son.mavzular[m.v] ?? 0}</small>
+            </button>
+          ))}
+        </div>
         {!ulangan && <p className="sx__ogoh">Bot hali ulanmagan. Sozlamalarga TG_CHAT_BOT_TOKEN qo‘shilgach, suhbatlar shu yerda ko‘rinadi.</p>}
         {!aloqa && <p className="sx__ogoh">Server bilan aloqa yo‘q. Qayta urinilmoqda.</p>}
         {qatorlar.length === 0 ? (
           <div className="empty-state">
             <Icon name="chat" size={32} />
-            <b>{q ? 'Qidiruv bo‘yicha suhbat topilmadi' : tur === 'yangi' ? 'O‘qilmagan xabar yo‘q' : tur === 'kut' ? 'Javob kutayotgan suhbat yo‘q' : 'Suhbat yo‘q'}</b>
+            <b>{q ? 'Qidiruv bo‘yicha suhbat topilmadi' : tur === 'kut' ? 'Javob kutayotgan murojaat yoki savol yo‘q' : 'Suhbat yo‘q'}</b>
           </div>
         ) : (
           <ul className="sx__rows">
@@ -221,18 +276,21 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
                         {r.kimdan === 'kengash' && 'Kengash: '}
                         {r.oxirgi}
                       </span>
-                      {r.yangi > 0 ? (
-                        <em aria-label={`${r.yangi} ta o‘qilmagan xabar`}>{r.yangi}</em>
-                      ) : r.kutmoqda ? (
-                        <i className="sx__h is-kut">Javobsiz</i>
-                      ) : (
-                        r.kimdan === 'kengash' && (
-                          <i className="sx__h">
-                            <Icon name="check" size={13} />
-                            Javob berilgan
-                          </i>
-                        )
-                      )}
+                      {r.yangi > 0 && <em aria-label={`${r.yangi} ta o‘qilmagan xabar`}>{r.yangi}</em>}
+                    </span>
+                    <span>
+                      <i className={`pill no-dot t-${mavzuBelgisi(r.mavzu).tone}`}>
+                        {mavzuBelgisi(r.mavzu).t}
+                        {r.murojaat && `, № ${r.murojaat}`}
+                      </i>
+                      {r.kutmoqda
+                        ? tur !== 'kut' && <i className="sx__h is-kut">Javobsiz</i>
+                        : r.kimdan === 'kengash' && (
+                            <i className="sx__h">
+                              <Icon name="check" size={13} />
+                              Javob berilgan
+                            </i>
+                          )}
                     </span>
                   </span>
                 </button>
@@ -272,18 +330,13 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
               <div>
                 <h2>{s.suhbat.kim}</h2>
                 <p>
-                  {s.suhbat.username && (
-                    <a href={`https://t.me/${s.suhbat.username}`} target="_blank" rel="noopener noreferrer">
-                      @{s.suhbat.username}
-                    </a>
-                  )}
-                  <Link href={`/boshqaruv/shaxs/${s.suhbat.id}`} prefetch={false}>
-                    Shaxs kartasi
-                  </Link>
-                  {s.suhbat.telefon && <a href={`tel:${s.suhbat.telefon.replace(/[^\d+]/g, '')}`}>{s.suhbat.telefon}</a>}
+                  {s.suhbat.id < 0 ? 'Telegrami yo‘q, saytdagi shakl orqali yozgan' : s.suhbat.bloklangan ? 'Botni to‘xtatgan' : (yon?.odam?.joy || 'Telegram orqali')}
                 </p>
               </div>
-              <button
+              <button type="button" className="btn btn-ghost btn-sm sx__yon-t" aria-expanded={yonOchiq} onClick={() => setYonOchiq((o) => !o)}>
+                {yonOchiq ? 'Yozishma' : 'Ma’lumoti'}
+              </button>
+              {s.suhbat.id > 0 && <button
                 type="button"
                 className="btn btn-ghost btn-sm"
                 disabled={pending}
@@ -297,9 +350,9 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
                 }
               >
                 {s.suhbat.yopilgan ? 'Qayta ochish' : 'Suhbatni yopish'}
-              </button>
+              </button>}
             </header>
-            {s.suhbat.kutmoqda && (
+            {s.suhbat.savol && s.suhbat.kutmoqda && (
               <p className="sx__kut">
                 <span>Javob kutmoqda: {qisqaVaqt(s.suhbat.kutmoqda)} dan beri</span>
                 <span className="sx__kut-t">
@@ -334,39 +387,33 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
                 </span>
               </p>
             )}
-            {s.boglangan.length > 0 && (
-              <nav className="sx__arizalar" aria-label={`Arizalari: ${s.boglangan.length} ta`}>
-                {s.boglangan.map((b) => (
-                  <Link key={b.href} href={b.href}>
-                    {b.t}
-                  </Link>
-                ))}
-              </nav>
-            )}
-
             <div className="sx__oyna" ref={oyna} role="log" aria-label="Xabarlar" tabIndex={0}>
-              {s.xabarlar.map((x, i) => {
-                const k = bugunSarlavha(new Date(x.vaqt))
-                const yangiKun = i === 0 || bugunSarlavha(new Date(s.xabarlar[i - 1].vaqt)) !== k
-                return (
-                  <div key={x.id} className={`sx__x is-${x.dir}`}>
-                    {yangiKun && <p className="sx__kun">{k}</p>}
-                    <div className="sx__puf">
-                      {x.dir === 'out' && <b>{x.by ? 'Kengash' : 'Bot, avtomatik'}</b>}
-                      <Fayl x={x} />
-                      {x.text && <p>{x.text}</p>}
-                      <time dateTime={x.vaqt}>{soatDaqiqa(x.vaqt)}</time>
-                    </div>
-                  </div>
-                )
-              })}
+              <Lenta s={s} tanlangan={mur} />
               <div ref={oxiri} />
             </div>
 
-            {s.suhbat.bloklangan ? (
+            {s.suhbat.bloklangan && !ochiqlari.length ? (
               <p className="sx__ogoh">Foydalanuvchi botni bloklagan, unga xabar yuborib bo‘lmaydi.</p>
+            ) : s.suhbat.id < 0 && !ochiqlari.length ? (
+              <p className="sx__ogoh">{s.murojaatlar[0]?.holat === 'yopildi' ? 'Murojaat yopilgan.' : 'Murojaat yetakchi ijrosida.'}</p>
             ) : (
               <div className="sx__yoz">
+                {ochiqlari.length > 0 && (
+                  <div className="sx__nishon" role="radiogroup" aria-label="Javob nimaga yoziladi">
+                    <span>Javob:</span>
+                    {ochiqlari.map((x) => (
+                      <button key={x.id} type="button" role="radio" aria-checked={nishon === x.id} onClick={() => (setNishon(x.id), setMur(x.id))}>
+                        № {x.id} {APPEAL_TYPE[x.tur].t.toLocaleLowerCase('uz')}ga
+                      </button>
+                    ))}
+                    {s.suhbat.id > 0 && !s.suhbat.bloklangan && (
+                      <button type="button" role="radio" aria-checked={!nishon} onClick={() => setNishon(null)}>
+                        Oddiy xabar
+                      </button>
+                    )}
+                  </div>
+                )}
+                {(s.suhbat.id < 0 || s.suhbat.bloklangan) && <p className="sx__izoh">Javob Telegram orqali bormaydi: u saqlanadi, odamga telefon yoki elektron pochta orqali o‘zingiz yetkazasiz.</p>}
                 {tayyorOchiq && (
                   <div className="sx__tayyor">
                     {tayyor.length === 0 && <p>Tayyor javob yo‘q. Matnni yozib, “Matnni saqlash” tugmasini bosing.</p>}
@@ -437,9 +484,9 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
                   ref={matnEl}
                   className="inp"
                   rows={3}
-                  maxLength={4000}
+                  maxLength={nishon ? 3000 : 4000}
                   value={matn}
-                  placeholder="Javob yozing"
+                  placeholder={nishon ? `№ ${nishon} murojaatga javob yozing` : 'Javob yozing'}
                   aria-label="Javob matni"
                   onChange={(e) => setMatn(e.target.value)}
                   onKeyDown={(e) => {
@@ -450,18 +497,26 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
                   }}
                 />
                 <div className="sx__amal">
-                  <label className="btn btn-ghost btn-sm">
+                  {s.suhbat.id > 0 && <label className="btn btn-ghost btn-sm">
                     <Icon name="clip" size={16} />
-                    Fayl
+                    <span className="sx__t">Fayl</span>
                     <input ref={faylEl} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx" onChange={(e) => setFayl(e.target.files?.[0] ?? null)} />
-                  </label>
+                  </label>}
                   <button type="button" className="btn btn-ghost btn-sm" aria-expanded={tayyorOchiq} onClick={() => setTayyorOchiq((o) => !o)}>
                     <Icon name="list" size={16} />
-                    Tayyor javoblar
+                    <span className="sx__t">Tayyor javoblar</span>
                   </button>
-                  <button type="button" className="btn btn-primary btn-sm" disabled={pending || (!matn.trim() && !fayl)} onClick={yubor} title="Ctrl + Enter">
+                  {nishon && (
+                    <label className="sx__yop">
+                      <input type="checkbox" checked={yop} onChange={(e) => setYop(e.target.checked)} />
+                      <span>
+                        <span className="sx__t">Javob bilan murojaat </span>yopilsin
+                      </span>
+                    </label>
+                  )}
+                  <button type="button" className="btn btn-primary btn-sm" disabled={pending || (nishon ? matn.trim().length < 10 : !matn.trim() && !fayl)} onClick={yubor} title="Ctrl + Enter">
                     <Icon name="send" size={16} />
-                    {pending ? 'Yuborilmoqda…' : 'Yuborish'}
+                    {pending ? 'Yuborilmoqda…' : s.suhbat.id < 0 || s.suhbat.bloklangan ? 'Saqlash' : 'Yuborish'}
                   </button>
                 </div>
               </div>
@@ -469,6 +524,15 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, tayyor: tayy
           </>
         )}
       </section>
+      {s && (
+        <aside className="card sx__yon" aria-label="Odam va murojaat ma’lumoti">
+          <button type="button" className="btn btn-ghost btn-sm sx__yon-t" onClick={() => setYonOchiq(false)}>
+            <Icon name="chev" size={16} className="flip" />
+            Yozishmaga qaytish
+          </button>
+          <Yon s={s} yon={yon} tanlangan={mur} tanla={murTanla} mavzuQoy={mavzula} say={say} yangila={() => void Promise.all([yangila(), yonYangila(s.suhbat.id, mur)])} isAdmin={isAdmin} pending={pending} />
+        </aside>
+      )}
       {toast && (
         <div className={toast.bad ? 'toast is-bad' : 'toast'} role="status">
           <Icon name={toast.bad ? 'alert' : 'check'} size={18} />

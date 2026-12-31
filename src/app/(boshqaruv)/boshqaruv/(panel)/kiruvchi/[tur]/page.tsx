@@ -33,6 +33,8 @@ export default async function Kiruvchi({ params, searchParams }: P) {
   const kind = kindByPath((await params).tur)
   if (!kind) notFound()
   const sp = await searchParams
+  // murojaatlar suhbat oynasida: bot, xat va eski yorliqlardagi havolalar shu yerdan o‘tadi
+  if (kind.slug === 'appeals') redirect(`/boshqaruv/suhbatlar${Number(sp.id) > 0 ? `?murojaat=${Number(sp.id)}` : ''}`)
   const kut = kutayotgan(kind.slug)
   const p = { ...sp, holat: sp.holat ?? 'kut' }
   const id = Number(sp.id)
