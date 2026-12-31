@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { bosqichArizalari, yuqoriBosqichlar } from '@/lib/guvohnoma/bosqich'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import type { Membership } from '@/payload-types'
@@ -9,6 +11,19 @@ export async function BosqichHolati({ token, m }: { token: string; m: Membership
   const keyingi = yuqoriBosqichlar(m.level)
   const [a] = await bosqichArizalari(m.id)
   const ochiq = a && (a.status === 'yangi' || a.status === 'tavsiya')
+  if (a?.status === 'anketa')
+    return (
+      <div className="gv-qosh">
+        <p className="gv-holat">
+          <b>Arizangiz ma’qullandi</b>
+          <span>“{darajaNomi(a.level)}” bosqichi</span>
+        </p>
+        <p>Guvohnomani olish uchun anketani to‘ldiring.</p>
+        <Link className="btn btn-primary" href="/uz/kabinet/anketa">
+          Anketani to‘ldirish
+        </Link>
+      </div>
+    )
   if (!ochiq && !keyingi.length) return null
   return (
     <div className="gv-qosh">

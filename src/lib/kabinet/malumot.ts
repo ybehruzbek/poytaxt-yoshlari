@@ -66,7 +66,7 @@ export async function kabinetMalumot(chat: TgChat) {
     ...azolar.map((m) => q(`a${m.id}`, m.dupOf && m.status === 'tekshir' ? 'Ma’lumotni tuzatish yoki takror ariza' : 'A’zolik arizasi', m.place, m.createdAt, m.certNo && m.status !== 'rad' ? H.ha : holat(m.status))),
     ...volontyorlar.map((v) => q(`v${v.id}`, 'Volontyorlik arizasi', v.dirs, v.createdAt, v.status === 'suhbat' ? ['Suhbatga taklif qilindi', 'feruza'] : holat(v.status))),
     ...rahbarlar.map((r) => q(`r${r.id}`, `${lavozim(r.post).t} guvohnomasi`, r.place, r.createdAt, r.status === 'tavsiya' ? ['OTT yetakchisida', 'feruza'] : holat(r.status))),
-    ...bosqichlar.map((b) => q(`b${b.id}`, `“${darajaNomi(b.level)}” bosqichiga ariza`, b.text.slice(0, 90), b.createdAt, b.status === 'tavsiya' ? ['OTT yetakchisida', 'feruza'] : holat(b.status))),
+    ...bosqichlar.map((b) => q(`b${b.id}`, `“${darajaNomi(b.level)}” bosqichiga ariza`, b.text.slice(0, 90), b.createdAt, b.status === 'tavsiya' ? ['OTT yetakchisida', 'feruza'] : b.status === 'anketa' ? ['Anketani to‘ldiring', 'feruza'] : holat(b.status))),
     ...murojaatlar.map((m) => q(`m${m.id}`, `Murojaat: ${(APPEAL_TYPES.find((t) => t.value === m.type)?.label ?? '').toLocaleLowerCase('uz')}`, m.message.slice(0, 90), m.createdAt, m.status === 'yopildi' ? ['Yopildi', 'yashil'] : H.kut)),
   ].sort((a, b) => b.sana.localeCompare(a.sana))
 

@@ -25,6 +25,9 @@ import { tadbirOl } from '@/lib/tadbir/baza'
 import { tadbirlarim, tadbirSahifa } from '@/lib/tadbir/korish'
 import { ismRu, ismTaklif } from '@/lib/guvohnoma/ism-ru'
 
+import { anketaAzosi } from '@/lib/anketa/azo'
+
+import { AnketaBolimi } from './AnketaBolimi'
 import { Chiq } from './Chiq'
 import { Belgi, type Bolim, BOLIMLAR, YUKLA } from './bolimlar'
 import { IsmRu } from './IsmRu'
@@ -55,7 +58,7 @@ function Qator({ d, t, s, o }: { d: string; t: string; s: string; o?: React.Reac
 const ArizaQ = ({ a }: { a: ArizaQator }) => <Qator d={belgi('arizalarim')} t={a.t} s={[nuqtali(a.sana), a.izoh].filter(Boolean).join('. ')} o={<Nishon t={a.holat} c={a.c} />} />
 
 /** Bosh bo‘lim: saytda ham, Telegram ichida ham shu bitta sahifa */
-async function Umumiy({ L, m }: { L: (h: string) => string; m: KabinetMalumot }) {
+async function Umumiy({ L, m, anketa }: { L: (h: string) => string; m: KabinetMalumot; /** anketani to‘ldirish yoki yangilash kerak */ anketa: boolean }) {
   const { azo, vol } = m.amal
   const rahbar = m.amal.rahbar
   const guv = azo ?? rahbar ?? vol
@@ -79,6 +82,7 @@ async function Umumiy({ L, m }: { L: (h: string) => string; m: KabinetMalumot })
   ]
   // hozir qilinadigan ishlar: faqat shu odamga tegishlisi chiqadi
   const ishlar = [
+    anketa && <IlQator key="n" b="ariza" t="Anketani to‘ldiring" izoh="Bosqich guvohnomasi shundan keyin beriladi" href={L('/kabinet/anketa')} />,
     rahbar?.post === 'yetakchi' && <IlQator key="y" b="yetakchi" t="Yetakchi kabineti" izoh="A’zolar, koordinatorlar va murojaatlar" href={L('/yetakchi')} />,
     !azo && !m.azoKutmoqda && <IlQator key="a" b="karta" t="A’zolik arizasini to‘ldiring" izoh="Tasdiqlangach, elektron guvohnoma olasiz" href={L('/boglanish/azo-bolish')} />,
     m.ochiq > 0 && <IlQator key="k" b="ariza" t={m.ochiq === 1 ? 'Arizangiz ko‘rib chiqilmoqda' : `${m.ochiq} ta arizangiz ko‘rib chiqilmoqda`} izoh="Natija shu yerda va botda ko‘rinadi" href={L('/kabinet/arizalarim')} />,
@@ -291,15 +295,18 @@ function Faoliyatim({ m }: { m: KabinetMalumot }) {
 }
 
 const PASTKI: [Bolim, string][] = [['', 'Umumiy'], ['guvohnomalarim', 'Guvohnoma'], ['xabarlar', 'Xabarlar'], ['yutuqlarim', 'Yutuqlar']]
-const BOSHQA: Bolim[] = ['tadbirlar', 'malumotlarim', 'faoliyatim', 'qr-sahifam', 'arizalarim', 'sozlamalar']
+const BOSHQA: Bolim[] = ['tadbirlar', 'malumotlarim', 'anketa', 'faoliyatim', 'qr-sahifam', 'arizalarim', 'sozlamalar']
 
 /** Kabinet: chapda bo‘limlar (telefonda pastki qator), o‘ngda tanlangan bo‘lim */
-export function Kabinet({ locale, b, m, yangi, ich }: P) {
+export async function Kabinet({ locale, b, m, yangi, ich }: P) {
   const L = (h: string) => `/${locale}${h}`
+  // anketa bo‘limi faqat to‘ldirishi kerak bo‘lgan yoki to‘ldirgan a’zoda ko‘rinadi
+  const anketa = await anketaAzosi(m.chat.id)
+  const bolimlar = BOLIMLAR.filter((x) => x.v !== 'anketa' || anketa)
   return (
     <div className="kbn-gr">
       <nav className="kbn-nav" aria-label="Kabinet bo‘limlari">
-        {BOLIMLAR.map((x) => (
+        {bolimlar.map((x) => (
           <Link key={x.v} href={L(`/kabinet${x.v ? `/${x.v}` : ''}`)} aria-current={x.v === b ? 'page' : undefined} scroll={false}>
             <Belgi d={x.d} />
             {x.t}
@@ -321,7 +328,7 @@ export function Kabinet({ locale, b, m, yangi, ich }: P) {
             Boshqa
           </summary>
           <div>
-            {BOSHQA.map((v) => (
+            {BOSHQA.filter((v) => bolimlar.some((x) => x.v === v)).map((v) => (
               <Link key={v} href={L(`/kabinet/${v}`)} aria-current={v === b ? 'page' : undefined}>
                 <Belgi d={belgi(v)} />
                 {BOLIMLAR.find((x) => x.v === v)!.t}
@@ -332,7 +339,8 @@ export function Kabinet({ locale, b, m, yangi, ich }: P) {
         </details>
       </nav>
       <div className="kbn-m">
-        {b === '' && <Umumiy L={L} m={m} />}
+        {b === '' && <Umumiy L={L} m={m} anketa={!!anketa && (!anketa.a?.toliqAt || anketa.kutmoqda || !!anketa.a.sorovAt)} />}
+        {b === 'anketa' && <AnketaBolimi L={L} x={anketa} m={m} />}
         {b === 'tadbirlar' && (ich ? <TadbirKor id={Number(ich.slice(1))} m={m} /> : <Tadbirlarim L={L} chat={m.chat} />)}
         {b === 'xabarlar' && <Xabarlar L={L} m={m} ich={ich} />}
         {b === 'malumotlarim' && <Malumotlarim m={m} yangi={yangi} />}
