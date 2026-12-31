@@ -14,6 +14,8 @@ import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { fakultetAniqla, oxshashMatni } from '@/lib/guvohnoma/nom-mos'
 import { amaldagiYetakchi, kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { yangiKod, yangiToken } from '@/lib/guvohnoma/raqam'
+import { suratIzi } from '@/lib/guvohnoma/surat-izi'
+import { cheklovXatosi } from '@/lib/guvohnoma/surat-cheklov'
 import { ISM, ismJoriy, SURAT_MAX, suratTasdiqXatosi, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
@@ -128,6 +130,9 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   const r = await navbatda(() => suratTayyorla(photo as File), 'surat')
   if ('xato' in r) return { ok: false, errors: { photo: r.xato }, message: BELGILANGAN }
   const { surat } = r
+  const iz = await suratIzi(surat, Buffer.from(await (photo as File).arrayBuffer()))
+  const chek = tg && (await cheklovXatosi(tg.chat.id, iz, true))
+  if (chek) return { ok: false, errors: { photo: chek }, message: BELGILANGAN }
   if (tg && !(await tg.ishlat().catch(() => false))) return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: BELGILANGAN }
 
   const payload = await getPayload({ config })
@@ -140,7 +145,7 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
     const saytdagi = post === 'yetakchi' && tg ? await boshqaYetakchi(place, name) : null
     // ism yaqin yozilgan bo‘lsa, bir odam bo‘lishi mumkin: qarorni xodim qabul qiladi
     const boshqa = saytdagi && !yaqinIsm(saytdagi, name) ? saytdagi : null
-    const s = await payload.create({ collection: 'membership-photos', data: {}, file: { data: surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: surat.length }, overrideAccess: true })
+    const s = await payload.create({ collection: 'membership-photos', data: { iz }, file: { data: surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: surat.length }, overrideAccess: true })
     suratId = s.id
     const token = yangiToken()
     const ariza = await payload.create({

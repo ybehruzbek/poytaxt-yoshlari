@@ -1,7 +1,7 @@
 import { sql } from '@payloadcms/db-postgres'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { avvalgiSurat, cheklovOl, cheklovXatosi, OGOH, OLIB_TASHLANDI, radQayd, suratYopiqmi, YOPIQ } from '@/lib/guvohnoma/surat-cheklov'
+import { avvalgiSurat, cheklovOl, eskiOlinganlarniOchir, cheklovXatosi, OGOH, OLIB_TASHLANDI, radQayd, suratYopiqmi, YOPIQ } from '@/lib/guvohnoma/surat-cheklov'
 import { IZ_BOYI, IZ_ENI } from '@/lib/guvohnoma/surat-farqi'
 import { drizzle } from '@/lib/tgchat/yozish'
 
@@ -40,6 +40,19 @@ describe('talabga mos bo‘lmagan suratni qayta yuklash', () => {
     expect(await cheklovXatosi(chat, boshqa)).toBe(YOPIQ)
     await cheklovOl(chat)
     expect(await cheklovXatosi(chat, boshqa)).toBeNull()
+  })
+  it('faqat kiyimi uchun olingan surat a’zoga qaytadi, koordinatorga emas', async () => {
+    await q(sql`UPDATE "xodim_jurnali" SET "izoh" = ${`Talabga mos emas: kiyim rasmiy emas. ${avvalgiSurat(surat)}`} WHERE "kim" = 'sinov-cheklov'`)
+    expect(await cheklovXatosi(chat, olingan)).toBeNull()
+    expect(await cheklovXatosi(chat, olingan, true)).toBe(OGOH)
+  })
+  it('olingan surat 30 kun saqlanadi, keyin o‘chiriladi', async () => {
+    const bor = async () => (await q(sql`SELECT 1 FROM "membership_photos" WHERE "id" = ${surat}`)).length
+    await eskiOlinganlarniOchir()
+    expect(await bor()).toBe(1)
+    await q(sql`UPDATE "xodim_jurnali" SET "created_at" = now() - interval '31 days' WHERE "kim" = 'sinov-cheklov'`)
+    await eskiOlinganlarniOchir()
+    expect(await bor()).toBe(0)
   })
   it('Kengash uchinchi marta olib tashlaganda yopiladi', async () => {
     expect(await radQayd(chat)).toEqual({ soni: 1, yopiq: false })

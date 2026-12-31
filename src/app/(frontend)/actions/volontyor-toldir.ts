@@ -6,6 +6,8 @@ import { getPayload } from 'payload'
 
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
+import { suratIzi } from '@/lib/guvohnoma/surat-izi'
+import { cheklovXatosi } from '@/lib/guvohnoma/surat-cheklov'
 import { SURAT_MAX, suratTasdiqXatosi, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { volBer, VOL_TABRIK, volYubor, YOSH_XATOSI, yoshCheklovi } from '@/lib/guvohnoma/volontyor'
 import { suratOchir, suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
@@ -37,6 +39,9 @@ export async function volontyorToldir(token: string, fd: FormData): Promise<{ ok
   if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
   const r = await navbatda(() => suratTayyorla(f), 'surat')
   if ('xato' in r) return { ok: false, message: r.xato }
+  const iz = await suratIzi(r.surat, Buffer.from(await f.arrayBuffer()))
+  const chek = await cheklovXatosi(tg.chat.id, iz)
+  if (chek) return { ok: false, message: chek }
   if (!(await tg.ishlat().catch(() => false))) return { ok: false, message: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }
   const { id } = h.m
   let photo: number | undefined
@@ -49,7 +54,7 @@ export async function volontyorToldir(token: string, fd: FormData): Promise<{ ok
       const eski = tekis(v.name).split(' ')
       const mos = [s.data.lastName, s.data.firstName].some((x) => eski.includes(tekis(x)))
       if (!mos || v.birthYear !== s.data.birthYear) return { ok: false, message: 'Ism yoki tug‘ilgan yil arizangizdagidan farq qiladi. Xato bo‘lsa, botga yozing, Kengash uni to‘g‘rilaydi.' }
-      photo = await suratSaqla(payload, r.surat)
+      photo = await suratSaqla(payload, r.surat, iz)
       await payload.update({ collection: 'volunteers', id, data: { ...s.data, photo }, overrideAccess: true })
       const y = await volBer(payload, id)
       if (y) after(() => volYubor(y, VOL_TABRIK))

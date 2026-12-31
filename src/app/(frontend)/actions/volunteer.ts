@@ -14,6 +14,8 @@ import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { yangiToken } from '@/lib/guvohnoma/raqam'
+import { suratIzi } from '@/lib/guvohnoma/surat-izi'
+import { cheklovXatosi } from '@/lib/guvohnoma/surat-cheklov'
 import { SURAT_MAX, suratTasdiqXatosi, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { suratOchir, suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
 import { botYoqilgan } from '@/lib/tgchat/api'
@@ -87,13 +89,16 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
   if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
   const surat = await navbatda(() => suratTayyorla(photo as File), 'surat')
   if ('xato' in surat) return { ok: false, errors: { photo: surat.xato }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+  const iz = await suratIzi(surat.surat, Buffer.from(await (photo as File).arrayBuffer()))
+  const chek = tg && (await cheklovXatosi(tg.chat.id, iz))
+  if (chek) return { ok: false, errors: { photo: chek }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
   if (tg && !(await tg.ishlat().catch(() => false)))
     return { ok: false, errors: { telegram: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
 
   let suratId: number | undefined
   try {
     const payload = await getPayload({ config })
-    suratId = await suratSaqla(payload, surat.surat)
+    suratId = await suratSaqla(payload, surat.surat, iz)
     const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
     const dup = await payload.count({
       collection: 'volunteers',

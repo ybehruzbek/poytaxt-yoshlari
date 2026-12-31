@@ -32,8 +32,8 @@ export function volShaxs(fd: FormData) {
   return { errors, yosh: y ?? 0, data: { name: [lastName, firstName, ota.nom].join(' '), lastName, firstName, patronymic: ota.nom, birthDate, birthYear: Number(birthDate.slice(0, 4)), gender: gender ?? undefined } }
 }
 
-export const suratSaqla = async (payload: Payload, surat: Buffer): Promise<number> =>
-  (await payload.create({ collection: 'membership-photos', data: {}, file: { data: surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: surat.length }, overrideAccess: true })).id
+export const suratSaqla = async (payload: Payload, surat: Buffer, iz: string): Promise<number> =>
+  (await payload.create({ collection: 'membership-photos', data: { iz }, file: { data: surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: surat.length }, overrideAccess: true })).id
 
 /** Ariza saqlanmay qolsa, surat egasiz qolmasin */
 export async function suratOchir(id: number | undefined): Promise<void> {

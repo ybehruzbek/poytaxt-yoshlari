@@ -3,6 +3,7 @@ import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
+import { logError } from '@/lib/log-error'
 import { drizzle } from '@/lib/tgchat/yozish'
 
 import { BIR_XIL, izFarqi } from './surat-farqi'
@@ -60,4 +61,19 @@ export const cheklovOl = async (chat: number) => void (await (await drizzle()).e
 export async function suratOchir(payload: Payload, id: number): Promise<void> {
   const r = await (await drizzle()).execute(sql`SELECT 1 FROM "memberships" WHERE "photo_id" = ${id} UNION ALL SELECT 1 FROM "officers" WHERE "photo_id" = ${id} OR "page_photo_id" = ${id} UNION ALL SELECT 1 FROM "volunteers" WHERE "photo_id" = ${id} UNION ALL SELECT 1 FROM "leader_requests" WHERE "photo_id" = ${id} LIMIT 1`)
   if (!r.rows.length) await payload.delete({ collection: 'membership-photos', id, overrideAccess: true })
+}
+
+/** Olib tashlangan surat shuncha kun saqlanadi: xato bo‘lsa qaytariladi va qayta yuklangani tanib olinadi. Keyin fayli ham, izi ham o‘chiriladi */
+const SAQLASH_KUNI = 30
+export async function eskiOlinganlarniOchir(): Promise<number> {
+  const { getPayload } = await import('payload')
+  const payload = await getPayload({ config: (await import('@payload-config')).default })
+  const r = await (await drizzle()).execute(sql`SELECT p."id" FROM "membership_photos" p WHERE p."id" IN (SELECT substring("izoh" from '№ ([0-9]+)$')::int FROM "xodim_jurnali" WHERE "amal" = ${OLIB_TASHLANDI} AND "created_at" < now() - make_interval(days => ${SAQLASH_KUNI}))
+    AND NOT EXISTS (SELECT 1 FROM "xodim_jurnali" y WHERE y."amal" = ${OLIB_TASHLANDI} AND y."created_at" >= now() - make_interval(days => ${SAQLASH_KUNI}) AND substring(y."izoh" from '№ ([0-9]+)$')::int = p."id") LIMIT 500`)
+  for (const x of r.rows) await suratOchir(payload, Number(x.id)).catch((e) => logError('surat', e))
+  return r.rows.length
+}
+export function olinganSuratTaymeri(): void {
+  const ish = () => void eskiOlinganlarniOchir().catch((e) => logError('surat', e))
+  setTimeout(() => (ish(), setInterval(ish, 24 * 3600_000)), 20 * 60_000)
 }
