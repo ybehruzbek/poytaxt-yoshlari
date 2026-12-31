@@ -14,7 +14,7 @@ import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { fakultetAniqla, oxshashMatni } from '@/lib/guvohnoma/nom-mos'
 import { amaldagiYetakchi, kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { yangiKod, yangiToken } from '@/lib/guvohnoma/raqam'
-import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { ISM, ismJoriy, SURAT_MAX, suratTasdiqXatosi, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { logError } from '@/lib/log-error'
@@ -99,6 +99,10 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   }
   if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang.'
   else if (photo.size > SURAT_MAX) errors.photo = 'Surat hajmi 8 MB dan oshmasin.'
+  else {
+    const belgi = suratTasdiqXatosi(fd)
+    if (belgi) errors.photo = belgi
+  }
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
   if (Object.keys(errors).length || !isJins(gender)) return { ok: false, errors, message: BELGILANGAN }
 

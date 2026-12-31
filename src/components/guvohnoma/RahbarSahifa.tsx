@@ -67,7 +67,7 @@ export async function RahbarSahifa({ locale, token, m }: { locale: string; token
                   <Amallar ru={ru} asos={asos} raqam={m.certNo ?? ''} rahbar />
                   {holat === 'haqiqiy' && yetakchiKoradi && typeof m.tgChat === 'number' && (
                     <div className="gv-qosh">
-                      <SuratQoshish token={token} bor={!!m.photo} />
+                      <SuratQoshish rasmiy token={token} bor={!!m.photo} />
                     </div>
                   )}
                   {amaldagi(m) && (

@@ -2,6 +2,7 @@ import 'server-only'
 
 import type { Where } from 'payload'
 
+import { suratYopiqmi } from '@/lib/guvohnoma/surat-cheklov'
 import { type Daraja, darajaNomi, FUQAROLIK, guvohnomaHolati, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
 import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
 import { isLavozim, LAVOZIMLAR, type Lavozim, lavozim, tasdiqTosigi, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
@@ -106,7 +107,7 @@ export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { n
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
 /** Volontyor guvohnomasi: `kam` — yetishmayotgan ma’lumotlar, `raqam` bo‘lmasa hali berilmagan */
 export type VolGuvohnoma = { /** guvohnomasi bor va bekor qilinmagan: shaxsiy ma’lumoti tuzatiladi */ tahrir: { asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[] } | null; kam: string[]; raqam: string; holat: Holat | null; level: VolDaraja; direction: string; team: string; yonalishlar: string[]; soatlar: Soat[]; berilgan: string; muddat: string; sahifa: string; tekshiruv: string; bugun: string }
-export type Guvohnoma = { malumot: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string; tekshiruv: string; surat: string | null }
+export type Guvohnoma = { malumot: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string; tekshiruv: string; surat: string | null; /** talabga mos bo‘lmagan surat takroran qo‘yilgani uchun yuklash yopilgan */ suratYopiq: boolean }
 
 const SEARCH: Record<InboxSlug, string[]> = {
   appeals: ['name', 'phone', 'email', 'message', 'tgChat.phone', 'tgChat.username'],
@@ -332,6 +333,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
             sahifa: `/uz/guvohnoma/${m.certToken}`,
             tekshiruv: `/uz/tekshiruv/${m.certCode}`,
             surat: m.photo && typeof m.photo === 'object' ? ((m.photo as MembershipPhoto).url ?? null) : null,
+            suratYopiq: !!m.tgChat && (await suratYopiqmi(typeof m.tgChat === 'object' ? m.tgChat.id : m.tgChat)),
           }
         : undefined,
     }

@@ -174,7 +174,7 @@ export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohn
         {matn('phone', 'Telefon', { type: 'tel', auto: 'tel', max: 32, ph: '+998 90 123 45 67' })}
         {matn('email', 'Elektron pochta', { type: 'email', auto: 'email', max: 160, ph: 'nom@pochta.uz' })}
       </div>
-      <SuratField majburiy err={err('photo')} />
+      <SuratField majburiy rasmiy err={err('photo')} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="az-hp" aria-hidden="true" />
       <label className="az-check">
         <input key={String(koordinator)} type="checkbox" name="consent" aria-invalid={err('consent') ? true : undefined} />

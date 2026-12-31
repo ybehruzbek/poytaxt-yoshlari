@@ -36,6 +36,10 @@ export const TgChats: CollectionConfig = {
     { name: 'ismRu', type: 'json', access: { read: () => false } }, // guvohnomaning ruscha ko‘rinishi uchun odam tasdiqlagan kirillcha ism (guvohnoma/ism-ru.ts)
     { name: 'tadbirYoq', type: 'checkbox', defaultValue: false }, // tadbir takliflari botga kelmasin (kabinetda ko‘rinaveradi)
     { name: 'ytElonYoq', type: 'checkbox', defaultValue: false },
+    // talabga mos bo‘lmagan surat necha marta olib tashlangani, o‘sha suratni qayta yuklashga urinishlar va yuklash yopilgani (guvohnoma/surat-cheklov.ts)
+    { name: 'suratRad', type: 'number', defaultValue: 0, access: { read: () => false } },
+    { name: 'suratUrin', type: 'number', defaultValue: 0, access: { read: () => false } },
+    { name: 'suratYopiq', type: 'checkbox', defaultValue: false, access: { read: () => false } },
     // yetakchi bo‘lmagan arizachi botda faoliyat turini tanlayapti (tgchat/faoliyat.ts)
     { name: 'arizaHolat', type: 'json', access: { read: () => false } },
     // QR orqali ochiladigan sahifa: egasi yoqadi, nima ko‘rinishini tanlaydi, havolani almashtira oladi

@@ -6,7 +6,7 @@ import { getPayload } from 'payload'
 
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
-import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { SURAT_MAX, suratTasdiqXatosi, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { volBer, VOL_TABRIK, volYubor, YOSH_XATOSI, yoshCheklovi } from '@/lib/guvohnoma/volontyor'
 import { suratOchir, suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
 import { birmaBir } from '@/lib/guvohnoma/takror'
@@ -32,6 +32,8 @@ export async function volontyorToldir(token: string, fd: FormData): Promise<{ ok
   if (h.m.dirs.split('; ').every((d) => taqiq.has(d))) return { ok: false, message: YOSH_XATOSI }
   if (!(f instanceof File) || !f.size) return { ok: false, message: 'Suratingizni yuklang.' }
   if (f.size > SURAT_MAX) return { ok: false, message: 'Surat hajmi 8 MB dan oshmasin.' }
+  const belgi = suratTasdiqXatosi(fd)
+  if (belgi) return { ok: false, message: belgi }
   if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
   const r = await navbatda(() => suratTayyorla(f), 'surat')
   if ('xato' in r) return { ok: false, message: r.xato }

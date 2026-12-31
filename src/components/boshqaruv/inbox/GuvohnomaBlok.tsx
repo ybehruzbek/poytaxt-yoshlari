@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import type { Guvohnoma } from '@/lib/boshqaruv/inbox'
-import { setCertRevoked, setMemberLevel, suratniRadEt } from '@/lib/boshqaruv/inbox-actions'
+import { setCertRevoked, setMemberLevel, suratniRadEt, suratRuxsat } from '@/lib/boshqaruv/inbox-actions'
 import { DARAJALAR, darajaNomi, HOLAT } from '@/lib/guvohnoma/daraja'
 
 import { xato } from '../amal'
@@ -37,6 +37,12 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
       const r = await suratniRadEt(id).catch(xato)
       say(r.message, !r.ok)
       setSuratSora(false)
+      router.refresh()
+    })
+  const ruxsat = () =>
+    start(async () => {
+      const r = await suratRuxsat(id).catch(xato)
+      say(r.message, !r.ok)
       router.refresh()
     })
   const bekor = (v: boolean, qayta = false) =>
@@ -74,6 +80,14 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
                 </button>
               </p>
             ))}
+          {g.suratYopiq && (
+            <p>
+              Surat yuklash cheklangan: talabga mos bo‘lmagan surat takroran qo‘yilgan.{' '}
+              <button type="button" className="ix__del" disabled={pending} onClick={ruxsat}>
+                Cheklovni olish
+              </button>
+            </p>
+          )}
           {!isAdmin && <p>A’zolik bosqichini administrator o‘zgartiradi.</p>}
         </div>
       </div>

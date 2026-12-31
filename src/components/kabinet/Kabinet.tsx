@@ -164,6 +164,7 @@ async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean })
   const haqiqiy = a?.certToken && guvohnomaHolati(a, bugunSana()) === 'haqiqiy'
   // yetakchi suratini yoshlar yetakchisi kabinetida almashtiradi
   const k = m.rahbar && YETAKCHI_KORADI.includes(m.rahbar.post) && m.rahbar.certToken && guvohnomaHolati(m.rahbar, bugunSana()) === 'haqiqiy' ? m.rahbar : null
+  const v = m.vol?.certToken && guvohnomaHolati(m.vol, bugunSana()) === 'haqiqiy' ? m.vol : null
   return (
     <section className="kbn-k">
       <dl className="kbn-dl">
@@ -182,9 +183,14 @@ async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean })
       ) : (
         <p className="az-izoh">Ma’lumotda xato bo‘lsa, botga yozing, Kengash uni to‘g‘rilaydi.</p>
       )}
+      {v && (
+        <div className="gv-qosh">
+          <SuratQoshish token={v.certToken!} bor={!!v.photo} kabinet={yangi} tugma="Volontyor guvohnomasidagi suratni almashtirish" />
+        </div>
+      )}
       {k && (
         <div className="gv-qosh">
-          <SuratQoshish token={k.certToken!} bor={!!k.photo} kabinet={yangi} tugma={haqiqiy ? 'Koordinator guvohnomasidagi suratni almashtirish' : undefined} />
+          <SuratQoshish rasmiy token={k.certToken!} bor={!!k.photo} kabinet={yangi} tugma={haqiqiy ? 'Koordinator guvohnomasidagi suratni almashtirish' : undefined} />
         </div>
       )}
     </section>

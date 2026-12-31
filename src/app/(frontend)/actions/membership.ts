@@ -10,7 +10,8 @@ import { bugunSana, sanaTogri, yoshXatosi } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
 import { saylanganMuddati } from '@/lib/guvohnoma/saylangan'
-import { ISM, ismJoriy, SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { ISM, ismJoriy, SURAT_MAX, suratTasdiqXatosi, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { cheklovXatosi } from '@/lib/guvohnoma/surat-cheklov'
 import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
 import { tahrirXabari } from '@/lib/guvohnoma/tahrir'
 import { ozgarishlar, shaxsFarqi } from '@/lib/guvohnoma/tahrir-matn'
@@ -96,6 +97,10 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (fd.get('suratli') === 'ha') {
     if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang yoki suratsiz guvohnomani tanlang.'
     else if (photo.size > SURAT_MAX) errors.photo = 'Surat hajmi 8 MB dan oshmasin.'
+    else {
+      const belgi = suratTasdiqXatosi(fd)
+      if (belgi) errors.photo = belgi
+    }
   }
   if (Object.keys(errors).length || 'xato' in j || !isJins(gender)) return { ok: false, errors, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
 
@@ -117,6 +122,8 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
     }, 'surat')
     if ('xato' in r) return { ok: false, errors: { photo: r.xato }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
     surat = r.surat
+    const chek = tgTasdiq && (await cheklovXatosi(tgTasdiq.chat.id, iz))
+    if (chek) return { ok: false, errors: { photo: `${chek} Arizani suratsiz ham yuborishingiz mumkin.` }, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
   }
 
   // Telegram hisobi boshqa odamniki bo‘lsa, tasdiq sarflanmasdan aytiladi: a’zo o‘z hisobi bilan davom etadi

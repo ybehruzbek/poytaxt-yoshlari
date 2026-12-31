@@ -13,7 +13,8 @@ import { YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { yangiKod } from '@/lib/guvohnoma/raqam'
-import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { SURAT_MAX, suratTasdiqXatosi, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { cheklovXatosi, suratOchir } from '@/lib/guvohnoma/surat-cheklov'
 import { oxshashSuratlar, suratIzi } from '@/lib/guvohnoma/surat-izi'
 import { birmaBir } from '@/lib/guvohnoma/takror'
 import { yangiEgasi } from '@/lib/kabinet/sessiya'
@@ -59,20 +60,22 @@ async function koordinatorga(o: Officer): Promise<void> {
     await xabarBer(y.tgChat, `Koordinatoringiz ${o.name} (${o.certNo}) guvohnomasidagi suratini o‘zi almashtirdi.\n\nSurat mos kelmasa, kabinetingizdagi “Koordinatorlar” bo‘limida “Tahrirlash” tugmasini bosib, uni almashtirishingiz mumkin.`)
 }
 
-/** Guvohnomaga surat qo‘shish yoki uni almashtirish: a’zo va koordinatorning shaxsiy sahifasidan. Yetakchi suratini o‘z kabinetida almashtiradi */
+/** Guvohnomaga surat qo‘shish yoki uni almashtirish: a’zo, koordinator va volontyorning shaxsiy sahifasidan. Yetakchi suratini o‘z kabinetida almashtiradi */
 export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: boolean; message: string; tasdiq?: boolean }> {
   const f = fd.get('photo')
   if (typeof token !== 'string' || !(f instanceof File) || !f.size) return { ok: false, message: 'Suratingizni yuklang.' }
   if (f.size > SURAT_MAX) return { ok: false, message: 'Surat hajmi 8 MB dan oshmasin.' }
+  const belgi = suratTasdiqXatosi(fd)
+  if (belgi) return { ok: false, message: belgi }
   if (rateLimited(clientIp(await headers()), 'kalit')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
   const h = await tokenBoyicha(token)
   const koord = h?.tur === 'rahbar' && h.m.status === 'qabul' && !!h.m.certNo && YETAKCHI_KORADI.includes(h.m.post)
-  if (!h || (h.tur !== 'azo' && !koord) || guvohnomaHolati(h.m, bugunSana()) !== 'haqiqiy') return { ok: false, message: 'Guvohnoma topilmadi yoki amal qilmaydi.' }
+  if (!h || (h.tur === 'rahbar' && !koord) || !h.m.certNo || guvohnomaHolati(h.m, bugunSana()) !== 'haqiqiy') return { ok: false, message: 'Guvohnoma topilmadi yoki amal qilmaydi.' }
   const eski = typeof h.m.photo === 'number' ? h.m.photo : null
   // surat faqat guvohnoma bog‘langan Telegram hisobi tasdiqlangach qo‘yiladi yoki almashadi: havolani bilgan begona uni o‘zgartira olmasin
   let tg: Awaited<ReturnType<typeof tasdiqlangan>> = null
-  if (koord || eski || typeof h.m.tgChat === 'number') {
+  if (h.tur !== 'azo' || eski || typeof h.m.tgChat === 'number') {
     if (typeof h.m.tgChat !== 'number' || !botYoqilgan()) return { ok: false, message: 'Guvohnomangizga Telegram hisobi bog‘lanmagan. Suratni almashtirish uchun Kengashga murojaat qiling.' }
     // shaxsiy kabinetga hozirgina kirgan egasi Telegramni qayta tasdiqlamaydi
     const oz = await yangiEgasi(h.m.tgChat)
@@ -87,9 +90,11 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
   const payload = await getPayload({ config })
   // qidirish va saqlash navbat bilan: bir vaqtda yuborilgan ikki surat bir-birini ko‘rmay qolmasin
   const xato = await birmaBir(async (): Promise<{ ok: false; message: string } | null> => {
+    const chek = tg && (await cheklovXatosi(tg.chat.id, s.iz, koord))
+    if (chek) return { ok: false, message: chek }
     // boshqa a’zoning surati qo‘yilmaydi (arizadagi qoida bilan bir xil)
     const oxshash = await oxshashSuratlar(payload, s.iz)
-    const begona = oxshash.length && !koord ? await payload.count({ collection: 'memberships', where: { and: [{ photo: { in: oxshash } }, { id: { not_equals: h.m.id } }, { certNo: { exists: true } }, { certRevokedAt: { exists: false } }] }, overrideAccess: true }) : null
+    const begona = oxshash.length && h.tur === 'azo' ? await payload.count({ collection: 'memberships', where: { and: [{ photo: { in: oxshash } }, { id: { not_equals: h.m.id } }, { certNo: { exists: true } }, { certRevokedAt: { exists: false } }] }, overrideAccess: true }) : null
     if (begona?.totalDocs || (oxshash.length && (await birovniki(oxshash, tg?.chat.id ?? null)))) return { ok: false, message: 'Bu suratni qo‘yib bo‘lmaydi. O‘zingizning boshqa suratingizni yuklang yoki Kengashga murojaat qiling.' }
     if (tg && !(await tg.ishlat().catch(() => false))) return { ok: false, message: 'Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.' }
     let suratId: number | undefined
@@ -97,10 +102,10 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
       const p = await payload.create({ collection: 'membership-photos', data: { iz: s.iz }, file: { data: s.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: s.surat.length }, overrideAccess: true })
       suratId = p.id
       // bitta amal: ikki marta yuborilsa, faqat birinchi surat qo‘yiladi
-      const r = await (await drizzle()).execute(sql`UPDATE ${koord ? sql`"officers"` : sql`"memberships"`} SET "photo_id" = ${suratId}, "updated_at" = now() WHERE "id" = ${h.m.id} AND "cert_token" = ${token} AND "cert_revoked_at" IS NULL AND "photo_id" IS NOT DISTINCT FROM ${eski}::integer RETURNING "id"`)
+      const r = await (await drizzle()).execute(sql`UPDATE ${{ azo: sql`"memberships"`, rahbar: sql`"officers"`, volontyor: sql`"volunteers"` }[h.tur]} SET "photo_id" = ${suratId}, "updated_at" = now() WHERE "id" = ${h.m.id} AND "cert_token" = ${token} AND "cert_revoked_at" IS NULL AND "photo_id" IS NOT DISTINCT FROM ${eski}::integer RETURNING "id"`)
       if (!r.rows.length) throw new Error('surat shu payt boshqasiga almashgan')
       // koordinatorning avvalgi surati saqlanadi, raqami jurnalda: Kengash uni tekshirib, qaytara oladi
-      if (eski && !koord) await payload.delete({ collection: 'membership-photos', id: eski, overrideAccess: true }).catch((e) => logError('surat', e))
+      if (eski && !koord) await suratOchir(payload, eski).catch((e) => logError('surat', e))
     } catch (e) {
       logError('surat', e)
       if (suratId) await payload.delete({ collection: 'membership-photos', id: suratId, overrideAccess: true }).catch(() => {})
@@ -117,7 +122,8 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
     after(() => koordinatorga(o).catch((e) => logError('surat', e)))
     return { ok: true, message: 'Suratingiz qabul qilindi.' }
   }
-  const id = h.m.id
-  after(() => guvohnomaYubor(id, 'Suratingiz qabul qilindi. Yangilangan guvohnomangizni yuboramiz, raqami o‘zgarmadi.'))
+  const { id } = h.m
+  const { tur } = h
+  after(() => guvohnomaYubor(id, 'Suratingiz qabul qilindi. Yangilangan guvohnomangizni yuboramiz, raqami o‘zgarmadi.', tur))
   return { ok: true, message: 'Suratingiz qabul qilindi.' }
 }

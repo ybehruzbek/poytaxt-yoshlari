@@ -14,7 +14,7 @@ import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { yangiToken } from '@/lib/guvohnoma/raqam'
-import { SURAT_MAX, suratTayyorla } from '@/lib/guvohnoma/surat'
+import { SURAT_MAX, suratTasdiqXatosi, suratTayyorla } from '@/lib/guvohnoma/surat'
 import { suratOchir, suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -56,6 +56,10 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
   if (!phoneNorm && !botYoqilgan()) errors.phone = 'Telefon raqamini to‘g‘ri kiriting, masalan: +998 90 123 45 67.'
   if (!(photo instanceof File) || !photo.size) errors.photo = 'Suratingizni yuklang.'
   else if (photo.size > SURAT_MAX) errors.photo = 'Surat hajmi 8 MB dan oshmasin.'
+  else {
+    const belgi = suratTasdiqXatosi(fd)
+    if (belgi) errors.photo = belgi
+  }
   const joy = await joyOqi(fd)
   if ('xato' in joy) errors.place = joy.xato
   if (!dirs.length) errors.dirs = 'Kamida bitta yo‘nalishni tanlang.'

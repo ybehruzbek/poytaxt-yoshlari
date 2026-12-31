@@ -84,7 +84,7 @@ export function SanaField({ err, name = 'birthDate', label = 'Tug‘ilgan sanasi
 }
 
 /** Guvohnoma suratli yoki suratsiz: arizachining o‘zi tanlaydi */
-export function SuratField({ err: serverXato, majburiy }: { err?: string; majburiy?: boolean }) {
+export function SuratField({ err: serverXato, majburiy, rasmiy }: { err?: string; majburiy?: boolean; /** yetakchi va koordinator: rasmiy kiyim majburiy */ rasmiy?: boolean }) {
   const [talab, setTalab] = useState<string | null>(null)
   const [suratli, setSuratli] = useState(true)
   const err = suratli ? (talab ?? serverXato) : undefined
@@ -117,7 +117,7 @@ export function SuratField({ err: serverXato, majburiy }: { err?: string; majbur
             {url && <img src={url} alt="Tanlangan surat, 3×4 nisbatda qirqilgan" />}
             <span>
               <b>{url ? 'Boshqa surat tanlash' : 'Suratni yuklash'}</b>
-              <small>{url ? (err ? 'Bu surat guvohnomaga mos emas.' : 'Guvohnomaga surat shu ko‘rinishda tushadi.') : 'JPG, PNG yoki WEBP, 8 MB gacha. Fon oq bo‘lsin, rasmiy kiyim tavsiya etiladi. Surat 3×4 nisbatda yuzga yaqinlashtirib qirqiladi.'}</small>
+              <small>{url ? (err ? 'Bu surat guvohnomaga mos emas.' : 'Guvohnomaga surat shu ko‘rinishda tushadi.') : `JPG, PNG yoki WEBP, 8 MB gacha. ${rasmiy ? 'Rasmiy kiyimda bo‘lish majburiy.' : 'Rasmiy kiyim tavsiya etiladi.'} Kadr, chetdagi chiziq va xira oq fon o‘zi to‘g‘rilanadi.`}</small>
             </span>
             <input
               type="file"
@@ -138,6 +138,13 @@ export function SuratField({ err: serverXato, majburiy }: { err?: string; majbur
               }}
             />
           </label>
+          {/* tizim o‘zi aniqlay olmaydigan narsani odamning o‘zi suratga qarab tasdiqlaydi */}
+          {url && !talab && (
+            <label key={url} className="az-check">
+              <input type="checkbox" name="suratTasdiq" />
+              <span>{rasmiy ? 'Suratda rasmiy kiyimdaman, yuzim to‘g‘riga qaragan, boshim qiyshaymagan, orqada narsa ko‘rinmaydi' : 'Suratda yuzim to‘g‘riga qaragan, boshim qiyshaymagan, orqada narsa ko‘rinmaydi'}</span>
+            </label>
+          )}
         </>
       )}
       {err && (

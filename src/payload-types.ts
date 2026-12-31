@@ -1384,6 +1384,9 @@ export interface TgChat {
     | null;
   tadbirYoq?: boolean | null;
   ytElonYoq?: boolean | null;
+  suratRad?: number | null;
+  suratUrin?: number | null;
+  suratYopiq?: boolean | null;
   arizaHolat?:
     | {
         [k: string]: unknown;
@@ -3292,6 +3295,9 @@ export interface TgChatsSelect<T extends boolean = true> {
   ismRu?: T;
   tadbirYoq?: T;
   ytElonYoq?: T;
+  suratRad?: T;
+  suratUrin?: T;
+  suratYopiq?: T;
   arizaHolat?: T;
   pubToken?: T;
   pubOn?: T;

@@ -7,6 +7,7 @@ import { jamiSoat, volDarajaNomi } from '@/lib/guvohnoma/volontyor-daraja'
 import type { Volunteer } from '@/payload-types'
 
 import { Amallar } from './Amallar'
+import { SuratQoshish } from './SuratQoshish'
 import { VolontyorToldirish } from './VolontyorToldirish'
 
 /** Volontyorning shaxsiy sahifasi: guvohnoma, daftarcha (tasdiqlangan soatlar) yoki yetishmayotgan ma’lumotni to‘ldirish */
@@ -50,6 +51,11 @@ export async function VolontyorSahifa({ locale, token, m }: { locale: Locale; to
                     <img src={`${asos}/orqa.webp${ru ? '?til=ru' : ''}`} width={1712} height={1080} alt="Guvohnomaning orqa tomoni" />
                   </div>
                   <Amallar ru={ru} asos={asos} raqam={m.certNo ?? ''} />
+                  {holat === 'haqiqiy' && (
+                    <div className="gv-qosh">
+                      <SuratQoshish token={token} bor={!!m.photo} />
+                    </div>
+                  )}
                 </>
               )}
             </>

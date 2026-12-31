@@ -1,5 +1,6 @@
 'use server'
 
+import { avvalgiSurat, cheklovOl, OLIB_TASHLANDI, radQayd, YOPIQ } from '@/lib/guvohnoma/surat-cheklov'
 import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload, Where } from 'payload'
@@ -202,6 +203,18 @@ export async function setMemberLevel(id: number, level: string): Promise<R> {
   }
 }
 
+/** Surat yuklash cheklovini olish: odam yana surat qo‘ya oladi */
+export async function suratRuxsat(id: number): Promise<R> {
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  if (!(await staff())) return { ok: false, message: await ruxsatYoq() }
+  const m = await (await getPayloadClient()).findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true, disableErrors: true })
+  if (typeof m?.tgChat !== 'number') return { ok: false, message: 'Bu guvohnomaga Telegram hisobi bog‘lanmagan.' }
+  await cheklovOl(m.tgChat)
+  await qayd('memberships', id, 'Surat yuklash cheklovi olindi')
+  refresh()
+  return { ok: true, message: 'Cheklov olindi, endi surat yuklash mumkin' }
+}
+
 /** Talabga mos bo‘lmagan surat olib tashlanadi: guvohnoma suratsiz qoladi, a’zoga yangi surat yuklash havolasi boradi */
 export async function suratniRadEt(id: number): Promise<R> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
@@ -212,14 +225,15 @@ export async function suratniRadEt(id: number): Promise<R> {
     const eski = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true })
     if (typeof eski.photo !== 'number') return { ok: false, message: 'Bu guvohnomada surat yo‘q.' }
     await payload.update({ collection: 'memberships', id, data: { photo: null }, overrideAccess: true })
-    await payload.delete({ collection: 'membership-photos', id: eski.photo, overrideAccess: true }).catch((e) => logError('surat', e))
-    await qayd('memberships', id, 'Guvohnomadagi surat olib tashlandi')
+    // fayl saqlanadi: shu surat qayta yuklansa, tanib olinadi (surat-cheklov.ts)
+    await qayd('memberships', id, OLIB_TASHLANDI, `Talabga mos emas. ${avvalgiSurat(eski.photo)}`)
     const suhbat = eski.tgChat
+    const chek = typeof suhbat === 'number' ? await radQayd(suhbat) : null
     if (typeof suhbat === 'number')
       after(() =>
         xabarBer(
           suhbat,
-          `Guvohnomangizdagi surat hujjat talabiga mos emas, shu sababli olib tashlandi. Guvohnomangiz amal qiladi, lekin hozircha suratsiz.\n\nYangi suratni guvohnoma sahifangizda yuklang: ${SITE}/uz/guvohnoma/${eski.certToken}\n\nTalab: 3×4 hujjat surati, fon oq, yuz to‘g‘ridan va yirik tushgan bo‘lsin. Rasmiy kiyim tavsiya etiladi.`,
+          chek?.yopiq ? `Guvohnomangizdagi surat talabga mos kelmagani uchun olib tashlandi.\n\n${YOPIQ}` : `Guvohnomangizdagi surat hujjat talabiga mos emas, shu sababli olib tashlandi. Guvohnomangiz amal qiladi, lekin hozircha suratsiz.\n\nYangi suratni guvohnoma sahifangizda yuklang: ${SITE}/uz/guvohnoma/${eski.certToken}\n\nTalab: 3×4 hujjat surati, fon oq, yuz to‘g‘ridan va yirik tushgan bo‘lsin.\n\n${chek && chek.soni >= 2 ? 'Bu ikkinchi holat. Talabga mos bo‘lmagan surat yana qo‘yilsa, surat yuklash imkoniyati cheklanadi.' : 'Olib tashlangan suratni qayta yuklamang: bunday holda surat qo‘yish imkoniyati cheklanadi.'}`,
         ),
       )
     refresh()

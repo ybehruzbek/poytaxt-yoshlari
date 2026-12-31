@@ -49,6 +49,7 @@ import * as migration_20261230_202443_til from './20261230_202443_til';
 import * as migration_20261230_203623_tadbirlar from './20261230_203623_tadbirlar';
 import * as migration_20261230_214744_audit from './20261230_214744_audit';
 import * as migration_20261231_052745_xabar_navbati from './20261231_052745_xabar_navbati';
+import * as migration_20261231_055747_surat_cheklovi from './20261231_055747_surat_cheklovi';
 
 export const migrations = [
   {
@@ -304,6 +305,11 @@ export const migrations = [
   {
     up: migration_20261231_052745_xabar_navbati.up,
     down: migration_20261231_052745_xabar_navbati.down,
-    name: '20261231_052745_xabar_navbati'
+    name: '20261231_052745_xabar_navbati',
+  },
+  {
+    up: migration_20261231_055747_surat_cheklovi.up,
+    down: migration_20261231_055747_surat_cheklovi.down,
+    name: '20261231_055747_surat_cheklovi'
   },
 ];

@@ -4,7 +4,7 @@ import sharp from 'sharp'
 
 import { toJoriyAlifbo } from '@/lib/alifbo'
 
-import { hujjatKadri, KADR_BOYI, suratOlchovi, suratXatosi, TALAB_BOYI, TALAB_ENI } from './surat-talab'
+import { fonRangi, joylashtir, KADR_BOYI, oqlash, suratOlchovi, suratXatosi, TALAB_BOYI, TALAB_ENI } from './surat-talab'
 
 export const SURAT_MAX = 8 * 1024 * 1024
 /** Ism faqat lotin yozuvida (guvohnoma lotin alifbosida): harflar, tutuq belgisi, defis va bo‘sh joy */
@@ -12,6 +12,9 @@ export const ISM = /^(?=.*[A-Za-z\u00C0-\u024F])[A-Za-z\u00C0-\u024F'`´‘’ʻ
 
 /** Ismdagi o‘ g‘ va tutuq belgilari bitta shaklga keladi. Haddan uzun matn o‘zgarishsiz qoladi: uni ISM rad etadi, imlo qoidalari ustida vaqt ketmaydi */
 export const ismJoriy = (s: string) => (s.length > 50 ? s : toJoriyAlifbo(s))
+
+/** Tizim aniqlay olmaydigan talablar (bosh holati, kiyim) uchun shakldagi belgi */
+export const suratTasdiqXatosi = (fd: FormData) => (fd.get('suratTasdiq') === 'on' ? null : 'Suratni ko‘rib chiqib, talabga mosligini belgilang.')
 
 const SHAKL = { xato: 'JPG, PNG yoki WEBP shaklidagi, tomonlari kamida 300 piksel bo‘lgan boshqa surat yuklang.' }
 
@@ -31,11 +34,16 @@ export async function suratTayyorla(f: File): Promise<{ surat: Buffer } | { xato
     const asl = () => sharp(data, { raw: { width: w, height: h, channels: info.channels as 3 } })
     // yuz hamma guvohnomada bir xil yiriklikda chiqsin: bosh topilsa, surat unga yaqinlashtirib qirqiladi
     const n = await asl().resize({ height: KADR_BOYI }).removeAlpha().raw().toBuffer({ resolveWithObject: true })
-    const k = hujjatKadri(n.data, n.info.width, n.info.height, 3)
-    const kadr = k && k.h * h >= 300 ? asl().extract({ left: Math.floor(k.x * w), top: Math.floor(k.y * h), width: Math.floor(k.w * w), height: Math.floor(k.h * h) }) : asl()
-    const surat = await kadr.resize(720, 960, { fit: 'cover' }).jpeg({ quality: 93 }).toBuffer()
-    const kichik = await sharp(surat).resize(TALAB_ENI, TALAB_BOYI).removeAlpha().toColourspace('srgb').raw().toBuffer()
-    const xato = suratXatosi(suratOlchovi(kichik, 3))
+    const k = joylashtir(n.data, n.info.width, n.info.height, 3, h)
+    const left = Math.floor(k.x * w)
+    const top = Math.floor(k.y * h)
+    const kesilgan = await asl().extract({ left, top, width: Math.min(w - left, Math.max(1, Math.floor(k.w * w))), height: Math.min(h - top, Math.max(1, Math.floor(k.h * h))) }).resize(720, 960, { fit: 'cover' }).removeAlpha().png().toBuffer()
+    const olcha = async (b: Buffer) => sharp(b).resize(TALAB_ENI, TALAB_BOYI).removeAlpha().toColourspace('srgb').raw().toBuffer()
+    // xira yoki tusli, lekin bir xil fon o‘zi oqartiriladi: odam suratni qaytadan oldirmaydi
+    const kichik = await olcha(kesilgan)
+    const oq = oqlash(suratOlchovi(kichik, 3), fonRangi(kichik, TALAB_ENI, TALAB_BOYI, 3))
+    const surat = await (oq ? sharp(kesilgan).linear(oq, [0, 0, 0]) : sharp(kesilgan)).jpeg({ quality: 93 }).toBuffer()
+    const xato = suratXatosi(suratOlchovi(oq ? await olcha(surat) : kichik, 3))
     return xato ? { xato } : { surat }
   } catch {
     return SHAKL
