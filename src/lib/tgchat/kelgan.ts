@@ -13,7 +13,7 @@ import { orinTugma } from './orin'
 import { PANEL_BUYRUQ, panelXabari } from './panel'
 import { ozJavob } from './oz-javob'
 import { arizaTugmasi, azomi, kodJonat, kodYubor, kutayotgan, raqamSora, tasdiqlanganmi } from './tasdiq'
-import { ELON_BELGI } from '@/lib/yetakchi/elon'
+import { elonmi } from '@/lib/yetakchi/elon-belgisi'
 import { oziningRaqami, raqamYozilgan } from './telefon'
 import { tg } from './api'
 import { db, matnYubor, yoz } from './yozish'
@@ -230,7 +230,7 @@ export async function kelgan(u: Update): Promise<void> {
     (m.contact ? `Kontakt: ${m.contact.first_name ?? ''} ${m.contact.phone_number}` : m.location ? `Joylashuv: ${m.location.latitude}, ${m.location.longitude}` : f ? '' : 'Bu turdagi xabar panelda ko‘rsatilmaydi.')
   const oldingi = (await (await db()).find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chat.id } }, { dir: { equals: 'in' } }] }, sort: '-createdAt', limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
   // yoshlar yetakchisi bilan yozishma alohida turadi, Kengashning umumiy suhbatlariga tushmaydi
-  if (!m.contact && !m.location && (text || f) && (await yetakchimXabari(chat, { key: `${chat.chatId}:${m.message_id}`, javobga: m.reply_to_message ? `${chat.chatId}:${m.reply_to_message.message_id}` : undefined, elonga: !!m.reply_to_message?.from?.is_bot && !!m.reply_to_message.text?.split('\n')[0].endsWith(ELON_BELGI), m: { text: text.slice(0, 3000), ...(f && kind ? { fayl: { id: f.file_id, nom: f.file_name, tur: kind } } : {}) } }))) return
+  if (!m.contact && !m.location && (text || f) && (await yetakchimXabari(chat, { key: `${chat.chatId}:${m.message_id}`, javobga: m.reply_to_message ? `${chat.chatId}:${m.reply_to_message.message_id}` : undefined, elonga: !!m.reply_to_message?.from?.is_bot && elonmi(m.reply_to_message.text), m: { text: text.slice(0, 3000), ...(f && kind ? { fayl: { id: f.file_id, nom: f.file_name, tur: kind } } : {}) } }))) return
   // saytga yoziladigan kod yoki raqam botga yozilgan, yoki xabar faqat minnatdorlik
   if (m.text && !m.reply_to_message && (await ozJavob(chat, m.text, `${chat.chatId}:${m.message_id}`))) return
   // ro‘yxatdagi savolga aynan mos kelsa, bot javob beradi; aks holda xabar odatdagidek xodimga boradi

@@ -10,11 +10,10 @@ import { db, drizzle } from '@/lib/tgchat/yozish'
 import type { LeaderPost, Officer } from '@/payload-types'
 
 import { elonOluvchilar, yetakchiChati } from './azolar'
+import { ELON_BELGI } from './elon-belgisi'
 import { blokXatosi } from '@/lib/tgchat/blok'
 
 export const ELON_MAX = 1500
-/** E’lon sarlavhasi: a’zo e’longa javob (Reply) yozsa, xabar yetakchiga borishi shundan bilinadi */
-export const ELON_BELGI = 'yoshlar yetakchisining e’loni'
 const xavfsiz = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)
 
 /** Kuniga uchtagacha: a’zolar botni bezor bo‘lib to‘xtatib qo‘ymasin. Bir vaqtda ikki marta bosilsa, kalit yagona bo‘lgani uchun bittasi o‘tadi */
