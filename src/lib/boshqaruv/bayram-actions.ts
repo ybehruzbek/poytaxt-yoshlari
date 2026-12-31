@@ -8,9 +8,9 @@ import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
 import { type Bayram, GURUHLAR, isGuruh, joyOl } from '@/lib/tabrik/bayramlar'
 import { bayramOl } from '@/lib/tabrik/baza'
-import { boshlangan, tabrikToxtat } from '@/lib/tabrik/yubor'
+import { boshlangan, tabrikToxtat, tasdiqlangan } from '@/lib/tabrik/yubor'
 
-import { getPayloadClient, getUser } from './auth'
+import { getPayloadClient, getUser, telegramSessiya } from './auth'
 import { str } from './guard'
 import { ruxsatYoq } from './ruxsat'
 
@@ -20,17 +20,28 @@ const KUN = 86_400_000
 const MUDDAT = 20
 const tayyor = (message: string, v?: string): R => (revalidatePath('/boshqaruv/tabriknoma'), { ok: true, message, v })
 
+/** Tabrik matni va rasmi minglab odamga boradi: ularni faqat parol bilan kirgan administrator o‘zgartiradi (yuborishdagi kabi) */
+async function admin() {
+  const user = await getUser()
+  if (user?.role !== 'admin') return xato(await ruxsatYoq())
+  if (await telegramSessiya()) return xato('Bayramni o‘zgartirish uchun panelga brauzerda parol bilan kiring.')
+  return { user }
+}
+const TASDIQLANGAN = 'Yuborish tasdiqlangan yoki rejalashtirilgan. O‘zgartirish uchun avval “Yuborish” bo‘limida uni to‘xtating.'
+
 /** Panelda qo‘shilgan bayram. Kod bilan qo‘shilgani bu yerdan o‘zgarmaydi */
 async function top(v: unknown): Promise<(Bayram & { id: number }) | R> {
-  if ((await getUser())?.role !== 'admin') return xato(await ruxsatYoq())
+  const a = await admin()
+  if ('ok' in a) return a
   const b = await bayramOl(v)
   return b?.id ? { ...b, id: b.id } : xato('Bayram topilmadi.')
 }
 
 /** Nomi, kunlari va rasm ostidagi matn. `v` bo‘lmasa, yangi bayram yaratiladi */
 export async function bayramSaqla(v: string | null, x: { t: string; dan: string; gacha: string; izoh: string }): Promise<R> {
-  const user = await getUser()
-  if (user?.role !== 'admin') return xato(await ruxsatYoq())
+  const a = await admin()
+  if ('ok' in a) return a
+  const { user } = a
   const nomi = str(x?.t, 80).replace(/\s+/g, ' ').trim()
   const izoh = str(x?.izoh, 900).trim()
   const [dan, gacha] = [str(x?.dan, 10), str(x?.gacha, 10)]
@@ -49,6 +60,7 @@ export async function bayramSaqla(v: string | null, x: { t: string; dan: string;
     }
     const b = await top(v)
     if ('ok' in b) return b
+    if (await tasdiqlangan(b)) return xato(TASDIQLANGAN)
     await p.update({ collection: 'bayramlar', id: b.id, data, overrideAccess: true })
     return tayyor('Saqlandi.')
   } catch (e) {
@@ -68,6 +80,7 @@ export async function fonYukla(fd: FormData): Promise<R> {
   if (!isGuruh(guruh) || !(f instanceof File) || !f.size) return xato('Rasmni tanlang.')
   if (f.size > 10 * 1024 * 1024) return xato('Rasm hajmi 10 MB dan oshmasin.')
   if (await boshlangan(b, guruh)) return xato(BOSHLANGAN)
+  if (await tasdiqlangan(b, guruh)) return xato(TASDIQLANGAN)
   if (suratNavbatiTola()) return xato('Server band. Bir daqiqadan keyin qayta urinib ko‘ring.')
   try {
     const kelgan = Buffer.from(await f.arrayBuffer())
@@ -98,6 +111,7 @@ export async function joySaqla(v: string, guruh: string, joy: unknown): Promise<
   const j = joyOl(joy)
   if (!isGuruh(guruh) || !j) return xato('Ism joyi noto‘g‘ri belgilangan.')
   if (await boshlangan(b, guruh)) return xato(BOSHLANGAN)
+  if (await tasdiqlangan(b, guruh)) return xato(TASDIQLANGAN)
   await (await getPayloadClient()).update({ collection: 'bayramlar', id: b.id, data: { joy: { ...b.joy, [guruh]: j } }, overrideAccess: true })
   return tayyor('Ism joyi saqlandi.')
 }

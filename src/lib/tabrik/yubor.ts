@@ -105,6 +105,11 @@ export async function tabrikRoyxati(b: Bayram, f: { guruh?: Guruh; holat?: Holat
   }
 }
 
+/** Yuborishga ruxsat berilgan yoki reja qo‘yilganmi. Shu paytda matn, kun va rasm o‘zgarmaydi: tasdiqlangan narsaning o‘zi boradi */
+export async function tasdiqlangan(b: Bayram, guruh?: Guruh): Promise<boolean> {
+  return (await (await drizzle()).execute(sql`SELECT 1 FROM "tg_notices" WHERE ${guruh ? sql`"key" = ${kalit(b, 'bosh', guruh)}` : sql`"key" LIKE ${`${kalit(b, 'bosh')}%`}`} LIMIT 1`)).rows.length > 0
+}
+
 /** Shu guruh rasmi bilan biror odamga urinilganmi: boshlangan guruhning rasmi va ism joyi o‘zgartirilmaydi */
 export async function boshlangan(b: Bayram, guruh?: Guruh): Promise<boolean> {
   return (await (await drizzle()).execute(sql`SELECT 1 FROM ${HOLATLI(b)} h WHERE h.urinilgan ${guruh ? sql`AND h.guruh = ${guruh}` : sql``} LIMIT 1`)).rows.length > 0
