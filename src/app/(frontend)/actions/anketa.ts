@@ -3,14 +3,14 @@
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 
-import { anketaOchir, anketaOl, anketaYoz, birlashtir, odamOl, qoralamaSaqla } from '@/lib/anketa/baza'
+import { anketaOchir, anketaOl, anketaYoz, birlashtir, maxfiyOzgardi, odamOl, qoralamaSaqla } from '@/lib/anketa/baza'
 import { KIM, OTA_YOSHI, ROZILIKLAR } from '@/lib/anketa/maydonlar'
 import { moslash, qadamlar, xatolar, yoshi } from '@/lib/anketa/tekshiruv'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { anketaKeldi, kutayotganBosqich } from '@/lib/guvohnoma/bosqich-ber'
 import { type Daraja, darajaNomi } from '@/lib/guvohnoma/daraja'
 import { anketaAzosi } from '@/lib/anketa/azo'
-import { kabinetChat } from '@/lib/kabinet/sessiya'
+import { kabinetChat, yangiKirgan } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
 import { rateLimited } from '@/lib/rate-limit'
 import { telefonNorm } from '@/lib/telefon'
@@ -81,6 +81,11 @@ export async function anketaYubor(fd: FormData): Promise<R> {
       await qoralamaSaqla(x.m.id, x.daraja, j)
       return { ok: false, message: 'Belgilangan maydonlarni to‘ldiring.', xatolar: e }
     }
+    // topshirilgan anketadagi hujjat va yaqinlari ochiq qolgan qurilmadan almashtirib qo‘yilmasin
+    if (a?.toliqAt && (ota || maxfiyOzgardi(a, j)) && !(await yangiKirgan())) {
+      await qoralamaSaqla(x.m.id, x.daraja, j)
+      return { ok: false, message: 'Xavfsizlik uchun kabinetdan chiqib, qayta kiring va anketani darhol yuboring. Yozganlaringiz saqlangan.' }
+    }
     await anketaYoz(x.m.id, x.daraja, j, ota)
     const b = await anketaKeldi(x.m.id)
     if (b) after(b.keyin)
@@ -99,6 +104,7 @@ export async function anketaQaytar(): Promise<R> {
   try {
     const x = await anketaAzosi(c.id)
     if (!x) return YOPIQ
+    if (!(await yangiKirgan())) return { ok: false, message: 'Xavfsizlik uchun kabinetdan chiqib, qayta kiring va anketani darhol o‘chiring.' }
     const yuqori: Daraja | null = x.m.level && x.m.level !== 'azo' ? x.m.level : null
     if (await kutayotganBosqich(x.m.id)) return { ok: false, message: 'Bosqich arizangiz anketani kutmoqda. Arizani bekor qilish uchun Kengashga yozing.' }
     await anketaOchir(x.m.id)

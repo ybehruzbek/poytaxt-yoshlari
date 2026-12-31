@@ -6,15 +6,17 @@ import { getPayloadClient, getUser } from './auth'
 import type { InboxSlug } from './inbox-config'
 import { sanaVaqt } from './vaqt'
 
-/** Qarorni tarixga yozadi. Yozib bo‘lmasa, amalning o‘zi bekor bo‘lmaydi: xato serverdagi jurnalga tushadi. `kim` — botda qaror qilgan xodim (u yerda panel sessiyasi yo‘q) */
-export async function qayd(tur: InboxSlug, yozuv: number | number[], amal: string, izoh?: string, kim?: { id: number; name: string }): Promise<void> {
+/** Qarorni tarixga yozadi. Yozib bo‘lmasa, amalning o‘zi bekor bo‘lmaydi: xato serverdagi jurnalga tushadi va false qaytadi (maxfiy ma’lumot faqat true bo‘lsa ochiladi). `kim` — botda qaror qilgan xodim (u yerda panel sessiyasi yo‘q) */
+export async function qayd(tur: InboxSlug, yozuv: number | number[], amal: string, izoh?: string, kim?: { id: number; name: string }): Promise<boolean> {
   try {
     const u = kim ?? (await getUser())
-    if (!u) return
+    if (!u) return false
     const payload = await getPayloadClient()
     for (const y of Array.isArray(yozuv) ? yozuv : [yozuv]) await payload.create({ collection: 'xodim-jurnali', data: { tur, yozuv: y, amal, izoh: izoh?.slice(0, 500) || undefined, kim: u.name, xodim: u.id }, overrideAccess: true })
+    return true
   } catch (e) {
     logError('xodim-jurnali', e)
+    return false
   }
 }
 

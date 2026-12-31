@@ -2,9 +2,9 @@ import { anketaOl, maxfiyOch, otaRozilikOch } from '@/lib/anketa/baza'
 import { HAMMA_MAYDON, type Javoblar } from '@/lib/anketa/maydonlar'
 import { tozala } from '@/lib/anketa/tekshiruv'
 import { KORILDI, matnli } from '@/lib/boshqaruv/anketa'
-import { getPayloadClient, getUser } from '@/lib/boshqaruv/auth'
+import { maxfiyQayd, maxfiyRuxsat, QAYD_XATO } from '@/lib/boshqaruv/anketa-ruxsat'
+import { getPayloadClient } from '@/lib/boshqaruv/auth'
 import { isId } from '@/lib/boshqaruv/guard'
-import { qayd } from '@/lib/boshqaruv/jurnal'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { logError } from '@/lib/log-error'
@@ -19,7 +19,8 @@ const X = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;
 
 /** Ma’lumotnoma (chop etiladigan sahifa) va ota-ona roziligi: faqat administrator, sababi jurnalga yoziladi */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string; nima: string }> }) {
-  if ((await getUser())?.role !== 'admin') return rad(403)
+  const yoq = await maxfiyRuxsat()
+  if (yoq) return rad(403, yoq)
   const p = await ctx.params
   const id = Number(p.id)
   if (!isId(id) || (p.nima !== 'malumotnoma' && p.nima !== 'ota')) return rad(404)
@@ -32,13 +33,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string; ni
       const o = otaRozilikOch(a)
       if (!o) return rad(404)
       const x = JSON.parse(o) as { tur: string; fayl: string }
-      await qayd('memberships', id, 'Ota-ona roziligi ko‘rildi', sabab)
+      if (!(await maxfiyQayd(id, 'Ota-ona roziligi ko‘rildi', sabab))) return rad(500, QAYD_XATO)
       const rasm = /^image\/(jpeg|png|webp)$/.test(x.tur)
       return new Response(new Uint8Array(Buffer.from(x.fayl, 'base64')), { headers: { ...SARLAVHA, 'Content-Type': rasm ? x.tur : 'application/pdf', 'Content-Disposition': `${rasm ? 'inline' : 'attachment'}; filename="ota-ona-roziligi${rasm ? '' : '.pdf'}"`, 'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox" } })
     }
     const yopiq = a.toliqAt ? maxfiyOch(a) : null
     if (!yopiq) return rad(404, 'Anketa to‘ldirilmagan yoki uni ochib bo‘lmadi.')
-    await qayd('memberships', id, KORILDI, `Ma’lumotnoma: ${sabab}`.slice(0, 500))
+    if (!(await maxfiyQayd(id, KORILDI, `Ma’lumotnoma: ${sabab}`))) return rad(500, QAYD_XATO)
     return new Response(malumotnoma({ ism: m.name, tug: nuqtali(m.birthDate), joy: m.place, tel: telefonKorinish(m.phone), pochta: m.email ?? '', bosqich: darajaNomi(m.level), raqam: m.certNo ?? '' }, { ...tozala(a.ochiq), ...yopiq }), {
       headers: { ...SARLAVHA, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'" },
     })

@@ -114,6 +114,13 @@ export function birlashtir(a: Anketalar | null, xom: unknown): Javoblar {
   return { ...Object.fromEntries(Object.entries(eski).filter(([k]) => MAXFIY.has(k))), ...tozala(xom) }
 }
 
+/** Yangi javoblardagi maxfiy qism topshirilganidan farq qiladimi */
+export function maxfiyOzgardi(a: Pick<Anketalar, 'member' | 'maxfiy'>, j: Javoblar): boolean {
+  const eski = maxfiyOch(a) ?? {}
+  const yangi = ortiqchasiz(j)
+  return [...MAXFIY].some((k) => JSON.stringify(eski[k] ?? null) !== JSON.stringify(yangi[k] ?? null))
+}
+
 export async function qoralamaSaqla(member: number, daraja: Daraja, j: Javoblar): Promise<void> {
   const q = shifrla(JSON.stringify(j), bog(member, 'qoralama'))
   await (await drizzle()).execute(sql`INSERT INTO "anketalar" ("member_id", "daraja", "qoralama", "updated_at", "created_at") VALUES (${member}, ${daraja}, ${q}, now(), now())

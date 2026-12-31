@@ -9,6 +9,7 @@ import { sekin } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 
 import { iqtidorChatlari, IQTIDOR_KALIT, type IqtidorSorov, KORILDI, matnli } from './anketa'
+import { maxfiyQayd, maxfiyRuxsat, QAYD_XATO } from './anketa-ruxsat'
 import { getPayloadClient, getUser } from './auth'
 import { isId, str } from './guard'
 import { qayd } from './jurnal'
@@ -16,18 +17,18 @@ import { after, revalidatePath } from './keyin'
 import { ruxsatYoq } from './ruxsat'
 
 type R = { ok: boolean; message: string }
-const ADMIN = 'Shaxsiy hujjatni faqat administrator ko‘radi.'
 
 /** Yopiq ma’lumot: faqat administratorga, sababi yozilgandan keyin. Kim, qachon va nima uchun ko‘rgani jurnalda qoladi */
 export async function anketaMaxfiy(id: number, sababIn: string): Promise<R & { q?: Record<string, string> }> {
-  if ((await getUser())?.role !== 'admin') return { ok: false, message: await ruxsatYoq(ADMIN) }
+  const yoq = await maxfiyRuxsat()
+  if (yoq) return { ok: false, message: await ruxsatYoq(yoq) }
   const sabab = str(sababIn, 200).trim()
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   if (sabab.length < 5) return { ok: false, message: 'Nima uchun kerakligini yozing, masalan: safar ro‘yxati.' }
   const a = await anketaOl(id)
   const j = a?.toliqAt ? maxfiyOch(a) : null
   if (!j) return { ok: false, message: a?.toliqAt ? 'Ma’lumotni ochib bo‘lmadi: shifrlash kaliti almashgan.' : 'Anketa hali to‘ldirilmagan.' }
-  await qayd('memberships', id, KORILDI, sabab)
+  if (!(await maxfiyQayd(id, KORILDI, sabab))) return { ok: false, message: QAYD_XATO }
   revalidatePath(`/boshqaruv/azolar/${id}`)
   return { ok: true, message: 'Ochildi', q: Object.fromEntries(HAMMA_MAYDON.filter((m) => m.maxfiy).map((m) => [m.k, matnli(m, j)])) }
 }
