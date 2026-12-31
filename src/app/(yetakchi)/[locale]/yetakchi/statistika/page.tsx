@@ -7,9 +7,10 @@ import { Bosh } from '@/components/yetakchi/Qism'
 import { fakultetGuruhlari } from '@/lib/guvohnoma/kengash-nomi'
 import { amaldagi } from '@/lib/guvohnoma/rahbar'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { foizMatn } from '@/lib/boshqaruv/qamrov'
 import { kengashim } from '@/lib/hisobot'
 import { son, tarkib, yonalishlar } from '@/lib/hisobot-turi'
-import { azoStat } from '@/lib/yetakchi/azolar'
+import { azoStat, qamrovim } from '@/lib/yetakchi/azolar'
 
 export const metadata: Metadata = { title: 'Statistika' }
 
@@ -18,7 +19,7 @@ export default async function Statistika(props: { params: Promise<{ locale: stri
   const [{ locale }, y] = await Promise.all([props.params, sessiyaEgasi()])
   if (!y) return null
   if (!amaldagi(y)) redirect(`/${locale}/yetakchi/materiallar`)
-  const [st, l] = await Promise.all([azoStat(y.place), kengashim(y.place)])
+  const [st, l, qm] = await Promise.all([azoStat(y.place), kengashim(y.place), qamrovim(y.place)])
   const t = tarkib(l)
   const yon = yonalishlar(l)
   const asosiy = yon.filter((x) => x.asosiy)
@@ -36,6 +37,13 @@ export default async function Statistika(props: { params: Promise<{ locale: stri
         ))}
         <li><div><b>{belgilangan}{`\u00a0/\u00a0${asosiy.length}`}</b><span>asosiy yo‘nalish belgilangan</span></div></li>
       </ul>
+      {qm && (
+        <section className="yk-k yk-qam">
+          <h2>A’zolik qamrovi</h2>
+          <p><b>{foizMatn(qm.foiz)}</b> {`${son(qm.talaba)} nafar talabadan ${son(st.jami)}\u00a0nafari a’zo`}</p>
+          <p>{`Shahardagi oliy ta’lim tashkilotlari bo‘yicha o‘rtacha: ${foizMatn(qm.ortacha)}`}</p>
+        </section>
+      )}
       <section className="yk-k">
         <h2>A’zolar o‘sishi</h2>
         <AzoOsishi l={st.kunlar} />

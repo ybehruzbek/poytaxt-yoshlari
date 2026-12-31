@@ -5,6 +5,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import { YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
+import { qamrov } from '@/lib/boshqaruv/qamrov'
 import { kunlik } from '@/lib/hisobot-turi'
 import { qidiruvMatni } from '@/lib/telefon'
 import { db, drizzle } from '@/lib/tgchat/yozish'
@@ -49,6 +50,18 @@ export async function azolar(place: string, o: { q?: string; bosqich?: string; t
     betlar,
     bet,
   }
+}
+
+/** A’zolikning OTTdagi talabalar soniga nisbati (foiz) va shahardagi hamma OTT bo‘yicha o‘rtachasi. Talabalar soni kiritilmagan bo‘lsa — null */
+export async function qamrovim(place: string): Promise<{ talaba: number; foiz: number; ortacha: number } | null> {
+  const r = await (await drizzle()).execute(sql`SELECT count(*) FILTER (WHERE m."place" = t."otm")::int AS jami, count(*) FILTER (WHERE m."place" = ${place})::int AS bizda,
+    (SELECT sum(o."students") FROM "otts" o WHERE o."students" > 0) AS hamma,
+    (SELECT o."students" FROM "otts" o JOIN "otts_locales" l ON l."_parent_id" = o."id" AND l."_locale" = 'uz' WHERE l."otm" = ${place} AND o."students" > 0 LIMIT 1) AS talaba
+    FROM (SELECT l."otm" FROM "otts" o JOIN "otts_locales" l ON l."_parent_id" = o."id" AND l."_locale" = 'uz' WHERE o."students" > 0) t JOIN "memberships" m ON m."place" = t."otm" WHERE ${shart2()}`)
+  const x = r.rows[0]
+  const talaba = Number(x?.talaba ?? 0)
+  const foiz = qamrov(Number(x?.bizda ?? 0), talaba)
+  return foiz === null ? null : { talaba, foiz, ortacha: qamrov(Number(x.jami), Number(x.hamma)) ?? 0 }
 }
 
 /** Shu yetakchining bitta a’zosi; boshqa OTTniki bo‘lsa — null */

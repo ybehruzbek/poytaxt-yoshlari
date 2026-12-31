@@ -7,9 +7,10 @@ import { amaldagi, kutayotganlar } from '@/lib/guvohnoma/rahbar'
 import { tavsiyaKutayotganlar } from '@/lib/guvohnoma/bosqich'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { foizMatn } from '@/lib/boshqaruv/qamrov'
 import { kengashim } from '@/lib/hisobot'
-import { tarkib } from '@/lib/hisobot-turi'
-import { azolar, azoStat } from '@/lib/yetakchi/azolar'
+import { son, tarkib } from '@/lib/hisobot-turi'
+import { azolar, azoStat, qamrovim } from '@/lib/yetakchi/azolar'
 import { elonlar } from '@/lib/yetakchi/elon'
 import { ijrolar } from '@/lib/yetakchi/ijro'
 import { sahifam } from '@/lib/yetakchi/malumot'
@@ -35,7 +36,7 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
   if (!amaldagi(y)) redirect(`/${locale}/yetakchi/materiallar`)
   const A = `/${locale}/yetakchi`
   const [st, n, xl, ml, kl, bl, yangi, ko, ij] = await Promise.all([azoStat(y.place), sonlar(y), suhbatlar(y, 'xabar'), suhbatlar(y, 'murojaat'), kutayotganlar(y.place), tavsiyaKutayotganlar(y.place), azolar(y.place), koordinatorlarim(y), ijrolar(y)])
-  const [s, yuborilgan, kengash] = await Promise.all([sahifam(y), elonlar(y), kengashim(y.place)])
+  const [s, yuborilgan, kengash, qm] = await Promise.all([sahifam(y), elonlar(y), kengashim(y.place), qamrovim(y.place)])
   // yangi yetakchiga yo‘l: hammasi bajarilgach, blok o‘zi yo‘qoladi
   const qadamlar = [
     { t: 'O‘z parolingizni qo‘ying', d: 'Bot yuborgan vaqtinchalik parol o‘rniga', bor: !!y.kabinetOzi, h: '/sozlamalar' },
@@ -61,8 +62,8 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
         <Link className="yk-t" href={`${A}/elon`}>E’lon yuborish</Link>
       </Bosh>
       <ul className="yk-son">
-        {([['guvohnomali a’zo', st.jami, '/azolar'], ['shu oyda qo‘shildi', st.shuOy, '/azolar'], ['o‘qilmagan suhbat', n.xabar, '/xabarlar'], ['koordinator', ko.length, '/koordinatorlar']] as const).map(([t, s, h]) => (
-          <li key={t}><Link href={A + h}><b>{s}</b><span>{t}</span></Link></li>
+        {([['guvohnomali a’zo', st.jami, '/azolar'], ['shu oyda qo‘shildi', st.shuOy, '/azolar'], ['o‘qilmagan suhbat', n.xabar, '/xabarlar'], ['koordinator', ko.length, '/koordinatorlar']] as const).map(([t, s, h], i) => (
+          <li key={t}><Link href={A + h}><b>{son(s)}</b><span>{t}</span>{!i && qm && <small>{`${son(qm.talaba)} talabaning ${foizMatn(qm.foiz)}`}</small>}</Link></li>
         ))}
       </ul>
       {qolgan > 0 && (

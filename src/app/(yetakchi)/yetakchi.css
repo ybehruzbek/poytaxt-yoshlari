@@ -451,6 +451,17 @@
 .yk-son span {
   color: var(--muted);
 }
+.yk-son small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.yk-qam b {
+  display: block;
+  font: 600 32px/1.15 var(--f-head);
+  letter-spacing: -1px;
+  color: var(--navy);
+}
 .yk-2 {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
