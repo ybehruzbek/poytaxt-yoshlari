@@ -5,7 +5,7 @@ import { faylOchir } from '@/lib/fayl-egasiz'
 import { YUTUQ_TURI } from '@/lib/kabinet/yutuq-turi'
 
 
-/** Shaxsiy kabinetga odam o‘zi kiritgan yutuq (diplom, sertifikat, loyiha). Hujjat biriktirilsa, Kengash tekshiradi */
+/** Shaxsiy kabinetga odam o‘zi kiritgan yutuq (diplom, sertifikat, loyiha). Tasdiq ham, hujjat ham talab qilinmaydi (2027-01-02); `file` — shu kungacha yuklanganlari */
 export const Achievements: CollectionConfig = {
   slug: 'achievements',
   labels: { singular: 'Yutuq', plural: 'Yutuqlar' },
@@ -25,7 +25,7 @@ export const Achievements: CollectionConfig = {
         { label: 'Tekshirish kerak', value: 'yangi' },
         { label: 'Tasdiqlandi', value: 'qabul' },
         { label: 'Tasdiqlanmadi', value: 'rad' },
-        { label: 'O‘zi kiritgan (hujjatsiz)', value: 'ozi' },
+        { label: 'O‘zi kiritgan', value: 'ozi' },
       ],
     },
     { name: 'name', label: 'Egasi', type: 'text', required: true },

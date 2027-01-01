@@ -54,7 +54,7 @@ export default async function AzoAnketasi({ params }: { params: Promise<{ id: st
             [
               [a.son.tadbir, 'tadbir'],
               [a.son.soat, 'volontyorlik soati'],
-              [a.son.yutuq, 'tasdiqlangan yutuq'],
+              [a.son.yutuq, 'yutuq'],
             ] as const
           ).map(([n, t]) => (
             <span key={t}>

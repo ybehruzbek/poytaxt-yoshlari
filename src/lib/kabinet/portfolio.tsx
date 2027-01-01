@@ -35,7 +35,7 @@ export async function portfolioPdf(m: KabinetMalumot): Promise<Buffer> {
     ...(m.unvon.length ? [{ tur: 'bosh', t: 'Guvohnomalar' } as Q, ...[m.amal.azo && ['A’zolik guvohnomasi', m.amal.azo], m.amal.vol && ['Volontyor guvohnomasi', m.amal.vol], m.amal.rahbar && [lavozim(m.amal.rahbar.post).bosh, m.amal.rahbar]].filter((x) => !!x).map((x) => { const [t, g] = x as [string, NonNullable<typeof m.azo>]; return { tur: 'q', t, s: `Berilgan sana: ${nuqtali(g.certIssuedAt)}, amal qilish muddati: ${nuqtali(g.certValidUntil)}`, o: g.certNo ?? '' } as Q })] : []),
     ...YUTUQ_GURUHI.flatMap((g): Q[] => {
       const l = yutuq.filter((y) => yutuqGuruhi(y.kind) === g.v)
-      return l.length ? [{ tur: 'bosh', t: g.t }, ...l.map((y): Q => ({ tur: 'q', t: y.title, s: yutuqIzohi(y), o: y.status === 'qabul' ? 'Kengash tasdiqlagan' : y.status === 'yangi' ? 'Tekshirilmoqda' : 'O‘zi kiritgan', c: y.status === 'qabul' ? YASHIL : KUL }))] : []
+      return l.length ? [{ tur: 'bosh', t: g.t }, ...l.map((y): Q => ({ tur: 'q', t: y.title, s: yutuqIzohi(y), o: y.status === 'qabul' ? 'Kengash tasdiqlagan' : 'O‘zi kiritgan', c: y.status === 'qabul' ? YASHIL : KUL }))] : []
     }),
     ...(m.soatlar.length ? [{ tur: 'bosh', t: `Volontyorlik: ${son(m.jami)} soat` } as Q, ...m.soatlar.map((s): Q => ({ tur: 'q', t: s.title, s: [nuqtali(s.date), s.task].filter(Boolean).join(', '), o: `${son(s.hours)} soat`, c: YASHIL }))] : []),
   ]

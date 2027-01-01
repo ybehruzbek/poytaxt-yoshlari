@@ -1,12 +1,11 @@
 'use server'
 
-import { createHash, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { after } from 'next/server'
 
-import { APPEAL_FILE_MAX, APPEAL_FILE_TYPES } from '@/collections/Appeals'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { parolTogri, parolXatosi, parolXesh } from '@/lib/guvohnoma/kabinet-parol'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
@@ -153,8 +152,6 @@ export async function kabinetChiqish(hamma = false): Promise<void> {
 }
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim() : '')
-const FAYL = /\.(pdf|jpe?g|png|webp)$/i
-const TURLAR = APPEAL_FILE_TYPES.filter((t) => t === 'application/pdf' || t.startsWith('image/'))
 
 type Asos = { title: string; year: number; level?: string; from?: string; to?: string }
 /** Shaklni turiga qarab o‘qish: til — til va daraja, tajriba — vazifa, tashkilot va muddat, qolgani — nom va yil */
@@ -183,7 +180,7 @@ function asosOqi(fd: FormData, kind: YutuqTuri): Asos | string {
   return !Number.isInteger(year) || year < 2000 || year > buYil ? 'Yilni tanlang.' : { title, year }
 }
 
-/** Yutuq qo‘shish: hujjat yoki havola berilsa, Kengash tekshiradi; dalilsizi “O‘zi kiritgan” deb turadi */
+/** Yutuq qo‘shish: Kengash tasdig‘i kutilmaydi, darhol saqlanadi (2027-01-02 qarori). Hujjat ham yuklanmaydi: server keraksiz fayllarga to‘lmaydi */
 export async function yutuqQosh(fd: FormData): Promise<R> {
   const c = await kabinetChat()
   if (!c) return QAYTA
@@ -195,32 +192,21 @@ export async function yutuqQosh(fd: FormData): Promise<R> {
   const text = str(fd.get('text'))
   const havola = str(fd.get('link'))
   const link = havola ? havolaTozala(havola) : undefined
-  const f = fd.get('file')
-  const fayl = f instanceof File && f.size ? f : null
   if (text.length > 600) return { ok: false, message: 'Izoh 600 belgidan oshmasin.' }
   if (link === null) return { ok: false, message: 'Havolani to‘liq yozing, masalan: https://example.uz/maqola' }
-  if (fayl && fayl.size > APPEAL_FILE_MAX) return { ok: false, message: 'Fayl hajmi 10 MB dan oshmasin.' }
-  if (fayl && (!TURLAR.includes(fayl.type) || !FAYL.test(fayl.name))) return { ok: false, message: 'Hujjatni PDF, JPG, PNG yoki WEBP shaklida biriktiring.' }
-  let file: number | undefined
   const p = await db()
   try {
-    const xom = fayl ? Buffer.from(await fayl.arrayBuffer()) : null
-    const fileHash = xom ? createHash('sha256').update(xom).digest('hex') : undefined
     const r = await birmaBir(async (): Promise<R> => {
       const o = { collection: 'achievements', overrideAccess: true } as const
       if ((await p.count({ ...o, where: { chat: { equals: c.id } } })).totalDocs >= YUTUQ_MAX) return { ok: false, message: `Ko‘pi bilan ${YUTUQ_MAX} ta ma’lumot kiritish mumkin.` }
-      if (fileHash && (await p.count({ ...o, where: { and: [{ chat: { equals: c.id } }, { fileHash: { equals: fileHash } }] } })).totalDocs) return { ok: false, message: 'Bu hujjatni avval biriktirgansiz.' }
-      if (fayl && xom) file = (await p.create({ collection: 'appeal-files', data: {}, file: { data: xom, mimetype: fayl.type, name: fayl.name.slice(-120), size: fayl.size }, overrideAccess: true })).id
       const { ism } = await kabinetMalumot(c)
-      await p.create({ ...o, data: { ...a, status: fayl || link ? 'yangi' : 'ozi', name: ism, kind, title: toJoriyAlifbo(a.title), text: text ? toJoriyAlifbo(text) : undefined, link, file, fileHash, chat: c.id } })
-      return { ok: true, message: fayl || link ? 'Saqlandi. Kengash dalilni tekshirgach, natijasi Telegramingizga keladi.' : 'Saqlandi.' }
+      await p.create({ ...o, data: { ...a, status: 'ozi', name: ism, kind, title: toJoriyAlifbo(a.title), text: text ? toJoriyAlifbo(text) : undefined, link, chat: c.id } })
+      return { ok: true, message: 'Saqlandi.' }
     })
     revalidatePath('/uz/kabinet', 'layout')
     return r
   } catch (e) {
     logError('yutuq', e)
-    if (file) await p.delete({ collection: 'appeal-files', id: file, overrideAccess: true }).catch(() => null)
-    if ((e as Error)?.name === 'ValidationError') return { ok: false, message: 'Fayl shikastlangan yoki turi mos emas. Boshqa fayl biriktiring.' }
     return { ok: false, message: 'Saqlab bo‘lmadi. Iltimos, keyinroq qayta urinib ko‘ring.' }
   }
 }

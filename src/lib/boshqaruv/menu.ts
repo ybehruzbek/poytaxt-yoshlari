@@ -8,7 +8,7 @@ import type { IconName } from '@/components/boshqaruv/Icon'
 export const COLLAPSE_COOKIE = 'bq-collapsed'
 
 export type Role = 'admin' | 'muharrir' | 'operator'
-export type CountKey = 'ijro' | 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'achievements' | 'text-errors' | 'leader-requests' | 'org-materials' | 'org-appeals'
+export type CountKey = 'ijro' | 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'text-errors' | 'leader-requests' | 'org-materials' | 'org-appeals'
 
 export type MenuLink = { t: string; href: string; eski?: boolean; count?: CountKey; roles?: Role[] }
 export type MenuItem = MenuLink & { icon: IconName; sub?: never }
@@ -33,7 +33,6 @@ export const MENU: MenuGroup[] = [
           { t: 'A’zolik', href: '/boshqaruv/kiruvchi/azolik', count: 'memberships' },
           { t: 'A’zolik bosqichi', href: '/boshqaruv/kiruvchi/bosqichlar', count: 'level-requests' },
           { t: 'Volontyorlik', href: '/boshqaruv/kiruvchi/volontyorlik', count: 'volunteers' },
-          { t: 'Yutuqlar', href: '/boshqaruv/kiruvchi/yutuqlar', count: 'achievements' },
         ],
       },
       { t: 'Murojaatlar', href: '/boshqaruv/suhbatlar', icon: 'chat', count: 'appeals' },

@@ -10,7 +10,7 @@ import { kutSharti } from './inbox'
 import type { CountKey, Role } from './menu'
 import { navbatSoni } from './suhbat'
 
-const INBOX: Exclude<CountKey, 'ijro' | 'appeals' | 'leader-requests' | 'org-materials' | 'org-appeals'>[] = ['memberships', 'officers', 'level-requests', 'volunteers', 'achievements', 'text-errors']
+const INBOX: Exclude<CountKey, 'ijro' | 'appeals' | 'leader-requests' | 'org-materials' | 'org-appeals'>[] = ['memberships', 'officers', 'level-requests', 'volunteers', 'text-errors']
 
 /** Javob kutayotgan xabarlar soni (yon menyu va bosh sahifa bir xil sonni ko‘rsatadi) — faqat ularni körişga ruxsati bor rollar uçun */
 export async function getCounts(role: Role): Promise<Partial<Record<CountKey, number>>> {

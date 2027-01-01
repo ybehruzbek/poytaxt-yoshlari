@@ -21,7 +21,7 @@ const beri = (v: unknown) => {
 /** Koordinator arizasi Kengashga yetakchi ko‘rgandan keyin keladi (inbox.ts dagi `kutSharti` bilan bir xil); yetakchisi yo‘q OTTlarniki alohida sanaladi */
 export const KELGAN = sql`("post"::text NOT IN (${sql.join(YETAKCHI_KORADI.map((p) => sql`${p}`), sql`, `)}) OR "leader_review" IS NOT NULL)`
 
-const QISQA: Record<string, string> = { kech: 'Muddati o‘tgan', mur: 'Murojaatlar', natija: 'Yetakchi natijalari', yet: 'Yetakchilar', koo: 'Koordinatorlar', yoq: 'Yetakchisiz OTTlardan', mud: 'Muddati tugayotganlar', azo: 'A’zolik arizalari', bos: 'A’zolik bosqichi', vol: 'Volontyorlar', yut: 'Yutuqlar', sor: 'Yetakchi so‘rovlari', mat: 'Materiallar', eti: 'E’tirozlar', xat: 'Matn xatolari' }
+const QISQA: Record<string, string> = { kech: 'Muddati o‘tgan', mur: 'Murojaatlar', natija: 'Yetakchi natijalari', yet: 'Yetakchilar', koo: 'Koordinatorlar', yoq: 'Yetakchisiz OTTlardan', mud: 'Muddati tugayotganlar', azo: 'A’zolik arizalari', bos: 'A’zolik bosqichi', vol: 'Volontyorlar', sor: 'Yetakchi so‘rovlari', mat: 'Materiallar', eti: 'E’tirozlar', xat: 'Matn xatolari' }
 
 /** Xodimning bugungi ishlari: muddati o‘tgani birinchi, keyin odam javob kutayotgani, so‘ng qarorlar. Ish yo‘q bo‘lgan tur ko‘rinmaydi */
 export async function bugungiIshlar(role: Role): Promise<Ish[]> {
@@ -43,7 +43,6 @@ export async function bugungiIshlar(role: Role): Promise<Ish[]> {
       (SELECT count(*) FROM "memberships" WHERE "status"::text = 'tekshir')::int AS azo, (SELECT min("created_at") FROM "memberships" WHERE "status"::text = 'tekshir') AS azo_v,
       (SELECT count(*) FROM "level_requests" WHERE "status"::text = 'yangi')::int AS bos, (SELECT min("created_at") FROM "level_requests" WHERE "status"::text = 'yangi') AS bos_v,
       (SELECT count(*) FROM "volunteers" WHERE "status"::text = 'yangi')::int AS vol, (SELECT min("created_at") FROM "volunteers" WHERE "status"::text = 'yangi') AS vol_v,
-      (SELECT count(*) FROM "achievements" WHERE "status"::text = 'yangi')::int AS yut, (SELECT min("created_at") FROM "achievements" WHERE "status"::text = 'yangi') AS yut_v,
       (SELECT count(*) FROM "leader_requests" WHERE "status"::text = 'kutmoqda')::int AS sor, (SELECT min("created_at") FROM "leader_requests" WHERE "status"::text = 'kutmoqda') AS sor_v,
       (SELECT count(*) FROM "org_materials" WHERE "status"::text IN ('navbatda', 'korilmoqda'))::int AS mat, (SELECT min("updated_at") FROM "org_materials" WHERE "status"::text IN ('navbatda', 'korilmoqda')) AS mat_v,
       (SELECT count(*) FROM "org_appeals" WHERE "status"::text = 'yangi')::int AS eti,
@@ -63,7 +62,6 @@ export async function bugungiIshlar(role: Role): Promise<Ish[]> {
     q('azo', 'Tekshirish kerak bo‘lgan a’zolik arizalari', `${K}/azolik`, admin),
     q('bos', 'A’zolik bosqichi arizalari', `${K}/bosqichlar`, admin),
     q('vol', 'Volontyorlik arizalari', `${K}/volontyorlik`, kiruvchi),
-    q('yut', 'Tekshiriladigan yutuqlar', `${K}/yutuqlar`, kiruvchi),
     q('sor', 'Yetakchi kabinetidan kelgan so‘rovlar', '/boshqaruv/yetakchi-kabinetlari', admin),
     q('mat', 'Tashkilot materiallari', '/boshqaruv/materiallar', kontent),
     q('eti', 'Reyting bo‘yicha e’tirozlar', '/boshqaruv/reyting', kontent, ''),

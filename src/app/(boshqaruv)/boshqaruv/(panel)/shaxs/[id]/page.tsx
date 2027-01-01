@@ -39,7 +39,7 @@ export default async function ShaxsKartasi({ params }: { params: Promise<{ id: s
             [
               [s.son.soat, 'volontyorlik soati'],
               [s.son.tadbir, 'qatnashgan tadbir'],
-              [s.son.yutuq, 'tasdiqlangan yutuq'],
+              [s.son.yutuq, 'yutuq'],
               [s.son.murojaat, 'murojaat'],
             ] as const
           ).map(([n, t]) => (

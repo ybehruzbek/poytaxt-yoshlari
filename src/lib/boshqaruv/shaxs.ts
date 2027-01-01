@@ -61,7 +61,7 @@ export async function shaxs(chatId: number) {
     surat: amaldaAzo?.photo ? `/api/xodim/guvohnoma/azo/${amaldaAzo.id}/surat.webp` : null,
     bloklangan: !!c.blocked,
     kutmoqda: !!c.kutAt && !c.closed,
-    son: { soat: soat.reduce((n, x) => n + x.hours, 0), tadbir: soat.length, murojaat: mur.docs.filter((d) => d.tgChat === chatId).length, yutuq: yutuq.docs.filter((d) => d.status === 'qabul').length },
+    son: { soat: soat.reduce((n, x) => n + x.hours, 0), tadbir: soat.length, murojaat: mur.docs.filter((d) => d.tgChat === chatId).length, yutuq: yutuq.docs.filter((d) => d.status !== 'rad').length },
     yozuvlar: [
       ...rahbar.docs.map((d) => q('officers', 'Yetakchi va koordinator', d, `${lavozim(d.post).t}${d.certNo ? `, ${d.certNo}` : ''}`, [d.unit, d.place].filter(Boolean).join(', '), guv(d, 'officers'), boshqa(d.tgChat))),
       ...azo.docs.map((d) => q('memberships', 'A’zolik', d, d.certNo ? `${darajaNomi(d.level)}, ${d.certNo}` : 'A’zolik arizasi', `${d.name}, ${d.place}`, guv(d, 'memberships'), boshqa(d.tgChat))),

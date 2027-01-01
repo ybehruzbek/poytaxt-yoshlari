@@ -30,7 +30,6 @@ export async function navbatRoyxati(role: Role, soni = 7): Promise<NavbatIshi[]>
       UNION ALL (${admin ? sql`SELECT q."id", 'bos', q."name", q."place", q."level"::text, NULL::int, q."created_at", q."member_id" FROM "level_requests" q WHERE q."status"::text = 'yangi' ORDER BY q."created_at" LIMIT ${soni}` : yoq})
       UNION ALL (${admin ? sql`SELECT m."id", 'azo', m."name", m."place", NULL, NULL::int, m."created_at", m."id" FROM "memberships" m WHERE m."status"::text = 'tekshir' ORDER BY m."created_at" LIMIT ${soni}` : yoq})
       UNION ALL (${kiruvchi ? sql`SELECT v."id", 'vol', v."name", NULL, v."dirs", NULL::int, v."created_at", NULL::int FROM "volunteers" v WHERE v."status"::text = 'yangi' ORDER BY v."created_at" LIMIT ${soni}` : yoq})
-      UNION ALL (${kiruvchi ? sql`SELECT y."id", 'yut', y."name", NULL, y."title", NULL::int, y."created_at", (SELECT m."id" FROM "memberships" m WHERE m."tg_chat_id" = y."chat_id" AND m."cert_no" IS NOT NULL LIMIT 1) FROM "achievements" y WHERE y."status"::text = 'yangi' ORDER BY y."created_at" LIMIT ${soni}` : yoq})
       UNION ALL (${kontent ? sql`SELECT t."id", 'mat', t."author_name", t."place", t."title", NULL::int, COALESCE(t."first_sent_at", t."updated_at"), NULL::int FROM "org_materials" t WHERE t."status"::text IN ('navbatda', 'korilmoqda') ORDER BY 7 LIMIT ${soni}` : yoq})
     ) x ORDER BY vaqt LIMIT ${soni}`),
     kiruvchi ? suhbatlar({ tur: 'kut', son: soni }) : [],
@@ -41,7 +40,6 @@ export async function navbatRoyxati(role: Role, soni = 7): Promise<NavbatIshi[]>
     bos: ['A’zolik bosqichi', 'Ko‘rib chiqish', (id) => `${K}/bosqichlar?id=${id}`, (m) => `“${darajaNomi(m)}” bosqichiga ariza`],
     azo: ['A’zolik', 'Ko‘rib chiqish', (id) => `${K}/azolik?id=${id}`, () => 'A’zolik arizasi, tekshirish kerak'],
     vol: ['Volontyorlik', 'Ko‘rib chiqish', (id) => `${K}/volontyorlik?id=${id}`, (m) => `Volontyorlikka ariza${m ? `: ${m.split(';')[0]}` : ''}`],
-    yut: ['Yutuq', 'Tekshirish', (id) => `${K}/yutuqlar?id=${id}`, (m) => m],
     mat: ['Material', 'Tekshirish', (id) => `/boshqaruv/materiallar/${id}`, (m) => m || 'Tashkilot materiali'],
   }
   const chatlar = sx.filter((x) => x.id > 0).map((x) => x.id)

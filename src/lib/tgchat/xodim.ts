@@ -265,7 +265,7 @@ async function yangiXabarlar(beri: string, guruh = false): Promise<Xabar[]> {
   const d = await drizzle()
   const q = async (s: ReturnType<typeof sql>) => (await d.execute(s)).rows as Record<string, string | number | null>[]
   const yoq = (kalit: string, jadval: string) => (guruh ? sql`AND NOT EXISTS (SELECT 1 FROM "tg_notices" n WHERE n."key" = ${kalit} || ${sql.identifier(jadval)}."id")` : sql``)
-  const [mud, tuz, ijr, mur, azo, rah, bos, vol, suh, mat, yut, sor, mat2] = await Promise.all([
+  const [mud, tuz, ijr, mur, azo, rah, bos, vol, suh, mat, sor, mat2] = await Promise.all([
     // muddati 30 kun ichida tugaydigan guvohnomalar: faqat guruhga, har biri bir marta
     guruh
       ? q(sql`SELECT * FROM (SELECT 'muddat-guruh:y' || "id" || ':' || "cert_valid_until" AS kalit, "id", "name", "place", "post"::text AS post, "cert_valid_until" AS sana FROM "officers" WHERE ${MUDDATI()}
@@ -281,7 +281,6 @@ async function yangiXabarlar(beri: string, guruh = false): Promise<Xabar[]> {
     q(sql`SELECT "id", "name", "place" FROM "volunteers" WHERE "created_at" > ${beri}::timestamptz ${yoq('volontyor:', 'volunteers')} ORDER BY "id" LIMIT 200`),
     q(sql`SELECT "id", "name", "username", "unread", floor(extract(epoch from "last_at") / 3600)::bigint AS soat FROM "tg_chats" WHERE "unread" > 0 AND "last_at" > ${beri}::timestamptz ORDER BY "last_at" DESC LIMIT 300`),
     q(sql`SELECT "id", "page" FROM "text_errors" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 100`),
-    q(sql`SELECT "id", "name", "title" FROM "achievements" WHERE "created_at" > ${beri}::timestamptz AND "status" = 'yangi' ORDER BY "id" LIMIT 200`),
     q(sql`SELECT "id", "target_name" AS name, "place" FROM "leader_requests" WHERE "created_at" > ${beri}::timestamptz AND "status" = 'kutmoqda' ORDER BY "id" LIMIT 100`),
     q(sql`SELECT "id", "title", "place", "due_at" < now() AS kech, floor(extract(epoch from "sent_at"))::bigint AS vaqt FROM "org_materials" WHERE "status" IN ('navbatda', 'korilmoqda') AND ("sent_at" > ${beri}::timestamptz OR ("due_at" < now() AND "due_at" > ${beri}::timestamptz)) ORDER BY "id" LIMIT 100`),
   ])
@@ -310,7 +309,6 @@ async function yangiXabarlar(beri: string, guruh = false): Promise<Xabar[]> {
       ...(x.kech ? [{ bolim: 'material' as const, kalit: `material:${x.id}:${x.vaqt}:kech`, sarlavha: 'Material muddati o‘tdi', qatorlar: [s(x.title), s(x.place)], yol: `/boshqaruv/materiallar/${Number(x.id)}` }] : []),
     ]),
     ...sor.map((x): Xabar => ({ bolim: 'yetakchi', qaror: 'tah', kalit: `ysorov:${x.id}`, sarlavha: 'Yetakchining so‘rovi: Kengash tasdig‘i kerak', qatorlar: [s(x.name), s(x.place)], yol: '/boshqaruv/yetakchi-kabinetlari' })),
-    ...yut.map((x): Xabar => ({ bolim: 'bosqich', kalit: `yutuq:${x.id}`, sarlavha: 'Yutuqni tekshirish kerak', qatorlar: [s(x.name), s(x.title)], yol: yol('yutuqlar', x.id) })),
     ...vol.map((x): Xabar => ({ bolim: 'volontyor', qaror: 'vol', kalit: `volontyor:${x.id}`, sarlavha: 'Volontyorlikka ariza', qatorlar: [s(x.name), s(x.place)], yol: yol('volontyorlik', x.id) })),
     // bitta suhbat haqida soatiga ko‘pi bilan bir marta
     ...suh.map((x): Xabar => ({ bolim: 'suhbat', qaror: 'suh', kalit: `suhbat:${x.id}:${x.soat}`, sarlavha: 'Botga xabar keldi', qatorlar: [s(x.name || x.username || 'Telegram foydalanuvchisi'), `O‘qilmagan: ${x.unread}`], yol: `/boshqaruv/suhbatlar?id=${Number(x.id)}` })),

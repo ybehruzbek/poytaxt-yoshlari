@@ -10,7 +10,6 @@ import { NET_ERR, safeCall } from '@/lib/net'
 import { Belgi, BOLIMLAR, YUKLA } from './bolimlar'
 
 type Y = { id: number; status: YutuqHolati; kind: string; title: string; izoh: string; fayl: boolean; link: string; qaror: string; sabab: string }
-const FAYL_MAX = 10 * 1024 * 1024
 
 const OYLAR = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr']
 
@@ -44,14 +43,13 @@ function OyTanlash({ name, t, oy, davom }: { name: string; t: string; oy: string
   )
 }
 
-/** Yutuqlar ro‘yxati va qo‘shish shakli. Har bir yutuqda kim tasdiqlagani aniq ko‘rinadi */
+/** Yutuqlar ro‘yxati va qo‘shish shakli. Tasdiq kutilmaydi; avval Kengash ko‘rib chiqqanlarida qarori ko‘rinadi */
 export function Yutuqlar({ l, yil, oy, guvohnomali }: { l: Y[]; yil: number; oy: string; guvohnomali: boolean }) {
   const router = useRouter()
   const shakl = useRef<HTMLFormElement>(null)
   const [ochiq, setOchiq] = useState(false)
   const [tur, setTur] = useState('')
   const [kind, setKind] = useState('')
-  const [fayl, setFayl] = useState('')
   const [xabar, setXabar] = useState<{ ok: boolean; message: string } | null>(null)
   const [sora, setSora] = useState<number | null>(null)
   const [pending, start] = useTransition()
@@ -94,9 +92,7 @@ export function Yutuqlar({ l, yil, oy, guvohnomali }: { l: Y[]; yil: number; oy:
           onSubmit={(e) => {
             e.preventDefault()
             const fd = new FormData(e.currentTarget)
-            const f = fd.get('file')
-            if (f instanceof File && f.size > FAYL_MAX) return setXabar({ ok: false, message: 'Fayl hajmi 10 MB dan oshmasin.' })
-            bajar(() => yutuqQosh(fd), () => { setOchiq(false); setFayl('') }, fd)
+            bajar(() => yutuqQosh(fd), () => setOchiq(false), fd)
           }}
         >
           <h3>Yangi ma’lumot</h3>
@@ -186,17 +182,10 @@ export function Yutuqlar({ l, yil, oy, guvohnomali }: { l: Y[]; yil: number; oy:
             <span>Izoh (ixtiyoriy)</span>
             <textarea name="text" rows={3} maxLength={600} />
           </label>
-          <p className="az-izoh kbn-dalil">Dalil biriktirsangiz, Kengash uni tekshirib, ma’lumotni tasdiqlaydi. Hujjat, havola yoki ikkalasini ham berish mumkin.</p>
+          <p className="az-izoh kbn-dalil">Hujjat yuklash va tasdiqlash shart emas: ma’lumot darhol profilingizga qo‘shiladi.</p>
           <label className="az-field">
-            <span>Dalil havolasi (ixtiyoriy)</span>
+            <span>Havola (ixtiyoriy)</span>
             <input name="link" inputMode="url" maxLength={300} placeholder="Maqola, loyiha yoki sertifikat sahifasi" />
-          </label>
-          <label className={fayl ? 'az-yukla is-bor kbn-fayl' : 'az-yukla kbn-fayl'}>
-            <span>
-              <b>{fayl || 'Diplom yoki sertifikatni biriktirish'}</b>
-              <small>PDF, JPG, PNG yoki WEBP, 10 MB gacha</small>
-            </span>
-            <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={(e) => setFayl(e.target.files?.[0]?.name ?? '')} />
           </label>
           <div className="kbn-nlar">
             <button type="submit" className="btn btn-primary" disabled={pending}>
@@ -254,7 +243,7 @@ export function Yutuqlar({ l, yil, oy, guvohnomali }: { l: Y[]; yil: number; oy:
                       )}
                     </small>
                   </div>
-                  <span className={`kbn-n is-${YUTUQ_HOLATI[y.status].c}`}>{YUTUQ_HOLATI[y.status].t}</span>
+                  {(y.status === 'qabul' || y.status === 'rad') && <span className={`kbn-n is-${YUTUQ_HOLATI[y.status].c}`}>{YUTUQ_HOLATI[y.status].t}</span>}
                 </li>
               ))}
           </ul>
@@ -266,7 +255,7 @@ export function Yutuqlar({ l, yil, oy, guvohnomali }: { l: Y[]; yil: number; oy:
         <section className="kbn-k kbn-port">
           <div>
             <h3>Portfolio</h3>
-            <p>Guvohnomalar, tadbirlar, soatlar va yutuqlar bitta PDF hujjatda. Kengash tasdiqlagan yutuqlar alohida belgilanadi.</p>
+            <p>Guvohnomalar, tadbirlar, soatlar va yutuqlar bitta PDF hujjatda.</p>
           </div>
           <a className="btn btn-primary" href="/api/kabinet/portfolio" download>
             <Belgi d={YUKLA} />

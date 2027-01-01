@@ -34,7 +34,7 @@ export async function anketaSahifasi(id: number) {
   const [son, korgan] = await Promise.all([
     (await drizzle()).execute(sql`SELECT (SELECT COALESCE(sum(h."hours"), 0)::float FROM "volunteers_hours" h JOIN "volunteers" v ON v."id" = h."_parent_id" WHERE v."tg_chat_id" = ${chat}) AS soat,
       (SELECT count(*)::int FROM "volunteers_hours" h JOIN "volunteers" v ON v."id" = h."_parent_id" WHERE v."tg_chat_id" = ${chat}) AS vol,
-      (SELECT count(*)::int FROM "achievements" WHERE "chat_id" = ${chat} AND "status"::text = 'qabul') AS yutuq`),
+      (SELECT count(*)::int FROM "achievements" WHERE "chat_id" = ${chat} AND "status"::text <> 'rad') AS yutuq`),
     payload.find({ collection: 'xodim-jurnali', where: { and: [{ tur: { equals: 'memberships' } }, { yozuv: { equals: id } }, { amal: { equals: KORILDI } }] }, sort: '-id', limit: 5, depth: 0, pagination: false, overrideAccess: true }),
   ])
   const { qatnashgan } = await import('@/lib/tadbir/baza')

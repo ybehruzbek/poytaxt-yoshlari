@@ -23,8 +23,8 @@ export const YUTUQ_GURUHI = [
 export type YutuqGuruhi = (typeof YUTUQ_GURUHI)[number]['v']
 export const yutuqGuruhi = (kind: string): YutuqGuruhi => (kind === 'konikma' || kind === 'til' || kind === 'tajriba' ? kind : 'yutuq')
 
-/** “ozi” — dalilsiz kiritilgan: Kengash tekshirmagan, portfolioda shunday belgilanadi */
-export const YUTUQ_HOLATI = { yangi: { t: 'Tekshirilmoqda', c: 'sariq' }, qabul: { t: 'Tasdiqlangan', c: 'yashil' }, rad: { t: 'Tasdiqlanmadi', c: 'qizil' }, ozi: { t: 'O‘zi kiritgan', c: 'kul' } } as const
+/** “ozi” — odam o‘zi kiritgan, tasdiq talab qilinmaydi. “qabul” va “rad” — 2027-01-02 gacha Kengash ko‘rib chiqqanlari */
+export const YUTUQ_HOLATI = { yangi: { t: 'O‘zi kiritgan', c: 'kul' }, qabul: { t: 'Tasdiqlangan', c: 'yashil' }, rad: { t: 'Tasdiqlanmadi', c: 'qizil' }, ozi: { t: 'O‘zi kiritgan', c: 'kul' } } as const
 export type YutuqHolati = keyof typeof YUTUQ_HOLATI
 export const YUTUQ_MAX = 60
 
@@ -73,7 +73,7 @@ export const KORINISH = [
   { v: 'til', t: 'Tillar', on: true },
   { v: 'tajriba', t: 'Tajribam', on: true },
   { v: 'soat', t: 'Tadbirlar va volontyorlik soatlari', on: true },
-  { v: 'ozi', t: 'Kengash hali tasdiqlamagan ma’lumotlar ham', on: false },
+  { v: 'ozi', t: 'O‘zim kiritgan, Kengash tasdiqlamagan ma’lumotlar ham', on: false },
 ] as const
 export type Korinish = (typeof KORINISH)[number]['v']
 export const korinishOqi = (s: string | null | undefined): Korinish[] => (s == null ? KORINISH.filter((k) => k.on) : KORINISH.filter((k) => s.split(',').includes(k.v))).map((k) => k.v)
