@@ -1,8 +1,9 @@
-import { chizilgan, NavbatTola } from '@/lib/guvohnoma/chizilgan'
+import { chizilgan } from '@/lib/guvohnoma/chizilgan'
 import { FAYLLAR } from '@/lib/guvohnoma/chizish'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { ruscha, tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
+import { NavbatTola } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 

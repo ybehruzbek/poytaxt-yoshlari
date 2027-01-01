@@ -1,11 +1,12 @@
 import path from 'node:path'
 
 import { getPayloadClient, getUser } from '@/lib/boshqaruv/auth'
-import { chizilgan, NavbatTola } from '@/lib/guvohnoma/chizilgan'
+import { chizilgan } from '@/lib/guvohnoma/chizilgan'
 import { FAYLLAR, SURATLAR } from '@/lib/guvohnoma/chizish'
 import { isDaraja } from '@/lib/guvohnoma/daraja'
 import type { Hujjat } from '@/lib/guvohnoma/hujjat'
 import { kichikSurat, SuratBand } from '@/lib/guvohnoma/kichik-surat'
+import { NavbatTola } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
 
 export const runtime = 'nodejs'

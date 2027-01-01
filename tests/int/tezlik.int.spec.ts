@@ -59,6 +59,16 @@ describe('guvohnoma fayli bir marta chiziladi', () => {
   })
 })
 
+it('PDF navbati cheklangan: ortig‘i rad etiladi, bo‘shagach yana qabul qilinadi', async () => {
+  const { NavbatTola, pdfda } = await import('@/lib/guvohnoma/navbat')
+  const r = await Promise.allSettled(Array.from({ length: 60 }, () => pdfda(async () => 1)))
+  expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(40)
+  expect(r.filter((x) => x.status === 'rejected').every((x) => x.reason instanceof NavbatTola)).toBe(true)
+  expect(await pdfda(async () => 2)).toBe(2)
+  await expect(pdfda(async () => Promise.reject(new Error('x')))).rejects.toThrow('x')
+  expect(await pdfda(async () => 3)).toBe(3)
+})
+
 describe('surat solishtirish', () => {
   const n = IZ_ENI * IZ_BOYI
   const surat = (u: number) => Uint8Array.from({ length: n }, (_, i) => Math.max(0, Math.min(255, 128 + 90 * Math.sin(i / 7 + u) + 30 * Math.cos(i * u))))

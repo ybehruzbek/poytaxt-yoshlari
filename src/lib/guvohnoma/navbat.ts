@@ -42,12 +42,23 @@ function keyingisi() {
   }
 }
 
-/** Bosma PDF og‘ir (762 dpi): ekranda kutilganda ham bir vaqtda faqat bittasi yig‘iladi */
+/** Navbat to‘lgan: odamga “keyinroq urinib ko‘ring” deyiladi */
+export class NavbatTola extends Error {}
+
+/** Bosma PDF og‘ir (762 dpi): ekranda kutilganda ham bir vaqtda faqat bittasi yig‘iladi, kutayotganlar soni cheklangan */
+const PDF_KUTUVCHI = 40
 let pdfOxirgi: Promise<unknown> = Promise.resolve()
-export function pdfda<T>(f: () => Promise<T>): Promise<T> {
+let pdfSoni = 0
+export async function pdfda<T>(f: () => Promise<T>): Promise<T> {
+  if (pdfSoni >= PDF_KUTUVCHI) throw new NavbatTola()
+  pdfSoni++
   const r = pdfOxirgi.then(f, f)
   pdfOxirgi = r.catch(() => {})
-  return r
+  try {
+    return await r
+  } finally {
+    pdfSoni--
+  }
 }
 
 export async function navbatda<T>(f: () => Promise<T>, yol: Yol = 'fon'): Promise<T> {

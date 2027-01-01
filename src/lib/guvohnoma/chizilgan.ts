@@ -9,7 +9,7 @@ import { logError } from '@/lib/log-error'
 
 import { FAYLLAR } from './chizish'
 import type { Hujjat } from './hujjat'
-import { navbatda, navbatTola, pdfda } from './navbat'
+import { navbatda, NavbatTola, navbatTola, pdfda } from './navbat'
 
 /**
  * Chizilgan guvohnoma fayllari. Bitta fayl bir marta chiziladi, keyin tayyori beriladi: ko‘p odam birdan kirganda ham navbat to‘lib qolmaydi.
@@ -22,8 +22,6 @@ const tayyor = new Map<string, { yol: string; hajm: number }>()
 const chizilmoqda = new Map<string, Promise<Buffer>>()
 let hajm = 0
 let papka: Promise<string> | null = null
-
-export class NavbatTola extends Error {}
 
 const izi = (h: Hujjat, fayl: string) => createHash('sha256').update(JSON.stringify([fayl, h.tur, h.m, h.ru ?? null])).digest('hex')
 

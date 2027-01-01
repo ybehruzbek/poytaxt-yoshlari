@@ -48,6 +48,7 @@ const CHEGARA = {
   'rating-maqola': [15, 20_000], // bitta manzildan bitta maqolaga: baho reyting ballariga kiradi
   rating: [30, 5_000], // maqola bahosi va reaksiyasi
   guvohnoma: [1_200, 60_000], // guvohnoma fayllari
+  portfolio: [20, 5_000], // portfolio PDF’i, hisob bo‘yicha: har safar yangidan yig‘iladi
   tekshiruv: [300, 30_000], // QR tekshiruvi
   tadbir: [200, 60_000], // tadbirga yozilish va davomat: bitta yordamchi ketma-ket skanerlaydi
   telegram: [900, 60_000], // Telegram tasdig‘i
