@@ -4,12 +4,14 @@ import { sql } from '@payloadcms/db-postgres'
 
 import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
+import { versiyaOshir } from '@/lib/kabinet/sessiya'
 import { botYoqilgan, tg } from '@/lib/tgchat/api'
 import { kabinetMenyusi } from '@/lib/tgchat/yetakchim'
 import { drizzle } from '@/lib/tgchat/yozish'
+import type { Officer } from '@/payload-types'
 
-import { parolXesh, yangiParol } from './kabinet-parol'
-import { amaldagi, yetakchiById } from './rahbar'
+import { parolTogri, parolXesh, yangiParol } from './kabinet-parol'
+import { amaldagi, yetakchiById, yetakchiByLogin } from './rahbar'
 
 export type Kirish = { login: string; parol: string; manzil: string; telegram: boolean }
 
@@ -32,6 +34,16 @@ export async function urinishBormi(id: number): Promise<boolean> {
 }
 export const urinishTozala = async (id: number) => void (await (await drizzle()).execute(sql`UPDATE "officers" SET "kabinet_xato" = 0, "kabinet_xato_at" = NULL WHERE "id" = ${id}`))
 
+/** Yetakchi paroli to‘g‘ri bo‘lsa — uning yozuvi. Ikkala kirish oynasi ham shu tekshiruvdan o‘tadi */
+export async function yetakchiParoli(raqam: string, parol: string): Promise<Officer | null> {
+  const m = await yetakchiByLogin(raqam)
+  if (m && !(await urinishBormi(m.id))) return null
+  const togri = await parolTogri(parol, m?.kabinetHash)
+  if (!m || !togri) return null
+  await urinishTozala(m.id)
+  return m
+}
+
 /**
  * Yetakchiga yangi parol: eskisi va ochiq turgan kabinetlari shu zahoti bekor bo‘ladi. Parol panel yozishmalariga
  * yozilmaydi: administratorga qaytariladi va yetakchining o‘z Telegramiga yuboriladi.
@@ -41,6 +53,8 @@ export async function kabinetBer(id: number): Promise<Kirish | null> {
   if (!m?.certNo || !amaldagi(m)) return null
   const parol = yangiParol()
   await parolYoz(id, parol, false)
+  const egasi = m.tgChat && typeof m.tgChat === 'object' ? m.tgChat.id : m.tgChat
+  if (egasi) await versiyaOshir(egasi) // kabinet bitta: shaxsiy qismi orqali ham ochiq qolmasin
   const manzil = `${SITE}/uz/yetakchi`
   const chat = m.tgChat && typeof m.tgChat === 'object' && !m.tgChat.blocked ? m.tgChat : null
   let telegram = false

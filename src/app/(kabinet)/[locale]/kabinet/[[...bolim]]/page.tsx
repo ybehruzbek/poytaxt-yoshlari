@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 
 import { Kabinet } from '@/components/kabinet/Kabinet'
 import { Kirish } from '@/components/kabinet/Kirish'
 import { BOLIMLAR } from '@/components/kabinet/bolimlar'
 import { TgKirish } from '@/components/telegram/TgKirish'
 import type { Locale } from '@/i18n/config'
+import { amaldagi } from '@/lib/guvohnoma/rahbar'
+import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { kabinetMalumot } from '@/lib/kabinet/malumot'
 import { kabinetChat, yangiKirgan } from '@/lib/kabinet/sessiya'
 
@@ -29,6 +31,9 @@ export default async function KabinetRoute(props: { params: Promise<{ locale: Lo
         </div>
       </main>
     )
+  // yetakchining bosh sahifasi bitta: ID kartasi ham, tashkiloti ham o‘sha yerda
+  const y = b.v === '' ? await sessiyaEgasi() : null
+  if (y && amaldagi(y)) redirect(`/${locale}/yetakchi`)
   const nomi = ich ? (ICH[ich] ?? (b.v === 'tadbirlar' ? 'Tadbir' : 'Murojaat')) : b.t
   return (
     <Kabinet locale={locale} b={b.v} m={await kabinetMalumot(chat)} yangi={await yangiKirgan()} ich={ich} nomi={nomi}>

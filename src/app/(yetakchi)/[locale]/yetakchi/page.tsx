@@ -6,6 +6,8 @@ import { Bosh, Rasm, vaqt } from '@/components/yetakchi/Qism'
 import { amaldagi, kutayotganlar } from '@/lib/guvohnoma/rahbar'
 import { tavsiyaKutayotganlar } from '@/lib/guvohnoma/bosqich'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
+import { nuqtali } from '@/lib/guvohnoma/muddat'
+import { azolikBormi } from '@/lib/kabinet/malumot'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { foizMatn } from '@/lib/boshqaruv/qamrov'
 import { kengashim } from '@/lib/hisobot'
@@ -37,6 +39,8 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
   const A = `/${locale}/yetakchi`
   const [st, n, xl, ml, kl, bl, yangi, ko, ij] = await Promise.all([azoStat(y.place), sonlar(y), suhbatlar(y, 'xabar'), suhbatlar(y, 'murojaat'), kutayotganlar(y.place), tavsiyaKutayotganlar(y.place), azolar(y.place), koordinatorlarim(y), ijrolar(y)])
   const [s, yuborilgan, kengash, qm] = await Promise.all([sahifam(y), elonlar(y), kengashim(y.place), qamrovim(y.place)])
+  const chat = y.tgChat && typeof y.tgChat === 'object' ? y.tgChat.id : y.tgChat
+  const azo = !chat || (await azolikBormi(chat))
   // yangi yetakchiga yo‘l: hammasi bajarilgach, blok o‘zi yo‘qoladi
   const qadamlar = [
     { t: 'O‘z parolingizni qo‘ying', d: 'Bot yuborgan vaqtinchalik parol o‘rniga', bor: !!y.kabinetOzi, h: '/sozlamalar' },
@@ -61,6 +65,23 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
       <Bosh t={`Assalomu alaykum, ${y.firstName}!`} izoh={y.place}>
         <Link className="yk-t" href={`${A}/elon`}>E’lon yuborish</Link>
       </Bosh>
+      <section className="yk-k yk-id">
+        <Link href={`/${locale}/kabinet/guvohnomalarim`} aria-label={`ID kartam, ${y.certNo}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
+          <img src={`/api/guvohnoma/${y.certToken}/old.webp?v=${encodeURIComponent(y.updatedAt)}`} width={1712} height={1080} alt="" />
+        </Link>
+        <div>
+          <h2>Mening profilim</h2>
+          <p><b>{y.certNo}</b>, {nuqtali(y.certValidUntil)} gacha amal qiladi</p>
+          <nav aria-label="Mening profilim">
+            {([['guvohnomalarim', 'ID kartam'], ['malumotlarim', 'Ma’lumotlarim'], ['tadbirlar', 'Tadbirlar'], ['yutuqlarim', 'Yutuqlarim'], ['xabarlar', 'Kengash bilan suhbat']] as const).map(([h, t]) => (
+              <Link key={h} className="yk-t is-oq is-kich" href={`/${locale}/kabinet/${h}`}>{t}</Link>
+            ))}
+            {!azo && <Link className="yk-t is-oq is-kich" href={`/${locale}/boglanish/azo-bolish`}>A’zolik arizasi</Link>}
+          </nav>
+        </div>
+      </section>
+      <h2 className="yk-bolim">Tashkilotim</h2>
       <ul className="yk-son">
         {([['guvohnomali a’zo', st.jami, '/azolar'], ['shu oyda qo‘shildi', st.shuOy, '/azolar'], ['o‘qilmagan suhbat', n.xabar, '/xabarlar'], ['koordinator', ko.length, '/koordinatorlar']] as const).map(([t, s, h], i) => (
           <li key={t}><Link href={A + h}><b>{son(s)}</b><span>{t}</span>{!i && qm && <small>{`${son(qm.talaba)} talabaning ${foizMatn(qm.foiz)}`}</small>}</Link></li>

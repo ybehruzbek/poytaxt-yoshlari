@@ -5,6 +5,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { sql } from '@payloadcms/db-postgres'
 import { cookies } from 'next/headers'
 
+import { yetakchiCookie } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { db, drizzle } from '@/lib/tgchat/yozish'
 import type { TgChat } from '@/payload-types'
 
@@ -38,14 +39,26 @@ export async function kabinetYop(): Promise<void> {
   ;(await cookies()).delete(NOM)
 }
 
-/** Kabinetga kirgan odamning Telegram hisobi; kirilmagan bo‘lsa — null */
-export async function kabinetChat(): Promise<TgChat | null> {
+/** Faqat shaxsiy kabinet cookie’si bo‘yicha */
+export async function kabinetCookie(): Promise<TgChat | null> {
   const x = /^(\d{1,9})\.(\d{10})\.([\w-]{43})$/.exec((await cookies()).get(NOM)?.value ?? '')
   if (!x || !process.env.PAYLOAD_SECRET || Number(x[2]) * 1000 < Date.now()) return null
   const c = await top(Number(x[1]))
   if (!c || (c.kabinetYopiq ?? '').split(',').includes(x[2])) return null
   return timingSafeEqual(Buffer.from(imzo(c, Number(x[2]))), Buffer.from(x[3])) ? c : null
 }
+
+/** Kabinetga kirgan odamning Telegram hisobi; kirilmagan bo‘lsa — null. Yetakchi bo‘lib kirgan odamning shaxsiy qismi ham ochiq (yetakchi-sessiya.ts) */
+export async function kabinetChat(): Promise<TgChat | null> {
+  const c = await kabinetCookie()
+  if (c) return c
+  const chat = (await yetakchiCookie())?.tgChat
+  const id = chat && typeof chat === 'object' ? chat.id : chat
+  return id ? await top(id) : null
+}
+
+/** Faqat shu qurilmada unutiladi: boshqa odam yetakchi bo‘lib kirganda oldingi shaxsiy kabinet qolib ketmasin */
+export const kabinetUnut = async (): Promise<void> => void (await cookies()).delete(NOM)
 
 /** Oxirgi 10 daqiqada kirilgan. Faqat kabinetChat() tasdiqlagandan keyin ishonchli: muddat imzolangan */
 export async function yangiKirgan(): Promise<boolean> {

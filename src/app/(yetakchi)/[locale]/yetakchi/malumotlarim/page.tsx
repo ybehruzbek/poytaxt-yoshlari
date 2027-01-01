@@ -9,7 +9,7 @@ import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { sahifam } from '@/lib/yetakchi/malumot'
 import { kutayotganSorov, oxirgiJavob } from '@/lib/yetakchi/sorov'
 
-export const metadata: Metadata = { title: 'Mening sahifam' }
+export const metadata: Metadata = { title: 'Saytdagi sahifam' }
 
 export default async function Malumotlarim(props: { params: Promise<{ locale: string }> }) {
   const [{ locale }, y] = await Promise.all([props.params, sessiyaYetakchisi()])
@@ -17,7 +17,7 @@ export default async function Malumotlarim(props: { params: Promise<{ locale: st
   const [s, ottlar, kut, javob] = await Promise.all([sahifam(y), kengashOttlari(), kutayotganSorov(y.id), oxirgiJavob(y.id)])
   return (
     <>
-      <Bosh t="Mening sahifam" izoh="Saytdagi sahifangiz shu ma’lumotlardan tuziladi">
+      <Bosh t="Saytdagi sahifam" izoh="Saytdagi sahifangiz shu ma’lumotlardan tuziladi">
         {s?.ozimniki && s.slug && <a className="yk-t is-oq" href={`/${locale}/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/${s.slug}`} target="_blank" rel="noopener noreferrer">Sahifamni ko‘rish</a>}
       </Bosh>
       <SahifamVaraqlari asos={`/${locale}/yetakchi`} joriy="malumot" />

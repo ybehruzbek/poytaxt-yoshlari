@@ -19,7 +19,7 @@ export default async function SahifaKorinishi(props: { params: Promise<{ locale:
   const yoq = hammasi.length - saytda.length
   return (
     <>
-      <Bosh t="Mening sahifam" izoh="Boshlang‘ich tashkilotingiz yoshlar kengashi sahifasidagi suratlar">
+      <Bosh t="Saytdagi sahifam" izoh="Boshlang‘ich tashkilotingiz yoshlar kengashi sahifasidagi suratlar">
         {s?.slug && <a className="yk-t is-oq" href={`/${locale}/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/${s.slug}/yoshlar-kengashi`} target="_blank" rel="noopener noreferrer">Sahifani ko‘rish</a>}
       </Bosh>
       <SahifamVaraqlari asos={`/${locale}/yetakchi`} joriy="surat" />

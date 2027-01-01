@@ -172,6 +172,27 @@
   background: var(--oq);
   box-shadow: 0 18px 60px rgb(20 36 92 / 0.28);
 }
+/* yetakchida ikki qism yonma-yon: tashkiloti va o‘z profili; telefonda ketma-ket */
+.yk-royx.is-ikki {
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 10px;
+  width: 560px;
+  max-height: calc(100dvh - 150px);
+  overflow-y: auto;
+}
+.yk-royx.is-ikki > :not([role='group']) {
+  grid-column: 1 / -1;
+}
+.yk-royx [role='group'] {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.yk-royx [role='group'] > b {
+  padding: 8px 14px 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
 .yk-royx a {
   display: flex;
   align-items: center;
@@ -1222,6 +1243,30 @@
 .kir .yk-hav {
   justify-self: center;
 }
+/* bosh sahifada yetakchining ID kartasi */
+.yk-id {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+}
+.yk-id img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.yk-id p {
+  margin: 4px 0 14px;
+}
+.yk-id nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.yk-bolim {
+  margin: 4px 0 -6px;
+}
 .yk-past {
   display: none;
 }
@@ -1275,6 +1320,13 @@
   }
   .yk-bosh h1 {
     font-size: 24px;
+  }
+  .yk-royx.is-ikki {
+    grid-template-columns: 1fr;
+    width: auto;
+  }
+  .yk-id {
+    grid-template-columns: 1fr !important;
   }
   .yk-past {
     position: fixed;

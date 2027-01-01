@@ -23,15 +23,25 @@ const HAMMASI: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
   { y: '/koordinatorlar', t: 'Koordinatorlar', b: 'koordinatorlar', n: 'koordinator' },
   { y: '/bosqichlar', t: 'Bosqich arizalari', b: 'ariza', n: 'bosqich' },
   { y: '/tarix', t: 'O‘zgarishlar tarixi', b: 'tarix' },
-  { y: '/malumotlarim', t: 'Mening sahifam', b: 'malumotlarim' },
+  { y: '/malumotlarim', t: 'Saytdagi sahifam', b: 'malumotlarim' },
   { y: '/sozlamalar', t: 'Sozlamalar', b: 'sozlamalar' },
 ]
-/** A’zolikdagi shaxsiy kabinet: guvohnomalar, portfolio, yutuqlar */
-const SHAXSIY = '/uz/kabinet'
+/** Yetakchining o‘z profili: guvohnomalari, yutuqlari va ma’lumotlari. Kabinet bitta, shuning uchun menyusi ham bitta */
+const PROFIL: { y: string; t: string; b: BelgiNomi }[] = [
+  { y: '/guvohnomalarim', t: 'ID kartam', b: 'karta' },
+  { y: '/malumotlarim', t: 'Ma’lumotlarim', b: 'malumotlarim' },
+  { y: '/tadbirlar', t: 'Tadbirlar', b: 'taqvim' },
+  { y: '/yutuqlarim', t: 'Yutuqlarim', b: 'bosqichlar' },
+  { y: '/xabarlar', t: 'Kengash bilan suhbat', b: 'xabarlar' },
+  { y: '/faoliyatim', t: 'Faoliyatim', b: 'tarix' },
+  { y: '/qr-sahifam', t: 'QR sahifam', b: 'qr' },
+  { y: '/arizalarim', t: 'Arizalarim', b: 'ariza' },
+  { y: '/sozlamalar', t: 'Profil sozlamalari', b: 'sozlamalar' },
+]
 /** Telefonda pastki qatorda turadigan bo‘limlar */
-const ASOSIY = ['', '/koordinatorlar', '/murojaatlar', '/xabarlar']
+const ASOSIY = ['', '/koordinatorlar', '/murojaatlar']
 /** Kompyuterda ingichka menyuda turadiganlari, qolgani “Boshqa” ichida; “Sozlamalar” eng pastda */
-const MENYU = ['', '/xabarlar', '/murojaatlar', '/azolar', '/koordinatorlar', '/bosqichlar', '/elon', '/materiallar']
+const MENYU = ['', '/azolar', '/koordinatorlar', '/bosqichlar', '/murojaatlar', '/xabarlar']
 const QISQA: Record<string, string> = { '/koordinatorlar': 'Koordinator', '/bosqichlar': 'Arizalar', '/elon': 'E’lon' }
 
 /** Ish oynasining ustki qatori: alifbo va yetakchining o‘zi; telefonda logotip */
@@ -57,13 +67,14 @@ export function Ust({ asos, ism, ott, surat, muallif }: { asos: string; ism: str
   )
 }
 
-/** Chapdagi ingichka menyu; telefonda pastki qator. Ikkalasida ham qolgan bo‘limlar “Boshqa” ro‘yxatida */
+/** Kabinetning yagona menyusi: yetakchi tashkilot bo‘limida ham, o‘z profilida ham shuni ko‘radi. Chapdagi ingichka menyu; telefonda pastki qator. Ikkalasida ham qolgan bo‘limlar “Boshqa” ro‘yxatida */
 export function Yon({ asos, n, muallif, material }: { asos: string; n: Son; muallif: boolean; material: boolean }) {
   const L = HAMMASI.filter((x) => (material || (x.y !== '/materiallar' && x.y !== '/reyting')) && (!muallif || x.y === '/materiallar' || x.y === '/sozlamalar'))
   const p = usePathname()
+  const shaxsiy = asos.replace(/yetakchi$/, 'kabinet')
   // oyna ochiq turganda yangi xabarlar soni o‘zi yangilanadi; ko‘rinmayotgan oyna serverni band qilmaydi
   useYangilik('', JSON.stringify(n), 30_000, 5 * 60_000)
-  // “Suratlar” — “Mening sahifam” ichidagi varaq
+  // “Suratlar” — “Saytdagi sahifam” ichidagi varaq
   const on = (y: string) => (y ? p.startsWith(`${asos}${y}`) || (y === '/malumotlarim' && p.startsWith(`${asos}/sahifa`)) : p === asos)
   const band = (x: (typeof L)[number], qisqa = false) => (
     <Link key={x.y} href={`${asos}${x.y}`} aria-current={on(x.y) ? 'page' : undefined} prefetch={false}>
@@ -72,25 +83,32 @@ export function Yon({ asos, n, muallif, material }: { asos: string; n: Son; mual
       {x.n && n[x.n] > 0 && <em>{n[x.n]}</em>}
     </Link>
   )
-  const shaxsiy = (
-    <Link href={SHAXSIY} prefetch={false}>
-      <Belgi n="malumotlarim" />
-      <span>Shaxsiy kabinetim</span>
+  const profil = (x: (typeof PROFIL)[number]) => (
+    <Link key={`p${x.y}`} href={shaxsiy + x.y} aria-current={p.startsWith(shaxsiy + x.y) ? 'page' : undefined} prefetch={false}>
+      <Belgi n={x.b} />
+      <span>{x.t}</span>
     </Link>
   )
+  const profilda = p.startsWith(`${shaxsiy}/`) && !p.startsWith(`${shaxsiy}/guvohnomalarim`)
   const boshqa = (ichida: (typeof L)[number][], sozlama = true) => {
     const l = ichida.filter((x) => sozlama || x.y !== '/sozlamalar')
     const soni = l.reduce((s, x) => s + (x.n ? n[x.n] : 0), 0)
     return (
       <details key={p}>
-        <summary aria-current={l.some((x) => on(x.y)) ? 'page' : undefined}>
+        <summary aria-current={l.some((x) => on(x.y)) || profilda ? 'page' : undefined}>
           <Belgi n="boshqa" />
           <span>Boshqa</span>
           {soni > 0 && <em>{soni}</em>}
         </summary>
-        <div className="yk-royx">
-          {l.map((x) => band(x))}
-          {shaxsiy}
+        <div className="yk-royx is-ikki">
+          <div role="group" aria-label="Tashkilotim">
+            <b>{muallif ? 'Materiallar' : 'Tashkilotim'}</b>
+            {l.map((x) => band(x))}
+          </div>
+          <div role="group" aria-label="Mening profilim">
+            <b>Mening profilim</b>
+            {PROFIL.map(profil)}
+          </div>
           <Chiq amal={yetakchiChiqish} izoh="Kabinet hamma qurilmalarda yopiladi." />
           {sozlama && <AlifboTanlov />}
         </div>
@@ -107,7 +125,9 @@ export function Yon({ asos, n, muallif, material }: { asos: string; n: Son; mual
           <img src="/img/logo-uz.webp" width={322} height={180} alt="" />
         </Link>
         <nav aria-label="Kabinet bo‘limlari">
-          {menyuda.map((x) => band(x, true))}
+          {menyuda.slice(0, 1).map((x) => band(x, true))}
+          {profil(PROFIL[0])}
+          {menyuda.slice(1).map((x) => band(x, true))}
           {boshqa(L.filter((x) => !menyuda.includes(x)), false)}
           <Link href={`${asos}/sozlamalar`} className="is-oxir" aria-current={on('/sozlamalar') ? 'page' : undefined} prefetch={false}>
             <Belgi n="sozlamalar" />
@@ -116,7 +136,9 @@ export function Yon({ asos, n, muallif, material }: { asos: string; n: Son; mual
         </nav>
       </aside>
       <nav className="yk-past" aria-label="Kabinet bo‘limlari">
-        {pastda.map((x) => band(x, true))}
+        {pastda.slice(0, 1).map((x) => band(x, true))}
+        {profil(PROFIL[0])}
+        {pastda.slice(1).map((x) => band(x, true))}
         {boshqa(L.filter((x) => !pastda.includes(x)))}
       </nav>
     </>

@@ -33,6 +33,11 @@ import { AnketaBolimi } from './AnketaBolimi'
 import { Belgi, type Bolim, BOLIMLAR, YUKLA } from './bolimlar'
 import { IsmRu } from './IsmRu'
 import { Menyu } from './Menyu'
+import { Yon } from '@/components/yetakchi/Yon'
+import { amaldagi } from '@/lib/guvohnoma/rahbar'
+import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { materialYoqilgan } from '@/lib/material/yoqilgan'
+import { sonlar } from '@/lib/yetakchi/suhbat'
 import { QrSahifa } from './QrSahifa'
 import { Sozlamalar } from './Sozlamalar'
 import { Xabarlar, Yuz } from './Xabarlar'
@@ -325,9 +330,12 @@ export async function Kabinet({ locale, b, m, yangi, ich, nomi, children }: P & 
   // anketa bo‘limi faqat to‘ldirishi kerak bo‘lgan yoki to‘ldirgan a’zoda ko‘rinadi
   const anketa = await anketaAzosi(m.chat.id)
   const guv = m.amal.azo ?? m.amal.rahbar ?? m.amal.vol
+  // yetakchida menyu bitta: o‘z profilida ham tashkilot bo‘limlari yonida turadi
+  const y = m.amal.rahbar?.post === 'yetakchi' ? await sessiyaEgasi() : null
+  const yetakchi = y && amaldagi(y) ? y : null
   return (
     <div className="yk-gr">
-      <Menyu asos={L('/kabinet')} b={b} anketa={!!anketa} />
+      {yetakchi ? <Yon asos={L('/yetakchi')} n={await sonlar(yetakchi)} muallif={false} material={await materialYoqilgan()} /> : <Menyu asos={L('/kabinet')} b={b} anketa={!!anketa} />}
       <main className="yk-oq">
         <div className="yk-bar">
           <Link href={L('')} className="yk-bar__logo" aria-label="Saytga o‘tish">

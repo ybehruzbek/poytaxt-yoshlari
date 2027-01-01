@@ -3,12 +3,12 @@
 import { headers } from 'next/headers'
 import { after } from 'next/server'
 
-import { parolYoz, urinishBormi, urinishTozala } from '@/lib/guvohnoma/kabinet'
+import { parolYoz, urinishBormi, yetakchiParoli } from '@/lib/guvohnoma/kabinet'
 import { parolTogri, parolXatosi } from '@/lib/guvohnoma/kabinet-parol'
 import { raqamOl } from '@/lib/guvohnoma/lavozim'
-import { amaldagi, muallifByChat, yetakchiByChat, yetakchiById, yetakchiByLogin } from '@/lib/guvohnoma/rahbar'
+import { amaldagi, muallifByChat, yetakchiByChat, yetakchiById } from '@/lib/guvohnoma/rahbar'
 import { sessiyaEgasi, sessiyaOch, sessiyaYangi, sessiyaUnut, sessiyaYetakchisi, sessiyaYop } from '@/lib/guvohnoma/yetakchi-sessiya'
-import { kabinetChat, kabinetOch, kabinetYop, versiyaOshir } from '@/lib/kabinet/sessiya'
+import { kabinetOch, kabinetUnut, kabinetYop, versiyaOshir } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -27,6 +27,7 @@ export async function yetakchiKirish(tgToken: string): Promise<{ ok: boolean; me
     const m = (await yetakchiByChat(t.chat.id)) ?? (await muallifByChat(t.chat.id))
     if (!m) return { ok: false, message: 'Bu Telegram hisobiga yoshlar yetakchisining amaldagi guvohnomasi bog‘lanmagan. Ariza topshirgan Telegram hisobingizdan kiring.' }
     await sessiyaOch(m)
+    await kabinetOch(t.chat.id) // kabinet bitta: shaxsiy qismi ham hozirgina kirilgan hisoblanadi
     return { ok: true, message: 'Sahifangiz ochilmoqda…' }
   } catch (e) {
     logError('yetakchi-kirish', e)
@@ -46,13 +47,11 @@ export async function yetakchiParol(login: string, parol: string): Promise<{ ok:
   // manzil bilan birga sanaladi: begona odam ataylab xato yozib, yetakchini to‘sib qo‘ya olmaydi. Sutkalik umumiy chegara bazada
   if (rateLimited(`${raqam}|${manzil}`, 'kabinet-hisob')) return KOP
   try {
-    const m = await yetakchiByLogin(raqam)
-    if (m && !(await urinishBormi(m.id))) return XATO
-    const togri = await parolTogri(parol, m?.kabinetHash)
-    if (!m || !togri) return XATO
+    const m = await yetakchiParoli(raqam, parol)
+    if (!m) return XATO
     if (!amaldagi(m)) return { ok: false, message: 'Guvohnomangiz amalda emas. Batafsil ma’lumot olish uchun Kengashga murojaat qiling.' }
-    await urinishTozala(m.id)
     await sessiyaOch(m)
+    await kabinetUnut()
     return { ok: true, message: 'Kabinetingiz ochilmoqda…' }
   } catch (e) {
     logError('kabinet-kirish', e)
@@ -79,6 +78,11 @@ export async function yetakchiParolQoy(yangi: string, joriy = ''): Promise<{ ok:
     const y = await yetakchiById(m.id)
     if (y) await sessiyaOch(y)
     const chat = m.tgChat && typeof m.tgChat === 'object' ? m.tgChat.id : null
+    if (chat) {
+      // boshqa qurilmalarda shaxsiy qism orqali ham ochiq qolmasin; shu qurilma yetakchi cookie’si bilan ochiq qoladi
+      await versiyaOshir(chat)
+      await kabinetUnut()
+    }
     if (chat) after(() => xabarBer(chat, 'Yoshlar yetakchisi kabinetingizning paroli almashtirildi. Buni Siz qilmagan bo‘lsangiz, darhol shu yerga yozing.'))
     return { ok: true, message: 'Yangi parol saqlandi.' }
   } catch (e) {

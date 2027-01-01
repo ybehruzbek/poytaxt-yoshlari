@@ -7,21 +7,21 @@ import { headers } from 'next/headers'
 import { after } from 'next/server'
 
 import { toJoriyAlifbo } from '@/lib/alifbo'
+import { yetakchiParoli } from '@/lib/guvohnoma/kabinet'
 import { parolTogri, parolXatosi, parolXesh } from '@/lib/guvohnoma/kabinet-parol'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { yangiToken } from '@/lib/guvohnoma/raqam'
-import { yetakchiByChat } from '@/lib/guvohnoma/rahbar'
+import { amaldagi, muallifByChat, yetakchiByChat } from '@/lib/guvohnoma/rahbar'
 import { hammaSessiyaYop, sessiyaOch, sessiyaUnut, sessiyaYop } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { birmaBir } from '@/lib/guvohnoma/takror'
 import { raqamOl } from '@/lib/guvohnoma/lavozim'
 import { kabinetBormi, kabinetMalumot, raqamEgasi } from '@/lib/kabinet/malumot'
-import { kabinetChat, kabinetOch, kabinetYop, urinishBor, urinishTozala, versiyaOshir, yangiKirgan } from '@/lib/kabinet/sessiya'
+import { kabinetChat, kabinetOch, kabinetUnut, kabinetYop, urinishBor, urinishTozala, versiyaOshir, yangiKirgan } from '@/lib/kabinet/sessiya'
 import { havolaTozala, isYutuqTuri, KORINISH, oyTogri, TIL_DARAJASI, TILLAR, YUTUQ_MAX, type YutuqTuri } from '@/lib/kabinet/yutuq-turi'
 import { qulfdaYangila } from '@/lib/qulf'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
-import { initTekshir } from '@/lib/tgchat/panel'
 import { ilovaUnut } from '@/lib/tgchat/ilova-sessiya'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import { db } from '@/lib/tgchat/yozish'
@@ -57,6 +57,9 @@ export async function kabinetKirish(token: string): Promise<R> {
     if (!t) return { ok: false, message: 'Kirish tugmasining muddati tugagan yoki u ishlatilgan. Qaytadan boshlang.' }
     if (!(await kabinetBormi(t.chat.id))) return { ok: false, message: 'Bu Telegram hisobi bilan hali ariza berilmagan. Avval a’zo yoki volontyor bo‘ling.' }
     if (!(await t.ishlat())) return { ok: false, message: 'Kirish tugmasi ishlatilgan. Qaytadan boshlang.' }
+    // kabinet bitta: yetakchining tashkilot qismi ham shu kirish bilan ochiladi; oldingi odamning kabineti qolib ketmaydi
+    const y = (await yetakchiByChat(t.chat.id)) ?? (await muallifByChat(t.chat.id))
+    await (y ? sessiyaOch(y) : sessiyaUnut())
     await kabinetOch(t.chat.id)
     return { ok: true, message: 'Kabinetingiz ochilmoqda…' }
   } catch (e) {
@@ -78,8 +81,16 @@ export async function kabinetParol(login: string, parol: string): Promise<R> {
     if (id && !(await urinishBor(id))) return XATO
     const c = id ? await (await db()).findByID({ collection: 'tg-chats', id, depth: 0, overrideAccess: true, disableErrors: true }) : null
     const togri = await parolTogri(parol, c?.kabinetHash)
-    if (!c || !togri) return XATO
+    if (!c || !togri) {
+      // yetakchi bu yerda o‘z kabinetining parolini ham yozishi mumkin
+      const m = await yetakchiParoli(raqam, parol)
+      if (!m || !amaldagi(m)) return XATO
+      await sessiyaOch(m)
+      await kabinetUnut()
+      return { ok: true, message: 'Kabinetingiz ochilmoqda…' }
+    }
     await urinishTozala(c.id)
+    await sessiyaUnut()
     await kabinetOch(c.id)
     return { ok: true, message: 'Kabinetingiz ochilmoqda…' }
   } catch (e) {
@@ -106,6 +117,9 @@ export async function kabinetParolQoy(yangi: string, joriy: string): Promise<R> 
     const xato = parolXatosi(yangi.trim(), [m.azo?.certNo ?? '', m.vol?.certNo ?? '', m.rahbar?.certNo ?? '', c.phone ?? '', c.username ?? ''])
     if (xato) return { ok: false, message: xato }
     await (await db()).update({ collection: 'tg-chats', id: c.id, data: { kabinetHash: await parolXesh(yangi.trim()) }, overrideAccess: true })
+    // yetakchining boshqa qurilmalardagi sessiyasi shaxsiy qismni ham ochadi: u ham yopiladi, shu qurilmada qayta ochiladi
+    await hammaSessiyaYop(c.id)
+    await sessiyaUnut()
     await kabinetOch(c.id)
     after(() => xabarBer(c.id, 'Shaxsiy kabinetingiz paroli o‘zgartirildi. Buni Siz qilmagan bo‘lsangiz, darhol shu yerga yozing.'))
     revalidatePath('/uz/kabinet', 'layout')

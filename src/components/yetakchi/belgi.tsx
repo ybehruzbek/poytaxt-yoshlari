@@ -12,6 +12,9 @@ const D = {
   tarix: 'M4 12a8 8 0 108-8 8.5 8.5 0 00-6.5 3.2M4 4v4h4M12 8v4.5l3 1.8',
   malumotlarim: 'M12 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM5 20c0-3.8 3-6 7-6s7 2.2 7 6',
   sozlamalar: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+  karta: 'M3 6h18v12H3zM3 10h18M7 15h4',
+  taqvim: 'M4 6.5h16V20H4zM4 11h16M8 4v4M16 4v4',
+  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2h-2z',
   boshqa: 'M5 12h.01M12 12h.01M19 12h.01',
 } as const
 export type BelgiNomi = keyof typeof D

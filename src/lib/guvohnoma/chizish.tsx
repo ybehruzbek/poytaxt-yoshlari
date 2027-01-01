@@ -291,15 +291,15 @@ async function orqa({ tur, m, ru }: Hujjat, Z = EKRAN): Promise<Buffer> {
     .toBuffer()
 }
 
-/** Stori plakati, 1080 × 1920: guvohnomaning old tomoni o‘zgarishsiz markazda */
+/** Stori plakati, 1080 × 1920: guvohnomaning old tomoni o‘zgarishsiz markazda. Ruscha ko‘rinishda atrofidagi yozuvlar ham ruscha */
 async function plakat(h0: Hujjat): Promise<Buffer> {
   const [tur, nom] = h0.tur === 'azo' ? ['plakat', darajasi(h0.m)] : h0.tur === 'volontyor' ? ['volplakat', volDarajasi(h0.m)] : ['rahbarplakat', h0.m.post]
-  const j = J[tur].karta
+  const j = joyi(h0.ru)[tur].karta
   const w = Math.round(j.w)
   const h = Math.round(j.h)
   const burchak = Buffer.from(`<svg width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="35"/></svg>`)
   const karta = await sharp(await oldi(h0)).resize(w, h, { fit: 'fill' }).composite([{ input: burchak, blend: 'dest-in' }]).png().toBuffer()
-  return sharp(shablon(tur, nom)).composite([{ input: karta, left: Math.round(j.x), top: Math.round(j.y) }]).jpeg({ quality: 92, chromaSubsampling: '4:4:4' }).toBuffer()
+  return sharp(shablon(tur, nom, EKRAN, h0.ru)).composite([{ input: karta, left: Math.round(j.x), top: Math.round(j.y) }]).jpeg({ quality: 92, chromaSubsampling: '4:4:4' }).toBuffer()
 }
 
 /** Chop etish uchun ikkala tomon, 762 dpi */

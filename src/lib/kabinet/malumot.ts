@@ -24,6 +24,10 @@ export async function kabinetBormi(chat: number): Promise<boolean> {
   return n.some((x) => x.totalDocs > 0)
 }
 
+/** Rad etilmagan a’zoligi yoki arizasi bormi */
+export const azolikBormi = async (chat: number): Promise<boolean> =>
+  (await (await db()).count({ collection: 'memberships', where: { and: [{ tgChat: { equals: chat } }, { status: { not_equals: 'rad' } }] }, overrideAccess: true })).totalDocs > 0
+
 /** Login — istalgan guvohnomaning raqami. Shu guvohnoma bog‘langan Telegram hisobi qaytadi */
 export async function raqamEgasi(raqam: string): Promise<number | null> {
   const p = await db()

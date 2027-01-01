@@ -10,6 +10,7 @@
  * Volontyor guvohnomasi (2026-12-28): vol-{daraja}, volorqa-{daraja}, volplakat-{daraja}. Faqat shular kerak bo‘lsa: FAQAT=volontyor
  *
  * Bitta faoliyat turi kerak bo‘lsa: FAQAT=fakyonalish (yoki yetakchi, fakultet, yonalish, hududiy)
+ * Faqat stori plakatlari kerak bo‘lsa: FAQAT=plakat (ruschasi bilan: TIL=ru)
  * Faqat uzun nom uchun “Guvohnoma raqami” bo‘lagi kerak bo‘lsa: FAQAT=raqampast
  * Faqat “Ish joyi / O‘qish joyi” bo‘laklari kerak bo‘lsa: FAQAT=yorliq
  *
@@ -46,12 +47,13 @@ const RUSCHA: Record<string, string> = {
   'Topib olingan guvohnomani quyidagi manzilga topshirish so‘raladi: Toshkent shahri, Olmazor tumani, Universitet ko‘chasi, 4-uy.': 'Найденное удостоверение просим вернуть по адресу: г.\u00a0Ташкент, Алмазарский район, ул. Университетская, 4.',
   'Vakolat muddati tugaganda yoki lavozimdan ozod etilganda guvohnoma o‘z kuchini yo‘qotadi.': 'Теряет силу по окончании срока полномочий или при освобождении от должности.',
   // faqat namunadagi qiymatlar
-  Abdurahmonov: 'Абдурахмонов', Muhammadali: 'Мухаммадали', 'Abdulaziz o‘g‘li': 'Абдулазиз угли', 'O‘zbekiston / UZB': 'Узбекистан / UZB', 'Dasturiy injiniring': 'Информатика', 'Volontyorlik va xayriya': 'Волонтерство', 'Talaba qizlar': 'Студентки', '1-guruh': 'Группа 1', Ekologiya: 'Экология', 'Ekologiya, 1-jamoa': 'Экология, команда 1', NAMUNA: 'ОБРАЗЕЦ',
+  Abdurahmonov: 'Абдурахмонов', Muhammadali: 'Мухаммадали', 'Abdulaziz o‘g‘li': 'Абдулазиз угли', 'O‘zbekiston / UZB': 'Узбекистан / UZB', 'Dasturiy injiniring': 'Информатика', 'Volontyorlik va xayriya': 'Волонтерство', 'Talaba qizlar': 'Студентки', '1-guruh': 'Группа 1', Ekologiya: 'Экология', 'Ekologiya, 1-jamoa': 'Экология, команда 1', NAMUNA: 'ОБРАЗЕЦ', 'Siz ham a’zo bo‘ling': 'Вступайте и Вы', 'Siz ham volontyor bo‘ling': 'Станьте волонтером и Вы',
 }
 const QOLADI = /^(Muhammad al-Xorazmiy|[\d\s.+/-]+$|V-0000)/
 /** Bitta yozuvning ruschasi. “Familiyasi / ” kabi bo‘laklar va chetdagi takrorlangan so‘zlar ham shu yerda */
 function ruschasi(t: string): string {
   const s = t.replace(/\s+/g, ' ').trim()
+  if (/[а-яё]/i.test(s)) return t
   if (!s || s === '/' || QOLADI.test(s)) return t
   const yorliq = s.replace(/ ?\/$/, '')
   if (RUSCHA[yorliq]) return t.replace(t.trim(), `${RUSCHA[yorliq]}${yorliq === s ? '' : ' /'}`)
@@ -59,6 +61,12 @@ function ruschasi(t: string): string {
   if (soz) return t.split(soz).join(RUSCHA[soz])
   yetishmaydi.add(s)
   return t
+}
+/** Stori plakatidagi katta yozuv: so‘z tartibi boshqa, shuning uchun to‘liq yozilgan. Jins bildirmaydigan shakl tanlangan */
+const MEN_RU: Record<string, string> = {
+  azo: 'Я — член Союза молодежи Узбекистана', faol: 'Я — активист Союза молодежи Узбекистана', tashabbuskor: 'Я — инициатор Союза молодежи Узбекистана', peshqadam: 'Я — передовик Союза молодежи Узбекистана',
+  yetakchi: 'Я — лидер<br>молодежи', fakultet: 'Я — координатор<br>факультета', yonalish: 'Я — координатор<br>направления', fakyonalish: 'Я — координатор<br><span style="font-size:.78em">направления факультета</span>', hududiy: 'Я — региональный<br>координатор',
+  volontyor: 'Я — волонтер', lider: 'Я — лидер<br>волонтеров', bosh: 'Я — главный<br>волонтер',
 }
 const yetishmaydi = new Set<string>()
 const sigmadi = new Set<string>()
@@ -196,13 +204,13 @@ const rahbarOrqa = (d: Lavozim) =>
 /** Stori plakati: karta o‘rni bo‘sh, unga guvohnomaning old tomoni o‘zgarishsiz qo‘yiladi */
 function plakat(d: Daraja) {
   const id = `p${nid++}`
-  return `${svg(1080, 1920, `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${d.tq[0]}"/><stop offset="1" stop-color="${d.tq[1]}"/></linearGradient><clipPath id="${id}b"><rect y="953" width="1080" height="967"/></clipPath><clipPath id="${id}a"><rect width="1080" height="953"/></clipPath></defs><rect width="1080" height="1920" fill="#fbfcfb"/><g clip-path="url(#${id}a)">${naqsh(1080, 953, 90, d.c[0], 0.13, 1.4)}</g><rect y="953" width="1080" height="967" fill="url(#${id})"/><g clip-path="url(#${id}b)">${naqsh(1080, 1920, 90, d.matn, 0.13, 1.4)}</g>${hoshiya(1080, 1752, 72, d.c)}`)}${LOGO}<h2 style="color:${d.tq[0]}">Men O‘zbekiston yoshlar ${d.men}</h2><div class="pk" data-v="karta"></div><div class="pp" style="color:${d.k === 'peshqadam' ? '#ffd25a' : '#fff'}"><p>Siz ham a’zo bo‘ling</p><b lang="en">yoshkent.uz</b></div>`
+  return `${svg(1080, 1920, `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${d.tq[0]}"/><stop offset="1" stop-color="${d.tq[1]}"/></linearGradient><clipPath id="${id}b"><rect y="953" width="1080" height="967"/></clipPath><clipPath id="${id}a"><rect width="1080" height="953"/></clipPath></defs><rect width="1080" height="1920" fill="#fbfcfb"/><g clip-path="url(#${id}a)">${naqsh(1080, 953, 90, d.c[0], 0.13, 1.4)}</g><rect y="953" width="1080" height="967" fill="url(#${id})"/><g clip-path="url(#${id}b)">${naqsh(1080, 1920, 90, d.matn, 0.13, 1.4)}</g>${hoshiya(1080, 1752, 72, d.c)}`)}${LOGO}<h2 style="color:${d.tq[0]}">${RU ? MEN_RU[d.k] : `Men O‘zbekiston yoshlar ${d.men}`}</h2><div class="pk" data-v="karta"></div><div class="pp" style="color:${d.k === 'peshqadam' ? '#ffd25a' : '#fff'}"><p>Siz ham a’zo bo‘ling</p><b lang="en">yoshkent.uz</b></div>`
 }
 
 /** Yetakchi va koordinatorlar storisi: tepasi och, pasti lavozimning to‘q rangida, tilla chiziq (A variant, 2026-12-24) */
 const rahbarPlakat = (d: Lavozim) => {
   const id = `q${nid++}`
-  return `${svg(1080, 1920, `<defs><clipPath id="${id}a"><rect width="1080" height="953"/></clipPath><clipPath id="${id}b"><rect y="953" width="1080" height="967"/></clipPath></defs><rect width="1080" height="1920" fill="#fbfbfc"/><g clip-path="url(#${id}a)">${naqsh(1080, 953, 90, '#93a5b8', 0.22, 1.4)}</g><rect y="953" width="1080" height="967" fill="${d.c}"/><g clip-path="url(#${id}b)">${naqsh(1080, 1920, 90, '#fff', 0.1, 1.4)}</g><rect y="950" width="1080" height="6" fill="${TILLA}"/>${hoshiya(1080, 1752, 72, [d.c, TILLA, d.c])}`)}${LOGO}<h2 style="color:${d.c}">${d.men}</h2><div class="pk" data-v="karta"></div><div class="pp"><p>Siz ham a’zo bo‘ling</p><b lang="en">yoshkent.uz</b></div>`
+  return `${svg(1080, 1920, `<defs><clipPath id="${id}a"><rect width="1080" height="953"/></clipPath><clipPath id="${id}b"><rect y="953" width="1080" height="967"/></clipPath></defs><rect width="1080" height="1920" fill="#fbfbfc"/><g clip-path="url(#${id}a)">${naqsh(1080, 953, 90, '#93a5b8', 0.22, 1.4)}</g><rect y="953" width="1080" height="967" fill="${d.c}"/><g clip-path="url(#${id}b)">${naqsh(1080, 1920, 90, '#fff', 0.1, 1.4)}</g><rect y="950" width="1080" height="6" fill="${TILLA}"/>${hoshiya(1080, 1752, 72, [d.c, TILLA, d.c])}`)}${LOGO}<h2 style="color:${d.c}">${RU ? MEN_RU[d.k] : `${d.men}`}</h2><div class="pk" data-v="karta"></div><div class="pp"><p>Siz ham a’zo bo‘ling</p><b lang="en">yoshkent.uz</b></div>`
 }
 
 /* ---------- volontyor guvohnomasi: feruza, a’zolik guvohnomasi oilasida (tasdiqlangan 2026-12-28) ---------- */
@@ -234,7 +242,7 @@ const volOrqa = (d: Vol) =>
   `${volFon(d, volBelgi(180, 184, d))}${LOGO}<div class="om"><h2>O‘zbekiston yoshlar ittifoqi</h2><h4>Toshkent shahar hududiy Kengashi</h4><h3 lang="en">Uzbekistan Youth Union, Tashkent City Council</h3>${gap(`Guvohnoma egasi Kengashning ${d.az} hisoblanadi.`, `The holder is ${d.azEn} of the Council.`)}${gap('Haqiqiyligi va tasdiqlangan volontyorlik soatlari old tomondagi QR kod orqali tekshiriladi.', 'Scan the QR code on the front to verify the card and hours.')}${gap('Guvohnoma shaxsni tasdiqlovchi hujjat o‘rnini bosmaydi va boshqa shaxsga berilmaydi.', 'Not an identity document. Not transferable.')}${gap('Topib olingan guvohnomani quyidagi manzilga topshirish so‘raladi: Toshkent shahri, Olmazor tumani, Universitet ko‘chasi, 4-uy.', 'If found, return to: 4 Universitet Street, Olmazor District, Tashkent.')}<div class="ikki">${f('Guvohnoma raqami', 'Card No.', 'V-0000-0000', 'raqam')}<div class="f"><small>Telefon / <span lang="en">Phone</span></small><b>+998 71 246-10-70</b></div></div></div>`
 function volPlakat(d: Vol) {
   const id = `z${nid++}`
-  return `${svg(1080, 1920, `<defs><linearGradient id="${id}" x2="1" y2="1"><stop stop-color="${d.c[0]}"/><stop offset="1" stop-color="${d.c[1]}"/></linearGradient><clipPath id="${id}a"><rect width="1080" height="953"/></clipPath><clipPath id="${id}b"><rect y="953" width="1080" height="967"/></clipPath></defs><rect width="1080" height="1920" fill="#fbfdfd"/><g clip-path="url(#${id}a)">${naqsh(1080, 953, 90, FERUZA, 0.15, 1.4)}</g><rect y="953" width="1080" height="967" fill="url(#${id})"/><g clip-path="url(#${id}b)">${naqsh(1080, 1920, 90, '#fff', 0.12, 1.4)}</g>${hoshiya(1080, 1752, 72, d.h)}`)}${LOGO}<h2 style="color:${d.belgi[1]}">${d.men}</h2><div class="pk" data-v="karta"></div><div class="pp" style="color:${d.m}"><p>Siz ham volontyor bo‘ling</p><b lang="en">yoshkent.uz</b></div>`
+  return `${svg(1080, 1920, `<defs><linearGradient id="${id}" x2="1" y2="1"><stop stop-color="${d.c[0]}"/><stop offset="1" stop-color="${d.c[1]}"/></linearGradient><clipPath id="${id}a"><rect width="1080" height="953"/></clipPath><clipPath id="${id}b"><rect y="953" width="1080" height="967"/></clipPath></defs><rect width="1080" height="1920" fill="#fbfdfd"/><g clip-path="url(#${id}a)">${naqsh(1080, 953, 90, FERUZA, 0.15, 1.4)}</g><rect y="953" width="1080" height="967" fill="url(#${id})"/><g clip-path="url(#${id}b)">${naqsh(1080, 1920, 90, '#fff', 0.12, 1.4)}</g>${hoshiya(1080, 1752, 72, d.h)}`)}${LOGO}<h2 style="color:${d.belgi[1]}">${RU ? MEN_RU[d.k] : `${d.men}`}</h2><div class="pk" data-v="karta"></div><div class="pp" style="color:${d.m}"><p>Siz ham volontyor bo‘ling</p><b lang="en">yoshkent.uz</b></div>`
 }
 
 const CSS = `
@@ -337,7 +345,6 @@ async function main() {
   }
 
   async function chiz(tur: string, d: { k: string }, cls: string, ich: string, namuna = false, p = ekran) {
-    if (RU && tur.endsWith('plakat')) return // stori plakati ikkala ko‘rinishda bitta
     if (process.env.FAQAT === 'namuna' && !namuna) return
     await sahifa(p, `${cls} ${namuna ? '' : 'shablon'}`, ich, namuna ? '<i class="nam" style="font-style:normal">NAMUNA</i>' : '')
     const el = p.locator('#x')
@@ -395,6 +402,17 @@ async function main() {
     Object.assign(joy, JSON.parse(fs.readFileSync(path.join(CHIQ, 'joy.json'), 'utf8')))
     await raqamPast()
     fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+    await b.close()
+    return
+  }
+  // faqat stori plakatlari: TIL=ru FAQAT=plakat
+  if (process.env.FAQAT === 'plakat') {
+    Object.assign(joy, JSON.parse(fs.readFileSync(path.join(CHIQ, 'joy.json'), 'utf8')))
+    for (const d of DARAJA) await chiz('plakat', d, 'plakat', plakat(d))
+    for (const d of LAVOZIM) await chiz('rahbarplakat', d, 'plakat rp', rahbarPlakat(d))
+    for (const d of VOLONTYOR) await chiz('volplakat', d, 'plakat vp', volPlakat(d))
+    fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+    if (RU) console.log('tarjimasi yo‘q:', [...yetishmaydi])
     await b.close()
     return
   }

@@ -5,10 +5,11 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { sql } from '@payloadcms/db-postgres'
 import { cookies } from 'next/headers'
 
+import { kabinetCookie } from '@/lib/kabinet/sessiya'
 import { drizzle } from '@/lib/tgchat/yozish'
 import type { Officer } from '@/payload-types'
 
-import { amaldagi, amaldagiMuallif, yetakchiById } from './rahbar'
+import { amaldagi, amaldagiMuallif, muallifByChat, yetakchiByChat, yetakchiById } from './rahbar'
 
 /**
  * Yetakchi kabinetining sessiyasi (parol yoki Telegram tasdig‘idan keyin). Cookie’da guvohnoma kaliti emas, imzolangan yozuv turadi:
@@ -26,14 +27,25 @@ export async function sessiyaOch(m: Officer): Promise<void> {
 }
 
 
-/** Kabinetga kirgan odam: yetakchi yoki muallif. Muallifga faqat materiallar bo‘limi ochiq */
-export async function sessiyaEgasi(): Promise<Officer | null> {
+/** Faqat yetakchi cookie’si bo‘yicha: shaxsiy kabinet shu orqali ochiladi (kabinet/sessiya.ts) */
+export async function yetakchiCookie(): Promise<Officer | null> {
   const x = /^(\d{1,9})\.(\d{10})\.([\w-]{43})$/.exec((await cookies()).get(NOM)?.value ?? '')
   if (!x || !process.env.PAYLOAD_SECRET || Number(x[2]) * 1000 < Date.now()) return null
   const m = await yetakchiById(Number(x[1]))
   if (!m?.certToken || !(amaldagi(m) || amaldagiMuallif(m))) return null
   const k = imzo(m, Number(x[2]))
   return timingSafeEqual(Buffer.from(k), Buffer.from(x[3])) ? m : null
+}
+
+/**
+ * Kabinetga kirgan odam: yetakchi yoki muallif. Muallifga faqat materiallar bo‘limi ochiq.
+ * Kabinet bitta: shaxsiy kabinetga kirgan yetakchidan qayta kirish so‘ralmaydi, guvohnomasi shu Telegram hisobidan har so‘rovda topiladi.
+ */
+export async function sessiyaEgasi(): Promise<Officer | null> {
+  const m = await yetakchiCookie()
+  if (m) return m
+  const c = await kabinetCookie()
+  return c ? ((await yetakchiByChat(c.id)) ?? (await muallifByChat(c.id))) : null
 }
 
 /** Faqat yetakchi: a’zolar, yozishmalar va boshqa hamma amal shu tekshiruvdan o‘tadi */
