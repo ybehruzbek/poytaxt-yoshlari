@@ -15,6 +15,10 @@ describe('bot yozuvlari yangi alifboda', () => {
   it('odamning o‘z so‘zi o‘zgarmaydi', () => {
     expect(yangiAlifboda({ text: `Xabar: ${ozSozi('I should check')} shu` }).text).toBe('Xabar: I should check şu') // imlo-ok
   })
+  it('https siz havola, parol va login buzilmaydi', () => {
+    for (const s of ['forms.gle/ShchAbo1', 'youtu.be/chSh123', 'bit.ly/3shCh', 'parol: Chsh7788', 'Login: shohrux', 'Parolingiz: Chashma']) expect(yangiAlifboda({ text: s }).text).toBe(s)
+    expect(yangiAlifboda({ text: '2027-yilda 5-bosqichda sho‘ba, masalan: shahar' }).text).toBe('2027-yilda 5-bosqiçda şöba, masalan: şahar') // imlo-ok
+  })
   it('FormData: fayl saqlanadi, belgilar suriladi', () => {
     const fd = new FormData()
     fd.set('caption', 'Shu so‘z: kod')

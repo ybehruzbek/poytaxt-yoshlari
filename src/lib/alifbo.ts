@@ -76,13 +76,18 @@ const HIMOYA = new RegExp(
     String.raw`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`,
     String.raw`@[\w.]+`,
     String.raw`\b[\w-]+(?:\.[\w-]+)*\.(?:uz|com|org|net|ru|me|io|gov)\b(?:\/[\w\/?=&#%.-]*)?`,
+    // yo‘li bor har qanday havola, https siz ham: forms.gle/…, youtu.be/…
+    String.raw`(?<![\w.])(?:[a-zA-Z\d-]+\.)+[a-z]{2,}\/[\w\/?=&#%.~+-]+`,
+    // kirish ma’lumoti: “parol: …”, “login: …” dan keyingi so‘z va harf-raqam aralash kalitlar (Chsh7788)
+    String.raw`(?<=(?<!\p{L})(?:[Pp]arol|[Ll]ogin|[Pp]assword)i?(?:ngiz)?\s?:\s?)[^\s<]+`,
+    String.raw`(?<![\p{L}\p{N}‘’'ʻʼ_-])(?=[A-Za-z]*\d)(?=\d*[A-Za-z])[A-Za-z\d]{6,}(?![\p{L}\p{N}‘’'ʻʼ_-])`,
     // bot buyruqlari: /boshla
     String.raw`(?<!\S)\/[a-z_]+`,
     String.raw`\b(?:${XORIJIY.join('|')})\b`,
     // turkcha nomlar o‘z yozuvida qoladi (İ, ı)
     'TİKA|MÜSİAD|Türkiye Bursları',
   ].join('|'),
-  'g',
+  'gu',
 )
 
 const ogir = (t: string) => RULES.reduce((s, [re, to]) => s.replace(re, to), t)
