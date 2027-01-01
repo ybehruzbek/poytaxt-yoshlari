@@ -77,7 +77,7 @@ export async function telegramBogla(tokenIn: string, parolIn: string): Promise<R
   }
 }
 
-/** Uzish: o‘zi yoki administrator. Ikki bosqichli kirishi yoqilgan xodim joriy parolini ham yozadi: uzish bu himoyani o‘chiradi. Shu xodimning hamma ochiq sessiyalari yopiladi (o‘zi brauzerda uzgan bo‘lsa, joriysi qoladi) */
+/** Uzish: o‘zi yoki administrator. Hisobda ikki bosqichli kirish yoqilgan bo‘lsa, uzayotgan odam o‘zining joriy parolini ham yozadi: uzish bu himoyani o‘chiradi. Shu xodimning hamma ochiq sessiyalari yopiladi (o‘zi brauzerda uzgan bo‘lsa, joriysi qoladi) */
 export async function telegramUz(id?: number, parol?: string): Promise<R> {
   const user = await getUser()
   if (!user) return { ok: false, message: 'Qayta kiring.' }
@@ -88,7 +88,7 @@ export async function telegramUz(id?: number, parol?: string): Promise<R> {
   try {
     const payload = await getPayloadClient()
     const ikki = yoqilgan((await payload.db.findOne({ collection: 'users', where: { id: { equals: kim } } })) as unknown as IkkiXodim | null)
-    if (ikki && kim === user.id) {
+    if (ikki) {
       const e = await egasi(parol)
       if (typeof e === 'string') return { ok: false, message: e }
     }

@@ -190,6 +190,9 @@ it('ochiq qolgan panelda parolsiz Telegram uzilmaydi va himoya o‘chmaydi', asy
   const holat = async () => (await q(sql`SELECT "tg_ikki" IS NOT NULL AS i FROM "users" WHERE "id" = ${id}`))[0].i
   for (const f of [() => telegramUz(), () => telegramUz(undefined, 'xato-parol-1'), () => ikkiOchir('xato-parol-1')]) expect((await xodimNomidan(men('brauzer'), f)).ok).toBe(false)
   for (const f of [() => telegramUz(undefined, PAROL), () => ikkiOchir(PAROL)]) expect((await xodimNomidan(men('tg-bot'), f)).ok).toBe(false)
+  // boshqa administratorning ochiq qolgan paneli ham parolsiz o‘chira olmaydi
+  const boshqaAdmin = { id: id + 1_000_000, email: 'yoq-admin@example.com', role: 'admin', _sid: 'brauzer' } as never
+  expect((await xodimNomidan(boshqaAdmin, () => telegramUz(id))).ok).toBe(false)
   expect(await holat()).toBe(true)
   expect((await xodimNomidan(men('brauzer'), () => telegramUz(undefined, PAROL))).ok).toBe(true)
   expect(await holat()).toBe(false)
