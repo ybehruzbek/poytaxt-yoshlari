@@ -4,7 +4,7 @@ import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { isMavzu, type Mavzu } from '@/lib/mavzu'
 import { TABRIK_FAYL } from '@/lib/tabrik/bayramlar'
 import { telefonKorinish, qidiruvMatni } from '@/lib/telefon'
-import { drizzle } from '@/lib/tgchat/yozish'
+import { chatYoz, drizzle } from '@/lib/tgchat/yozish'
 import { sql } from '@payloadcms/db-postgres'
 
 import { cache } from 'react'
@@ -120,7 +120,7 @@ async function oxirgiSoz(l: SuhbatQator[]): Promise<SuhbatQator[]> {
   const r = await (await drizzle()).execute(sql`SELECT DISTINCT ON (x.id) x.* FROM (
       SELECT m.* FROM "tg_chats" c CROSS JOIN LATERAL (
         SELECT m."chat_id" AS id, m."dir"::text AS dir, m."text", m."file_name" AS fayl, m."file_kind"::text AS tur, m."created_at" AS vaqt FROM "tg_messages" m WHERE m."chat_id" = c."id"
-          AND (m."dir" = 'in' AND COALESCE(m."text", '') !~ '^/' OR (m."dir" = 'out' AND m."by" IS NOT NULL AND m."by" NOT LIKE 'raqam:%' AND (c."kut_at" IS NULL OR c."closed" IS TRUE)))
+          AND (m."dir" = 'in' AND COALESCE(m."text", '') !~ '^/[A-Za-z0-9_]+(@[A-Za-z0-9_]+)?[[:space:]]*$' OR (m."dir" = 'out' AND m."by" IS NOT NULL AND m."by" NOT LIKE 'raqam:%' AND (c."kut_at" IS NULL OR c."closed" IS TRUE)))
           ORDER BY m."created_at" DESC LIMIT 1
       ) m WHERE c."id" IN (SELECT json_array_elements_text(${JSON.stringify(ids)}::json)::int)
       UNION ALL
@@ -160,7 +160,7 @@ export async function suhbat(id: number, oqildi: boolean): Promise<SuhbatToliq |
     id > 0 ? payload.find({ collection: 'tg-messages', where: { chat: { equals: id } }, sort: '-id', limit: 200, depth: 0, pagination: false, overrideAccess: true }).then((r) => r.docs.reverse()) : [],
     payload.find({ collection: 'appeals', where: id > 0 ? { tgChat: { equals: id } } : { and: [{ id: { equals: -id } }, { tgChat: { exists: false } }] }, sort: '-id', limit: MUROJAAT_BIRDAN, depth: 1, pagination: false, overrideAccess: true }).then((r) => r.docs),
   ])
-  if (oqildi && c?.unread) await payload.update({ collection: 'tg-chats', id, data: { unread: 0 }, overrideAccess: true })
+  if (oqildi && c?.unread) await chatYoz(id, { unread: 0 })
   const q = a.length ? (await payload.find({ collection: 'appeal-steps', where: { appeal: { in: a.map((y) => y.id) } }, sort: 'id', limit: 500, depth: 0, pagination: false, overrideAccess: true })).docs : []
   // Kengash javobi suhbatning o‘zida bor: faqat Telegramga yetib bormagani va Telegrami yo‘q odamniki qo‘shiladi
   const qadam = q.filter((y) => !(y.side === 'kengash' && y.kind === 'xabar' && !y.failed && id > 0))

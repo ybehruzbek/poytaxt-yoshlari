@@ -1,7 +1,7 @@
 'use server'
 
 import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
-import { faylYubor, matnYubor } from '@/lib/tgchat/yozish'
+import { chatYoz, faylYubor, matnYubor } from '@/lib/tgchat/yozish'
 import { xodimdanYetakchiga } from '@/lib/yetakchi/suhbat'
 import { TgXato } from '@/lib/tgchat/api'
 import { logError } from '@/lib/log-error'
@@ -47,7 +47,7 @@ export async function javobYubor(fd: FormData): Promise<R> {
       await faylYubor(chat, await faylOl(fayl), izoh || undefined, user.name)
       if (matn && !izoh) await matnYubor(chat, matn, user.name)
     } else await matnYubor(chat, matn, user.name)
-    await payload.update({ collection: 'tg-chats', id, data: { unread: 0 }, overrideAccess: true })
+    await chatYoz(id, { unread: 0 })
     after(() => guruhdaBelgila([], 'Javob berildi', `suhbat:${id}`))
     return { ok: true, message: 'Yuborildi' }
   } catch (e) {
@@ -79,13 +79,14 @@ async function murojaatJavobi(mur: number, suhbatId: number, matn: string, fayl:
   // fayl birinchi ketadi: u yetib bormasa, murojaat yopilib qolmaydi
   if (fayl && chat) {
     try {
-      await faylYubor(chat, await faylOl(fayl), undefined, kim)
+      await faylYubor(chat, await faylOl(fayl), undefined, kim, true)
     } catch (e) {
       return yuborilmadi(e)
     }
   }
   const r = await murojaatgaJavob(mur, matn, yop)
-  if (r.ok && chat) await (await getPayloadClient()).update({ collection: 'tg-chats', id: chat.id, data: { unread: 0 }, overrideAccess: true })
+  // suhbat ochiq turibdi: xodim odamning yozganlarini ham ko‘rib javob bergan. Boshqa joydan berilgan javobda savol navbatda qoladi (ijro.ts)
+  if (r.ok && chat) await chatYoz(chat.id, { unread: 0, kutAt: null })
   return r
 }
 
@@ -107,7 +108,7 @@ export async function mavzuQoy(suhbatId: number, mavzu: Mavzu, murojaat: number 
       await qayd('appeals', mur, `Mavzu: ${mavzuBelgisi(mavzu).t}`)
     }
   }
-  if (suhbatId > 0) await payload.update({ collection: 'tg-chats', id: suhbatId, data: { mavzu, mavzuQol: true, mavzuAt: new Date().toISOString() }, overrideAccess: true })
+  if (suhbatId > 0) await chatYoz(suhbatId, { mavzu, mavzuQol: true, mavzuAt: new Date().toISOString() })
   revalidatePath('/boshqaruv')
   return { ok: true, message: `Mavzu: ${mavzuBelgisi(mavzu).t}` }
 }
@@ -138,7 +139,7 @@ export async function suhbatYopish(id: number, yopiq: boolean): Promise<R> {
     const ochiq = (await payload.find({ collection: 'appeals', where: { and: [{ tgChat: { equals: id } }, { status: { not_equals: 'yopildi' } }] }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
     if (ochiq) return { ok: false, message: `Ochiq murojaati bor: № ${ochiq.id}. Avval unga javob bering yoki uni yoping.` }
   }
-  await payload.update({ collection: 'tg-chats', id, data: { closed: yopiq, unread: 0, ...(yopiq && { kutAt: null }) }, overrideAccess: true })
+  await chatYoz(id, { closed: yopiq, unread: 0, ...(yopiq && { kutAt: null }) })
   return { ok: true, message: yopiq ? 'Suhbat yopildi' : 'Suhbat qayta ochildi' }
 }
 
@@ -146,7 +147,7 @@ export async function suhbatYopish(id: number, yopiq: boolean): Promise<R> {
 export async function javobShartEmas(id: number): Promise<R> {
   if (!(await suhbatXodimi())) return ruxsat()
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
-  await (await getPayloadClient()).update({ collection: 'tg-chats', id, data: { kutAt: null, unread: 0 }, overrideAccess: true })
+  await chatYoz(id, { kutAt: null, unread: 0 })
   after(() => guruhdaBelgila([], 'Javob shart emas', `suhbat:${id}`))
   return { ok: true, message: 'Navbatdan chiqarildi' }
 }

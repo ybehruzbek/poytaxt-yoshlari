@@ -2,7 +2,9 @@ import 'server-only'
 
 import type { User } from '@/payload-types'
 
-import { tg } from './api'
+import { logError } from '@/lib/log-error'
+
+import { tg, TgXato } from './api'
 import { eslatmaYubor } from './stol'
 import { stolBolimi, stolSonlari, xodimBolimlari } from './stol-bolim'
 import { sozlamaOqi } from './stol-sozlama'
@@ -30,8 +32,7 @@ export async function shaxsiyXabar(yangilar: (beri: string) => Promise<Xabar[]>,
       try {
         await eslatmaYubor(x, (n ??= await stolSonlari()))
       } catch (e) {
-        await boshat([kalit])
-        throw e
+        await xatoda(e, [kalit], boshat)
       }
     }
   }
@@ -40,6 +41,12 @@ export async function shaxsiyXabar(yangilar: (beri: string) => Promise<Xabar[]>,
   // faqat oxirgi bir soatda tushganlari: bo‘lim endi belgilangan bo‘lsa, eskilari birdaniga kelmaydi, ularni eslatma aytadi
   const hammasi = (await yangilar(new Date(Date.now() - 3_600_000).toISOString())).filter((y) => y.qaror)
   for (const { x, l } of darhol) await darholYubor(x, hammasi.filter((y) => l.includes(y.qaror!)), bandQil, boshat)
+}
+
+/** Bitta xodimga yuborib bo‘lmasa, qolganlariniki to‘xtamaydi. Botni bloklagan xodimga qayta urinilmaydi, boshqa xatoda keyingi daqiqada yana uriniladi */
+async function xatoda(e: unknown, kalitlar: string[], boshat: (l: string[]) => Promise<void>): Promise<void> {
+  logError('telegram-shaxsiy', e)
+  if (!(e instanceof TgXato && e.kod === 403)) await boshat(kalitlar)
 }
 
 async function darholYubor(x: User, l: Xabar[], bandQil: (l: string[]) => Promise<Set<string>>, boshat: (l: string[]) => Promise<void>): Promise<void> {
@@ -52,7 +59,6 @@ async function darholYubor(x: User, l: Xabar[], bandQil: (l: string[]) => Promis
   try {
     await tg('sendMessage', { chat_id: x.tgId, text: text.slice(0, 3500), reply_markup: { inline_keyboard: bolimlar.map((b) => [{ text: b.t, callback_data: `s:${b.k}` }]) } })
   } catch (e) {
-    await boshat([...band])
-    throw e
+    await xatoda(e, [...band], boshat)
   }
 }

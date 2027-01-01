@@ -15,6 +15,16 @@ export const db = () => getPayload({ config })
 export type Tx = { execute: (q: unknown) => Promise<{ rows: Record<string, unknown>[] }> }
 export const drizzle = async () => ((await db()).db as unknown as { drizzle: Tx & { transaction: <T>(f: (tx: Tx) => Promise<T>) => Promise<T> } }).drizzle
 
+const USTUN = { username: 'username', name: 'name', phone: 'phone', blocked: 'blocked', closed: 'closed', unread: 'unread', kutAt: 'kut_at', mavzu: 'mavzu', mavzuQol: 'mavzu_qol', mavzuAt: 'mavzu_at', tadbirYoq: 'tadbir_yoq', ytElonYoq: 'yt_elon_yoq' } as const
+/**
+ * Suhbat yozuvining faqat aytilgan ustunlarini yozadi. Payload `update` hamma ustunni qayta yozardi: shu lahzada kelgan savolning
+ * “javob kutmoqda” belgisi o‘chib, u navbatdan tushib qolardi. Shuning uchun `tg-chats` ga Payload `update` ishlatilmaydi.
+ */
+export async function chatYoz(id: number, data: Partial<Pick<TgChat, keyof typeof USTUN>>): Promise<void> {
+  const l = (Object.keys(data) as (keyof typeof USTUN)[]).map((k) => sql`${sql.identifier(USTUN[k])} = ${data[k] ?? null}`)
+  if (l.length) await (await drizzle()).execute(sql`UPDATE "tg_chats" SET ${sql.join(l, sql`, `)}, "updated_at" = now() WHERE "id" = ${id}`)
+}
+
 /** Xabar ostidagi tugma: havola yoki botning o‘zi javob beradigan amal */
 /** Bot tugmasi saytimizga olib borsa, sahifa brauzerda emas, Telegram ichida ochiladi. Odam u yerda imzo bilan taniladi, bir martalik kalit kerak emas */
 const ILDIZ = (process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')
@@ -24,10 +34,12 @@ const ichkarida = (t: Tugma): Tugma => {
 }
 export type Tugma = (Havola & { /** kompyuter yoki Telegram Web uchun: brauzerda ochiladi */ tashqi?: boolean }) | { text: string; callback_data: string } | { text: string; web_app: { url: string } }
 type Kind = NonNullable<TgMessage['fileKind']>
-type Yozuv = { dir: 'in' | 'out' | 'tizim'; text?: string; fileId?: string; fileName?: string; fileKind?: Kind; by?: string; key?: string; /** javobini bot bergan: xodimdan javob kutilmaydi */ botda?: boolean }
+type Yozuv = { dir: 'in' | 'out' | 'tizim'; text?: string; fileId?: string; fileName?: string; fileKind?: Kind; by?: string; key?: string; /** javobini bot bergan: xodimdan javob kutilmaydi */ botda?: boolean; /** murojaatga rasmiy javob: odamning alohida savoli navbatda qoladi */ savolQolsin?: boolean }
+/** Faqat buyruqning o‘zi: “/yordam”. Ortidan gap yozilgan bo‘lsa (“/yordam guvohnoma kelmadi”), u oddiy savol hisoblanadi */
+export const BUYRUQ = /^\/\w+(?:@\w+)?\s*$/
 
 /** Xabarni suhbatga yozadi; shu xabar allaqachon yozilgan bo‘lsa (Telegram qayta yuborsa) — false */
-export async function yoz(chat: number, { botda, ...y }: Yozuv): Promise<boolean> {
+export async function yoz(chat: number, { botda, savolQolsin, ...y }: Yozuv): Promise<boolean> {
   const x = y.text ? { ...y, text: kalitYop(y.text) } : y
   const payload = await db()
   if (x.key) {
@@ -40,14 +52,14 @@ export async function yoz(chat: number, { botda, ...y }: Yozuv): Promise<boolean
   const d = await drizzle()
   // o‘qilmaganlar soni bitta amal bilan oshiriladi (bir vaqtda kelgan xabarlar yo‘qolmaydi); yangi xabar suhbatni qayta ochadi
   // javob kutish birinchi javobsiz xabardan boshlanadi va faqat xodim yozganda tugaydi: suhbatni ochib ko‘rish yoki botning o‘z xabari yetmaydi
-  const buyruq = /^\//.test(x.text ?? '')
+  const buyruq = BUYRUQ.test(x.text ?? '')
   if (x.dir === 'in' && !buyruq && !botda) await mavzuYangila(chat, x.text ?? '', x.fileKind)
   if (botda) return (await d.execute(sql`UPDATE "tg_chats" SET "last_text" = ${qisqa}, "last_at" = now() WHERE "id" = ${chat}`), true)
   await d.execute(
     x.dir === 'in'
       ? sql`UPDATE "tg_chats" SET "unread" = COALESCE("unread", 0) + 1, "closed" = false, "last_text" = ${qisqa}, "last_at" = now()${buyruq ? sql`` : sql`, "kut_at" = COALESCE("kut_at", now())`} WHERE "id" = ${chat}`
       : // savol javobsiz turganda botning avtomatik xabari ro‘yxatda odamning so‘zini yopib qo‘ymaydi
-        sql`UPDATE "tg_chats" SET "last_text" = ${x.by ? sql`${qisqa}` : sql`CASE WHEN "kut_at" IS NULL THEN ${qisqa} ELSE "last_text" END`}, "last_at" = now()${x.by && !x.by.startsWith('raqam:') ? sql`, "kut_at" = NULL` : sql``} WHERE "id" = ${chat}`,
+        sql`UPDATE "tg_chats" SET "last_text" = ${x.by ? sql`${qisqa}` : sql`CASE WHEN "kut_at" IS NULL THEN ${qisqa} ELSE "last_text" END`}, "last_at" = now()${x.by && !savolQolsin && !x.by.startsWith('raqam:') ? sql`, "kut_at" = NULL` : sql``} WHERE "id" = ${chat}`,
   )
   return true
 }
@@ -77,10 +89,10 @@ const kengashga = async (chat: number, by?: string, text = '') => {
 }
 
 /** Matn yuborish. `by` — xodim ismi; bo‘lmasa, botning avtomatik xabari. `tugmalar` — xabar ostidagi havolalar, har qatorda ikkitadan */
-export async function matnYubor(chat: TgChat, text: string, by?: string, tugmalar: Tugma[] = []): Promise<void> {
+export async function matnYubor(chat: TgChat, text: string, by?: string, tugmalar: Tugma[] = [], savolQolsin = false): Promise<void> {
   try {
     const m = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text, link_preview_options: { is_disabled: true }, ...(tugmalar.length ? { reply_markup: { inline_keyboard: tugmalar.flatMap((_, i) => (i % 2 ? [] : [tugmalar.slice(i, i + 2).map(ichkarida)])) } } : {}) })
-    await yoz(chat.id, { dir: 'out', text, by, key: `${chat.chatId}:${m.message_id}` })
+    await yoz(chat.id, { dir: 'out', text, by, savolQolsin, key: `${chat.chatId}:${m.message_id}` })
     await kengashga(chat.id, by, text)
   } catch (e) {
     await bloklandi(chat.id, e)
@@ -88,7 +100,7 @@ export async function matnYubor(chat: TgChat, text: string, by?: string, tugmala
   }
 }
 
-export async function faylYubor(chat: TgChat, f: { data: Buffer; nom: string; tur: string; rasm?: boolean; belgi?: { type: string; offset: number; length: number }[]; tugmalar?: Tugma[] }, izoh?: string, by?: string): Promise<void> {
+export async function faylYubor(chat: TgChat, f: { data: Buffer; nom: string; tur: string; rasm?: boolean; belgi?: { type: string; offset: number; length: number }[]; tugmalar?: Tugma[] }, izoh?: string, by?: string, savolQolsin = false): Promise<void> {
   const fd = new FormData()
   fd.set('chat_id', chat.chatId)
   if (izoh) fd.set('caption', izoh.slice(0, 1024))
@@ -105,6 +117,7 @@ export async function faylYubor(chat: TgChat, f: { data: Buffer; nom: string; tu
       fileName: f.nom,
       fileKind: f.rasm ? 'rasm' : 'fayl',
       by,
+      savolQolsin,
       key: `${chat.chatId}:${m.message_id}`,
     })
     await kengashga(chat.id, by, izoh)

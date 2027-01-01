@@ -9,7 +9,7 @@ import { yetakchiJufti, yetakchiSuhbati } from '@/lib/kabinet/suhbat'
 import { logError } from '@/lib/log-error'
 import { rateLimited } from '@/lib/rate-limit'
 import { TgXato } from '@/lib/tgchat/api'
-import { db, yoz } from '@/lib/tgchat/yozish'
+import { chatYoz, yoz } from '@/lib/tgchat/yozish'
 import { azoByChat, odamByChat } from '@/lib/yetakchi/azolar'
 import { azoYozdi, botdan, MATN_MAX, type Mavzu, murojaatOch, oluvchi, yozishmaOch } from '@/lib/yetakchi/suhbat'
 import type { TgChat } from '@/payload-types'
@@ -97,7 +97,7 @@ export async function kengashgaYoz(fd: FormData): Promise<R> {
 /** Yetakchining e’lonlarini olish yoki olmaslik (botdagi tugma bilan bir xil sozlama) */
 export async function elonSozla(kelsin: boolean): Promise<R> {
   return amal(async (c) => {
-    await (await db()).update({ collection: 'tg-chats', id: c.id, data: { ytElonYoq: kelsin !== true }, overrideAccess: true })
+    await chatYoz(c.id, { ytElonYoq: kelsin !== true })
     return { ok: true, message: kelsin === true ? 'E’lonlar yoqildi.' : 'E’lonlar o‘chirildi.' }
   })
 }

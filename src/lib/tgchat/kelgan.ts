@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { sql } from '@payloadcms/db-postgres'
+
 import { yetakchiByChat } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
 import type { TgChat } from '@/payload-types'
@@ -16,9 +18,10 @@ import { arizaTugmasi, azomi, kodJonat, kodYubor, kutayotgan, raqamSora, tasdiql
 import { elonmi } from '@/lib/yetakchi/elon-belgisi'
 import { oziningRaqami, raqamYozilgan } from './telefon'
 import { tg } from './api'
-import { db, matnYubor, yoz } from './yozish'
-import { YETAKCHIM_BUYRUQ, yetakchimMenyu, yetakchimTugma, yetakchimXabari } from './yetakchim'
-import { SAVOLLAR, savolJavobi, savolTugma } from './savol'
+import { kalitYop } from './yop'
+import { BUYRUQ, chatYoz, db, drizzle, matnYubor, yoz } from './yozish'
+import { YETAKCHIM_BUYRUQ, yetakchimMenyu, yetakchimTugma, yetakchimXabari, yetakchiSuhbati } from './yetakchim'
+import { SAVOLLAR, savolJavobi, savolTugma, XODIMGA_OTDI } from './savol'
 import { stolMatni, stolOch, stolTugma, stolXodimi } from './stol'
 import { xodimBuyrugi, xodimgaUla, xodimHuquqi, xodimKochdi } from './xodim'
 import { blokBelgila } from './blok'
@@ -50,9 +53,16 @@ type Msg = {
   video_note?: Fayl
   contact?: { phone_number: string; first_name?: string; user_id?: number }
   location?: { latitude: number; longitude: number }
+  sticker?: object
+  dice?: object
+  poll?: object
+  story?: object
+  game?: object
+  paid_media?: object
+  checklist?: object
   reply_to_message?: { message_id: number; text?: string; caption?: string; from?: { is_bot?: boolean } }
 }
-export type Update = { update_id: number; message?: Msg; my_chat_member?: { chat: GuruhChat; new_chat_member: { status: string; can_invite_users?: boolean; can_manage_topics?: boolean } }; chat_join_request?: { chat: GuruhChat; from: User }; callback_query?: { id: string; from: User; data?: string; message?: { message_id: number; chat: GuruhChat } } }
+export type Update = { update_id: number; message?: Msg; edited_message?: Msg; my_chat_member?: { chat: GuruhChat; new_chat_member: { status: string; can_invite_users?: boolean; can_manage_topics?: boolean } }; chat_join_request?: { chat: GuruhChat; from: User }; callback_query?: { id: string; from: User; data?: string; message?: { message_id: number; chat: GuruhChat } } }
 
 const GURUH = /^(super)?group$/
 
@@ -64,7 +74,8 @@ async function suhbat(u: User): Promise<TgChat> {
   const bor = await top()
   if (bor) {
     if (bor.username === data.username && bor.name === data.name && !bor.blocked) return bor
-    return payload.update({ collection: 'tg-chats', id: bor.id, data, overrideAccess: true })
+    await chatYoz(bor.id, data)
+    return { ...bor, ...data }
   }
   try {
     return await payload.create({ collection: 'tg-chats', data: { chatId, ...data }, overrideAccess: true })
@@ -93,6 +104,28 @@ function kop(id: number, chegara = 30) {
   l.push(now)
   oqim.set(id, l.slice(-(chegara + 2)))
   return l.length > chegara ? (l.length === chegara + 1 ? 'ayt' : 'jim') : null
+}
+
+const TAHRIR = '\n\nTahrirlangan matni: '
+/** Odam yuborgan xabarini tahrirladi: avvalgi matni ham, yangisi ham ko‘rinib turadi. Navbatdagi o‘rni o‘zgarmaydi */
+async function tahrirlandi(m: Msg): Promise<void> {
+  const matn = kalitYop(m.text ?? m.caption ?? '').slice(0, 5000)
+  if (!matn || m.chat.type !== 'private') return
+  const [d, key] = [await drizzle(), `${m.chat.id}:${m.message_id}`]
+  const shart = (kim: ReturnType<typeof sql>) => sql`WHERE "key" = ${key} AND ${kim} AND split_part(COALESCE("text", ''), ${TAHRIR}, 2) <> ${matn} AND COALESCE("text", '') <> ${matn}`
+  const yangi = sql`split_part(COALESCE("text", ''), ${TAHRIR}, 1) || ${TAHRIR} || ${matn}`
+  const r = await d.execute(sql`UPDATE "tg_messages" SET "text" = ${yangi}, "updated_at" = now() ${shart(sql`"dir" = 'in'`)} RETURNING "chat_id"`)
+  if (r.rows.length) await d.execute(sql`UPDATE "tg_chats" SET "unread" = COALESCE("unread", 0) + 1 WHERE "id" = ${Number(r.rows[0].chat_id)} AND "kut_at" IS NOT NULL`)
+  await d.execute(sql`UPDATE "leader_messages" SET "text" = ${yangi}, "updated_at" = now() ${shart(sql`true`)}`)
+  await d.execute(sql`UPDATE "appeal_steps" SET "text" = ${yangi}, "updated_at" = now() ${shart(sql`true`)}`)
+}
+
+const QABUL = 'Xabaringiz qabul qilindi. Kengash xodimlari shu yerda javob beradi.'
+/** Oxirgi 12 soatda odam allaqachon javob yoki tasdiq olganmi: “qabul qilindi” deyish takrorlanmaydi. Botning boshqa xabarlari hisobga kirmaydi */
+async function aytilganmi(chat: number): Promise<boolean> {
+  const r = await (await drizzle()).execute(sql`SELECT 1 FROM "tg_messages" WHERE "chat_id" = ${chat} AND "dir" = 'out' AND "created_at" > now() - interval '12 hours'
+    AND (("by" IS NOT NULL AND "by" NOT LIKE 'raqam:%') OR starts_with("text", ${QABUL}) OR starts_with("text", ${XODIMGA_OTDI})) LIMIT 1`)
+  return r.rows.length > 0
 }
 
 /** Botga kelgan yangilanish: “Start”, xabar, fayl, botni bloklash. Yozishma faqat shaxsiy suhbatdan olinadi. */
@@ -150,9 +183,10 @@ export async function kelgan(u: Update): Promise<void> {
   if (b && GURUH.test(b.chat.type)) return void (await Promise.all([guruhHuquqi(b.chat, b.new_chat_member), xodimHuquqi(b.chat, b.new_chat_member)]))
   if (b && b.chat.type === 'private') {
     if (b.new_chat_member.status === 'kicked') return blokBelgila({ chatId: String(b.chat.id) })
-    await (await db()).update({ collection: 'tg-chats', where: { chatId: { equals: String(b.chat.id) } }, data: { blocked: false }, overrideAccess: true })
+    await (await drizzle()).execute(sql`UPDATE "tg_chats" SET "blocked" = false, "updated_at" = now() WHERE "chat_id" = ${String(b.chat.id)}`)
     return
   }
+  if (u.edited_message) return tahrirlandi(u.edited_message)
   const m = u.message
   // guruhdagi yozishmalar o‘qilmaydi va saqlanmaydi: faqat ulash, /holat va /hafta buyruqlari hamda guruh raqami almashgani hisobga olinadi
   if (m && GURUH.test(m.chat.type)) {
@@ -192,6 +226,9 @@ export async function kelgan(u: Update): Promise<void> {
   if (KABINET_BUYRUQ.test(m.text ?? '')) return (await yetakchiByChat(chat.id)) ? yetakchimMenyu(chat) : kabinetXabari(chat)
   if (PANEL_BUYRUQ.test(m.text ?? '')) return panelXabari(chat)
 
+  // notanish buyruq: xodimga bormaydi, nima qilish mumkinligi aytiladi. Ortidan gap yozilgan bo‘lsa, u oddiy savol bo‘lib ketadi
+  if (BUYRUQ.test(m.text ?? '')) return matnYubor(chat, 'Bunday buyruq yo‘q. Savolingizni oddiy so‘z bilan shu yerga yozing yoki ro‘yxatdan tanlang.', undefined, [SAVOLLAR])
+
   // yetakchi bo‘lmagan arizachidan so‘ralgan fakultet yoki yo‘nalish nomi
   if (m.text && (await faoliyatMatni(chat, m.text))) return
 
@@ -199,7 +236,8 @@ export async function kelgan(u: Update): Promise<void> {
     const phone = oziningRaqami(m.contact, m.from.id)
     const havola = await kutayotgan(chat.id)
     if (phone) {
-      const yangilangan = await (await db()).update({ collection: 'tg-chats', id: chat.id, data: { phone }, overrideAccess: true })
+      await chatYoz(chat.id, { phone })
+      const yangilangan = { ...chat, phone }
       if (havola) await kodJonat(havola, yangilangan, true)
       else if (!(await azomi(chat.id))) {
         await tg('sendMessage', { chat_id: chat.chatId, text: 'Telefon raqamingiz qabul qilindi.', reply_markup: { remove_keyboard: true } })
@@ -226,20 +264,24 @@ export async function kelgan(u: Update): Promise<void> {
         : (m.video ?? m.video_note)
           ? ([(m.video ?? m.video_note)!, 'video'] as const)
           : ([null, undefined] as const)
+  if (!f && !m.contact && !m.location && !m.text) {
+    // stiker yoki so‘rovnoma hech kimga uzatilmaydi; Telegramning xizmat xabarlariga (masalan, biriktirish) javob ham berilmaydi
+    if (m.sticker || m.dice || m.poll || m.story || m.game || m.paid_media || m.checklist) await matnYubor(chat, 'Bunday xabar yetkazilmaydi. Matn, rasm, video, ovozli xabar yoki fayl yuboring.')
+    return
+  }
+  if ((m.contact || m.location) && yetakchiSuhbati(chat)) return matnYubor(chat, `${m.contact ? 'Kontakt' : 'Joylashuv'} yoshlar yetakchisiga yuborilmaydi. Kerakli ma’lumotni so‘z bilan yozing.`)
   const text =
     m.text ??
     m.caption ??
-    (m.contact ? `Kontakt: ${m.contact.first_name ?? ''} ${m.contact.phone_number}` : m.location ? `Joylashuv: ${m.location.latitude}, ${m.location.longitude}` : f ? '' : 'Bu turdagi xabar panelda ko‘rsatilmaydi.')
-  const oldingi = (await (await db()).find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chat.id } }, { dir: { equals: 'in' } }] }, sort: '-createdAt', limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
+    (m.contact ? `Kontakt: ${m.contact.first_name ?? ''} ${m.contact.phone_number}` : m.location ? `Joylashuv: ${m.location.latitude}, ${m.location.longitude}` : '')
   // yoshlar yetakchisi bilan yozishma alohida turadi, Kengashning umumiy suhbatlariga tushmaydi
-  if (!m.contact && !m.location && (text || f) && (await yetakchimXabari(chat, { key: `${chat.chatId}:${m.message_id}`, javobga: m.reply_to_message ? `${chat.chatId}:${m.reply_to_message.message_id}` : undefined, elonga: !!m.reply_to_message?.from?.is_bot && elonmi(m.reply_to_message.text ?? m.reply_to_message.caption), albom: m.media_group_id, m: { text: text.slice(0, 3000), ...(f && kind ? { fayl: { id: f.file_id, nom: f.file_name, tur: kind } } : {}) } }))) return
+  if (!m.contact && !m.location && (text || f) && (await yetakchimXabari(chat, { key: `${chat.chatId}:${m.message_id}`, javobga: m.reply_to_message ? `${chat.chatId}:${m.reply_to_message.message_id}` : undefined, elonga: !!m.reply_to_message?.from?.is_bot && elonmi(m.reply_to_message.text ?? m.reply_to_message.caption), albom: m.media_group_id, m: { text, ...(f && kind ? { fayl: { id: f.file_id, nom: f.file_name, tur: kind } } : {}) } }))) return
   // saytga yoziladigan kod yoki raqam botga yozilgan, yoki xabar faqat minnatdorlik
   if (m.text && !m.reply_to_message && (await ozJavob(chat, m.text, `${chat.chatId}:${m.message_id}`))) return
   // ro‘yxatdagi savolga aynan mos kelsa, bot javob beradi; aks holda xabar odatdagidek xodimga boradi
-  if (m.text && !m.reply_to_message && !m.text.startsWith('/') && (await savolJavobi(chat, m.text.slice(0, 5000), `${chat.chatId}:${m.message_id}`))) return
+  if (m.text && !m.reply_to_message && (await savolJavobi(chat, m.text.slice(0, 5000), `${chat.chatId}:${m.message_id}`))) return
   const yangi = await yoz(chat.id, { dir: 'in', text: text.slice(0, 5000), fileId: f?.file_id, fileName: f?.file_name?.slice(0, 200), fileKind: kind, key: `${chat.chatId}:${m.message_id}` })
 
-  // javob kutayotgan birinchi xabarga avtomatik tasdiq (12 soatda bir marta); botning o‘z xabarlari hisobga kirmaydi
-  const oldin = oldingi ? Date.now() - new Date(oldingi.createdAt).getTime() : Infinity
-  if (yangi && oldin > 12 * 3600_000) await matnYubor(chat, 'Xabaringiz qabul qilindi. Kengash xodimlari shu yerda javob beradi.').catch(() => null)
+  // avtomatik tasdiq 12 soatda bir marta
+  if (yangi && !(await aytilganmi(chat.id))) await matnYubor(chat, QABUL).catch(() => null)
 }

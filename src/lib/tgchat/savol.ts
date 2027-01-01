@@ -19,6 +19,7 @@ type Tugma = { text: string; callback_data: string } | { text: string; url: stri
 
 export const SAVOLLAR: Tugma = { text: 'Ko‘p beriladigan savollar', callback_data: 'f:l' }
 const XODIMGA = 'Xodimga yozish'
+export const XODIMGA_OTDI = 'Suhbatingiz Kengash xodimiga o‘tkazildi.'
 /** Xodim oxirgi javobidan keyin suhbat shuncha vaqt “xodim bilan” hisoblanadi; xodim suhbatni yopsa, darhol tugaydi */
 const XODIM_KUN = 7
 
@@ -53,7 +54,7 @@ async function xodimga(chat: TgChat, f: Savol | null): Promise<void> {
   const izoh = f ? `Xodimga yozmoqchi. Savoli: ${f.q}` : 'Xodimga yozmoqchi'
   const r = await (await drizzle()).execute(sql`UPDATE "tg_chats" SET "kut_at" = now(), "unread" = COALESCE("unread", 0) + 1, "closed" = false, "last_text" = ${izoh}, "last_at" = now(), "yt_rejim" = NULL, "yt_rejim_at" = NULL WHERE "id" = ${chat.id} AND ("kut_at" IS NULL OR "closed" IS TRUE) RETURNING "id"`)
   if (r.rows.length) await yoz(chat.id, { dir: 'tizim', text: izoh })
-  await matnYubor(chat, 'Suhbatingiz Kengash xodimiga o‘tkazildi. Savolingizni shu yerga yozing, javob ham shu yerga keladi.')
+  await matnYubor(chat, `${XODIMGA_OTDI} Savolingizni shu yerga yozing, javob ham shu yerga keladi.`)
 }
 
 /** Savollarga oid tugma bosildi. Qaytadi: ekranda qisqa ko‘rinadigan yozuv */

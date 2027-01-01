@@ -30,7 +30,7 @@ export async function botniUla(): Promise<void> {
   if (!botYoqilgan() || g.__tgChat) return
   g.__tgChat = true
   void profil().catch((e) => logError('telegram-profil', e))
-  const allowed_updates = ['message', 'callback_query', 'my_chat_member', 'chat_join_request']
+  const allowed_updates = ['message', 'edited_message', 'callback_query', 'my_chat_member', 'chat_join_request']
   if (SITE.startsWith('https://')) {
     for (let i = 0; i < 5; i++) {
       try {

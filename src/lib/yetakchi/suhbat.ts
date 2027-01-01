@@ -13,7 +13,7 @@ import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { xodimdami } from '@/lib/tgchat/savol'
 import { turi } from '@/lib/tgchat/oz-javob-turi'
 import { kalitYop } from '@/lib/tgchat/yop'
-import { db, drizzle, matnYubor } from '@/lib/tgchat/yozish'
+import { BUYRUQ, db, drizzle, matnYubor } from '@/lib/tgchat/yozish'
 import type { LeaderMessage, LeaderThread, Officer, TgChat } from '@/payload-types'
 
 import { azoTop, type Odam, odamByChat, yetakchiChati } from './azolar'
@@ -27,6 +27,9 @@ export type Mavzu = NonNullable<LeaderThread['topic']>
 export type Fayl = { id: string; nom?: string; tur: NonNullable<LeaderMessage['fileKind']> }
 export type Mazmun = { text: string; fayl?: Fayl; yangiFayl?: { data: Buffer; nom: string; mime: string; rasm: boolean } }
 export const MATN_MAX = 3000
+/** Telegramning o‘z chegarasi: botda yozilgan uzun xabar kabinetda ham to‘liq turadi */
+const TG_MAX = 4096
+const IZOH_MAX = 700
 export const mavzuNomi = (t: unknown) => APPEAL_TYPES.find((x) => x.value === t)?.label ?? 'Murojaat'
 
 export const xavfsiz = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)
@@ -47,7 +50,7 @@ type Yozuv = { dir: LeaderMessage['dir']; m: Mazmun; key?: string }
 async function yoz(t: LeaderThread, { dir, m, key }: Yozuv): Promise<LeaderMessage | null> {
   const payload = await db()
   if (key && (await payload.count({ collection: 'leader-messages', where: { key: { equals: key } }, overrideAccess: true })).totalDocs) return null
-  const text = kalitYop(m.text).slice(0, MATN_MAX)
+  const text = kalitYop(m.text).slice(0, TG_MAX)
   const x = await payload.create({ collection: 'leader-messages', data: { thread: t.id, dir, text, fileId: m.fayl?.id, fileName: m.fayl?.nom?.slice(0, 200) ?? m.yangiFayl?.nom, fileKind: m.fayl?.tur ?? (m.yangiFayl ? (m.yangiFayl.rasm ? 'rasm' : 'fayl') : undefined), key }, overrideAccess: true })
   if (dir === 'tizim') return x
   const qisqa = (text || x.fileName || 'Fayl').replace(/\s+/g, ' ').slice(0, 160)
@@ -66,24 +69,62 @@ export const kabinetTugmasi = (text: string, url = `${SITE}/uz/yetakchi`): Tugma
 type Yuborilgan = { message_id: number; document?: { file_id: string }; photo?: { file_id: string }[] }
 const AMAL = { rasm: ['sendPhoto', 'photo'], fayl: ['sendDocument', 'document'], ovoz: ['sendVoice', 'voice'], video: ['sendVideo', 'video'] } as const
 
+/** Matn `max` belgidan (birinchi bo‘lagi `bosh` dan) oshmaydigan qismlarga imkon qadar so‘z orasidan bo‘linadi; emoji yarmidan uzilmaydi */
+export function matnBolak(s: string, bosh: number, max = bosh): string[] {
+  const l: string[] = []
+  let q = s
+  for (let n = bosh; q.length > n; n = max) {
+    const orasi = Math.max(q.lastIndexOf(' ', n), q.lastIndexOf('\n', n))
+    const i = orasi > n * 0.8 ? orasi : /[\uD800-\uDBFF]/.test(q[n - 1]) ? n - 1 : n
+    l.push(q.slice(0, i))
+    q = q.slice(i).trimStart()
+  }
+  return q || !l.length ? [...l, q] : l
+}
+const javobTarzida = (message_id: number) => ({ reply_parameters: { message_id, allow_sending_without_reply: true } })
+
+/** Telegramdagi faylni raqami bilan yuboradi. Musiqa “ovoz”, dumaloq video “video” bo‘lib saqlangan: Telegram ularni faqat o‘z turida qabul qiladi */
+async function raqamliFayl(chat_id: string, f: Fayl, caption: string, reply_markup: unknown): Promise<Yuborilgan> {
+  const [amal, maydon] = AMAL[f.tur]
+  const umumiy = { chat_id, caption, parse_mode: 'HTML', reply_markup }
+  try {
+    return await tg<Yuborilgan>(amal, { ...umumiy, [maydon]: f.id })
+  } catch (e) {
+    if (!(e instanceof TgXato) || e.kod !== 400 || (f.tur !== 'ovoz' && f.tur !== 'video')) throw e
+    if (f.tur === 'ovoz') return tg<Yuborilgan>('sendAudio', { ...umumiy, audio: f.id })
+    // dumaloq videoga izoh yozib bo‘lmaydi: kimdan ekani va tugmasi alohida xabarda boradi
+    const v = await tg<Yuborilgan>('sendVideoNote', { chat_id, video_note: f.id })
+    return tg<Yuborilgan>('sendMessage', { chat_id, text: caption, parse_mode: 'HTML', reply_markup, ...javobTarzida(v.message_id) })
+  }
+}
+
 /** Botdan matn yoki fayl yuboradi. Fayl bo‘lsa, matn uning izohi bo‘ladi */
 export async function botdan(chat: TgChat, bosh: string, oxir: string, m: Mazmun, tugmalar: Tugma[]): Promise<{ copy: string; fileId?: string }> {
-  const html = (max: number) => [bosh, m.text && ozSozi(xavfsiz(m.text.length > max ? `${m.text.slice(0, max)}…` : m.text)), oxir].filter(Boolean).join('\n\n')
-  const reply_markup = tugmalar.length ? { inline_keyboard: tugmalar.map((t) => [t]) } : undefined
+  // bitta xabarga sig‘magan matn qirqilmaydi, davomi keyingi xabarda boradi. Tugma va javob yo‘riqnomasi oxirgisida turadi
+  const ilova = !!(m.fayl || m.yangiFayl)
+  const [birinchi, ...davomi] = ilova && m.text.length > IZOH_MAX ? ['', ...matnBolak(m.text, 3500)] : matnBolak(m.text, MATN_MAX, 3500)
+  const html = (t: string, b: string, o: string) => [b, t && ozSozi(xavfsiz(t)), o].filter(Boolean).join('\n\n')
+  const matn = html(birinchi, bosh, davomi.length ? '' : oxir)
+  const tugma = tugmalar.length ? { inline_keyboard: tugmalar.map((t) => [t]) } : undefined
+  const reply_markup = davomi.length ? undefined : tugma
   let r: Yuborilgan
   if (m.yangiFayl) {
     const fd = new FormData()
     fd.set('chat_id', chat.chatId)
-    fd.set('caption', html(700))
+    fd.set('caption', matn)
     fd.set('parse_mode', 'HTML')
     if (reply_markup) fd.set('reply_markup', JSON.stringify(reply_markup))
     fd.set(m.yangiFayl.rasm ? 'photo' : 'document', new Blob([new Uint8Array(m.yangiFayl.data)], { type: m.yangiFayl.mime }), m.yangiFayl.nom)
     r = await tg<Yuborilgan>(m.yangiFayl.rasm ? 'sendPhoto' : 'sendDocument', fd, 60_000)
   } else if (m.fayl) {
-    const [amal, maydon] = AMAL[m.fayl.tur]
-    r = await tg<Yuborilgan>(amal, { chat_id: chat.chatId, [maydon]: m.fayl.id, caption: html(700), parse_mode: 'HTML', reply_markup })
-  } else r = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text: html(MATN_MAX), parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup })
-  return { copy: `${chat.chatId}:${r.message_id}`, fileId: r.photo?.at(-1)?.file_id ?? r.document?.file_id }
+    r = await raqamliFayl(chat.chatId, m.fayl, matn, reply_markup)
+  } else r = await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text: matn, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup })
+  let oxirgi = r.message_id
+  for (const [i, t] of davomi.entries()) {
+    const yakun = i === davomi.length - 1
+    oxirgi = (await tg<Yuborilgan>('sendMessage', { chat_id: chat.chatId, text: html(t, '', yakun ? oxir : ''), parse_mode: 'HTML', link_preview_options: { is_disabled: true }, ...javobTarzida(oxirgi), ...(yakun ? { reply_markup: tugma } : {}) })).message_id
+  }
+  return { copy: `${chat.chatId}:${oxirgi}`, fileId: r.photo?.at(-1)?.file_id ?? r.document?.file_id }
 }
 export const botBloklandi = (chat: number, e: unknown) => blokXatosi(chat, e).catch(() => null)
 
@@ -313,7 +354,7 @@ export async function xodimdanYetakchiga(chatId: number): Promise<{ ok: boolean;
   const t = y && (await yozishmaOch(y, a))
   if (!y || !t || !(await oluvchi(t))) return { ok: false, message: `${a.place} yoshlar yetakchisi hali kabinetga ulanmagan yoki bu odam yetakchining o‘zi.` }
   const hammasi = (await payload.find({ collection: 'tg-messages', where: { and: [{ chat: { equals: chatId } }, { dir: { equals: 'in' } }, { createdAt: { greater_than_equal: new Date(Date.parse(c.kutAt) - 5_000).toISOString() } }] }, sort: 'id', limit: 10, depth: 0, pagination: false, overrideAccess: true }))
-    .docs.filter((m) => !/^\//.test(m.text ?? '') && (m.text || m.fileId))
+    .docs.filter((m) => !BUYRUQ.test(m.text ?? '') && (m.text || m.fileId))
   // yetakchiga telefon raqami, joylashuv va tasdiqlash kodi ko‘rsatilmaydi (to‘g‘ridan to‘g‘ri yozishmadagi kabi)
   const l = hammasi.filter((m) => m.fileId || !maxfiyXabar(m.text ?? ''))
   if (!l.length) return { ok: false, message: hammasi.length ? 'Xabarda faqat telefon raqami, kod yoki joylashuv bor, u yetakchiga yuborilmaydi.' : 'Odam hali savolini yozmagan, yetakchiga yuboradigan xabar yo‘q.' }

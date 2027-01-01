@@ -4,6 +4,7 @@ import { sql } from '@payloadcms/db-postgres'
 
 import { xodimNomidan } from '@/lib/boshqaruv/auth'
 import { qidir } from '@/lib/boshqaruv/qidiruv-actions'
+import { logError } from '@/lib/log-error'
 import type { TgChat, User } from '@/payload-types'
 
 import { tg } from './api'
@@ -238,7 +239,16 @@ async function javobniYubor(u: User, b: StolBolimi, id: string): Promise<string 
     await javobniKorsat(u, b, id, k, matn, true)
     return 'Yangi holatini ko‘ring'
   }
-  return bajar(u, b, id, 'jv', matn, k.nom)
+  const j = await b.bajar(id, 'jv', matn)
+  if (j.ok) {
+    await navbatKorsat(u, b, id, `${k.nom}: ${gap(j.message)}`)
+    return 'Bajarildi'
+  }
+  // yozilgan javob yo‘qolmaydi: u qaytadan ko‘rsatiladi, “Yuborish”ni yana bosish mumkin
+  const y = await b.karta(id)
+  if (!y?.amallar.some((a) => a.javob)) await shuKarta(u, b, id, `Bajarilmadi. ${gap(j.message)}`)
+  else await javobniKorsat(u, b, id, y, matn, y.iz !== k.iz, `Bajarilmadi. ${gap(j.message)}`)
+  return 'Bajarilmadi'
 }
 
 /* ---------- qidiruv, statistika, sozlamalar ---------- */
@@ -349,7 +359,11 @@ export async function stolMatni(chat: TgChat, matn: string, msg: number): Promis
   if (!menyumi && !kutilgan) return false
   await tg('deleteMessage', { chat_id: chat.chatId, message_id: msg }).catch(() => null)
   if (menyumi) return (await stolOch(u), true)
-  await xodimNomidan(u, () => kutilganMatn(u, kut!, matn.trim()))
+  // xato tashqariga chiqmaydi: aks holda Telegram xabarni qayta yuborib, rad sababi yoki javob xodimning o‘z savoli bo‘lib navbatga tushardi
+  await xodimNomidan(u, () => kutilganMatn(u, kut!, matn.trim())).catch(async (e) => {
+    logError('telegram-stol', e)
+    await tg('sendMessage', { chat_id: chat.chatId, text: 'Amal oxiriga yetmagan bo‘lishi mumkin. “Asosiy menyu” tugmasini bosib, holatini tekshiring.' }).catch(() => null)
+  })
   return true
 }
 async function kutilganMatn(u: User, kut: Kut, matn: string): Promise<void> {
@@ -378,10 +392,10 @@ async function kutilganMatn(u: User, kut: Kut, matn: string): Promise<void> {
   if (!k.amallar.some((a) => a.javob)) return shuKarta(u, b, id, OZGARDI)
   await javobniKorsat(u, b, id, k, matn, kut.iz !== k.iz)
 }
-async function javobniKorsat(u: User, b: StolBolimi, id: string, k: Karta, matn: string, yangi: boolean): Promise<void> {
+async function javobniKorsat(u: User, b: StolBolimi, id: string, k: Karta, matn: string, yangi: boolean, natija = ''): Promise<void> {
   await holatQoy(u, { kut: { tur: 'jv', b: b.k, id, matn, iz: k.iz, at: Date.now() } })
   const holati = yangi ? `<i>Shu orada yangi xabar keldi yoki ma’lumot o‘zgardi. Hali hech narsa yuborilmadi.</i>\n\n${k.matn}\n\n` : ''
-  await korsat(u, { matn: `${holati}<b>Javobingiz: ${xavfsiz(k.nom)}</b>\n\n${xavfsiz(matn)}\n\n${b.k === 'mur' ? 'Yuborilsa, murojaat yopiladi. ' : ''}Matnni almashtirish uchun yangisini yozing.`, tugmalar: [[cb('Yuborish', `${b.k}:yu:${id}`), cb('Ortga', `${b.k}:o:${id}`)]] })
+  await korsat(u, { matn: `${kursiv(natija)}${holati}<b>Javobingiz: ${xavfsiz(k.nom)}</b>\n\n${xavfsiz(matn)}\n\n${b.k === 'mur' ? 'Yuborilsa, murojaat yopiladi. ' : ''}Matnni almashtirish uchun yangisini yozing.`, tugmalar: [[cb('Yuborish', `${b.k}:yu:${id}`), cb('Ortga', `${b.k}:o:${id}`)]] })
 }
 
 /* ---------- eslatma ---------- */
@@ -393,6 +407,7 @@ export async function eslatmaYubor(u: User, n: Awaited<ReturnType<typeof stolSon
   const t = l.map((b) => cb(`${b.t} (${n[b.k]})`, b.k))
   const r = await tg<{ message_id: number }>('sendMessage', { chat_id: u.tgId, text: `Kutayotganlar: ${l.map((b) => `${b.qisqa} ${n[b.k]} ta`).join(', ')}.`, reply_markup: { inline_keyboard: t.map((x) => [x]) } })
   const { eslatma, msg } = holat(u)
-  await holatQoy(u, { eslatma: r.message_id })
+  // faqat shu kalit yoziladi: xodim shu lahzada yozayotgan javob qoralamasi o‘chib ketmaydi
+  await (await drizzle()).execute(sql`UPDATE "users" SET "tg_stol" = jsonb_set(CASE WHEN jsonb_typeof("tg_stol") = 'object' THEN "tg_stol" ELSE '{}'::jsonb END, '{eslatma}', ${String(r.message_id)}::jsonb) WHERE "id" = ${u.id}`)
   if (eslatma && eslatma !== msg) await tg('deleteMessage', { chat_id: u.tgId, message_id: eslatma }).catch(() => null)
 }

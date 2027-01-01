@@ -7,7 +7,7 @@ import { amaldagi, amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
 import { rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
-import { botYoqilgan, tg } from '@/lib/tgchat/api'
+import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { kalitYop } from '@/lib/tgchat/yop'
 import { db, drizzle, matnYubor } from '@/lib/tgchat/yozish'
@@ -128,7 +128,7 @@ export async function ijroQabul(id: number, javob: string, kim: string): Promise
   const chat = a.tgChat && typeof a.tgChat === 'object' ? a.tgChat : null
   let bordi = true
   if (chat)
-    await matnYubor(chat, `${id}-raqamli murojaatingiz ko‘rib chiqildi va yopildi.\n\n${javob}\n\nO‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi`, kim).catch(async () => {
+    await matnYubor(chat, `${id}-raqamli murojaatingiz ko‘rib chiqildi va yopildi.\n\n${javob}\n\nO‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi`, kim, [], true).catch(async () => {
       bordi = false
       if (q) await (await db()).update({ collection: 'appeal-steps', id: q.id, data: { failed: true } as never, overrideAccess: true }).catch(() => null)
     })
@@ -153,7 +153,7 @@ export async function kengashJavobi(id: number, javob: string, yop: boolean, kim
   const chat = a.tgChat && typeof a.tgChat === 'object' ? a.tgChat : null
   if (!chat) return { ok: true, message: `Javob saqlandi${yop ? ', murojaat yopildi' : ''}. Murojaatchining Telegrami yo‘q: javobni telefon yoki pochta orqali yetkazing` }
   try {
-    await matnYubor(chat, `${id}-raqamli murojaatingizga javob:\n\n${javob}\n\n${yop ? 'Murojaat ko‘rib chiqildi va yopildi. Savolingiz bo‘lsa, shu yerga yozing.' : 'Murojaat ko‘rib chiqilmoqda.'}`, kim)
+    await matnYubor(chat, `${id}-raqamli murojaatingizga javob:\n\n${javob}\n\n${yop ? 'Murojaat ko‘rib chiqildi va yopildi. Savolingiz bo‘lsa, shu yerga yozing.' : 'Murojaat ko‘rib chiqilmoqda.'}`, kim, [], true)
     return { ok: true, message: `Javob yuborildi${yop ? ', murojaat yopildi' : ''}` }
   } catch {
     await (await db()).update({ collection: 'appeal-steps', id: q.id, data: { failed: true } as never, overrideAccess: true }).catch(() => null)
@@ -271,11 +271,12 @@ export async function ijroEslat(soat: number): Promise<void> {
   const r = await d.execute(sql`SELECT "id", "ijro_place" AS place, "ijro_muddat" AS muddat FROM "appeals" WHERE "ijro" = 'yetakchida' AND "ijro_muddat" <= ${ertaga} LIMIT 100`)
   for (const x of r.rows as { id: number; place: string; muddat: string }[]) {
     const kech = x.muddat < bugunSana()
-    const band = await d.execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${`ijro-eslat:${x.id}:${x.muddat}:${kech ? 'kech' : 'oldin'}`}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "key"`)
-    if (!band.rows.length) continue
+    // avval kimga borishi aniqlanadi: yetakchi hali yo‘q bo‘lsa, kalit band qilinmaydi va yangi yetakchi ham eslatma oladi
     const chat = await yetakchiga(await amaldagiYetakchi(x.place))
     if (!chat || chat.blocked) continue
-    const b = kabinetTugmasi('Kabinetda ochish', ijroManzili(x.id))
-    await tg('sendMessage', { chat_id: chat.chatId, text: kech ? `${x.id}-raqamli murojaat ijrosining muddati o‘tdi: ${nuqtali(x.muddat)}. Natijasini Kengashga yozing.` : `${x.id}-raqamli murojaat ijrosining muddati yaqin: ${nuqtali(x.muddat)}. Natijasini Kengashga yozishni unutmang.`, reply_markup: { inline_keyboard: [[b]] } }).catch((e) => logError('ijro-eslatma', e))
+    const band = await d.execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${`ijro-eslat:${x.id}:${x.muddat}:${kech ? 'kech' : 'oldin'}`}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "key"`)
+    if (!band.rows.length) continue
+    // navbat orqali: Telegram vaqtincha ishlamasa ham eslatma yo‘qolmaydi
+    await xabarBer(chat.id, kech ? `${x.id}-raqamli murojaat ijrosining muddati o‘tdi: ${nuqtali(x.muddat)}. Natijasini Kengashga yozing.` : `${x.id}-raqamli murojaat ijrosining muddati yaqin: ${nuqtali(x.muddat)}. Natijasini Kengashga yozishni unutmang.`, [{ text: 'Kabinetda ochish', url: ijroManzili(x.id) }])
   }
 }

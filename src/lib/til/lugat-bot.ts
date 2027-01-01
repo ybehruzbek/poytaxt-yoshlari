@@ -1,5 +1,10 @@
 /** O‘zbekcha => ruscha: bot xabarlari. {0} — o‘zgaruvchi, {0#bir|ikki|besh} — songa qarab so‘z shakli. Qoida: til/ruscha.ts */
 export const LUGAT_BOT = `
+Bunday buyruq yo‘q. Savolingizni oddiy so‘z bilan shu yerga yozing yoki ro‘yxatdan tanlang. => Такой команды нет. Напишите вопрос обычными словами здесь или выберите его из списка.
+Bunday xabar yetkazilmaydi. Matn, rasm, video, ovozli xabar yoki fayl yuboring. => Такие сообщения не доставляются. Отправьте текст, фото, видео, голосовое сообщение или файл.
+Kontakt yoshlar yetakchisiga yuborilmaydi. Kerakli ma’lumotni so‘z bilan yozing. => Контакт лидеру молодежи не передается. Напишите нужные сведения словами.
+Joylashuv yoshlar yetakchisiga yuborilmaydi. Kerakli ma’lumotni so‘z bilan yozing. => Местоположение лидеру молодежи не передается. Напишите нужные сведения словами.
+Bu xabar yoshlar yetakchisiga yuborilmadi: telefon raqami va tasdiqlash kodi unga ko‘rsatilmaydi. Savolingizni so‘z bilan yozing. => Это сообщение лидеру молодежи не отправлено: номер телефона и код подтверждения ему не показываются. Напишите вопрос словами.
 Tilni tanlang => Выберите язык
 Botni bloklaganingiz uchun avvalgi a’zolik guvohnomangiz bekor qilingan. Yangi guvohnoma olishingiz mumkin, lekin botni yana bir marta bloklasangiz, u ham bekor qilinadi va a’zolik guvohnomasi Sizga qayta berilmaydi. => Ваше прежнее удостоверение аннулировано, потому что Вы заблокировали бот. Вы можете получить новое, но при повторной блокировке оно тоже будет аннулировано и больше не выдается.
 Botni ikkinchi marta bloklaganingiz uchun a’zolik guvohnomasi Sizga qayta berilmaydi. Savolingiz bo‘lsa, botda Kengashga yozing. => Вы заблокировали бот во второй раз, поэтому удостоверение члена Союза Вам больше не выдается. Если есть вопросы, напишите Кенгашу в этом боте.

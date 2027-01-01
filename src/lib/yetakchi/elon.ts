@@ -100,12 +100,16 @@ export async function elonTarqat(id: number): Promise<void> {
     const e = await (await db()).findByID({ collection: 'leader-posts', id, depth: 0, overrideAccess: true })
     if (e.status !== 'ketmoqda') return
     const fayl: ElonFayl | null = e.fileId ? { id: e.fileId, nom: e.fileName ?? undefined, tur: e.fileKind ?? 'fayl' } : null
-    let tartib = 0
-    for (const c of await elonOluvchilar(e.place, typeof e.leaderChat === 'number' ? e.leaderChat : e.leaderChat.id)) {
+    const egasi = typeof e.leaderChat === 'number' ? e.leaderChat : e.leaderChat.id
+    let [tartib, toxtadi] = [0, false]
+    for (const c of await elonOluvchilar(e.place, egasi)) {
       // guvohnoma e’lon ketayotganda bekor qilinsa, tarqatish to‘xtaydi
       if (tartib++ % 25 === 0) {
         const y = await amaldagiYetakchi(e.place)
-        if (!y || yetakchiChati(y) !== (typeof e.leaderChat === 'number' ? e.leaderChat : e.leaderChat.id)) break
+        if (!y || yetakchiChati(y) !== egasi) {
+          toxtadi = true
+          break
+        }
       }
       const kalit = `elon:${id}:${c.id}`
       const band = await d.execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${kalit}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "key"`)
@@ -130,7 +134,9 @@ export async function elonTarqat(id: number): Promise<void> {
         }
       }
     }
-    await d.execute(sql`UPDATE "leader_posts" SET "status" = 'tugadi', "updated_at" = now() WHERE "id" = ${id}`)
+    // natija faqat e’lon oxiriga yetganda aytiladi: o‘rtada uzilib, keyin davom etgan bo‘lsa ham
+    const t = (await d.execute(sql`UPDATE "leader_posts" p SET "status" = 'tugadi', "updated_at" = now() FROM "tg_chats" c WHERE p."id" = ${id} AND p."status" = 'ketmoqda' AND c."id" = p."leader_chat_id" RETURNING c."chat_id" AS chat, p."sent"::int AS bordi, p."total"::int AS jami`)).rows[0]
+    if (t && !toxtadi) await tg('sendMessage', { chat_id: String(t.chat), text: `Xabar yetkazildi: ${t.bordi} / ${t.jami} kishi.` })
   } catch (e) {
     logError('yetakchi-elon', e)
   } finally {

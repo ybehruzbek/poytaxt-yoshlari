@@ -6,7 +6,7 @@ import { logError } from '@/lib/log-error'
 import { blokXatosi } from '@/lib/tgchat/blok'
 import { botNomi, botYoqilgan, havolaBoshi, sekin, tg, TgXato, vaqtincha } from '@/lib/tgchat/api'
 import { xavfsiz } from '@/lib/tgchat/xodim-matn'
-import { db, drizzle, type Tugma, yoz } from '@/lib/tgchat/yozish'
+import { chatYoz, db, drizzle, type Tugma, yoz } from '@/lib/tgchat/yozish'
 import type { Meet, MeetPerson, TgChat } from '@/payload-types'
 
 import { davomatVaqti, idsi, javobBer, keldi, kimligi, mosmi, navbatdan, ochYozuv, oluvchilar, tadbirOl, tokenEgasi, yozuvi } from './baza'
@@ -156,7 +156,7 @@ export async function tadbirTugma(chat: TgChat, data: string): Promise<string | 
   const x = /^e:([bxrn])(?::(\d{1,9}))?(?::([1-5]))?$/.exec(data)
   if (!x) return
   if (x[1] === 'n') {
-    await (await db()).update({ collection: 'tg-chats', id: chat.id, data: { tadbirYoq: true }, overrideAccess: true })
+    await chatYoz(chat.id, { tadbirYoq: true })
     return 'Tadbir takliflari endi kelmaydi. Kabinetda ko‘rinaveradi.'
   }
   const t = await tadbirOl(Number(x[2]))
