@@ -228,7 +228,7 @@ export async function sendNewsTelegram(id: number): Promise<TgOutcome> {
   const user = await getUser()
   if (!user || !canEdit(user.role)) return { ok: false, message: await ruxsatYoq() }
   const payload = await getPayloadClient()
-  const r = await sendNewsToChannel(payload, id)
+  const r = await sendNewsToChannel(payload, id, true)
   revalidatePath('/boshqaruv/yangiliklar')
   return r.ok ? { ok: true, url: r.url || null, sentAt: new Date().toISOString(), updatedAt: (await oxirgi(payload, id)).updatedAt } : { ok: false, message: r.message }
 }

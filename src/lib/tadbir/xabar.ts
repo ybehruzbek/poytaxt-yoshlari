@@ -76,6 +76,7 @@ export const taklifVaqti = () => process.env.NODE_ENV !== 'production' || (soatH
 
 const g = globalThis as { __tadbir?: Set<number>; __tadbirTaymer?: boolean }
 const ketmoqda = (g.__tadbir ??= new Set())
+const BIR_VAQTDA = 4
 /** Taklifni tarqatadi. Qayta chaqirilsa, faqat hali bormaganlariga yuboradi */
 export async function taklifTarqat(id: number): Promise<void> {
   if (!botYoqilgan() || ketmoqda.has(id)) return
@@ -86,18 +87,28 @@ export async function taklifTarqat(id: number): Promise<void> {
     if (!t?.inviteAt || t.inviteDone) return
     let i = 0
     let uzildi = 0
-    for (const chat of await oluvchilar(t)) {
+    // taklifi ketgan yoki o‘zi yozilgan odamlar qaytadan ko‘rib chiqilmaydi: uzilib, davom etganda ro‘yxat boshidan yurilmaydi
+    const olgan = new Set((await d.execute(sql`SELECT "chat_id" FROM "meet_people" WHERE "meet_id" = ${id} AND ("status" <> 'taklif' OR position('t' in COALESCE("sent", '')) > 0)`)).rows.map((x) => Number(x.chat_id)))
+    const navbat = (await oluvchilar(t)).filter((c) => !olgan.has(c))[Symbol.iterator]()
+    let toxtadi = false
+    // bir necha odamga yonma-yon tayyorlanadi, Telegramga esa umumiy tezlik bilan ketadi (sekin); bir odamga ikki marta bormasligini `band` ta’minlaydi
+    const ishchi = async () => {
+     for (const chat of navbat) {
+      if (toxtadi) return
       // tarqatish paytida tadbir bekor qilinsa, ro‘yxat yopilsa yoki kech bo‘lsa, to‘xtaydi; vaqti yoki joyi o‘zgarsa, yangisi yuboriladi
       if (i++ % 25 === 0) t = await tadbirOl(id)
-      if (t?.status !== 'ochiq' || new Date(t.start).getTime() < Date.now() || !taklifVaqti()) return
+      if (t?.status !== 'ochiq' || new Date(t.start).getTime() < Date.now() || !taklifVaqti()) return void (toxtadi = true)
       const n = await d.execute(sql`SELECT count(*) n FROM "meet_people" WHERE "chat_id" = ${chat} AND "meet_id" <> ${id} AND position('t' in COALESCE("sent", '')) > 0 AND "created_at" > now() - interval '7 days'`)
       if (Number(n.rows[0].n) >= HAFTALIK) continue
       const p = await ochYozuv(id, chat)
       if (p.status !== 'taklif') continue
       const karta = t
       if (await birMarta(p.id, 't', chat, (c) => kartaYubor(c, karta, 'Sizni tadbirga taklif qilamiz'))) continue
-      if (++uzildi >= 5) return // aloqa yo‘q: qolganlari keyingi daqiqada davom etadi
+      if (++uzildi >= 5) return void (toxtadi = true) // aloqa yo‘q: qolganlari keyingi daqiqada davom etadi
     }
+    }
+    await Promise.all(Array.from({ length: BIR_VAQTDA }, ishchi))
+    if (toxtadi) return
     if (uzildi) return
     await d.execute(sql`UPDATE "meets" SET "invite_done" = true, "updated_at" = now() WHERE "id" = ${id}`)
   } catch (e) {

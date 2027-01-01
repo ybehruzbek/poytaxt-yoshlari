@@ -13,11 +13,13 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
+import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
 
 import type { Media, News } from '@/payload-types'
 import { NEWS_CATEGORIES } from '@/collections/News'
+import { drizzle } from '@/lib/tgchat/yozish'
 
 import { CHANNEL } from './channel'
 import { footerHtml } from './footer'
@@ -126,25 +128,38 @@ const attempts = new Map<number, number>()
 const MAX_ATTEMPTS = 3
 
 /** Yangilikni kanalga yuborish (bir marta). Muvaffaqiyatli bo'lsa tgSentAt, tgMessageId (va tgId) yoziladi. */
-export async function sendNewsToChannel(payload: Payload, id: number): Promise<TgResult> {
+export async function sendNewsToChannel(payload: Payload, id: number, /** xodim o‘zi bosdi: yarim yo‘lda uzilgan eski urinish 10 daqiqadan keyin to‘siq bo‘lmaydi */ qolda = false): Promise<TgResult> {
   if (!tgPostEnabled()) return { ok: false, message: 'Telegram bot ulanmagan (TG_BOT_TOKEN yo‘q)' }
   if (sending.has(id)) return { ok: false, message: 'Yuborilmoqda…' }
   if (sentUnsaved.has(id)) return { ok: false, message: 'Post kanalga yuborilgan, lekin saytda belgilanmay qoldi — qayta yuborilmaydi' }
   sending.add(id)
   try {
-    return await send(payload, id)
+    return await send(payload, id, qolda)
   } finally {
     sending.delete(id)
   }
 }
 
-async function send(payload: Payload, id: number): Promise<TgResult> {
+/**
+ * Yuborishdan oldin bazada band qilinadi: sayt yangilanayotganda eski va yangi nusxa bir vaqtda ishlasa ham post bir marta chiqadi.
+ * Telegram rad etsa, band bo‘shatiladi. Server yuborish paytida o‘chib qolsa, band qoladi va taymer qayta yubormaydi: post chiqqan bo‘lishi mumkin.
+ */
+const bandKaliti = (id: number) => `kanal:${id}`
+async function bandQil(id: number, qolda: boolean): Promise<boolean> {
+  const d = await drizzle()
+  if (qolda) await d.execute(sql`DELETE FROM "tg_notices" WHERE "key" = ${bandKaliti(id)} AND "created_at" < now() - interval '10 minutes'`)
+  return (await d.execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${bandKaliti(id)}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "key"`)).rows.length > 0
+}
+const bandniBoshat = async (id: number) => void (await (await drizzle()).execute(sql`DELETE FROM "tg_notices" WHERE "key" = ${bandKaliti(id)}`))
+
+async function send(payload: Payload, id: number, qolda: boolean): Promise<TgResult> {
   const n = (await payload.findByID({ collection: 'news', id, depth: 1, locale: 'uz', overrideAccess: true })) as News
   if (n._status !== 'published') return { ok: false, message: 'Avval yangilikni e’lon qiling' }
   // sahifa hali saytda yo‘q: posting havolasi 404 ochardi. Vaqti kelganda sendDue o‘zi yuboradi
   if (Date.parse(n.publishedAt) > Date.now()) return { ok: false, message: 'Yangilik sanasi hali kelmagan — belgilangan vaqtda kanalga avtomatik yuboriladi' }
   if (n.tgSentAt) return { ok: false, message: 'Bu yangilik kanalga allaqachon yuborilgan' }
   if (n.tgId && !n.tgMessageId) return { ok: false, message: 'Bu yangilik kanaldan olingan — qayta yuborilmaydi' }
+  if (!(await bandQil(id, qolda))) return { ok: false, message: 'Yuborish boshlangan edi, natijasi noma’lum. Kanalni tekshiring: post chiqmagan bo‘lsa, 10 daqiqadan keyin qayta bosing' }
   try {
     const photo = await photoFile(n.image)
     let msg: { message_id: number }
@@ -174,6 +189,8 @@ async function send(payload: Payload, id: number): Promise<TgResult> {
     }
     return { ok: true, messageId: msg.message_id, url: postLink(msg.message_id) }
   } catch (e) {
+    // javob kutib qolingan bo‘lsa, post chiqqan bo‘lishi mumkin: band qoladi, taymer uni ikkinchi marta yubormaydi
+    if ((e as Error).name !== 'TimeoutError') await bandniBoshat(id).catch(() => null)
     return { ok: false, message: (e as Error).message }
   }
 }
