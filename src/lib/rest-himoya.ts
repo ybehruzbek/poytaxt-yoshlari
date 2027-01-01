@@ -102,6 +102,8 @@ export const ochiqYozish =
   async (req, ctx) => {
     const yol = ((await ctx.params).slug ?? []).filter(Boolean).join('/')
     if (/^users\/(login|login-tasdiq|forgot-password|reset-password|unlock)$/i.test(yol) && kirishCheklangan(req)) return rad(429, 'Urinishlar ko‘p. Birozdan keyin qayta urinib ko‘ring.')
+    // Parolni administrator beradi. Pochta orqali tiklash ochiq tursa, ikki bosqichli kirishni chetlab o‘tish mumkin bo‘lardi
+    if (/^users\/(forgot|reset)-password$/i.test(yol)) return rad(403, 'Parolni administrator beradi. Unga murojaat qiling.')
     if (yashirinOqish(req) && (await parolsizKirgan(req))) return rad(403, PAROL)
     const katta = !(Number(req.headers.get('content-length') ?? Infinity) <= 100_000)
     if ((katta || yashirinOqish(req)) && !(await kirgan(req))) return rad(401, 'Avval tizimga kiring.')

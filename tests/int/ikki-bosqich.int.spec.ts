@@ -173,3 +173,24 @@ it('o‘zi parol almashtirsa himoya qoladi, administrator parol bersa Telegram b
   await payload.update({ collection: 'users', id, data: { password: PAROL }, overrideAccess: true })
   expect(await ol()).toEqual({ t: false, i: false })
 })
+
+it('pochta orqali tiklash yopiq va himoyani o‘chirmaydi', async () => {
+  const payload = await getPayload({ config })
+  for (const s of ['forgot-password', 'reset-password', 'Reset-Password']) expect((await yubor(['users', s], { email: POCHTA, token: 'x', password: PAROL })).status).toBe(403)
+  await q(sql`UPDATE "users" SET "reset_password_token" = 'ikki-sinov-kaliti', "reset_password_expiration" = now() + interval '1 hour' WHERE "id" = ${id}`)
+  await payload.resetPassword({ collection: 'users', data: { token: 'ikki-sinov-kaliti', password: PAROL }, overrideAccess: true }).catch(() => null)
+  expect((await q(sql`SELECT "tg_id" IS NOT NULL AS t, "tg_ikki" IS NOT NULL AS i FROM "users" WHERE "id" = ${id}`))[0]).toEqual({ t: true, i: true })
+})
+
+it('ochiq qolgan panelda parolsiz Telegram uzilmaydi va himoya o‘chmaydi', async () => {
+  const { xodimNomidan } = await import('@/lib/boshqaruv/auth')
+  const { telegramUz } = await import('@/lib/boshqaruv/telegram-actions')
+  const { ikkiOchir } = await import('@/lib/boshqaruv/ikki-actions')
+  const men = (sid: string) => ({ id, email: POCHTA, role: 'admin', tgId: TG, _sid: sid }) as never
+  const holat = async () => (await q(sql`SELECT "tg_ikki" IS NOT NULL AS i FROM "users" WHERE "id" = ${id}`))[0].i
+  for (const f of [() => telegramUz(), () => telegramUz(undefined, 'xato-parol-1'), () => ikkiOchir('xato-parol-1')]) expect((await xodimNomidan(men('brauzer'), f)).ok).toBe(false)
+  for (const f of [() => telegramUz(undefined, PAROL), () => ikkiOchir(PAROL)]) expect((await xodimNomidan(men('tg-bot'), f)).ok).toBe(false)
+  expect(await holat()).toBe(true)
+  expect((await xodimNomidan(men('brauzer'), () => telegramUz(undefined, PAROL))).ok).toBe(true)
+  expect(await holat()).toBe(false)
+})

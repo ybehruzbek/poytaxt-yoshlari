@@ -10,18 +10,20 @@ import { safeCall } from '@/lib/net'
 const XATO = { ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.' }
 
 /** “Hisobim”: panelni Telegram bot ichida ochish uchun hisobni bog‘lash va uzish */
-export function TelegramPanel({ nom, xabar, telegramda }: { nom: string | null; xabar: boolean; telegramda: boolean }) {
+export function TelegramPanel({ nom, xabar, telegramda, ikki }: { nom: string | null; xabar: boolean; telegramda: boolean; ikki: boolean }) {
   const router = useRouter()
   const [token, setToken] = useState('')
   const [n, setN] = useState(0)
   const [r, setR] = useState<{ ok: boolean; message: string } | null>(null)
   const [sora, setSora] = useState(false)
+  const [uzParol, setUzParol] = useState('')
   const [pending, start] = useTransition()
   const bajar = (f: () => Promise<{ ok: boolean; message: string }>) =>
     start(async () => {
       const x = await safeCall(f, XATO)
       setR(x)
       setSora(false)
+      setUzParol('')
       if (x.ok) router.refresh()
       if (!x.ok && /qaytadan/i.test(x.message)) {
         setToken('')
@@ -40,10 +42,18 @@ export function TelegramPanel({ nom, xabar, telegramda }: { nom: string | null; 
             <input type="checkbox" checked={xabar} disabled={pending} onChange={(e) => bajar(() => telegramXabar(e.target.checked))} />
             <span>Kutayotgan ishlar haqida shaxsiy xabar yuborilsin. Vaqti va bo‘limlari botdagi “Sozlamalar”da tanlanadi</span>
           </label>
+          {sora && ikki && !telegramda && (
+            <div className="f">
+              <label className="lbl" htmlFor="tgp-uz-parol">
+                Paneldagi joriy parolingiz
+              </label>
+              <input className="inp" id="tgp-uz-parol" type="password" autoComplete="current-password" maxLength={200} value={uzParol} onChange={(e) => setUzParol(e.target.value)} />
+            </div>
+          )}
           <div className="tgp__t">
             {sora ? (
               <>
-                <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(() => telegramUz())}>
+                <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(() => telegramUz(undefined, uzParol))}>
                   Ha, uzilsin
                 </button>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSora(false)}>

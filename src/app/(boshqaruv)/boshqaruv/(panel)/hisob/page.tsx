@@ -18,7 +18,7 @@ export default async function Hisob() {
       <Top title="Hisobim" crumbs={[{ t: 'Hisobim' }]} />
       <div className="content">
         <MyAccount name={user.name} email={user.email} role={ROLE_LABEL[user.role] ?? user.role} />
-        {botYoqilgan() && <TelegramPanel nom={user.tgId ? (user.tgName ?? 'Telegram') : null} xabar={user.tgXabar !== false} telegramda={telegramda} />}
+        {botYoqilgan() && <TelegramPanel nom={user.tgId ? (user.tgName ?? 'Telegram') : null} xabar={user.tgXabar !== false} telegramda={telegramda} ikki={yoqilgan(x)} />}
         {x && <IkkiBosqich yoqilgan={yoqilgan(x)} zaxira={x.tgIkki?.zaxira.length ?? 0} telegram={!!user.tgId} telegramda={telegramda} />}
       </div>
     </>

@@ -1,5 +1,5 @@
 import { type Access, APIError, type CollectionConfig } from 'payload'
-import { ikkiTosiq } from '@/lib/ikki-bosqich'
+import { ikkiTosiq, yoqilgan } from '@/lib/ikki-bosqich'
 import { imloMatn } from '@/lib/imlo-hook'
 import { G } from '@/admin/groups'
 
@@ -32,9 +32,10 @@ export const Users: CollectionConfig = {
   auth: { maxLoginAttempts: 500, lockTime: 15 * 60 * 1000, cookies: { secure: process.env.NODE_ENV === 'production', sameSite: 'Lax' } },
   hooks: {
     // Parol almashsa (panelda yoki pochta orqali tiklanganda) hamma sessiyalar yopiladi va Telegram uziladi: eski egalik bilan
-    // panelga qaytib bo‘lmaydi. Pochta orqali tiklashda Payload bu ilgakni `originalDoc`siz chaqiradi.
+    // panelga qaytib bo‘lmaydi. Pochta orqali tiklash yopiq (lib/rest-himoya.ts); u `originalDoc`siz
+    // chaqiradi, ikki bosqichli kirish yoqilgan bo‘lsa, unga va Telegramga tegmaydi.
     // `tgQolsin` — ikki bosqichli kirishi yoqilgan xodim parolini o‘zi almashtirdi: Telegrami uzilsa, himoyasi ham o‘chib qolardi
-    beforeValidate: [({ data, operation, originalDoc, context }) => (operation === 'update' && data && (data.password || !originalDoc) ? Object.assign(data, { sessions: [], ...(originalDoc && context.tgQolsin ? {} : { tgId: null, tgName: null, tgAt: null, tgIkki: null }) }) : data)],
+    beforeValidate: [({ data, operation, originalDoc, context }) => (operation === 'update' && data && (data.password || !originalDoc) ? Object.assign(data, { sessions: [], ...(context.tgQolsin || (!originalDoc && yoqilgan(data)) ? {} : { tgId: null, tgName: null, tgAt: null, tgIkki: null }) }) : data)],
     // ikki bosqichli kirish yoqilgan hisobga kodsiz sessiya berilmaydi
     beforeLogin: [ikkiTosiq],
     // Birinchi yaratilgan foydalanuvchi har doim admin bo'ladi

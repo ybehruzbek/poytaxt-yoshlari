@@ -7,6 +7,7 @@ import { cookies, headers } from 'next/headers'
 import { after } from 'next/server'
 
 import { BOT_SESSIYA } from '@/collections/Users'
+import { type IkkiXodim, yoqilgan } from '@/lib/ikki-bosqich'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { tg } from '@/lib/tgchat/api'
@@ -14,6 +15,7 @@ import { initTekshir, menyuTugmasi, xodimTop } from '@/lib/tgchat/panel'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 
 import { getPayloadClient, getUser, telegramSessiya } from './auth'
+import { egasi } from './egasi'
 import { str } from './guard'
 import { panelYoli } from './panel-yoli'
 import { ruxsatYoq } from './ruxsat'
@@ -75,8 +77,8 @@ export async function telegramBogla(tokenIn: string, parolIn: string): Promise<R
   }
 }
 
-/** Uzish: o‘zi yoki administrator. Shu xodimning hamma ochiq sessiyalari yopiladi (o‘zi brauzerda uzgan bo‘lsa, joriysi qoladi) */
-export async function telegramUz(id?: number): Promise<R> {
+/** Uzish: o‘zi yoki administrator. Ikki bosqichli kirishi yoqilgan xodim joriy parolini ham yozadi: uzish bu himoyani o‘chiradi. Shu xodimning hamma ochiq sessiyalari yopiladi (o‘zi brauzerda uzgan bo‘lsa, joriysi qoladi) */
+export async function telegramUz(id?: number, parol?: string): Promise<R> {
   const user = await getUser()
   if (!user) return { ok: false, message: 'Qayta kiring.' }
   const kim = id ?? user.id
@@ -85,11 +87,20 @@ export async function telegramUz(id?: number): Promise<R> {
   if (botda && kim !== user.id) return { ok: false, message: 'Boshqa xodim hisobini uzish uchun panelga brauzerda parol bilan kiring.' }
   try {
     const payload = await getPayloadClient()
+    const ikki = yoqilgan((await payload.db.findOne({ collection: 'users', where: { id: { equals: kim } } })) as unknown as IkkiXodim | null)
+    if (ikki && kim === user.id) {
+      const e = await egasi(parol)
+      if (typeof e === 'string') return { ok: false, message: e }
+    }
     const x = (await payload.findByID({ collection: 'users', id: kim, depth: 0, overrideAccess: true })) as unknown as { tgId?: string | null; sessions?: { id: string }[] }
     const joriy = kim === user.id && !botda ? (user as unknown as { _sid?: string })._sid : undefined
     await payload.update({ collection: 'users', id: kim, data: { tgId: null, tgName: null, tgAt: null, tgIkki: null, sessions: (x.sessions ?? []).filter((s) => s.id === joriy) } as never, overrideAccess: true })
     const { tgId } = x
-    if (tgId) after(() => menyuTugmasi(tgId, false).catch((e) => logError('panel-telegram', e)))
+    if (tgId)
+      after(async () => {
+        await menyuTugmasi(tgId, false).catch((e) => logError('panel-telegram', e))
+        if (ikki) await tg('sendMessage', { chat_id: tgId, text: 'Telegram hisobingiz boshqaruv panelidan uzildi, ikki bosqichli kirish o‘chirildi. Buni Siz qilmagan bo‘lsangiz, darhol administratorga ayting.' }).catch((e) => logError('panel-telegram', e))
+      })
     revalidatePath('/boshqaruv', 'layout')
     return { ok: true, message: 'Telegram hisobi uzildi. Bot orqali kirish yopildi' }
   } catch (e) {
