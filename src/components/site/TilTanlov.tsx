@@ -11,8 +11,8 @@ const kuzat = (f: () => void) => {
   window.addEventListener(TIL_EVENT, f)
   return () => window.removeEventListener(TIL_EVENT, f)
 }
-/** Kabinet va ariza shakllaridagi til tugmasi: bot ham shu tilga o‘tadi */
-export function TilTanlov() {
+/** Kabinet va ariza shakllaridagi til tugmasi: bot ham shu tilga o‘tadi. `qisqa` — kabinetning ustki qatorida, telefonda ham sig‘adi */
+export function TilTanlov({ qisqa = false }: { qisqa?: boolean }) {
   const til = useSyncExternalStore<Til>(kuzat, joriyTil, () => 'uz')
   const tanla = (v: Til) => {
     if (v === til) return
@@ -20,9 +20,9 @@ export function TilTanlov() {
     void tilTanla(v).catch(() => null)
   }
   return (
-    <div className="abc-tan til-tan" role="group" aria-label="Til / Язык" data-alifbo="off">
-      <button type="button" lang="uz" aria-pressed={til === 'uz'} onClick={() => tanla('uz')}>O‘zbekcha</button>
-      <button type="button" lang="ru" aria-pressed={til === 'ru'} onClick={() => tanla('ru')}>Русский</button>
+    <div className={qisqa ? 'abc-tan til-tan is-qisqa' : 'abc-tan til-tan'} role="group" aria-label="Til / Язык" data-alifbo="off">
+      <button type="button" lang="uz" aria-pressed={til === 'uz'} onClick={() => tanla('uz')}>{qisqa ? <abbr title="O‘zbekcha">O‘z</abbr> : 'O‘zbekcha'}</button>
+      <button type="button" lang="ru" aria-pressed={til === 'ru'} onClick={() => tanla('ru')}>{qisqa ? <abbr title="Русский">Рус</abbr> : 'Русский'}</button>
     </div>
   )
 }

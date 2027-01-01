@@ -20,6 +20,7 @@ import { Qator as IlQator } from '@/components/ilova/Qismlar'
 import { yetakchiJufti, yetakchiKartasi } from '@/lib/kabinet/suhbat'
 
 import { AlifboTanlov } from '@/components/site/AlifboTanlov'
+import { TilTanlov } from '@/components/site/TilTanlov'
 import { Obro, Tadbirlarim } from '@/components/tadbir/Royxat'
 import { Tadbir } from '@/components/tadbir/Tadbir'
 import { VAZIFA } from '@/lib/tadbir/ball'
@@ -343,6 +344,7 @@ export async function Kabinet({ locale, b, m, yangi, ich, nomi, children }: P & 
             <img src="/img/logo-uz.webp" width={322} height={180} alt="" />
           </Link>
           <AlifboTanlov />
+          <TilTanlov qisqa />
           <Link href={L('/kabinet/malumotlarim')} className="yk-men" prefetch={false} aria-label={m.ism}>
             <span>
               <b>{m.ism}</b>

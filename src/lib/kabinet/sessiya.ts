@@ -60,8 +60,9 @@ export async function kabinetChat(): Promise<TgChat | null> {
 /** Faqat shu qurilmada unutiladi: boshqa odam yetakchi bo‘lib kirganda oldingi shaxsiy kabinet qolib ketmasin */
 export const kabinetUnut = async (): Promise<void> => void (await cookies()).delete(NOM)
 
-/** Oxirgi 10 daqiqada kirilgan. Faqat kabinetChat() tasdiqlagandan keyin ishonchli: muddat imzolangan */
+/** Oxirgi 10 daqiqada kirilgan. Muddat faqat imzosi tekshirilgan shaxsiy cookie’dan olinadi: kabinet yetakchi cookie’si bilan ochilgan bo‘lsa, qayta kirish so‘raladi */
 export async function yangiKirgan(): Promise<boolean> {
+  if (!(await kabinetCookie())) return false
   const tugash = Number((await cookies()).get(NOM)?.value.split('.')[1])
   return tugash - KUN * 86_400 > Date.now() / 1000 - 600
 }

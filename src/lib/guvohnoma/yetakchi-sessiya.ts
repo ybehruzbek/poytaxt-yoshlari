@@ -68,8 +68,9 @@ export const hammaSessiyaYop = async (chat: number): Promise<void> =>
 /** Faqat shu qurilmada unutiladi: boshqa qurilmalardagi kabinet ochiq qoladi */
 export const sessiyaUnut = async (): Promise<void> => void (await cookies()).delete(NOM)
 
-/** Oxirgi 10 daqiqada kirilgan sessiya (parol yoki Telegram bilan). Faqat sessiyaYetakchisi() tasdiqlagandan keyin ishonchli: muddat imzolangan. */
+/** Oxirgi 10 daqiqada kirilgan sessiya (parol yoki Telegram bilan). Muddat faqat imzosi tekshirilgan yetakchi cookie’sidan olinadi: shaxsiy kabinet orqali ochilgan bo‘lsa, joriy parol so‘raladi */
 export async function sessiyaYangi(): Promise<boolean> {
+  if (!(await yetakchiCookie())) return false
   const tugash = Number((await cookies()).get(NOM)?.value.split('.')[1])
   return tugash - KUN * 86_400 > Date.now() / 1000 - 600
 }

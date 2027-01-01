@@ -25,6 +25,7 @@ import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { ilovaUnut } from '@/lib/tgchat/ilova-sessiya'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import { db } from '@/lib/tgchat/yozish'
+import { tilMosla } from '@/lib/til/til-server'
 
 type R = { ok: boolean; message: string }
 const KOP: R = { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta urinib ko‘ring.' }
@@ -61,6 +62,7 @@ export async function kabinetKirish(token: string): Promise<R> {
     const y = (await yetakchiByChat(t.chat.id)) ?? (await muallifByChat(t.chat.id))
     await (y ? sessiyaOch(y) : sessiyaUnut())
     await kabinetOch(t.chat.id)
+    await tilMosla(t.chat.til)
     return { ok: true, message: 'Kabinetingiz ochilmoqda…' }
   } catch (e) {
     logError('kabinet-kirish', e)
@@ -87,11 +89,13 @@ export async function kabinetParol(login: string, parol: string): Promise<R> {
       if (!m || !amaldagi(m)) return XATO
       await sessiyaOch(m)
       await kabinetUnut()
+      if (m.tgChat && typeof m.tgChat === 'object') await tilMosla(m.tgChat.til)
       return { ok: true, message: 'Kabinetingiz ochilmoqda…' }
     }
     await urinishTozala(c.id)
     await sessiyaUnut()
     await kabinetOch(c.id)
+    await tilMosla(c.til)
     return { ok: true, message: 'Kabinetingiz ochilmoqda…' }
   } catch (e) {
     logError('kabinet-kirish', e)

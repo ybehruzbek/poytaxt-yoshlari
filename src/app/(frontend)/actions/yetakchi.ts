@@ -15,7 +15,7 @@ import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { initTekshir } from '@/lib/tgchat/panel'
 import { ilovaUnut } from '@/lib/tgchat/ilova-sessiya'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
-import { db } from '@/lib/tgchat/yozish'
+import { tilMosla } from '@/lib/til/til-server'
 
 /** Yetakchi sahifasiga kirish: Telegram hisobi tasdiqlangan, unga amaldagi yetakchi guvohnomasi bog‘langan bo‘lishi kerak */
 export async function yetakchiKirish(tgToken: string): Promise<{ ok: boolean; message: string }> {
@@ -27,6 +27,7 @@ export async function yetakchiKirish(tgToken: string): Promise<{ ok: boolean; me
     const m = (await yetakchiByChat(t.chat.id)) ?? (await muallifByChat(t.chat.id))
     if (!m) return { ok: false, message: 'Bu Telegram hisobiga yoshlar yetakchisining amaldagi guvohnomasi bog‘lanmagan. Ariza topshirgan Telegram hisobingizdan kiring.' }
     await sessiyaOch(m)
+    await tilMosla(t.chat.til)
     await kabinetOch(t.chat.id) // kabinet bitta: shaxsiy qismi ham hozirgina kirilgan hisoblanadi
     return { ok: true, message: 'Sahifangiz ochilmoqda…' }
   } catch (e) {
@@ -52,6 +53,7 @@ export async function yetakchiParol(login: string, parol: string): Promise<{ ok:
     if (!amaldagi(m)) return { ok: false, message: 'Guvohnomangiz amalda emas. Batafsil ma’lumot olish uchun Kengashga murojaat qiling.' }
     await sessiyaOch(m)
     await kabinetUnut()
+    if (m.tgChat && typeof m.tgChat === 'object') await tilMosla(m.tgChat.til)
     return { ok: true, message: 'Kabinetingiz ochilmoqda…' }
   } catch (e) {
     logError('kabinet-kirish', e)

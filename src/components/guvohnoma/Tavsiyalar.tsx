@@ -40,7 +40,7 @@ export function Tavsiyalar({ arizalar }: { arizalar: Ariza[] }) {
                   <b>{a.name}</b>
                   <span>“{a.bosqich}” bosqichiga ariza</span>
                 </div>
-                <p className="gv-matn">{a.text}</p>
+                <p className="gv-matn" data-asl="">{a.text}</p>
                 {a.files.length > 0 && (
                   <p>
                     Dalillar:{' '}

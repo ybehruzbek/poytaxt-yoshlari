@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Alifbo } from '@/components/site/Alifbo'
+import { TilTanlov } from '@/components/site/TilTanlov'
 import { ShaklOgohi } from '@/components/site/ShaklOgohi'
 import { EskiOyna } from '@/components/site/EskiOyna'
 import { Golos_Text } from 'next/font/google'
@@ -59,6 +60,7 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
             <div className="kir__k">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <a href={`/${locale}`}><img className="kbn-logo" src="/img/logo-uz.webp" width={322} height={180} alt="O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi" /></a>
+              <TilTanlov />
               <h1>Yoshlar yetakchisi kabineti</h1>
               <TgKirish tur="yetakchi" />
               <YetakchiKirish />

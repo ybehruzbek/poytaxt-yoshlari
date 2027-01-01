@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 import { Kabinet } from '@/components/kabinet/Kabinet'
 import { Kirish } from '@/components/kabinet/Kirish'
 import { BOLIMLAR } from '@/components/kabinet/bolimlar'
+import { TilTanlov } from '@/components/site/TilTanlov'
 import { TgKirish } from '@/components/telegram/TgKirish'
 import type { Locale } from '@/i18n/config'
 import { amaldagi } from '@/lib/guvohnoma/rahbar'
@@ -26,6 +27,7 @@ export default async function KabinetRoute(props: { params: Promise<{ locale: Lo
     return (
       <main className="kir">
         <div className="kir__k">
+          <TilTanlov />
           <TgKirish tur="kabinet" />
           <Kirish locale={locale} />
         </div>

@@ -249,6 +249,29 @@
 .yk-bar .abc-tan ~ .yk-men {
   margin-left: 0;
 }
+.yk-bar .til-tan.is-qisqa {
+  margin-left: 0;
+}
+.til-tan.is-qisqa button {
+  min-width: 46px;
+}
+.til-tan abbr {
+  text-decoration: none;
+}
+/* ruschada alifbo tanlovi kerak emas */
+html[lang='ru'] .yk-bar .abc-tan:not(.til-tan) {
+  display: none;
+}
+html[lang='ru'] .yk-bar .til-tan.is-qisqa,
+[data-tg] .yk-bar .til-tan.is-qisqa {
+  margin-left: auto;
+}
+[data-tg] .yk-bar .til-tan ~ .yk-men {
+  margin-left: 0;
+}
+.kir__k > .til-tan {
+  margin: 0 auto 14px;
+}
 [data-tg] .yk-bar .yk-men {
   margin-left: auto;
 }
@@ -1307,12 +1330,15 @@
     width: auto;
     height: 50px;
   }
-  .yk-bar .abc-tan,
+  .yk-bar .abc-tan:not(.til-tan),
   .yk-men > span:first-child {
     display: none;
   }
-  .yk-bar .abc-tan ~ .yk-men {
+  .yk-bar .til-tan.is-qisqa {
     margin-left: auto;
+  }
+  .yk-bar .abc-tan ~ .yk-men {
+    margin-left: 0;
   }
   .yk-m {
     gap: 14px;

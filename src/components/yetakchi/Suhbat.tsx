@@ -59,7 +59,7 @@ export function Suhbat({ belgi, suhbat, azo, l, asos, yopiq }: P) {
               ) : x.fayl ? (
                 <a href={`/api/yetakchi/fayl/${x.id}`} target="_blank" rel="noopener noreferrer">{x.fayl}</a>
               ) : null}
-              {x.text && <p>{x.text}</p>}
+              {x.text && <p data-asl={x.dir === 'tizim' ? undefined : ''}>{x.text}</p>}
               {x.dir !== 'tizim' && <small>{x.soat}{x.dir === 'yetakchi' && (x.xato ? ', yetkazilmadi' : ', yetkazildi')}</small>}
             </div>
           </div>

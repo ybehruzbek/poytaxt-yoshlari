@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 
 import { yetakchiChiqish } from '@/app/(frontend)/actions/yetakchi'
 import { AlifboTanlov } from '@/components/site/AlifboTanlov'
+import { TilTanlov } from '@/components/site/TilTanlov'
 import { Chiq } from '@/components/kabinet/Chiq'
 
 import { Belgi, type BelgiNomi } from './belgi'
@@ -53,6 +54,7 @@ export function Ust({ asos, ism, ott, surat, muallif }: { asos: string; ism: str
         <img src="/img/logo-uz.webp" width={322} height={180} alt="" />
       </Link>
       <AlifboTanlov />
+      <TilTanlov qisqa />
       <Link href={`${asos}/${muallif ? 'sozlamalar' : 'malumotlarim'}`} className="yk-men" prefetch={false} aria-label={`${ism}, ${ott}`}>
         <span>
           <b>{ism}</b>
