@@ -61,16 +61,24 @@ export async function oxirgiJavob(target: number): Promise<LeaderRequest | null>
 }
 
 /**
- * Yetakchining Kengash oxirgi marta ko‘rgan ismi. O‘zi qilgan tuzatishlar shu ism bilan solishtiriladi: oz-ozdan o‘zgartirib,
- * guvohnomani boshqa odam nomiga o‘tkazib bo‘lmaydi.
+ * Yetakchi yoki koordinatorning Kengash oxirgi marta ko‘rgan ismi. Yetakchi qilgan tuzatishlar shu ism bilan solishtiriladi: oz-ozdan
+ * o‘zgartirib, guvohnomani boshqa odam nomiga o‘tkazib bo‘lmaydi. Kengash ismni panelda o‘zi tuzatgan bo‘lsa, o‘shanisi asos bo‘ladi.
  */
 export async function asosiyIsm(y: Officer): Promise<{ lastName: string; firstName: string }> {
-  const r = await (await db()).find({ collection: 'leader-requests', where: { and: [{ target: { equals: y.id } }, { kind: { equals: 'yetakchi' } }, { status: { in: ['bajarildi', 'qabul'] } }] }, sort: 'id', limit: 500, depth: 0, pagination: false, overrideAccess: true })
-  const l = r.docs.map((x) => ({ qabul: x.status === 'qabul', f: Array.isArray(x.data) ? (x.data as Farq[]) : [] }))
+  const r = await (await db()).find({ collection: 'leader-requests', where: { and: [{ target: { equals: y.id } }, { kind: { in: ['yetakchi', 'koordinator'] } }, { status: { in: ['bajarildi', 'qabul'] } }] }, sort: 'id', limit: 500, depth: 0, pagination: false, overrideAccess: true })
   const asl = (k: 'lastName' | 'firstName') => {
-    // faqat shu maydonning o‘zi tasdiqlangan qaror hisobga olinadi: OTT almashgani ismni yangidan tasdiqlamaydi
-    const oxirgi = l.map((x) => x.qabul && x.f.some((d) => d.k === k)).lastIndexOf(true)
-    return l.slice(oxirgi + 1).flatMap((x) => (x.qabul ? [] : x.f)).find((d) => d.k === k)?.eski || y[k]
+    let asos: string | null = null
+    let songi: string | null = null
+    for (const x of r.docs) {
+      const d = (Array.isArray(x.data) ? (x.data as Farq[]) : []).find((f) => f.k === k)
+      if (!d) continue
+      // faqat shu maydonning o‘zi tasdiqlangan qaror hisobga olinadi: OTT almashgani ismni yangidan tasdiqlamaydi
+      if (x.status === 'qabul') asos = d.yangi
+      // zanjir uzilgan: orada Kengash tuzatgan
+      else if (asos === null || d.eski !== songi) asos = d.eski
+      songi = d.yangi
+    }
+    return asos && songi === y[k] ? asos : y[k]
   }
   return { lastName: asl('lastName'), firstName: asl('firstName') }
 }

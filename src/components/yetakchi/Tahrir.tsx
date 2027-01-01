@@ -300,7 +300,7 @@ export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k:
           <Jins joriy={k.jins} />
           <M t="Saylangan sana" izoh="Amal qilish muddati shu sanadan qayta hisoblanadi."><SanaUch name="saylangan" qiymat={k.saylangan} required yillar={[2017, buYil()]} /></M>
           <Surat />
-          <p className="is-keng yk-izoh">Saqlansa, darhol kuchga kiradi. Guvohnomadagi ma’lumot o‘zgarsa, shu raqam ({k.raqam}) bilan yangi guvohnoma shakllanadi va koordinatorning Telegramiga o‘zi boradi. Faoliyat turi o‘zgarsa, guvohnoma raqami ham yangilanadi.</p>
+          <p className="is-keng yk-izoh">Ism va familiyada faqat imlo xatosi tuzatiladi. Saqlansa, darhol kuchga kiradi. Guvohnomadagi ma’lumot o‘zgarsa, shu raqam (<span style={{ whiteSpace: 'nowrap' }}>{k.raqam}</span>) bilan yangi guvohnoma shakllanadi va koordinatorning Telegramiga o‘zi boradi. Faoliyat turi o‘zgarsa, guvohnoma raqami ham yangilanadi.</p>
           <div className="is-keng yk-oxir">
             <button type="submit" className="yk-t" disabled={pending}>{pending ? 'Saqlanmoqda…' : 'Saqlash'}</button>
             <button type="button" className="yk-t is-oq" onClick={() => setO('')}>Bekor qilish</button>

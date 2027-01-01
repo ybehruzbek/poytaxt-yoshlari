@@ -897,7 +897,7 @@
 .yk-f .is-keng {
   grid-column: 1 / -1;
 }
-.yk-f label > span,
+.yk-f label > span:not(.sana-uch),
 .yk-f > label,
 .yk-f legend {
   display: block;

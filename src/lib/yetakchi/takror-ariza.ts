@@ -12,7 +12,7 @@ import type { Officer } from '@/payload-types'
 import { type Bor, koordinatorligi } from './bitta'
 import { type Farq, yaqinOdam } from './malumot'
 import { ozgarishXabari } from './orin'
-import { jurnal, koordinatorTop } from './sorov'
+import { asosiyIsm, jurnal, koordinatorTop } from './sorov'
 import { GUVOHNOMADA, koordinatorTuzat } from './tuzatish'
 
 /**
@@ -83,7 +83,7 @@ export async function takrorOtkaz(y: Officer, id: number, fon: Fon): Promise<R> 
   const l = farqi(e, a)
   if (!l.length) return (await takrorYop(y, id, fon)) ?? { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
   // guvohnoma boshqa odam nomiga o‘tib ketmaydi: faqat imlo farqi o‘tkaziladi
-  if (l.some((x) => x.k === 'lastName' || x.k === 'firstName') && !yaqinOdam(e, a)) return { ok: false, message: 'Arizadagi ism guvohnomadagidan ancha farq qiladi, uni o‘tkazib bo‘lmaydi. Arizani yoping yoki guvohnomani “Tahrirlash” orqali tuzating.' }
+  if (l.some((x) => x.k === 'lastName' || x.k === 'firstName') && !yaqinOdam(await asosiyIsm(e), a)) return { ok: false, message: 'Arizadagi ism guvohnomadagidan ancha farq qiladi, uni o‘tkazib bo‘lmaydi. Arizani yoping. Familiyasi rasman o‘zgargan bo‘lsa, Kengashga yozing.' }
   const r = await koordinatorTuzat(e, { ...Object.fromEntries(l.filter((x) => x.k !== 'post').map((x) => [x.k, x.yangi])), ...(a.post === e.post ? {} : { post: a.post as Lavozim }) })
   if (!r.ok) return { ok: false, message: r.xato ?? 'Koordinator ma’lumoti shu orada o‘zgardi. Sahifani yangilang.' }
   await yop(y, a, `Ma’lumoti amaldagi guvohnomaga o‘tkazildi: ${r.raqam}.`)

@@ -397,6 +397,8 @@ export async function azoSaqla(id: number, korilgan: string, fd: FormData): Prom
 
 /* ---------- Koordinatorlar ---------- */
 
+const BOSHQA_ODAM = 'Yangi ism guvohnomadagidan juda farq qiladi, bu yerda faqat imlo xatosi tuzatiladi. Koordinator almashgan bo‘lsa, yangi koordinator saytda o‘zi ariza beradi, avvalgisini esa ro‘yxatdan chiqaring. Familiyasi rasman o‘zgargan bo‘lsa, Kengashga yozing.'
+
 /** Fakultet nomi tayyor ro‘yxat bilan solishtiriladi: imlosi bir oz farq qilsa, avval o‘sha nom taklif qilinadi */
 async function joyOl(y: Officer, fd: FormData, eski: Lavozim): Promise<Joy & { oxshash?: string }> {
   const xom = toJoriyAlifbo(bir(satr(fd.get('fakultet'), 60)))
@@ -415,7 +417,7 @@ export async function arizaJoyiSaqla(id: number, fd: FormData): Promise<R> {
   })
 }
 
-/** Guvohnoma raqamidan boshqa hammasini yetakchi o‘zi tahrirlaydi, darhol kuchga kiradi. Guvohnomada yozilgani o‘zgarsa, shu raqam bilan yangisi egasiga yuboriladi */
+/** Koordinatorning ma’lumotini yetakchi o‘zi tahrirlaydi, darhol kuchga kiradi. Ism va familiyada faqat imlo xatosi tuzatiladi: guvohnoma boshqa odam nomiga o‘tmaydi (2027-01-01 qarori). Guvohnomada yozilgani o‘zgarsa, shu raqam bilan yangisi egasiga yuboriladi */
 export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
   return amal('yetakchi-tahrir', async (y) => {
     const o = await koordinatorTop(y, id)
@@ -423,6 +425,7 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
     const jins = satr(fd.get('jins'), 10) || o.gender
     const i = ismOl(fd, jins)
     if ('ok' in i) return i
+    if ((i.familiya !== o.lastName || i.ism !== o.firstName) && !yaqinOdam(await asosiyIsm(o), { lastName: i.familiya, firstName: i.ism })) return xato(BOSHQA_ODAM, 'ism')
     const course = satr(fd.get('kurs'), 80)
     const major = toJoriyAlifbo(bir(satr(fd.get('talim'), 100)))
     if (course && !KURS.includes(course)) return xato('Kursni ro‘yxatdan tanlang.', 'kurs')
