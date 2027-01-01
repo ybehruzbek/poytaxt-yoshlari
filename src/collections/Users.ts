@@ -25,7 +25,8 @@ export const Users: CollectionConfig = {
     defaultColumns: ['name', 'email', 'role'],
     group: G.tizim,
   },
-  // Asosiy to‘siq — manzil bo‘yicha: 10 daqiqada 15 ta urinish (lib/rest-himoya.ts). Hisobning o‘zi faqat ko‘p manzildan terilganda yopiladi:
+  // Asosiy to‘siq — manzil bo‘yicha: 10 daqiqada 15 ta urinish (lib/rest-himoya.ts),
+  // hisob bo‘yicha sutkalik chegara esa lib/kirish-hisobi.ts da. Hisobning o‘zi faqat ko‘p manzildan terilganda yopiladi:
   // son kichik bo‘lsa, pochtani bilgan begona odam xodimning kirishini ataylab yopib turadi
   auth: { maxLoginAttempts: 500, lockTime: 15 * 60 * 1000, cookies: { secure: process.env.NODE_ENV === 'production', sameSite: 'Lax' } },
   hooks: {

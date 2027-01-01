@@ -36,7 +36,7 @@ export function LoginForm({ email, joyida, onKirdi }: { email?: string; joyida?:
       }
       setErr(
         r.status === 429
-          ? 'Urinishlar soni belgilangan chegaradan oshdi. 10 daqiqadan keyin qayta urinib ko‘ring yoki panelni Telegram bot orqali oching.'
+          ? 'Urinishlar soni belgilangan chegaradan oshdi. Panelni Telegram bot orqali oching yoki keyinroq qayta urinib ko‘ring.'
           : r.status === 401
             ? 'Elektron pochta yoki parol noto‘g‘ri. Parolni unutgan bo‘lsangiz, administrator yangisini beradi.'
             : 'Kirish amalga oshmadi. Birozdan keyin qayta urinib ko‘ring.',

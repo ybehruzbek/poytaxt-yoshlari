@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 
 import { BOT_SESSIYA } from '@/collections/Users'
 
+import { kirildi, kirishPochtasi, urinish } from './kirish-hisobi'
 import { clientIp, rateLimited } from './rate-limit'
 
 type Ctx = { params: Promise<{ slug?: string[] }> }
@@ -66,7 +67,11 @@ export const ochiqYozish =
     if ((katta || yashirinOqish(req)) && !(await kirgan(req))) return rad(401, 'Avval tizimga kiring.')
     if (!/^users\/login$/i.test(yol)) return f(req, ctx)
     const boshi = Date.now()
+    const ip = clientIp(req.headers)
+    const pochta = await kirishPochtasi(req)
+    if (!urinish(pochta, ip)) return rad(429, 'Urinishlar ko‘p. Panelni Telegram bot orqali oching yoki keyinroq qayta urinib ko‘ring.')
     const r = await f(req, ctx)
+    if (r.ok) kirildi(pochta, ip)
     if (r.status !== 401) return r
     // pochta bazada yo‘q, parol xato yoki hisob yopiq: javob ham, uning vaqti ham bir xil, pochta borligini bilib bo‘lmaydi
     await new Promise((ok) => setTimeout(ok, Math.max(0, KIRISH_JAVOBI - (Date.now() - boshi))))

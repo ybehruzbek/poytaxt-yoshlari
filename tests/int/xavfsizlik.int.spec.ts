@@ -15,6 +15,7 @@ const { bosqichAriza } = await import('@/app/(frontend)/actions/bosqich')
 const { amaldagiAzo } = await import('@/lib/guvohnoma/amaldagi-azo')
 const { parolYoz } = await import('@/lib/guvohnoma/kabinet')
 const { parolTogri } = await import('@/lib/guvohnoma/kabinet-parol')
+const { kirildi, kirishPochtasi, urinish } = await import('@/lib/kirish-hisobi')
 const { ochiqYozish } = await import('@/lib/rest-himoya')
 const { db, drizzle } = await import('@/lib/tgchat/yozish')
 
@@ -91,6 +92,27 @@ describe('bosqichga ariza', () => {
   }, 30_000)
 })
 
+describe('xato urinishlarning sutkalik hisobi', () => {
+  const E = 'hisob-sinovi@example.com'
+  it('bitta manzil faqat o‘zini yopadi, ko‘p manzildan terilsa, notanish manzillar yopiladi', () => {
+    kirildi(E, 'tanish')
+    const begona = Array.from({ length: 30 }, () => urinish(E, 'm0')).filter(Boolean)
+    expect(begona).toHaveLength(20)
+    expect(urinish(E, 'boshqa')).toBe(true)
+    for (let m = 1; m < 40; m++) for (let i = 0; i < 20; i++) urinish(E, `m${m}`)
+    expect(urinish(E, 'yangi')).toBe(false)
+    expect(urinish(E, 'tanish')).toBe(true)
+    kirildi(E, 'tanish')
+    expect(urinish(E, 'yangi')).toBe(false)
+  })
+  it('pochta JSON va shakl ko‘rinishidan bir xil o‘qiladi', async () => {
+    const f = new FormData()
+    f.set('_payload', JSON.stringify({ email: ' Aa@b.uz ' }))
+    const s = (body: BodyInit, h?: HeadersInit) => kirishPochtasi(new Request('http://localhost', { method: 'POST', body, headers: h }))
+    expect([await s(f), await s('{"email":"AA@b.uz"}', { 'content-type': 'application/json' }), await s('x')]).toEqual(['aa@b.uz', 'aa@b.uz', ''])
+  })
+})
+
 describe('xodim kirishi', () => {
   const PAROL = 'ToGri-parol-2027'
   const kirish = async (email: string, password: string, ip: string) => {
@@ -103,7 +125,7 @@ describe('xodim kirishi', () => {
         return Response.json({ errors: [{ message: (e as Error).message }] }, { status: (e as { status?: number }).status ?? 500 })
       }
     })
-    const r = await f(new Request('http://localhost/api/users/login', { method: 'POST', headers: { 'x-forwarded-for': ip, 'content-length': '50' } }), { params: Promise.resolve({ slug: ['users', 'login'] }) })
+    const r = await f(new Request('http://localhost/api/users/login', { method: 'POST', headers: { 'x-forwarded-for': ip, 'content-type': 'application/json', 'content-length': '50' }, body: JSON.stringify({ email, password }) }), { params: Promise.resolve({ slug: ['users', 'login'] }) })
     return { status: r.status, matn: await r.text() }
   }
   it('begona xato urinishlari hisobni yopmaydi, javob pochta borligini bildirmaydi', async () => {
