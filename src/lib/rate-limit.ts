@@ -63,6 +63,7 @@ const CHEGARA = {
   korish: [120, 100_000], // ko‘rishlar hisobi
   'azo-yetakchiga': [40, 10_000], // a’zoning yetakchiga xabarlari
   'xodim-kirish': [15, 2_000], // panelga kirish va parolni tiklash
+  'xodim-parol': [5, 500], // panel ichida joriy parolni so‘rash, hisob bo‘yicha
 } as const
 
 export function rateLimited(ip: string, scope: keyof typeof CHEGARA = 'appeal'): boolean {

@@ -64,6 +64,7 @@ export async function telegramBogla(tokenIn: string, parolIn: string): Promise<R
     if (!t) return { ok: false, message: 'Telegram hisobingizni qaytadan tasdiqlang.' }
     const band = await xodimTop(t.chat.chatId)
     if (band && band.id !== user.id) return { ok: false, message: 'Bu Telegram hisobi boshqa xodimga bog‘langan.' }
+    if (rateLimited(String(user.id), 'xodim-parol')) return BAND
     try {
       await payload.login({ collection: 'users', data: { email: user.email, password: str(parolIn, 200) } })
     } catch {

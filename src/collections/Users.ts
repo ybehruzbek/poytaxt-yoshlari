@@ -25,8 +25,9 @@ export const Users: CollectionConfig = {
     defaultColumns: ['name', 'email', 'role'],
     group: G.tizim,
   },
-  // 5 marta notöğri parol kiritilsa, hisob 15 daqiqaga bloklanadi (parolni terib topişning oldi olinadi)
-  auth: { maxLoginAttempts: 5, lockTime: 15 * 60 * 1000, cookies: { secure: process.env.NODE_ENV === 'production', sameSite: 'Lax' } },
+  // Asosiy to‘siq — manzil bo‘yicha: 10 daqiqada 15 ta urinish (lib/rest-himoya.ts). Hisobning o‘zi faqat ko‘p manzildan terilganda yopiladi:
+  // son kichik bo‘lsa, pochtani bilgan begona odam xodimning kirishini ataylab yopib turadi
+  auth: { maxLoginAttempts: 500, lockTime: 15 * 60 * 1000, cookies: { secure: process.env.NODE_ENV === 'production', sameSite: 'Lax' } },
   hooks: {
     // Parol almashsa (panelda yoki pochta orqali tiklanganda) hamma sessiyalar yopiladi va Telegram uziladi: eski egalik bilan
     // panelga qaytib bo‘lmaydi. Pochta orqali tiklashda Payload bu ilgakni `originalDoc`siz chaqiradi

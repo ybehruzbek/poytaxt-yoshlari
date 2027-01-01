@@ -7,7 +7,7 @@ import { Icon } from './Icon'
 
 /**
  * Kiriş şakli. Payload'ning öz kiriş manziliga yuboriladi: sessiya cookie'sini Payload qöyadi,
- * xato urinişlar hisobi va hisobni vaqtinça bloklaş ham Payload'da.
+ * xato urinishlar manzil bo‘yicha sanaladi (lib/rest-himoya.ts).
  */
 export function LoginForm({ email, joyida, onKirdi }: { email?: string; joyida?: boolean; onKirdi?: () => void }) {
   const router = useRouter()
@@ -34,13 +34,11 @@ export function LoginForm({ email, joyida, onKirdi }: { email?: string; joyida?:
         router.refresh()
         return
       }
-      const j = (await r.json().catch(() => null)) as { errors?: { message?: string }[] } | null
-      const m = j?.errors?.[0]?.message ?? ''
       setErr(
-        /lock/i.test(m)
-          ? 'Hisob ko‘p marta noto‘g‘ri parol kiritilgani uchun vaqtincha bloklandi. 15 daqiqadan keyin qayta urinib ko‘ring.'
+        r.status === 429
+          ? 'Urinishlar soni belgilangan chegaradan oshdi. 10 daqiqadan keyin qayta urinib ko‘ring yoki panelni Telegram bot orqali oching.'
           : r.status === 401
-            ? 'Elektron pochta yoki parol noto‘g‘ri. Ko‘p marta xato kiritilsa, hisob 15 daqiqaga yopiladi va shu vaqtda to‘g‘ri parol ham qabul qilinmaydi.'
+            ? 'Elektron pochta yoki parol noto‘g‘ri. Parolni unutgan bo‘lsangiz, administrator yangisini beradi.'
             : 'Kirish amalga oshmadi. Birozdan keyin qayta urinib ko‘ring.',
       )
     } catch {

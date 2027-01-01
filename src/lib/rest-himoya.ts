@@ -27,6 +27,9 @@ const PAROL = 'Bu amal uchun panelga brauzerda parol bilan kiring.'
 const yashirinOqish = (req: Request) => req.headers.has('x-payload-http-method-override') || req.headers.has('x-http-method-override')
 const rad = (status: number, message: string) => Response.json({ errors: [{ message }] }, { status, headers: { 'Cache-Control': 'no-store' } })
 
+/** Muvaffaqiyatsiz kirishga javob shundan tez kelmaydi, ms */
+const KIRISH_JAVOBI = 700
+
 /** Lokal ishlab chiqishda proksi yo‘q, hamma bitta “unknown” manzilda: u yerda sanalmaydi */
 const kirishCheklangan = (req: Request) => {
   const ip = clientIp(req.headers)
@@ -61,7 +64,13 @@ export const ochiqYozish =
     if (yashirinOqish(req) && (await parolsizKirgan(req))) return rad(403, PAROL)
     const katta = !(Number(req.headers.get('content-length') ?? Infinity) <= 100_000)
     if ((katta || yashirinOqish(req)) && !(await kirgan(req))) return rad(401, 'Avval tizimga kiring.')
-    return f(req, ctx)
+    if (!/^users\/login$/i.test(yol)) return f(req, ctx)
+    const boshi = Date.now()
+    const r = await f(req, ctx)
+    if (r.status !== 401) return r
+    // pochta bazada yo‘q, parol xato yoki hisob yopiq: javob ham, uning vaqti ham bir xil, pochta borligini bilib bo‘lmaydi
+    await new Promise((ok) => setTimeout(ok, Math.max(0, KIRISH_JAVOBI - (Date.now() - boshi))))
+    return rad(401, 'Elektron pochta yoki parol noto‘g‘ri.')
   }
 
 /** O‘chirish faqat parol bilan kirilganda; kimga ruxsat borligini to‘plamning o‘zi tekshiradi */

@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 
+import { rateLimited } from '@/lib/rate-limit'
+
 import { getPayloadClient, getUser, telegramSessiya } from './auth'
 import { isId, str } from './guard'
 import type { Role } from './menu'
@@ -133,8 +135,8 @@ export async function updateMyName(nameIn: string): Promise<R> {
 }
 
 /**
- * Parolni almaştiriş: joriy parol Payload'ning öz kiriş tekşiruvi bilan tasdiqlanadi (notöğri urinişlar hisoblanadi,
- * 5 tadan keyin hisob bloklanadi). Tekşiruv uçun oçilgan qöşimça sessiya darhol öçiriladi.
+ * Parolni almashtirish: joriy parol Payload'ning o‘z kirish tekshiruvi bilan tasdiqlanadi, 10 daqiqada 5 ta urinish beriladi:
+ * ochiq qolgan paneldan parolni terib topib bo‘lmasin. Tekshiruv uchun ochilgan qo‘shimcha sessiya darhol o‘chiriladi.
  */
 export async function changeMyPassword(curIn: string, nextIn: string): Promise<R> {
   const current = str(curIn, 200)
@@ -144,6 +146,7 @@ export async function changeMyPassword(curIn: string, nextIn: string): Promise<R
   const p = pwProblem(next)
   if (p) return { ok: false, message: p }
   if (current === next) return { ok: false, message: 'Yangi parol eskisidan farq qilsin.' }
+  if (rateLimited(String(user.id), 'xodim-parol')) return { ok: false, message: 'Urinishlar soni ko‘p. 10 daqiqadan keyin qayta urinib ko‘ring.' }
   const payload = await getPayloadClient()
   let sid: string | undefined
   try {
