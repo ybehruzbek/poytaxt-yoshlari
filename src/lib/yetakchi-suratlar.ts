@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
+import { sql } from '@payloadcms/db-postgres'
 import type { Payload, PayloadRequest } from 'payload'
 
 /**
@@ -214,3 +215,10 @@ export const yetakchiSuratlariniAlmashtir = (payload: Payload, req?: Partial<Pay
     })),
     req,
   )
+
+/**
+ * Baza noldan qurilyaptimi. Surat migratsiyalari Payload orqali ishlaydi va jadvalning hozirgi ko‘rinishini talab qiladi, noldan qurishda esa
+ * undagi ustunlar hali qo‘shilmagan bo‘ladi: almashtiradigan surat ham yo‘q, shuning uchun ular o‘tkazib yuboriladi.
+ */
+export const yangiBaza = async (db: { execute: (q: ReturnType<typeof sql>) => Promise<{ rows: unknown[] }> }): Promise<boolean> =>
+  !(await db.execute(sql`SELECT 1 FROM information_schema.columns WHERE table_name = 'otts' AND column_name = 'students'`)).rows.length

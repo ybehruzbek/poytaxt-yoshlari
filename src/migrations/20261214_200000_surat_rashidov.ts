@@ -1,9 +1,10 @@
 import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres'
 
-import { suratlarniAlmashtir, YANGI_SURATLAR_4 } from '../lib/yetakchi-suratlar'
+import { suratlarniAlmashtir, YANGI_SURATLAR_4, yangiBaza } from '../lib/yetakchi-suratlar'
 
 /** Rashidov K. S. ning yangi surati media'ga yuklanadi (src/lib/yetakchi-suratlar.ts) */
-export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+  if (await yangiBaza(db)) return
   await suratlarniAlmashtir(payload, YANGI_SURATLAR_4, req)
 }
 
