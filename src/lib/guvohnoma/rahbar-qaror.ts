@@ -7,17 +7,19 @@ import { isId, str } from '@/lib/boshqaruv/guard'
 import { qayd } from '@/lib/boshqaruv/jurnal'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { kabinetBer } from '@/lib/guvohnoma/kabinet'
-import { lavozim, tasdiqTosigi, YETAKCHI_EMAS } from '@/lib/guvohnoma/lavozim'
-import { bugunSana, rahbarMuddati, sanaTogri } from '@/lib/guvohnoma/muddat'
+import { lavozim, tasdiqTosigi, YETAKCHI_EMAS, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { bugunSana, nuqtali, rahbarMuddati, sanaTogri, uzaytirishKuni } from '@/lib/guvohnoma/muddat'
 import { yangiRahbarRaqam } from '@/lib/guvohnoma/raqam'
 import { logError } from '@/lib/log-error'
 import { yetakchiEmasXabari } from '@/lib/tgchat/faoliyat'
 import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
-import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { yoriqnomaBer } from '@/lib/tgchat/orin'
 import { drizzle, type Tx } from '@/lib/tgchat/yozish'
 import { koordinatorligi, koordinatormi, koordinatorQulfi } from '@/lib/yetakchi/bitta'
 import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
+import type { Officer } from '@/payload-types'
+
 import { azolikMuddatiniMosla } from './saylangan'
 
 /**
@@ -32,14 +34,21 @@ export type Fon = (f: () => Promise<unknown>) => void
 // o‘rin kaliti: “Menejment”, “menejment  fakulteti” va “Menejment fakulteti” bitta o‘rin (tinish belgisi va bo‘shliq hisobga olinmaydi)
 const kalit = (t: 'a' | 'b') => sql.raw(`regexp_replace(replace(lower(coalesce(${t}."unit", '')), 'fakulteti', ''), '[^[:alnum:]]', '', 'g')`)
 
-/** OTTdagi boshqa amaldagi yetakchi. Koordinatorlar soni cheklanmaydi. Tranzaksiya ichida chaqiriladi. */
+/** OTTdagi boshqa amaldagi yetakchi (arizachining o‘zi yangi muddatga ariza bergan bo‘lsa, tugayotgan guvohnomasi to‘siq emas). Koordinatorlar soni cheklanmaydi. Tranzaksiya ichida chaqiriladi. */
 export async function orinBand(tx: Tx, id: number): Promise<string | null> {
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('officers:' || "place")) FROM "officers" WHERE "id" = ${id}`)
   const r = await tx.execute(sql`SELECT b."name", b."cert_no" FROM "officers" a JOIN "officers" b
     ON b."id" <> a."id" AND b."place" = a."place" AND b."post" = a."post" AND ${kalit('b')} = ${kalit('a')}
-    WHERE a."id" = ${id} AND a."post" = 'yetakchi' AND b."status" = 'qabul' AND b."cert_revoked_at" IS NULL AND (b."cert_valid_until" IS NULL OR b."cert_valid_until" >= ${bugunSana()}) LIMIT 1`)
+    WHERE a."id" = ${id} AND a."post" = 'yetakchi' AND b."status" = 'qabul' AND b."cert_revoked_at" IS NULL AND (b."cert_valid_until" IS NULL OR b."cert_valid_until" >= ${bugunSana()})
+      AND NOT (a."cert_no" IS NULL AND b."tg_chat_id" IS NOT DISTINCT FROM a."tg_chat_id" AND a."tg_chat_id" IS NOT NULL AND COALESCE(b."cert_valid_until", '9') <= ${uzaytirishKuni()}) LIMIT 1`)
   const b = r.rows[0]
   return b ? [b.name, b.cert_no].filter(Boolean).join(', ') : null
+}
+
+/** Arizachining shu turdagi amaldagi guvohnomalari: yetakchiniki alohida, koordinatorlikning hamma turi birga */
+async function ozAmaldagilari(a: Officer): Promise<Officer[]> {
+  const r = await (await getPayloadClient()).find({ collection: 'officers', where: { and: [{ id: { not_equals: a.id } }, { tgChat: { equals: a.tgChat } }, { post: koordinatormi(a.post) ? { in: [...YETAKCHI_KORADI] } : { equals: a.post } }, { status: { equals: 'qabul' } }, { certNo: { exists: true } }] }, sort: '-certValidUntil', limit: 20, depth: 0, pagination: false, overrideAccess: true })
+  return r.docs.filter((o) => guvohnomaHolati(o, bugunSana()) === 'haqiqiy')
 }
 
 /** Arizani tasdiqlash: raqam beriladi, guvohnoma ochiladi va Telegramga yuboriladi */
@@ -54,8 +63,12 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
   if (a && muddat > rahbarMuddati(a.post, sana, bugun)) return { ok: false, message: 'Amal qilish muddati joriy 2,5 yillik muddatdan oshmaydi.' }
   const tosiq = a && !a.certNo ? tasdiqTosigi(a) : null
   if (tosiq) return { ok: false, message: tosiq }
+  const amaldagilari = typeof a?.tgChat === 'number' && !a.certNo ? await ozAmaldagilari(a) : []
+  // muddati 30 kun ichida tugaydigani yangisiga almashtiriladi, uzoqroq muddatlisi esa to‘siq bo‘ladi
+  const eski = amaldagilari.find((o) => (o.certValidUntil ?? '9') <= uzaytirishKuni()) ?? null
+  if (eski && muddat <= eski.certValidUntil!) return { ok: false, message: `Arizachining amaldagi guvohnomasi ham ${nuqtali(eski.certValidUntil)} sanasigacha: ${eski.certNo}. Yangi saylov sanasini kiriting, shunda muddat uzayadi.` }
   if (typeof a?.tgChat === 'number' && !koordinatormi(a.post)) {
-    const bor = (await payload.find({ collection: 'officers', where: { and: [{ id: { not_equals: id } }, { tgChat: { equals: a.tgChat } }, { post: { equals: a.post } }, { status: { equals: 'qabul' } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs.find((o) => o.certNo && guvohnomaHolati(o, bugun) === 'haqiqiy')
+    const bor = (await payload.find({ collection: 'officers', where: { and: [{ id: { not_equals: id } }, { tgChat: { equals: a.tgChat } }, { post: { equals: a.post } }, { status: { equals: 'qabul' } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs.find((o) => o.certNo && o.id !== eski?.id && guvohnomaHolati(o, bugun) === 'haqiqiy')
     if (bor) return { ok: false, message: `Bu odamda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${bor.certNo}. Avval uni bekor qiling yoki bu arizani rad eting.` }
   }
   // bitta amal bilan band qilinadi: tugma ikki marta bosilsa ham bitta raqam beriladi
@@ -66,7 +79,7 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
     if (a && koordinatormi(a.post)) {
       const chat = typeof a.tgChat === 'number' ? a.tgChat : null
       await koordinatorQulfi(tx)
-      const bor = await koordinatorligi({ chat, phone: a.phone, bundan: id }, 'amalda', { tx })
+      const bor = await koordinatorligi({ chat, phone: a.phone, bundan: id }, 'amalda', { tx, kun: uzaytirishKuni() })
       if (bor) return { kim: null, bor, rows: [] }
     }
     const b = await tx.execute(sql`UPDATE "officers" o SET "status" = 'qabul' FROM (SELECT "id", "status" FROM "officers" WHERE "id" = ${id} FOR UPDATE) e
@@ -82,12 +95,16 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
     const o = await payload.update({
       collection: 'officers',
       id,
-      data: { appointedAt: sana, certNo: await yangiRahbarRaqam(payload, a!.post, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: muddat, certRevokedAt: null },
+      data: { appointedAt: sana, certNo: await yangiRahbarRaqam(payload, a!.post, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: muddat, certRevokedAt: null, ...(eski ? { muallif: eski.muallif, pagePhoto: eski.pagePhoto } : {}) },
       depth: 0,
       overrideAccess: true,
     })
+    // yangi muddatga berildi: tugayotgan guvohnoma yopiladi, bitta odamda ikkita amaldagi raqam qolmaydi
+    const almashdi = eski && (await db.execute(sql`UPDATE "officers" SET "cert_revoked_at" = now(), "updated_at" = now() WHERE "id" = ${eski.id} AND "cert_revoked_at" IS NULL RETURNING "id"`)).rows.length > 0
+    if (almashdi) await qayd('officers', eski.id, 'Yangi muddatdagi guvohnomaga almashtirildi', o.certNo ?? undefined, kim)
     await azolikMuddatiniMosla(o.tgChat)
     fon(async () => {
+      if (almashdi) await guvohnomaOchir(o.tgChat as number, eski.certNo!, 'yangilandi').catch((e) => logError('yetakchi-tasdiq', e))
       await guvohnomaYubor(id, `Arizangiz tasdiqlandi. ${lavozim(o.post).bosh} tayyor.`, 'rahbar')
       // yetakchiga kabinet logini va paroli o‘zi yaratiladi va faqat uning Telegramiga boradi
       if (o.post === 'yetakchi' && typeof o.tgChat === 'number') {
@@ -99,7 +116,7 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
     })
     await qayd('officers', id, 'Tasdiqlandi, guvohnoma berildi', o.certNo ?? undefined, kim)
     fon(() => guruhdaBelgila([`rahbar:${id}`, `rahbar:${id}:javob`], `Tasdiqlandi, guvohnoma berildi: ${o.certNo}`, undefined, kim.name))
-    return { ok: true, message: `Guvohnoma berildi: ${o.certNo}` }
+    return { ok: true, message: `Guvohnoma berildi: ${o.certNo}${almashdi ? `. Avvalgisi yopildi: ${eski.certNo}` : ''}` }
   } catch (e) {
     logError('yetakchi-tasdiq', e)
     await db.execute(sql`UPDATE "officers" SET "status" = ${band.rows[0].status}::"enum_officers_status" WHERE "id" = ${id} AND "cert_no" IS NULL`).catch(() => {})

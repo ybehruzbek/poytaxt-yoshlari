@@ -10,6 +10,8 @@ import { APPEAL_TYPE } from '@/lib/boshqaruv/inbox-config'
 import { bugunBoshi, oyNomi } from '@/lib/boshqaruv/vaqt'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import { lavozim, tasdiqTosigi } from '@/lib/guvohnoma/lavozim'
+import { bugunSana, nuqtali, uzaytirishKuni } from '@/lib/guvohnoma/muddat'
+import { muddatQatori } from '@/lib/guvohnoma/muddat-eslatma'
 import { logError, xatolarniOl } from '@/lib/log-error'
 import { davrStat, hozir, sozlangan } from '@/lib/statistika/cloudflare'
 import { elonDavom } from '@/lib/yetakchi/elon'
@@ -256,12 +258,19 @@ export async function xodimBuyrugi(chat: GuruhChat, matn: string, mavzu?: number
 
 /* ---------- yangi yozuvlar ---------- */
 
+const MUDDATI = () => sql`"status" = 'qabul' AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL AND "cert_valid_until" BETWEEN ${bugunSana()} AND ${uzaytirishKuni()}`
 /** `guruh` — guruhga yuborilganlari bazaning o‘zida chiqarib tashlanadi: aks holda chegara (LIMIT) eskilari bilan to‘lib, yangilari ikki kun kechikardi */
 async function yangiXabarlar(beri: string, guruh = false): Promise<Xabar[]> {
   const d = await drizzle()
   const q = async (s: ReturnType<typeof sql>) => (await d.execute(s)).rows as Record<string, string | number | null>[]
   const yoq = (kalit: string, jadval: string) => (guruh ? sql`AND NOT EXISTS (SELECT 1 FROM "tg_notices" n WHERE n."key" = ${kalit} || ${sql.identifier(jadval)}."id")` : sql``)
-  const [tuz, ijr, mur, azo, rah, bos, vol, suh, mat, yut, sor, mat2] = await Promise.all([
+  const [mud, tuz, ijr, mur, azo, rah, bos, vol, suh, mat, yut, sor, mat2] = await Promise.all([
+    // muddati 30 kun ichida tugaydigan guvohnomalar: faqat guruhga, har biri bir marta
+    guruh
+      ? q(sql`SELECT * FROM (SELECT 'muddat-guruh:y' || "id" || ':' || "cert_valid_until" AS kalit, "id", "name", "place", "post"::text AS post, "cert_valid_until" AS sana FROM "officers" WHERE ${MUDDATI()}
+          UNION ALL SELECT 'muddat-guruh:v' || "id" || ':' || "cert_valid_until", "id", "name", "place", 'volontyor', "cert_valid_until" FROM "volunteers" WHERE ${MUDDATI()}) x
+          WHERE NOT EXISTS (SELECT 1 FROM "tg_notices" n WHERE n."key" = x.kalit) ORDER BY sana, "id" LIMIT 200`)
+      : [],
     q(sql`SELECT "id", "target_name" AS name, "place" FROM "leader_requests" WHERE "created_at" > ${beri}::timestamptz AND "status" = 'bajarildi' AND "kind" = 'koordinator' AND "data"::text ~ '"(lastName|firstName|patronymic|direction|faculty|appointedAt|photo)"' ORDER BY "id" LIMIT 100`),
     q(sql`SELECT s."id", s."kind"::text AS kind, s."appeal_id" AS murojaat, a."ijro_place" AS place FROM "appeal_steps" s JOIN "appeals" a ON a."id" = s."appeal_id" WHERE s."side" = 'yetakchi' AND s."kind" IN ('natija', 'izoh', 'qaytardi') AND s."created_at" > ${beri}::timestamptz ORDER BY s."id" LIMIT 200`),
     q(sql`SELECT "id", "type"::text AS type, "name" FROM "appeals" WHERE "created_at" > ${beri}::timestamptz ${yoq('murojaat:', 'appeals')} ORDER BY "id" LIMIT 200`),
@@ -280,6 +289,7 @@ async function yangiXabarlar(beri: string, guruh = false): Promise<Xabar[]> {
   const javob = (v: unknown) => (v === 'ha' ? 'OTT yetakchisi tasdiqladi' : 'OTT yetakchisi rad etdi')
   return [
     ...mur.map((x): Xabar => ({ bolim: 'murojaat', qaror: 'mur', kalit: `murojaat:${x.id}`, sarlavha: 'Yangi murojaat', qatorlar: [s(x.name), `Turi: ${APPEAL_TYPE[s(x.type)]?.t ?? s(x.type)}`, `Raqami: ${x.id}`], yol: yol('murojaatlar', x.id) })),
+    ...mud.map((x): Xabar => ({ bolim: x.post === 'volontyor' ? 'volontyor' : 'yetakchi', kalit: s(x.kalit), sarlavha: 'Guvohnoma muddati tugayapti', qatorlar: [s(x.name), `${muddatQatori(s(x.post))}: ${nuqtali(s(x.sana))} gacha`, s(x.place)], yol: `${PANEL}/${x.post === 'volontyor' ? 'volontyorlik' : 'yetakchilar'}?holat=muddat&id=${Number(x.id)}` })),
     ...tuz.map((x): Xabar => ({ bolim: 'yetakchi', kalit: `ytuzat:${x.id}`, sarlavha: 'Yetakchi koordinator guvohnomasini yangiladi', qatorlar: [s(x.name), s(x.place)], yol: '/boshqaruv/yetakchi-kabinetlari?bolim=jurnal' })),
     ...ijr.map((x): Xabar => ({ bolim: 'murojaat', ...(x.kind === 'izoh' ? {} : { qaror: 'mur' }), kalit: `ijro:${x.id}`, sarlavha: x.kind === 'natija' ? 'Yetakchi natija yubordi: qaror kerak' : x.kind === 'qaytardi' ? 'Yetakchi murojaatni Kengashga qaytardi' : 'Yetakchi izoh yozdi', qatorlar: [`Murojaat raqami: ${x.murojaat}`, s(x.place)], yol: yol('murojaatlar', x.murojaat) })),
     ...azo.map((x): Xabar => {
@@ -424,6 +434,12 @@ export function xodimTaymeri(): void {
       logError('telegram-orin', e)
     }
     try {
+      const { muddatEslat } = await import('@/lib/guvohnoma/muddat-eslatma')
+      await muddatEslat(tk(Date.now()).getUTCHours())
+    } catch (e) {
+      logError('muddat-eslatma', e)
+    }
+    try {
       const { arizaEslat } = await import('./ariza-eslatma')
       await arizaEslat()
     } catch (e) {
@@ -446,7 +462,7 @@ export function xodimTaymeri(): void {
   setTimeout(tick, 20_000)
   setInterval(tick, 60_000)
   // eski kalitlar kerak emas: xabarlar faqat oxirgi 2 kundan yig‘iladi
-  const tozala = () => void drizzle().then((d) => d.execute(sql`DELETE FROM "tg_notices" WHERE "created_at" < now() - interval '30 days' AND "key" NOT LIKE 'tabrik:%'`)).catch((e) => logError('telegram-xodim', e))
+  const tozala = () => void drizzle().then((d) => d.execute(sql`DELETE FROM "tg_notices" WHERE "created_at" < now() - interval '30 days' AND "key" NOT LIKE 'tabrik:%' AND "key" NOT LIKE 'muddat%'`)).catch((e) => logError('telegram-xodim', e))
   setTimeout(tozala, 10 * 60_000) // sayt har kuni yangilansa ham ishlaydi
   setInterval(tozala, KUN)
 }

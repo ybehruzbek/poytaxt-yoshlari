@@ -4,6 +4,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { revalidatePath } from 'next/cache'
 
 import { lavozim, type Lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { uzaytirishKuni } from '@/lib/guvohnoma/muddat'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db, drizzle } from '@/lib/tgchat/yozish'
 import type { Officer } from '@/payload-types'
@@ -15,7 +16,7 @@ import { jurnal, koordinatorTop } from './sorov'
 import { GUVOHNOMADA, koordinatorTuzat } from './tuzatish'
 
 /**
- * Amaldagi koordinatorning yana bir arizasi. U Kengashga bormaydi: yetakchi farqini ko‘rib, yangi ma’lumotni amaldagi
+ * Amaldagi koordinatorning yana bir arizasi (guvohnomasi muddati 30 kun ichida tugaydigan bo‘lsa, bu yangi muddatga ariza va odatdagidek ko‘riladi). U Kengashga bormaydi: yetakchi farqini ko‘rib, yangi ma’lumotni amaldagi
  * guvohnomaga o‘tkazadi yoki arizani yopadi.
  */
 type R = { ok: boolean; message: string }
@@ -29,7 +30,7 @@ const farqi = (e: Officer, a: Officer): Farq[] => [
   ...MAYDON.map(([k, t]) => ({ k, t, eski: e[k] ?? '', yangi: a[k] ?? '' })).filter((x) => x.eski !== x.yangi && (x.yangi || x.k === 'direction' || x.k === 'faculty')),
 ]
 const top = async (id: number) => (await db()).findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true }) as Promise<Officer | null>
-const amaldagisi = (a: Officer) => koordinatorligi({ chat: chatId(a), phone: a.phone, bundan: a.id }, 'amalda')
+const amaldagisi = (a: Officer) => koordinatorligi({ chat: chatId(a), phone: a.phone, bundan: a.id }, 'amalda', { kun: uzaytirishKuni() })
 
 /** Shu arizalardan qaysilarining egasida amaldagi koordinator guvohnomasi bo‘lishi mumkin: bitta so‘rov bilan saralanadi, qolganini `takrorHolati` aniqlaydi */
 export async function takrorHolatlari(ids: number[]): Promise<Map<number, TakrorHolati | null>> {

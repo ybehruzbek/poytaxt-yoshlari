@@ -57,6 +57,7 @@ export default async function Kiruvchi({ params, searchParams }: P) {
     kut.length > 1 ? { v: 'kut', t: 'Qaror kutmoqda' } : { v: 'kut', t: bir.t },
     ...kind.statuses.filter((s) => (kut.length > 1 || !kut.includes(s.v)) && (s.v === p.holat || list.counts[s.v] > 0)),
     ...(list.counts.yetakchisiz > 0 || p.holat === 'yetakchisiz' ? [{ v: 'yetakchisiz', t: 'Yetakchisi yo‘q' }] : []),
+    ...(list.counts.muddat > 0 || p.holat === 'muddat' ? [{ v: 'muddat', t: 'Muddati tugayapti' }] : []),
     { v: 'all', t: 'Barchasi' },
   ]
   const { faoliyat: turlar } = list

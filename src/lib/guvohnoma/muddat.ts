@@ -4,6 +4,9 @@ const RE = /^(\d{4})-(\d{2})-(\d{2})$/
 /** Toshkent vaqti bo‘yicha bugungi sana */
 export const bugunSana = (now = new Date()) => new Date(now.getTime() + 5 * 3600 * 1000).toISOString().slice(0, 10)
 
+/** Muddati shu kungacha tugaydigan guvohnomani yangi muddatga almashtirish mumkin: 30 kun qolganda ochiladi */
+export const uzaytirishKuni = () => bugunSana(new Date(Date.now() + 30 * 86_400_000))
+
 /** Toshkent vaqti bo‘yicha joriy yil. Har safar hisoblanadi: server qayta ishga tushmasa ham, yil almashganda eskirib qolmaydi */
 export const buYil = () => Number(bugunSana().slice(0, 4))
 

@@ -15,7 +15,7 @@ import { DAVO } from '@/lib/tgchat/faoliyat'
 import { malumotOl, type TahrirMalumot, volMalumoti } from '@/lib/guvohnoma/tahrir-matn'
 import { volRadSabablari } from '@/lib/guvohnoma/volontyor-rad'
 import { JOYI_TOGRI, radSabablari, ROYXATSIZ, TUZATISH } from '@/lib/guvohnoma/takror'
-import { bugunSana, nuqtali, rahbarMuddati } from '@/lib/guvohnoma/muddat'
+import { bugunSana, nuqtali, rahbarMuddati, uzaytirishKuni } from '@/lib/guvohnoma/muddat'
 import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { amaldagi, amaldagiYetakchi, kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { getOtts } from '@/lib/cms/biz'
@@ -46,6 +46,9 @@ export function kutSharti(slug: InboxSlug): Where {
   if (slug !== 'appeals') return { status: { in: kutayotgan(slug) } }
   return { or: [{ status: { equals: 'yangi' } }, { and: [{ status: { equals: 'jarayonda' } }, { or: [{ ijro: { exists: false } }, { ijro: { equals: 'natija' } }, { and: [{ ijro: { equals: 'yetakchida' } }, { ijroMuddat: { less_than: bugunSana() } }] }] }] }] }
 }
+
+/** Amaldagi, lekin 30 kun ichida tugaydigan guvohnomalar */
+const muddatSharti = (): Where => ({ and: [{ status: { equals: 'qabul' } }, { certNo: { exists: true } }, { certRevokedAt: { exists: false } }, { certValidUntil: { greater_than_equal: bugunSana() } }, { certValidUntil: { less_than_equal: uzaytirishKuni() } }] })
 
 /** `kun` — necha kundan beri qaror kutmoqda; `guv` — guvohnoma berilgan (holati birdaniga o‘zgartirilmaydi) */
 export type InboxRow = { id: number; title: string; sub: string; when: string; status: string; tag?: { t: string; tone: Tone }; kun: number; guv: boolean; yetakchi?: boolean; /** OTT yetakchisining javobi */ korik?: 'ha' | 'yoq' | 'kim' }
@@ -110,7 +113,7 @@ export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { n
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
 /** Volontyor guvohnomasi: `kam` — yetishmayotgan ma’lumotlar, `raqam` bo‘lmasa hali berilmagan */
 export type VolGuvohnoma = { /** guvohnomasi bor va bekor qilinmagan: shaxsiy ma’lumoti tuzatiladi */ tahrir: { asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[] } | null; kam: string[]; raqam: string; holat: Holat | null; level: VolDaraja; direction: string; team: string; yonalishlar: string[]; soatlar: Soat[]; berilgan: string; muddat: string; /** shaxsiy havola faqat administratorga beriladi */ sahifa: string | null; tekshiruv: string; bugun: string }
-export type Guvohnoma = { malumot: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string | null; tekshiruv: string; surat: string | null; /** talabga mos bo‘lmagan surat takroran qo‘yilgani uchun yuklash yopilgan */ suratYopiq: boolean }
+export type Guvohnoma = { malumot: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string | null; tekshiruv: string; surat: string | null; suratId: number | null; /** talabga mos bo‘lmagan surat takroran qo‘yilgani uchun yuklash yopilgan */ suratYopiq: boolean }
 
 const SEARCH: Record<InboxSlug, string[]> = {
   appeals: ['name', 'phone', 'email', 'message', 'tgChat.phone', 'tgChat.username'],
@@ -190,10 +193,11 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
   // faqat ro‘yxatni toraytiradi: varaqlar va javoblar soni o‘zgarmaydi
   const korik: Where[] = kind.slug === 'officers' && p.holat === 'kut' && p.korik && Object.hasOwn(KORIK, p.korik) ? [KORIK[p.korik]] : []
   const yetakchisiz = kind.slug === 'officers' && p.holat === 'yetakchisiz'
-  const holat = yetakchisiz || p.holat === 'kut' || kind.statuses.some((s) => s.v === p.holat) ? p.holat! : null
+  const muddatli = (kind.slug === 'officers' || kind.slug === 'volunteers') && p.holat === 'muddat'
+  const holat = yetakchisiz || muddatli || p.holat === 'kut' || kind.statuses.some((s) => s.v === p.holat) ? p.holat! : null
   const page = Math.max(1, Number.parseInt(p.sahifa ?? '1', 10) || 1)
 
-  const holatSharti: Where[] = holat ? [yetakchisiz ? KORIK.kim : holat === 'kut' ? kutSharti(kind.slug) : { status: { equals: holat } }] : []
+  const holatSharti: Where[] = holat ? [yetakchisiz ? KORIK.kim : muddatli ? muddatSharti() : holat === 'kut' ? kutSharti(kind.slug) : { status: { equals: holat } }] : []
   // har bir faoliyat turidan shu holatda nechta borligi: tanlangan turdan qat’i nazar ko‘rinadi
   const turlar = kind.slug === 'officers' ? Promise.all(LAVOZIMLAR.map(async (l) => [l.v, (await payload.count({ collection: 'officers', where: { and: [...qidiruv, ...holatSharti, { post: { equals: l.v } }] }, overrideAccess: true })).totalDocs] as const)) : null
   const javoblar =
@@ -215,6 +219,7 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
     ...kind.statuses.map((s) => payload.count({ collection: kind.slug, where: { and: [...and, { status: { equals: s.v } }] }, overrideAccess: true })),
   ])
   const kim = kind.slug === 'officers' ? (await payload.count({ collection: 'officers', where: { and: [...and, KORIK.kim] }, overrideAccess: true })).totalDocs : 0
+  const muddat = kind.slug === 'officers' || kind.slug === 'volunteers' ? (await payload.count({ collection: kind.slug, where: { and: [...and, muddatSharti()] }, overrideAccess: true })).totalDocs : 0
   const son = Object.fromEntries(kind.statuses.map((s, i) => [s.v, counts[i + 1].totalDocs])) as Record<string, number>
   return {
     faoliyat: turlar ? (Object.fromEntries(await turlar) as Record<Lavozim, number>) : null,
@@ -224,7 +229,7 @@ export async function listInbox(kind: InboxKind, p: { holat?: string; q?: string
     totalPages: res.totalPages,
     totalDocs: res.totalDocs,
     holat: holat ?? 'all',
-    counts: { ...son, yetakchisiz: kim, all: counts[0].totalDocs, kut: (await kutmoqda).totalDocs } as Record<string, number>,
+    counts: { ...son, yetakchisiz: kim, muddat, all: counts[0].totalDocs, kut: (await kutmoqda).totalDocs } as Record<string, number>,
   }
 }
 
@@ -336,6 +341,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
             sahifa: isAdmin ? `/uz/guvohnoma/${m.certToken}` : null,
             tekshiruv: `/uz/tekshiruv/${m.certCode}`,
             surat: m.photo && typeof m.photo === 'object' ? ((m.photo as MembershipPhoto).url ?? null) : null,
+            suratId: m.photo && typeof m.photo === 'object' ? m.photo.id : null,
             suratYopiq: !!m.tgChat && (await suratYopiqmi(typeof m.tgChat === 'object' ? m.tgChat.id : m.tgChat)),
           }
         : undefined,
@@ -346,9 +352,10 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
     const L = lavozim(o.post)
     const ochiq = o.status === 'yangi' || o.status === 'tavsiya'
     const yetakchi = ochiq && o.post !== 'hududiy' ? await amaldagiYetakchi(o.place) : null
+    const ozi = (y: Officer) => !!o.tgChat && y.tgChat === (typeof o.tgChat === 'object' ? o.tgChat.id : o.tgChat) && (y.certValidUntil ?? '9') <= uzaytirishKuni()
     const saytda = ochiq && o.post === 'yetakchi' ? (await getOtts()).find((x) => x.otm === o.place)?.leader?.name : null
     const ogoh = [
-      ...(o.post === 'yetakchi' && yetakchi ? [`Bu OTTda amaldagi guvohnoma bor: ${yetakchi.name}, ${yetakchi.certNo}. Yetakchi almashgan bo‘lsa, avvalgi guvohnomani bekor qiling.`] : []),
+      ...(o.post === 'yetakchi' && yetakchi ? [ozi(yetakchi) ? `Arizachi amaldagi yetakchi, guvohnomasi ${nuqtali(yetakchi.certValidUntil)} sanasigacha: ${yetakchi.certNo}. Yangi saylov sanasini tekshiring. Tasdiqlansa, avvalgisi o‘zi almashtiriladi.` : `Bu OTTda amaldagi guvohnoma bor: ${yetakchi.name}, ${yetakchi.certNo}. Yetakchi almashgan bo‘lsa, avvalgi guvohnomani bekor qiling.`] : []),
       ...(o.post === 'yetakchi' && ochiq && o.note?.includes(DAVO) ? [DAVO] : []),
       ...(o.post === 'yetakchi' && ochiq ? [saytda ? `Saytda ko‘rsatilgan yetakchi: ${saytda}.` : 'Saytda bu OTT uchun yetakchi ko‘rsatilmagan.'] : []),
     ]

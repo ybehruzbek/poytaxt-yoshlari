@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache'
 
 import { fakultetNomi, ottTuri, toliqNom } from '@/lib/guvohnoma/kengash-nomi'
 import { fakultetTogri, type Lavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
-import { bugunSana } from '@/lib/guvohnoma/muddat'
+import { bugunSana, uzaytirishKuni } from '@/lib/guvohnoma/muddat'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db, drizzle, type Tx } from '@/lib/tgchat/yozish'
 import type { Officer } from '@/payload-types'
@@ -46,7 +46,7 @@ export async function arizaTasdiqla(y: Officer, id: number, fon: (f: () => Promi
     await qulf(tx, y.place)
     const o = (await tx.execute(sql`SELECT "post"::text AS post, "phone", "tg_chat_id" AS chat FROM "officers" WHERE "id" = ${id} AND "status" = 'tavsiya' AND "place" = ${y.place} AND "cert_no" IS NULL FOR UPDATE`)).rows[0] as { post: string; phone: string | null; chat: number | null } | undefined
     if (!o || !YETAKCHI_KORADI.includes(o.post as Lavozim)) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
-    const amalda = await koordinatorligi({ chat: o.chat, phone: o.phone, bundan: id }, 'amalda', { tx })
+    const amalda = await koordinatorligi({ chat: o.chat, phone: o.phone, bundan: id }, 'amalda', { tx, kun: uzaytirishKuni() })
     if (amalda) return { ok: false, message: 'Bu odam allaqachon koordinator, bir vaqtda bitta koordinatorlik mumkin. Sahifani yangilang: ariza ma’lumotini guvohnomasiga o‘tkazish yoki arizani yopish mumkin.' }
     // bir odamning shu tashkilotdagi boshqa arizalari yopiladi: Kengashga faqat yetakchi tanlagan bittasi boradi
     if (o.chat) {
