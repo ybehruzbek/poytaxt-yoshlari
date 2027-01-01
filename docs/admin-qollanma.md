@@ -208,6 +208,15 @@ Murojaat yuborganlar va a’zolar bilan yozishma: **Kiruvchi xabarlar → Telegr
 
 Token bo‘lmasa, saytdagi Telegram tugmalari ko‘rinmaydi, arizalar odatdagidek qabul qilinadi.
 
+## Ikki bosqichli kirish
+
+Har bir xodim uni “Hisobim” bo‘limida o‘zi yoqadi: avval Telegram hisobi bog‘lanadi, keyin joriy parol yoziladi. Yoqilgach, parol bilan kirganda Telegramga 6 xonali kod keladi va kirish sahifasida so‘raladi. Bot ichidan kirish o‘zgarmaydi.
+
+- **Zaxira kodlar.** Yoqilganda 8 ta kod bir marta ko‘rsatiladi. Ularni Telegramdan boshqa joyda saqlang. Telegram ochilmasa, har biri bilan bir marta kirish mumkin. “Yangi zaxira kodlar” eskilarini bekor qiladi.
+- **“Shu qurilmada 30 kun kod so‘ralmasin”** faqat shaxsiy qurilmada belgilanadi. Parol yoki Telegram almashsa, hamma qurilmada kod yana so‘raladi.
+- **Bitta hisobdan bir necha kishi foydalansa, yoqilmaydi:** kod faqat bitta Telegramga boradi. Avval har bir xodimga alohida hisob ochiladi.
+- **Telefon ham, zaxira kodlar ham yo‘qolsa,** boshqa administrator “Foydalanuvchilar” bo‘limida yangi parol beradi: Telegram uziladi va ikki bosqichli kirish o‘chadi. Boshqa administrator bo‘lmasa, dasturchi uni serverda o‘chiradi: `UPDATE users SET tg_ikki = NULL WHERE email = '…';`
+
 ## Xodimlarning Telegram guruhi
 
 - **Tizim → Telegram guruhi** sahifasida administrator yopiq guruhni ulaydi: guruhda “Mavzular” yoqiladi, “Botni guruhga qo‘shish” bosiladi va bot administrator qilinadi. Bo‘limlarni bot o‘zi ochadi.
