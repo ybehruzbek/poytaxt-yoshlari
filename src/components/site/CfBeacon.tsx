@@ -5,7 +5,8 @@ import Script from 'next/script'
 
 import { CF_BEACON_TOKEN } from '@/config/statistika'
 
-const GUVOHNOMA = /^\/[a-z]{2}\/(guvohnoma\/|yetakchi(\/|$))/
+/** Manzilida shaxsiy kalit yoki guvohnoma kodi bor sahifalar */
+const SHAXSIY = /^\/[a-z]{2}\/((guvohnoma|portfolio|tekshiruv)\/|(yetakchi|kabinet|ilova)(\/|$))/
 
 const BELGI = 'gv-shaxsiy'
 
@@ -24,12 +25,12 @@ const shaxsiyVaraq = (hozir: boolean) => {
  * Cloudflare Web Analytics hisoblagiçi: cookie va brauzer xotirasini işlatmaydi, IP saqlanmaydi.
  * Faqat production'da va token berilganda qöşiladi (lokal sinovlar statistikaga tuşmasin).
  * Sahifadan sahifaga ötiş (Next.js navigatsiyasi) ham alohida köriş sifatida sanaladi.
- * A’zoning guvohnoma sahifasi ochilgan varaqda umuman yuklanmaydi: aks holda “Orqaga” bosilganda hisoblagich manzildagi
+ * A’zoning guvohnoma, portfolio yoki tekshiruv sahifasi ochilgan varaqda umuman yuklanmaydi: aks holda “Orqaga” bosilganda hisoblagich manzildagi
  * shaxsiy kalitni tashqi xizmatga yuborar edi. Bu sahifaga faqat to‘liq yuklash bilan kiriladi.
  */
 export function CfBeacon() {
   const yol = usePathname()
-  if (shaxsiyVaraq(GUVOHNOMA.test(yol))) return null
+  if (shaxsiyVaraq(SHAXSIY.test(yol))) return null
   if (!CF_BEACON_TOKEN || process.env.NODE_ENV !== 'production') return null
   return (
     <Script

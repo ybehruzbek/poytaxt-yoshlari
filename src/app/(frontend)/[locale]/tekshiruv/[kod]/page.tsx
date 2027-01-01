@@ -17,6 +17,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: { absolute: 'Guvohnomani tekshirish' },
   robots: { index: false, follow: false },
+  referrer: 'no-referrer',
 }
 
 /**
