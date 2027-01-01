@@ -82,7 +82,7 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
     const prev = status
     setStatus(v) // darhol körinadi, xato bölsa qaytariladi
     start(async () => {
-      const r = await setInboxStatus(item.slug, item.id, v, sabab).catch(xato)
+      const r = await setInboxStatus(item.slug, item.id, v, sabab, prev).catch(xato)
       if (r.ok) return yakun(v, r.message)
       setStatus(prev)
       say(r.message, true)

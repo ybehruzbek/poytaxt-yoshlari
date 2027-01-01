@@ -8,7 +8,7 @@ import { birOdam } from '@/lib/guvohnoma/shaxs-kaliti'
 import { tahrirTekshir } from '@/lib/guvohnoma/tahrir'
 import { ozgarishlar, type TahrirMalumot, tahrirMatni, volMalumoti } from '@/lib/guvohnoma/tahrir-matn'
 import { birmaBir } from '@/lib/guvohnoma/takror'
-import { darajaXabari, volBekorXabari, volBer, VOL_TABRIK, volSora, volYubor, YOSH_XATOSI, yoshCheklovi } from '@/lib/guvohnoma/volontyor'
+import { darajaXabari, volBekorXabari, volBer, volBorMatni, volBoshqasi, VOL_TABRIK, volSora, volYubor, YOSH_XATOSI, yoshCheklovi } from '@/lib/guvohnoma/volontyor'
 import { isVolDaraja, jamiSoat, SOAT_MAX, volMuddat, yetishmaydi } from '@/lib/guvohnoma/volontyor-daraja'
 import { SITE } from '@/lib/seo'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -76,6 +76,8 @@ export async function volGuvohnoma(id: number, x: { level: string; direction: st
       if (v.certNo && guvohnomaHolati(v, bugunSana()) === 'bekor') return { ok: false, message: 'Guvohnoma bekor qilingan, avval uni tiklang.' }
       if ((await yoshCheklovi(v.birthDate)).has(direction)) return { ok: false, message: YOSH_XATOSI }
       const bor = !!v.certNo
+      const boshqa = bor ? null : await volBoshqasi(payload, v)
+      if (boshqa) return { ok: false, message: volBorMatni(boshqa) }
       if (bor && v.level === level && v.direction === direction && (v.team ?? '') === team) return { ok: false, message: 'Hech narsa o‘zgarmadi.' }
       await payload.update({ collection: 'volunteers', id, data: { level, direction, team: team || null }, overrideAccess: true })
       const z = await volBer(payload, id)
@@ -226,6 +228,8 @@ export async function volBekor(id: number, bekor: boolean): Promise<R> {
       const v = await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true, disableErrors: true })
       if (!v?.certNo) return { ok: false, message: 'Guvohnoma berilmagan.' }
       if (!bekor && v.status !== 'qabul') return { ok: false, message: 'Avval volontyorni ro‘yxatga qayta kiriting.' }
+      const boshqa = bekor ? null : await volBoshqasi(payload, v)
+      if (boshqa) return { ok: false, message: volBorMatni(boshqa) }
       const y = await payload.update({ collection: 'volunteers', id, data: { certRevokedAt: bekor ? new Date().toISOString() : null }, depth: 0, overrideAccess: true })
       after(() => (bekor ? volBekorXabari(y) : volYubor(y, 'Volontyor guvohnomangiz qayta tiklandi.')))
       await qayd('volunteers', id, bekor ? 'Guvohnoma bekor qilindi' : 'Guvohnoma tiklandi')

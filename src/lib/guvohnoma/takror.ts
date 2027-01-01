@@ -9,7 +9,7 @@ import { drizzle } from '@/lib/tgchat/yozish'
 import config from '@/payload.config'
 import type { Membership } from '@/payload-types'
 
-import { guvohnomaHolati } from './daraja'
+import { type Daraja, guvohnomaHolati, isDaraja } from './daraja'
 import { amalQilishMuddati, bugunSana } from './muddat'
 import { saylanganMuddati } from './saylangan'
 import { yangiKod, yangiRaqam, yangiToken } from './raqam'
@@ -104,10 +104,11 @@ export async function boshqaAmaldagi(payload: Payload, a: Pick<Membership, 'id' 
 const MALUMOT = ['name', 'lastName', 'firstName', 'patronymic', 'birthDate', 'birthYear', 'gender', 'citizenship', 'phone', 'email', 'place', 'band', 'region', 'photo', 'tgChat'] as const
 export type Malumot = Partial<Pick<Membership, (typeof MALUMOT)[number]>>
 
-/** Tadbirlari, ballari va kirish kodi yangi Telegram hisobiga o‘tadi. Yangi hisob shu tadbirga o‘zi yozilgan bo‘lsa, kelgani ustun turadi, ikkinchisi olib tashlanadi */
+/** Yutuqlari, tadbirlari, ballari va kirish kodi yangi Telegram hisobiga o‘tadi. Yangi hisob shu tadbirga o‘zi yozilgan bo‘lsa, kelgani ustun turadi, ikkinchisi olib tashlanadi */
 export async function tadbirlariniKochir(eski: number, yangi: number): Promise<void> {
   if (eski === yangi) return
   await (await drizzle()).transaction(async (tx) => {
+    await tx.execute(sql`UPDATE "achievements" SET "chat_id" = ${yangi}, "updated_at" = now() WHERE "chat_id" = ${eski}`)
     await tx.execute(sql`DELETE FROM "meet_people" p USING "meet_people" q WHERE p."meet_id" = q."meet_id" AND ((p."chat_id" = ${yangi} AND q."chat_id" = ${eski} AND p."came_at" IS NULL AND (q."came_at" IS NOT NULL OR p."status" = 'taklif'))
       OR (p."chat_id" = ${eski} AND q."chat_id" = ${yangi} AND NOT (q."came_at" IS NULL AND (p."came_at" IS NOT NULL OR q."status" = 'taklif'))))`)
     await tx.execute(sql`UPDATE "meet_people" SET "chat_id" = ${yangi}, "key" = "meet_id" || ':' || ${String(yangi)}, "inviter_id" = NULLIF("inviter_id", ${yangi}), "updated_at" = now() WHERE "chat_id" = ${eski}`)
@@ -127,9 +128,22 @@ export async function yangila(payload: Payload, eski: Membership, y: Malumot): P
   if (surat && surat !== yangi) await payload.delete({ collection: 'membership-photos', id: surat, overrideAccess: true }).catch((e) => logError('surat', e))
 }
 
+/**
+ * Ma’lumoti xato bo‘lgani yoki bot bloklangani uchun “qayta olsin” deb bekor qilingan guvohnomaning bosqichi yangisiga o‘tadi:
+ * a’zo qilgan ishlarini yo‘qotmaydi. Butunlay bekor qilingan guvohnomaniki o‘tmaydi.
+ */
+async function avvalgiBosqich(payload: Payload, birthDate: string, a: Pick<Malumot, 'lastName' | 'firstName' | 'tgChat'>): Promise<Daraja> {
+  const chat = (typeof a.tgChat === 'object' ? a.tgChat?.id : a.tgChat) ?? null
+  if (!chat) return 'azo'
+  const r = await payload.find({ collection: 'memberships', where: { and: [{ tgChat: { equals: chat } }, { certNo: { exists: true } }, { certRevokedAt: { exists: true } }, { certReissue: { equals: true } }, { status: { not_equals: 'rad' } }] }, sort: '-certRevokedAt', limit: 20, depth: 0, pagination: false, overrideAccess: true })
+  // xato ma’lumot tuzatilgan bo‘lishi mumkin: sanasi, familiyasi yoki ismidan kamida bittasi o‘sha
+  const m = r.docs.find((x) => x.birthDate === birthDate || (!!a.lastName && tekis(x.lastName ?? '') === tekis(a.lastName)) || (!!a.firstName && tekis(x.firstName ?? '') === tekis(a.firstName)))
+  return isDaraja(m?.level) ? m.level : 'azo'
+}
+
 export const yangiGuvohnoma = async (payload: Payload, birthDate: string, a: Pick<Malumot, 'lastName' | 'firstName' | 'tgChat'>) => {
   const bugun = bugunSana()
-  return { level: 'azo' as const, certNo: await yangiRaqam(payload, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: amalQilishMuddati(birthDate, await saylanganMuddati(a.tgChat, a)), certToken: yangiToken(), certCode: yangiKod() }
+  return { level: await avvalgiBosqich(payload, birthDate, a), certNo: await yangiRaqam(payload, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: amalQilishMuddati(birthDate, await saylanganMuddati(a.tgChat, a)), certToken: yangiToken(), certCode: yangiKod() }
 }
 
 /** Tekshirilayotgan arizani bitta xodim band qiladi: tugma ikki marta bosilsa, ikkinchisi hech narsa qilmaydi */

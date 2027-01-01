@@ -34,7 +34,7 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
     })
   const suratRad = () =>
     start(async () => {
-      const r = await suratniRadEt(id).catch(xato)
+      const r = await suratniRadEt(id, g.suratId ?? 0).catch(xato)
       say(r.message, !r.ok)
       setSuratSora(false)
       router.refresh()

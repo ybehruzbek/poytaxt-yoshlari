@@ -22,6 +22,16 @@ export async function bosqichYoz(id: number): Promise<{ azo: number; daraja: Dar
   const x = r.rows[0] as { id: number; l: string } | undefined
   return x && isDaraja(x.l) ? { azo: Number(x.id), daraja: x.l } : null
 }
+/** Administrator bosqichni guvohnomaning o‘zidan beradi. Shu yoki undan past bosqichga ochiq turgan arizalar ham yopiladi: aks holda ularni faqat rad etish mumkin bo‘lib qolardi */
+export async function bosqichQoy(azo: number, daraja: Daraja): Promise<{ arizalar: number[] } | null> {
+  return (await drizzle()).transaction(async (tx) => {
+    const m = await tx.execute(sql`UPDATE "memberships" SET "level" = ${daraja}::"enum_memberships_level", "updated_at" = now() WHERE "id" = ${azo} AND "cert_no" IS NOT NULL AND "level"::text IS DISTINCT FROM ${daraja} RETURNING "id"`)
+    if (!m.rows.length) return null
+    const q = await tx.execute(sql`UPDATE "level_requests" SET "status" = 'qabul', "open_key" = NULL, "updated_at" = now() WHERE "member_id" = ${azo} AND "status"::text IN ('yangi', 'tavsiya', 'anketa')
+      AND array_position(${TARTIB()}, "level"::text) <= array_position(${TARTIB()}, ${daraja}::text) RETURNING "id"`)
+    return { arizalar: q.rows.map((x) => Number(x.id)) }
+  })
+}
 export const bosqichTabrigi = (x: { azo: number; daraja: Daraja }) => guvohnomaYubor(x.azo, `Tabriklaymiz! Kengash qarori bilan Sizga “${darajaNomi(x.daraja)}” a’zolik bosqichi berildi.`)
 
 /**

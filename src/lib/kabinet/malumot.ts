@@ -70,7 +70,9 @@ export async function kabinetMalumot(chat: TgChat) {
     ...murojaatlar.map((m) => q(`m${m.id}`, `Murojaat: ${(APPEAL_TYPES.find((t) => t.value === m.type)?.label ?? '').toLocaleLowerCase('uz')}`, m.message.slice(0, 90), m.createdAt, m.status === 'yopildi' ? ['Yopildi', 'yashil'] : H.kut)),
   ].sort((a, b) => b.sana.localeCompare(a.sana))
 
-  const boshi = [yil, amal.azo?.certIssuedAt ?? ''].sort().at(-1)!
+  // guvohnomasi “qayta olsin” deb almashtirilgan a’zoning avvalgi tadbirlari ham sanaladi: a’zoligi birinchi guvohnomadan boshlanadi
+  const azoBoshi = amal.azo ? [amal.azo.certIssuedAt, ...azolar.filter((m) => m.certNo && m.certReissue && m.certRevokedAt && m.status !== 'rad').map((m) => m.certIssuedAt)].filter((x): x is string => !!x).sort()[0] : ''
+  const boshi = [yil, azoBoshi ?? ''].sort().at(-1)!
   const egasi = amal.azo ?? amal.vol ?? amal.rahbar ?? azo ?? vol ?? rahbar ?? azolar[0] ?? volontyorlar[0] ?? rahbarlar[0]
   return {
     chat,

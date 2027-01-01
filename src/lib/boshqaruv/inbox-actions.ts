@@ -14,12 +14,13 @@ import { qulfdaYangila } from '@/lib/qulf'
 import { drizzle } from '@/lib/tgchat/yozish'
 import { birmaBir, boshqaAmaldagi } from '@/lib/guvohnoma/takror'
 import { volRadXabari } from '@/lib/guvohnoma/volontyor-rad'
-import { volBekorXabari, volBer, VOL_TABRIK, volSora, volYubor } from '@/lib/guvohnoma/volontyor'
+import { volBekorXabari, volBer, volBorMatni, volBoshqasi, VOL_TABRIK, volSora, volYubor } from '@/lib/guvohnoma/volontyor'
 import { volontyorgaXabar } from '@/lib/tgchat/volontyor'
-import type { Achievement, Membership, Volunteer } from '@/payload-types'
+import type { Achievement, Membership } from '@/payload-types'
 
 import { after, revalidatePath } from './keyin'
 import { yuqoriBosqichlar } from '@/lib/guvohnoma/bosqich'
+import { bosqichQoy } from '@/lib/guvohnoma/bosqich-ber'
 import { anketaOl, anketaYetarli, anketaYoqilgan } from '@/lib/anketa/baza'
 
 import { getPayloadClient, getUser } from './auth'
@@ -43,7 +44,55 @@ const refresh = () => {
   revalidatePath('/boshqaruv')
 }
 
-export async function setInboxStatus(slug: string, id: number, status: string, /** volontyorlik arizasi rad etilganda arizachiga yuboriladi */ sababIn = ''): Promise<R> {
+const OZGARGAN = 'Bu yozuvni shu orada boshqa xodim ko‘rib chiqqan. Yangi holatini ko‘rib, qaytadan qaror qiling.'
+
+/** Volontyor holati. Tekshiruv, holat va guvohnoma bitta qulf ostida o‘zgaradi: ikki xodim bir vaqtda qabul va rad qila olmaydi */
+async function volontyorHolati(payload: Payload, id: number, status: string, nomi: string, sabab: string, korilgan?: string): Promise<R> {
+  const r = await birmaBir(async () => {
+    const v = await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true })
+    if (v.status === status) return null
+    if (korilgan && v.status !== korilgan) return OZGARGAN
+    const boshqa = status === 'qabul' ? await volBoshqasi(payload, v) : null
+    if (boshqa) return volBorMatni(boshqa)
+    if (!(await ustunYoz('volunteers', id, 'status', status, v.status))) return OZGARGAN
+    // ma’lumoti to‘liq bo‘lsa, guvohnoma darhol beriladi; berilmay qolsa, qabul bekor bo‘lmaydi: xodim buni biladi va uni alohida tugma bilan beradi
+    let berilmadi = false
+    const g = status === 'qabul' ? await volBer(payload, id).catch((err) => (logError('volontyor-guvohnoma', err), (berilmadi = true), null)) : null
+    // ro‘yxatdan chiqarilgan volontyorning guvohnomasi ham kuchini yo‘qotadi
+    const bekor = v.status === 'qabul' && !!v.certNo && !v.certRevokedAt
+    if (bekor) await (await drizzle()).execute(sql`UPDATE "volunteers" SET "cert_revoked_at" = now(), "updated_at" = now() WHERE "id" = ${id}`)
+    return { v, g, berilmadi, bekor }
+  })
+  if (!r) return { ok: true, message: `Holat: ${nomi}` }
+  if (typeof r === 'string') return { ok: false, message: r }
+  const { v, g, berilmadi, bekor } = r
+  const chat = typeof v.tgChat === 'number' ? v.tgChat : null
+  let xabar = ''
+  /** Natija odamga ham aytiladi; Telegrami bo‘lmasa, xodim buni biladi */
+  const ayt = (matn: string) => {
+    if (chat) after(() => xabarBer(chat, matn))
+    xabar = chat ? '. Volontyorga xabar yuborildi' : '. Volontyorga xabar bormadi: Telegrami yo‘q'
+  }
+  if (status === 'qabul') {
+    // qabul qilingan volontyorga xabar va yopiq guruh havolasi bir marta boradi. Guvohnoma avval beriladi: bekor qilingani tiklangan bo‘lsa, taklif ham ketadi
+    const x = await volontyorgaXabar(id).catch(() => null)
+    if (g) after(() => volYubor(g, VOL_TABRIK))
+    // eski shakldagi arizada yetishmayotgani so‘raladi
+    else if (chat && !berilmadi) after(async () => void (await volSora(payload, await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true }))))
+    xabar = `${x ? `. ${x.message}` : ''}${g ? `. Guvohnoma berildi: ${g.certNo}` : berilmadi ? '. Guvohnoma berilmadi: “Guvohnoma berish” tugmasini bosing' : chat ? '. Yetishmayotgan ma’lumot so‘raldi' : ''}`
+  }
+  if (status === 'suhbat') ayt('Volontyorlik arizangiz bo‘yicha suhbatga taklif qilindingiz. Suhbat vaqti va joyini Kengash mutaxassisi Sizga xabar qiladi.')
+  if (bekor) after(() => volBekorXabari(v, sabab))
+  else if (status === 'rad') ayt(volRadXabari(sabab))
+  // guruhga kirib ulgurgan bo‘lishi mumkin: bot odamni o‘zi chiqarmaydi, xodim ogohlantiriladi
+  if (v.status === 'qabul' && v.invitedAt) xabar += '. Guruh havolasi avval yuborilgan: zarur bo‘lsa, uni Telegram guruhidan o‘zingiz chiqaring'
+  await qayd('volunteers', id, `Holat: ${nomi}`, status === 'rad' ? sabab : undefined)
+  after(() => guruhdaBelgila([`volontyor:${id}`], nomi))
+  refresh()
+  return { ok: true, message: `Holat: ${nomi}${xabar}` }
+}
+
+export async function setInboxStatus(slug: string, id: number, status: string, /** volontyorlik arizasi rad etilganda arizachiga yuboriladi */ sababIn = '', /** xodim ko‘rib turgan holat: shu orada boshqasi qaror qilgan bo‘lsa, qaror ustiga yozilmaydi */ korilgan?: string): Promise<R> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await staff()
   const kind = kindBySlug(slug)
@@ -55,18 +104,14 @@ export async function setInboxStatus(slug: string, id: number, status: string, /
   if (kind.slug === 'volunteers' && status === 'rad' && sabab.length < 5) return { ok: false, message: 'Rad etish sababini tanlang yoki yozing, u arizachiga yuboriladi.' }
   const payload = await getPayloadClient()
   try {
-    const e = (await payload.findByID({ collection: kind.slug, id, depth: 0, overrideAccess: true })) as { status?: string | null; tgChat?: number | null }
+    if (kind.slug === 'volunteers') return await volontyorHolati(payload, id, status, st.t, sabab, korilgan)
+    const e = (await payload.findByID({ collection: kind.slug, id, depth: 0, overrideAccess: true })) as { status?: string | null }
     if (e.status === status) return { ok: true, message: `Holat: ${st.t}` }
+    if (korilgan && e.status !== korilgan) return { ok: false, message: OZGARGAN }
     const ijro = kind.slug === 'appeals' ? (e as { ijro?: string | null }).ijro : null
     if (ijro === 'yetakchida' || ijro === 'natija') return { ok: false, message: 'Murojaat yetakchi ijrosida. Natijasini qabul qiling yoki uni Kengashga qaytarib oling.' }
     if (kind.slug === 'appeals' && status === 'yopildi') return { ok: false, message: 'Murojaat javob bilan yopiladi: “Javob berish” tugmasini bosing.' }
-    const chat = typeof e.tgChat === 'number' ? e.tgChat : null
     let xabar = ''
-    /** Natija odamga ham aytiladi; Telegrami bo‘lmasa, xodim buni biladi */
-    const ayt = (kim: string, matn: string) => {
-      if (chat) after(() => xabarBer(chat, matn))
-      xabar = chat ? `. ${kim} xabar yuborildi` : `. ${kim} xabar bormadi: Telegrami yo‘q`
-    }
 
     if (kind.slug === 'memberships') {
       const m = e as unknown as Membership
@@ -83,40 +128,16 @@ export async function setInboxStatus(slug: string, id: number, status: string, /
       // rad etish sababsiz bo‘lmaydi: u alohida amal bilan yuboriladi (yutuq-actions.ts)
       if (status === 'rad') return { ok: false, message: 'Rad etish uchun pastdagi ro‘yxatdan sababini tanlang.' }
       if (status === 'qabul' && !y.file && !y.link) return { ok: false, message: 'Hujjat yoki havola biriktirilmagan. Dalilsiz ma’lumot tasdiqlanmaydi.' }
-      await payload.update({ collection: 'achievements', id, data: { status: status as 'yangi', reason: null, decidedAt: status === 'qabul' ? new Date().toISOString() : null }, overrideAccess: true })
+      const u = await (await drizzle()).execute(sql`UPDATE "achievements" SET "status" = ${status}::"enum_achievements_status", "reason" = NULL, "decided_at" = ${status === 'qabul' ? new Date().toISOString() : null}::timestamptz, "updated_at" = now() WHERE "id" = ${id} AND "status"::text = ${y.status} RETURNING "id"`)
+      if (!u.rows.length) return { ok: false, message: OZGARGAN }
       if (status === 'qabul') after(() => xabarBer(y.chat as number, `Kengash tasdiqladi: ${y.title}.\n\nEndi u kabinetingizda va portfolioda “Tasdiqlangan” belgisi bilan ko‘rinadi.`, [{ text: 'Kabinet', url: `${SITE}/uz/kabinet/yutuqlarim` }]))
       await qayd('achievements', id, `Holat: ${st.t}`)
       refresh()
       return { ok: true, message: `Holat: ${st.t}` }
     }
 
-    await ustunYoz(kind.slug, id, 'status', status)
-    if (kind.slug === 'volunteers') {
-      const v = e as unknown as Volunteer
-      if (status === 'qabul') {
-        // qabul qilingan volontyorga xabar va yopiq guruh havolasi bir marta boradi
-        const x = await volontyorgaXabar(id).catch(() => null)
-        // ma’lumoti to‘liq bo‘lsa, guvohnoma darhol beriladi; eski shakldagi arizada yetishmayotgani so‘raladi
-        // guvohnoma berilmay qolsa, qabul bekor bo‘lmaydi: xodim buni biladi va guvohnomani alohida tugma bilan beradi
-        let berilmadi = false
-        const g = await birmaBir(() => volBer(payload, id)).catch((err) => (logError('volontyor-guvohnoma', err), (berilmadi = true), null))
-        if (g) after(() => volYubor(g, VOL_TABRIK))
-        else if (chat && !berilmadi) after(async () => void (await volSora(payload, await payload.findByID({ collection: 'volunteers', id, depth: 0, overrideAccess: true }))))
-        xabar = `${x ? `. ${x.message}` : ''}${g ? `. Guvohnoma berildi: ${g.certNo}` : berilmadi ? '. Guvohnoma berilmadi: “Guvohnoma berish” tugmasini bosing' : chat ? '. Yetishmayotgan ma’lumot so‘raldi' : ''}`
-      }
-      if (status === 'suhbat') ayt('Volontyorga', 'Volontyorlik arizangiz bo‘yicha suhbatga taklif qilindingiz. Suhbat vaqti va joyini Kengash mutaxassisi Sizga xabar qiladi.')
-      // ro‘yxatdan chiqarilgan volontyorning guvohnomasi ham kuchini yo‘qotadi
-      const guvohnomali = v.status === 'qabul' && !!v.certNo && !v.certRevokedAt
-      if (guvohnomali) {
-        await payload.update({ collection: 'volunteers', id, data: { certRevokedAt: new Date().toISOString() }, overrideAccess: true })
-        after(() => volBekorXabari(v, sabab))
-      }
-      if (status === 'rad' && !guvohnomali) ayt('Volontyorga', volRadXabari(sabab))
-      // guruhga kirib ulgurgan bo‘lishi mumkin: bot odamni o‘zi chiqarmaydi, xodim ogohlantiriladi
-      if (v.status === 'qabul' && v.invitedAt) xabar += '. Guruh havolasi avval yuborilgan: zarur bo‘lsa, uni Telegram guruhidan o‘zingiz chiqaring'
-    }
-    await qayd(kind.slug, id, `Holat: ${st.t}`, kind.slug === 'volunteers' && status === 'rad' ? sabab : undefined)
-    if (kind.slug === 'volunteers') after(() => guruhdaBelgila([`volontyor:${id}`], st.t))
+    if (!(await ustunYoz(kind.slug, id, 'status', status, e.status ?? undefined))) return { ok: false, message: OZGARGAN }
+    await qayd(kind.slug, id, `Holat: ${st.t}`)
     if (kind.slug === 'appeals') after(() => guruhdaBelgila([`murojaat:${id}`], st.t))
     refresh()
     return { ok: true, message: `Holat: ${st.t}${xabar}` }
@@ -206,12 +227,16 @@ export async function setMemberLevel(id: number, level: string): Promise<R> {
     const hozir = (await (await getPayloadClient()).findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true, disableErrors: true }))?.level
     if (yuqoriBosqichlar(hozir).some((d) => d.v === level) && (await anketaYoqilgan()) && !anketaYetarli(await anketaOl(id), level)) return { ok: false, message: `A’zo “${darajaNomi(level)}” bosqichi uchun anketani hali to‘ldirmagan. Bosqich arizasi ma’qullansa, anketa unga o‘zi yuboriladi.` }
     // shu bosqich allaqachon berilgan bo‘lsa, guvohnoma qayta yuborilmaydi (tugma ikki marta bosilganda ham)
-    const r = await birmaBir(async () => (await drizzle()).execute(sql`UPDATE "memberships" SET "level" = ${level}::"enum_memberships_level", "updated_at" = now() WHERE "id" = ${id} AND "cert_no" IS NOT NULL AND "level"::text IS DISTINCT FROM ${level} RETURNING "id"`))
-    if (!r.rows.length) return { ok: false, message: `A’zo allaqachon shu bosqichda: ${darajaNomi(level)}` }
+    const r = await birmaBir(() => bosqichQoy(id, level))
+    if (!r) return { ok: false, message: `A’zo allaqachon shu bosqichda: ${darajaNomi(level)}` }
     await qayd('memberships', id, `Bosqich berildi: ${darajaNomi(level)}`)
+    for (const q of r.arizalar) {
+      await qayd('level-requests', q, `Bosqich berildi: ${darajaNomi(level)}`, 'Ariza o‘zi yopildi')
+      after(() => guruhdaBelgila([`bosqich:${q}`, `bosqich:${q}:javob`], `Bosqich berildi: ${darajaNomi(level)}`))
+    }
     after(() => guvohnomaYubor(id, `A’zolik bosqichingiz: ${darajaNomi(level)}. Yangilangan guvohnomangizni yuboramiz.`))
     refresh()
-    return { ok: true, message: `Bosqich berildi: ${darajaNomi(level)}. Guvohnoma a’zoga yuborilmoqda` }
+    return { ok: true, message: `Bosqich berildi: ${darajaNomi(level)}. Guvohnoma a’zoga yuborilmoqda${r.arizalar.length ? ', ochiq arizasi yopildi' : ''}` }
   } catch {
     return { ok: false, message: 'Bosqichni o‘zgartirib bo‘lmadi.' }
   }
@@ -230,8 +255,8 @@ export async function suratRuxsat(id: number): Promise<R> {
 }
 
 /** Talabga mos bo‘lmagan surat olib tashlanadi: guvohnoma suratsiz qoladi, a’zoga yangi surat yuklash havolasi boradi */
-export async function suratniRadEt(id: number): Promise<R> {
-  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+export async function suratniRadEt(id: number, /** xodim ko‘rib turgan surat: a’zo shu orada yangisini qo‘ygan bo‘lsa, unga tegilmaydi */ korilgan: number): Promise<R> {
+  if (!isId(id) || !isId(korilgan)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const user = await staff()
   if (!user) return { ok: false, message: await ruxsatYoq() }
   const payload = await getPayloadClient()
@@ -239,9 +264,9 @@ export async function suratniRadEt(id: number): Promise<R> {
     const eski = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true })
     if (typeof eski.photo !== 'number') return { ok: false, message: 'Bu guvohnomada surat yo‘q.' }
     // qator qulflab yangilanadi: shu paytda guvohnoma bekor qilinsa yoki bosqich berilsa, eskisiga qaytib qolmaydi
-    await qulfdaYangila('memberships', id, { photo: null })
+    if (!(await qulfdaYangila('memberships', id, { photo: null }, sql`"photo_id" = ${korilgan}`))) return { ok: false, message: 'A’zo shu orada suratini almashtirgan yoki u allaqachon olib tashlangan. Yangi holatini ko‘ring.' }
     // fayl saqlanadi: shu surat qayta yuklansa, tanib olinadi (surat-cheklov.ts)
-    await qayd('memberships', id, OLIB_TASHLANDI, `Talabga mos emas. ${avvalgiSurat(eski.photo)}`)
+    await qayd('memberships', id, OLIB_TASHLANDI, `Talabga mos emas. ${avvalgiSurat(korilgan)}`)
     const suhbat = eski.tgChat
     const chek = typeof suhbat === 'number' ? await radQayd(suhbat) : null
     if (typeof suhbat === 'number')

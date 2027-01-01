@@ -10,9 +10,9 @@ type Ustun = 'status' | 'note' | 'gender' | 'band' | 'type' | 'level'
 
 /**
  * Bitta ustunni yozadi. Payload `update` hujjatni o‘qib, hamma maydonini qayta yozadi: ikki xodim bir vaqtda ishlasa,
- * keyingisi oldingisining o‘zgarishini (masalan, guvohnoma bekor qilinganini) o‘chirib yuborardi.
+ * keyingisi oldingisining o‘zgarishini (masalan, guvohnoma bekor qilinganini) o‘chirib yuborardi. `eski` berilsa, qiymat shu orada o‘zgarmagan bo‘lsagina yoziladi.
  */
-export async function ustunYoz(slug: UstunJadvali, id: number, ustun: Ustun, qiymat: string | null): Promise<boolean> {
-  const r = await (await drizzle()).execute(sql`UPDATE ${sql.identifier(JADVAL[slug])} SET ${sql.identifier(ustun)} = ${qiymat}, "updated_at" = now() WHERE "id" = ${id} RETURNING "id"`)
+export async function ustunYoz(slug: UstunJadvali, id: number, ustun: Ustun, qiymat: string | null, eski?: string): Promise<boolean> {
+  const r = await (await drizzle()).execute(sql`UPDATE ${sql.identifier(JADVAL[slug])} SET ${sql.identifier(ustun)} = ${qiymat}, "updated_at" = now() WHERE "id" = ${id} ${eski === undefined ? sql`` : sql`AND ${sql.identifier(ustun)}::text = ${eski}`} RETURNING "id"`)
   return r.rows.length > 0
 }
