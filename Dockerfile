@@ -55,9 +55,10 @@ FROM node:24-alpine AS runner
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-# Node xotirasi çeklanadi: çeklovsiz Node RAM'ni keç tozalaydi va 800 MB gaça ösadi. Sinovda 512 MB konteyner
-# çeklovi bilan barça sahifalar va 400 ta parallel sörov 170–280 MB da işladi. Dokploy'da xotira limiti: 512 MB.
-ENV NODE_OPTIONS=--max-old-space-size=320
+# Node xotirasi cheklanadi: cheklovsiz u RAM’ni kech tozalaydi. 320 MB yetmay qoldi: 2027-01-01 da sayt shu sabab ikki marta to‘xtadi.
+# O‘lchangan: hamma bo‘limi ochilgan va sahifa keshi to‘lgan sayt bo‘sh turganda ham ~290 MB, bot va sahifalar yuklamasida 300–330 MB oladi.
+# Dokploy’da konteyner chegarasi 768 MB: qolgani rasm chizish va fayllar uchun (ular bu chegaraga kirmaydi).
+ENV NODE_OPTIONS=--max-old-space-size=448
 
 RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
 
