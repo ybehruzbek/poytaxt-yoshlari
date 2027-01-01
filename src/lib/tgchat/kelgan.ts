@@ -15,6 +15,7 @@ import { orinTugma } from './orin'
 import { PANEL_BUYRUQ, panelXabari } from './panel'
 import { ozJavob } from './oz-javob'
 import { arizaTugmasi, azomi, kodJonat, kodYubor, kutayotgan, raqamSora, tasdiqlanganmi } from './tasdiq'
+import { raqamsiz } from '@/lib/yetakchi/suhbat'
 import { elonmi } from '@/lib/yetakchi/elon-belgisi'
 import { oziningRaqami, raqamYozilgan } from './telefon'
 import { tg } from './api'
@@ -110,14 +111,16 @@ const TAHRIR = '\n\nTahrirlangan matni: '
 /** Odam yuborgan xabarini tahrirladi: avvalgi matni ham, yangisi ham ko‘rinib turadi. Navbatdagi o‘rni o‘zgarmaydi */
 async function tahrirlandi(m: Msg): Promise<void> {
   const matn = kalitYop(m.text ?? m.caption ?? '').slice(0, 5000)
-  if (!matn || m.chat.type !== 'private') return
+  if (!matn || m.chat.type !== 'private' || kop(m.chat.id)) return
   const [d, key] = [await drizzle(), `${m.chat.id}:${m.message_id}`]
-  const shart = (kim: ReturnType<typeof sql>) => sql`WHERE "key" = ${key} AND ${kim} AND split_part(COALESCE("text", ''), ${TAHRIR}, 2) <> ${matn} AND COALESCE("text", '') <> ${matn}`
-  const yangi = sql`split_part(COALESCE("text", ''), ${TAHRIR}, 1) || ${TAHRIR} || ${matn}`
-  const r = await d.execute(sql`UPDATE "tg_messages" SET "text" = ${yangi}, "updated_at" = now() ${shart(sql`"dir" = 'in'`)} RETURNING "chat_id"`)
+  const shart = (s: string, kim: ReturnType<typeof sql>) => sql`WHERE "key" = ${key} AND ${kim} AND split_part(COALESCE("text", ''), ${TAHRIR}, 2) <> ${s} AND COALESCE("text", '') <> ${s}`
+  const yangi = (s: string) => sql`split_part(COALESCE("text", ''), ${TAHRIR}, 1) || ${TAHRIR} || ${s}`
+  const r = await d.execute(sql`UPDATE "tg_messages" SET "text" = ${yangi(matn)}, "updated_at" = now() ${shart(matn, sql`"dir" = 'in'`)} RETURNING "chat_id"`)
   if (r.rows.length) await d.execute(sql`UPDATE "tg_chats" SET "unread" = COALESCE("unread", 0) + 1 WHERE "id" = ${Number(r.rows[0].chat_id)} AND "kut_at" IS NOT NULL`)
-  await d.execute(sql`UPDATE "leader_messages" SET "text" = ${yangi}, "updated_at" = now() ${shart(sql`true`)}`)
-  await d.execute(sql`UPDATE "appeal_steps" SET "text" = ${yangi}, "updated_at" = now() ${shart(sql`true`)}`)
+  // yetakchi ko‘radigan nusxada telefon raqami va kod tahrir orqali ham ochilmaydi; yopilgan yoki Kengashga o‘tgan suhbat o‘zgarmaydi
+  const y = raqamsiz(matn)
+  await d.execute(sql`UPDATE "leader_messages" SET "text" = ${yangi(y)}, "updated_at" = now() ${shart(y, sql`"thread_id" IN (SELECT "id" FROM "leader_threads" WHERE "status"::text IN ('yangi', 'jarayonda'))`)}`)
+  await d.execute(sql`UPDATE "appeal_steps" SET "text" = ${yangi(y)}, "updated_at" = now() ${shart(y, sql`"appeal_id" IN (SELECT "id" FROM "appeals" WHERE "ijro"::text IN ('yetakchida', 'natija'))`)}`)
 }
 
 const QABUL = 'Xabaringiz qabul qilindi. Kengash xodimlari shu yerda javob beradi.'

@@ -198,6 +198,19 @@ describe('xabar noto‘g‘ri odamga ketmaydi', () => {
     await xabar(AZO, { text: '2026-00123' })
     expect((await yetakchiga()).map((x) => x.text)).toEqual(['2026-00123'])
   })
+  it('telefon raqami fayl izohi yoki tahrir orqali ham yetakchiga o‘tmaydi', async () => {
+    await rejim(AZO, 'yoz')
+    await xabar(AZO, { photo: [{ file_id: 'rs' }], caption: '+998 90 123 45 67' })
+    await xabar(AZO, { text: 'Assalomu alaykum' })
+    const tahrir = (text: string) => kelgan({ update_id: ++msg, edited_message: { message_id: oxirgi, chat: { id: AZO, type: 'private' }, from: { id: AZO }, text } } as never)
+    const oxirgi = msg
+    await tahrir('+998 90 123 45 67')
+    const l = (await yetakchiga()).map((x) => String(x.text))
+    expect(l).toEqual(['[telefon raqami]', 'Assalomu alaykum\n\nTahrirlangan matni: [telefon raqami]'])
+    await q(sql`UPDATE "leader_threads" SET "status" = 'yopildi' WHERE "place" = ${PLACE}`)
+    await tahrir('Yopilgandan keyin')
+    expect((await yetakchiga()).map((x) => String(x.text)).join()).not.toContain('keyin')
+  })
   it('eski “Ha, yuborilsin” tugmasi keyingi qoralamani yubormaydi; natija oxirida aytiladi', async () => {
     const tugmasi = () => JSON.stringify(ketgan.at(-1)!.b).match(/y:e:ha:\w+/)![0]
     await rejim(YET, 'elon')
