@@ -59,26 +59,3 @@ export async function kutayotganSorov(target: number): Promise<LeaderRequest | n
 export async function oxirgiJavob(target: number): Promise<LeaderRequest | null> {
   return (await (await db()).find({ collection: 'leader-requests', where: { and: [{ target: { equals: target } }, { status: { in: ['qabul', 'rad'] } }] }, sort: '-decidedAt', limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0] ?? null
 }
-
-/**
- * Yetakchi yoki koordinatorning Kengash oxirgi marta ko‘rgan ismi. Yetakchi qilgan tuzatishlar shu ism bilan solishtiriladi: oz-ozdan
- * o‘zgartirib, guvohnomani boshqa odam nomiga o‘tkazib bo‘lmaydi. Kengash ismni panelda o‘zi tuzatgan bo‘lsa, o‘shanisi asos bo‘ladi.
- */
-export async function asosiyIsm(y: Officer): Promise<{ lastName: string; firstName: string }> {
-  const r = await (await db()).find({ collection: 'leader-requests', where: { and: [{ target: { equals: y.id } }, { kind: { in: ['yetakchi', 'koordinator'] } }, { status: { in: ['bajarildi', 'qabul'] } }] }, sort: 'id', limit: 500, depth: 0, pagination: false, overrideAccess: true })
-  const asl = (k: 'lastName' | 'firstName') => {
-    let asos: string | null = null
-    let songi: string | null = null
-    for (const x of r.docs) {
-      const d = (Array.isArray(x.data) ? (x.data as Farq[]) : []).find((f) => f.k === k)
-      if (!d) continue
-      // faqat shu maydonning o‘zi tasdiqlangan qaror hisobga olinadi: OTT almashgani ismni yangidan tasdiqlamaydi
-      if (x.status === 'qabul') asos = d.yangi
-      // zanjir uzilgan: orada Kengash tuzatgan
-      else if (asos === null || d.eski !== songi) asos = d.eski
-      songi = d.yangi
-    }
-    return asos && songi === y[k] ? asos : y[k]
-  }
-  return { lastName: asl('lastName'), firstName: asl('firstName') }
-}

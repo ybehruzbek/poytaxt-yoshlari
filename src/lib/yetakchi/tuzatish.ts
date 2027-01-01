@@ -12,9 +12,10 @@ import type { Officer } from '@/payload-types'
 
 import { koordinatorligi, koordinatormi, koordinatorQulfi } from './bitta'
 import { azolikMuddatiniMosla } from '@/lib/guvohnoma/saylangan'
+import { yaqinOdam } from './malumot'
 
 /**
- * Yetakchi koordinatorning guvohnoma raqamidan boshqa hamma ma’lumotini o‘zi tahrirlaydi (foydalanuvchi qarori, 2026-12-30):
+ * Yetakchi koordinatorning ma’lumotini o‘zi tahrirlaydi (foydalanuvchi qarori, 2026-12-30), ism va familiyada esa faqat imlo xatosini (2027-01-01):
  * Kengash tasdig‘i kutilmaydi, har bir o‘zgarish eski qiymati bilan jurnalda qoladi.
  */
 export type Tuzatish = Partial<Record<'lastName' | 'firstName' | 'patronymic' | 'gender' | 'citizenship' | 'place' | 'direction' | 'faculty' | 'course' | 'major' | 'appointedAt' | 'certValidUntil', string>> & { photo?: number; post?: Lavozim }
@@ -46,11 +47,20 @@ export async function orinEgasi(tx: Pick<Tx, 'execute'>, id: number, place: stri
   return b ? { id: Number(b.id), name: String(b.name), certNo: b.cert_no ? String(b.cert_no) : null } : null
 }
 
+type Ism = { lastName: string; firstName: string }
+/** Kengash oxirgi marta ko‘rgan ism. Yetakchining tuzatishlari shu bilan solishtiriladi: oz-ozdan o‘zgartirib, guvohnomani boshqa odam nomiga o‘tkazib bo‘lmaydi */
+export const asosiyIsm = (o: Pick<Officer, 'lastName' | 'firstName' | 'tasdiqIsm'>): Ism => {
+  const t = o.tasdiqIsm as Partial<Ism> | null | undefined
+  return { lastName: t?.lastName || o.lastName, firstName: t?.firstName || o.firstName }
+}
+export const ISM_UZOQ = 'Yangi ism Kengash tasdiqlagan ismdan juda farq qiladi.'
+
 /**
  * Bitta tranzaksiyada: OTT bo‘yicha navbat (guvohnoma berish bilan umumiy qulf) va yozish. Har bir faoliyat turining
  * raqamlari alohida sanaladi: turi o‘zgarsa, guvohnoma yangi raqam oladi, sahifasi va QR kodi o‘sha qoladi.
+ * `kim` — kengash: ism cheklanmaydi va tasdiqlangan hisoblanadi. Yetakchining ism tuzatishi shu yerda, yozish bilan bitta qulf ostida tekshiriladi.
  */
-export async function koordinatorTuzat(o: Officer, t: Tuzatish): Promise<{ ok: true; raqam: string } | { ok: false; band?: Raqib; xato?: string }> {
+export async function koordinatorTuzat(o: Officer, t: Tuzatish, kim: 'yetakchi' | 'kengash' = 'yetakchi'): Promise<{ ok: true; raqam: string } | { ok: false; band?: Raqib; xato?: string }> {
   const n = { ...o, ...t }
   const name = [n.lastName, n.firstName, n.patronymic].filter(Boolean).join(' ')
   // yetakchida birlik yo‘q, hududiy koordinatorda u guruh nomi: ikkalasi ham o‘zgarmaydi
@@ -72,10 +82,17 @@ export async function koordinatorTuzat(o: Officer, t: Tuzatish): Promise<{ ok: t
       if (b) return { ok: false as const, xato: `Bu odamda boshqa koordinator guvohnomasi ham bor: ${b.certNo}. Bir vaqtda bitta koordinatorlik mumkin.` }
     }
     // satr band qilingandan keyingina yangi raqam olinadi: raqamlar bekorga sarflanmaydi
-    const q = await tx.execute(sql`SELECT 1 FROM "officers" WHERE "id" = ${o.id} AND "place" = ${o.place} AND "status" = 'qabul' AND "cert_revoked_at" IS NULL AND "updated_at" = ${o.updatedAt}::timestamptz FOR UPDATE`)
+    const q = await tx.execute(sql`SELECT "last_name" AS f, "first_name" AS i, "tasdiq_ism" AS t FROM "officers" WHERE "id" = ${o.id} AND "place" = ${o.place} AND "status" = 'qabul' AND "cert_revoked_at" IS NULL AND "updated_at" = ${o.updatedAt}::timestamptz FOR UPDATE`)
     if (!q.rows.length) return { ok: false as const }
+    const h = q.rows[0] as { f: string; i: string; t: Ism | null }
+    let tasdiq = h.t
+    if (n.lastName !== h.f || n.firstName !== h.i) {
+      const asos = asosiyIsm({ lastName: h.f, firstName: h.i, tasdiqIsm: h.t as never })
+      if (kim === 'yetakchi' && !yaqinOdam(asos, n)) return { ok: false as const, xato: ISM_UZOQ }
+      tasdiq = kim === 'kengash' ? null : asos
+    }
     const raqam = turi ? await yangiRahbarRaqam({ db: { drizzle: tx } } as unknown as Payload, n.post, Number(bugunSana().slice(0, 4))) : o.certNo!
-    await tx.execute(sql`UPDATE "officers" SET "last_name" = ${n.lastName}, "first_name" = ${n.firstName}, "patronymic" = ${n.patronymic || null}, "name" = ${name}, "direction" = ${n.direction || null}, "faculty" = ${n.faculty || null},
+    await tx.execute(sql`UPDATE "officers" SET "last_name" = ${n.lastName}, "first_name" = ${n.firstName}, "tasdiq_ism" = ${tasdiq ? JSON.stringify(tasdiq) : null}::jsonb, "patronymic" = ${n.patronymic || null}, "name" = ${name}, "direction" = ${n.direction || null}, "faculty" = ${n.faculty || null},
       "post" = ${n.post}::"enum_officers_post", "cert_no" = ${raqam}, "unit" = ${unit || null}, "course" = ${n.course || null}, "major" = ${n.major || null},
       "place" = ${n.place}, "citizenship" = ${n.citizenship || null}::"enum_officers_citizenship", "gender" = ${n.gender || null}::"enum_officers_gender", "appointed_at" = ${n.appointedAt}, "cert_valid_until" = ${n.certValidUntil ?? null}, "photo_id" = ${typeof n.photo === 'object' ? (n.photo?.id ?? null) : (n.photo ?? null)}, "updated_at" = now()
       WHERE "id" = ${o.id}`)

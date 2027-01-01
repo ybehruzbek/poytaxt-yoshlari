@@ -133,7 +133,7 @@ export async function rahbarTahrir(id: number, korilgan: string, fd: FormData): 
     }
     if (!l.length) return xato('Hech narsa o‘zgarmadi.')
     const ozgargan = Object.fromEntries(l.filter((x) => x.k !== 'photo').map((x) => [x.k, d[x.k as keyof RahbarMalumot]]))
-    const r = berilgan ? await koordinatorTuzat(o, { ...ozgargan, ...(photo && { photo }) }) : await arizaTuzat(o, d, photo)
+    const r = berilgan ? await koordinatorTuzat(o, { ...ozgargan, ...(photo && { photo }) }, 'kengash') : await arizaTuzat(o, d, photo)
     if (!r.ok) return r.xato ? xato(r.xato) : r.band ? xato(`Bu OTTda amaldagi yetakchi bor: ${raqibMatni(r.band)}. Avval uning guvohnomasini bekor qiling.`) : ESKIRGAN
     saqlandi = true
     const eskiSurat = photo && typeof o.photo === 'number' ? ` (avvalgisi № ${o.photo})` : ''

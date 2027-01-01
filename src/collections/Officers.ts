@@ -107,6 +107,8 @@ export const Officers: CollectionConfig = {
         { name: 'course', label: 'Kursi', type: 'text' },
         { name: 'publish', label: 'Yoshlar kengashi sahifasida ko‘rsatish', type: 'checkbox', defaultValue: false },
         { name: 'photo', label: 'Surat', type: 'upload', relationTo: 'membership-photos' },
+        // yetakchi ism yoki familiyadagi imlo xatosini tuzatgan bo‘lsa — Kengash oxirgi marta ko‘rgan ism { lastName, firstName }; bo‘sh — hozirgi ism tasdiqlangan (yetakchi/tuzatish.ts)
+        { name: 'tasdiqIsm', type: 'json', admin: { hidden: true }, access: { read: () => false, update: () => false } },
         { name: 'pagePhoto', label: 'Yoshlar kengashi sahifasidagi surat', type: 'upload', relationTo: 'membership-photos' },
         { name: 'tgChat', label: 'Telegram', type: 'relationship', relationTo: 'tg-chats', index: true, admin: { readOnly: true } },
         {

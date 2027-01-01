@@ -1507,6 +1507,15 @@ export interface Officer {
   course?: string | null;
   publish?: boolean | null;
   photo?: (number | null) | MembershipPhoto;
+  tasdiqIsm?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   pagePhoto?: (number | null) | MembershipPhoto;
   tgChat?: (number | null) | TgChat;
   certNo?: string | null;
@@ -3322,6 +3331,7 @@ export interface OfficersSelect<T extends boolean = true> {
   course?: T;
   publish?: T;
   photo?: T;
+  tasdiqIsm?: T;
   pagePhoto?: T;
   tgChat?: T;
   certNo?: T;

@@ -2,39 +2,42 @@
 import { sql } from '@payloadcms/db-postgres'
 import { afterAll, beforeEach, expect, it } from 'vitest'
 
-import { drizzle } from '@/lib/tgchat/yozish'
-import { yaqinOdam } from '@/lib/yetakchi/malumot'
-import { asosiyIsm } from '@/lib/yetakchi/sorov'
+import { db, drizzle } from '@/lib/tgchat/yozish'
+import { asosiyIsm, koordinatorTuzat } from '@/lib/yetakchi/tuzatish'
 
 const J = 'Asosiy ism sinovi OTT'
 const q = async (x: ReturnType<typeof sql>) => (await (await drizzle()).execute(x)).rows
-const toz = async () => {
-  await q(sql`DELETE FROM "leader_requests" WHERE "place" = ${J}`)
-  await q(sql`DELETE FROM "officers" WHERE "place" = ${J}`)
-}
+const toz = () => q(sql`DELETE FROM "officers" WHERE "place" = ${J}`)
 let id = 0
-const hozir = (lastName: string, firstName = 'Nodira') => ({ id, lastName, firstName }) as never
-const tuzatdi = (eski: string, yangi: string, status = 'bajarildi') => q(sql`INSERT INTO "leader_requests" ("kind", "status", "place", "target_id", "data") VALUES ('koordinator', ${status}::"enum_leader_requests_status", ${J}, ${id}, ${JSON.stringify([{ k: 'lastName', t: 'Familiyasi', eski, yangi }])}::jsonb)`)
+const ol = async () => (await db()).findByID({ collection: 'officers', id, depth: 0, overrideAccess: true })
 beforeEach(async () => {
+  await db()
   await toz()
-  id = Number((await q(sql`INSERT INTO "officers" ("status", "post", "name", "last_name", "first_name", "phone", "place", "appointed_at") VALUES ('qabul', 'yonalish', 'K', 'Karimova', 'Nodira', '+998900009977', ${J}, '2026-09-01') RETURNING "id"`))[0].id)
+  id = Number((await q(sql`INSERT INTO "officers" ("status", "post", "name", "last_name", "first_name", "phone", "place", "direction", "unit", "appointed_at", "cert_no", "cert_valid_until") VALUES ('qabul', 'yonalish', 'K', 'Karimova', 'Nodira', '+998900009977', ${J}, 'Ekologiya', 'Ekologiya', '2026-09-01', 'ASOSISM-1', '2099-01-01') RETURNING "id"`))[0].id)
 })
 afterAll(toz)
+const tuzat = async (t: { lastName?: string; firstName?: string; course?: string }, kim?: 'kengash') => (await koordinatorTuzat(await ol(), t, kim)).ok
 
-it('koordinator ismi oz-ozdan boshqa odamga o‘tkazilmaydi', async () => {
-  expect(await asosiyIsm(hozir('Karimova'))).toEqual({ lastName: 'Karimova', firstName: 'Nodira' })
-  await tuzatdi('Karimova', 'Karimowa')
-  await tuzatdi('Karimowa', 'Karimoqa')
-  const asos = await asosiyIsm(hozir('Karimoqa'))
-  expect(asos.lastName).toBe('Karimova')
-  expect(yaqinOdam(asos, { lastName: 'Karimava', firstName: 'Nodira' })).toBe(true)
-  for (const x of [{ lastName: 'Karamoqi', firstName: 'Nodira' }, { lastName: 'Karimova', firstName: 'Sevara' }, { lastName: 'Aliyeva', firstName: 'Nodira' }]) expect(yaqinOdam(asos, x)).toBe(false)
+it('koordinator ismi boshqa odamga, oz-ozdan ham, o‘tkazilmaydi', async () => {
+  for (const t of [{ firstName: 'Sevara' }, { lastName: 'Aliyeva' }]) expect(await tuzat(t)).toBe(false)
+  expect(await tuzat({ lastName: 'Karimowa' })).toBe(true)
+  expect(asosiyIsm(await ol())).toEqual({ lastName: 'Karimova', firstName: 'Nodira' })
+  expect(await tuzat({ lastName: 'Karimoqa' })).toBe(true)
+  expect(await tuzat({ lastName: 'Karamoqi' })).toBe(false)
+  expect((await ol()).lastName).toBe('Karimoqa')
+  // boshqa ma’lumot o‘zgarsa, asos saqlanadi
+  expect(await tuzat({ course: 'Bakalavriat, 2-kurs talabasi' })).toBe(true)
+  expect(asosiyIsm(await ol()).lastName).toBe('Karimova')
 })
-it('Kengash ismni o‘zi tuzatgan bo‘lsa, o‘shanisi asos bo‘ladi', async () => {
-  await tuzatdi('Karimova', 'Karimowa')
-  expect((await asosiyIsm(hozir('Aliyeva'))).lastName).toBe('Aliyeva') // panelda almashtirilgan
-  await tuzatdi('Aliyeva', 'Alieva')
-  expect((await asosiyIsm(hozir('Alieva'))).lastName).toBe('Aliyeva')
-  await tuzatdi('Alieva', 'Valiyeva', 'qabul') // Kengash tasdiqlagan so‘rov
-  expect((await asosiyIsm(hozir('Valiyeva'))).lastName).toBe('Valiyeva')
+it('Kengash tuzatgan ism tasdiqlangan hisoblanadi va yangi asos bo‘ladi', async () => {
+  await tuzat({ lastName: 'Karimowa' })
+  expect(await tuzat({ lastName: 'Aliyeva' }, 'kengash')).toBe(true)
+  expect(asosiyIsm(await ol())).toEqual({ lastName: 'Aliyeva', firstName: 'Nodira' })
+  expect(await tuzat({ lastName: 'Karimova' })).toBe(false)
+  expect(await tuzat({ lastName: 'Alieva' })).toBe(true)
+})
+it('bir vaqtda kelgan ikki tuzatishdan faqat bittasi o‘tadi', async () => {
+  const o = await ol()
+  const r = await Promise.all([koordinatorTuzat(o, { lastName: 'Karimowa' }), koordinatorTuzat(o, { lastName: 'Karimoba' })])
+  expect(r.filter((x) => x.ok)).toHaveLength(1)
 })

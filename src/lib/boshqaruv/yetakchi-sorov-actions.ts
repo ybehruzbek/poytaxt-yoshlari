@@ -69,6 +69,8 @@ export async function sorovTasdiq(id: number): Promise<R> {
     const n = { ...o, ...yangi }
     yangi.name = [n.lastName, n.firstName, n.patronymic].filter(Boolean).join(' ')
     if (s.kind === 'koordinator') yangi.unit = o.post === 'yonalish' ? n.direction : o.post === 'fakultet' ? n.faculty : [n.direction, n.faculty].filter(Boolean).join(', ')
+    // Kengash yangi ismni ko‘rib tasdiqladi: keyingi tuzatishlar shu bilan solishtiriladi
+    if (yangi.lastName || yangi.firstName) yangi.tasdiqIsm = null
     if (s.photo) yangi.photo = idOl(s.photo)
     const kim = await orinEgasi(o, yangi)
     if (kim) return xato(`Bu OTTda amaldagi yetakchi bor: ${kim}. Avval uning guvohnomasini bekor qiling.`)

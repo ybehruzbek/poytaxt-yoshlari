@@ -32,8 +32,8 @@ import { IJRO_MATN, isNatija, NATIJA_MIN } from '@/lib/yetakchi/ijro-matn'
 import { type Farq, farqlar, oshaOdam, sahifam, saytdaIsm, saytSaqla, saytTekshir, yaqinOdam } from '@/lib/yetakchi/malumot'
 import { type Joy, joyAlmashtir, joyTogri, ozgarishXabari } from '@/lib/yetakchi/orin'
 import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
-import { asosiyIsm, jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
-import { GUVOHNOMADA, koordinatorTuzat } from '@/lib/yetakchi/tuzatish'
+import { jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
+import { asosiyIsm, GUVOHNOMADA, koordinatorTuzat } from '@/lib/yetakchi/tuzatish'
 import { holatQoy, javobKut, javobYoli, kengashga, MATN_MAX, suhbatTop, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
 import { fakultetNomla, tayyorFakultetlar } from '@/lib/yetakchi/fakultet'
 import { MALUMOT_TUZATILDI, SHAXS_TUZATILDI } from '@/lib/yetakchi/tarix'
@@ -301,7 +301,7 @@ export async function ozimSaqla(fd: FormData): Promise<R> {
     if (course && course !== y.course && !KURS.includes(course)) return xato('Kursni ro‘yxatdan tanlang.', 'kurs')
     if (major && major !== y.major && !talimTogri(major)) return xato('Ta’lim yo‘nalishini lotin harflarida yozing.', 'talim')
     const ism = [i.familiya, i.ism, i.ota].filter(Boolean).join(' ')
-    if (ism !== y.name && !yaqinOdam(await asosiyIsm(y), { lastName: i.familiya, firstName: i.ism })) return xato('Yangi ism Kengash tasdiqlagan ismdan juda farq qiladi. Yetakchi almashgan bo‘lsa, yangi yetakchi saytda o‘zi ariza beradi. O‘zingizning ismingiz bo‘lsa, Kengashga yozing.', 'ism')
+    if (ism !== y.name && !yaqinOdam(asosiyIsm(y), { lastName: i.familiya, firstName: i.ism })) return xato('Yangi ism Kengash tasdiqlagan ismdan juda farq qiladi. Yetakchi almashgan bo‘lsa, yangi yetakchi saytda o‘zi ariza beradi. O‘zingizning ismingiz bo‘lsa, Kengashga yozing.', 'ism')
     const sana = satr(fd.get('saylangan'), 10) || y.appointedAt
     const sx = sana === y.appointedAt ? null : saylanganXatosi(y.post, sana)
     if (sx) return xato(sx, 'saylangan')
@@ -316,7 +316,7 @@ export async function ozimSaqla(fd: FormData): Promise<R> {
     // sessiyadagi yozuv suratini obyekt qilib beradi: raqamiga keltiriladi
     const o = { ...y, photo: typeof y.photo === 'object' ? (y.photo?.id ?? null) : y.photo, tgChat: typeof y.tgChat === 'object' ? (y.tgChat?.id ?? null) : y.tgChat } as Officer
     const r = await koordinatorTuzat(o, { ...Object.fromEntries(l.map((d) => [d.k, d.yangi])), ...(jinsi && { gender: jinsi }), ...(photo && { photo }) })
-    if (!r.ok) return (await suratOlib(photo), xato('Ma’lumot shu orada o‘zgardi. Sahifani yangilang.'))
+    if (!r.ok) return (await suratOlib(photo), xato(r.xato ?? 'Ma’lumot shu orada o‘zgardi. Sahifani yangilang.'))
     const yozuv: Farq[] = [...sanaliq(l), ...(jinsi ? [{ k: 'gender', t: 'Jinsi', eski: jinsNomi(y.gender), yangi: jinsNomi(jinsi) }] : []), ...(photo ? [{ k: 'photo', t: 'Guvohnomadagi surat', eski: '', yangi: 'Yangi surat qo‘yildi' }] : [])]
     await jurnal(y, o, 'yetakchi', yozuv, photo && typeof o.photo === 'number' ? o.photo : undefined)
     if (ism !== y.name) await saytdaIsm(y, ism).catch((e) => logError('yetakchi-kabinet', e))
@@ -425,7 +425,7 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
     const jins = satr(fd.get('jins'), 10) || o.gender
     const i = ismOl(fd, jins)
     if ('ok' in i) return i
-    if ((i.familiya !== o.lastName || i.ism !== o.firstName) && !yaqinOdam(await asosiyIsm(o), { lastName: i.familiya, firstName: i.ism })) return xato(BOSHQA_ODAM, 'ism')
+    if ((i.familiya !== o.lastName || i.ism !== o.firstName) && !yaqinOdam(asosiyIsm(o), { lastName: i.familiya, firstName: i.ism })) return xato(BOSHQA_ODAM, 'ism')
     const course = satr(fd.get('kurs'), 80)
     const major = toJoriyAlifbo(bir(satr(fd.get('talim'), 100)))
     if (course && !KURS.includes(course)) return xato('Kursni ro‘yxatdan tanlang.', 'kurs')
