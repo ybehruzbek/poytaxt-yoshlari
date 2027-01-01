@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import type { Rahbar } from '@/lib/boshqaruv/inbox'
-import { bekorQil, kabinetKorsat, kabinetParol, radEt, sahifaSuratiOlib, tasdiqla } from '@/lib/boshqaruv/officer-actions'
+import { bekorQil, kabinetParol, radEt, sahifaSuratiOlib, tasdiqla } from '@/lib/boshqaruv/officer-actions'
 import type { Kirish } from '@/lib/guvohnoma/kabinet'
 import { HOLAT } from '@/lib/guvohnoma/daraja'
 import { YETAKCHI_EMAS } from '@/lib/guvohnoma/lavozim'
@@ -43,9 +43,9 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, tugadi }: P) {
       if (x.ok || !keyin) setSora(false)
       router.refresh()
     })
-  const kabinet = (f: typeof kabinetParol) =>
+  const yangiParol = () =>
     start(async () => {
-      const x = await f(id).catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.', kirish: undefined }))
+      const x = await kabinetParol(id).catch(() => ({ ok: false, message: 'Aloqa uzildi. Qayta urinib ko‘ring.', kirish: undefined }))
       say(x.message, !x.ok)
       if (x.kirish) setKirish(x.kirish)
     })
@@ -114,7 +114,7 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, tugadi }: P) {
                   <dd>{kirish.parol}</dd>
                 </div>
               </dl>
-              <p>{kirish.telegram ? 'Yetakchining Telegramiga ham yuborildi.' : 'Parolni faqat yetakchining o‘ziga bering.'}</p>
+              <p>{kirish.telegram ? 'Yetakchining Telegramiga ham yuborildi.' : 'Parolni faqat yetakchining o‘ziga bering.'} Parol faqat hozir ko‘rinadi.</p>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => copy(`${kirish.manzil}\nLogin: ${kirish.login}\nParol: ${kirish.parol}`)}>
                 <Icon name="copy" size={16} />
                 Nusxa olish
@@ -132,14 +132,9 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, tugadi }: P) {
                     : `Login va parol berilgan: ${r.kabinet.berilgan}. Yetakchi hali o‘z parolini qo‘ymagan.`
                   : 'Login va parol hali berilmagan.'}
               </p>
+              {r.kabinet.berilgan && <p>Amaldagi parolni hech kim ko‘ra olmaydi. Yetakchi uni unutgan bo‘lsa, kabinetga Telegram orqali kiradi yoki unga yangi parol yaratiladi. Yangi parol eskisini bekor qiladi.</p>}
               <div className="ix__guv-amal">
-                {r.kabinet.berilgan && (
-                  <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => kabinet(kabinetKorsat)}>
-                    <Icon name="eye" size={16} />
-                    Login va parolni ko‘rsatish
-                  </button>
-                )}
-                <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => kabinet(kabinetParol)}>
+                <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={yangiParol}>
                   {r.kabinet.berilgan ? 'Yangi parol yaratish' : 'Login va parol yaratish'}
                 </button>
               </div>

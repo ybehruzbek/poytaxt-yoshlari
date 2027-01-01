@@ -5,8 +5,6 @@ import { sql } from '@payloadcms/db-postgres'
 import { kabinetBer, type Kirish } from '@/lib/guvohnoma/kabinet'
 import { rahbarMuddati } from '@/lib/guvohnoma/muddat'
 import { logError } from '@/lib/log-error'
-import { och } from '@/lib/maxfiy'
-import { SITE } from '@/lib/seo'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
 
@@ -21,7 +19,7 @@ import { kabinetMenyusi, menyuTikla } from '@/lib/tgchat/yetakchim'
 import { azolikMuddatiniMosla } from '@/lib/guvohnoma/saylangan'
 
 type R = { ok: boolean; message: string }
-const BRAUZER: R = { ok: false, message: 'Yetakchi parolini ko‘rish va yangilash uchun panelga brauzerda parol bilan kiring.' }
+const BRAUZER: R = { ok: false, message: 'Yetakchi parolini yangilash uchun panelga brauzerda parol bilan kiring.' }
 const ruxsat = async (): Promise<R> => ({ ok: false, message: await ruxsatYoq('Bu amal faqat administratorga ruxsat etilgan.') })
 
 // OTT boshlang‘ich tashkiloti yoshlar kengashi sahifalari: tarkib o‘zgarishi bilan yangilanadi
@@ -150,19 +148,4 @@ export async function kabinetParol(id: number): Promise<R & { kirish?: Kirish }>
     logError('kabinet-parol', e)
     return { ok: false, message: 'Parol yaratib bo‘lmadi. Qayta urinib ko‘ring.' }
   }
-}
-
-/** Yetakchi kabinetining hozirgi login-paroli: faqat administrator so‘raganda ochiladi, har ochish jurnalga yoziladi */
-export async function kabinetKorsat(id: number): Promise<R & { kirish?: Kirish }> {
-  const user = await getUser()
-  if (user?.role !== 'admin') return ruxsat()
-  if (await telegramSessiya()) return BRAUZER
-  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
-  const payload = await getPayloadClient()
-  const o = await payload.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })
-  const parol = och(o?.kabinetSecret, `officer:${id}`)
-  if (!o?.certNo || !parol) return { ok: false, message: 'Parol topilmadi. Yangi parol yarating.' }
-  payload.logger.info(`[yetakchilar] kabinet paroli ko‘rildi: xodim #${user.id}, yetakchi #${id}`)
-  await qayd('officers', id, 'Kabinet login va paroli ko‘rildi')
-  return { ok: true, message: 'Login va parol ko‘rsatildi', kirish: { login: o.certNo, parol, manzil: `${SITE}/uz/yetakchi`, telegram: false } }
 }

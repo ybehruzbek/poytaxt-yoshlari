@@ -3,7 +3,6 @@ import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 
 import { logError } from '@/lib/log-error'
-import { shifrla } from '@/lib/maxfiy'
 import { SITE } from '@/lib/seo'
 import { botYoqilgan, tg } from '@/lib/tgchat/api'
 import { kabinetMenyusi } from '@/lib/tgchat/yetakchim'
@@ -14,9 +13,9 @@ import { amaldagi, yetakchiById } from './rahbar'
 
 export type Kirish = { login: string; parol: string; manzil: string; telegram: boolean }
 
-/** Kirish xesh bilan tekshiriladi, shifrlangan nusxa faqat administratorga ko‘rsatish uchun. Xato urinishlar hisobi yangidan boshlanadi. */
+/** Parolning faqat xeshi saqlanadi: uni hech kim, shu jumladan administrator ham o‘qiy olmaydi. Xato urinishlar hisobi yangidan boshlanadi. */
 export async function parolYoz(id: number, parol: string, ozi: boolean): Promise<void> {
-  await (await drizzle()).execute(sql`UPDATE "officers" SET "kabinet_hash" = ${await parolXesh(parol)}, "kabinet_secret" = ${shifrla(parol, `officer:${id}`)}, "kabinet_ozi" = ${ozi}, "kabinet_xato" = 0, "kabinet_xato_at" = NULL, "kabinet_at" = now() WHERE "id" = ${id}`)
+  await (await drizzle()).execute(sql`UPDATE "officers" SET "kabinet_hash" = ${await parolXesh(parol)}, "kabinet_secret" = NULL, "kabinet_ozi" = ${ozi}, "kabinet_xato" = 0, "kabinet_xato_at" = NULL, "kabinet_at" = now() WHERE "id" = ${id}`)
 }
 
 const KUNLIK_XATO = 1000

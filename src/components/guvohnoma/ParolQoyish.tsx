@@ -6,7 +6,7 @@ import { useState, useTransition } from 'react'
 import { yetakchiParolQoy } from '@/app/(frontend)/actions/yetakchi'
 import { NET_ERR, safeCall } from '@/lib/net'
 
-/** Yetakchi kabinet parolini o‘zi qo‘yadi. Parol Kengash administratoriga ko‘rinishi ochiq aytiladi. */
+/** Yetakchi kabinet parolini o‘zi qo‘yadi. Parolning faqat xeshi saqlanadi. */
 export function ParolQoyish({ login, birinchi, joriyKerak }: { login: string; birinchi: boolean; joriyKerak: boolean }) {
   const router = useRouter()
   const [xabar, setXabar] = useState<{ t: string; ok: boolean } | null>(null)
@@ -30,7 +30,7 @@ export function ParolQoyish({ login, birinchi, joriyKerak }: { login: string; bi
       <h2>{birinchi ? 'O‘zingizga qulay parol qo‘ying' : 'Parolni almashtirish'}</h2>
       <p>Kamida 8 ta harf yoki raqam. Tug‘ilgan sana va telefon raqamini yozmang: ularni boshqalar ham biladi.</p>
       <p>
-        <b>Parolni Kengash administratori ko‘ra oladi.</b> Shu sababli pochta, Telegram yoki bank parolingizni bu yerda ishlatmang.
+        Parolni hech kim, shu jumladan Kengash administratori ham ko‘ra olmaydi. Pochta, Telegram yoki bank parolingizni bu yerda takrorlamang.
       </p>
       <input type="text" name="username" value={login} readOnly autoComplete="username" className="az-hp" tabIndex={-1} aria-hidden="true" />
       {joriyKerak && (

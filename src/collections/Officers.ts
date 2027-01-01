@@ -125,7 +125,7 @@ export const Officers: CollectionConfig = {
         { name: 'certCode', type: 'text', unique: true, admin: { hidden: true } },
         // yetakchi kabineti: parolning scrypt xeshi hech bir API orqali o‘qilmaydi
         { name: 'kabinetHash', type: 'text', access: { read: () => false }, admin: { hidden: true } },
-        { name: 'kabinetSecret', type: 'text', access: { read: () => false }, admin: { hidden: true } }, // parol, shifrlangan (lib/maxfiy.ts)
+        { name: 'kabinetSecret', type: 'text', access: { read: () => false }, admin: { hidden: true } }, // ishlatilmaydi: 2027-01-01 dan parolning faqat xeshi saqlanadi
         { name: 'kabinetOzi', type: 'checkbox', defaultValue: false, admin: { hidden: true } }, // parolni yetakchining o‘zi qo‘ygan
         { name: 'kabinetXato', type: 'number', defaultValue: 0, admin: { hidden: true } }, // oxirgi sutkadagi xato urinishlar
         { name: 'kabinetXatoAt', type: 'date', admin: { hidden: true } },

@@ -1,9 +1,8 @@
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto'
 
 /**
- * Yetakchi kabinetining paroli administratorga ko‘rinishi uchun qaytariladigan shaklda, lekin shifrlangan holda saqlanadi
- * (AES-256-GCM): baza yoki zaxira nusxaning o‘zidan o‘qib bo‘lmaydi. Kalit PAYLOAD_SECRET’dan olinadi — u almashtirilsa,
- * parollar ko‘rinmaydi (kirish ishlayveradi). `bog` shifrni bitta yozuvga bog‘laydi: boshqa yozuvga ko‘chirib bo‘lmaydi.
+ * Anketaning yopiq qismi shifrlangan holda saqlanadi (AES-256-GCM): baza yoki zaxira nusxaning o‘zidan o‘qib bo‘lmaydi.
+ * Kalit PAYLOAD_SECRET’dan olinadi — u almashtirilsa, yozilganlari ochilmaydi. Kalit yorlig‘i tarixiy, o‘zgartirilmaydi. `bog` shifrni bitta yozuvga bog‘laydi: boshqa yozuvga ko‘chirib bo‘lmaydi.
  */
 const kalit = () => {
   const s = process.env.PAYLOAD_SECRET
