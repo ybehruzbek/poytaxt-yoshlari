@@ -8,6 +8,8 @@
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return
+  // kutilmagan to‘xtash sababini topish uchun iz (lib/iz.ts)
+  if (process.env.NODE_ENV === 'production') void import('./lib/iz').then((m) => m.izBoshla())
   // tashkilot materiallari: belgilangan vaqtda e’lon qilish (bot ulanmagan bo‘lsa ham ishlaydi)
   void import('./lib/material/oqim').then((m) => m.materialTaymeri())
   // talabga mos bo‘lmagani uchun olingan suratlar 30 kundan keyin butunlay o‘chiriladi

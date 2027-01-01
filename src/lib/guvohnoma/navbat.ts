@@ -2,6 +2,8 @@ import 'server-only'
 
 import sharp from 'sharp'
 
+import { izIsh } from '@/lib/iz'
+
 /**
  * Rasm ishlash xotira va protsessor talab qiladi, serverda esa butun sayt uchun bitta jarayon bor. Shuning uchun navbat uch yo‘lli:
  *   surat — odam ekranda kutib turibdi: arizadagi surati ishlanadi;
@@ -45,9 +47,11 @@ export async function navbatda<T>(f: () => Promise<T>, yol: Yol = 'fon'): Promis
     kut[yol].push(r)
     keyingisi()
   })
+  const tugat = izIsh(`rasm: ${yol}`)
   try {
     return await f()
   } finally {
+    tugat()
     band--
     if (yol === 'fon') fonda--
     keyingisi()
