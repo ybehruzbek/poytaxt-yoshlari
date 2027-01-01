@@ -8,6 +8,7 @@ import { type FormEvent, type ReactNode, useState, useTransition } from 'react'
 import { arizaJoyiSaqla, azoSaqla, koordinatorChiqar, koordinatorSaqla, ottSora, ozimSaqla, sahifaSaqla, sahifaSora } from '@/app/(yetakchi)/amallar'
 import { muallifQil } from '@/app/(yetakchi)/material-amallar'
 import { SuratTanla } from '@/components/surat/SuratTanla'
+import { FAKULTET_MAX } from '@/lib/guvohnoma/lavozim'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { JINS } from '@/lib/shaxs'
 import type { SaytMalumot } from '@/lib/yetakchi/malumot'
@@ -189,7 +190,7 @@ function Fakultet({ joriy, l }: { joriy: string; l: string[] }) {
     <div className="is-keng">
       <M t="Fakulteti">
         {yoz ? (
-          <input name="fakultet" defaultValue={joriy} maxLength={60} required />
+          <input name="fakultet" defaultValue={joriy} maxLength={FAKULTET_MAX} required />
         ) : (
           <select name="fakultet" defaultValue={joriy} required>{!joriy && <option value="">Tanlang</option>}{[...new Set([joriy, ...l])].filter(Boolean).map((x) => <option key={x}>{x}</option>)}</select>
         )}
@@ -207,7 +208,7 @@ function Yonalish({ joriy, l }: { joriy: string; l: readonly string[] }) {
     <div className="is-keng">
       <M t="Yo‘nalishi" izoh={yoz ? '“Yo‘nalishi” va “koordinatori” so‘zlarisiz yozing.' : undefined}>
         {yoz ? (
-          <input name="yonalish" defaultValue={joriy} maxLength={60} required />
+          <input name="yonalish" defaultValue={joriy} maxLength={FAKULTET_MAX} required />
         ) : (
           <select name="yonalish" defaultValue={joriy} required>{!joriy && <option value="">Tanlang</option>}{[...new Set([joriy, ...l])].filter(Boolean).map((x) => <option key={x}>{x}</option>)}</select>
         )}

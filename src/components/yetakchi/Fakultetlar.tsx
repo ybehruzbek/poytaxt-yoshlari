@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import { fakultetNominiTuzat } from '@/app/(yetakchi)/amallar'
+import { FAKULTET_MAX } from '@/lib/guvohnoma/lavozim'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 /** Tashkilotdagi fakultetlar: nomi bir marta tuzatiladi va hamma koordinatorda o‘zgaradi */
@@ -35,7 +36,7 @@ export function Fakultetlar({ l }: { l: { nom: string; soni: number }[] }) {
                   saqla(x.nom, String(new FormData(e.currentTarget).get('nom') ?? ''))
                 }}
               >
-                <input name="nom" defaultValue={x.nom} maxLength={60} required list="yk-fakultetlar" aria-label="Fakultetning to‘g‘ri nomi" />
+                <input name="nom" defaultValue={x.nom} maxLength={FAKULTET_MAX} required list="yk-fakultetlar" aria-label="Fakultetning to‘g‘ri nomi" />
                 <button type="submit" className="yk-t is-kich" disabled={pending}>{pending ? 'Saqlanmoqda…' : `Saqlash (${x.soni})`}</button>
                 <button type="button" className="yk-t is-oq is-kich" disabled={pending} onClick={() => setOchiq('')}>Bekor qilish</button>
               </form>

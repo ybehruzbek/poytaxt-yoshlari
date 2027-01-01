@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 import { koordinatorSayt } from '@/app/(frontend)/actions/koordinator-sayt'
 import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { KURSLAR, YONALISHLAR } from '@/lib/guvohnoma/kengash-nomi'
+import { FAKULTET_MAX } from '@/lib/guvohnoma/lavozim'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 /** Koordinator saytdagi tuzilmada ko‘rinishga rozilik beradi yoki uni qaytarib oladi; eski arizada yo‘q ma’lumot shu yerda to‘ldiriladi */
@@ -64,13 +65,13 @@ export function KoordinatorSayt({ token, yoqilgan, yonalish, fakultet, talim, ku
           {yonalish && yon === 'boshqa' && (
             <label className="az-field">
               <span>Yo‘nalish nomi</span>
-              <input name="directionOther" maxLength={60} placeholder="Ekologiya va yashil hudud" />
+              <input name="directionOther" maxLength={FAKULTET_MAX} placeholder="Ekologiya va yashil hudud" />
             </label>
           )}
           {fakultet && (
             <label className="az-field">
               <span>Fakulteti</span>
-              <input name="faculty" maxLength={60} placeholder="Menejment" />
+              <input name="faculty" maxLength={FAKULTET_MAX} placeholder="Menejment" />
             </label>
           )}
           {talim && (

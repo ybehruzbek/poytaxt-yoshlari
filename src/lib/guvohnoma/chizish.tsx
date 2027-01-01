@@ -18,6 +18,7 @@ import { lavozim } from './lavozim'
 import { nuqtali } from './muddat'
 import { a4Pdf, kartaPdf } from './pdf'
 import { qrKod } from './qr'
+import { type Olchov, olchovchi, satrlarga, sigdirish } from './satrlar'
 import joy from './shablon/joy.json'
 import joyRu from './shablon/ru/joy.json'
 import { isVolDaraja, type VolDaraja } from './volontyor-daraja'
@@ -55,6 +56,9 @@ export const shrift = () =>
       style: 'normal' as const,
     })),
   ))
+
+let olchovi: Promise<Olchov> | null = null
+const olchov = () => (olchovi ??= shrift().then((l) => olchovchi(l.find((x) => x.name === 'Inter' && x.weight === 600)!.data)))
 
 /** Shriftda yo‘q belgilar tashlab yuboriladi (aks holda chizuvchi ularni tashqi serverdan izlaydi) */
 export const toza = (s: string) => s.replace(/[^\u0020-\u007E\u00A0-\u024F\u02B9-\u02BF\u0400-\u04FF\u2010-\u2015\u2018-\u201D\u2026\u2116]/g, '').trim()
@@ -199,19 +203,29 @@ async function rahbarOld(m: Officer, Z = EKRAN, ru?: Ru): Promise<Buffer> {
   const surat = await suratOqi(m.photo, jS, Z)
   const tashkilot = joyNomi(m.place, ru)
   const birlik = m.post === 'yetakchi' ? nuqtali(m.appointedAt) : ruQiymat(m.unit ?? '', ru)
-  // uzun fakultet nomi maydonning o‘zida ikki qatorga tushadi
+  // Uzun yo‘nalish va fakultet nomi: bitta satrga sig‘sa, o‘z qatorida; sig‘masa, guvohnoma raqami pastdagi bo‘sh qatorga tushadi va joy kengayadi
+  const inter = await olchov()
   const uzun = [...birlik].length > 20
+  const tor = uzun ? sigdirish(birlik, inter, { eni: 262, boyi: 24, eng: 19, kami: 15, oraliq: 1.14 }) : null
+  const keng = uzun && !tor
+  // 9 o‘lchamda yetti satr sig‘adi: undan uzuni kesiladi, raqam ustiga chiqmaydi
+  const nom = tor ?? (keng ? (sigdirish(birlik, inter, { eni: 262, boyi: 76, eng: 17, kami: 9, oraliq: 1.14 }) ?? { fs: 9, satr: (satrlarga(birlik, inter, 9, 262) ?? [birlik]).slice(0, 7) }) : null)
+  const pastga = keng ? joyi(ru).raqampast : null
   const matn = await qatlam(
     <Varaq>
       <Ism Z={Z} j={j.familiya} matn={katta(m.lastName)} eni={272} kr={ru?.ism?.f} tor />
       <Ism Z={Z} j={j.ism} matn={katta(m.firstName)} eni={272} kr={ru?.ism?.i} tor />
       <Ism Z={Z} j={j.ota} matn={katta(m.patronymic || '—')} eni={272} kr={ru?.ism?.o} tor />
-      {uzun ? (
-        <div style={{ position: 'absolute', left: j.maydon.x * Z, top: (j.maydon.y + 0.5) * Z, width: 262 * Z, display: 'flex', fontSize: ([...birlik].length > 46 ? 12.4 : 14) * Z, lineHeight: 1.04, fontWeight: 600, letterSpacing: -0.1 * Z, wordBreak: 'break-word' }}>{birlik}</div>
+      {nom ? (
+        <div style={{ position: 'absolute', left: j.maydon.x * Z, top: (j.maydon.y + (keng ? 0.5 : 2)) * Z, width: 272 * Z, display: 'flex', flexDirection: 'column', fontSize: nom.fs * Z, lineHeight: 1.14, fontWeight: 600, letterSpacing: -0.1 * Z, whiteSpace: 'nowrap' }}>
+          {nom.satr.map((s, i) => (
+            <div key={i} style={{ display: 'flex' }}>{s}</div>
+          ))}
+        </div>
       ) : (
         <Qator Z={Z} j={j.maydon} matn={birlik} eni={262} />
       )}
-      <Qator Z={Z} j={j.raqam} matn={m.certNo ?? ''} />
+      <Qator Z={Z} j={pastga ? { ...j.raqam, y: pastga.raqam.y } : j.raqam} matn={m.certNo ?? ''} />
       <Qator Z={Z} j={j.berilgan} matn={nuqtali(m.certIssuedAt)} />
       <Qator Z={Z} j={j.amal} matn={nuqtali(m.certValidUntil)} />
       <div style={{ position: 'absolute', left: j.tashkilot.x * Z, top: j.tashkilot.y * Z, width: j.tashkilot.w * Z, display: 'flex', fontSize: ([...tashkilot].length <= 100 ? j.tashkilot.fs : 16) * Z, lineHeight: 1.26, fontWeight: 600, letterSpacing: -0.1 * Z, wordBreak: 'break-word' }}>{tashkilot}</div>
@@ -219,7 +233,7 @@ async function rahbarOld(m: Officer, Z = EKRAN, ru?: Ru): Promise<Buffer> {
     Z,
   )
   return sharp(shablon('rahbar', m.post, Z, ru))
-    .composite([...(surat ? [{ input: surat, left: Math.round(jS.x * Z), top: Math.round(jS.y * Z) }] : []), { input: matn }])
+    .composite([...(pastga ? [{ input: shablon('raqampast', 'rahbar', Z, ru), left: Math.round(pastga.bolak.x * Z), top: Math.round(pastga.bolak.y * Z) }] : []), ...(surat ? [{ input: surat, left: Math.round(jS.x * Z), top: Math.round(jS.y * Z) }] : []), { input: matn }])
     .png({ compressionLevel: 1 })
     .toBuffer()
 }

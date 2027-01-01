@@ -9,7 +9,7 @@ import { toJoriyAlifbo } from '@/lib/alifbo'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { fakultetNomi, KURSLAR, talimTogri, YONALISHLAR, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
-import { fakultetTogri, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { FAKULTET_MAX, fakultetTogri, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
@@ -37,12 +37,12 @@ export async function koordinatorSayt(token: string, fd: FormData): Promise<R> {
     if (((m.post !== 'fakultet' && !m.direction) || (m.post !== 'yonalish' && !m.faculty)) && (m.certNo || m.leaderReview || m.status === 'qabul')) return xato('Yo‘nalish yoki fakultet nomini Kengash to‘ldiradi. Iltimos, botga yozing.')
     if (m.post !== 'fakultet' && !m.direction) {
       const y = str(fd.get('direction'))
-      const nom = y === 'boshqa' ? yonalishNomi(toJoriyAlifbo(str(fd.get('directionOther')).slice(0, 80))) : y
+      const nom = y === 'boshqa' ? yonalishNomi(toJoriyAlifbo(str(fd.get('directionOther')).slice(0, FAKULTET_MAX + 1))) : y
       if (y === 'boshqa' ? !fakultetTogri(nom) : !(YONALISHLAR as readonly string[]).includes(nom)) return xato('Yo‘nalishingizni tanlang yoki nomini lotin yozuvida kiriting.')
       data.direction = nom
     }
     if (m.post !== 'yonalish' && !m.faculty) {
-      data.faculty = fakultetNomi(toJoriyAlifbo(str(fd.get('faculty')).slice(0, 80)))
+      data.faculty = fakultetNomi(toJoriyAlifbo(str(fd.get('faculty')).slice(0, FAKULTET_MAX + 1)))
       if (!fakultetTogri(data.faculty)) return xato('Fakultet nomini lotin yozuvida, nuqta va havolasiz kiriting.')
     }
     if (!m.major) {

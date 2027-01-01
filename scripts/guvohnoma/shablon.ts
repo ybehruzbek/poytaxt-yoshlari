@@ -10,6 +10,7 @@
  * Volontyor guvohnomasi (2026-12-28): vol-{daraja}, volorqa-{daraja}, volplakat-{daraja}. Faqat shular kerak bo‘lsa: FAQAT=volontyor
  *
  * Bitta faoliyat turi kerak bo‘lsa: FAQAT=fakyonalish (yoki yetakchi, fakultet, yonalish, hududiy)
+ * Faqat uzun nom uchun “Guvohnoma raqami” bo‘lagi kerak bo‘lsa: FAQAT=raqampast
  * Faqat “Ish joyi / O‘qish joyi” bo‘laklari kerak bo‘lsa: FAQAT=yorliq
  *
  * O‘zbekcha matn shu yerda joriy alifboda yoziladi, rasmga YANGI alifboda (Ö Ğ Ş Ç) chiqadi;
@@ -379,6 +380,24 @@ async function main() {
         }
       }
   }
+  // Yo‘nalish va fakultet nomi uzun bo‘lganda qo‘yiladigan bo‘lak: “Guvohnoma raqami” yozuvi bir qator pastda, o‘z o‘rni bo‘sh
+  const raqamPast = async () => {
+    for (const [p, z] of [[ekran, 2], [bosma, 3]] as const) {
+      await sahifa(p, 'karta rahbar shablon', rahbarOld(LAVOZIM[1]), '<style>.u2 .f+.f{margin-top:49px}</style>')
+      const y = await p.evaluate(() => document.querySelector('.u2 [data-v=raqam]')!.getBoundingClientRect().top - document.querySelector('#x')!.getBoundingClientRect().top)
+      const r = { x: 318, y: 246, w: 270, h: 72 }
+      joy.raqampast = { raqam: { x: 322, y, w: 0, h: 25, fs: 22.5, lh: 25 }, bolak: { ...r, fs: 0, lh: 0 } }
+      const png = await p.locator('#x').screenshot({ scale: 'device' })
+      await sharp(png).extract({ left: r.x * z, top: r.y * z, width: r.w * z, height: r.h * z }).webp({ lossless: true, effort: 6 }).toFile(path.join(CHIQ, `${z === 3 ? 'bosma-' : ''}raqampast-rahbar.webp`))
+    }
+  }
+  if (process.env.FAQAT === 'raqampast') {
+    Object.assign(joy, JSON.parse(fs.readFileSync(path.join(CHIQ, 'joy.json'), 'utf8')))
+    await raqamPast()
+    fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
+    await b.close()
+    return
+  }
   if (process.env.FAQAT === 'yorliq') {
     Object.assign(joy, JSON.parse(fs.readFileSync(path.join(CHIQ, 'joy.json'), 'utf8')))
     await yorliqlar()
@@ -435,7 +454,10 @@ async function main() {
   }
   await rahbarlar(LAVOZIM)
   await volontyorlar()
-  if (process.env.FAQAT !== 'namuna') await yorliqlar()
+  if (process.env.FAQAT !== 'namuna') {
+    await yorliqlar()
+    await raqamPast()
+  }
   if (RU) console.log('tarjimasi yo‘q:', [...yetishmaydi], 'sig‘magan:', [...sigmadi])
   if (process.env.FAQAT !== 'namuna') fs.writeFileSync(path.join(CHIQ, 'joy.json'), `${JSON.stringify(joy, null, 1)}\n`)
   await b.close()

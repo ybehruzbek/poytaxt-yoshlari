@@ -224,8 +224,8 @@ describe('Telegram raqami', () => {
 
 describe('fakultet nomi', () => {
   it('oddiy nom o‘tadi, havola va kirill yozuvi o‘tmaydi', () => {
-    for (const x of ['Dasturiy injiniring', 'Xalqaro huquq va qiyosiy huquqshunoslik fakulteti', '2-son davolash ishi', 'Iqtisodiyot (kechki)']) expect(fakultetTogri(x)).toBe(true)
-    for (const x of ['kiring evil.com', 'https://x', '@kanal obuna', 't.me/x', 'Ҳуқуқ', '12', 'a'.repeat(61)]) expect(fakultetTogri(x)).toBe(false)
+    for (const x of ['Dasturiy injiniring', 'Xalqaro huquq va qiyosiy huquqshunoslik fakulteti', '2-son davolash ishi', 'Iqtisodiyot (kechki)', 'Geologiya-qidiruv ishlari texnikasi va texnologiyasi fakulteti']) expect(fakultetTogri(x)).toBe(true)
+    for (const x of ['kiring evil.com', 'https://x', '@kanal obuna', 't.me/x', 'Ҳуқуқ', '12', 'a'.repeat(121)]) expect(fakultetTogri(x)).toBe(false)
   })
 })
 

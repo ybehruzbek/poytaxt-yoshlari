@@ -8,7 +8,7 @@ import { after } from 'next/server'
 import { APPEAL_FILE_TYPES } from '@/collections/Appeals'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { KURSLAR, talimTogri, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
-import { type Lavozim, lavozim } from '@/lib/guvohnoma/lavozim'
+import { FAKULTET_MAX, type Lavozim, lavozim } from '@/lib/guvohnoma/lavozim'
 import { nuqtali, rahbarMuddati, saylanganXatosi } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
@@ -401,13 +401,13 @@ const BOSHQA_ODAM = 'Yangi ism guvohnomadagidan juda farq qiladi, bu yerda faqat
 
 /** Fakultet nomi tayyor ro‘yxat bilan solishtiriladi: imlosi bir oz farq qilsa, avval o‘sha nom taklif qilinadi */
 async function joyOl(y: Officer, fd: FormData, eski: Lavozim): Promise<Joy & { oxshash?: string }> {
-  const xom = toJoriyAlifbo(bir(satr(fd.get('fakultet'), 60)))
+  const xom = toJoriyAlifbo(bir(satr(fd.get('fakultet'), FAKULTET_MAX + 1)))
   const f = xom ? fakultetAniqla(xom, await tayyorFakultetlar(y.place), fd.get('fakultetAniq') === 'on') : { nom: '' }
-  return { post: (satr(fd.get('tur'), 20) || eski) as Lavozim, direction: yonalishNomi(toJoriyAlifbo(bir(satr(fd.get('yonalish'), 60)))), faculty: 'nom' in f ? f.nom : xom, ...('oxshash' in f && { oxshash: f.oxshash }) }
+  return { post: (satr(fd.get('tur'), 20) || eski) as Lavozim, direction: yonalishNomi(toJoriyAlifbo(bir(satr(fd.get('yonalish'), FAKULTET_MAX + 1)))), faculty: 'nom' in f ? f.nom : xom, ...('oxshash' in f && { oxshash: f.oxshash }) }
 }
 /** Fakultet nomini bir marta tuzatish: undagi hamma koordinatorda o‘zgaradi */
 export async function fakultetNominiTuzat(eski: string, yangi: string): Promise<R> {
-  return amal('yetakchi-tahrir', (y) => fakultetNomla(y, satr(eski, 80), toJoriyAlifbo(bir(satr(yangi, 60))), after))
+  return amal('yetakchi-tahrir', (y) => fakultetNomla(y, satr(eski, 200), toJoriyAlifbo(bir(satr(yangi, FAKULTET_MAX + 1))), after))
 }
 /** Guvohnoma berilgunga qadar: arizaning darajasi, yo‘nalishi va fakulteti */
 export async function arizaJoyiSaqla(id: number, fd: FormData): Promise<R> {

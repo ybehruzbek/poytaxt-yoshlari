@@ -4,7 +4,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { revalidatePath } from 'next/cache'
 
 import { fakultetGuruhlari, fakultetNomi } from '@/lib/guvohnoma/kengash-nomi'
-import { fakultetTogri } from '@/lib/guvohnoma/lavozim'
+import { FAKULTET_MAX, fakultetTogri } from '@/lib/guvohnoma/lavozim'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { nomKaliti } from '@/lib/guvohnoma/nom-mos'
 import { db, drizzle } from '@/lib/tgchat/yozish'
@@ -31,7 +31,7 @@ export async function fakultetlarim(place: string): Promise<FakultetSoni[]> {
 /** Fakultet nomi bir marta tuzatiladi va undagi hamma koordinator va arizada o‘zgaradi; guvohnomasi borlarga yangisi yuboriladi. Bor nom yozilsa, ikki guruh birlashadi */
 export async function fakultetNomla(y: Officer, eski: string, yangiIn: string, fon: (f: () => Promise<unknown>) => void): Promise<{ ok: boolean; message: string }> {
   const yangi = fakultetNomi(yangiIn)
-  if (!fakultetTogri(yangi)) return { ok: false, message: 'Fakultet nomini lotin yozuvida, nuqta va havolasiz kiriting (60 belgigacha).' }
+  if (!fakultetTogri(yangi)) return { ok: false, message: `Fakultet nomini lotin yozuvida, nuqta va havolasiz kiriting (${FAKULTET_MAX} belgigacha).` }
   const payload = await db()
   const l = (await payload.find({ collection: 'officers', where: { and: [{ place: { equals: y.place } }, { status: { in: ['yangi', 'tavsiya', 'qabul'] } }, { certRevokedAt: { exists: false } }, { post: { in: ['fakultet', 'fakyonalish'] } }] }, limit: 1000, depth: 0, pagination: false, overrideAccess: true })).docs
     .filter((o) => o.faculty && nomKaliti(o.faculty) === nomKaliti(eski) && o.faculty !== yangi)
