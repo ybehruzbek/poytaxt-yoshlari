@@ -84,12 +84,13 @@ export async function sorovTasdiq(id: number): Promise<R> {
     } else if (s.kind === 'biriktirish') {
       const ott = await ottYozuvi(o.place)
       if (!ott) return (await ochib(id), xato('Saytda bu oliy ta’lim tashkiloti yozuvi topilmadi.'))
+      // avvalgi yozuv har doim jurnalda qoladi: xato bo‘lsa, qaytariladi
+      await payload.update({ collection: 'leader-requests', id, data: { data: [...f, { k: 'avvalgi', t: 'Avvalgi yozuv', eski: JSON.stringify({ ...ott.leader, img: idOl(ott.leader?.img as number | { id: number } | null) }), yangi: '' }] }, overrideAccess: true })
       if (saytdaOzi(ott.leader?.name ?? '', o.name)) {
         // shu odamning o‘zi, ismi boshqacha yozilgan: surati va ma’lumoti o‘chmaydi
         await payload.update({ collection: 'otts', id: ott.id, locale: 'uz', data: { leader: { ...ott.leader, img: idOl(ott.leader?.img as number | { id: number } | null), name: o.name } }, overrideAccess: true })
       } else {
-        // avvalgi yetakchining ma’lumoti jurnalda qoladi, sahifa yangi yetakchi nomida bo‘sh ochiladi
-        await payload.update({ collection: 'leader-requests', id, data: { data: [...f, { k: 'avvalgi', t: 'Avvalgi yozuv', eski: JSON.stringify({ ...ott.leader, img: idOl(ott.leader?.img as number | { id: number } | null) }), yangi: '' }] }, overrideAccess: true })
+        // boshqa odam: sahifa yangi yetakchi nomida bo‘sh ochiladi
         const [y, m, k] = o.appointedAt.split('-')
         await payload.update({ collection: 'otts', id: ott.id, locale: 'uz', data: { leader: { name: o.name, slug: null, img: null, role: o.course || null, spec: o.major || null, phone: null, email: null, telegram: null, instagram: null, facebook: null, about: null, elected: `${k}.${m}.${y}`, members: null, reception: null, achievements: [] } }, overrideAccess: true })
       }

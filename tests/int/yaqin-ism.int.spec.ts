@@ -27,7 +27,7 @@ describe('yetakchi ismini solishtirish', () => {
     expect(oshaOdam(a, { ...a, lastName: 'Lola', firstName: 'Karimova' })).toBe(true)
   })
   it('saytdagi sahifa: ismi boshqacha yozilgan yetakchining surati o‘chmaydi', () => {
-    for (const [s, g] of [['Valiyeva Nurixon', 'Valiyeva Nurxon'], ['Salimov Shaxzodjon Vali o‘g‘li', 'Salimov Shaxzod Vali o‘g‘li'], ['Maxmudov Oybek Dilshod o‘g‘li', 'Mahmudov Oybek Dilshodbek o‘g‘li'], ['Qaxramonov Alisher', 'Qahramonov Alisher'], ['Tilyayev Karim', 'Tillyayev Karim'], ['Imomqulov Jasur', 'Imomkulov Jasur']]) expect(saytdaOzi(s, g)).toBe(true)
-    for (const [s, g] of [['Karimov Shaxzodjon Vali o‘g‘li', 'Salimov Shaxzod Anvar o‘g‘li'], ['Karimov Aziz Vali o‘g‘li', 'Karimov Azim Sobir o‘g‘li'], ['Karimov Anvarjon', 'Karimov Sardorbek'], ['', 'Karimov Ali']]) expect(saytdaOzi(s, g)).toBe(false)
+    for (const [s, g] of [['Valiyeva Nurixon Ali qizi', 'Valiyeva Nurxon Ali qizi'], ['Salimov Shaxzodjon Vali o‘g‘li', 'Salimov Shaxzod Vali o‘g‘li'], ['Maxmudov Oybek Dilshod o‘g‘li', 'Mahmudov Oybek Dilshodbek o‘g‘li'], ['Qaxramonov Alisher Vali o‘g‘li', 'Qahramonov Alisher Vali o‘g‘li'], ['Tilyayev Karim', 'Tilyayev Karim Vali o‘g‘li'], ['Imomqulov Jasur Vali o‘g‘li', 'Imomkulov Jasur Vali o‘g‘li']]) expect(saytdaOzi(s, g)).toBe(true)
+    for (const [s, g] of [['Karimov Shaxzodjon Vali o‘g‘li', 'Salimov Shaxzod Anvar o‘g‘li'], ['Karimov Aziz Vali o‘g‘li', 'Karimov Azim Sobir o‘g‘li'], ['Karimov Aziz', 'Karimova Aziza Vali qizi'], ['Karimov Anvarjon', 'Karimov Sardorbek'], ['', 'Karimov Ali']]) expect(saytdaOzi(s, g)).toBe(false)
   })
 })
