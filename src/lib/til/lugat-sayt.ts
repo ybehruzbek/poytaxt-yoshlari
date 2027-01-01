@@ -222,6 +222,7 @@ Siz allaqachon koordinatorsiz: {0}, {1}. Bir vaqtda bitta koordinatorlik mumkin.
 Bu Telegram hisobi bilan shu faoliyat turiga ariza berilgan. Natija botga keladi. => С этого аккаунта Telegram заявление на этот вид деятельности уже подано. Результат придет в бот.
 Sizda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: {0}. Ma’lumoti o‘zgargan bo‘lsa, botga yozing. => У Вас есть действующее удостоверение по этой деятельности: {0}. Если данные изменились, напишите в бот.
 Guvohnomangizga Telegram hisobi bog‘lanmagan. Suratni almashtirish uchun Kengashga murojaat qiling. => К удостоверению не привязан аккаунт Telegram. Чтобы заменить фотографию, обратитесь в Кенгаш.
+Guvohnomangizga Telegram hisobi bog‘lanmagan. Bosqichga ariza berish uchun Kengashga murojaat qiling. => К удостоверению не привязан аккаунт Telegram. Чтобы подать заявление на ступень, обратитесь в Совет.
 Guvohnomangizga Telegram hisobi bog‘lanmagan. Tuzatish uchun Kengashga murojaat qiling. => К удостоверению не привязан аккаунт Telegram. Для исправления обратитесь в Кенгаш.
 Guvohnomangiz bog‘langan Telegram hisobini tasdiqlang. => Подтвердите аккаунт Telegram, к которому привязано удостоверение.
 Bu suratni qo‘yib bo‘lmaydi. O‘zingizning boshqa suratingizni yuklang yoki Kengashga murojaat qiling. => Эту фотографию использовать нельзя. Загрузите другую свою фотографию или обратитесь в Кенгаш.
@@ -414,9 +415,12 @@ Kerakli ma’lumotni to‘g‘rilab, tasdiqqa yuboring. O‘zgarish Kengash tasd
 Yangi elektron pochta => Новая электронная почта
 Almashtirmasangiz, bo‘sh qoldiring => Оставьте пустым, если не меняете
 O‘qish yoki ish joyini almashtiraman. Hozirgisi: => Меняю место учебы или работы. Сейчас указано:
+Arizani faqat guvohnoma egasi berishi uchun Telegram hisobingiz tasdiqlanadi. => Чтобы заявление подавал только владелец удостоверения, подтверждается ваш аккаунт Telegram.
 Ma’lumotni faqat guvohnoma egasi tuzatishi uchun Telegram hisobingiz tasdiqlanadi. => Чтобы данные менял только владелец, подтверждается аккаунт Telegram.
 Tasdiqqa yuborish => Отправить на подтверждение
 O‘zingizga qulay parol qo‘ying => Задайте удобный пароль
+Kamida 8 ta harf yoki raqam. Tug‘ilgan sana va telefon raqamini yozmang: ularni boshqalar ham biladi. => Не менее 8 букв или цифр. Не используйте дату рождения и номер телефона: их знают и другие.
+Parolni hech kim, shu jumladan Kengash administratori ham ko‘ra olmaydi. Pochta, Telegram yoki bank parolingizni bu yerda takrorlamang. => Пароль не видит никто, в том числе администратор Совета. Не используйте здесь пароль от почты, Telegram или банка.
 Parolni almashtirish => Сменить пароль
 Joriy parol => Текущий пароль
 Yangi parol => Новый пароль

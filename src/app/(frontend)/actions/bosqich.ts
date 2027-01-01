@@ -12,16 +12,17 @@ import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { yangiEgasi } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
-import { botYoqilgan } from '@/lib/tgchat/api'
 import { obunaXatosi } from '@/lib/tgchat/obuna'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import { drizzle } from '@/lib/tgchat/yozish'
 import config from '@/payload.config'
 
-type R = { ok: boolean; message: string }
+type R = { ok: boolean; message: string; tasdiq?: boolean }
 const FAYL = /\.(pdf|jpe?g|png|webp|docx?)$/i
 const xato = (message: string): R => ({ ok: false, message })
 
@@ -39,17 +40,24 @@ export async function bosqichAriza(token: string, fd: FormData): Promise<R> {
   const h = await tokenBoyicha(token)
   if (h?.tur !== 'azo' || guvohnomaHolati(h.m, bugunSana()) !== 'haqiqiy') return xato('Guvohnoma topilmadi yoki amal qilmaydi.')
   const m = h.m
+  // havolani bilgan begona a’zo nomidan ariza bermasin: guvohnoma bog‘langan Telegram hisobi tasdiqlanadi.
+  // Shaxsiy kabinetga hozirgina kirgan egasidan qayta so‘ralmaydi
+  if (typeof m.tgChat !== 'number') return xato('Guvohnomangizga Telegram hisobi bog‘lanmagan. Bosqichga ariza berish uchun Kengashga murojaat qiling.')
+  const oz = await yangiEgasi(m.tgChat)
+  const tg = oz ? { chat: oz, ishlat: async () => true, qaytar: async () => null } : await tasdiqlangan(String(fd.get('tgToken') ?? '')).catch(() => null)
+  if (!tg || tg.chat.id !== m.tgChat) return { ...xato('Guvohnomangiz bog‘langan Telegram hisobini tasdiqlang.'), tasdiq: true }
   const level = yuqoriBosqichlar(m.level).find((d) => d.v === fd.get('level'))?.v
   if (!level) return xato('Bosqichni tanlang.')
   if (level === 'faol' && fd.get('shart') !== 'ha') return xato(FAOL_SHARTI)
 
   const payload = await getPayload({ config })
-  const chat = typeof m.tgChat === 'number' && botYoqilgan() ? await payload.findByID({ collection: 'tg-chats', id: m.tgChat, depth: 0, overrideAccess: true, disableErrors: true }) : null
-  const obuna = chat ? await obunaXatosi(chat, 'ariza') : null
+  const obuna = await obunaXatosi(tg.chat, 'ariza')
   if (obuna) return xato(obuna)
   const oy = new Date(Date.now() - 30 * 24 * 3600_000).toISOString()
   const son = await payload.count({ collection: 'level-requests', where: { and: [{ member: { equals: m.id } }, { createdAt: { greater_than: oy } }] }, overrideAccess: true })
   if (son.totalDocs >= 3) return xato('Bir oyda ko‘pi bilan 3 marta ariza berish mumkin.')
+
+  if (!(await tg.ishlat().catch(() => false))) return { ...xato('Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.'), tasdiq: true }
 
   const ids: number[] = []
   try {
@@ -72,6 +80,7 @@ export async function bosqichAriza(token: string, fd: FormData): Promise<R> {
     })
     return { ok: true, message: 'Arizangiz qabul qilindi.' }
   } catch (e) {
+    await tg.qaytar().catch(() => null)
     for (const id of ids) await payload.delete({ collection: 'appeal-files', id, overrideAccess: true }).catch(() => {})
     const ochiq = await payload.count({ collection: 'level-requests', where: { openKey: { equals: `a${m.id}` } }, overrideAccess: true }).catch(() => null)
     if (ochiq?.totalDocs) return xato('Avvalgi arizangiz hali ko‘rib chiqilmoqda.')
