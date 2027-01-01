@@ -34,6 +34,7 @@ export function ListFilters(props: { q: string; turkum: string; tur: string; tar
         ariaLabel="Tartib"
         empty="Yangi avval"
         options={[
+          { v: 'korish', t: 'Ko‘p ko‘rilgan avval' },
           { v: 'eski', t: 'Eski avval' },
           { v: 'tahrir', t: 'Oxirgi tahrirlangan' },
         ]}

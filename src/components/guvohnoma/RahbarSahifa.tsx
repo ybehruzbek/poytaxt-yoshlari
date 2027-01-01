@@ -100,8 +100,8 @@ export async function RahbarSahifa({ locale, token, m }: { locale: string; token
               </ol>
               {suratliAriza(m) && typeof m.tgChat === 'number' && (
                 <div className="gv-qosh" id="surat">
-                  {!m.photo && <h2 className="h3">Arizaga yangi surat qo‘shish</h2>}
-                  <SuratQoshish rasmiy token={token} bor={!!m.photo} tugma="Arizadagi suratni almashtirish" />
+                  <h2 className="h3">Arizaga yangi surat qo‘shish</h2>
+                  <SuratQoshish rasmiy token={token} bor={false} />
                 </div>
               )}
               <p className="gv-izoh">Guvohnoma tasdiqlangach, shu sahifada ochiladi. Havola shaxsiy: uni saqlab qo‘ying va begonalarga bermang.</p>

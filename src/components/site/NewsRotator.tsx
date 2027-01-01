@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 
 import type { Locale } from '@/i18n/config'
 import { CATEGORY_TONE, type NewsCard, nusxalar } from '@/lib/news'
+import { KorishSoni } from './KorishSoni'
 import { More } from './MoreBtn'
 import { Rasm } from '@/components/yangiliklar/Rasm'
 import { tikmi } from './Shakl'
@@ -103,6 +104,7 @@ export function NewsRotator({ locale, initial }: { locale: Locale; initial: News
               <div className="meta">
                 <span className={`chip ${CATEGORY_TONE[s.category]}`}>{s.categoryLabel}</span>
                 <time dateTime={s.dateISO}>{s.date}</time>
+                <KorishSoni n={s.korish} />
               </div>
               <h3>{s.title}</h3>
               <p>{s.excerpt}</p>
@@ -173,6 +175,7 @@ export function NewsRotator({ locale, initial }: { locale: Locale; initial: News
                 <div className="meta">
                   <span className={`chip ${CATEGORY_TONE[s.category]}`}>{s.categoryLabel}</span>
                   <time dateTime={s.dateISO}>{s.date}</time>
+                <KorishSoni n={s.korish} />
                 </div>
                 <h3>{s.title}</h3>
                 <Link href={href(s)} className="more-btn">

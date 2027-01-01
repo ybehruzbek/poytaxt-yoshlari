@@ -19,6 +19,8 @@ export type NewsCard = {
   nisbat: number
   /** rasm faylining eni (px): brauzerga kichik nusxalar ro‘yxatini tuzish uchun */
   eni?: number
+  /** ko‘rishlar soni */
+  korish?: number
 }
 
 const CATEGORY_LABEL: Record<News['category'], string> = {

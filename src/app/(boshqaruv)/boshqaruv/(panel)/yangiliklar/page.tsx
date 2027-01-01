@@ -40,6 +40,8 @@ export default async function Yangiliklar({ searchParams }: P) {
     kind: n.kind && n.kind !== 'yangilik' ? KIND[n.kind] : null,
     date: n.publishedAt ? sanaVaqt(n.publishedAt) : '—',
     status: r.holatlar.get(n.id)?.holat ?? 'draft',
+    koris: r.sonlar.get(n.id)?.koris ?? 0,
+    ulash: r.sonlar.get(n.id)?.ulash ?? 0,
     tahriri: !!r.holatlar.get(n.id)?.tahriri,
   }))
 

@@ -3,6 +3,7 @@
 
 import { useEffect, useState, useSyncExternalStore, useTransition, type CSSProperties } from 'react'
 
+import { sanat } from '@/components/site/KorishSoni'
 import { SHABLON } from '@/components/site/Shakl'
 import { nusxa, nusxalar } from '@/lib/news'
 
@@ -73,11 +74,13 @@ export function BackBtn({ href, label }: { href: string; label: string }) {
 
 /** Ulaşiş tugmalari: Telegram, Facebook, havolani nusxalaş */
 export function Share({
+  id,
   url,
   title,
   label,
   vertical = false,
 }: {
+  id: number
   url: string
   title: string
   label?: string
@@ -86,8 +89,10 @@ export function Share({
   const [copied, setCopied] = useState(false)
   const full = () =>
     typeof window === 'undefined' ? url : new URL(url, window.location.origin).href
-  const open = (href: string) =>
+  const open = (href: string) => {
+    void sanat('ulash', id)
     window.open(href, '_blank', 'noopener,noreferrer,width=640,height=560')
+  }
   return (
     <div className={`ar-share${vertical ? ' v' : ''}`} role="group" aria-label="Ulashish">
       {label && <span className="ar-share-l">{label}</span>}
@@ -117,6 +122,7 @@ export function Share({
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(full())
+            void sanat('ulash', id)
             setCopied(true)
             setTimeout(() => setCopied(false), 2000)
           } catch {
@@ -392,6 +398,7 @@ export function Reactions({
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title, url: href })
+        void sanat('ulash', newsId)
         return
       } catch {
         /* foydalanuvçi bekor qildi */
@@ -425,7 +432,7 @@ export function Reactions({
           </svg>
           Ulashish
         </button>
-        {shareOpen && <Share url={url} title={title} />}
+        {shareOpen && <Share id={newsId} url={url} title={title} />}
       </div>
     </div>
   )

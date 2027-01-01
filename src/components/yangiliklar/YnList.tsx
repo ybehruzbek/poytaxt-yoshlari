@@ -4,6 +4,7 @@ import Link from 'next/link'
 
 import { useRef } from 'react'
 
+import { KorishSoni } from '@/components/site/KorishSoni'
 import { MoreToggle } from '@/components/site/MoreToggle'
 import { tikmi } from '@/components/site/Shakl'
 import { smoothScroll } from '@/lib/scroll'
@@ -47,6 +48,7 @@ export function YnList({ items, rubrika, teg, locale, L }: { items: YnItem[]; ru
                     <div className="yn-meta">
                       <Chip it={lead} />
                       <When it={lead} />
+                      <KorishSoni n={lead.korish} />
                     </div>
                     <h3>{lead.title}</h3>
                     <Read />
@@ -66,6 +68,7 @@ export function YnList({ items, rubrika, teg, locale, L }: { items: YnItem[]; ru
                       <div className="yn-meta">
                         <span className="yn-cat">{it.categoryLabel}</span>
                         <When it={it} />
+                        <KorishSoni n={it.korish} />
                       </div>
                       <h3>{it.title}</h3>
                       <Read />

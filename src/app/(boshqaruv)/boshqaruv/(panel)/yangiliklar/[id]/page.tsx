@@ -3,6 +3,8 @@ import { notFound, redirect } from 'next/navigation'
 import { NewsForm } from '@/components/boshqaruv/news/NewsForm'
 import { Top } from '@/components/boshqaruv/Shell'
 import { requireUser } from '@/lib/boshqaruv/auth'
+import { yangilikSonlari } from '@/lib/material/korish'
+import { son } from '@/lib/tgchat/xodim-matn'
 import { CATEGORIES, elonSanasi, formInit, getNews, KINDS, listAuthors, versionCount } from '@/lib/boshqaruv/news'
 
 type P = { params: Promise<{ id: string }> }
@@ -18,12 +20,12 @@ export default async function YangilikTahrir({ params }: P) {
   if (user.role === 'operator') redirect('/boshqaruv')
   const id = Number((await params).id)
   if (!Number.isInteger(id) || id <= 0) notFound()
-  const [doc, authors, versions, elon] = await Promise.all([getNews(id), listAuthors(), versionCount(id), elonSanasi(id)])
+  const [doc, authors, versions, elon, sonlar] = await Promise.all([getNews(id), listAuthors(), versionCount(id), elonSanasi(id), yangilikSonlari([id]).then((k) => k.get(id)!)])
   if (!doc) notFound()
   const short = doc.title.length > 60 ? `${doc.title.slice(0, 60)}…` : doc.title
   return (
     <>
-      <Top title={short} crumbs={[{ t: 'Yangiliklar', href: '/boshqaruv/yangiliklar' }, { t: 'Tahrirlash' }]} />
+      <Top title={short} sub={elon ? `${son(sonlar.koris)} marta ko‘rildi, ${son(sonlar.ulash)} marta ulashildi` : undefined} crumbs={[{ t: 'Yangiliklar', href: '/boshqaruv/yangiliklar' }, { t: 'Tahrirlash' }]} />
       <div className="content">
         <NewsForm
           key={doc.id}

@@ -1340,3 +1340,22 @@ html[data-theme='dark'] .ar-react-sh {
     aspect-ratio: var(--quti, 1.4142);
   }
 }
+
+/* ko‘rish va ulashish soni (components/site/KorishSoni.tsx) */
+.ks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ks svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

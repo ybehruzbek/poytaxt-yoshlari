@@ -220,8 +220,8 @@ async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean })
       )}
       {m.suratliArizalar.map((x) => (
         <div className="gv-qosh" key={x.id}>
-          {!x.photo && <h3>Arizangizga yangi surat qo‘shish: {toliqNom(x)}</h3>}
-          <SuratQoshish rasmiy token={x.certToken!} bor={!!x.photo} kabinet={yangi} tugma={`Arizadagi suratni almashtirish: ${toliqNom(x)}`} />
+          <h3>Arizangizga yangi surat qo‘shish: {toliqNom(x)}</h3>
+          <SuratQoshish rasmiy token={x.certToken!} bor={false} kabinet={yangi} />
         </div>
       ))}
     </section>

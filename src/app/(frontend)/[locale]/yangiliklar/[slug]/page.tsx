@@ -12,7 +12,7 @@ import { Article, type ArticleData, type MiniNews } from '@/components/yangilikl
 import { toYnItem } from '@/components/yangiliklar/data'
 import { Korildi } from '@/components/site/Korildi'
 import { getOtts } from '@/lib/cms/biz'
-import { korishlar } from '@/lib/material/korish'
+import { yangilikSonlari } from '@/lib/material/korish'
 import { reactionCounts, ratingStats } from '@/lib/news-votes'
 import { JsonLd } from '@/components/site/JsonLd'
 import { ichkiMeta, lotin, newsArticleLd } from '@/lib/seo'
@@ -86,10 +86,10 @@ export default async function NewsPage(props: Props) {
   // öxşaş (şu turkumdan) va sönggi yangiliklar, baho va reaksiyalar — bir vaqtda söraladi
   const payload = await getPayload({ config })
   const base = { collection: 'news' as const, locale, depth: 1, sort: '-publishedAt', select: NEWS_CARD_SELECT }
-  const [rating, reactions, korish, tashkilot, same, last] = await Promise.all([
+  const [rating, reactions, sonlar, tashkilot, same, last] = await Promise.all([
     ratingStats(doc.id),
     reactionCounts(doc.id),
-    korishlar([`news:${doc.id}`]).then((k) => k.get(`news:${doc.id}`) ?? 0),
+    yangilikSonlari([doc.id]).then((k) => k.get(doc.id)),
     doc.org ? getOtts('uz').then((l) => l.find((o) => o.otm === doc.org)?.leader?.slug ?? null) : null,
     payload.find({ ...base, limit: 3, where: { and: [saytda(), { category: { equals: doc.category } }, { id: { not_equals: doc.id } }, NEWS_AND_GREETINGS] } }),
     payload.find({ ...base, limit: 7, where: { and: [saytda(), { id: { not_equals: doc.id } }, NEWS_AND_GREETINGS] } }),
@@ -118,7 +118,7 @@ export default async function NewsPage(props: Props) {
     url: `/${locale}/yangiliklar/${slug}`,
     id: doc.id,
     org: doc.org ? { name: `${doc.org} boshlang‘ich tashkiloti`, href: tashkilot ? `/${locale}/biz-haqimizda/boshlangich-tashkilotlar/oliy-talim/${tashkilot}` : null } : null,
-    views: korish,
+    sonlar,
     author: (() => {
       if (doc.org && doc.orgAuthor) return { name: doc.orgAuthor, position: null, photo: null }
       const au = doc.author && typeof doc.author === 'object' ? (doc.author as Author) : null
@@ -132,9 +132,10 @@ export default async function NewsPage(props: Props) {
     tagHref: (t: string) => `/${locale}/yangiliklar/teg/${encodeURIComponent(t)}`,
   }
 
+  const korish = await yangilikSonlari([...same.docs, ...last.docs].map((n) => n.id))
   const mini = (n: (typeof last.docs)[number]): MiniNews => {
     const c = toNewsCard(n as News)
-    return { href: `/${locale}/yangiliklar/${c.slug}`, title: c.title, date: toYnItem(c, 0).long, image: c.image, nisbat: c.nisbat, eni: c.eni, catLabel: c.categoryLabel, tone: CATEGORY_TONE[c.category] }
+    return { href: `/${locale}/yangiliklar/${c.slug}`, title: c.title, date: toYnItem(c, 0).long, image: c.image, nisbat: c.nisbat, eni: c.eni, catLabel: c.categoryLabel, tone: CATEGORY_TONE[c.category], korish: korish.get(c.id)?.koris }
   }
   // turkumda 3 ta bölmasa — sönggilari bilan töldiriladi
   const related = [...same.docs, ...last.docs.filter((n) => !same.docs.some((x) => x.id === n.id))].slice(0, 3).map(mini)

@@ -6,6 +6,8 @@ import { useState, useTransition } from 'react'
 
 import { deleteNews, publishNews, unpublishNews } from '@/lib/boshqaruv/news-actions'
 
+import { son } from '@/lib/tgchat/xodim-matn'
+
 import { xabarMuddati, xato } from '../amal'
 import { Icon } from '../Icon'
 
@@ -18,6 +20,8 @@ export type Row = {
   kind: string | null
   date: string
   status: 'draft' | 'published' | 'rejada'
+  koris: number
+  ulash: number
   /** saytga chiqarilmagan tahriri bor */
   tahriri: boolean
 }
@@ -96,6 +100,12 @@ export function NewsTable({ rows, isAdmin }: { rows: Row[]; isAdmin: boolean }) 
           <span role="columnheader" className="c-cat">
             Turkum
           </span>
+          <span role="columnheader" className="c-son">
+            Ko‘rildi
+          </span>
+          <span role="columnheader" className="c-son c-ul">
+            Ulashildi
+          </span>
           <span role="columnheader" className="c-date">
             Sana
           </span>
@@ -117,6 +127,13 @@ export function NewsTable({ rows, isAdmin }: { rows: Row[]; isAdmin: boolean }) 
             </Link>
             <span role="cell" className="c-cat">
               <span className={`pill no-dot ${CAT_TONE[r.catKey] ?? ''}`}>{r.cat}</span>
+            </span>
+            <span role="cell" className="c-son" title="Ko‘rishlar soni">
+              <Icon name="eye" size={16} />
+              {son(r.koris)}
+            </span>
+            <span role="cell" className="c-son c-ul" title="Ulashishlar soni">
+              {son(r.ulash)}
             </span>
             <span role="cell" className="c-date d">
               {r.date}

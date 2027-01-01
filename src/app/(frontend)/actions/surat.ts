@@ -95,7 +95,7 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
       const p = await payload.create({ collection: 'membership-photos', data: { iz: s.iz }, file: { data: s.surat, mimetype: 'image/jpeg', name: `${yangiKod().toLowerCase()}.jpg`, size: s.surat.length }, overrideAccess: true })
       suratId = p.id
       // bitta amal: ikki marta yuborilsa, faqat birinchi surat qo‘yiladi
-      const r = await (await drizzle()).execute(sql`UPDATE ${{ azo: sql`"memberships"`, rahbar: sql`"officers"`, volontyor: sql`"volunteers"` }[h.tur]} SET "photo_id" = ${suratId}, "updated_at" = now() WHERE "id" = ${h.m.id} AND "cert_token" = ${token} AND "cert_revoked_at" IS NULL AND "photo_id" IS NOT DISTINCT FROM ${eski}::integer ${ariza ? sql`AND "cert_no" IS NULL AND "status"::text <> 'rad'` : sql``} RETURNING "id"`)
+      const r = await (await drizzle()).execute(sql`UPDATE ${{ azo: sql`"memberships"`, rahbar: sql`"officers"`, volontyor: sql`"volunteers"` }[h.tur]} SET "photo_id" = ${suratId}, "updated_at" = now() WHERE "id" = ${h.m.id} AND "cert_token" = ${token} AND "cert_revoked_at" IS NULL AND "photo_id" IS NOT DISTINCT FROM ${eski}::integer ${ariza ? sql`AND "cert_no" IS NULL AND "status"::text IN ('yangi', 'tavsiya')` : sql``} RETURNING "id"`)
       if (!r.rows.length) throw new Error('surat shu payt boshqasiga almashgan')
       // koordinatorning avvalgi surati saqlanadi, raqami jurnalda: Kengash uni tekshirib, qaytara oladi
       if (eski && h.tur !== 'rahbar') await suratOchir(payload, eski).catch((e) => logError('surat', e))

@@ -1814,7 +1814,7 @@ select.inp {
 }
 .trow {
   display: grid;
-  grid-template-columns: 24px 84px minmax(0, 1fr) 170px 150px 130px;
+  grid-template-columns: 24px 84px minmax(0, 1fr) 170px 76px 76px 150px 130px;
   gap: 16px;
   align-items: center;
   padding: 12px 20px;
@@ -1888,6 +1888,17 @@ select.inp {
 }
 .trow .d {
   font-size: 13.5px;
+  color: #2a3660;
+}
+.trow .c-son {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.trow:not(.thead) .c-son {
+  font-size: 14px;
   color: #2a3660;
 }
 .bulk {
@@ -2724,8 +2735,9 @@ select.inp {
     grid-template-columns: minmax(0, 1fr);
   }
   .trow {
-    grid-template-columns: 24px 72px minmax(0, 1fr) 140px 120px;
+    grid-template-columns: 24px 72px minmax(0, 1fr) 72px 140px 120px;
   }
+  .trow .c-ul,
   .trow .c-cat {
     display: none;
   }
@@ -2756,7 +2768,7 @@ select.inp {
   }
   .trow {
     grid-template-columns: 24px 64px minmax(0, 1fr);
-    grid-template-areas: 'c i t' 'c i s';
+    grid-template-areas: 'c i t' 'c i s' 'c i k';
     column-gap: 12px;
     row-gap: 6px;
     padding: 12px 14px;
@@ -2783,6 +2795,9 @@ select.inp {
   }
   .trow .c-st {
     grid-area: s;
+  }
+  .trow .c-son {
+    grid-area: k;
   }
   .pages {
     margin-left: 0;

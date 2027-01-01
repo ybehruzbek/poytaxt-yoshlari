@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react'
 
+import { sanat } from './KorishSoni'
+
 /** Sahifa 4 soniya ko‘rinib turgandan keyin ko‘rish sanaladi. Cookie qo‘yilmaydi, shaxs aniqlanmaydi */
 export function Korildi({ t, id }: { t: 'news' | 'albums' | 'videos'; id: number }) {
   useEffect(() => {
@@ -14,7 +16,7 @@ export function Korildi({ t, id }: { t: 'news' | 'albums' | 'videos'; id: number
       bosh = Date.now()
       taymer = setTimeout(() => {
         document.removeEventListener('visibilitychange', yur)
-        void fetch(`/api/korish?t=${t}&id=${id}`, { method: 'POST', keepalive: true }).catch(() => null)
+        void sanat(t, id)
       }, Math.max(0, qoldi))
     }
     document.addEventListener('visibilitychange', yur)

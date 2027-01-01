@@ -6,6 +6,7 @@ import type { Payload, Where } from 'payload'
 
 import { NEWS_CATEGORIES } from '@/collections/News'
 import { qidiruvMatni } from '@/lib/telefon'
+import { yangilikSonlari } from '@/lib/material/korish'
 import type { Media } from '@/payload-types'
 
 import { getPayloadClient } from './auth'
@@ -68,12 +69,22 @@ export async function listNews(p: ListParams) {
   // sonlar ham ro‘yxat bilan bir manbadan (oxirgi versiyalardan) olinadi, aks holda ular bir-biriga mos kelmaydi
   const son = (w?: Where) => payload.find({ collection: 'news', where: { and: w ? [...and, w] : and }, limit: 1, depth: 0, draft: true, overrideAccess: true, select: { slug: true } }).then((r) => r.totalDocs)
 
-  const [res, all, published, rejadagi, draft] = await Promise.all([
+  const shartlar: Where[] = holat ? [...and, shart[holat]] : and
+  // ko‘rishlar soni alohida jadvalda: avval mos yangiliklar son bo‘yicha saralanadi, keyin shu sahifadagilari olinadi
+  const korilgan = async () => {
+    const l = (await payload.find({ collection: 'news', where: { and: shartlar }, sort: '-publishedAt', pagination: false, depth: 0, draft: true, overrideAccess: true, select: { slug: true } })).docs.map((d) => d.id)
+    const k = await yangilikSonlari(l)
+    return l.sort((a, b) => k.get(b)!.koris - k.get(a)!.koris)
+  }
+  const tartib = p.tartib === 'korish' ? await korilgan() : null
+  const shu = tartib?.slice((page - 1) * PER_PAGE, page * PER_PAGE)
+
+  const [res0, all, published, rejadagi, draft] = await Promise.all([
     payload.find({
       collection: 'news',
-      where: { and: holat ? [...and, shart[holat]] : and },
+      where: { and: shu ? [{ id: { in: shu.length ? shu : [0] } }] : shartlar },
       sort,
-      page,
+      page: shu ? 1 : page,
       limit: PER_PAGE,
       depth: 1,
       draft: true,
@@ -85,11 +96,14 @@ export async function listNews(p: ListParams) {
     son(shart.rejada),
     son(shart.draft),
   ])
+  const jamiS = tartib ? Math.max(1, Math.ceil(tartib.length / PER_PAGE)) : 0
+  const res = shu ? { ...res0, docs: shu.flatMap((id) => res0.docs.filter((d) => d.id === id)), totalDocs: tartib!.length, page, totalPages: jamiS, hasPrevPage: page > 1, hasNextPage: page < jamiS } : res0
+  const sonlar = await yangilikSonlari(res.docs.map((d) => d.id))
   const holati = (n: { id: number; _status?: string | null; publishedAt?: string | null }): NewsHolati => {
     const sana = tahrirli.get(n.id) ?? (n._status === 'published' ? n.publishedAt : null)
     return { holat: !sana ? 'draft' : sana > hozir ? 'rejada' : 'published', tahriri: tahrirli.has(n.id) }
   }
-  return { ...res, holatlar: new Map(res.docs.map((d) => [d.id, holati(d)])), counts: { all, published, rejada: rejadagi, draft } }
+  return { ...res, sonlar, holatlar: new Map(res.docs.map((d) => [d.id, holati(d)])), counts: { all, published, rejada: rejadagi, draft } }
 }
 
 /** Saytda turgan (e’lon qilingan) nusxaning sanasi; saytda bo‘lmasa — null */

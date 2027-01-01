@@ -7,6 +7,7 @@ import { toYnItems, type YnItem } from '@/components/yangiliklar/data'
 import type { Locale } from '@/i18n/config'
 import type { News } from '@/payload-types'
 
+import { korishBilan } from './material/korish'
 import { NEWS_AND_GREETINGS, NEWS_CARD_SELECT, type NewsCard, saytda, toNewsCard, YN_BIRDAN } from './news'
 
 export type Rubrika = { k: NewsCard['category']; t: string; n: number }
@@ -35,7 +36,7 @@ export async function yangiliklar(o: { locale: Locale; teg?: string; turkum?: Ne
     where: shart(o.teg, o.turkum),
   })
   // qisqa mazmun ro‘yxatda ko‘rinmaydi, brauzerga ham yuborilmaydi
-  return toYnItems(r.docs.map((d) => ({ ...toNewsCard(d as News), excerpt: '' })))
+  return toYnItems(await korishBilan(r.docs.map((d) => ({ ...toNewsCard(d as News), excerpt: '' }))))
 }
 
 /** Har rubrikada nechta yangilik borligi, ko‘rinish tartibida */

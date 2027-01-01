@@ -9,11 +9,11 @@ import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { KorishSoni, MaqolaSonlari, type Sonlar } from '@/components/site/KorishSoni'
 import { More } from '@/components/site/MoreBtn'
 import { Svg } from '@/components/site/SocialIcon'
 import { type Card, prepareContent } from '@/lib/havola-korinish'
 import { NET_LABEL, type Net } from '@/lib/socials'
-import { son } from '@/lib/tgchat/xodim-matn'
 
 import { Rasm } from './Rasm'
 import { BackBtn, Reactions, RateStars, Share, Slider } from './ArticleClient'
@@ -41,13 +41,14 @@ export type ArticleData = {
   author?: { name: string; position?: string | null; photo?: string | null } | null
   /** boshlang‘ich tashkilotdan kelgan material: nomi va sahifasi */
   org?: { name: string; href: string | null } | null
-  views?: number
+  sonlar?: Sonlar
   tags: string[]
   rating: RatingStats
   reactions: ReactionCounts
   tagHref: (t: string) => string
 }
 export type MiniNews = {
+  korish?: number
   href: string
   title: string
   date: string
@@ -73,12 +74,7 @@ function Meta({ a }: { a: ArticleData }) {
       <time dateTime={a.dateISO}>{a.date}</time>
       <span aria-hidden="true">·</span>
       <span>{a.readMin} daqiqada o‘qiladi</span>
-      {a.views !== undefined && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span>{son(a.views)} marta ko‘rildi</span>
-        </>
-      )}
+      {a.sonlar && <MaqolaSonlari id={a.id} bosh={a.sonlar} />}
     </div>
   )
 }
@@ -238,6 +234,7 @@ function Related({ items, listHref }: { items: MiniNews[]; listHref: string }) {
               <span className="ar-rel-meta">
                 <span className={`chip ${n.tone}`}>{n.catLabel}</span>
                 <time>{n.date}</time>
+                <KorishSoni n={n.korish} />
               </span>
               <b>{n.title}</b>
             </Link>
@@ -266,7 +263,7 @@ function ArticleB({ a, crumbs, related, latest, listHref }: P) {
               />
               <div className="ar-b-body">
                 <aside className="ar-b-share">
-                  <Share url={a.url} title={a.title} label="Ulashish" vertical />
+                  <Share id={a.id} url={a.url} title={a.title} label="Ulashish" vertical />
                 </aside>
                 <div>
                   <Body a={a} />

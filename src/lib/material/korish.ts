@@ -6,7 +6,8 @@ import { sql } from '@payloadcms/db-postgres'
 
 import { drizzle } from '@/lib/tgchat/yozish'
 
-export type KorishTuri = 'news' | 'albums' | 'videos'
+/** `ulash` — yangilikni ulashish: Telegram, Facebook, havolani nusxalash yoki telefonning ulashish oynasi */
+export type KorishTuri = 'news' | 'albums' | 'videos' | 'ulash'
 /** Qidiruv va monitoring robotlari sanalmaydi */
 const ROBOT = /bot|crawl|spider|slurp|preview|monitor|curl|wget|python|axios|node-fetch|headless|lighthouse|facebookexternalhit|telegrambot|whatsapp/i
 const KOP = 60 // bitta manzildan bitta materialga kuniga: OTT tarmog‘ida ko‘p odam bitta manzildan chiqadi
@@ -20,7 +21,7 @@ function bugun() {
   return g.__korish
 }
 
-/** Bir qurilma bitta materialni kuniga bir marta ko‘radi. Qaytadi: sanaldimi */
+/** Bir qurilma bitta materialni kuniga bir marta ko‘radi (ulashish ham kuniga bir marta). Qaytadi: sanaldimi */
 export async function korildi(tur: KorishTuri, id: number, ip: string, ua: string): Promise<boolean> {
   if (!ua || ua.length < 20 || ROBOT.test(ua)) return false
   const x = bugun()
@@ -38,4 +39,16 @@ export async function korishlar(kalitlar: string[]): Promise<Map<string, number>
   if (!kalitlar.length) return new Map()
   const r = await (await drizzle()).execute(sql`SELECT "key", "total" FROM "content_views" WHERE "key" IN (${sql.join(kalitlar.map((k) => sql`${k}`), sql`, `)})`)
   return new Map(r.rows.map((x) => [String(x.key), Number(x.total)]))
+}
+
+/** Yangiliklarning ko‘rish va ulashish soni: id → sonlar */
+export async function yangilikSonlari(ids: number[]): Promise<Map<number, { koris: number; ulash: number }>> {
+  const k = await korishlar(ids.flatMap((i) => [`news:${i}`, `ulash:${i}`]))
+  return new Map(ids.map((i) => [i, { koris: k.get(`news:${i}`) ?? 0, ulash: k.get(`ulash:${i}`) ?? 0 }]))
+}
+
+/** Kartalarga ko‘rishlar sonini qo‘shadi */
+export async function korishBilan<T extends { id: number }>(l: T[]): Promise<(T & { korish: number })[]> {
+  const k = await korishlar(l.map((x) => `news:${x.id}`))
+  return l.map((x) => ({ ...x, korish: k.get(`news:${x.id}`) ?? 0 }))
 }
