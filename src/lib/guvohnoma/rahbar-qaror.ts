@@ -92,10 +92,12 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
   const band = natija
   if (!band.rows.length) return { ok: false, message: 'Guvohnoma allaqachon berilgan yoki koordinator yo‘nalishini shu orada to‘ldirgan. Sahifani yangilab, qayta ko‘ring.' }
   try {
+    // material tayyorlash huquqini yetakchi beradi: u faqat shu OTT ichida saqlanadi va hozirgi holati olinadi (yetakchi uni hozirgina qaytarib olgan bo‘lishi mumkin)
+    const oldin = eski && eski.place === a!.place ? await payload.findByID({ collection: 'officers', id: eski.id, depth: 0, overrideAccess: true, disableErrors: true }) : null
     const o = await payload.update({
       collection: 'officers',
       id,
-      data: { appointedAt: sana, certNo: await yangiRahbarRaqam(payload, a!.post, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: muddat, certRevokedAt: null, ...(eski ? { muallif: eski.muallif, pagePhoto: eski.pagePhoto } : {}) },
+      data: { appointedAt: sana, certNo: await yangiRahbarRaqam(payload, a!.post, Number(bugun.slice(0, 4))), certIssuedAt: bugun, certValidUntil: muddat, certRevokedAt: null, ...(oldin ? { muallif: oldin.muallif, pagePhoto: oldin.pagePhoto } : {}) },
       depth: 0,
       overrideAccess: true,
     })

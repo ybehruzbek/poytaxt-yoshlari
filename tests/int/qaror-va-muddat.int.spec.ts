@@ -138,7 +138,9 @@ describe('bosqich va yutuqlar saqlanadi', () => {
     const a = { lastName: 'Qarorov', firstName: 'Sinov', tgChat: c1 }
     const id = await azo({ no: 'QRS-A-3', level: 'tashabbuskor', bekor: true, qayta: true })
     expect((await yangiGuvohnoma(p, '2003-03-03', a)).level).toBe('tashabbuskor')
-    expect((await yangiGuvohnoma(p, '2003-03-04', { ...a, firstName: 'Tuzatilgan' })).level).toBe('tashabbuskor')
+    expect((await yangiGuvohnoma(p, '2003-03-03', { ...a, firstName: 'Tuzatilgan' })).level).toBe('tashabbuskor')
+    expect((await yangiGuvohnoma(p, '2003-03-04', a)).level).toBe('tashabbuskor')
+    for (const x of [{ ...a, firstName: 'Ukasi' }, { ...a, lastName: 'Begonov' }]) expect((await yangiGuvohnoma(p, '2005-05-05', x)).level).toBe('azo')
     expect((await yangiGuvohnoma(p, '1999-01-01', { ...a, lastName: 'Begonov', firstName: 'Boshqa' })).level).toBe('azo')
     await q(sql`UPDATE "memberships" SET "cert_reissue" = false WHERE "id" = ${id}`)
     expect((await yangiGuvohnoma(p, '2003-03-03', a)).level).toBe('azo')
@@ -174,6 +176,16 @@ describe('guvohnoma muddati', () => {
     expect((await arizaTasdiqla({ name: 'Y', place: J } as never, id, () => undefined)).ok).toBe(true)
     expect((await tasdiq(id, undefined, 'Ekologiya')).ok).toBe(true)
     expect((await ol('officers', eski)).cert_revoked_at).not.toBeNull()
+  })
+  it('material tayyorlash huquqi faqat shu OTT ichida yangi guvohnomaga o‘tadi', async () => {
+    for (const boshqa of [false, true]) {
+      const eski = await rahbar({ post: 'yonalish', no: `QRS-K-${boshqa}`, status: 'qabul', gacha: kun(15) })
+      await q(sql`UPDATE "officers" SET "muallif" = true, "place" = ${boshqa ? `${J} 2` : J} WHERE "id" = ${eski}`)
+      const id = await rahbar({ post: 'yonalish', review: 'ha' })
+      expect((await tasdiq(id, undefined, 'Ekologiya')).ok).toBe(true)
+      expect(!!(await ol('officers', id)).muallif).toBe(!boshqa)
+      await q(sql`DELETE FROM "officers" WHERE "id" IN (${eski}, ${id})`)
+    }
   })
   it('eslatma 30 va 7 kun qolganda bir martadan boradi, arizasi ko‘rilayotganga bormaydi', async () => {
     const o = await rahbar({ no: 'QRS-Y-3', status: 'qabul', gacha: kun(25) })

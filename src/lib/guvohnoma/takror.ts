@@ -136,8 +136,9 @@ async function avvalgiBosqich(payload: Payload, birthDate: string, a: Pick<Malum
   const chat = (typeof a.tgChat === 'object' ? a.tgChat?.id : a.tgChat) ?? null
   if (!chat) return 'azo'
   const r = await payload.find({ collection: 'memberships', where: { and: [{ tgChat: { equals: chat } }, { certNo: { exists: true } }, { certRevokedAt: { exists: true } }, { certReissue: { equals: true } }, { status: { not_equals: 'rad' } }] }, sort: '-certRevokedAt', limit: 20, depth: 0, pagination: false, overrideAccess: true })
-  // xato ma’lumot tuzatilgan bo‘lishi mumkin: sanasi, familiyasi yoki ismidan kamida bittasi o‘sha
-  const m = r.docs.find((x) => x.birthDate === birthDate || (!!a.lastName && tekis(x.lastName ?? '') === tekis(a.lastName)) || (!!a.firstName && tekis(x.firstName ?? '') === tekis(a.firstName)))
+  // bitta xatosi tuzatilgan bo‘lishi mumkin: familiyasi, ismi va sanasidan kamida ikkitasi o‘sha bo‘lsa, bir odam. Telegramini boshqaga bergan odamning bosqichi o‘tmaydi
+  const bir = (x?: string | null, y?: string | null) => !!x && !!y && tekis(x) === tekis(y)
+  const m = r.docs.find((x) => [x.birthDate === birthDate, bir(x.lastName, a.lastName), bir(x.firstName, a.firstName)].filter(Boolean).length >= 2)
   return isDaraja(m?.level) ? m.level : 'azo'
 }
 
