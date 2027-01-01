@@ -6,6 +6,8 @@ import path from 'node:path'
 import { sql } from '@payloadcms/db-postgres'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { qaytaUrin } from './qayta-urin'
+
 vi.mock('next/server', () => ({ after: () => undefined }))
 vi.mock('next/cache', () => ({ revalidatePath: () => undefined, unstable_cache: (f: unknown) => f, revalidateTag: () => undefined }))
 vi.mock('@/lib/boshqaruv/keyin', () => ({ after: () => undefined, revalidatePath: () => undefined }))
@@ -37,12 +39,13 @@ const { db, drizzle } = await import('@/lib/tgchat/yozish')
 const q = async (x: ReturnType<typeof sql>) => (await (await drizzle()).execute(x)).rows
 const J = 'Qaror sinovi OTT'
 const kun = (n: number) => bugunSana(new Date(Date.now() + n * 86_400_000))
-const CH = ['990661', '990662']
+const CH = ['991661', '991662']
 let [c1, c2] = [0, 0]
 let surat: number | null = null
-const chatlar = sql`(SELECT "id" FROM "tg_chats" WHERE "chat_id" IN ('990661', '990662'))`
+const chatlar = sql`(SELECT "id" FROM "tg_chats" WHERE "chat_id" IN ('991661', '991662'))`
 
-async function tozala() {
+const tozala = () => qaytaUrin(tozalash)
+async function tozalash() {
   await q(sql`DELETE FROM "xodim_jurnali" WHERE "kim" = 'Sinov xodimi'`)
   await q(sql`DELETE FROM "tg_notices" WHERE "key" LIKE 'muddat:%' AND split_part("key", ':', 3) IN (SELECT "id"::text FROM "officers" WHERE "place" = ${J} UNION SELECT "id"::text FROM "volunteers" WHERE "place" = ${J})`)
   await q(sql`DELETE FROM "level_requests" WHERE "place" = ${J}`)
@@ -51,7 +54,7 @@ async function tozala() {
   await q(sql`DELETE FROM "membership_photos" WHERE "filename" LIKE 'qarorsinov%'`)
   await q(sql`DELETE FROM "tg_navbat" WHERE "chat_id" IN ${chatlar}`)
   await q(sql`DELETE FROM "tg_messages" WHERE "chat_id" IN ${chatlar}`)
-  await q(sql`DELETE FROM "tg_chats" WHERE "chat_id" IN ('990661', '990662')`)
+  await q(sql`DELETE FROM "tg_chats" WHERE "chat_id" IN ('991661', '991662')`)
 }
 beforeEach(async () => {
   await db()

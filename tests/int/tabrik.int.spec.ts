@@ -37,7 +37,7 @@ const tozala = async () => {
   const d = await drizzle()
   await d.execute(sql`DELETE FROM "tg_notices" WHERE "key" LIKE 'tabrik:%'`)
   for (const t of ['officers', 'memberships']) await d.execute(sql`DELETE FROM ${sql.raw(`"${t}"`)} WHERE "tg_chat_id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
-  await d.execute(sql`DELETE FROM "tg_messages" WHERE "file_id" LIKE 'sinov-rasm-%'`)
+  await d.execute(sql`DELETE FROM "tg_messages" WHERE "chat_id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
   await d.execute(sql`DELETE FROM "tg_chats" WHERE "id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
 }
 afterAll(async () => {

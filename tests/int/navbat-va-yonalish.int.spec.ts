@@ -2,6 +2,8 @@
 import { sql } from '@payloadcms/db-postgres'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { qaytaUrin } from './qayta-urin'
+
 // savollar ro‘yxati Next keshidan o‘qiladi, sinovda u yo‘q
 vi.mock('@/lib/cms/aloqa', () => ({ getFaqs: async () => ({ bot: [] }) }))
 
@@ -27,7 +29,7 @@ const { shaxsiyXabar } = await import('@/lib/tgchat/stol-eslatma')
 const q = async (x: ReturnType<typeof sql>) => (await (await drizzle()).execute(x)).rows
 const PLACE = 'Navbat sinovi OTT'
 const PLACE2 = 'Navbat sinovi yetakchisiz OTT'
-const [ODAM, AZO, YET] = [990771, 990772, 990773]
+const [ODAM, AZO, YET] = [991551, 991552, 991553]
 const id: Record<number, number> = {}
 let msg = 0
 type Qosh = Record<string, unknown>
@@ -38,7 +40,8 @@ const kengashga = async (kim: number) => (await q(sql`SELECT "text", "file_id" F
 const yetakchiga = async () => (await q(sql`SELECT m."text", m."file_id" AS fayl, t."kind"::text AS kind FROM "leader_messages" m JOIN "leader_threads" t ON t."id" = m."thread_id" WHERE t."place" = ${PLACE} ORDER BY m."id"`))
 const matnlar = (kim: number) => ketgan.filter((s) => String(s.b.chat_id) === String(kim)).map((s) => String(s.b.text ?? s.b.caption ?? ''))
 
-async function tozala() {
+const tozala = () => qaytaUrin(tozalash)
+async function tozalash() {
   const chatlar = sql`(SELECT "id" FROM "tg_chats" WHERE "chat_id" IN (${String(ODAM)}, ${String(AZO)}, ${String(YET)}))`
   await q(sql`DELETE FROM "leader_messages" WHERE "thread_id" IN (SELECT "id" FROM "leader_threads" WHERE "place" = ${PLACE})`)
   await q(sql`DELETE FROM "leader_threads" WHERE "place" = ${PLACE}`)
@@ -234,7 +237,7 @@ describe('xabar noto‘g‘ri odamga ketmaydi', () => {
 })
 
 describe('xabar to‘liq yetib boradi', () => {
-  const c = { id: 1, chatId: '990779' } as never
+  const c = { id: 1, chatId: '991559' } as never
   it('uzun matn qirqilmaydi, emoji uzilmaydi', async () => {
     const uzun = 'so‘z '.repeat(900).trim()
     expect(matnBolak(uzun, 3000, 3500).join(' ')).toBe(uzun)
@@ -245,7 +248,7 @@ describe('xabar to‘liq yetib boradi', () => {
     expect(ketgan.map((s) => s.amal)).toEqual(['sendPhoto', 'sendMessage'])
     expect(ketgan[0].b.reply_markup).toBeUndefined()
     expect(String(ketgan[1].b.text)).toContain('a'.repeat(1500))
-    expect(r.copy).toBe(`990779:${raqam}`)
+    expect(r.copy).toBe(`991559:${raqam}`)
   })
   it('dumaloq video va musiqa o‘z turida yuboriladi', async () => {
     rad = (s) => (s.amal === 'sendVideo' || s.amal === 'sendVoice' ? 400 : 0)
