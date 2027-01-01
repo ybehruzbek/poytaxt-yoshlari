@@ -6,11 +6,13 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { kengashgaUzat, murojaatHolati, xabarYoz } from '@/app/(yetakchi)/amallar'
 import { NET_ERR, safeCall } from '@/lib/net'
 
+import { useYangilik } from './yangilik'
+
 export type XabarK = { id: number; dir: 'azo' | 'yetakchi' | 'tizim'; text: string; soat: string; kun: string; fayl: string; tur: string; xato: boolean }
-type P = { suhbat?: number; azo?: number; l: XabarK[]; asos: string; yopiq?: string }
+type P = { /** oynaning hozirgi belgisi (lib/yetakchi/belgi.ts) */ belgi?: string; suhbat?: number; azo?: number; l: XabarK[]; asos: string; yopiq?: string }
 
 /** Yozishma oynasi: xabarlar va yozish qatori. Yangi xabar 8 soniyada ko‘rinadi */
-export function Suhbat({ suhbat, azo, l, asos, yopiq }: P) {
+export function Suhbat({ belgi, suhbat, azo, l, asos, yopiq }: P) {
   const router = useRouter()
   const oxir = useRef<HTMLDivElement>(null)
   const forma = useRef<HTMLFormElement>(null)
@@ -21,11 +23,7 @@ export function Suhbat({ suhbat, azo, l, asos, yopiq }: P) {
   useEffect(() => {
     oxir.current?.scrollIntoView({ block: 'end' })
   }, [soni])
-  useEffect(() => {
-    if (!suhbat) return
-    const t = setInterval(() => document.visibilityState === 'visible' && router.refresh(), 8000)
-    return () => clearInterval(t)
-  }, [router, suhbat])
+  useYangilik(suhbat ? `suhbat=${suhbat}` : null, belgi ?? '', 8000)
   const yubor = () => {
     const f = forma.current
     if (!f || pending) return

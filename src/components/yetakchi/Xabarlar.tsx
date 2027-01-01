@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import { azoTop } from '@/lib/yetakchi/azolar'
+import { suhbatBelgisi } from '@/lib/yetakchi/belgi'
 import { mavzuNomi, oqildi, suhbatlar, suhbatTop, xabarlar } from '@/lib/yetakchi/suhbat'
 import type { LeaderThread, Officer } from '@/payload-types'
 
@@ -23,6 +24,8 @@ export async function SuhbatOyna({ y, id, asos }: { y: Officer; id: number; asos
   const t = await suhbatTop(y, id)
   if (!t) return <p className="yk-k">Suhbat topilmadi.</p>
   if (t.unread) await oqildi(t.id)
+  // belgi xabarlardan oldin olinadi: shu lahzada kelgan xabar keyingi so‘rovda baribir bilinadi
+  const belgi = await suhbatBelgisi(y, t.id)
   const a = t.member && typeof t.member === 'object' ? t.member : null
   const murojaat = t.kind === 'murojaat'
   return (
@@ -37,7 +40,7 @@ export async function SuhbatOyna({ y, id, asos }: { y: Officer; id: number; asos
         {murojaat && <span className={`yk-n ${HOLAT[t.status][1]}`}>{HOLAT[t.status][0]}</span>}
       </header>
       <SuhbatAmal id={t.id} murojaat={murojaat} holat={t.status} />
-      <Suhbat suhbat={t.id} asos={asos} l={korinish(await xabarlar(t.id))} yopiq={t.status === 'kengashda' ? 'Kengashga uzatilgan: javobni Kengash beradi.' : undefined} />
+      <Suhbat belgi={belgi} suhbat={t.id} asos={asos} l={korinish(await xabarlar(t.id))} yopiq={t.status === 'kengashda' ? 'Kengashga uzatilgan: javobni Kengash beradi.' : undefined} />
     </section>
   )
 }

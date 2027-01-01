@@ -5,6 +5,7 @@ import { IjroAmal } from '@/components/yetakchi/Ijro'
 import { Bosh, vaqt } from '@/components/yetakchi/Qism'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { ijroBelgisi } from '@/lib/yetakchi/belgi'
 import { ijroOqildi, ijroTop, joriyBosh, qadamlar } from '@/lib/yetakchi/ijro'
 import { IJRO, QADAM, TOMON } from '@/lib/yetakchi/ijro-matn'
 import { mavzuNomi } from '@/lib/yetakchi/suhbat'
@@ -19,6 +20,7 @@ export default async function KengashMurojaati(props: { params: Promise<{ locale
   const orqa = <Link className="yk-t is-oq" href={`/${locale}/yetakchi/murojaatlar?manba=kengash`}>Ro‘yxatga qaytish</Link>
   if (!a) return <><Bosh t="Murojaat">{orqa}</Bosh><p className="yk-k">Murojaat topilmadi yoki uni Kengash o‘ziga olgan.</p></>
   if (a.ijroYangi) await ijroOqildi(a.id)
+  const belgi = await ijroBelgisi(y, a.id)
   const q = await qadamlar(a.id, await joriyBosh(a.id))
   const kech = a.ijro === 'yetakchida' && (a.ijroMuddat ?? '9') < bugunSana()
   const fayl = a.ijroFayl && a.file && typeof a.file === 'object' ? (a.file as AppealFile) : null
@@ -35,7 +37,7 @@ export default async function KengashMurojaati(props: { params: Promise<{ locale
         {fayl && <p><a href={`/api/ijro/murojaat/${a.id}`} target="_blank" rel="noopener noreferrer">{fayl.filename}</a></p>}
         {!a.tgChat && <p className="yk-izoh">Murojaatchining Telegrami ulanmagan. U bilan bog‘lanish zarur bo‘lsa, Kengashga izoh yozing.</p>}
       </section>
-      <IjroAmal key={a.ijro} id={a.id} holat={a.ijro!} telegram={!!a.tgChat} />
+      <IjroAmal key={a.ijro} id={a.id} belgi={belgi} holat={a.ijro!} telegram={!!a.tgChat} />
       <section className="yk-k">
         <h2>Ijro tarixi</h2>
         <ol className="yk-tarix">

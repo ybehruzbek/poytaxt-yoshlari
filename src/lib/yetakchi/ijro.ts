@@ -10,6 +10,7 @@ import { SITE } from '@/lib/seo'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { kalitYop } from '@/lib/tgchat/yop'
+import { umumiyTozala } from '@/lib/umumiy'
 import { db, drizzle, matnYubor } from '@/lib/tgchat/yozish'
 import type { Appeal, AppealStep, Officer, TgChat } from '@/payload-types'
 
@@ -27,6 +28,7 @@ const raqam = (a: Pick<Appeal, 'id'>) => `${a.id}-raqamli murojaat`
 
 type Yangi = Pick<AppealStep, 'side' | 'kind'> & { by?: string; text?: string; key?: string; hujjat?: number; fayl?: Mazmun['fayl']; nom?: string }
 async function qadamYoz(appeal: number, x: Yangi): Promise<AppealStep | null> {
+  umumiyTozala()
   const payload = await db()
   if (x.key && (await payload.count({ collection: 'appeal-steps', where: { key: { equals: x.key } }, overrideAccess: true })).totalDocs) return null
   return payload.create({
@@ -163,6 +165,7 @@ export async function kengashJavobi(id: number, javob: string, yop: boolean, kim
 /** Mazmuni yo‘q yoki takroriy murojaat javobsiz yopiladi. Sababi ijro tarixiga yozilmaydi (uni yetakchi ham o‘qiydi), faqat xodimlar jurnalida turadi */
 export async function javobsizYop(id: number): Promise<R> {
   const r = await (await drizzle()).execute(sql`UPDATE "appeals" SET "status" = 'yopildi', "updated_at" = now() WHERE "id" = ${id} AND "status" <> 'yopildi' AND ("ijro" IS NULL OR "ijro"::text = 'qabul') RETURNING "id"`)
+  umumiyTozala()
   if (!r.rows.length) return xato('Murojaat yetakchi ijrosida yoki allaqachon yopilgan.')
   return { ok: true, message: 'Murojaat javobsiz yopildi, murojaatchiga xabar yuborilmadi' }
 }

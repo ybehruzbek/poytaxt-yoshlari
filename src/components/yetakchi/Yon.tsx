@@ -1,14 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { useEffect } from 'react'
+import { usePathname } from 'next/navigation'
 
 import { yetakchiChiqish } from '@/app/(frontend)/actions/yetakchi'
 import { AlifboTanlov } from '@/components/site/AlifboTanlov'
 import { Chiq } from '@/components/kabinet/Chiq'
 
 import { Belgi, type BelgiNomi } from './belgi'
+import { useYangilik } from './yangilik'
 
 type Son = { xabar: number; murojaat: number; koordinator: number; bosqich: number; material: number }
 const HAMMASI: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
@@ -61,12 +61,8 @@ export function Ust({ asos, ism, ott, surat, muallif }: { asos: string; ism: str
 export function Yon({ asos, n, muallif, material }: { asos: string; n: Son; muallif: boolean; material: boolean }) {
   const L = HAMMASI.filter((x) => (material || (x.y !== '/materiallar' && x.y !== '/reyting')) && (!muallif || x.y === '/materiallar' || x.y === '/sozlamalar'))
   const p = usePathname()
-  const router = useRouter()
   // oyna ochiq turganda yangi xabarlar soni o‘zi yangilanadi; ko‘rinmayotgan oyna serverni band qilmaydi
-  useEffect(() => {
-    const t = setInterval(() => document.visibilityState === 'visible' && router.refresh(), 30_000)
-    return () => clearInterval(t)
-  }, [router])
+  useYangilik('', JSON.stringify(n), 30_000, 5 * 60_000)
   // “Suratlar” — “Mening sahifam” ichidagi varaq
   const on = (y: string) => (y ? p.startsWith(`${asos}${y}`) || (y === '/malumotlarim' && p.startsWith(`${asos}/sahifa`)) : p === asos)
   const band = (x: (typeof L)[number], qisqa = false) => (

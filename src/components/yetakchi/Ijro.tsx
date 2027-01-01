@@ -1,27 +1,26 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { type FormEvent, useEffect, useState, useTransition } from 'react'
+import { type FormEvent, useState, useTransition } from 'react'
 
 import { ijroAmal } from '@/app/(yetakchi)/amallar'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { IJRO_MATN, NATIJA, NATIJA_MIN } from '@/lib/yetakchi/ijro-matn'
+
+import { useYangilik } from './yangilik'
 
 const FAYL = 'image/jpeg,image/png,image/webp,.pdf,.doc,.docx'
 type Oyna = 'xabar' | 'izoh' | 'natija' | 'qaytar'
 const NOMI: Record<Oyna, string> = { xabar: 'Murojaatchiga yozish', izoh: 'Kengashga izoh', natija: 'Natijani yuborish', qaytar: 'Kengashga qaytarish' }
 
 /** Kengashdan kelgan murojaat bo‘yicha yetakchi amallari */
-export function IjroAmal({ id, holat, telegram }: { id: number; holat: 'yetakchida' | 'natija' | 'qabul'; telegram: boolean }) {
+export function IjroAmal({ id, belgi, holat, telegram }: { id: number; /** oynaning hozirgi belgisi (lib/yetakchi/belgi.ts) */ belgi: string; holat: 'yetakchida' | 'natija' | 'qabul'; telegram: boolean }) {
   const router = useRouter()
   const [o, setO] = useState<Oyna | ''>('')
   const [fayl, setFayl] = useState('')
   const [x, setX] = useState<{ ok: boolean; message: string } | null>(null)
   const [pending, start] = useTransition()
-  useEffect(() => {
-    const t = setInterval(() => document.visibilityState === 'visible' && router.refresh(), 15_000)
-    return () => clearInterval(t)
-  }, [router])
+  useYangilik(`ijro=${id}`, belgi, 15_000)
   const yubor = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)

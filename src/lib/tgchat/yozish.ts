@@ -5,6 +5,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { getPayload } from 'payload'
 
 import { mavzuTop } from '@/lib/mavzu'
+import { umumiyTozala } from '@/lib/umumiy'
 import type { TgChat, TgMessage } from '@/payload-types'
 
 import { sekin, tg, TgXato } from './api'
@@ -22,7 +23,9 @@ const USTUN = { username: 'username', name: 'name', phone: 'phone', blocked: 'bl
  */
 export async function chatYoz(id: number, data: Partial<Pick<TgChat, keyof typeof USTUN>>): Promise<void> {
   const l = (Object.keys(data) as (keyof typeof USTUN)[]).map((k) => sql`${sql.identifier(USTUN[k])} = ${data[k] ?? null}`)
-  if (l.length) await (await drizzle()).execute(sql`UPDATE "tg_chats" SET ${sql.join(l, sql`, `)}, "updated_at" = now() WHERE "id" = ${id}`)
+  if (!l.length) return
+  await (await drizzle()).execute(sql`UPDATE "tg_chats" SET ${sql.join(l, sql`, `)}, "updated_at" = now() WHERE "id" = ${id}`)
+  umumiyTozala()
 }
 
 /** Xabar ostidagi tugma: havola yoki botning o‘zi javob beradigan amal */
@@ -61,6 +64,7 @@ export async function yoz(chat: number, { botda, savolQolsin, ...y }: Yozuv): Pr
       : // savol javobsiz turganda botning avtomatik xabari ro‘yxatda odamning so‘zini yopib qo‘ymaydi
         sql`UPDATE "tg_chats" SET "last_text" = ${x.by ? sql`${qisqa}` : sql`CASE WHEN "kut_at" IS NULL THEN ${qisqa} ELSE "last_text" END`}, "last_at" = now()${x.by && !savolQolsin && !x.by.startsWith('raqam:') ? sql`, "kut_at" = NULL` : sql``} WHERE "id" = ${chat}`,
   )
+  umumiyTozala()
   return true
 }
 
