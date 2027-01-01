@@ -116,6 +116,9 @@ export const saytda = (hozir = new Date()): Where => ({
   and: [{ _status: { equals: 'published' } }, { publishedAt: { less_than_equal: hozir.toISOString() } }],
 })
 
+/** “Yangiliklar” ro‘yxati shuncha bo‘lak bilan olinadi */
+export const YN_BIRDAN = 30
+
 /** Bir sahifada nechta yangilik olinadi: 1 ta asosiy + 4 ta yon karta */
 export const NEWS_PAGE_SIZE = 5
 

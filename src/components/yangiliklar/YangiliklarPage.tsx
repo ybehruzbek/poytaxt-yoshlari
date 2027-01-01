@@ -1,16 +1,23 @@
 import type { ReactNode } from 'react'
 
+import type { Rubrika } from '@/lib/yangiliklar'
+
 import type { YnItem } from './data'
 import { YnList } from './YnList'
 
 /** “Yangiliklar” sahifasi: sarlavha + yangiliklar röyxati (rubrikalar, asosiy yangilik, yiğilib-oçiladigan röyxat, öngda lenta) */
 export function YangiliklarPage({
   items,
+  rubrika,
+  teg,
   crumbs,
   locale,
   title = 'Yangiliklar',
 }: {
+  /** eng yangi bo‘lagi; qolganini ro‘yxat o‘zi oladi */
   items: YnItem[]
+  rubrika: Rubrika[]
+  teg?: string
   crumbs: ReactNode
   locale: string
   /** sahifa sarlavhasi (teg sahifasida — “#Teg”) */
@@ -37,7 +44,7 @@ export function YangiliklarPage({
           </div>
         </section>
       ) : (
-        <YnList items={items} L={L} />
+        <YnList items={items} rubrika={rubrika} teg={teg} locale={locale} L={L} />
       )}
     </div>
   )

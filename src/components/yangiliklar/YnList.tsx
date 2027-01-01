@@ -2,25 +2,32 @@
 
 import Link from 'next/link'
 
-import { MoreList } from '@/components/site/MoreToggle'
+import { useRef } from 'react'
+
+import { MoreToggle } from '@/components/site/MoreToggle'
 import { tikmi } from '@/components/site/Shakl'
+import { smoothScroll } from '@/lib/scroll'
+import type { Rubrika } from '@/lib/yangiliklar'
 
 import type { YnItem } from './data'
-import { Chip, Day, Img, Read, Rubrics, When, byDay, useRubric } from './YnShared'
+import { Chip, Day, Img, Read, Rubrics, When, byDay, useYangiliklar } from './YnShared'
 
 /** öngdagi lentada nečta yangilik */
 const FEED = 12
+/** asosiy yangilikdan keyin dastlab ko‘rinadigani va har bosishda qo‘shiladigani */
+const QADAM = 6
 
 /**
  * Yangiliklar röyxati (tasdiqlangan köriniş):
  *  - tepada rubrikalar (son bilan);
  *  - asosiy yangilik — rasm yuklangan shaklida, sarlavha uning ostida (tik rasmda — yonida);
  *  - qolgan barça yangiliklar — bitta 3 ustunli röyxat, har birida “Batafsil”;
- *    dastlab 6 ta, qolgani “Köproq körsatiş” / “Yiğiş” bilan yiğilib-oçiladi;
+ *    dastlab 6 ta, qolgani “Köproq körsatiş” / “Yiğiş” bilan yiğilib-oçiladi, serverdan bo‘lak-bo‘lak olinadi;
  *  - öngda “Sönggi yangiliklar”: kunlar böyiça vaqt çizigi (faqat sana).
  */
-export function YnList({ items, L }: { items: YnItem[]; L: string }) {
-  const { cat, setCat, list } = useRubric(items)
+export function YnList({ items, rubrika, teg, locale, L }: { items: YnItem[]; rubrika: Rubrika[]; teg?: string; locale: string; L: string }) {
+  const { cat, setCat, list, jami, yana, yig, band, xato } = useYangiliklar(items, rubrika, { teg, locale }, QADAM)
+  const box = useRef<HTMLUListElement>(null)
   const href = (it: YnItem) => `${L}/${it.slug}`
   const [lead, ...rest] = list
 
@@ -28,7 +35,7 @@ export function YnList({ items, L }: { items: YnItem[]; L: string }) {
     <section className="sec yn-a yn-a3" aria-label="Yangiliklar">
       <div className="wrap yn-a-grid">
         <div className="yn-a-main">
-          <Rubrics items={items} cat={cat} onPick={setCat} />
+          <Rubrics rubrika={rubrika} cat={cat} onPick={setCat} />
 
           {lead && (
             <>
@@ -50,7 +57,7 @@ export function YnList({ items, L }: { items: YnItem[]; L: string }) {
           )}
 
           {rest.length > 0 && (
-            <MoreList key={cat} as="ul" className="yn-a3-second" noun="yangilik" first={6} id="yn-royxat">
+            <ul ref={box} className="yn-a3-second" id="yn-royxat" style={{ scrollMarginTop: 120 }} aria-busy={band}>
               {rest.map((it) => (
                 <li key={it.id}>
                   <article>
@@ -66,8 +73,21 @@ export function YnList({ items, L }: { items: YnItem[]; L: string }) {
                   </article>
                 </li>
               ))}
-            </MoreList>
+            </ul>
           )}
+          {jami > QADAM + 1 && (
+            <MoreToggle
+              rest={jami - list.length}
+              noun="yangilik"
+              controls="yn-royxat"
+              onMore={yana}
+              onLess={() => {
+                yig()
+                smoothScroll(box.current, { block: 'start' })
+              }}
+            />
+          )}
+          {xato && <p role="alert" className="yn-xato">Yangiliklar yuklanmadi. Internet aloqasini tekshirib, qayta bosing.</p>}
         </div>
 
         <aside className="yn-a-feed yn-a3-feed" aria-labelledby="yn-a3-feed-h">

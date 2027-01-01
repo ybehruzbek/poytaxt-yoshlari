@@ -1,16 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { getPayload } from 'payload'
 
-import config from '@payload-config'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
-import { toYnItems } from '@/components/yangiliklar/data'
 import { YangiliklarPage } from '@/components/yangiliklar/YangiliklarPage'
 import { type Locale, isLocale } from '@/i18n/config'
 import { toJoriyAlifbo } from '@/lib/alifbo'
-import type { News } from '@/payload-types'
-import { NEWS_CARD_SELECT, saytda, toNewsCard } from '@/lib/news'
 import { ichkiMeta } from '@/lib/seo'
+import { rubrikalar, yangiliklar } from '@/lib/yangiliklar'
 
 import '../../../../yangiliklar.css'
 
@@ -47,22 +43,14 @@ export default async function TagRoute(props: Props) {
   // teglar joriy alifboda (2026-11-28): eski yangi alifbodagi havola (teg/Yoşlar) → teg/Yoshlar
   const joriy = toJoriyAlifbo(tag)
   if (joriy !== tag) permanentRedirect(`/${encodeURIComponent(locale)}/yangiliklar/teg/${encodeURIComponent(joriy)}`)
-  const payload = await getPayload({ config })
-  const res = await payload.find({
-    collection: 'news',
-    locale,
-    limit: 600,
-    select: NEWS_CARD_SELECT,
-    sort: '-publishedAt',
-    depth: 1,
-    where: { and: [saytda(), { tags: { contains: tag } }] },
-  })
-  // e’lon va tadbirlar ham chiqadi: ularning ostidagi teg havolasi ham shu sahifaga olib keladi
+  const [items, rubrika] = await Promise.all([yangiliklar({ locale, teg: tag }), rubrikalar(tag)])
   // yangiligi yo'q teg — bo'sh sahifa emas, 404 (qidiruv tizimlari bo'sh sahifani past baholaydi)
-  if (!res.docs.length) notFound()
+  if (!items.length) notFound()
   return (
     <YangiliklarPage
-      items={toYnItems(res.docs.map((d) => toNewsCard(d as News)))}
+      items={items}
+      rubrika={rubrika}
+      teg={tag}
       locale={locale}
       title={`#${tag}`}
       crumbs={<PageCrumbs locale={locale} path="/yangiliklar" extra={[{ label: `#${tag}` }]} />}
