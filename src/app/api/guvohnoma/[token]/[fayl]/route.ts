@@ -1,8 +1,8 @@
+import { chizilgan, NavbatTola } from '@/lib/guvohnoma/chizilgan'
 import { FAYLLAR } from '@/lib/guvohnoma/chizish'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { ruscha, tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
-import { navbatda, navbatTola } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 
@@ -17,7 +17,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
   const f = Object.hasOwn(FAYLLAR, fayl) ? FAYLLAR[fayl] : null
   if (!f) return xato(404)
   if (rateLimited(clientIp(req.headers), 'guvohnoma')) return xato(429)
-  if (navbatTola()) return xato(503)
   try {
     const h = await tokenBoyicha(token)
     if (!h?.m.certNo) return xato(404)
@@ -25,7 +24,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
     if (guvohnomaHolati(m, bugunSana()) === 'bekor') return xato(410)
     const q = new URL(req.url).searchParams
     const ru = q.get('til') === 'ru'
-    const b = await navbatda(async () => f.chiz(ru ? await ruscha(h) : h), 'karta')
+    const b = await chizilgan(ru ? await ruscha(h) : h, fayl)
     const yuklash = q.has('yuklash')
     const kengaytma = fayl.slice(fayl.lastIndexOf('.'))
     return new Response(new Uint8Array(b), {
@@ -37,6 +36,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
       },
     })
   } catch (err) {
+    if (err instanceof NavbatTola) return xato(503)
     logError('guvohnoma', err)
     return xato(500)
   }

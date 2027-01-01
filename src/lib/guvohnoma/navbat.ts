@@ -42,6 +42,14 @@ function keyingisi() {
   }
 }
 
+/** Bosma PDF og‘ir (762 dpi): ekranda kutilganda ham bir vaqtda faqat bittasi yig‘iladi */
+let pdfOxirgi: Promise<unknown> = Promise.resolve()
+export function pdfda<T>(f: () => Promise<T>): Promise<T> {
+  const r = pdfOxirgi.then(f, f)
+  pdfOxirgi = r.catch(() => {})
+  return r
+}
+
 export async function navbatda<T>(f: () => Promise<T>, yol: Yol = 'fon'): Promise<T> {
   await new Promise<void>((r) => {
     kut[yol].push(r)
