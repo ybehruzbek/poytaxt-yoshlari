@@ -1,8 +1,10 @@
 import 'server-only'
 
+import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
+import { drizzle } from '@/lib/tgchat/yozish'
 import { isJins, type Jins } from '@/lib/shaxs'
 
 import { bugunSana, sanaTogri, yosh } from './muddat'
@@ -30,6 +32,17 @@ export function volShaxs(fd: FormData) {
   else if (y > 35) errors.birthDate = 'Volontyorlikka ariza 35 yoshdan oshmagan shaxslardan qabul qilinadi.'
   if (!gender) errors.gender = 'Jinsingizni tanlang.'
   return { errors, yosh: y ?? 0, data: { name: [lastName, firstName, ota.nom].join(' '), lastName, firstName, patronymic: ota.nom, birthDate, birthYear: Number(birthDate.slice(0, 4)), gender: gender ?? undefined } }
+}
+
+/**
+ * “Takroriy” ariza xodimlar navbatiga tushmaydi, shuning uchun faqat shu raqamdan boshqa ochiq ariza yoki amaldagi guvohnoma bo‘lsa
+ * qo‘yiladi. Arizasi rad etilgan yoki guvohnomasi bekor qilingan odamning qayta arizasi esa yangi ariza sifatida navbatda turadi.
+ */
+export async function volTakrormi(phone: string): Promise<boolean> {
+  const r = await (await drizzle()).execute(sql`SELECT 1 FROM "volunteers" WHERE "phone" = ${phone} AND "status"::text <> 'rad'
+    AND ("cert_no" IS NOT NULL OR "created_at" > now() - interval '30 days')
+    AND NOT ("cert_no" IS NOT NULL AND ("cert_revoked_at" IS NOT NULL OR "cert_valid_until" < ${bugunSana()})) LIMIT 1`)
+  return r.rows.length > 0
 }
 
 export const suratSaqla = async (payload: Payload, surat: Buffer, iz: string): Promise<number> =>

@@ -17,7 +17,7 @@ import { yangiToken } from '@/lib/guvohnoma/raqam'
 import { suratIzi } from '@/lib/guvohnoma/surat-izi'
 import { cheklovXatosi } from '@/lib/guvohnoma/surat-cheklov'
 import { SURAT_MAX, suratTasdiqXatosi, suratTayyorla } from '@/lib/guvohnoma/surat'
-import { suratOchir, suratSaqla, volShaxs } from '@/lib/guvohnoma/volontyor-ariza'
+import { suratOchir, suratSaqla, volShaxs, volTakrormi } from '@/lib/guvohnoma/volontyor-ariza'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { obunaXatosi } from '@/lib/tgchat/obuna'
@@ -99,16 +99,11 @@ export async function submitVolunteer(fd: FormData): Promise<VolState> {
   try {
     const payload = await getPayload({ config })
     suratId = await suratSaqla(payload, surat.surat, iz)
-    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
-    const dup = await payload.count({
-      collection: 'volunteers',
-      where: { and: [{ phone: { equals: phoneNorm } }, { createdAt: { greater_than: since } }] },
-      overrideAccess: true,
-    })
+    const takror = await volTakrormi(phoneNorm)
     const doc = await payload.create({
       collection: 'volunteers',
       data: {
-        status: dup.totalDocs > 0 ? 'takror' : 'yangi',
+        status: takror ? 'takror' : 'yangi',
         ...shaxs.data,
         phone: phoneNorm,
         photo: suratId,

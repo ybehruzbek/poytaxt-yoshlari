@@ -41,7 +41,7 @@ export const Volunteers: CollectionConfig = {
       defaultValue: 'yangi',
       options: [
         { label: 'Yangi', value: 'yangi' },
-        { label: 'Takroriy (30 kun ichida shu raqamdan)', value: 'takror' },
+        { label: 'Takroriy (shu raqamdan boshqa ariza yoki guvohnoma bor)', value: 'takror' },
         { label: 'Suhbatga taklif qilindi', value: 'suhbat' },
         { label: 'Volontyorlar ro‘yxatiga kiritildi', value: 'qabul' },
         { label: 'Rad etildi', value: 'rad' },
