@@ -63,7 +63,7 @@ export function Koordinatorlar({ arizalar, royxat }: { arizalar: Ariza[]; royxat
                     ) : <p>Arizadagi ma’lumot guvohnomadagi bilan bir xil.</p>)}
                   </div>
                 ) : <>
-                  {a.hamkasb && <p className="kb-band">Bu {a.belgi === 'bosh' ? 'fakultetda' : 'yo‘nalishda'} Siz tasdiqlagan yana {a.hamkasb.soni} nafar koordinator bor: {a.hamkasb.kim}. Koordinatorlar soni cheklanmagan, qarorni o‘zingiz qabul qilasiz.</p>}
+                  {a.hamkasb && <p className="kb-band">{`Bu ${a.belgi === 'bosh' ? 'fakultetda' : 'yo‘nalishda'} Siz tasdiqlagan yana ${a.hamkasb.soni} nafar koordinator bor: ${a.hamkasb.kim}.`} <span>Koordinatorlar soni cheklanmagan, qarorni o‘zingiz qabul qilasiz.</span></p>}
                   <ArizaJoyi id={a.id} j={a.joy} l={royxat} ochildi={(x) => setTahrir(x ? a.id : null)} />
                 </>
               }

@@ -68,11 +68,11 @@ export default async function Umumiy(props: { params: Promise<{ locale: string }
       <section className="yk-k yk-id">
         <Link href={`/${locale}/kabinet/guvohnomalarim`} aria-label={`ID kartam, ${y.certNo}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
-          <img src={`/api/guvohnoma/${y.certToken}/old.webp?v=${encodeURIComponent(y.updatedAt)}`} width={1712} height={1080} alt="" />
+          <img src={`/api/guvohnoma/${y.certToken}/old.webp?v=${encodeURIComponent(y.updatedAt)}`} data-ru-src={`/api/guvohnoma/${y.certToken}/old.webp?til=ru&v=${encodeURIComponent(y.updatedAt)}`} width={1712} height={1080} alt="" />
         </Link>
         <div>
           <h2>Mening profilim</h2>
-          <p><b>{y.certNo}</b>, {nuqtali(y.certValidUntil)} gacha amal qiladi</p>
+          <p><b>{y.certNo}</b> <span>{`Amal qilish muddati: ${nuqtali(y.certValidUntil)}`}</span></p>
           <nav aria-label="Mening profilim">
             {([['guvohnomalarim', 'ID kartam'], ['malumotlarim', 'Ma’lumotlarim'], ['tadbirlar', 'Tadbirlar'], ['yutuqlarim', 'Yutuqlarim'], ['xabarlar', 'Kengash bilan suhbat']] as const).map(([h, t]) => (
               <Link key={h} className="yk-t is-oq is-kich" href={`/${locale}/kabinet/${h}`}>{t}</Link>

@@ -7,6 +7,7 @@ import { useEffect, useState, useTransition } from 'react'
 import { kabinetKim, kabinetKirish, kabinetParol } from '@/app/(frontend)/actions/kabinet'
 import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
 import { NET_ERR, safeCall } from '@/lib/net'
+import { TIL_EVENT } from '@/lib/til/til'
 import { useTayyor } from '@/lib/shakl'
 
 /** Kabinetga kirish: Telegram (saytdagi kod yoki botdagi tugma), parol qo‘ygan odam uchun guvohnoma raqami va parol */
@@ -43,7 +44,10 @@ export function Kirish({ locale }: { locale: string }) {
     start(async () => {
       setXabar('')
       const r = await safeCall(f, { ok: false, message: NET_ERR })
-      if (r.ok) return router.refresh()
+      if (r.ok) {
+        window.dispatchEvent(new Event(TIL_EVENT)) // botda tanlangan til kirish bilan qo‘yiladi
+        return router.refresh()
+      }
       setXabar(r.message)
       setKalit('')
       setUrinish((n) => n + 1)

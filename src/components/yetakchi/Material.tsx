@@ -104,7 +104,7 @@ export function MaterialTahrir({ id, tur, asl, org, asos, yetakchi, ochiriladi }
           <h2>Yuborishdan oldin</h2>
           <Royxat tur={tur} m={m} />
           <button type="button" className="yk-t" disabled={pending || yetishmaydi > 0} onClick={() => bajar(() => materialYubor(id, oxirgi.current))}>{pending ? 'Yuborilmoqda…' : yetakchi ? 'Tasdiqlash uchun yuborish' : 'Yetakchiga ko‘rsatish'}</button>
-          {yetishmaydi > 0 && <small>Belgilangan {yetishmaydi} ta band to‘ldirilgach, yuborish mumkin bo‘ladi.</small>}
+          {yetishmaydi > 0 && <small>{`Belgilangan ${yetishmaydi} ta band to‘ldirilgach, yuborish mumkin bo‘ladi.`}</small>}
           {x && <p className={x.ok ? 'yk-ok' : 'yk-xato'} role="status">{x.message}</p>}
         </section>
         {ochiriladi && (

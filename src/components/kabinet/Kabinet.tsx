@@ -118,7 +118,7 @@ tadbir && <IlQator key="t" b="taqvim" t={tadbir.title} izoh={`${tadbir.kun}, soa
               <small>{nuqtali(guv.certValidUntil)} gacha amal qiladi</small>
             </span>
             {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
-            <img src={`/api/guvohnoma/${guv.certToken}/old.webp?v=${encodeURIComponent(guv.updatedAt)}`} width={1712} height={1080} alt="" />
+            <img src={`/api/guvohnoma/${guv.certToken}/old.webp?v=${encodeURIComponent(guv.updatedAt)}`} data-ru-src={`/api/guvohnoma/${guv.certToken}/old.webp?til=ru&v=${encodeURIComponent(guv.updatedAt)}`} width={1712} height={1080} alt="" />
           </span>
         </Link>
       )}
@@ -256,7 +256,7 @@ function Guvohnomalarim({ L, m }: { L: (h: string) => string; m: KabinetMalumot 
         return (
           <section key={x.certNo} className="kbn-k kbn-guv">
             {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}
-            {h !== 'bekor' && <img src={`${asos}/old.webp?v=${encodeURIComponent(x.updatedAt)}`} width={1712} height={1080} alt={t} loading="lazy" />}
+            {h !== 'bekor' && <img src={`${asos}/old.webp?v=${encodeURIComponent(x.updatedAt)}`} data-ru-src={`${asos}/old.webp?til=ru&v=${encodeURIComponent(x.updatedAt)}`} width={1712} height={1080} alt={t} loading="lazy" />}
             <h3>{t}</h3>
             <p>
               <span className="gv-nb">{x.certNo}</span> <Nishon t={HOLAT[h].t} c={h === 'haqiqiy' ? 'yashil' : 'qizil'} />

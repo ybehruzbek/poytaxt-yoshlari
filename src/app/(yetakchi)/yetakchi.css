@@ -1378,6 +1378,12 @@ html[lang='ru'] .yk-bar .til-tan.is-qisqa,
     list-style: none;
     cursor: pointer;
   }
+  /* ruscha so‘zlar uzunroq */
+  html[lang='ru'] .yk-past > a,
+  html[lang='ru'] .yk-past summary {
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
   .yk-past summary::-webkit-details-marker {
     display: none;
   }

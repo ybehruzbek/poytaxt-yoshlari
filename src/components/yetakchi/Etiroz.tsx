@@ -20,7 +20,7 @@ export function Etiroz({ davr, oxiri }: { davr: string; oxiri: string }) {
       <label>
         <span>Qaysi material yoki ko‘rsatkich bo‘yicha rozi emassiz?</span>
         <textarea rows={4} maxLength={1000} value={matn} onChange={(e) => setMatn(e.target.value)} />
-        <small>E’tiroz {oxiri} gacha, bir marta beriladi. Uni ko‘rib chiqish natijasida ball pasaymaydi.</small>
+        <small>{`E’tiroz ${oxiri} gacha, bir marta beriladi. Uni ko‘rib chiqish natijasida ball pasaymaydi.`}</small>
       </label>
       {xato && <p className="yk-xato" role="alert">{xato}</p>}
       <button type="submit" className="yk-t is-kich" disabled={pending}>E’tiroz bildirish</button>

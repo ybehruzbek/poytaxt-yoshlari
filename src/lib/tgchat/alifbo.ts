@@ -1,5 +1,5 @@
 import { toYangiAlifbo } from '@/lib/alifbo'
-import { ruscha } from '@/lib/til/ruscha'
+import { ruscha, tashkilotRu } from '@/lib/til/ruscha'
 import type { Til } from '@/lib/til/til'
 
 /**
@@ -11,7 +11,7 @@ const ASL = '\u2063' // ko‘rinmaydigan belgi: odamning o‘z so‘zi shu ikki 
 export const ozSozi = (s: string) => `${ASL}${s.replaceAll(ASL, '')}${ASL}`
 
 /** Ruscha tanlagan odamga har satr lug‘atdan olinadi; lug‘atda yo‘g‘i yangi alifboda qoladi */
-const ogir = (s: string, til: Til) => (til === 'ru' ? s.split('\n').map((q) => ruscha(q) ?? toYangiAlifbo(q)).join('\n') : toYangiAlifbo(s))
+const ogir = (s: string, til: Til) => (til === 'ru' ? s.split('\n').map((q) => ruscha(q) ?? tashkilotRu(q.trim()) ?? toYangiAlifbo(q)).join('\n') : toYangiAlifbo(s))
 const oddiy = (s: string, til: Til) => s.split(ASL).map((x, i) => (i % 2 ? x : ogir(x, til))).join('')
 /** HTML belgilari va ularning ichidagi havolalar, kod bo‘laklari o‘zgarmaydi */
 const html = (s: string, til: Til) => s.split(ASL).map((x, i) => (i % 2 ? x : x.split(/(<code>[\s\S]*?<\/code>|<pre>[\s\S]*?<\/pre>|<[^>]+>)/).map((y, j) => (j % 2 ? y : ogir(y, til))).join(''))).join('')

@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 
 import { yetakchiChiqish, yetakchiKirish, yetakchiParol } from '@/app/(frontend)/actions/yetakchi'
 import { NET_ERR, safeCall } from '@/lib/net'
+import { TIL_EVENT } from '@/lib/til/til'
 
 import { TelegramTasdiq } from '../telegram/TelegramTasdiq'
 
@@ -21,7 +22,10 @@ export function YetakchiKirish() {
     start(async () => {
       setXabar('')
       const r = await safeCall(f, { ok: false, message: NET_ERR })
-      if (r.ok) return router.refresh()
+      if (r.ok) {
+        window.dispatchEvent(new Event(TIL_EVENT)) // botda tanlangan til kirish bilan qo‘yiladi
+        return router.refresh()
+      }
       setXabar(r.message)
       setUrinish((n) => n + 1) // Telegram havolasi bir martalik: tasdiqlash boshidan boshlanadi
     })

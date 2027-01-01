@@ -88,7 +88,7 @@ export function Yon({ asos, n, muallif, material }: { asos: string; n: Son; mual
   const profil = (x: (typeof PROFIL)[number]) => (
     <Link key={`p${x.y}`} href={shaxsiy + x.y} aria-current={p.startsWith(shaxsiy + x.y) ? 'page' : undefined} prefetch={false}>
       <Belgi n={x.b} />
-      <span>{x.t}</span>
+      <span data-ru={x.y === '/guvohnomalarim' ? 'ID-карта' : undefined}>{x.t}</span>
     </Link>
   )
   const profilda = p.startsWith(`${shaxsiy}/`) && !p.startsWith(`${shaxsiy}/guvohnomalarim`)

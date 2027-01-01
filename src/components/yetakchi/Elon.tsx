@@ -74,7 +74,7 @@ export function ElonForma({ soni, max, faylMax, bugun }: { soni: number; max: nu
 
       {sora ? (
         <div className="yk-tasdiq">
-          <p>E’lon {soni} kishiga yuborilsinmi? Yuborilgandan keyin qaytarib bo‘lmaydi.{fayl && ' Nusxasi Sizning Telegramingizga ham keladi.'}</p>
+          <p>{`E’lon ${soni} kishiga yuborilsinmi? Yuborilgandan keyin qaytarib bo‘lmaydi.`}{fayl && <span> Nusxasi Sizning Telegramingizga ham keladi.</span>}</p>
           <button type="button" className="yk-t" disabled={pending} onClick={yubor}>{pending ? (fayl ? 'Fayl yuklanmoqda…' : 'Yuborilmoqda…') : 'Ha, yuborilsin'}</button>
           <button type="button" className="yk-t is-oq" disabled={pending} onClick={() => setSora(false)}>Bekor qilish</button>
         </div>

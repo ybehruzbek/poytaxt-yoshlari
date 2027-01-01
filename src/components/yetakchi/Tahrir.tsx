@@ -228,7 +228,7 @@ function Joy({ j, yonalishlar, fakultetlar }: { j: JoyT } & JoyRoyxat) {
       <div className="is-keng">
         <M t="Darajasi va faoliyat turi" izoh={post === 'yonalish' ? 'Butun oliy ta’lim tashkiloti bo‘yicha shu yo‘nalishga mas’ul, yoshlar kengashi a’zosi.' : post === 'fakultet' ? 'Bitta fakultetdagi barcha ishlarga mas’ul.' : 'Faqat bitta fakultetda shu yo‘nalishga mas’ul.'}>
           <select name="tur" value={post} onChange={(e) => setPost(e.target.value)}>
-            <option value="yonalish">{j.ott} darajasi: yo‘nalish koordinatori</option>
+            <option value="yonalish">{`${j.ott} darajasi: yo‘nalish koordinatori`}</option>
             <option value="fakultet">Fakultet darajasi: bosh koordinator</option>
             <option value="fakyonalish">Fakultet darajasi: yo‘nalish koordinatori</option>
           </select>
@@ -275,10 +275,10 @@ export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k:
           {k.surat && <img src={`/api/yetakchi/koordinator/${k.id}`} alt="" loading="lazy" />}
         </span>
         <div>
-          <small>{k.nom}{k.post !== 'yonalish' && k.fakultet ? `, ${k.fakultet}` : ''}</small>
+          <small><span>{k.nom}</span>{k.post !== 'yonalish' && k.fakultet && <>, <span>{k.fakultet}</span></>}</small>
           <h3>{k.ism}</h3>
           <p>{[k.kurs, k.talim].filter(Boolean).join(', ') || k.tur}</p>
-          <p>{k.post === 'yonalish' ? k.ott : 'Fakultet'} darajasi</p>
+          <p>{`${k.post === 'yonalish' ? k.ott : 'Fakultet'} darajasi`}</p>
           <p>Guvohnoma: {k.raqam}</p>
           {!k.saytda && <p>Saytda ko‘rsatishga rozilik bermagan</p>}
           {k.muallif && <span className="yk-n yashil">Material tayyorlaydi</span>}
