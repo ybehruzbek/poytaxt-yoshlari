@@ -15,7 +15,7 @@ Yangi muddatga saylangan bo‘lsangiz, hozirdan yangi ariza bering va unda yangi
 Yangi ariza berish => Подать новое заявление
 Tilni tanlang => Выберите язык
 Botni bloklaganingiz uchun avvalgi a’zolik guvohnomangiz bekor qilingan. Yangi guvohnoma olishingiz mumkin, lekin botni yana bir marta bloklasangiz, u ham bekor qilinadi va a’zolik guvohnomasi Sizga qayta berilmaydi. => Ваше прежнее удостоверение аннулировано, потому что Вы заблокировали бот. Вы можете получить новое, но при повторной блокировке оно тоже будет аннулировано и больше не выдается.
-Botni ikkinchi marta bloklaganingiz uchun a’zolik guvohnomasi Sizga qayta berilmaydi. Savolingiz bo‘lsa, botda Kengashga yozing. => Вы заблокировали бот во второй раз, поэтому удостоверение члена Союза Вам больше не выдается. Если есть вопросы, напишите Кенгашу в этом боте.
+Botni bloklaganingiz uchun a’zolik guvohnomasi Sizga qayta berilmaydi. Savolingiz bo‘lsa, botda Kengashga yozing. => Вы заблокировали бот, поэтому удостоверение члена Союза Вам больше не выдается. Если есть вопросы, напишите Кенгашу в этом боте.
 Eslatma: botni yana bloklasangiz, guvohnoma bekor qilinadi va qayta berilmaydi. => Напоминание: если Вы снова заблокируете бот, удостоверение будет аннулировано и больше не выдается.
 Botni bloklamang: guvohnomangiz, arizalaringiz javobi va muhim xabarlar shu yerga keladi. Bot bloklansa, a’zolik guvohnomasi bekor qilinadi. => Не блокируйте бот: сюда приходят Ваше удостоверение, ответы на заявления и важные сообщения. При блокировке бота удостоверение члена Союза аннулируется.
 Bu Telegram hisobiga bog‘langan amaldagi a’zolik guvohnomasi topilmadi. => Действующее удостоверение, привязанное к этому аккаунту Telegram, не найдено.
