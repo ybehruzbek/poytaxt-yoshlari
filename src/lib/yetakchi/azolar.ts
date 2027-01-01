@@ -3,6 +3,7 @@ import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
+import { amaldagiAzo } from '@/lib/guvohnoma/amaldagi-azo'
 import { YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { qamrov } from '@/lib/boshqaruv/qamrov'
@@ -15,7 +16,7 @@ import type { Membership, Officer } from '@/payload-types'
 export type Azo = { id: number; ism: string; raqam: string; bosqich: string; daraja: string; sana: string; surat: boolean; yoziladi: boolean }
 
 /** Shu OTTdagi amaldagi guvohnomali a’zolar: hamma so‘rovda bitta qoida */
-const shart = (place: string) => sql`m."place" = ${place} AND m."band" = 'talaba' AND m."cert_no" IS NOT NULL AND m."cert_revoked_at" IS NULL AND (m."cert_valid_until" IS NULL OR m."cert_valid_until" >= ${bugunSana()})`
+const shart = (place: string) => sql`m."place" = ${place} AND m."band" = 'talaba' AND ${amaldagiAzo('m')}`
 
 const chatId = (m: Officer) => (m.tgChat && typeof m.tgChat === 'object' ? m.tgChat.id : (m.tgChat ?? null))
 export { chatId as yetakchiChati }
@@ -76,7 +77,7 @@ export async function azoByChat(chat: number): Promise<Membership | null> {
   const r = await (await drizzle()).execute(sql`SELECT m."id" FROM "memberships" m WHERE m."tg_chat_id" = ${chat} AND ${shart2()} ORDER BY m."cert_issued_at" DESC LIMIT 1`)
   return r.rows.length ? (await db()).findByID({ collection: 'memberships', id: Number(r.rows[0].id), depth: 1, overrideAccess: true, disableErrors: true }) : null
 }
-const shart2 = () => sql`m."band" = 'talaba' AND m."cert_no" IS NOT NULL AND m."cert_revoked_at" IS NULL AND (m."cert_valid_until" IS NULL OR m."cert_valid_until" >= ${bugunSana()})`
+const shart2 = () => sql`m."band" = 'talaba' AND ${amaldagiAzo('m')}`
 
 /** Yetakchi bilan yozisha oladigan odam: a’zo yoki a’zolik guvohnomasi yo‘q koordinator (unda `id` — null) */
 export type Odam = Pick<Membership, 'name' | 'level' | 'tgChat'> & { id: number | null; place: string }

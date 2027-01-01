@@ -3,6 +3,7 @@ import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 
 import { getOtts } from '@/lib/cms/biz'
+import { amaldagiAzo } from '@/lib/guvohnoma/amaldagi-azo'
 import { darajaNomi } from '@/lib/guvohnoma/daraja'
 import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
@@ -33,8 +34,8 @@ export async function tashkilotlar(o: { tur?: string; q?: string; tartib?: strin
     talabalarSoni(),
     db.execute(sql`SELECT p.place,
       (SELECT o."name" FROM "officers" o WHERE o."place" = p.place AND o."post"::text = 'yetakchi' AND ${AMALDA('o')} ORDER BY o."cert_issued_at" DESC LIMIT 1) AS yetakchi,
-      (SELECT count(*) FROM "memberships" m WHERE m."place" = p.place AND m."status"::text <> 'rad' AND m."cert_no" IS NOT NULL AND m."cert_revoked_at" IS NULL AND (m."cert_valid_until" IS NULL OR m."cert_valid_until" >= ${bugunSana()}))::int AS azo,
-      (SELECT count(*) FROM "memberships" m WHERE m."place" = p.place AND m."band"::text = 'talaba' AND m."status"::text <> 'rad' AND m."cert_no" IS NOT NULL AND m."cert_revoked_at" IS NULL AND (m."cert_valid_until" IS NULL OR m."cert_valid_until" >= ${bugunSana()}))::int AS talaba_azo,
+      (SELECT count(*) FROM "memberships" m WHERE m."place" = p.place AND ${amaldagiAzo('m')})::int AS azo,
+      (SELECT count(*) FROM "memberships" m WHERE m."place" = p.place AND m."band"::text = 'talaba' AND ${amaldagiAzo('m')})::int AS talaba_azo,
       (SELECT count(*) FROM "officers" o WHERE o."place" = p.place AND o."post"::text NOT IN ('yetakchi', 'hududiy') AND ${AMALDA('o')})::int AS koord,
       (SELECT count(*) FROM "officers" o WHERE o."place" = p.place AND o."status"::text IN ('yangi', 'tavsiya'))::int AS ariza,
       EXISTS (SELECT 1 FROM "officers" o WHERE o."place" = p.place AND o."post"::text = 'yetakchi' AND o."status"::text = 'yangi') AS yariza,
@@ -75,7 +76,7 @@ export async function tashkilot(ott: string) {
     getOtts().then((l) => l.find((x) => x.otm === ott)?.leader ?? null),
     payload.find({ ...o, collection: 'officers', where: { and: [{ place: { equals: ott } }, { post: { not_equals: 'yetakchi' } }, { status: { equals: 'qabul' } }, { certRevokedAt: { exists: false } }, { certValidUntil: { greater_than_equal: bugunSana() } }] }, sort: 'unit', limit: 200 }),
     payload.find({ ...o, collection: 'officers', where: { and: [{ place: { equals: ott } }, { status: { in: ['yangi', 'tavsiya'] } }] }, sort: 'createdAt', limit: 100 }),
-    db.execute(sql`SELECT count(*)::int AS jami, (count(*) FILTER (WHERE "cert_issued_at" LIKE ${bugunSana().slice(0, 7) + '-%'}))::int AS oy, (count(*) FILTER (WHERE "band"::text = 'talaba' AND ("cert_valid_until" IS NULL OR "cert_valid_until" >= ${bugunSana()})))::int AS talaba_azo, (count(*) FILTER (WHERE "level"::text <> 'azo'))::int AS yuqori FROM "memberships" WHERE "place" = ${ott} AND "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL AND "status"::text <> 'rad'`),
+    db.execute(sql`SELECT count(*)::int AS jami, (count(*) FILTER (WHERE "cert_issued_at" LIKE ${bugunSana().slice(0, 7) + '-%'}))::int AS oy, (count(*) FILTER (WHERE "band"::text = 'talaba'))::int AS talaba_azo, (count(*) FILTER (WHERE "level"::text <> 'azo'))::int AS yuqori FROM "memberships" WHERE "place" = ${ott} AND ${amaldagiAzo()}`),
     payload.find({ ...o, collection: 'memberships', where: { and: [{ place: { equals: ott } }, { certNo: { exists: true } }, { certRevokedAt: { exists: false } }] }, sort: '-createdAt', limit: 8 }),
     payload.find({ ...o, collection: 'appeals', where: { ijroPlace: { equals: ott } }, sort: '-ijroAt', limit: 10 }),
     db.execute(sql`SELECT "id", "title", "status"::text AS holat, "created_at" AS vaqt FROM "org_materials" WHERE "place" = ${ott} AND "status"::text NOT IN ('qoralama') ORDER BY "id" DESC LIMIT 6`),

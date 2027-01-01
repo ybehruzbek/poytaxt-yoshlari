@@ -4,6 +4,7 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Where } from 'payload'
 
 import { type Daraja, DARAJALAR, darajaNomi, FUQAROLIK, guvohnomaHolati, HOLAT, type Holat, isDaraja } from '@/lib/guvohnoma/daraja'
+import { amaldagiAzo } from '@/lib/guvohnoma/amaldagi-azo'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { drizzle } from '@/lib/tgchat/yozish'
 import { BAND, bandNomi, isBand, isJins, JINS, jinsNomi } from '@/lib/shaxs'
@@ -71,16 +72,17 @@ export async function azolar(s: AzoSorov) {
   const boshlangich: Daraja = 'azo'
   const [ERKAK, AYOL] = JINS.map((x) => x.v)
   const buOy = bugun.slice(0, 7) + '-%'
+  const A = amaldagiAzo()
   const db = await drizzle()
   const [r, jami, ottlar] = await Promise.all([
     payload.find({ collection: 'memberships', where: shart(s), sort: '-createdAt', page, limit: AZO_SAHIFADA, depth: 1, populate: CHAT, overrideAccess: true }),
-    db.execute(sql`SELECT count("cert_no")::int AS azo, (count(*) - count("cert_no"))::int AS ariza,
-      (count(*) FILTER (WHERE "cert_issued_at" = ${bugun}))::int AS bugun,
-      (count(*) FILTER (WHERE "cert_issued_at" LIKE ${buOy}))::int AS oy,
-      (count(DISTINCT "place") FILTER (WHERE "cert_no" IS NOT NULL))::int AS ott,
-      (count(*) FILTER (WHERE "cert_no" IS NOT NULL AND "level" IS DISTINCT FROM ${boshlangich}))::int AS yuqori,
-      (count(*) FILTER (WHERE "cert_no" IS NOT NULL AND "gender"::text = ${ERKAK}))::int AS erkak,
-      (count(*) FILTER (WHERE "cert_no" IS NOT NULL AND "gender"::text = ${AYOL}))::int AS ayol FROM "memberships"`),
+    db.execute(sql`SELECT (count(*) FILTER (WHERE ${A}))::int AS azo, count("cert_no")::int AS berilgan, (count(*) - count("cert_no"))::int AS ariza,
+      (count(*) FILTER (WHERE ${A} AND "cert_issued_at" = ${bugun}))::int AS bugun,
+      (count(*) FILTER (WHERE ${A} AND "cert_issued_at" LIKE ${buOy}))::int AS oy,
+      (count(DISTINCT "place") FILTER (WHERE ${A}))::int AS ott,
+      (count(*) FILTER (WHERE ${A} AND "level" IS DISTINCT FROM ${boshlangich}))::int AS yuqori,
+      (count(*) FILTER (WHERE ${A} AND "gender"::text = ${ERKAK}))::int AS erkak,
+      (count(*) FILTER (WHERE ${A} AND "gender"::text = ${AYOL}))::int AS ayol FROM "memberships"`),
     db.execute(arizami(s)
       ? sql`SELECT "place" AS t, count(*)::int AS n FROM "memberships" WHERE "cert_no" IS NULL GROUP BY "place" ORDER BY n DESC, t LIMIT 400`
       : sql`SELECT "place" AS t, count(*)::int AS n FROM "memberships" WHERE "cert_no" IS NOT NULL GROUP BY "place" ORDER BY n DESC, t LIMIT 400`),
@@ -90,7 +92,7 @@ export async function azolar(s: AzoSorov) {
     sahifa: r.page ?? 1,
     sahifalar: r.totalPages,
     topildi: r.totalDocs,
-    jami: jami.rows[0] as { azo: number; ariza: number; bugun: number; oy: number; ott: number; yuqori: number; erkak: number; ayol: number },
+    jami: jami.rows[0] as { /** amaldagi guvohnoma egalari */ azo: number; /** hamma berilgan guvohnomalar: bekor qilingani va muddati tugagani ham */ berilgan: number; ariza: number; bugun: number; oy: number; ott: number; yuqori: number; erkak: number; ayol: number },
     ottlar: ottlar.rows as { t: string; n: number }[],
   }
 }

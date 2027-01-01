@@ -51,10 +51,11 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
             </span>
             <div>
               <b>{son(r.jami.azo)}</b>
-              <span>Guvohnoma olgan a’zolar</span>
+              <span>Guvohnomali a’zolar</span>
               <small>
                 Erkak: {son(r.jami.erkak)}, ayol: {son(r.jami.ayol)}
               </small>
+              {r.jami.berilgan > r.jami.azo && <small>Guvohnomasi amalda emas: {son(r.jami.berilgan - r.jami.azo)}</small>}
               <small>{r.jami.bugun > 0 ? <em>+{son(r.jami.bugun)} bugun</em> : 'bugun yangi a’zo yo‘q'}</small>
             </div>
           </div>
@@ -90,7 +91,7 @@ export default async function Azolar({ searchParams }: { searchParams: Promise<R
         <div className="toolbar">
           <nav className="seg" aria-label="Guruh">
             <Link href="/boshqaruv/azolar" className={ariza ? undefined : 'is-act'}>
-              A’zolar <em>{son(r.jami.azo)}</em>
+              A’zolar <em>{son(r.jami.berilgan)}</em>
             </Link>
             <Link href="/boshqaruv/azolar?guruh=arizalar" className={ariza ? 'is-act' : undefined}>
               Guvohnomasiz arizalar <em>{son(r.jami.ariza)}</em>

@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 
 import { sql } from '@payloadcms/db-postgres'
 
+import { amaldagiAzo } from '@/lib/guvohnoma/amaldagi-azo'
 import { anketaTartibi } from '@/lib/anketa/baza'
 import { APPEAL_TYPE } from '@/lib/boshqaruv/inbox-config'
 import { bugunBoshi, oyNomi } from '@/lib/boshqaruv/vaqt'
@@ -207,9 +208,9 @@ async function hisobla(dan: Date, gacha: Date): Promise<Hisob> {
     (SELECT count(*) FROM "volunteers" WHERE "status" = 'yangi')::int AS k5,
     (SELECT count(*) FROM "tg_chats" WHERE "kut_at" IS NOT NULL AND "closed" IS NOT TRUE)::int AS k6,
     (SELECT count(*) FROM "text_errors" WHERE "status" = 'yangi')::int AS k7,
-    (SELECT count(*) FROM "memberships" WHERE "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL)::int AS a1,
-    (SELECT count(*) FROM "memberships" WHERE "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL AND "gender" = 'erkak')::int AS a2,
-    (SELECT count(*) FROM "memberships" WHERE "cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL AND "gender" = 'ayol')::int AS a3`)
+    (SELECT count(*) FROM "memberships" WHERE ${amaldagiAzo()})::int AS a1,
+    (SELECT count(*) FROM "memberships" WHERE ${amaldagiAzo()} AND "gender" = 'erkak')::int AS a2,
+    (SELECT count(*) FROM "memberships" WHERE ${amaldagiAzo()} AND "gender" = 'ayol')::int AS a3`)
   const x = r.rows[0] as Record<string, number>
   return {
     yangi: { murojaat: x.y1, azolik: x.y2, yetakchi: x.y3, bosqich: x.y4, volontyor: x.y5 },

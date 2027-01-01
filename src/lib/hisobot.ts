@@ -3,6 +3,7 @@ import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 import { cache } from 'react'
 
+import { amaldagiAzo } from '@/lib/guvohnoma/amaldagi-azo'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { drizzle } from '@/lib/tgchat/yozish'
@@ -23,7 +24,7 @@ export const hisobot = cache(async (davr: Davr | 14) => {
   const bugun = bugunSana()
   const [nomlar, azo, off, ariza] = await Promise.all([
     kengashOttlari(),
-    d.execute(sql`SELECT m."place", COALESCE(m."cert_issued_at", '') AS kun, count(*)::int AS n FROM "memberships" m WHERE m."status"::text <> 'rad' AND ${muddatida('m')} GROUP BY 1, 2`),
+    d.execute(sql`SELECT m."place", COALESCE(m."cert_issued_at", '') AS kun, count(*)::int AS n FROM "memberships" m WHERE ${amaldagiAzo('m')} GROUP BY 1, 2`),
     d.execute(sql`SELECT o."place", o."post"::text AS post, o."name", o."direction", o."faculty", o."unit", o."cert_issued_at" AS kun, o."kabinet_at" IS NOT NULL AS kabinet
       FROM "officers" o WHERE o."status"::text = 'qabul' AND (o."post"::text = 'yetakchi' OR o."post"::text IN ${KOORD}) AND ${muddatida('o')} ORDER BY o."cert_issued_at" DESC`),
     d.execute(sql`SELECT "place", count(*)::int AS n FROM "officers" WHERE "status"::text IN ('yangi', 'tavsiya') GROUP BY 1`),

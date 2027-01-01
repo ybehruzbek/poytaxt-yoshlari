@@ -2,6 +2,7 @@ import 'server-only'
 
 import { sql } from '@payloadcms/db-postgres'
 
+import { amaldagiAzo } from '@/lib/guvohnoma/amaldagi-azo'
 import { DARAJALAR } from '@/lib/guvohnoma/daraja'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { logError } from '@/lib/log-error'
@@ -22,11 +23,11 @@ export async function azolarStatistikasi(): Promise<string> {
   const bugun = bugunSana()
   // amaldagi guvohnoma: bekor qilinmagan va muddati tugamagan
   const H = sql`"cert_no" IS NOT NULL AND "cert_revoked_at" IS NULL AND ("cert_valid_until" IS NULL OR "cert_valid_until" >= ${bugun})`
-  const guruh = async (u: string, n: number) => (await d.execute(sql`SELECT ${sql.identifier(u)}::text AS t, count(*)::int AS n FROM "memberships" WHERE ${H} AND ${sql.identifier(u)} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT ${n}`)).rows as { t: string; n: number }[]
+  const guruh = async (u: string, n: number) => (await d.execute(sql`SELECT ${sql.identifier(u)}::text AS t, count(*)::int AS n FROM "memberships" WHERE ${amaldagiAzo()} AND ${sql.identifier(u)} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT ${n}`)).rows as { t: string; n: number }[]
   const [bosh, daraja, band, hudud, joy, rah] = await Promise.all([
     d.execute(sql`SELECT count(*)::int AS jami, count(*) FILTER (WHERE "gender" = 'erkak')::int AS erkak, count(*) FILTER (WHERE "gender" = 'ayol')::int AS ayol,
       count(*) FILTER (WHERE "created_at" >= ((now() AT TIME ZONE 'Asia/Tashkent')::date::timestamp AT TIME ZONE 'Asia/Tashkent'))::int AS k1,
-      count(*) FILTER (WHERE "created_at" > now() - interval '7 days')::int AS k7, count(*) FILTER (WHERE "created_at" > now() - interval '30 days')::int AS k30 FROM "memberships" WHERE ${H}`),
+      count(*) FILTER (WHERE "created_at" > now() - interval '7 days')::int AS k7, count(*) FILTER (WHERE "created_at" > now() - interval '30 days')::int AS k30 FROM "memberships" WHERE ${amaldagiAzo()}`),
     guruh('level', 4),
     guruh('band', 3),
     guruh('region', 14),
