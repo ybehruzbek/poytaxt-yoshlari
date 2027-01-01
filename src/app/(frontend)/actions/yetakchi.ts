@@ -79,7 +79,7 @@ export async function yetakchiParolQoy(yangi: string, joriy = ''): Promise<{ ok:
     const y = await yetakchiById(m.id)
     if (y) await sessiyaOch(y)
     const chat = m.tgChat && typeof m.tgChat === 'object' ? m.tgChat.id : null
-    if (chat) after(() => xabarBer(chat, 'Yoshlar yetakchisi kabinetingizning paroli almashtirildi. Buni siz qilmagan bo‘lsangiz, darhol shu yerga yozing.'))
+    if (chat) after(() => xabarBer(chat, 'Yoshlar yetakchisi kabinetingizning paroli almashtirildi. Buni Siz qilmagan bo‘lsangiz, darhol shu yerga yozing.'))
     return { ok: true, message: 'Yangi parol saqlandi.' }
   } catch (e) {
     logError('kabinet-parol', e)

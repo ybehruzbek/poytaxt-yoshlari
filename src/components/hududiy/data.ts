@@ -118,7 +118,7 @@ export const DEPTS: Dept[] = [
       'Moliya-buxgalteriya faoliyatini qonunchilik va Ittifoq Ustavi asosida tashkil qiladi',
       'Yillik budjet va xarajatlar smetasi loyihalarini tayyorlaydi, ijrosini ta’minlaydi',
       'Ish haqi va unga tenglashtirilgan to‘lovlarning o‘z vaqtida to‘lanishini ta’minlaydi',
-      'Byudjetdan tashqari mablag‘lar jalb qilish imkoniyatlarini izlaydi',
+      'Budjetdan tashqari mablag‘lar jalb qilish imkoniyatlarini izlaydi',
     ],
     staff: [
       {
@@ -127,7 +127,7 @@ export const DEPTS: Dept[] = [
         img: P('d-temirov'),
         duties: [
           'Bo‘limga kelgan hujjat, xat, ariza va shikoyatlarni ko‘rib chiqadi, javob xatlarini tayyorlaydi',
-          'Byudjet va smeta loyihalarini shakllantiradi, pul mablag‘larining to‘g‘ri sarflanishini nazorat qiladi',
+          'Budjet va smeta loyihalarini shakllantiradi, pul mablag‘larining to‘g‘ri sarflanishini nazorat qiladi',
           'Ish haqi va unga tenglashtirilgan to‘lovlarni hisoblaydi va to‘lanishini ta’minlaydi',
           'Moliyaviy hisobotlarni belgilangan muddatlarda tuzadi va topshiradi, bosh jurnal kitobini yuritadi',
           'Inventarizatsiya natijalarini o‘z vaqtida rasmiylashtiradi',

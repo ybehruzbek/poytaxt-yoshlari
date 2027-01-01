@@ -115,7 +115,7 @@ export const BODIES = [
     meta: 'Kamida 11 kishi · 5 yil',
     d: 'Qurultoy saylaydi va unga hisobot beradi. A’zolari rahbar organlar yig‘ilishlarida maslahat ovozi bilan qatnashadi.',
     items: [
-      'Byudjet ijrosi va moliyaviy-xo‘jalik faoliyatini tekshiradi',
+      'Budjet ijrosi va moliyaviy-xo‘jalik faoliyatini tekshiradi',
       'Ustav qoidalariga rioya qilinishini nazorat qiladi',
       'Ittifoq a’zolarining murojaatlarini ko‘rib chiqadi',
       'Aniqlangan kamchiliklarni bartaraf etish bo‘yicha takliflar kiritadi',

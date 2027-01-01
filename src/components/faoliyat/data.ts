@@ -41,7 +41,7 @@ export const DIRECTIONS: Direction[] = [
     title: 'Jismoniy tarbiya, sport va sog‘lom turmush tarzini targ‘ib qilish',
     short: 'Sport va sog‘lom turmush',
     about:
-      'Mazkur yo‘nalish bo‘yicha Kengash yoshlar o‘rtasida jismoniy tarbiya va sportni ommalashtirish, sog‘lom turmush tarzini targ‘ib qilish bo‘yicha ishlarni amalga oshiradi. Xususan, oliy ta’lim tashkilotlaridagi boshlang‘ich tashkilotlar o‘rtasida mini futbol, stol tennisi va shaxmat bo‘yicha musobaqalar, o‘rtoqlik bellashuvlari, talabalar sport festivallari va ommaviy yurish marafonlari o‘tkaziladi.',
+      'Mazkur yo‘nalish bo‘yicha Kengash yoshlar o‘rtasida jismoniy tarbiya va sportni ommalashtirish, sog‘lom turmush tarzini targ‘ib qilish bo‘yicha ishlarni amalga oshiradi. Xususan, oliy ta’lim tashkilotlaridagi boshlang‘ich tashkilotlar o‘rtasida mini-futbol, stol tennisi va shaxmat bo‘yicha musobaqalar, o‘rtoqlik bellashuvlari, talabalar sport festivallari va ommaviy yurish marafonlari o‘tkaziladi.',
   },
   {
     slug: 'yetakchilik',

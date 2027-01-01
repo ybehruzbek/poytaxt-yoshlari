@@ -30,7 +30,7 @@ export default async function SahifaKorinishi(props: { params: Promise<{ locale:
           <SuratKadr key={`${k.id}-${k.sahifaSurati ?? 0}`} id={k.id} ism={k.ism} nom={`${k.nom}${k.post !== 'yonalish' && k.fakultet ? `, ${k.fakultet}` : ''}`} src={k.surat || k.sahifaSurati ? `/api/kengash/${k.id}?v=${k.sahifaSurati ?? 0}` : ''} almashgan={!!k.sahifaSurati} />
         ))}
       </div>
-      {!saytda.length && <p className="yk-k">Saytda ko‘rinadigan koordinator hali yo‘q. Kengash guvohnomasini tasdiqlagach va o‘zi saytda ko‘rsatishga rozilik bergan bo‘lsa, shu yerda chiqadi.</p>}
+      {!saytda.length && <p className="yk-k">Saytda ko‘rinadigan koordinator hali yo‘q. Kengash guvohnomasini tasdiqlagan va o‘zi saytda ko‘rsatishga rozilik bergan bo‘lsa, shu yerda chiqadi.</p>}
       {yoq > 0 && <p className="yk-izoh">Saytda ko‘rsatishga rozilik bermagan koordinatorlar: {yoq}. Ular bu ro‘yxatda chiqmaydi.</p>}
     </>
   )

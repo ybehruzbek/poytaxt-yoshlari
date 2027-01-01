@@ -190,7 +190,7 @@ export const boglanma = (
   }) as RelationshipField
 
 /**
- * Pul miqdori: asos (BHM, bazaviy stipendiya yoki aniq summa) × koeffitsient. Summa saytda “Miqdorlar”
+ * Pul miqdori: asos (BHM, bazaviy stipendiya yoki aniq summa) × koeffitsiyent. Summa saytda “Miqdorlar”
  * sozlamasidagi joriy BHM / bazaviy stipendiya qiymatidan avtomatik hisoblanadi.
  */
 export const stavka = (name: string, label: string, o: Base = {}): GroupField => ({

@@ -1071,7 +1071,7 @@ export const PROJECTS: Project[] = [
     partners: ['Respublika Ma’naviyat va ma’rifat markazi'],
     results: [
       {
-        text: '“Yengilmas” filmining 5-soni premyerasi 2023-yil 6-dekabrda Yoshlar press klubida bo‘lib o‘tdi.',
+        text: '“Yengilmas” filmining 5-soni premyerasi 2023-yil 6-dekabrda Yoshlar press-klubida bo‘lib o‘tdi.',
         post: 499,
       },
       {
@@ -1260,7 +1260,7 @@ export const PROJECTS: Project[] = [
     dir: 'sport-salomatlik',
     status: 'yakunlangan',
     period: '2025',
-    lead: 'Toshkentdagi barcha OTTlar yoshlar yetakchilari o‘rtasida mini futbol, stol tennisi va shaxmat bo‘yicha musobaqalar.',
+    lead: 'Toshkentdagi barcha OTTlar yoshlar yetakchilari o‘rtasida mini-futbol, stol tennisi va shaxmat bo‘yicha musobaqalar.',
     description:
       'Musobaqalar Kengash va Toshkent davlat sharqshunoslik universiteti boshlang‘ich tashkiloti tomonidan universitetda o‘tkazildi. Unda Kengash raisi Sh. Anvarov va universitet rektori G. Rixsiyeva ishtirok etib, sportning yoshlar hayotidagi o‘rni haqida so‘zladi. G‘olib va sovrindorlar hamkor tashkilotlarning esdalik sovg‘alari va sertifikatlari bilan taqdirlandi.',
     audience: 'Toshkent shahridagi OTTlar yoshlar yetakchilari',

@@ -29,7 +29,7 @@ export const yoriqnoma = (material: boolean): string[] => [
     ].join('\n'),
     '3. Soni. Koordinatorlar soni cheklanmagan: bitta yo‘nalish, klub yoki fakultetda bir nechta koordinator bo‘lishi mumkin. Har bir arizani o‘zingiz tekshirib, tasdiqlaysiz yoki sababini yozib rad etasiz.',
     '4. Nomlari. Fakultet va yo‘nalish nomi to‘liq hamda rasmiy nomiga mos yozilgan bo‘lishi kerak: ular guvohnomada va saytda shu ko‘rinishda chiqadi.',
-    '5. Saylangan sanasi. Guvohnomaning amal qilish muddati, ya’ni 2,5 yil shu sanadan hisoblanadi.',
+    '5. Saylangan sanasi. Guvohnomaning amal qilish muddati, ya’ni 2,5 yil, shu sanadan hisoblanadi.',
     [
       'Xato topilsa',
       '• Ariza hali tasdiqlanmagan yoki Kengashda bo‘lsa: “Koordinatorlar” bo‘limida “Darajasini o‘zgartirish” tugmasini bosib, to‘g‘risini tanlang.',

@@ -1200,7 +1200,7 @@ export interface Press {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Saytdagi “Fotogalereya” sahifasi. Suratlarni birdaniga bir nechtasini tanlab yuklash mumkin; birinchi surat — albom muqovasi.
+ * Saytdagi “Fotogalereya” sahifasi. Suratlarning birdaniga bir nechtasini tanlab yuklash mumkin; birinchi surat — albom muqovasi.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "albums".
@@ -4867,7 +4867,7 @@ export interface Miqdorlar {
     url?: string | null;
   };
   /**
-   * Ta’lim va ilm-fan vazirligi jadvalidagi summalar. Koeffitsientlar shulardan avtomatik hisoblanadi.
+   * Ta’lim va ilm-fan vazirligi jadvalidagi summalar. Koeffitsiyentlar shulardan avtomatik hisoblanadi.
    */
   stipSum: {
     prezident: number;

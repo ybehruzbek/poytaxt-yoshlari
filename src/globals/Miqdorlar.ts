@@ -51,7 +51,7 @@ export const Miqdorlar: GlobalConfig = {
       name: 'stipSum',
       label: 'Rasmiy stipendiya summalari (oyiga, so‘m)',
       type: 'group',
-      admin: { description: 'Ta’lim va ilm-fan vazirligi jadvalidagi summalar. Koeffitsientlar shulardan avtomatik hisoblanadi.' },
+      admin: { description: 'Ta’lim va ilm-fan vazirligi jadvalidagi summalar. Koeffitsiyentlar shulardan avtomatik hisoblanadi.' },
       fields: [
         qator(
           son('prezident', 'Prezident stipendiyasi', { majburiy: true, kenglik: '33%' }),

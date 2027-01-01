@@ -33,7 +33,7 @@ export type Benefit = {
 
 const B = (k: number) => rateFull({ base: 'bhm', k })
 const PF222 = 'https://lex.uz/docs/7850416'
-const PF222_T = 'Prezidentning 2025-yil 20-noyabrdagi PF–222-son farmoni (Yoshlar daftari)'
+const PF222_T = 'Prezidentning 2025-yil 20-noyabrdagi PF-222-son farmoni (Yoshlar daftari)'
 
 export const BENEFITS: Benefit[] = [
   /* ---------- Talabalar ---------- */
@@ -112,7 +112,7 @@ export const BENEFITS: Benefit[] = [
     who: 'Kunduzgi bakalavriat va magistratura talabalari, texnikum o‘quvchilari',
     amount: `Birinchi kursda kontraktning 100 foizigacha; xotin-qizlar uchun foizsiz, yigitlar uchun Markaziy bankning asosiy stavkasida (${MB_STAVKA.v} foiz)`,
     how: 'Ariza my.gov.uz orqali beriladi, qaror 5 ish kunida qabul qilinadi. Kredit bitirgandan keyin 7-oydan boshlab 7 yil davomida qaytariladi; ijtimoiy reyestrdagi oilalar farzandlaridan garov talab etilmaydi.',
-    basis: 'Prezidentning 2024-yil 27-maydagi PF–82-son farmoni',
+    basis: 'Prezidentning 2024-yil 27-maydagi PF-82-son farmoni',
     url: 'https://gov.uz/oz/edu/news/view/214742',
     source: 'gov.uz — Ta’lim va ilm-fan vazirligi',
   },
@@ -178,8 +178,8 @@ export const BENEFITS: Benefit[] = [
     who: 'Madaniyat vazirligi tizimidagi ixtisoslashtirilgan san’at va madaniyat maktablari o‘quvchilari',
     amount: 'O‘qish va yotoqxonada yashash xarajatlari to‘liq davlat budjeti hisobidan',
     how: 'Alohida ariza talab etilmaydi; xarajatlar maktab budjeti orqali qoplanadi.',
-    basis: 'Prezidentning 2026-yil 21-apreldagi PQ–150-son qarori',
-    url: 'https://infoedu.uz/sanat-va-madaniyat-maktablarida-oqish-va-yashash-xarajatlari-endi-toliq-davlat-byudjetidan-qoplanadi',
+    basis: 'Prezidentning 2026-yil 21-apreldagi PQ-150-son qarori',
+    url: 'https://infoedu.uz/sanat-va-madaniyat-maktablarida-oqish-va-yashash-xarajatlari-endi-toliq-davlat-budjetidan-qoplanadi',
     source: 'infoedu.uz',
   },
   {
@@ -191,7 +191,7 @@ export const BENEFITS: Benefit[] = [
     who: 'Oilasi ijtimoiy reyestrga kiritilgan o‘quvchilar',
     amount: `Darsdan tashqari (qo‘shimcha) ta’lim xarajatlari vaucher orqali; mashg‘ulotlarga qatnash uchun yo‘l xarajatlariga oyiga ${B(1)}gacha`,
     how: 'Vaucher 12 oy amal qiladi; mablag‘ ota-onaning ijtimoiy kartasiga o‘tkaziladi.',
-    basis: 'Prezidentning 2026-yil 11-sentabrdagi PF–193-son farmoni',
+    basis: 'Prezidentning 2026-yil 11-sentabrdagi PF-193-son farmoni',
     from: '2027-yil 1-yanvardan',
     url: 'https://anhor.uz/uzl/jamiyat/talaba-ijarasi-vaucher-orqali-qoplanadi',
     source: 'anhor.uz',
@@ -272,7 +272,7 @@ export const BENEFITS: Benefit[] = [
     amount:
       'Xizmatdan boshatilgan yili oliy ta’limga kirish uchun til va fan sertifikatlari xarajatlari qoplanadi; xizmat davomida sirtqi bakalavriatda o‘qish; davlat xizmatiga kirish testida 10 foiz qo‘shimcha ball (2027-yil 1-apreldan); tadbirkorlik kreditlari foizining 6 foiz bandigacha kompensatsiyasi',
     how: 'Imtiyozlar tegishli platformalar (my.gov.uz, Yoshlar daftari) orqali harbiy xizmatni o‘taganlik to‘g‘risidagi hujjat asosida beriladi.',
-    basis: 'Prezidentning 2026-yil 7-apreldagi PQ–134-son qarori',
+    basis: 'Prezidentning 2026-yil 7-apreldagi PQ-134-son qarori',
     url: 'https://lex.uz/docs/8124852',
     source: 'lex.uz',
   },

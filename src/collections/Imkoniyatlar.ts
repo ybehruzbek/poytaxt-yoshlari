@@ -118,10 +118,10 @@ export const Stipends: CollectionConfig = {
             { label: 'Prezident stipendiyasi summasi', value: 'prezident' },
             { label: 'Nomli stipendiya summasi', value: 'nomli' },
             { label: '“A’lo” stipendiya summasi', value: 'alo' },
-            { label: 'Bazaviy stipendiya × koeffitsient', value: 'stip' },
-            { label: 'BHM × koeffitsient', value: 'bhm' },
+            { label: 'Bazaviy stipendiya × koeffitsiyent', value: 'stip' },
+            { label: 'BHM × koeffitsiyent', value: 'bhm' },
           ], { majburiy: true, kenglik: '35%' }),
-          { ...son('k', 'Koeffitsient', { kenglik: '25%' }), admin: { width: '25%', step: 0.01, condition: (_d, s) => s?.base === 'stip' || s?.base === 'bhm' } },
+          { ...son('k', 'Koeffitsiyent', { kenglik: '25%' }), admin: { width: '25%', step: 0.01, condition: (_d, s) => s?.base === 'stip' || s?.base === 'bhm' } },
         ),
       ],
     },
@@ -262,7 +262,7 @@ export const Awards: CollectionConfig = {
 export const VOL_IKONKA = ['qol', 'yurak', 'barg', 'gumbaz', 'bayroq', 'qalqon', 'kitob', 'ekran']
 
 export const VolDirections: CollectionConfig = {
-  ...(base('vol-directions', 'Volontyorlik yo‘nalish', 'Volontyorlik yo‘nalishlari', '/faoliyat/volontyorlik', 'Saytdagi “Volontyorlik” sahifasidagi yo‘nalishlar, test va ariza shaklidagi tanlovlar.', ['t', 'age']) as CollectionConfig),
+  ...(base('vol-directions', 'Volontyorlik yo‘nalishi', 'Volontyorlik yo‘nalishlari', '/faoliyat/volontyorlik', 'Saytdagi “Volontyorlik” sahifasidagi yo‘nalishlar, test va ariza shaklidagi tanlovlar.', ['t', 'age']) as CollectionConfig),
   fields: [
     matn('t', 'Yo‘nalish nomi', { majburiy: true }),
     qator(

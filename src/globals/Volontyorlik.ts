@@ -50,7 +50,7 @@ export const VolontyorlikSahifa: GlobalConfig = {
               name: 'law',
               label: 'Qonun',
               type: 'group',
-              fields: [matn('t', 'Qonun nomi', { majburiy: true }), qator(matn('no', 'Raqami va sanasi', { kenglik: '40%', namuna: 'O‘RQ–585, 2019-yil 2-dekabr' }), { ...havola('url', 'Rasmiy matni (lex.uz)'), admin: { width: '60%' } })],
+              fields: [matn('t', 'Qonun nomi', { majburiy: true }), qator(matn('no', 'Raqami va sanasi', { kenglik: '40%', namuna: 'O‘RQ-585, 2019-yil 2-dekabr' }), { ...havola('url', 'Rasmiy matni (lex.uz)'), admin: { width: '60%' } })],
             },
             bandlar('rights', 'Volontyor huquqlari', { band: 'Huquq' }),
             bandlar('duties', 'Volontyor majburiyatlari', { band: 'Majburiyat' }),

@@ -13,10 +13,18 @@ export function yonalishNomi(s: string): string {
   return YONALISHLAR.find((y) => asl(y) === asl(t)) ?? t.replace(/^\p{Ll}/u, (c) => c.toLocaleUpperCase('uz'))
 }
 
-/** “Menejment” → “Menejment fakulteti” */
+/**
+ * “Menejment” → “Menejment fakulteti”. Xato yozilgan “fakilteti”, “fukulteti”, “faculty” ham shu so‘zga keltiriladi.
+ * Ba’zi OTTlarda fakultet o‘rnida oliy maktab yoki maktab bor: ularning oxiriga “fakulteti” qo‘shilmaydi.
+ */
 export const fakultetNomi = (s: string) => {
-  const t = s.trim().replace(/\s+/g, ' ').replace(/(?<=\S )(fakulteti?)$/i, (x) => x.toLowerCase())
-  return !t || /fakultet|institut|bo‘lim|kafedra|oliy maktab/i.test(t) ? t : `${t} fakulteti`
+  const t = s
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/(?<=\S )f[au][kc][iu]l[a-z]*$/i, 'fakulteti')
+    .replace(/(?<=\S )f[au][kc][iu]l[a-z]* fakulteti$/i, 'fakulteti')
+    .replace(/(?<=\S (?:maktabi|kafedrasi|bo‘limi)) fakulteti$/i, '')
+  return !t || /fakultet|institut|bo‘lim|kafedra|oliy maktab|maktabi$/i.test(t) ? t : `${t} fakulteti`
 }
 /** Bitta fakultet turlicha yozilgan bo‘lishi mumkin (“Dizayn Fakulteti”, “dizayn  fakulteti”): harf kattaligi va belgilar hisobga olinmaydi */
 const kalit = (s: string) => s.toLocaleLowerCase('uz').replace(/[^\p{L}\p{N}]/gu, '').replace(/fakulteti?$/, '')

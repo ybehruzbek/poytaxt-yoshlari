@@ -820,7 +820,7 @@ export const EVENTS: Ev[] = [
     id: 5373,
     date: '2026-02-27',
     title: 'OTT yoshlar yetakchilari uchun maxsus o‘quv-seminar',
-    place: 'Yoshlar press klubi',
+    place: 'Yoshlar press-klubi',
     type: 'seminar',
     summary:
       'Prezidentning yoshlar bilan muloqotida e’lon qilingan imkoniyatlar va loyihalar taqdim etildi; ishtirokchilarga sertifikatlar topshirildi.',
@@ -1654,7 +1654,7 @@ export const EVENTS: Ev[] = [
     id: 2965,
     date: '2025-02-28',
     title: '“Bahor keldi seni so‘roqlab” — Zulfiya tavalludining 110 yilligi',
-    place: 'Yoshlar press klubi',
+    place: 'Yoshlar press-klubi',
     type: 'madaniy tadbir',
     summary:
       'Kengash tashabbusi bilan badiiy chiqishlar, Zulfiya mukofoti sovrindorlari ishtiroki; maqsad faol qizlar safini kengaytirish.',
@@ -2220,7 +2220,7 @@ export const EVENTS: Ev[] = [
     id: 499,
     date: '2023-12-06',
     title: '“Yengilmas” 5-son premyerasi',
-    place: 'Yoshlar press klubi',
+    place: 'Yoshlar press-klubi',
     type: 'premyera',
     summary: 'Tasviriy san’atga qiziquvchi iqtidorli o‘quvchi hayoti haqidagi son namoyish etildi.',
     dir: 'media',

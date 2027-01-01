@@ -231,7 +231,7 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
           </p>
         )}
         <p>
-          Kengash mutaxassisi ko‘rsatilgan telefon raqami orqali siz bilan bog‘lanib, suhbat vaqtini
+          Kengash mutaxassisi ko‘rsatilgan telefon raqami orqali Siz bilan bog‘lanib, suhbat vaqtini
           kelishib oladi. Arizangiz tasdiqlansa, volontyorlarning yopiq guruhiga qo‘shilish havolasi
           va volontyor guvohnomangiz Telegramingizga yuboriladi.
         </p>
@@ -320,7 +320,7 @@ function VolForm({ picked, setPicked, ottlar }: { picked: string[]; setPicked: (
           Shaxsiy ma’lumotlarim volontyorlik faoliyatini tashkil etish maqsadida qayta ishlanishiga
           roziman.{' '}
           <a href={LAW.url} target="_blank" rel="noopener noreferrer">
-            Volontyorlik faoliyati to‘g‘risidagi Qonun
+            Volontyorlik faoliyati to‘g‘risidagi qonun
           </a>
         </span>
       </label>

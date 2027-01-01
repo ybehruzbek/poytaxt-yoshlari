@@ -16,7 +16,7 @@ O‘zbekiston Respublikasi fuqarolari, shuningdek O‘zbekistonda muntazam yasha
 Saytda onlayn ariza to‘ldiriladi va Telegram hisobi tasdiqlanadi. => На сайте заполняется онлайн-заявление и подтверждается аккаунт Telegram.
 Ustav => Устав
 Yoshlar ittifoqiga a’zo bo‘lish: shartlari va ariza | Yoshlar ittifoqi Toshkent => Вступление в Союз молодежи: условия и заявление | Союз молодежи, Ташкент
-14–30 yoshdagi barcha yoshlar va saylangan yetakchi va koordinatorlar uchun. => Для всей молодежи 14–30 лет, а также избранных лидеров и координаторов.
+14–30 yoshdagi barcha yoshlar hamda saylangan yetakchi va koordinatorlar uchun. => Для всей молодежи 14–30 лет, а также избранных лидеров и координаторов.
 Boshlang‘ich tashkilot sahifasi => Страница первичной организации
 Boshlang‘ich tashkilotda faoliyat yo‘nalishlaridan biriga mas’ul koordinatorga beriladi. Arizani avval oliy ta’lim tashkilotining yoshlar yetakchisi tasdiqlaydi. => Выдается координатору, ответственному за одно из направлений работы первичной организации. Заявление сначала подтверждает лидер молодежи вуза.
 {0} guvohnomasi namunasi => Образец удостоверения: {0}

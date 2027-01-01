@@ -65,10 +65,10 @@ export function Amallar({ asos, raqam, rahbar, kabinet, ru }: { ru?: boolean; as
         </p>
       )}
       <p>
-        Karta uchun PDF bosmaxonada yoki karta printerida, A4 varaq uchun PDF esa oddiy printerda chop etiladi. A4 varaqni 100% o‘lchamda, imkon bo‘lsa qalin qog‘ozda chop eting, belgilar bo‘yicha qirqing va o‘rtasidan buking.
+        Karta uchun PDF bosmaxonada yoki karta printerida, A4 varaq uchun PDF esa oddiy printerda chop etiladi. A4 varaqni 100% o‘lchamda, imkon bo‘lsa, qalin qog‘ozda chop eting, belgilar bo‘yicha qirqing va o‘rtasidan buking.
       </p>
       <p>Stories uchun rasmda {rahbar ? '' : 'tug‘ilgan sanangiz va '}guvohnoma raqamingiz ko‘rinadi. Uni ijtimoiy tarmoqqa joylashdan oldin shuni inobatga oling.</p>
-      {!kabinet && <p>Bu sahifa faqat sizga tegishli. Havolasini saqlab qo‘ying va begonalarga bermang: guvohnomangizni keyinchalik ham shu yerdan yuklab olasiz.</p>}
+      {!kabinet && <p>Bu sahifa faqat Sizga tegishli. Havolasini saqlab qo‘ying va begonalarga bermang: guvohnomangizni keyinchalik ham shu yerdan yuklab olasiz.</p>}
     </div>
   )
 }

@@ -74,7 +74,7 @@ export const CHAPTERS: Chapter[] = [
         no: '1.7.',
         blocks: [
           {
-            x: 'Ittifoqning doimiy faoliyat ko‘rsatuvchi rahbar organi joylashgan joy (pochta manzili): Toshkent shahri, Shayxontohur tumani, A.Navoiy ko‘chasi, 11-uy.',
+            x: 'Ittifoqning doimiy faoliyat ko‘rsatuvchi rahbar organi joylashgan joy (pochta manzili): Toshkent shahri, Shayxontohur tumani, A. Navoiy ko‘chasi, 11-uy.',
           },
         ],
       },
@@ -120,7 +120,7 @@ export const CHAPTERS: Chapter[] = [
         no: '2.1.',
         blocks: [
           {
-            x: 'Ittifoqning asosiy maqsadi yoshlarni mamlakatda amalga oshirilayotgan demokratik, siyosiy va iqtisodiy islohotlarni yanada chuqurlashtirish, jamiyatda tinchlik va hamjihatlikni mustahkamlash, O‘zbekistonni jahonning rivojlangan mamlakatlari qatoriga kirishi jarayonlariga jalb qilish hamda yosh avlodning huquqlari, erkinliklari va qonuniy manfaatlarini samarali himoya qilishni ta’minlash, yigit-qizlarning ma’naviy va kasbiy saviyasini yuksaltirish, ularning intellektual va ijodiy salohiyatini ro‘yobga chiqarishga ko‘maklashishdan iborat.',
+            x: 'Ittifoqning asosiy maqsadi yoshlarni mamlakatda amalga oshirilayotgan demokratik, siyosiy va iqtisodiy islohotlarni yanada chuqurlashtirish, jamiyatda tinchlik va hamjihatlikni mustahkamlash, O‘zbekistonning jahonning rivojlangan mamlakatlari qatoriga kirishi jarayonlariga jalb qilish hamda yosh avlodning huquqlari, erkinliklari va qonuniy manfaatlarini samarali himoya qilishni ta’minlash, yigit-qizlarning ma’naviy va kasbiy saviyasini yuksaltirish, ularning intellektual va ijodiy salohiyatini ro‘yobga chiqarishga ko‘maklashishdan iborat.',
           },
         ],
       },
@@ -193,7 +193,7 @@ export const CHAPTERS: Chapter[] = [
             li: true,
           },
           {
-            x: 'Ustavda ko‘rsatilgan vazifalarni bajarish maqsadida nodavlat notijorat tashkilotlari, tadbirkorlik sub’ektlari va boshqa turdagi yuridik shaxslarni tashkil qilish;',
+            x: 'Ustavda ko‘rsatilgan vazifalarni bajarish maqsadida nodavlat notijorat tashkilotlari, tadbirkorlik subyektlari va boshqa turdagi yuridik shaxslarni tashkil qilish;',
             li: true,
           },
           {
@@ -269,7 +269,7 @@ export const CHAPTERS: Chapter[] = [
         no: '4.3.',
         blocks: [
           {
-            x: 'Ittifoqning jismoniy shaxs bo‘lgan a’zosi Ittifoqning rahbar organlariga saylangan taqdirda unga nisbatan ushbu Ustavning 4.2.-bandida ko‘zda tutilgan yoshga oid cheklov qo‘llanilmaydi.',
+            x: 'Ittifoqning jismoniy shaxs bo‘lgan a’zosi Ittifoqning rahbar organlariga saylangan taqdirda unga nisbatan ushbu Ustavning 4.2-bandida ko‘zda tutilgan yoshga oid cheklov qo‘llanilmaydi.',
           },
         ],
       },
@@ -552,7 +552,7 @@ export const CHAPTERS: Chapter[] = [
             li: true,
           },
           {
-            x: 'Ittifoqning umumlashtirilgan byudjetini, Markaziy apparat byudjetini tasdiqlaydi hamda ularning bajarilishi haqidagi hisobotni tinglaydi va hisobot yakunlariga tayangan holda tegishli qarorlarni qabul qiladi;',
+            x: 'Ittifoqning umumlashtirilgan budjetini, Markaziy apparat budjetini tasdiqlaydi hamda ularning bajarilishi haqidagi hisobotni tinglaydi va hisobot yakunlariga tayangan holda tegishli qarorlarni qabul qiladi;',
             li: true,
           },
           {
@@ -635,7 +635,7 @@ export const CHAPTERS: Chapter[] = [
             li: true,
           },
           {
-            x: 'Ittifoqning hududiy kengashlari byudjetlari loyihalarini ko‘rib chiqadi va ularni tasdiqlash uchun tavsiya qiladi, ularning ijrosi haqidagi hisobotlarni tinglaydi, yakunlarga tayangan holda tegishli qarorlarni qabul qiladi;',
+            x: 'Ittifoqning hududiy kengashlari budjetlari loyihalarini ko‘rib chiqadi va ularni tasdiqlash uchun tavsiya qiladi, ularning ijrosi haqidagi hisobotlarni tinglaydi, yakunlarga tayangan holda tegishli qarorlarni qabul qiladi;',
             li: true,
           },
           {
@@ -744,7 +744,7 @@ export const CHAPTERS: Chapter[] = [
             x: 'Ittifoqning Markaziy nazorat-taftish komissiyasi vakolatlari doirasiga quyidagilar kiradi:',
           },
           {
-            x: 'byudjet ijrosini, Ittifoq va uning tuzilmalarining moliyaviy-xo‘jalik faoliyatini tekshirish;',
+            x: 'budjet ijrosini, Ittifoq va uning tuzilmalarining moliyaviy-xo‘jalik faoliyatini tekshirish;',
             li: true,
           },
           {
@@ -752,7 +752,7 @@ export const CHAPTERS: Chapter[] = [
             li: true,
           },
           {
-            x: 'Ittifoq faoliyatining moliyaviy, tadbirkorlik va boshqa sohalarida qonun hujjatlari buzilish holatlarini oldini olish;',
+            x: 'Ittifoq faoliyatining moliyaviy, tadbirkorlik va boshqa sohalarida qonun hujjatlari buzilish holatlarining oldini olish;',
             li: true,
           },
           {
@@ -1153,7 +1153,7 @@ export const CHAPTERS: Chapter[] = [
             li: true,
           },
           {
-            x: 'Kengash byudjetini va uning ijrosi to‘g‘risidagi hisobotni tasdiqlash, tegishli qarorlarni qabul qilish;',
+            x: 'Kengash budjetini va uning ijrosi to‘g‘risidagi hisobotni tasdiqlash, tegishli qarorlarni qabul qilish;',
             li: true,
           },
           {
@@ -1192,7 +1192,7 @@ export const CHAPTERS: Chapter[] = [
         no: '7.1.',
         blocks: [
           {
-            x: 'Ittifoq o‘z tasarrufida binolar, inshootlar, uy-joylar, uskunalar, anjomlar, milliy va xorijiy valyutadagi pul mablag‘lari, qimmatli qog‘ozlar, intellektual mulk va mualliflik huquqlari ob’ektlari, tashkilotlarga (korxona va muassasalarga) va ushbu Ustavda ko‘zda tutilgan faoliyatni moddiy ta’minlash uchun zarur bo‘lgan va o‘z mablag‘lari hisobidan barpo etiladigan boshqa mol-mulkka ega bo‘lishi mumkin.',
+            x: 'Ittifoq o‘z tasarrufida binolar, inshootlar, uy-joylar, uskunalar, anjomlar, milliy va xorijiy valyutadagi pul mablag‘lari, qimmatli qog‘ozlar, intellektual mulk va mualliflik huquqlari obyektlari, tashkilotlarga (korxona va muassasalarga) va ushbu Ustavda ko‘zda tutilgan faoliyatni moddiy ta’minlash uchun zarur bo‘lgan va o‘z mablag‘lari hisobidan barpo etiladigan boshqa mol-mulkka ega bo‘lishi mumkin.',
           },
         ],
       },
@@ -1258,7 +1258,7 @@ export const CHAPTERS: Chapter[] = [
         no: '8.1.',
         blocks: [
           {
-            x: 'Ittifoqning mahalliy kengashlari belgilangan shaklda har oylik moliyaviy hisobot va tasdiqlangan ish rejaning bajarilishi yuzasidan hisobotni keyingi oyning 10-sanasiga qadar hududiy kengashlarga berib boradilar.',
+            x: 'Ittifoqning mahalliy kengashlari belgilangan shaklda har oylik moliyaviy hisobot va tasdiqlangan ish rejasining bajarilishi yuzasidan hisobotni keyingi oyning 10-sanasiga qadar hududiy kengashlarga berib boradilar.',
           },
         ],
       },
@@ -1266,7 +1266,7 @@ export const CHAPTERS: Chapter[] = [
         no: '8.2.',
         blocks: [
           {
-            x: 'Ittifoqning hududiy kengashlari belgilangan tartibda Ittifoqning Markaziy Kengashi apparatiga har choraklik moliyaviy hisobot va tasdiqlangan ish rejaning bajarilishi yuzasidan hisobotni keyingi chorak birinchi oyining 15-sanasiga qadar berib boradilar.',
+            x: 'Ittifoqning hududiy kengashlari belgilangan tartibda Ittifoqning Markaziy Kengashi apparatiga har choraklik moliyaviy hisobot va tasdiqlangan ish rejasining bajarilishi yuzasidan hisobotni keyingi chorak birinchi oyining 15-sanasiga qadar berib boradilar.',
           },
         ],
       },

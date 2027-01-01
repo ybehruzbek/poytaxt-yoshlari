@@ -173,7 +173,7 @@ export function RateStars({ newsId, initial }: { newsId: number; initial: Rating
       if (r.ok && r.stats) {
         setStats(r.stats)
         setMine(v)
-        setMsg('Bahoyingiz qabul qilindi')
+        setMsg('Bahongiz qabul qilindi')
         try {
           localStorage.setItem(key, String(v))
         } catch {

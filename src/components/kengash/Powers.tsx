@@ -42,7 +42,7 @@ const ICONS: ReactNode[] = [
     <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
     <path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4" />
   </svg>,
-  // 7. Byudjet
+  // 7. Budjet
   <svg key="7" viewBox="0 0 24 24" {...P}>
     <ellipse cx="9" cy="7" rx="6" ry="2.5" />
     <path d="M3 7v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7M3 11v4c0 1.4 2.7 2.5 6 2.5" />

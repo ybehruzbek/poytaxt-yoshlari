@@ -63,7 +63,7 @@ export const Acts: CollectionConfig = {
       admin: { initCollapsed: true },
       fields: [
         qator(matn('by', 'Organ (qaratqich kelishigida)', { kenglik: '50%' }), matn('kw', 'Hujjat turi (nom ichida)', { kenglik: '50%' })),
-        qator(kod('reg', 'Adliya vazirligida ro‘yxat raqami', { kenglik: '50%' }), kod('noT', 'Nomdagi raqam (farqli bo‘lsa)', { kenglik: '50%' })),
+        qator(kod('reg', 'Adliya vazirligidagi ro‘yxat raqami', { kenglik: '50%' }), kod('noT', 'Nomdagi raqam (farqli bo‘lsa)', { kenglik: '50%' })),
       ],
     },
   ],

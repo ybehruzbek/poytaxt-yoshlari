@@ -176,7 +176,7 @@ export async function tadbirTugma(chat: TgChat, data: string): Promise<string | 
     const p = await yozuvi(t.id, chat.id)
     if (!p?.cameAt || !x[3]) return
     await (await db()).update({ collection: 'meet-people', id: p.id, data: { rating: Number(x[3]) }, overrideAccess: true })
-    return 'Bahoyingiz uchun rahmat!'
+    return 'Bahongiz uchun rahmat!'
   }
   const oldingi = await yozuvi(t.id, chat.id)
   if (!oldingi && !(await mosmi(t, chat.id))) return 'Bu tadbirga faqat taklif qilinganlar yoziladi.'

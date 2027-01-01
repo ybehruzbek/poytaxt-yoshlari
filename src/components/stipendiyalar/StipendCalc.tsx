@@ -81,7 +81,7 @@ const Icon = ({ n }: { n: string }) => <span className="sc-ic" aria-hidden="true
 type Opt = { id: string; t: string; short: string; r: Rate; extras: boolean }
 
 /** Kalkulyatordagi stipendiya turlari: miqdorlar lib/miqdorlar.ts dagi BHM va bazaviy stipendiyaga bog'langan */
-/** Kalkulyatordagi stipendiya turlari (koeffitsientlar admin paneldagi “Miqdorlar”dan) */
+/** Kalkulyatordagi stipendiya turlari (koeffitsiyentlar admin paneldagi “Miqdorlar”dan) */
 const opts = (STIP_K: ReturnType<typeof stipK>): Opt[] => [
   { id: 'prezident', t: 'Prezident davlat stipendiyasi', short: 'Prezident stipendiyasi', r: { base: 'stip', k: STIP_K.prezident }, extras: true },
   { id: 'nomli', t: 'Nomli davlat stipendiyalari', short: 'Nomli stipendiyalar', r: { base: 'stip', k: STIP_K.nomli }, extras: true },

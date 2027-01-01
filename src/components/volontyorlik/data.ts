@@ -6,7 +6,7 @@
  */
 export const LAW = {
   t: '“Volontyorlik faoliyati to‘g‘risida”gi O‘zbekiston Respublikasi Qonuni',
-  no: 'O‘RQ–585, 2019-yil 2-dekabr',
+  no: 'O‘RQ-585, 2019-yil 2-dekabr',
   url: 'https://lex.uz/docs/4623999',
 }
 

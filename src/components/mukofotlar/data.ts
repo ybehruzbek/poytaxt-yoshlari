@@ -33,7 +33,7 @@ export const AWARDS: Award[] = [
   {
     id: 'mard-oglon',
     t: '“Mard o‘g‘lon” davlat mukofoti',
-    basis: 'Prezidentning 2017-yil 21-noyabrdagi PQ–3402-son qarori bilan tasdiqlangan nizom',
+    basis: 'Prezidentning 2017-yil 21-noyabrdagi PQ-3402-son qarori bilan tasdiqlangan nizom',
     img: '/img/mukofotlar/mard-oglon.png',
     prize: { base: 'bhm', k: 50 },
     who: '14 yoshdan 30 yoshgacha bo‘lgan yigitlar: fan, ta’lim, tibbiyot, madaniyat, adabiyot, san’at, sport, ishlab chiqarish, harbiy xizmat va huquqni muhofaza qilish sohalarida yuksak natijalarga erishganlar',
@@ -57,7 +57,7 @@ export const AWARDS: Award[] = [
     id: 'zulfiya',
     t: '“Zulfiya” nomidagi davlat mukofoti',
     basis:
-      'Prezidentning 1999-yil 10-iyundagi PF–2326-son farmoni; saralash tartibi Vazirlar Mahkamasining 2024-yil 1-noyabrdagi 731-son qarori bilan tasdiqlangan',
+      'Prezidentning 1999-yil 10-iyundagi PF-2326-son farmoni; saralash tartibi Vazirlar Mahkamasining 2024-yil 1-noyabrdagi 731-son qarori bilan tasdiqlangan',
     prize: { base: 'bhm', k: 50 },
     who: '14 yoshdan 30 yoshgacha bo‘lgan qizlar: fan, ta’lim, adabiyot, madaniyat, san’at, sport, axborot texnologiyalari va jamoatchilik faoliyatida oxirgi uch yilda yuksak natijalarga erishganlar',
     perks:
@@ -80,7 +80,7 @@ export const AWARDS: Award[] = [
   {
     id: 'kelajak-bunyodkori',
     t: '“Kelajak bunyodkori” medali',
-    basis: 'O‘zbekiston Respublikasining 2017-yil 28-dekabrdagi O‘RQ–451-son Qonuni',
+    basis: 'O‘zbekiston Respublikasining 2017-yil 28-dekabrdagi O‘RQ-451-son Qonuni',
     img: '/img/mukofotlar/kelajak-bunyodkori.png',
     prize: { base: 'bhm', k: 10 },
     who: '14 yoshdan 30 yoshgacha bo‘lgan yigit va qizlar: vatanparvarlik va fidoyilik namunasini ko‘rsatgan, jamiyat hayotida faol, o‘qish yoki mehnatda yuksak natijalarga erishganlar',
@@ -99,7 +99,7 @@ export const AWARDS: Award[] = [
     id: 'ilgor-ijodkor',
     t: '“Ilg‘or ijodkor” Prezident mukofoti',
     basis:
-      'Prezidentning 2026-yil 20-apreldagi PF–66-son farmoni (“Yangi O‘zbekiston yoshlari — 2030” strategiyasi)',
+      'Prezidentning 2026-yil 20-apreldagi PF-66-son farmoni (“Yangi O‘zbekiston yoshlari — 2030” strategiyasi)',
     prize: { base: 'bhm', k: 200 },
     who: 'She’riyat, dramaturgiya va bolalar adabiyoti yo‘nalishlarida ijod qilayotgan yosh yozuvchi va shoirlar',
     perks:

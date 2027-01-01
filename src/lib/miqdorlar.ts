@@ -10,14 +10,14 @@ export type Miqdorlar = {
   BHM: { v: number; from: string; act: string }
   /** Oliy taʼlim talabalarining bazaviy stipendiyasi (oyiga) */
   STIP_BAZA: { v: number; from: string; url: string; source: string }
-  /** Rasmiy jadvaldagi stipendiya summalari (söm) — koeffitsientlar şulardan hisoblanadi */
+  /** Rasmiy jadvaldagi stipendiya summalari (söm) — koeffitsiyentlar şulardan hisoblanadi */
   STIP_SUM: { prezident: number; nomli: number; alo: number }
   /** Markaziy bankning asosiy stavkasi (yillik, foiz) — taʼlim krediti hisobi uçun */
   MB_STAVKA: { v: number; from: string; url: string }
 }
 
 export const DEFAULT_MIQDOR: Miqdorlar = {
-  BHM: { v: 440_000, from: '2026-yil 1-sentabr', act: 'Prezidentning 2026-yil 23-iyundagi PF–115-son farmoni' },
+  BHM: { v: 440_000, from: '2026-yil 1-sentabr', act: 'Prezidentning 2026-yil 23-iyundagi PF-115-son farmoni' },
   STIP_BAZA: {
     v: 609_548,
     from: '2026-yil 1-sentabr',
@@ -42,7 +42,7 @@ export const STIP_BAZA = DEFAULT_MIQDOR.STIP_BAZA
 export const MB_STAVKA = DEFAULT_MIQDOR.MB_STAVKA
 export const STIP_K = stipK(DEFAULT_MIQDOR)
 
-/** Stavka: asos (BHM yoki bazaviy stipendiya) va koeffitsient */
+/** Stavka: asos (BHM yoki bazaviy stipendiya) va koeffitsiyent */
 export type Rate = { base: 'bhm' | 'stip'; k: number }
 
 const NB = '\u00a0'

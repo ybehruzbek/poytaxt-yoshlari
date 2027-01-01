@@ -2,7 +2,7 @@
  * Matnda bir butun bölişi kerak bölgan birikmalarni qator oxirida uzilmaydigan qiladi (oddiy boşliq → U+00A0):
  * – raqam guruhlari: “1 000”, “12 000”, “200 000”;
  * – raqam va ölçov birligi: “1 mlrd”, “50 mln söm”, “10 foiz”, “24 oy”, “5 nafar”, “9 kun”;
- * – “2026-yil 18-avgust” kabi sanalar va “PQ–59-son” kabi raqamli hujjat nomlari.
+ * – “2026-yil 18-avgust” kabi sanalar va “PQ-59-son” kabi raqamli hujjat nomlari.
  */
 const NB = ' '
 const UNITS =

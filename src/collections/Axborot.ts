@@ -22,7 +22,7 @@ export const Albums: CollectionConfig = {
     group: G.axborot,
     useAsTitle: 'title',
     defaultColumns: ['photos', 'title', 'date', 'type', 'place'],
-    description: 'Saytdagi “Fotogalereya” sahifasi. Suratlarni birdaniga bir nechtasini tanlab yuklash mumkin; birinchi surat — albom muqovasi.',
+    description: 'Saytdagi “Fotogalereya” sahifasi. Suratlarning birdaniga bir nechtasini tanlab yuklash mumkin; birinchi surat — albom muqovasi.',
     preview: (_d, { locale }) => saytManzil(`${AX}/fotogalereya`, locale),
     hidden: kontentYashirin,
   },

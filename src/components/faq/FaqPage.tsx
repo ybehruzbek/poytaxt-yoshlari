@@ -104,7 +104,7 @@ export function FaqPage({ crumbs, base, faqs: FAQ }: { crumbs: ReactNode; base: 
               <h2>Boshqa savollar bo‘yicha murojaat</h2>
               <p>
                 Savolingizni murojaat shakli orqali yuborishingiz mumkin. Mas’ul xodim uni ko‘rib
-                chiqqach, siz bilan bog‘lanadi.
+                chiqqach, Siz bilan bog‘lanadi.
               </p>
             </div>
             <Link href={`${base}/boglanish/murojaat`} className="more-btn">

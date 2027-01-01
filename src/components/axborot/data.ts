@@ -133,7 +133,7 @@ export const ALBUMS: Album[] = [
   },
   {
     id: 6904,
-    title: 'Boshlang‘ich tashkilotning ilk yig‘ilishi: yangi Yoshlar yetakchisi saylandi',
+    title: 'Boshlang‘ich tashkilotning ilk yig‘ilishi: yangi yoshlar yetakchisi saylandi',
     date: '2026-10-15',
     type: 'yigilish',
     place: 'Toshkent xalqaro ijtimoiy innovatsiyalar universiteti',

@@ -17,7 +17,7 @@ const post = (label = 'Kanal posti raqami') =>
 
 export const Directions: CollectionConfig = {
   slug: 'directions',
-  labels: { singular: 'Faoliyat yo‘nalish', plural: 'Faoliyat yo‘nalishlari' },
+  labels: { singular: 'Faoliyat yo‘nalishi', plural: 'Faoliyat yo‘nalishlari' },
   orderable: true,
   admin: {
     group: G.faoliyat,

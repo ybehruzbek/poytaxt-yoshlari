@@ -16,7 +16,7 @@ export const ANNOUNCEMENTS: Announce[] = [
     id: 6926,
     date: '2026-10-17',
     title: '“Sahna Quiz” intellektual shousiga ro‘yxatdan o‘tish',
-    text: '5 kishilik jamoa yoki yakka tartibda “Sahna Quiz” Telegram boti orqali; manzil Matbuotchilar ko‘chasi, 17.',
+    text: '5 kishilik jamoa yoki yakka tartibda “Sahna Quiz” Telegram boti orqali; manzil: Matbuotchilar ko‘chasi, 17.',
     img: '/img/faoliyat/e/6926.webp',
   },
   {
@@ -128,7 +128,7 @@ export const ANNOUNCEMENTS: Announce[] = [
     id: 5365,
     date: '2026-02-27',
     title: 'OTT yoshlar yetakchilari uchun seminar-trening',
-    text: '27-fevral soat 09:00, Yoshlar press klubi.',
+    text: '27-fevral, soat 09:00, Yoshlar press-klubi.',
     img: '/img/faoliyat/e/5365.webp',
   },
   {
@@ -176,7 +176,7 @@ export const ANNOUNCEMENTS: Announce[] = [
   {
     id: 5106,
     date: '2026-01-27',
-    title: 'Harbiy xizmatni o‘tagan talabalar kontraktining 35% qoplanishi uchun ariza',
+    title: 'Harbiy xizmatni o‘tagan talabalar kontraktining 35 foizi qoplanishi uchun ariza',
     text: 'Arizalar OTT boshlang‘ich tashkilot yetakchilari tomonidan qabul qilinadi.',
     img: '/img/faoliyat/e/5106.webp',
   },
@@ -303,7 +303,7 @@ export const ANNOUNCEMENTS: Announce[] = [
     id: 2962,
     date: '2025-02-26',
     title: 'Zulfiya tavalludining 110 yilligiga bag‘ishlangan ijodiy kecha',
-    text: 'Tadbir Yoshlar press klubida o‘tkaziladi.',
+    text: 'Tadbir Yoshlar press-klubida o‘tkaziladi.',
     img: '/img/faoliyat/e/2962.webp',
   },
   {
