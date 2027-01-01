@@ -142,6 +142,7 @@ export function UsersPanel({ users, meId }: { users: UserRow[]; meId: number }) 
                 </b>
                 <small>{u.email}</small>
               </span>
+              {u.ikki && <span className="pill no-dot t-green">Ikki bosqichli kirish</span>}
               {u.locked && <span className="pill t-orange">Bloklangan</span>}
               <span className={`pill no-dot ${TONE[u.role]}`}>{ROLES.find((r) => r.v === u.role)?.t}</span>
               <Icon name="chev" size={16} className={open === u.id ? 'rot90' : undefined} />

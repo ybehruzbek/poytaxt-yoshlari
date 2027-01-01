@@ -59,6 +59,7 @@ import * as migration_20261231_172000_faol_qoidasi from './20261231_172000_faol_
 import * as migration_20261231_174104_tezlik_indekslari from './20261231_174104_tezlik_indekslari';
 import * as migration_20270101_040239_tasdiq_ismi from './20270101_040239_tasdiq_ismi';
 import * as migration_20270101_060000_parol_nusxasi from './20270101_060000_parol_nusxasi';
+import * as migration_20270101_080000_ikki_bosqich from './20270101_080000_ikki_bosqich';
 
 export const migrations = [
   {
@@ -364,6 +365,11 @@ export const migrations = [
   {
     up: migration_20270101_060000_parol_nusxasi.up,
     down: migration_20270101_060000_parol_nusxasi.down,
-    name: '20270101_060000_parol_nusxasi'
+    name: '20270101_060000_parol_nusxasi',
+  },
+  {
+    up: migration_20270101_080000_ikki_bosqich.up,
+    down: migration_20270101_080000_ikki_bosqich.down,
+    name: '20270101_080000_ikki_bosqich'
   },
 ];

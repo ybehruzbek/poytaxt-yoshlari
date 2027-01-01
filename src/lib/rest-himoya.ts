@@ -1,12 +1,19 @@
 import 'server-only'
 
+import { randomUUID } from 'node:crypto'
+
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { BOT_SESSIYA } from '@/collections/Users'
 
+import { sessiyaOch } from './boshqaruv/sessiya-och'
+import { type IkkiXodim, kodOch, kodTekshir, qurilmaCookie } from './ikki-bosqich'
 import { kirildi, kirishSorovi, urinish } from './kirish-hisobi'
+import { logError } from './log-error'
 import { clientIp, rateLimited } from './rate-limit'
+import { tg } from './tgchat/api'
+import { drizzle } from './tgchat/yozish'
 
 type Ctx = { params: Promise<{ slug?: string[] }> }
 type H = (req: Request, ctx: Ctx) => Promise<Response>
@@ -37,6 +44,39 @@ const kirishCheklangan = (req: Request) => {
   return !(ip === 'unknown' && process.env.NODE_ENV !== 'production') && rateLimited(ip, 'xodim-kirish')
 }
 
+const ikkiKerak = async (r: Response) => ((await r.clone().json().catch(() => null)) as { errors?: { data?: { ikki?: boolean } }[] } | null)?.errors?.[0]?.data?.ikki === true
+const xodimOl = async (where: Record<string, { equals: string | number }>) => (await (await getPayload({ config })).db.findOne({ collection: 'users', where })) as unknown as IkkiXodim | null
+
+/** Parol to‘g‘ri, hisobda ikki bosqichli kirish yoqilgan: kod Telegramga boradi. Eski panel (/admin) kod so‘ray olmaydi, unga yo‘l aytiladi */
+async function kodYubor(pochta: string, req: Request): Promise<Response> {
+  const x = await xodimOl({ email: { equals: pochta } })
+  if (!x?.tgId || !/^application\/json/i.test(req.headers.get('content-type') ?? '')) return rad(403, 'Bu hisobda ikki bosqichli kirish yoqilgan. Panelga yoshkent.uz/boshqaruv manzili orqali kiring.')
+  if (rateLimited(String(x.id), 'xodim-kod')) return rad(429, 'Kod ko‘p marta so‘raldi. 10 daqiqadan keyin qayta urinib ko‘ring.')
+  const { id, kod } = kodOch(x.id)
+  const yuborildi = await tg('sendMessage', { chat_id: x.tgId, parse_mode: 'HTML', text: `Boshqaruv paneliga kirish kodi: <code>${kod}</code>\n\nKod 5 daqiqa amal qiladi, uni hech kimga aytmang.\n\nHozir panelga Siz kirmayotgan bo‘lsangiz, parolingizni boshqa odam biladi: uni darhol almashtiring.` }, 8_000).then(
+    () => true,
+    (e) => (logError('ikki-bosqich', e), false),
+  )
+  return Response.json({ errors: [{ message: 'Telegramingizga kelgan kodni kiriting.' }], ikki: { id, yuborildi } }, { status: 403, headers: { 'Cache-Control': 'no-store' } })
+}
+
+/** Ikkinchi bosqich: kod to‘g‘ri bo‘lsa, sessiya ochiladi */
+async function kodBilan(req: Request): Promise<Response> {
+  const d = (await req.json().catch(() => null)) as { id?: unknown; kod?: unknown; eslab?: unknown } | null
+  if (typeof d?.id !== 'string' || typeof d.kod !== 'string' || d.id.length > 60 || d.kod.length > 40) return rad(400, 'Noto‘g‘ri so‘rov.')
+  const k = await kodTekshir(await drizzle(), d.id, d.kod)
+  if (k === 'xato') return rad(401, 'Kod noto‘g‘ri. Tekshirib, qayta yozing.')
+  const x = k === 'tugadi' ? null : await xodimOl({ id: { equals: k.xodim } })
+  const s = x?.tgId ? await sessiyaOch(x.id, x.tgId, randomUUID()) : null
+  if (k === 'tugadi' || !x?.tgId || !s) return rad(410, 'Kodning muddati tugadi yoki u ko‘p marta noto‘g‘ri yozildi. Parolni qaytadan kiriting.')
+  kirildi(x.email, clientIp(req.headers))
+  if (k.zaxira) await tg('sendMessage', { chat_id: x.tgId, text: `Boshqaruv paneliga zaxira kod bilan kirildi. Qolgan zaxira kodlar soni: ${x.tgIkki?.zaxira.length ?? 0}.\n\nBuni Siz qilmagan bo‘lsangiz, darhol parolingizni almashtiring.` }, 8_000).catch((e) => logError('ikki-bosqich', e))
+  const h = new Headers({ 'Cache-Control': 'no-store' })
+  h.append('Set-Cookie', `${s.nom}=${s.token}; Path=/; Max-Age=${s.soniya}; HttpOnly; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`)
+  if (d.eslab === true) h.append('Set-Cookie', qurilmaCookie((await getPayload({ config })).secret, x))
+  return Response.json({ ok: true }, { headers: h })
+}
+
 /** Kirmagan odam REST orqali butun to‘plamni bitta og‘ir so‘rov bilan ko‘chira olmaydi: 100 tadan va bir pog‘ona bog‘lanish bilan */
 export const ochiqOqish =
   (f: H): H =>
@@ -61,10 +101,11 @@ export const ochiqYozish =
   (f: H): H =>
   async (req, ctx) => {
     const yol = ((await ctx.params).slug ?? []).filter(Boolean).join('/')
-    if (/^users\/(login|forgot-password|reset-password|unlock)$/i.test(yol) && kirishCheklangan(req)) return rad(429, 'Urinishlar ko‘p. Birozdan keyin qayta urinib ko‘ring.')
+    if (/^users\/(login|login-tasdiq|forgot-password|reset-password|unlock)$/i.test(yol) && kirishCheklangan(req)) return rad(429, 'Urinishlar ko‘p. Birozdan keyin qayta urinib ko‘ring.')
     if (yashirinOqish(req) && (await parolsizKirgan(req))) return rad(403, PAROL)
     const katta = !(Number(req.headers.get('content-length') ?? Infinity) <= 100_000)
     if ((katta || yashirinOqish(req)) && !(await kirgan(req))) return rad(401, 'Avval tizimga kiring.')
+    if (/^users\/login-tasdiq$/i.test(yol)) return kodBilan(req)
     if (!/^users\/login$/i.test(yol)) return f(req, ctx)
     const boshi = Date.now()
     const ip = clientIp(req.headers)
@@ -75,6 +116,7 @@ export const ochiqYozish =
     if (!urinish(pochta, ip, xodim)) return rad(429, 'Urinishlar ko‘p. Panelni Telegram bot orqali oching yoki keyinroq qayta urinib ko‘ring.')
     const r = await f(s.req, ctx)
     if (r.ok) kirildi(pochta, ip)
+    if (r.status === 403 && (await ikkiKerak(r))) return kodYubor(pochta, req)
     if (r.status !== 401) return r
     // pochta bazada yo‘q, parol xato yoki hisob yopiq: javob ham, uning vaqti ham bir xil, pochta borligini bilib bo‘lmaydi
     await new Promise((ok) => setTimeout(ok, Math.max(0, KIRISH_JAVOBI - (Date.now() - boshi))))

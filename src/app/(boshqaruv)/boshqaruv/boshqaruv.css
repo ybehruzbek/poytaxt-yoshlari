@@ -5364,6 +5364,33 @@ body.pv-open .edit {
 .tgp__ok {
   color: #1f6b35;
 }
+/* ikki bosqichli kirish: bir marta ko‘rsatiladigan zaxira kodlar va kirish oynasidagi izoh */
+.zaxira {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.zaxira ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.zaxira li {
+  font: 600 16px/1.5 ui-monospace, Menlo, monospace;
+  color: var(--navy);
+  white-space: nowrap;
+}
+.kirish-izoh {
+  margin: 6px 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
 
 /* Yetakchi kabinetlari: so‘rovlar, jurnal, yozishmalar */
 .yks {

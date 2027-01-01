@@ -2055,6 +2055,15 @@ export interface User {
     | number
     | boolean
     | null;
+  tgIkki?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   tgXabar?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -4039,6 +4048,7 @@ export interface UsersSelect<T extends boolean = true> {
   tgAt?: T;
   tgStol?: T;
   tgSozlama?: T;
+  tgIkki?: T;
   tgXabar?: T;
   updatedAt?: T;
   createdAt?: T;

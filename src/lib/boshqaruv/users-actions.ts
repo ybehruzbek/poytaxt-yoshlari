@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 
+import { type Ikki, yoqilgan } from '@/lib/ikki-bosqich'
 import { rateLimited } from '@/lib/rate-limit'
 
 import { getPayloadClient, getUser, telegramSessiya } from './auth'
@@ -157,9 +158,9 @@ export async function changeMyPassword(curIn: string, nextIn: string): Promise<R
     return { ok: false, message: /lock/i.test(m) ? 'Hisob ko‘p marta noto‘g‘ri parol kiritilgani uchun vaqtincha bloklandi.' : 'Joriy parol noto‘g‘ri.' }
   }
   try {
-    const me = (await payload.findByID({ collection: 'users', id: user.id, depth: 0, overrideAccess: true })) as unknown as { sessions?: { id: string }[] }
+    const me = (await payload.findByID({ collection: 'users', id: user.id, depth: 0, overrideAccess: true, showHiddenFields: true })) as unknown as { sessions?: { id: string }[]; tgId?: string | null; tgIkki?: Ikki | null }
     const sessions = (me.sessions ?? []).filter((s) => s.id !== sid)
-    await payload.update({ collection: 'users', id: user.id, data: { password: next, sessions } as never, overrideAccess: true })
+    await payload.update({ collection: 'users', id: user.id, data: { password: next, sessions } as never, overrideAccess: true, context: { tgQolsin: yoqilgan(me) } })
     return { ok: true, message: 'Parol almashtirildi. Yangi parol bilan qayta kiring' }
   } catch {
     return { ok: false, message: 'Parolni almashtirib bo‘lmadi.' }

@@ -34,7 +34,7 @@ export function TelegramPanel({ nom, xabar, telegramda }: { nom: string | null; 
       {nom ? (
         <>
           <p>
-            Bog‘langan hisob: <b>{nom}</b>. Botda “Panel” tugmasi yoki /panel buyrug‘i panelni parolsiz ochadi. Telefoningiz yo‘qolsa, shu yerda darhol uzing.
+            Bog‘langan hisob: <b>{nom}</b>. Botda “Panel” tugmasi yoki /panel buyrug‘i panelni parolsiz ochadi. Telefoningiz yo‘qolsa, shu yerda darhol uzing: ikki bosqichli kirish ham o‘chadi.
           </p>
           <label className="tgp__x">
             <input type="checkbox" checked={xabar} disabled={pending} onChange={(e) => bajar(() => telegramXabar(e.target.checked))} />

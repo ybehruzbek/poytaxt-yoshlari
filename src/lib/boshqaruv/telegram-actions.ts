@@ -2,11 +2,9 @@
 
 import { randomUUID } from 'node:crypto'
 
-import { sql } from '@payloadcms/db-postgres'
 import { revalidatePath } from 'next/cache'
 import { cookies, headers } from 'next/headers'
 import { after } from 'next/server'
-import { getFieldsToSign, jwtSign } from 'payload'
 
 import { BOT_SESSIYA } from '@/collections/Users'
 import { logError } from '@/lib/log-error'
@@ -14,12 +12,12 @@ import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { tg } from '@/lib/tgchat/api'
 import { initTekshir, menyuTugmasi, xodimTop } from '@/lib/tgchat/panel'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
-import { drizzle } from '@/lib/tgchat/yozish'
 
 import { getPayloadClient, getUser, telegramSessiya } from './auth'
 import { str } from './guard'
 import { panelYoli } from './panel-yoli'
 import { ruxsatYoq } from './ruxsat'
+import { sessiyaOch } from './sessiya-och'
 
 type R = { ok: boolean; message: string }
 const BAND: R = { ok: false, message: 'Urinishlar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.' }
@@ -33,19 +31,11 @@ export async function tgPanelKirish(init: string, yolIn: string): Promise<R & { 
     if (!tgId) return { ok: false, message: 'Kirish muddati tugagan. Oynani yoping va botdagi “Panel” tugmasini qayta bosing.' }
     const x = await xodimTop(tgId)
     if (!x) return { ok: false, message: 'Bu Telegram hisobi boshqaruv paneliga bog‘lanmagan. Panelga parol bilan kirib, “Hisobim” bo‘limida bog‘lang.' }
-    const payload = await getPayloadClient()
-    const { config } = payload.collections.users
-    const user = (await payload.db.findOne({ collection: 'users', where: { id: { equals: x.id } } })) as never
-    if (!user) return { ok: false, message: 'Hisob topilmadi.' }
     // sessiya raqamining o‘zi uning botda ochilganini bildiradi: alohida belgi yo‘q, parallel kirishda ham yo‘qolmaydi.
     // Hisob shu orada uzilgan bo‘lsa, sessiya ochilmaydi.
-    const sid = BOT_SESSIYA + randomUUID()
-    const tugash = new Date(Date.now() + config.auth.tokenExpiration * 1000).toISOString()
-    const r = await (await drizzle()).execute(sql`INSERT INTO "users_sessions" ("_order", "_parent_id", "id", "created_at", "expires_at")
-      SELECT COALESCE((SELECT max("_order") FROM "users_sessions" WHERE "_parent_id" = u."id"), 0) + 1, u."id", ${sid}, now(), ${tugash} FROM "users" u WHERE u."id" = ${x.id} AND u."tg_id" = ${tgId} RETURNING "id"`)
-    if (!r.rows.length) return { ok: false, message: 'Bu Telegram hisobi boshqaruv paneliga bog‘lanmagan.' }
-    const { token } = await jwtSign({ fieldsToSign: getFieldsToSign({ collectionConfig: config, email: x.email, sid, user }), secret: payload.secret, tokenExpiration: config.auth.tokenExpiration })
-    ;(await cookies()).set(`${payload.config.cookiePrefix}-token`, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: config.auth.tokenExpiration })
+    const s = await sessiyaOch(x.id, tgId, BOT_SESSIYA + randomUUID())
+    if (!s) return { ok: false, message: 'Bu Telegram hisobi boshqaruv paneliga bog‘lanmagan.' }
+    ;(await cookies()).set(s.nom, s.token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: s.soniya })
     return { ok: true, message: '', yol: panelYoli(yolIn) }
   } catch (e) {
     logError('panel-telegram', e)
@@ -97,7 +87,7 @@ export async function telegramUz(id?: number): Promise<R> {
     const payload = await getPayloadClient()
     const x = (await payload.findByID({ collection: 'users', id: kim, depth: 0, overrideAccess: true })) as unknown as { tgId?: string | null; sessions?: { id: string }[] }
     const joriy = kim === user.id && !botda ? (user as unknown as { _sid?: string })._sid : undefined
-    await payload.update({ collection: 'users', id: kim, data: { tgId: null, tgName: null, tgAt: null, sessions: (x.sessions ?? []).filter((s) => s.id === joriy) } as never, overrideAccess: true })
+    await payload.update({ collection: 'users', id: kim, data: { tgId: null, tgName: null, tgAt: null, tgIkki: null, sessions: (x.sessions ?? []).filter((s) => s.id === joriy) } as never, overrideAccess: true })
     const { tgId } = x
     if (tgId) after(() => menyuTugmasi(tgId, false).catch((e) => logError('panel-telegram', e)))
     revalidatePath('/boshqaruv', 'layout')

@@ -63,6 +63,7 @@ const CHEGARA = {
   korish: [120, 100_000], // ko‘rishlar hisobi
   'azo-yetakchiga': [40, 10_000], // a’zoning yetakchiga xabarlari
   'xodim-kirish': [15, 2_000], // panelga kirish va parolni tiklash
+  'xodim-kod': [5, 500], // ikki bosqichli kirish kodi, hisob bo‘yicha
   'xodim-parol': [5, 500], // panel ichida joriy parolni so‘rash, hisob bo‘yicha
 } as const
 

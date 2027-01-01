@@ -1,4 +1,5 @@
 import { type Access, APIError, type CollectionConfig } from 'payload'
+import { ikkiTosiq } from '@/lib/ikki-bosqich'
 import { imloMatn } from '@/lib/imlo-hook'
 import { G } from '@/admin/groups'
 
@@ -31,8 +32,11 @@ export const Users: CollectionConfig = {
   auth: { maxLoginAttempts: 500, lockTime: 15 * 60 * 1000, cookies: { secure: process.env.NODE_ENV === 'production', sameSite: 'Lax' } },
   hooks: {
     // Parol almashsa (panelda yoki pochta orqali tiklanganda) hamma sessiyalar yopiladi va Telegram uziladi: eski egalik bilan
-    // panelga qaytib bo‘lmaydi. Pochta orqali tiklashda Payload bu ilgakni `originalDoc`siz chaqiradi
-    beforeValidate: [({ data, operation, originalDoc }) => (operation === 'update' && data && (data.password || !originalDoc) ? Object.assign(data, { sessions: [], tgId: null, tgName: null, tgAt: null }) : data)],
+    // panelga qaytib bo‘lmaydi. Pochta orqali tiklashda Payload bu ilgakni `originalDoc`siz chaqiradi.
+    // `tgQolsin` — ikki bosqichli kirishi yoqilgan xodim parolini o‘zi almashtirdi: Telegrami uzilsa, himoyasi ham o‘chib qolardi
+    beforeValidate: [({ data, operation, originalDoc, context }) => (operation === 'update' && data && (data.password || !originalDoc) ? Object.assign(data, { sessions: [], ...(originalDoc && context.tgQolsin ? {} : { tgId: null, tgName: null, tgAt: null, tgIkki: null }) }) : data)],
+    // ikki bosqichli kirish yoqilgan hisobga kodsiz sessiya berilmaydi
+    beforeLogin: [ikkiTosiq],
     // Birinchi yaratilgan foydalanuvchi har doim admin bo'ladi
     beforeChange: [
       async ({ data, operation, req, originalDoc }) => {
@@ -82,6 +86,8 @@ export const Users: CollectionConfig = {
     { name: 'tgStol', type: 'json', access: { read: () => false, update: () => false }, admin: { hidden: true } },
     // botdagi sozlamalar: darhol xabar keladigan bo‘limlar va eslatma soatlari (tgchat/stol-sozlama.ts)
     { name: 'tgSozlama', type: 'json', access: { update: () => false }, admin: { hidden: true } },
+    // ikki bosqichli kirish: yoqilgan vaqti va zaxira kodlar xeshi (lib/ikki-bosqich.ts). Bo‘sh bo‘lsa, o‘chirilgan
+    { name: 'tgIkki', type: 'json', access: { read: () => false, update: () => false }, admin: { hidden: true } },
     { name: 'tgXabar', type: 'checkbox', defaultValue: true, access: { update: () => false }, admin: { hidden: true } },
   ],
 }
