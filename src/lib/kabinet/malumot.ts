@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { suratliAriza } from '@/lib/guvohnoma/lavozim'
 import { APPEAL_TYPES } from '@/collections/Appeals'
 import { yuqoriBosqichlar } from '@/lib/guvohnoma/bosqich'
 import { darajaNomi, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
@@ -78,6 +79,8 @@ export async function kabinetMalumot(chat: TgChat) {
     chat,
     ism: egasi?.name ?? chat.name ?? 'Foydalanuvchi',
     joy: egasi?.place ?? '',
+    /** ko‘rib chiqilayotgan koordinator arizalari: suratini shu yerda yangilaydi */
+    suratliArizalar: rahbarlar.filter(suratliAriza),
     suratId: [amal.azo, amal.vol, amal.rahbar, azo, vol, rahbar].map((x) => (typeof x?.photo === 'number' ? x.photo : null)).find(Boolean) ?? null,
     azo,
     vol,

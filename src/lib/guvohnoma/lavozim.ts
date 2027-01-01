@@ -17,6 +17,8 @@ export const lavozim = (v: unknown) => LAVOZIMLAR.find((l) => l.v === v) ?? LAVO
 
 /** Arizasini avval OTT yetakchisi ko‘rib chiqadigan lavozimlar */
 export const YETAKCHI_KORADI: readonly Lavozim[] = ['fakultet', 'yonalish', 'fakyonalish']
+/** Ko‘rib chiqilayotgan koordinator arizasi: suratini egasi shaxsiy sahifasida yangilay oladi */
+export const suratliAriza = (o: { post: string; status?: string | null; certNo?: string | null }) => YETAKCHI_KORADI.includes(o.post as Lavozim) && !o.certNo && o.status !== 'qabul' && o.status !== 'rad'
 
 /** Yetakchi arizasini rad etish sababi: arizachiga oddiy rad javobi emas, faoliyat turini tanlash taklifi boradi (tgchat/faoliyat.ts) */
 export const YETAKCHI_EMAS = 'Arizachi yoshlar yetakchisi emas: koordinatorlikni taklif qilish'

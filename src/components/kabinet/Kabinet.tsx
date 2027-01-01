@@ -5,6 +5,7 @@ import { MalumotTuzatish } from '@/components/guvohnoma/MalumotTuzatish'
 import { SuratQoshish } from '@/components/guvohnoma/SuratQoshish'
 import { bandNomi, jinsNomi } from '@/lib/shaxs'
 import { DARAJALAR, darajaNomi, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
+import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
 import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
@@ -217,6 +218,12 @@ async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean })
           <SuratQoshish rasmiy token={k.certToken!} bor={!!k.photo} kabinet={yangi} tugma={haqiqiy ? 'Koordinator guvohnomasidagi suratni almashtirish' : undefined} />
         </div>
       )}
+      {m.suratliArizalar.map((x) => (
+        <div className="gv-qosh" key={x.id}>
+          {!x.photo && <h3>Arizangizga yangi surat qo‘shish: {toliqNom(x)}</h3>}
+          <SuratQoshish rasmiy token={x.certToken!} bor={!!x.photo} kabinet={yangi} tugma={`Arizadagi suratni almashtirish: ${toliqNom(x)}`} />
+        </div>
+      ))}
     </section>
   )
 }
