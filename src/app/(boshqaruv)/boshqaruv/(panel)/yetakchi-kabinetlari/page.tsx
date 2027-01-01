@@ -14,7 +14,7 @@ export const metadata = { title: 'Yetakchi kabinetlari' }
 
 const TUR: Record<LeaderRequest['kind'], string> = { sahifa: 'Saytdagi sahifasini yangiladi', biriktirish: 'Saytdagi sahifani biriktirish', yetakchi: 'Yetakchining ma’lumoti', koordinator: 'Koordinatorning ma’lumoti', chiqarish: 'Tarkibdan chiqarish' }
 const SAVOL: Partial<Record<LeaderRequest['kind'], string>> = {
-  biriktirish: 'Saytdagi sahifa shu yetakchi nomiga o‘tadi. Avvalgi yetakchining surati va ma’lumoti sahifadan olinadi, nusxasi jurnalda qoladi.',
+  biriktirish: 'Saytdagi sahifa shu yetakchi nomiga o‘tadi. Sahifada shu odamning o‘zi turgan bo‘lsa, surati va ma’lumoti saqlanadi. Boshqa odam turgan bo‘lsa, uning surati va ma’lumoti olinadi, nusxasi jurnalda qoladi.',
   chiqarish: 'Guvohnoma bekor qilinadi va egasiga xabar boradi.',
 }
 const BIRDAN = 50

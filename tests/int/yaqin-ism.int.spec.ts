@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { oshaOdam, yaqinIsm } from '@/lib/yetakchi/malumot'
+import { oshaOdam, saytdaOzi, yaqinIsm } from '@/lib/yetakchi/malumot'
 
 describe('yetakchi ismini solishtirish', () => {
   it('yozilishidagi kichik farq boshqa odam emas', () => {
@@ -25,5 +25,9 @@ describe('yetakchi ismini solishtirish', () => {
     expect(oshaOdam(a, { ...a, lastName: 'Yusupova', firstName: 'Sevinch' })).toBe(false)
     expect(oshaOdam(a, { ...a, lastName: 'Karimova Lola', firstName: 'Sevinch', birthDate: '2001-01-01' })).toBe(false)
     expect(oshaOdam(a, { ...a, lastName: 'Lola', firstName: 'Karimova' })).toBe(true)
+  })
+  it('saytdagi sahifa: ismi boshqacha yozilgan yetakchining surati o‘chmaydi', () => {
+    for (const [s, g] of [['Valiyeva Nurixon', 'Valiyeva Nurxon'], ['Salimov Shaxzodjon Vali o‘g‘li', 'Salimov Shaxzod Vali o‘g‘li'], ['Maxmudov Oybek Dilshod o‘g‘li', 'Mahmudov Oybek Dilshodbek o‘g‘li'], ['Qaxramonov Alisher', 'Qahramonov Alisher'], ['Tilyayev Karim', 'Tillyayev Karim'], ['Imomqulov Jasur', 'Imomkulov Jasur']]) expect(saytdaOzi(s, g)).toBe(true)
+    for (const [s, g] of [['Karimov Shaxzodjon Vali o‘g‘li', 'Salimov Shaxzod Anvar o‘g‘li'], ['Karimov Aziz Vali o‘g‘li', 'Karimov Azim Sobir o‘g‘li'], ['Karimov Anvarjon', 'Karimov Sardorbek'], ['', 'Karimov Ali']]) expect(saytdaOzi(s, g)).toBe(false)
   })
 })

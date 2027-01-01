@@ -11,7 +11,7 @@ import { orinEgasi as orinBand } from '@/lib/yetakchi/tuzatish'
 import { qulfdaYangila } from '@/lib/qulf'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
-import { birIsm, type Farq, ottYozuvi } from '@/lib/yetakchi/malumot'
+import { birIsm, type Farq, ottYozuvi, saytdaOzi } from '@/lib/yetakchi/malumot'
 import type { LeaderRequest, Officer } from '@/payload-types'
 
 import { after, revalidatePath } from './keyin'
@@ -84,7 +84,10 @@ export async function sorovTasdiq(id: number): Promise<R> {
     } else if (s.kind === 'biriktirish') {
       const ott = await ottYozuvi(o.place)
       if (!ott) return (await ochib(id), xato('Saytda bu oliy ta’lim tashkiloti yozuvi topilmadi.'))
-      if (!birIsm(ott.leader?.name ?? '', o.name)) {
+      if (saytdaOzi(ott.leader?.name ?? '', o.name)) {
+        // shu odamning o‘zi, ismi boshqacha yozilgan: surati va ma’lumoti o‘chmaydi
+        await payload.update({ collection: 'otts', id: ott.id, locale: 'uz', data: { leader: { ...ott.leader, img: idOl(ott.leader?.img as number | { id: number } | null), name: o.name } }, overrideAccess: true })
+      } else {
         // avvalgi yetakchining ma’lumoti jurnalda qoladi, sahifa yangi yetakchi nomida bo‘sh ochiladi
         await payload.update({ collection: 'leader-requests', id, data: { data: [...f, { k: 'avvalgi', t: 'Avvalgi yozuv', eski: JSON.stringify({ ...ott.leader, img: idOl(ott.leader?.img as number | { id: number } | null) }), yangi: '' }] }, overrideAccess: true })
         const [y, m, k] = o.appointedAt.split('-')

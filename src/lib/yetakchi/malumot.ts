@@ -55,6 +55,18 @@ export function yaqinIsm(a: string, b: string): boolean {
   return mos([[x[0], y[0]], [x[1], y[1]]]) || mos([[x[0], y[1]], [x[1], y[0]]])
 }
 
+const sozlar = (s: string) => s.toLocaleLowerCase('uz').split(/\s+/).map((w) => w.replace(/[^a-z]/g, '').replace(/(?<=[a-z]{3})(jon|xon|bek)$/, ''))
+/**
+ * Saytdagi yozuv shu yetakchiniki, faqat ismi boshqacha yozilganmi: “Nurixon” va “Nurxon”, “Shaxzodjon” va “Shaxzod”.
+ * Bunda sahifadagi surat va ma’lumot saqlanadi, faqat ism guvohnomadagidek to‘g‘rilanadi. Otasining ismi ikkalasida ham
+ * yozilgan bo‘lsa, u ham yaqin bo‘lishi kerak: familiyasi o‘xshash boshqa odamga avvalgi yetakchining ma’lumoti o‘tmaydi.
+ */
+export function saytdaOzi(saytda: string, ism: string): boolean {
+  if (birIsm(saytda, ism)) return true
+  const [x, y] = [sozlar(saytda), sozlar(ism)]
+  return (!x[2] || !y[2] || masofa(x[2], y[2]) <= 2) && (yaqinIsm(saytda, ism) || yaqinIsm(x.join(' '), y.join(' ')))
+}
+
 export async function ottYozuvi(place: string): Promise<Ott | null> {
   return (await (await db()).find({ collection: 'otts', locale: 'uz', where: { otm: { equals: place } }, limit: 1, depth: 1, pagination: false, overrideAccess: true })).docs[0] ?? null
 }
