@@ -5,7 +5,7 @@ import { getPayload } from 'payload'
 
 import { BOT_SESSIYA } from '@/collections/Users'
 
-import { kirildi, kirishPochtasi, urinish } from './kirish-hisobi'
+import { kirildi, kirishSorovi, urinish } from './kirish-hisobi'
 import { clientIp, rateLimited } from './rate-limit'
 
 type Ctx = { params: Promise<{ slug?: string[] }> }
@@ -68,9 +68,12 @@ export const ochiqYozish =
     if (!/^users\/login$/i.test(yol)) return f(req, ctx)
     const boshi = Date.now()
     const ip = clientIp(req.headers)
-    const pochta = await kirishPochtasi(req)
-    if (!urinish(pochta, ip)) return rad(429, 'Urinishlar ko‘p. Panelni Telegram bot orqali oching yoki keyinroq qayta urinib ko‘ring.')
-    const r = await f(req, ctx)
+    const s = await kirishSorovi(req)
+    if (!s) return rad(400, 'Noto‘g‘ri so‘rov.')
+    const { pochta } = s
+    const xodim = (await (await getPayload({ config })).count({ collection: 'users', where: { email: { equals: pochta } }, overrideAccess: true })).totalDocs > 0
+    if (!urinish(pochta, ip, xodim)) return rad(429, 'Urinishlar ko‘p. Panelni Telegram bot orqali oching yoki keyinroq qayta urinib ko‘ring.')
+    const r = await f(s.req, ctx)
     if (r.ok) kirildi(pochta, ip)
     if (r.status !== 401) return r
     // pochta bazada yo‘q, parol xato yoki hisob yopiq: javob ham, uning vaqti ham bir xil, pochta borligini bilib bo‘lmaydi

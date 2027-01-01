@@ -15,7 +15,7 @@ const { bosqichAriza } = await import('@/app/(frontend)/actions/bosqich')
 const { amaldagiAzo } = await import('@/lib/guvohnoma/amaldagi-azo')
 const { parolYoz } = await import('@/lib/guvohnoma/kabinet')
 const { parolTogri } = await import('@/lib/guvohnoma/kabinet-parol')
-const { kirildi, kirishPochtasi, urinish } = await import('@/lib/kirish-hisobi')
+const { kirildi, kirishSorovi, urinish } = await import('@/lib/kirish-hisobi')
 const { ochiqYozish } = await import('@/lib/rest-himoya')
 const { db, drizzle } = await import('@/lib/tgchat/yozish')
 
@@ -96,20 +96,30 @@ describe('xato urinishlarning sutkalik hisobi', () => {
   const E = 'hisob-sinovi@example.com'
   it('bitta manzil faqat o‘zini yopadi, ko‘p manzildan terilsa, notanish manzillar yopiladi', () => {
     kirildi(E, 'tanish')
-    const begona = Array.from({ length: 30 }, () => urinish(E, 'm0')).filter(Boolean)
+    const begona = Array.from({ length: 30 }, () => urinish(E, 'm0', true)).filter(Boolean)
     expect(begona).toHaveLength(20)
-    expect(urinish(E, 'boshqa')).toBe(true)
-    for (let m = 1; m < 40; m++) for (let i = 0; i < 20; i++) urinish(E, `m${m}`)
-    expect(urinish(E, 'yangi')).toBe(false)
-    expect(urinish(E, 'tanish')).toBe(true)
+    expect(urinish(E, 'boshqa', true)).toBe(true)
+    for (let m = 1; m < 40; m++) for (let i = 0; i < 20; i++) urinish(E, `m${m}`, true)
+    expect(urinish(E, 'yangi', true)).toBe(false)
+    expect(urinish(E, 'tanish', true)).toBe(true)
     kirildi(E, 'tanish')
-    expect(urinish(E, 'yangi')).toBe(false)
+    expect(urinish(E, 'yangi', true)).toBe(false)
   })
-  it('pochta JSON va shakl ko‘rinishidan bir xil o‘qiladi', async () => {
-    const f = new FormData()
-    f.set('_payload', JSON.stringify({ email: ' Aa@b.uz ' }))
-    const s = (body: BodyInit, h?: HeadersInit) => kirishPochtasi(new Request('http://localhost', { method: 'POST', body, headers: h }))
-    expect([await s(f), await s('{"email":"AA@b.uz"}', { 'content-type': 'application/json' }), await s('x')]).toEqual(['aa@b.uz', 'aa@b.uz', ''])
+  it('soxta pochtalar oqimi haqiqiy hisobning sanog‘ini o‘chirmaydi', () => {
+    for (let i = 0; i < 6000; i++) urinish(`soxta${i}@example.com`, 'm0', false)
+    expect(urinish(E, 'yangi', true)).toBe(false)
+  })
+  it('sanalgan pochta va Payload oladigan pochta doim bitta', async () => {
+    const shakl = (...l: [string, string][]) => l.reduce((f, [k, v]) => (f.append(k, v), f), new FormData())
+    const o = (x: string) => JSON.stringify({ email: x, password: 'p' })
+    const s = async (body: BodyInit, tur?: string) => {
+      const r = await kirishSorovi(new Request('http://localhost/api/users/login', { method: 'POST', body, headers: tur ? { 'content-type': tur } : {} }))
+      return r && [r.pochta, (await r.req.json()).email]
+    }
+    for (const x of [await s(shakl(['_payload', o(' Aa@b.uz ')])), await s(o('AA@b.uz'), 'application/json; charset=utf-8')]) expect(x).toEqual(['aa@b.uz', 'aa@b.uz'])
+    expect(await s(shakl(['_payload', o('a@b.uz')], ['_payload', o('c@b.uz')]))).toBeNull()
+    expect(await s(shakl(['_payload', o('a@b.uz')], ['email', 'c@b.uz']))).toBeNull()
+    for (const t of ['text/plain', 'application/x-json', 'application/x-www-form-urlencoded']) expect(await s(o('a@b.uz'), t), t).toBeNull()
   })
 })
 
