@@ -14,6 +14,7 @@ import { logError } from '@/lib/log-error'
 import { getSocials } from '@/lib/socials-server'
 
 import { botYoqilgan, tg } from './api'
+import { BLOK_ESLATMA, BLOK_QOIDA } from './blok-matn'
 import { bosqichXabari } from './bosqich'
 import { navbatdanYubor } from './navbat'
 import { storiBelgisi, storiIzohi, TARMOQ_XABARI, tarmoqTugmalari } from './stori'
@@ -74,6 +75,8 @@ export async function guvohnomaYubor(id: number, kirish: string, tur: Tur = 'azo
     const chat = h.m.tgChat && typeof h.m.tgChat === 'object' ? h.m.tgChat : null
     // bekor qilingan guvohnoma saytdagi kabi botdan ham berilmaydi
     if (!chat || chat.blocked || !raqam || guvohnomaHolati(h.m, bugunSana()) === 'bekor') return false
+    // qoida guvohnoma bilan birga aytiladi: blok.ts faqat shu gap aytilgan odamning guvohnomasini bekor qiladi. Qayta ogohlantirilayotgan odamga kuchlirog‘i `kirish`da bor
+    const ogoh = tur === 'azo' && yangiAzo && !kirish.includes(BLOK_ESLATMA) ? `\n\n${BLOK_QOIDA}` : ''
     const nom = { rasm: `guvohnoma-${raqam}.jpg`, stori: `stories-${raqam}.jpg` }
     const kerak = (n: string) => !bor.includes(n)
     // navbat kutilganda guvohnoma bekor qilingan, almashgan yoki qayta yuborilgan bo‘lishi mumkin: eski nusxa ketmaydi
@@ -87,7 +90,7 @@ export async function guvohnomaYubor(id: number, kirish: string, tur: Tur = 'azo
       await kartalar(async () => faylYubor(
         chat,
         { data: await navbatda(() => kartaJpeg(h), 'karta'), nom: nom.rasm, tur: 'image/jpeg', rasm: true, tugmalar: kartaTugmalari(h) },
-        `${kirish}\n\nGuvohnoma raqami: ${raqam}\nGuvohnoma sahifangiz: ${SITE}/uz/guvohnoma/${h.m.certToken}\n\nHavola shaxsiy, uni boshqalarga bermang.`,
+        `${kirish}\n\nGuvohnoma raqami: ${raqam}\nGuvohnoma sahifangiz: ${SITE}/uz/guvohnoma/${h.m.certToken}\n\nHavola shaxsiy, uni boshqalarga bermang.${ogoh}`,
       ))
     const toliq = await ogirlar(async () => {
       if (kerak(nom.stori)) {

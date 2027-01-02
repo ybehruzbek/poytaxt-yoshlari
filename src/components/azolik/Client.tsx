@@ -9,7 +9,7 @@ import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { ismNamuna, ismShakli, OTA_IZOH, otaIsmi } from '@/lib/ism'
 import { telefonKorinish } from '@/lib/telefon'
-import { BLOK_RAD } from '@/lib/tgchat/blok-matn'
+import { BLOK_QOIDA, BLOK_RAD } from '@/lib/tgchat/blok-matn'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { useKorsat, useQoralama, useTayyor, useXatogaOt } from '@/lib/shakl'
 
@@ -316,6 +316,7 @@ export function OnlineForm({ ottlar, ustavHref, savolHref, guvohnomaHref }: { ot
           )}
         </>
       )}
+      {!blok && <p className="az-izoh">{BLOK_QOIDA}</p>}
       <Xatolar state={state} />
       <button type="submit" className="btn btn-primary" disabled={pending || !tayyor}>
         {pending ? 'Yuborilmoqda…' : 'Arizani yuborish'}

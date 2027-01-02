@@ -49,7 +49,7 @@ export const SUHBAT_BIRDAN = 60
 const MUROJAAT_KUTADI = () => sql`(a."status"::text = 'yangi' OR (a."status"::text = 'jarayonda' AND (a."ijro"::text = 'natija' OR (a."ijro"::text = 'yetakchida' AND a."ijro_muddat" < ${bugunSana()})
   OR ((a."ijro" IS NULL OR a."ijro"::text = 'qabul') AND NOT EXISTS (SELECT 1 FROM "appeal_steps" s WHERE s."appeal_id" = a."id" AND s."side"::text = 'kengash' AND s."kind"::text = 'xabar' AND s."created_at" > now() - interval '3 days')))))`
 
-/** Suhbatlar va Telegramsiz murojaatlar bitta ro‘yxatda. `id` berilsa, faqat shu suhbat hisoblanadi */
+/** Suhbatlar va Telegramsiz murojaatlar bitta ro‘yxatda. Botni bloklagan odamga javob yetmaydi: u navbatda turmaydi, suhbati ro‘yxatda qoladi. `id` berilsa, faqat shu suhbat hisoblanadi */
 const HAMMASI = (id?: number, /** qidiruv matni faqat izlanganda yig‘iladi: hamma murojaat matnini har safar o‘qish shart emas */ izla = false) => sql`WITH am AS (
     SELECT a.*, ${MUROJAAT_KUTADI()} AS kutadi, a."status"::text <> 'yopildi' AS ochiq FROM "appeals" a ${id === undefined ? sql`` : id > 0 ? sql`WHERE a."tg_chat_id" = ${id}` : sql`WHERE a."id" = ${-id}`}
   ), am_chat AS (
@@ -58,7 +58,7 @@ const HAMMASI = (id?: number, /** qidiruv matni faqat izlanganda yig‘iladi: ha
     FROM am WHERE "tg_chat_id" IS NOT NULL GROUP BY 1
   ), l AS (
     SELECT c."id", c."name" AS kim, c."username", c."phone" AS telefon, c."last_text" AS oxirgi, c."last_at" AS vaqt, COALESCE(c."unread", 0)::int AS yangi, c."closed" IS TRUE AS yopilgan, c."blocked" IS TRUE AS bloklangan,
-      LEAST(CASE WHEN c."closed" IS TRUE THEN NULL ELSE c."kut_at" END, m.kut) AS kut, (c."kut_at" IS NOT NULL AND c."closed" IS NOT TRUE) AS savol, m.raqam,
+      LEAST(CASE WHEN c."closed" IS TRUE OR c."blocked" IS TRUE THEN NULL ELSE c."kut_at" END, CASE WHEN c."blocked" IS NOT TRUE THEN m.kut END) AS kut, (c."kut_at" IS NOT NULL AND c."closed" IS NOT TRUE AND c."blocked" IS NOT TRUE) AS savol, m.raqam,
       CASE WHEN c."mavzu_qol" IS TRUE THEN c."mavzu" WHEN m.sh THEN 'shikoyat' WHEN m.ta THEN 'taklif' ELSE COALESCE(c."mavzu", 'boshqa') END AS mavzu,
       ${izla ? sql`concat_ws(' ', c."name", c."username", c."phone", c."last_text", m.matn)` : sql`NULL::text`} AS izla
     FROM "tg_chats" c LEFT JOIN am_chat m ON m.chat = c."id" WHERE (c."last_at" IS NOT NULL OR m.chat IS NOT NULL) ${id === undefined ? sql`` : sql`AND c."id" = ${id}`}
