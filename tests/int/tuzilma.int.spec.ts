@@ -74,6 +74,7 @@ describe('talabalar tuzilmalari reyestri', () => {
     expect(b.nomKaliti('“Ochiq fikr” debat klubi')).toBe(b.nomKaliti('OCHIQ FIKR debat'))
     expect(toliqNomi({ name: 'KodLab', kind: 'loyiha' })).toBe('“KodLab” loyiha jamoasi')
     expect(toliqNomi({ name: '“Ochiq fikr” debat klubi', kind: 'klub' })).toBe('“Ochiq fikr” debat klubi')
+    for (const [a, b] of [['"Chess Club"', '“Chess Club”'], ['"Mushoira klubi"', '“Mushoira klubi”'], [',, Munozara"', '“Munozara” klubi'], ['Zakovat klubi.', 'Zakovat klubi'], ['Hand Made', '“Hand Made” klubi'], ['"Medforum"', '“Medforum”']] as const) expect(toliqNomi({ name: a, kind: 'klub' })).toBe(b)
     expect(ga('KodLab klub')).toBe('KodLab klubga')
   })
 })
@@ -94,5 +95,6 @@ describe('faollik bahosi', () => {
   it('kelajakdagi sana hisobga olinmaydi, shu yil ochilgani hali baholanmaydi', () => {
     expect(faollik({ works: [ish('2027-05')], size: 5, founded: 2024 }, B).daraja).toBe('nomiga')
     expect(faollik({ works: [], size: 5, founded: 2027 }, B).daraja).toBe('yangi')
+    expect(faollik({ works: [], size: 500, founded: 2020 }, B).daraja).toBe('malumotsiz')
   })
 })

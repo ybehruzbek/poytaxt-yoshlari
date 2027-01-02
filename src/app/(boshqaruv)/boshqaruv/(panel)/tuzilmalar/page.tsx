@@ -14,13 +14,14 @@ import '@/components/tuzilma/tuzilma.css'
 
 export const metadata = { title: 'Talabalar tuzilmalari' }
 
+const EXCEL = '/api/xodim/tuzilmalar'
 const BOLIM: { k: string; t: string; s: TuzilmaHolati[] }[] = [
   { k: '', t: 'Qaror kutmoqda', s: ['kengashda'] },
   { k: 'yetakchida', t: 'Yetakchida', s: ['yetakchida', 'tuzatish'] },
   { k: 'reyestr', t: 'Reyestr', s: ['qabul'] },
   { k: 'yakunlangan', t: 'Rad etilgan', s: ['rad', 'bekor'] },
 ]
-const Baho = ({ x }: { x: TuzilmaQator }) => <span className={`pill no-dot t-${DARAJA[x.f.daraja].tone}`}>{x.f.ball}: {DARAJA[x.f.daraja].t}</span>
+const Baho = ({ x }: { x: TuzilmaQator }) => <span className={`pill no-dot t-${DARAJA[x.f.daraja].tone}`}>{x.f.daraja === 'malumotsiz' ? '' : `${x.f.ball}: `}{DARAJA[x.f.daraja].t}</span>
 
 /** Guruh bo‘yicha sanoq: nechta tuzilma, nechta faol a’zo, nechtasi haqiqatan ishlayapti */
 function Jadval({ t, l, guruh }: { t: string; l: TuzilmaQator[]; guruh: (x: TuzilmaQator) => string }) {
@@ -54,11 +55,12 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
     .sort((a, c) => (b.k === 'reyestr' ? c.f.ball - a.f.ball || c.size - a.size : a.sana.localeCompare(c.sana)))
   const href = (x: string) => `/boshqaruv/tuzilmalar${x ? `?bolim=${x}` : ''}`
   const reyestrda = hammasi.filter((x) => x.status === 'qabul')
+  const baholangan = reyestrda.filter((x) => x.f.daraja !== 'malumotsiz' && x.f.daraja !== 'yangi')
   const borOtt = new Set(hammasi.filter((x) => x.status !== 'rad' && x.status !== 'bekor').map((x) => x.place))
   const yoqOtt = tahlil ? (await kengashOttlari()).filter((x) => !borOtt.has(x)) : []
   return (
     <>
-      <Top title="Talabalar tuzilmalari" crumbs={[{ t: 'Odamlar va tashkilotlar' }, { t: 'Talabalar tuzilmalari' }]}><a className="btn btn-sm btn-ghost" href="/api/xodim/tuzilmalar">Excel yuklab olish</a></Top>
+      <Top title="Talabalar tuzilmalari" crumbs={[{ t: 'Odamlar va tashkilotlar' }, { t: 'Talabalar tuzilmalari' }]}><a className="btn btn-sm btn-ghost" href={EXCEL} download>Excel yuklab olish</a></Top>
       <div className="content yks tb">
         <nav className="yks__n" aria-label="Bo‘limlar">
           {BOLIM.map((x) => <Link key={x.k} className={`btn btn-sm ${!tahlil && b === x ? 'btn-primary' : 'btn-ghost'}`} aria-current={!tahlil && b === x ? 'page' : undefined} href={href(x.k)}>{x.t}: {hammasi.filter((v) => x.s.includes(v.status)).length}</Link>)}
@@ -74,13 +76,13 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
                 <div><b>{reyestrda.filter((x) => x.f.daraja === 'faol').length}</b>Faol ishlayapti</div>
                 <div><b>{reyestrda.filter((x) => x.f.daraja === 'nomiga' || x.f.daraja === 'sust').length}</b>Sust yoki nomiga</div>
               </div>
-              <div className="card tb__k tb__j is-karta">
+              {baholangan.length > 0 && <div className="card tb__k tb__j is-karta">
                 <h2>Eng faol 10 ta tuzilma</h2>
                 <table>
                   <thead><tr><th>Tuzilma</th><th>Yo‘nalishi</th><th>A’zolari</th><th>Bahosi</th></tr></thead>
-                  <tbody>{[...reyestrda].sort((a, c) => c.f.ball - a.f.ball || c.size - a.size).slice(0, 10).map((x) => <tr key={x.id}><td><Link href={`/boshqaruv/tuzilmalar/${x.id}`}><b>{x.toliq}</b></Link><small>{joyi(x)}</small></td><td data-t="Yo‘nalishi">{yonalish(x.direction).t}</td><td data-t="A’zolari">{x.size}</td><td data-t="Bahosi"><Baho x={x} /></td></tr>)}</tbody>
+                  <tbody>{[...baholangan].sort((a, c) => c.f.ball - a.f.ball || c.size - a.size).slice(0, 10).map((x) => <tr key={x.id}><td><Link href={`/boshqaruv/tuzilmalar/${x.id}`}><b>{x.toliq}</b></Link><small>{joyi(x)}</small></td><td data-t="Yo‘nalishi">{yonalish(x.direction).t}</td><td data-t="A’zolari">{x.size}</td><td data-t="Bahosi"><Baho x={x} /></td></tr>)}</tbody>
                 </table>
-              </div>
+              </div>}
               <Jadval t="Faolligi bo‘yicha" l={reyestrda} guruh={(x) => DARAJA[x.f.daraja].t} />
               <Jadval t="Yo‘nalishlar bo‘yicha" l={reyestrda} guruh={(x) => yonalish(x.direction).t} />
               <Jadval t="Turlari bo‘yicha" l={reyestrda} guruh={(x) => turi(x.kind).t} />

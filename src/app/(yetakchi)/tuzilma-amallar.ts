@@ -51,3 +51,22 @@ export async function tuzilmaTavsiya(id: number, javob: keyof typeof YANGI, xulo
     return { ok: false, message: 'Amalni bajarib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
   }
 }
+
+/** Ro‘yxatdan o‘tgan tuzilma keyin to‘xtab qolishi mumkin: yetakchi xulosasini istalgan vaqtda yangilaydi, baho qayta hisoblanadi */
+export async function xulosaYangila(id: number, xulosa: string): Promise<R> {
+  const view = XULOSA.find((x) => x.v === xulosa)?.v
+  if (!Number.isSafeInteger(id) || !view) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  try {
+    const y = await sessiyaYetakchisi()
+    if (!y) return { ok: false, message: 'Kabinetga qayta kiring.' }
+    if (rateLimited(String(y.id), 'yetakchi-tahrir')) return { ok: false, message: 'Amallar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.' }
+    // updated_at o‘zgarmaydi: u rahbar ma’lumotni qachon yangilaganini ko‘rsatadi
+    const r = await (await drizzle()).execute(sql`UPDATE "student_orgs" SET "leader_view" = ${view}, "leader_name" = ${y.name}, "leader_at" = now() WHERE "id" = ${id} AND "status" = 'qabul' AND "scope" = 'ott' AND "place" = ${y.place} RETURNING "id"`)
+    if (!r.rows.length) return { ok: false, message: 'Tuzilma topilmadi.' }
+    revalidatePath('/[locale]/yetakchi', 'layout')
+    return { ok: true, message: 'Xulosangiz saqlandi.' }
+  } catch (e) {
+    logError('tuzilma-xulosa', e)
+    return { ok: false, message: 'Amalni bajarib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
+  }
+}

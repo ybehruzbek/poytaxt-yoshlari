@@ -64,4 +64,7 @@ export async function tuzilmaChiqar(id: number, sababIn: string): Promise<R> {
   })
 }
 
-export const tuzilmaRahbari = async (id: number, raqam: string): Promise<R> => (str(raqam, 30).trim().length > 5 ? amal(id, () => rahbarQoy(id, str(raqam, 30))) : xato('Yangi rahbarning guvohnoma raqamini yozing.'))
+export const tuzilmaRahbari = async (id: number, raqam: string): Promise<R> => (str(raqam, 30).trim().length > 5 ? amal(id, async () => {
+        const rad = await parolsiz()
+        return rad ? xato(rad) : rahbarQoy(id, str(raqam, 30))
+      }) : xato('Yangi rahbarning guvohnoma raqamini yozing.'))

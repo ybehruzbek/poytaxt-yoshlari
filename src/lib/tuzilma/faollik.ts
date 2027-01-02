@@ -11,6 +11,7 @@ export const DARAJA = {
   orta: { t: 'O‘rtacha', tone: 'blue' },
   sust: { t: 'Sust', tone: 'yellow' },
   nomiga: { t: 'Nomiga ochilgan bo‘lishi mumkin', tone: 'pink' },
+  malumotsiz: { t: 'Baholash uchun ma’lumot yo‘q', tone: 'brown' },
   yangi: { t: 'Yangi, hali baholash erta', tone: 'brown' },
 } as const
 
@@ -38,5 +39,5 @@ export function faollik(o: T, bugun: string): Faollik {
   const jami = Math.round((omillar.reduce((s, q) => s + q.ball, 0) * 100) / omillar.reduce((s, q) => s + q.eng, 0))
   const ball = x === 'qogozda' ? Math.min(jami, 15) : jami
   const yangi = Number(o.founded) === Number(bugun.slice(0, 4)) && ball < 40 && x !== 'qogozda'
-  return { ball, omillar, daraja: yangi ? 'yangi' : ball >= 70 ? 'faol' : ball >= 40 ? 'orta' : ball >= 20 ? 'sust' : 'nomiga' }
+  return { ball, omillar, daraja: yangi ? 'yangi' : !ishlar(o.works).length && x !== 'qogozda' ? 'malumotsiz' : ball >= 70 ? 'faol' : ball >= 40 ? 'orta' : ball >= 20 ? 'sust' : 'nomiga' }
 }

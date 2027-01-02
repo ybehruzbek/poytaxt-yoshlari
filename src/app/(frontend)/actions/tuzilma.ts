@@ -138,7 +138,8 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
       if (eski) {
         const o = await rahbarniki(c, eski)
         if (!o || o.status !== 'tuzatish') return xato('Bu arizani hozir o‘zgartirib bo‘lmaydi.')
-        await p.update({ collection: 'student-orgs', id: eski, data: { ...data, leaderNote: null, leaderAt: null, leaderName: null, leaderView: null }, overrideAccess: true })
+        // yetakchining avvalgi xulosasi o‘chmaydi: qamrovni o‘zgartirib qayta yuborilsa ham Kengash uni ko‘radi va u bahoga kiradi
+        await p.update({ collection: 'student-orgs', id: eski, data, overrideAccess: true })
         if (logo) await logoOchir(idsi(o.logo))
         return { ok: true, message: 'Ariza qayta yuborildi.', id: eski }
       }

@@ -436,3 +436,122 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.tz-hero {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  gap: 28px;
+  padding: 44px 48px;
+  border-radius: 28px;
+  color: #fff;
+}
+.tz-hero > :not(.tz-hero__b) {
+  position: relative;
+}
+.tz-hero__b {
+  position: absolute;
+  top: 50%;
+  right: 24px;
+  width: 300px;
+  height: 300px;
+  opacity: 0.14;
+  transform: translateY(-50%);
+}
+.tz-hero .tz-belgi {
+  background: #fff;
+}
+.tz-hero h1 {
+  max-width: 24ch;
+  margin: 0;
+  color: #fff;
+  font: 800 clamp(26px, 3.6vw, 46px) / 1.12 var(--f-head, inherit);
+  overflow-wrap: anywhere;
+}
+.tz-hero p {
+  max-width: 60ch;
+  margin: 10px 0 18px;
+  color: #fff;
+  font-size: 18px;
+}
+.tz-tasdiq {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 18%);
+  font-weight: 600;
+}
+.tz-quti .tz-vaqt {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  list-style: none;
+}
+.tz-vaqt li {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 16px;
+  padding: 14px 0;
+}
+.tz-vaqt li + li {
+  border-top: 1px solid var(--line, #dbe3ec);
+}
+.tz-vaqt time {
+  color: var(--muted, #4a5d70);
+  font-weight: 600;
+}
+.tz-vaqt b {
+  display: block;
+}
+.tz-vaqt small {
+  display: flex;
+  gap: 14px;
+  color: var(--muted, #4a5d70);
+  font-size: 15px;
+}
+.tz-vaqt a {
+  text-decoration: underline;
+}
+.tz-yangi {
+  margin: 18px 0 0;
+  color: var(--muted, #4a5d70);
+  font-size: 14px;
+}
+.tz-boshqa {
+  margin-top: 40px;
+}
+.tz-boshqa > h2 {
+  margin: 0 0 18px;
+  font-size: 24px;
+}
+@media (max-width: 700px) {
+  .tz-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 28px 22px;
+    border-radius: 22px;
+  }
+  .tz-hero__b {
+    top: auto;
+    right: -30px;
+    bottom: -60px;
+    width: 220px;
+    height: 220px;
+    transform: none;
+  }
+}
+.tz-dl > .is-keng {
+  grid-column: 1 / -1;
+}
+.tz-dl > .is-keng dd {
+  max-width: 90ch;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.tz-boshqa > p {
+  margin-top: 16px;
+  font-weight: 600;
+}

@@ -37,7 +37,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
             o={o}
             telefon={telefonKorinish(chat?.phone)}
             qoshimcha={[
-              ['Yetakchining xulosasi', o.leaderAt ? `${xulosaNomi(o.leaderView)}. ${o.leaderName}, ${sanaVaqt(o.leaderAt)}${o.leaderNote ? `. Izohi: ${o.leaderNote}` : ''}` : o.status === 'yetakchida' ? 'Hali javob bermagan' : 'So‘ralmagan: tashkilotda amaldagi yetakchi yo‘q yoki qamrov kengroq'],
+              ['Yetakchining xulosasi', o.leaderAt ? `${xulosaNomi(o.leaderView)}. ${o.leaderName}, ${sanaVaqt(o.leaderAt)}${o.leaderNote ? `. Izohi: ${o.leaderNote}` : ''}${o.scope !== 'ott' ? '. Diqqat: shundan keyin ariza boshqa qamrovda qayta yuborilgan' : ''}` : o.status === 'yetakchida' ? 'Hali javob bermagan' : 'So‘ralmagan: tashkilotda amaldagi yetakchi yo‘q yoki qamrov kengroq'],
               ['O‘xshash tuzilma', oxshash.length ? oxshash.map((x) => <span key={x.id} style={{ display: 'block' }}><Link href={`/boshqaruv/tuzilmalar/${x.id}`}>{x.name}</Link>, {x.place || 'shahar miqyosida'}, {TUZILMA_HOLATI[x.status].t.toLowerCase()}</span>) : 'Topilmadi'],
               ['Rahbarning guvohnomasi', s ? 'Amaldagi Ittifoq guvohnomasi bor' : 'Amaldagi guvohnomasi yo‘q: ro‘yxatdan o‘tkazib bo‘lmaydi'],
               ['Sababi', o.reason],
@@ -49,7 +49,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
           {o.status === 'qabul' && <TuzilmaAmal id={o.id} royxatda />}
         </article>
         <article className="card yks__k">
-          <h2>Faolligi: {f.ball} ball, {DARAJA[f.daraja].t.toLowerCase()}</h2>
+          <h2>Faolligi: {f.daraja === 'malumotsiz' ? '' : `${f.ball} ball, `}{DARAJA[f.daraja].t.toLowerCase()}</h2>
           <p>Baho rahbar yozgan ma’lumot, dalil havolalari va yetakchi xulosasidan hisoblanadi. U faqat shu yerda ko‘rinadi va qaroringiz uchun yordamchi, xolos.</p>
           <ul className="tz-omil">{f.omillar.map((x) => <li key={x.t}><span>{x.t} <small>{x.izoh}</small></span><strong>{x.ball} / {x.eng}</strong><i><b style={{ width: `${(x.ball / x.eng) * 100}%` }} /></i></li>)}</ul>
         </article>

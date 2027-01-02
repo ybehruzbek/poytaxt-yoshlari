@@ -13,8 +13,9 @@ export const dynamic = 'force-dynamic'
 // menyuga qo‘shilguncha qidiruv tizimlariga ko‘rsatilmaydi
 export const metadata: Metadata = { title: 'Talabalar tuzilmalari', description: 'Toshkent shahridagi talabalar klublari, to‘garaklari, uyushmalari va kengashlari reyestri.', robots: { index: false, follow: false } }
 
-export default async function TuzilmalarRoute(props: { params: Promise<{ locale: Locale }> }) {
+export default async function TuzilmalarRoute(props: { params: Promise<{ locale: Locale }>; searchParams: Promise<{ joy?: string | string[] }> }) {
   const { locale } = await props.params
+  const { joy } = await props.searchParams
   const l = await reyestr()
   const asos = `/${locale}/faoliyat/talabalar-tuzilmalari`
   return (
@@ -32,7 +33,7 @@ export default async function TuzilmalarRoute(props: { params: Promise<{ locale:
             <div><b>{new Set(l.map((x) => x.place).filter(Boolean)).size}</b>Oliy ta’lim tashkilotlari</div>
             <div><b>{l.reduce((s, x) => s + x.size, 0).toLocaleString('ru-RU')}</b>Faol a’zolar</div>
           </div>
-          <Reyestr asos={asos} l={l.map((x) => ({ id: x.id, no: x.certNo, nom: x.toliq, joy: joyi(x), kind: x.kind, direction: x.direction, logo: x.logo, azo: x.size }))} />
+          <Reyestr asos={asos} boshJoy={typeof joy === 'string' && l.some((x) => joyi(x) === joy) ? joy : ''} l={l.map((x) => ({ id: x.id, no: x.certNo, nom: x.toliq, joy: joyi(x), kind: x.kind, direction: x.direction, logo: x.logo, azo: x.size }))} />
           <div className="tz-ikki" style={{ marginTop: 32 }}>
             <div className="tz-quti">
               <h2>Ariza qanday ko‘riladi</h2>

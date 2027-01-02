@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
-import { tuzilmaTavsiya } from '@/app/(yetakchi)/tuzilma-amallar'
+import { tuzilmaTavsiya, xulosaYangila } from '@/app/(yetakchi)/tuzilma-amallar'
 import { NET_ERR, safeCall } from '@/lib/net'
 import { XULOSA } from '@/lib/tuzilma/tur'
 
@@ -36,6 +36,29 @@ export function Tavsiya({ id }: { id: number }) {
         <button type="button" className="yk-t" disabled={pending} onClick={() => yubor('ha')}>Kengashga yuborish</button>
         <button type="button" className="yk-t is-oq" disabled={pending} onClick={() => yubor('tuzatish')}>Tuzatishga qaytarish</button>
         <button type="button" className="yk-t is-oq" disabled={pending} onClick={() => yubor('yoq')}>Rad etish</button>
+      </div>
+    </div>
+  )
+}
+
+/** Ro‘yxatdan o‘tgan tuzilma bo‘yicha yetakchi xulosasini yangilash */
+export function XulosaYangilash({ id, hozir }: { id: number; hozir: string }) {
+  const router = useRouter()
+  const [v, setV] = useState(hozir)
+  const [x, setX] = useState<{ ok: boolean; message: string } | null>(null)
+  const [pending, start] = useTransition()
+  return (
+    <div className="tz-sabab">
+      <fieldset className="tz-kop" aria-label="Xulosa">
+        <div>{XULOSA.map((q) => <label key={q.v}><input type="radio" name={`x${id}`} checked={v === q.v} onChange={() => setV(q.v)} /><span>{q.t}</span></label>)}</div>
+      </fieldset>
+      {x && <p className={x.ok ? 'yk-ok' : 'yk-xato'} role={x.ok ? 'status' : 'alert'}>{x.message}</p>}
+      <div>
+        <button type="button" className="yk-t is-kich" disabled={pending || !v || v === hozir} onClick={() => start(async () => {
+          const r = await safeCall(() => xulosaYangila(id, v), { ok: false, message: NET_ERR })
+          setX(r)
+          if (r.ok) router.refresh()
+        })}>Saqlash</button>
       </div>
     </div>
   )

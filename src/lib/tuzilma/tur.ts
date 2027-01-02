@@ -83,10 +83,12 @@ export type TuzilmaHolati = keyof typeof TUZILMA_HOLATI
 
 /** Nomda tashkiliy shakli aytilmagan bo‘lsa, qo‘shiladi: KodLab → “KodLab” loyiha jamoasi */
 export const toliqNomi = (x: { name: string; kind: string }) => {
-  const n = x.name.trim()
-  if (/[“”]/.test(n) && n.includes(' ')) return n
-  if (/\s/.test(n) && /(klubi|kengashi|ittifoqi|hukumati|parlamenti|to‘garagi|uyushmasi|assotsiatsiyasi|hamjamiyati|harakati|guruhi|jamoasi|jamiyati|tashkiloti|markazi)$/i.test(n)) return n
+  // rahbarlar qo‘shtirnoqni har xil yozadi: "Nomi", ,,Nomi'' — hammasi “Nomi” ko‘rinishiga keladi
+  const n = x.name.trim().replace(/[,„«]{1,2}\s*([^",„“”«»]+?)\s*["”»]/g, '“$1”').replace(/["“„«]+([^"“”„«»]+)["”“»]+/g, '“$1”').replace(/"/g, '').replace(/\s+/g, ' ').replace(/[.,;]+$/, '').trim()
+  // tashkiliy shakli nomning o‘zida bor: “Chess Club”, Zakovat klubi, Kimyogarlar jamiyati
+  if (/(klub|club|клуб|kengash|council|совет|ittifoq|union|союз|hukumat|parlament|to‘garag|to[’']garag|кружок|uyushma|assotsiatsiya|association|hamjamiyat|community|сообщество|harakat|движение|guruh|group|группа|jamoa|team|команда|jamiyat|society|общество|tashkilot|markaz|center|centre|центр|hub|liga|league|forum|akademiya|academy|maktab|school|studiya|studio|студия|committee|federatsiya)/i.test(n)) return n
   const S: Partial<Record<TuzilmaTuri, string>> = { klub: 'klubi', togarak: 'to‘garagi', uyushma: 'uyushmasi', assotsiatsiya: 'assotsiatsiyasi', hamjamiyat: 'hamjamiyati', harakat: 'harakati', boshqa: 'talabalar tuzilmasi' }
+  if (/^“[^”]+”$/.test(n)) return `${n} ${S[x.kind as TuzilmaTuri] ?? turi(x.kind).t.toLowerCase()}`
   return `“${n.replace(/[“”]/g, '')}” ${S[x.kind as TuzilmaTuri] ?? turi(x.kind).t.toLowerCase()}`
 }
 /** Jo‘nalish kelishigi: klubiga, lekin “klub” → klubga, “markaz” → markazga, “to‘garak” → to‘garakka */

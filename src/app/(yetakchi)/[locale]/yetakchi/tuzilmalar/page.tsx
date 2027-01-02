@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 
 import { Tavsiya } from '@/components/tuzilma/Amallar'
 import { TuzilmaBelgisi } from '@/components/tuzilma/Belgi'
@@ -17,7 +18,8 @@ import '@/components/tuzilma/tuzilma.css'
 export const metadata: Metadata = { title: 'Tuzilmalar' }
 
 /** Tashkilotdagi klub, to‘garak va talabalar kengashlari: yetakchi javobini kutayotgan arizalar va ro‘yxat */
-export default async function Tuzilmalar() {
+export default async function Tuzilmalar({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
   const y = await sessiyaYetakchisi()
   if (!y) return null
   const l = await ottTuzilmalari(y.place)
@@ -44,12 +46,16 @@ export default async function Tuzilmalar() {
       {!l.length && <section className="yk-k"><p>Tashkilotingizdan hali ariza kelmagan. Klub va talabalar birlashmalari rahbarlariga ariza havolasini yuboring.</p></section>}
       {qolgan.length > 0 && (
         <section className="yk-k">
-          <h2>{kutmoqda.length ? 'Boshqa tuzilmalar' : 'Ro‘yxat'}</h2>
-          <ul className="tz-azolar">
+          <h2>{`Tashkilotimdagi tuzilmalar: ${qolgan.length}`}</h2>
+          <ul className="tz-royxat">
             {qolgan.map((x) => (
               <li key={x.id}>
-                <div className="tz-bosh"><TuzilmaBelgisi id={x.id} logo={x.logo} direction={x.direction} k={44} /><div><b data-asl="">{x.toliq}</b><small>{[turi(x.kind).t, yonalish(x.direction).t].map((t) => <span key={t} style={{ display: 'block' }}>{t}</span>)}</small></div></div>
-                <div><span className={`yk-n ${x.status === 'qabul' ? 'yashil' : 'sariq'}`}>{TUZILMA_HOLATI[x.status].t}</span>{x.status === 'qabul' && <small>{`${x.certNo}, a’zolari: ${x.size}`}</small>}</div>
+                <Link className="tz-karta" href={`/${locale}/yetakchi/tuzilmalar/${x.id}`} prefetch={false}>
+                  <TuzilmaBelgisi id={x.id} logo={x.logo} direction={x.direction} />
+                  <b data-asl="">{x.toliq}</b>
+                  <small>{yonalish(x.direction).t}</small>
+                  <div><span className={`yk-n ${x.status === 'qabul' ? 'yashil' : 'sariq'}`}>{x.status === 'qabul' ? x.certNo : TUZILMA_HOLATI[x.status].t}</span><span className="tz-chip">{turi(x.kind).t}</span>{x.size > 0 && <span className="tz-chip">{`${x.size} a’zo`}</span>}</div>
+                </Link>
               </li>
             ))}
           </ul>

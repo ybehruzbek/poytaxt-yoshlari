@@ -23,7 +23,7 @@ export function TuzilmaMalumoti({ o, telefon, qoshimcha = [] }: { o: StudentOrg;
     ['Turi va yo‘nalishi', `${turi(o.kind).t}, ${yonalish(o.direction).t[0].toLowerCase()}${yonalish(o.direction).t.slice(1)}`],
     ['Ikkinchi yo‘nalishi', o.direction2 && yonalish(o.direction2).t],
     ['Maqsadi', o.goal, true],
-    ['Qilgan ishlari', <IshlarRoyxati key="i" x={o.works} />],
+    ['Qilgan ishlari', ishlar(o.works).length > 0 && <IshlarRoyxati key="i" x={o.works} />],
     ['Yutuq va natijalari', o.results, true],
     ['Qanchalik tez-tez yig‘iladi', o.often],
     ['Tashkil topgan yili', o.founded],
@@ -39,7 +39,7 @@ export function TuzilmaMalumoti({ o, telefon, qoshimcha = [] }: { o: StudentOrg;
   return (
     <dl className="tz-dl">
       {q.filter(([, v]) => v && !(Array.isArray(v) && !v.length)).map(([t, v, asl]) => (
-        <div key={t}><dt>{t}</dt><dd style={{ whiteSpace: 'pre-line' }} {...(asl ? { 'data-asl': '' } : {})}>{v}</dd></div>
+        <div key={t} className={typeof v === 'string' && v.length > 160 ? 'is-keng' : undefined}><dt>{t}</dt><dd style={{ whiteSpace: 'pre-line' }} {...(asl ? { 'data-asl': '' } : {})}>{v}</dd></div>
       ))}
     </dl>
   )

@@ -12,9 +12,9 @@ export type ReyestrQatori = { id: number; no: string; nom: string; joy: string; 
 const soz = (s: string) => toJoriyAlifbo(s).toLowerCase().replace(/[‘’“”]/g, '')
 
 /** Ro‘yxatdan o‘tgan tuzilmalar: nomi, tashkiloti, turi va yo‘nalishi bo‘yicha qidiruv */
-export function Reyestr({ l, asos }: { l: ReyestrQatori[]; asos: string }) {
+export function Reyestr({ l, asos, boshJoy = '' }: { l: ReyestrQatori[]; asos: string; /** manzildagi ?joy= */ boshJoy?: string }) {
   const [q, setQ] = useState('')
-  const [joy, setJoy] = useState('')
+  const [joy, setJoy] = useState(boshJoy)
   const [kind, setKind] = useState('')
   const [dir, setDir] = useState('')
   const joylar = useMemo(() => [...new Set(l.map((x) => x.joy))].sort((a, b) => a.localeCompare(b, 'uz')), [l])
