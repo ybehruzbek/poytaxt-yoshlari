@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { Top } from '@/components/boshqaruv/Shell'
-import { TugilganKun } from '@/components/boshqaruv/TugilganKun'
+import { SanaSorovi, TugilganKun } from '@/components/boshqaruv/TugilganKun'
 import { requireUser } from '@/lib/boshqaruv/auth'
 import { sanaVaqt } from '@/lib/boshqaruv/vaqt'
 import { bugunSana, nuqtali, sanaTogri } from '@/lib/guvohnoma/muddat'
@@ -10,6 +10,7 @@ import { HOLAT } from '@/lib/tabrik/bayramlar'
 import { FASLLAR, isToifa, kunOy, kunQosh, nechaYosh, oyna, SOAT_DAN, SOAT_GACHA, TOIFALAR } from '@/lib/tabrik/tugilgan/umumiy'
 import { kunlarSoni, kunRoyxati, tugilganHolati } from '@/lib/tabrik/tugilgan/yubor'
 import { botYoqilgan } from '@/lib/tgchat/api'
+import { sorovHolati } from '@/lib/tgchat/tugilgan-sana'
 
 export const metadata = { title: 'Tug‘ilgan kunlar' }
 
@@ -25,7 +26,7 @@ export default async function TugilganKunRoute({ searchParams }: { searchParams:
   const kun = q.kun && sanaTogri(q.kun) ? q.kun : bugun
   const toifa = isToifa(q.toifa) ? q.toifa : 'azo'
   const orqa = oyna(bugun)
-  const [h, l, kunlar] = await Promise.all([tugilganHolati(), kunRoyxati(kun), kunlarSoni(orqa[0], orqa.length + 7)])
+  const [h, l, kunlar, s] = await Promise.all([tugilganHolati(), kunRoyxati(kun), kunlarSoni(orqa[0], orqa.length + 7), sorovHolati()])
   const bugungi = kun === bugun ? l : await kunRoyxati(bugun)
   const otgan = kunlar.filter((x) => x.sana <= bugun)
   const son = (holat: string) => bugungi.filter((x) => x.holat === holat).length
@@ -78,10 +79,18 @@ export default async function TugilganKunRoute({ searchParams }: { searchParams:
           </section>
           <section className="card xg__k">
             <h2>Tug‘ilgan sanasi bor rahbarlar</h2>
-            <p>Yetakchi va koordinatorlarning sanasi a’zolik yoki volontyorlik arizasidan olinadi. Sanasi yo‘qlarga tabrik bormaydi.</p>
+            <p>Yetakchi va koordinatorlarning sanasi a’zolik yoki volontyorlik arizasidan olinadi, qolganlaridan botda so‘raladi. Sanasi yo‘qlarga tabrik bormaydi.</p>
             <dl className="tbk__s">
               {h.sanasiz.map((x) => <div key={x.toifa}><dt>{TOIFALAR.find((t) => t.v === x.toifa)!.t}</dt><dd>{x.bor} / {x.jami}</dd></div>)}
             </dl>
+            <h3>Botdagi so‘rov</h3>
+            <dl className="tbk__s">
+              <div><dt>Hali so‘ralmagan</dt><dd>{s.soralmagan}</dd></div>
+              <div><dt>Javobi kutilmoqda</dt><dd>{s.kutilmoqda}</dd></div>
+              <div><dt>Sanasini yozgan</dt><dd>{s.yozgan}</dd></div>
+              <div><dt>Yozishni istamagan</dt><dd>{s.rad}</dd></div>
+            </dl>
+            {botYoqilgan() && <SanaSorovi yoqilgan={s.yoqilgan} soralmagan={s.soralmagan} />}
           </section>
           <section className="card xg__k">
             <h2>Dizaynlar</h2>

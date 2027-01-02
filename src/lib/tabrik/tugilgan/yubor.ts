@@ -9,6 +9,7 @@ import { drizzle } from '@/lib/tgchat/yozish'
 
 import type { Holat } from '../bayramlar'
 import { amalda, belgila, ochir, rasmYubor, suhbatgaYoz } from '../yubor'
+import { SANA, SANA_MANBAI, SANASI_BOR } from './sana-sql'
 import { tugilganRasmi, type TugilganOdam } from './rasm'
 import { izohOl, jinsOl, kunQosh, oyKunlari, oyna, SOAT_DAN, SOAT_GACHA, type Toifa, toifaOl, TOIFALAR } from './umumiy'
 
@@ -21,20 +22,14 @@ import { izohOl, jinsOl, kunQosh, oyKunlari, oyna, SOAT_DAN, SOAT_GACHA, type To
  */
 const YOQILGAN = 'tugilgan:yoqilgan'
 const kalit = (sana: string, tur: 'olgan' | 'yetdi' | 'xato', kim: string) => `tugilgan:${sana}:${tur}:${kim}`
-const SANA = sql.raw(`~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'`)
 
-/** Berilgan kunlarda tug‘ilganlar. Yetakchi va koordinatorlarda sana yo‘q: o‘sha Telegram hisobidagi shu ismli a’zolik yoki volontyorlik yozuvidan olinadi */
+/** Berilgan kunlarda tug‘ilganlar; bir necha lavozimi bor odam eng yuqorisi bo‘yicha bir marta. Yetakchi va koordinatorlarniki — o‘zi botda yozgan sana, bo‘lmasa o‘sha Telegram hisobidagi shu ismli a’zolik yoki volontyorlik yozuvidan */
 const ROYXAT = (kunlar: string[]) => sql`SELECT DISTINCT ON (x.sana, x.chat, x.tug) x.*, x.chat || ':' || x.tug AS kim, c."chat_id", COALESCE(c."blocked", false) AS blok FROM (
-    SELECT s.sana, o."tg_chat_id" chat, b.tug, COALESCE(o."gender"::text, b.jins) jins, o."post"::text post, o."first_name" ism, o."patronymic" ota, o."name" nom, o."cert_no" raqam, o."created_at" qoshilgan, 1 t, o."id"
-      FROM "officers" o JOIN LATERAL (
-        SELECT z.tug, z.jins FROM (
-          SELECT m."birth_date" tug, m."gender"::text jins, 1 n, m."id" FROM "memberships" m WHERE m."tg_chat_id" = o."tg_chat_id" AND m."birth_date" ${SANA} AND lower(btrim(m."first_name")) = lower(btrim(o."first_name"))
-          UNION ALL
-          SELECT v."birth_date", v."gender"::text, 2, v."id" FROM "volunteers" v WHERE v."tg_chat_id" = o."tg_chat_id" AND v."birth_date" ${SANA} AND lower(btrim(v."first_name")) = lower(btrim(o."first_name"))
-        ) z ORDER BY z.n, z."id" DESC LIMIT 1) b ON true
-      JOIN ${KUNLAR(kunlar)} ON right(b.tug, 5) = s.ok WHERE o."status" = 'qabul' AND ${amalda('o')}
+    SELECT s.sana, o."tg_chat_id" chat, t.tug, COALESCE(o."gender"::text, b.jins) jins, o."post"::text post, o."first_name" ism, o."patronymic" ota, o."name" nom, o."cert_no" raqam, o."created_at" qoshilgan, CASE o."post"::text WHEN 'yetakchi' THEN 0 WHEN 'fakultet' THEN 1 ELSE 2 END t, o."id"
+      FROM "officers" o LEFT JOIN LATERAL (${SANA_MANBAI}) b ON true CROSS JOIN LATERAL (SELECT CASE WHEN o."birth_date" ${SANA} THEN o."birth_date" ELSE b.tug END tug) t
+      JOIN ${KUNLAR(kunlar)} ON right(t.tug, 5) = s.ok WHERE o."status" = 'qabul' AND ${amalda('o')}
     UNION ALL
-    SELECT s.sana, m."tg_chat_id", m."birth_date", m."gender"::text, NULL, m."first_name", m."patronymic", m."name", m."cert_no", m."created_at", 2, m."id"
+    SELECT s.sana, m."tg_chat_id", m."birth_date", m."gender"::text, NULL, m."first_name", m."patronymic", m."name", m."cert_no", m."created_at", 3, m."id"
       FROM "memberships" m JOIN ${KUNLAR(kunlar)} ON right(m."birth_date", 5) = s.ok WHERE m."birth_date" ${SANA} AND ${amalda('m')}
   ) x JOIN "tg_chats" c ON c."id" = x.chat ORDER BY x.sana, x.chat, x.tug, x.t, x."id" DESC`
 /** Sanalar faqat shu faylda hisoblanadi, tashqaridan matn kelmaydi */
@@ -83,8 +78,7 @@ export async function tugilganHolati(): Promise<TugilganHolati> {
   const [b, n, s] = await Promise.all([
     d.execute(sql`SELECT "matn" FROM "tg_notices" WHERE "key" = ${YOQILGAN}`),
     d.execute(sql`SELECT count(*)::int n FROM "tg_notices" WHERE "key" LIKE 'tugilgan:%:yetdi:%'`),
-    d.execute(sql`SELECT o."post"::text post, count(*)::int jami, count(*) FILTER (WHERE EXISTS (SELECT 1 FROM "memberships" m WHERE m."tg_chat_id" = o."tg_chat_id" AND m."birth_date" ${SANA} AND lower(btrim(m."first_name")) = lower(btrim(o."first_name")))
-        OR EXISTS (SELECT 1 FROM "volunteers" v WHERE v."tg_chat_id" = o."tg_chat_id" AND v."birth_date" ${SANA} AND lower(btrim(v."first_name")) = lower(btrim(o."first_name"))))::int bor
+    d.execute(sql`SELECT o."post"::text post, count(*)::int jami, count(*) FILTER (WHERE ${SANASI_BOR})::int bor
       FROM "officers" o WHERE o."status" = 'qabul' AND ${amalda('o')} GROUP BY 1`),
   ])
   return {

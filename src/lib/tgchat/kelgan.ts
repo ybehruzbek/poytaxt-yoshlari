@@ -32,6 +32,7 @@ import { isTadbirStart, tadbirStart, tadbirTugma } from '@/lib/tadbir/xabar'
 
 import { tugmaKimniki } from './til-kesh'
 import { salomBer } from './salom'
+import { sanaMatni, sanaTugma } from './tugilgan-sana'
 
 type User = { id: number; first_name?: string; last_name?: string; username?: string }
 type Fayl = { file_id: string; file_name?: string }
@@ -157,6 +158,10 @@ export async function kelgan(u: Update): Promise<void> {
       const text = kop(c.from.id) ? undefined : await faoliyatTugma(await suhbat(c.from), c.data.slice(0, 64), c.message.message_id).catch((e) => (logError('telegram-faoliyat', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.'))
       return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
     }
+    if (c.data?.startsWith('b:') && c.message?.chat.type === 'private') {
+      const text = kop(c.from.id) ? undefined : await sanaTugma(await suhbat(c.from), c.data.slice(0, 64), c.message.message_id).catch((e) => (logError('tugilgan-sana', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.'))
+      return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
+    }
     if (c.data?.startsWith('o:') && c.message?.chat.type === 'private') {
       const text = kop(c.from.id) ? undefined : await orinTugma(await suhbat(c.from), c.message.message_id).catch((e) => (logError('telegram-orin', e), 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.'))
       return void (await tg('answerCallbackQuery', { callback_query_id: c.id, ...(text ? { text } : {}) }).catch(() => null))
@@ -232,6 +237,9 @@ export async function kelgan(u: Update): Promise<void> {
 
   // notanish buyruq: xodimga bormaydi, nima qilish mumkinligi aytiladi. Ortidan gap yozilgan bo‘lsa, u oddiy savol bo‘lib ketadi
   if (BUYRUQ.test(m.text ?? '')) return matnYubor(chat, 'Bunday buyruq yo‘q. Savolingizni oddiy so‘z bilan shu yerga yozing yoki ro‘yxatdan tanlang.', undefined, [SAVOLLAR])
+
+  // yetakchi yoki koordinatordan so‘ralgan tug‘ilgan sana
+  if (m.text && (await sanaMatni(chat, m.text, `${chat.chatId}:${m.message_id}`))) return
 
   // yetakchi bo‘lmagan arizachidan so‘ralgan fakultet yoki yo‘nalish nomi
   if (m.text && (await faoliyatMatni(chat, m.text))) return

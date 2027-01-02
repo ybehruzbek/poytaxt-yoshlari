@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
-import { tugilganQaytaYubor, tugilganSina, tugilganToxta, tugilganYoq } from '@/lib/boshqaruv/tugilgan-actions'
+import { sanaSoraToxta, sanaSoraYoq, tugilganQaytaYubor, tugilganSina, tugilganToxta, tugilganYoq } from '@/lib/boshqaruv/tugilgan-actions'
 
 import { xato } from './amal'
 import './tabriknoma.css'
@@ -52,5 +52,38 @@ export function TugilganKun({ yoqilgan, kim, navbatda, yetmagan, vaqt, telegram 
       {!telegram && <p>Namunani ko‘rish uchun avval “Hisobim” bo‘limida Telegram hisobingizni bog‘lang.</p>}
       {xabar && <p role="status" className={`tbk__x ${xabar.ok ? 'xg__ok' : 'xg__xato'}`}>{xabar.t}</p>}
     </section>
+  )
+}
+
+/** Sanasi yo‘q yetakchi va koordinatorlardan botda so‘rash */
+export function SanaSorovi({ yoqilgan, soralmagan }: { yoqilgan: boolean; soralmagan: number }) {
+  const router = useRouter()
+  const [xabar, setXabar] = useState<{ t: string; ok: boolean } | null>(null)
+  const [sora, setSora] = useState(false)
+  const [pending, start] = useTransition()
+  const bajar = (f: () => Promise<{ ok: boolean; message: string }>) =>
+    start(async () => {
+      const r = await f().catch(xato)
+      setXabar({ t: r.message, ok: r.ok })
+      setSora(false)
+      router.refresh()
+    })
+  return (
+    <>
+      {sora && <p>{soralmagan} kishiga botda “Tug‘ilgan sanangizni yozib yuboring” degan xabar boradi. Javob bermaganlarga 3 kundan keyin bir marta eslatiladi. Boshlansinmi?</p>}
+      <div className="xg__amal">
+        {yoqilgan ? (
+          <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => bajar(sanaSoraToxta)}>So‘rovni to‘xtatish</button>
+        ) : sora ? (
+          <>
+            <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(sanaSoraYoq)}>{pending ? 'Bajarilmoqda…' : 'Ha, so‘ralsin'}</button>
+            <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => setSora(false)}>Bekor qilish</button>
+          </>
+        ) : (
+          <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => setSora(true)}>Sanasini botda so‘rash</button>
+        )}
+      </div>
+      {xabar && <p role="status" className={`tbk__x ${xabar.ok ? 'xg__ok' : 'xg__xato'}`}>{xabar.t}</p>}
+    </>
   )
 }

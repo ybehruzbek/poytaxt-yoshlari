@@ -29,4 +29,7 @@ Boshqaruv panelidagi “Tabriknomalar” bo‘limi bot orqali har bir yetakchi, 
 - 29-fevralda tug‘ilganlar oddiy yilda 28-fevralda tabriklanadi.
 - Dizayn: 4 toifa, 4 fasl, erkak va ayol (32 ta fon). Toifa, fasl va yosh sanadan o‘zi aniqlanadi.
 - Kod: `src/lib/tabrik/tugilgan`. Fonlar, qo‘lyozma sanalar va shriftlar dizayn papkasidagi `tabriknoma-tugilgan-kun/manba/server.py` bilan qayta tayyorlanadi.
+- Bir necha lavozimi bor odamga bitta tabrik boradi: yetakchi, keyin fakultet, keyin yo‘nalish koordinatori.
+- Yetakchi va koordinatorning sanasi `officers.birth_date`da; bo‘sh bo‘lsa, o‘sha Telegram hisobidagi shu ismli a’zolik yoki volontyorlik arizasidan olinadi.
+- Sanasi yo‘qlardan bot so‘raydi: administrator shu bo‘limda “Sanasini botda so‘rash”ni bosadi (`tgchat/tugilgan-sana.ts`). Javob tugma bilan tasdiqlanadi, 3 kundan keyin bir marta eslatiladi, keyin guvohnoma olganlardan ham o‘zi so‘raladi. Belgilar: `tugilgan-sana:yoqilgan`, `tugilgan-sana:{chat}`. `tugilgan%` kalitlari 30 kunlik tozalashga kirmaydi.
 - Hisob `tg_notices` jadvalida: `tugilgan:{sana}:olgan|yetdi|xato:{chat}:{tug‘ilgan sana}`.

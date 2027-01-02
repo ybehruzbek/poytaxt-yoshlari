@@ -63,6 +63,7 @@ import * as migration_20270101_080000_ikki_bosqich from './20270101_080000_ikki_
 import * as migration_20270102_042819_talabalar_tuzilmalari from './20270102_042819_talabalar_tuzilmalari';
 import * as migration_20270102_091139_tuzilma_xatlov from './20270102_091139_tuzilma_xatlov';
 import * as migration_20270102_094802_koordinator_tuzatish from './20270102_094802_koordinator_tuzatish';
+import * as migration_20270102_120548_rahbar_tugilgan_sana from './20270102_120548_rahbar_tugilgan_sana';
 
 export const migrations = [
   {
@@ -388,6 +389,11 @@ export const migrations = [
   {
     up: migration_20270102_094802_koordinator_tuzatish.up,
     down: migration_20270102_094802_koordinator_tuzatish.down,
-    name: '20270102_094802_koordinator_tuzatish'
+    name: '20270102_094802_koordinator_tuzatish',
+  },
+  {
+    up: migration_20270102_120548_rahbar_tugilgan_sana.up,
+    down: migration_20270102_120548_rahbar_tugilgan_sana.down,
+    name: '20270102_120548_rahbar_tugilgan_sana'
   },
 ];
