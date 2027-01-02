@@ -52,7 +52,7 @@ export const FAQ: Faq[] = [
     li: [
       'Ariza qabul qilingach, a’zolik guvohnomasi elektron shaklda beriladi va arizachi Ittifoqning to‘liq a’zosi hisoblanadi.',
       'Ma’lumotlarni qo‘shimcha tekshirish zarur bo‘lsa, natija Telegram orqali ma’lum qilinadi.',
-      'Faol, Tashabbuskor va Peshqadam bosqichlari a’zoning arizasi asosida Kengash qarori bilan beriladi.',
+      'Shartini bajargan a’zoga Kengash Faol, Tashabbuskor va Peshqadam bosqichlariga arizani ochadi. Bosqich Kengash qarori bilan beriladi.',
     ],
     more: { href: '/biz-haqimizda/ittifoq#azo-bolish', label: 'A’zolik tartibi' },
   },

@@ -24,7 +24,10 @@ export const MembershipPhotos: CollectionConfig = {
     delete: ({ req: { user } }) => user?.role === 'admin',
   },
   // rasmning qisqa izi: bitta surat bilan ikkinchi guvohnoma olinmasin (lib/guvohnoma/surat-izi.ts)
-  fields: [{ name: 'iz', type: 'text', admin: { hidden: true } }],
+  fields: [
+    { name: 'iz', type: 'text', admin: { hidden: true } },
+    { name: 'korildi', type: 'date', index: true, admin: { hidden: true } }, // Kengash tekshirgan vaqti: bo‘sh bo‘lsa, “Suratlarni tekshirish” navbatida turadi
+  ],
   upload: { staticDir: 'private-uploads/azo-suratlari', mimeTypes: ['image/jpeg'], modifyResponseHeaders: maxfiySarlavha },
 }
 
@@ -131,6 +134,11 @@ export const Memberships: CollectionConfig = {
           ],
         },
         { name: 'level', label: 'A’zolik bosqichi', type: 'select', defaultValue: 'azo', access: { update: ({ req: { user } }) => user?.role === 'admin' }, options: DARAJALAR.map((d) => ({ label: d.t, value: d.v })) },
+        // hozirgi bosqich berilgan vaqt va Kengash ochgan keyingi bosqich arizasi (lib/guvohnoma/bosqich-ruxsat.ts). Faqat server kodi yozadi
+        { name: 'levelAt', type: 'date', access: { update: () => false }, admin: { hidden: true } },
+        { name: 'levelAllow', type: 'text', access: { update: () => false }, admin: { hidden: true } },
+        { name: 'levelAllowAt', type: 'date', access: { update: () => false }, admin: { hidden: true } },
+        { name: 'levelAllowBy', type: 'text', access: { update: () => false }, admin: { hidden: true } },
         {
           type: 'row',
           fields: [

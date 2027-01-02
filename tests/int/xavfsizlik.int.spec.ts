@@ -13,6 +13,8 @@ vi.mock('next/headers', () => ({ headers: async () => new Headers(), cookies: as
 
 const { bosqichAriza } = await import('@/app/(frontend)/actions/bosqich')
 const { amaldagiAzo } = await import('@/lib/guvohnoma/amaldagi-azo')
+const { bosqichHolat, ruxsatYoz } = await import('@/lib/guvohnoma/bosqich-ruxsat')
+const { BOSQICH_YOPIQ } = await import('@/lib/guvohnoma/daraja')
 const { parolYoz } = await import('@/lib/guvohnoma/kabinet')
 const { parolTogri } = await import('@/lib/guvohnoma/kabinet-parol')
 const { kirildi, kirishSorovi, urinish } = await import('@/lib/kirish-hisobi')
@@ -68,8 +70,6 @@ describe('bosqichga ariza', () => {
   const ariza = (tgToken?: string) => {
     const fd = new FormData()
     fd.set('text', 'Beshta tadbirda qatnashdim, hammasini batafsil yozdim.')
-    fd.set('level', 'faol')
-    fd.set('shart', 'ha')
     if (tgToken) fd.set('tgToken', tgToken)
     return bosqichAriza(KALIT, fd)
   }
@@ -85,10 +85,15 @@ describe('bosqichga ariza', () => {
     expect(await soni()).toBe(0)
   }, 30_000)
   it('egasi Telegramini tasdiqlab ariza beradi, tasdiq bir marta ishlaydi', async () => {
+    // Kengash arizani ochmaguncha qabul qilinmaydi va tasdiq sarflanmaydi
     const t = await kalit(egasi)
+    expect(await ariza(t)).toEqual({ ok: false, message: BOSQICH_YOPIQ })
+    const id = Number((await q(sql`SELECT "id" FROM "memberships" WHERE "cert_token" = ${KALIT}`))[0].id)
+    expect(await ruxsatYoz([id], 'Sinov')).toHaveLength(1)
     expect(await ariza(t)).toEqual({ ok: true, message: 'Arizangiz qabul qilindi.' })
     expect(await soni()).toBe(1)
-    expect((await ariza(t)).ok).toBe(false)
+    expect((await bosqichHolat(id)).ruxsat).toBeNull() // bitta ruxsat — bitta ariza
+    expect((await ariza(await kalit(egasi))).ok).toBe(false)
   }, 30_000)
 })
 

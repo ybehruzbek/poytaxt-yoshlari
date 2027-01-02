@@ -92,6 +92,8 @@ export type Rahbar = {
   sahifa: string | null // shaxsiy havola faqat administratorga beriladi
   tekshiruv: string
   surat: string | null
+  suratId: number | null
+  suratYopiq: boolean
   sahifaSurati: string | null // yetakchi qo‘ygan ijodiy surat
   /** Qaror uchun kerak bo‘ladigan ma’lumot: ariza boshida ko‘rinadi */
   qisqa: Field[]
@@ -113,8 +115,11 @@ export type TakrorArizasi = { sabab: string; /** rad etish sabablari, birinchisi
 export type BosqichArizasi = { azo: number | null; bosqich: Daraja; fayllar: { name: string; url: string }[]; sabab: string; /** yetakchi tavsiya bermagan bo‘lsa, yozgan sababi: rad etishda shu tayyor turadi */ yetakchiIzohi: string }
 /** A’zolik guvohnomasi: bosqich, holat va a’zoga beriladigan havola */
 /** Volontyor guvohnomasi: `kam` — yetishmayotgan ma’lumotlar, `raqam` bo‘lmasa hali berilmagan */
-export type VolGuvohnoma = { /** guvohnomasi bor va bekor qilinmagan: shaxsiy ma’lumoti tuzatiladi */ tahrir: { asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[] } | null; kam: string[]; raqam: string; holat: Holat | null; level: VolDaraja; direction: string; team: string; yonalishlar: string[]; soatlar: Soat[]; berilgan: string; muddat: string; /** shaxsiy havola faqat administratorga beriladi */ sahifa: string | null; tekshiruv: string; bugun: string }
+export type VolGuvohnoma = { /** guvohnomasi bor va bekor qilinmagan: shaxsiy ma’lumoti tuzatiladi */ tahrir: { asl: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[] } | null; kam: string[]; surat: string | null; suratId: number | null; suratYopiq: boolean; raqam: string; holat: Holat | null; level: VolDaraja; direction: string; team: string; yonalishlar: string[]; soatlar: Soat[]; berilgan: string; muddat: string; /** shaxsiy havola faqat administratorga beriladi */ sahifa: string | null; tekshiruv: string; bugun: string }
 export type Guvohnoma = { malumot: TahrirMalumot; ottlar: { hudud: string; ott: string[] }[]; raqam: string; daraja: Daraja; holat: Holat; bekor: boolean; sahifa: string | null; tekshiruv: string; surat: string | null; suratId: number | null; /** talabga mos bo‘lmagan surat takroran qo‘yilgani uchun yuklash yopilgan */ suratYopiq: boolean }
+
+/** Shu odamga surat yuklash yopilganmi */
+const yopiqmi = async (c: number | { id: number } | null | undefined) => !!c && (await suratYopiqmi(typeof c === 'object' ? c.id : c))
 
 const SEARCH: Record<InboxSlug, string[]> = {
   appeals: ['name', 'phone', 'email', 'message', 'tgChat.phone', 'tgChat.username'],
@@ -344,7 +349,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
             tekshiruv: `/uz/tekshiruv/${m.certCode}`,
             surat: m.photo && typeof m.photo === 'object' ? ((m.photo as MembershipPhoto).url ?? null) : null,
             suratId: m.photo && typeof m.photo === 'object' ? m.photo.id : null,
-            suratYopiq: !!m.tgChat && (await suratYopiqmi(typeof m.tgChat === 'object' ? m.tgChat.id : m.tgChat)),
+            suratYopiq: await yopiqmi(m.tgChat),
           }
         : undefined,
     }
@@ -389,6 +394,8 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         sahifa: isAdmin ? `/uz/guvohnoma/${o.certToken}` : null,
         tekshiruv: `/uz/tekshiruv/${o.certCode}`,
         surat: o.photo && typeof o.photo === 'object' ? ((o.photo as MembershipPhoto).url ?? null) : null,
+        suratId: o.photo && typeof o.photo === 'object' ? o.photo.id : null,
+        suratYopiq: await yopiqmi(o.tgChat),
         sahifaSurati: o.pagePhoto && typeof o.pagePhoto === 'object' ? (o.pagePhoto.url ?? null) : null,
         tosiq: o.certNo ? null : tasdiqTosigi(o),
         yetakchi: o.post === 'yetakchi',
@@ -475,6 +482,9 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
               tahrir: v.certNo && v.status === 'qabul' && guvohnomaHolati(v, bugunSana()) !== 'bekor' ? { asl: volMalumoti(v), ottlar: await ottlarRoyxati() } : null,
               kam: v.certNo ? [] : yetishmaydi(v),
               raqam: v.certNo ?? '',
+              surat: v.photo && typeof v.photo === 'object' ? ((v.photo as MembershipPhoto).url ?? null) : null,
+              suratId: v.photo && typeof v.photo === 'object' ? v.photo.id : null,
+              suratYopiq: await yopiqmi(v.tgChat),
               holat: v.certNo ? guvohnomaHolati(v, bugunSana()) : null,
               level: isVolDaraja(v.level) ? v.level : 'volontyor',
               direction: v.direction || v.dirs.split('; ')[0],

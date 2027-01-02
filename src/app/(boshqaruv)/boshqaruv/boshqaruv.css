@@ -3461,6 +3461,17 @@ select.inp {
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
+.sr-sabab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.sr-sabab p {
+  flex-basis: 100%;
+  margin: 0;
+}
 .ix__del {
   display: inline-flex;
   align-items: center;

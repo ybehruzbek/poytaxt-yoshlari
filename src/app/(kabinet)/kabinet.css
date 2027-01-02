@@ -1281,3 +1281,7 @@ html[data-tg] body {
 .yk .kbn-mur textarea {
   min-height: 140px;
 }
+
+.kbn-bosqich > .btn {
+  margin-top: 14px;
+}

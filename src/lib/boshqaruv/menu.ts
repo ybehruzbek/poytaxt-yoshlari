@@ -8,7 +8,7 @@ import type { IconName } from '@/components/boshqaruv/Icon'
 export const COLLAPSE_COOKIE = 'bq-collapsed'
 
 export type Role = 'admin' | 'muharrir' | 'operator'
-export type CountKey = 'ijro' | 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'text-errors' | 'leader-requests' | 'org-materials' | 'org-appeals' | 'student-orgs'
+export type CountKey = 'ijro' | 'appeals' | 'memberships' | 'officers' | 'level-requests' | 'volunteers' | 'text-errors' | 'leader-requests' | 'org-materials' | 'org-appeals' | 'student-orgs' | 'bosqich-nomzod' | 'suratlar'
 
 export type MenuLink = { t: string; href: string; eski?: boolean; count?: CountKey; roles?: Role[] }
 export type MenuItem = MenuLink & { icon: IconName; sub?: never }
@@ -32,6 +32,7 @@ export const MENU: MenuGroup[] = [
           { t: 'Yetakchi arizalari', href: '/boshqaruv/kiruvchi/yetakchilar', count: 'officers' },
           { t: 'A’zolik', href: '/boshqaruv/kiruvchi/azolik', count: 'memberships' },
           { t: 'A’zolik bosqichi', href: '/boshqaruv/kiruvchi/bosqichlar', count: 'level-requests' },
+          { t: 'Nomzodlar', href: '/boshqaruv/bosqich-nomzodlari', count: 'bosqich-nomzod', roles: ['admin'] },
           { t: 'Volontyorlik', href: '/boshqaruv/kiruvchi/volontyorlik', count: 'volunteers' },
         ],
       },
@@ -54,6 +55,7 @@ export const MENU: MenuGroup[] = [
           { t: 'Koordinatorlar', href: '/boshqaruv/koordinatorlar' },
         ],
       },
+      { t: 'Suratlar', href: '/boshqaruv/suratlar', icon: 'image', count: 'suratlar' },
       { t: 'Iqtidorlar bazasi', href: '/boshqaruv/iqtidorlar', icon: 'star' },
       { t: 'Tashkilotlar', href: '/boshqaruv/tashkilotlar', icon: 'folder' },
       { t: 'Tuzilmalar', href: '/boshqaruv/tuzilmalar', icon: 'heart', count: 'student-orgs', roles: ['admin'] },

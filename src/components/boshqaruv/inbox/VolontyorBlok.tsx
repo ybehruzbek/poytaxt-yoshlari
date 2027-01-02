@@ -12,6 +12,7 @@ import { jamiSoat, VOL_DARAJA } from '@/lib/guvohnoma/volontyor-daraja'
 import { xato } from '../amal'
 import { Icon } from '../Icon'
 import { Karta } from './Karta'
+import { SuratAmali } from './SuratAmali'
 import { TahrirBlok } from './TahrirBlok'
 
 const TONE = { haqiqiy: 'green', muddati: 'pink', bekor: 'pink' } as const
@@ -67,15 +68,18 @@ export function VolontyorBlok({ id, g, isAdmin, say, copy }: { id: number; g: Vo
         {g.raqam && g.holat && (
           <>
             <div className="ix__guv-bosh">
+              {/* eslint-disable-next-line @next/next/no-img-element -- maxfiy fayl, faqat xodim sessiyasi bilan ochiladi */}
+              {g.surat && <img src={g.surat} alt="Volontyorning surati" width={84} height={112} />}
               <div>
                 <b>{g.raqam}</b>
                 <span className={`pill t-${TONE[g.holat]}`}>{HOLAT[g.holat].t}</span>
                 <p>
                   {nuqtali(g.berilgan)} – {nuqtali(g.muddat)}
                 </p>
+                <SuratAmali tur="volontyor" id={id} suratId={g.holat === 'bekor' ? null : g.suratId} yopiq={g.suratYopiq} say={say} />
               </div>
             </div>
-            <Karta tur="volontyor" id={id} v={`${g.level}-${g.direction}-${g.team}-${g.holat}`} bekor={g.holat === 'bekor'} />
+            <Karta tur="volontyor" id={id} v={`${g.level}-${g.direction}-${g.team}-${g.holat}-${g.suratId ?? ''}`} bekor={g.holat === 'bekor'} />
           </>
         )}
         {tahrir && g.tahrir && <TahrirBlok vol id={id} raqam={g.raqam} asl={g.tahrir.asl} ottlar={g.tahrir.ottlar} say={say} yop={() => setTahrir(false)} />}

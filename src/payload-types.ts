@@ -1461,6 +1461,10 @@ export interface Membership {
   citizenship?: ('uz' | 'yoq') | null;
   photo?: (number | null) | MembershipPhoto;
   level?: ('azo' | 'faol' | 'tashabbuskor' | 'peshqadam') | null;
+  levelAt?: string | null;
+  levelAllow?: string | null;
+  levelAllowAt?: string | null;
+  levelAllowBy?: string | null;
   certNo?: string | null;
   certIssuedAt?: string | null;
   certValidUntil?: string | null;
@@ -1478,6 +1482,7 @@ export interface Membership {
 export interface MembershipPhoto {
   id: number;
   iz?: string | null;
+  korildi?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -3492,6 +3497,10 @@ export interface MembershipsSelect<T extends boolean = true> {
   citizenship?: T;
   photo?: T;
   level?: T;
+  levelAt?: T;
+  levelAllow?: T;
+  levelAllowAt?: T;
+  levelAllowBy?: T;
   certNo?: T;
   certIssuedAt?: T;
   certValidUntil?: T;
@@ -3508,6 +3517,7 @@ export interface MembershipsSelect<T extends boolean = true> {
  */
 export interface MembershipPhotosSelect<T extends boolean = true> {
   iz?: T;
+  korildi?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

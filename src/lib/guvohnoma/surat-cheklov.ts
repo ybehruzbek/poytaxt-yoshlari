@@ -15,6 +15,7 @@ import { BIR_XIL, izFarqi } from './surat-farqi'
  */
 export const RAD_CHEGARASI = 3
 export const OLIB_TASHLANDI = 'Guvohnomadagi surat olib tashlandi'
+export const QAYTARILDI = 'Guvohnomadagi surat qaytarildi'
 export const YOPIQ = 'Talabga mos bo‘lmagan surat takroran qo‘yilgani uchun surat yuklash imkoniyati cheklangan. Guvohnomangiz suratsiz amal qiladi. Savolingiz bo‘lsa, botda Kengashga yozing.'
 export const OGOH = 'Bu surat talabga mos kelmagani uchun avval olib tashlangan. Talabga mos boshqa surat yuklang: shu suratni yana yuklasangiz, surat qo‘yish imkoniyati cheklanadi.'
 /** Jurnaldagi izoh oxirida turadi: olib tashlangan surat shu raqam bilan topiladi */
@@ -28,12 +29,18 @@ const och = (s: string) => s.split('.').map((x) => Buffer.from(x, 'base64'))
 /** Shu odamning guvohnomalaridan olib tashlangan suratlar izi */
 async function olinganlar(chat: number, rasmiy: boolean): Promise<Buffer[]> {
   const r = await (await drizzle()).execute(sql`SELECT p."iz" FROM "xodim_jurnali" j JOIN "membership_photos" p ON p."id" = substring(j."izoh" from '№ ([0-9]+)$')::int
-    WHERE j."amal" = ${OLIB_TASHLANDI} AND p."iz" IS NOT NULL AND (${rasmiy} OR COALESCE(j."izoh", '') !~ ${FAQAT_KIYIM}) AND (
+    WHERE j."amal" = ${OLIB_TASHLANDI} AND p."iz" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM "xodim_jurnali" y WHERE y."amal" = ${QAYTARILDI} AND y."tur" = j."tur" AND y."yozuv" = j."yozuv" AND y."id" > j."id" AND substring(y."izoh" from '№ ([0-9]+)$') = substring(j."izoh" from '№ ([0-9]+)$')) AND (${rasmiy} OR COALESCE(j."izoh", '') !~ ${FAQAT_KIYIM}) AND (
       (j."tur" = 'memberships' AND j."yozuv" IN (SELECT "id" FROM "memberships" WHERE "tg_chat_id" = ${chat})) OR
       (j."tur" = 'officers' AND j."yozuv" IN (SELECT "id" FROM "officers" WHERE "tg_chat_id" = ${chat})) OR
       (j."tur" = 'volunteers' AND j."yozuv" IN (SELECT "id" FROM "volunteers" WHERE "tg_chat_id" = ${chat})))`)
   return r.rows.flatMap((x) => och(String(x.iz)))
 }
+
+const TUR = { azo: 'memberships', volontyor: 'volunteers', rahbar: 'officers' } as const
+/** Surat aynan shu guvohnomadan olib tashlanganmi */
+export const shundanOlingan = async (tur: keyof typeof TUR, id: number, surat: number): Promise<boolean> =>
+  Number.isSafeInteger(surat) && surat > 0 && surat < 2 ** 31 &&
+  (await (await drizzle()).execute(sql`SELECT 1 FROM "xodim_jurnali" WHERE "tur" = ${TUR[tur]} AND "yozuv" = ${id} AND "amal" = ${OLIB_TASHLANDI} AND substring("izoh" from '№ ([0-9]+)$')::int = ${surat} LIMIT 1`)).rows.length > 0
 
 export async function suratYopiqmi(chat: number): Promise<boolean> {
   return (await (await drizzle()).execute(sql`SELECT 1 FROM "tg_chats" WHERE "id" = ${chat} AND "surat_yopiq"`)).rows.length > 0
@@ -73,7 +80,7 @@ export async function suratOchir(payload: Payload, id: number): Promise<void> {
 }
 
 /** Olib tashlangan surat shuncha kun saqlanadi: xato bo‘lsa qaytariladi va qayta yuklangani tanib olinadi. Keyin fayli ham, izi ham o‘chiriladi */
-const SAQLASH_KUNI = 30
+export const SAQLASH_KUNI = 30
 export async function eskiOlinganlarniOchir(): Promise<number> {
   const { getPayload } = await import('payload')
   const payload = await getPayload({ config: (await import('@payload-config')).default })

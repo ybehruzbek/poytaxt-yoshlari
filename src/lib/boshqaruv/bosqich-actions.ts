@@ -4,7 +4,9 @@ import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { sql } from '@payloadcms/db-postgres'
 
 import { bosqichMaqulla } from '@/lib/guvohnoma/bosqich-ber'
-import { darajaNomi } from '@/lib/guvohnoma/daraja'
+import { bosqichYuborishTartibi, ruxsatTugat, ruxsatYoz } from '@/lib/guvohnoma/bosqich-ruxsat'
+import { BOSQICH_YOPIQ, darajaNomi } from '@/lib/guvohnoma/daraja'
+import { nuqtali } from '@/lib/guvohnoma/muddat'
 import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -20,6 +22,7 @@ type R = { ok: boolean; message: string }
 const refresh = () => {
   revalidatePath('/boshqaruv/kiruvchi', 'layout')
   revalidatePath('/boshqaruv')
+  revalidatePath('/boshqaruv/bosqich-nomzodlari')
 }
 
 /** Kengash qarori: bosqich beriladi va yangi guvohnoma a’zoga yuboriladi. Faqat administrator. */
@@ -53,7 +56,7 @@ export async function bosqichRad(id: number, sababIn: string): Promise<R> {
   if (x.member_id) {
     const m = await (await getPayloadClient()).findByID({ collection: 'memberships', id: Number(x.member_id), depth: 0, overrideAccess: true, disableErrors: true })
     const suhbat = m?.tgChat
-    if (m && typeof suhbat === 'number') after(() => xabarBer(suhbat, `“${darajaNomi(x.l)}” bosqichiga arizangiz rad etildi.\n\nSababi: ${sabab}\n\nKamchiliklarni bartaraf etib, qayta ariza berishingiz mumkin.`, [{ text: 'Qayta ariza berish', url: `${SITE}/uz/guvohnoma/${m.certToken}#bosqich` }]))
+    if (m && typeof suhbat === 'number') after(() => xabarBer(suhbat, `“${darajaNomi(x.l)}” bosqichiga arizangiz rad etildi.\n\nSababi: ${sabab}\n\n${BOSQICH_YOPIQ}`))
   }
   await qayd('level-requests', id, 'Ariza rad etildi', sabab)
   after(() => guruhdaBelgila([`bosqich:${id}`, `bosqich:${id}:javob`], 'Rad etildi'))
@@ -74,4 +77,35 @@ export async function bosqichRadBirdan(l: { id: number; sabab: string }[]): Prom
   let n = 0
   for (const x of l) if (mos.delete(x.id) && (await bosqichRad(x.id, x.sabab)).ok) n++
   return n === l.length ? { ok: true, message: `${n} ta ariza rad etildi, sababi har biriga yuborilmoqda.` } : { ok: false, message: `${l.length} tadan ${n} tasi rad etildi. Qolganlari shu orada o‘zgargan, ularni alohida oching.` }
+}
+
+/** Bosqichga arizani ochish: har bir a’zoga faqat navbatdagi bosqich ochiladi va botda qanday topshirish yoziladi */
+export async function bosqichRuxsat(idlar: number[]): Promise<R> {
+  const user = await getUser()
+  if (user?.role !== 'admin') return { ok: false, message: await ruxsatYoq('Bosqichga arizani faqat administrator ochadi.') }
+  if (!Array.isArray(idlar) || !idlar.length || idlar.length > BIRDAN_MAX || !idlar.every(isId)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  if (idlar.length > 1 && (await telegramSessiya())) return { ok: false, message: 'Birdan bir nechta a’zoga ochish uchun panelga brauzerda parol bilan kiring.' }
+  try {
+    const l = await ruxsatYoz([...new Set(idlar)], user.name)
+    for (const x of l) await qayd('memberships', x.id, `Bosqichga ariza ochildi: ${darajaNomi(x.daraja)}`)
+    after(async () => {
+      for (const x of l) await xabarBer(x.chat, `Kengash Sizga “${darajaNomi(x.daraja)}” bosqichiga ariza topshirishni ochdi.\n\n${bosqichYuborishTartibi(x.daraja)}\n\nAriza ${nuqtali(x.gacha)} gacha ochiq turadi.`, [{ text: 'Ariza topshirish', url: `${SITE}/uz/guvohnoma/${x.token}#bosqich` }])
+    })
+    refresh()
+    const qolgan = new Set(idlar).size - l.length
+    if (!l.length) return { ok: false, message: 'Ariza ochilmadi: a’zo shu orada ariza bergan, ruxsat olgan yoki koordinator bo‘lgan.' }
+    return { ok: true, message: `${l.length} ta a’zoga ariza ochildi, xabar yuborilmoqda.${qolgan ? ` ${qolgan} tasi o‘tkazib yuborildi: holati shu orada o‘zgargan.` : ''}` }
+  } catch (e) {
+    logError('bosqich-ruxsat', e)
+    return { ok: false, message: 'Arizani ochib bo‘lmadi. Qayta urinib ko‘ring.' }
+  }
+}
+/** Ochilgan arizani qaytarib olish: a’zo hali topshirmagan bo‘lsa */
+export async function bosqichRuxsatOl(id: number): Promise<R> {
+  if ((await getUser())?.role !== 'admin') return { ok: false, message: await ruxsatYoq('Bosqichga arizani faqat administrator yopadi.') }
+  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  if (!(await ruxsatTugat(id))) return { ok: false, message: 'Ariza allaqachon topshirilgan yoki yopilgan.' }
+  await qayd('memberships', id, 'Bosqichga ochilgan ariza yopildi')
+  refresh()
+  return { ok: true, message: 'Ariza yopildi. A’zoga xabar yuborilmaydi.' }
 }

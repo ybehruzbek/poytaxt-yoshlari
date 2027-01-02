@@ -1,6 +1,5 @@
 'use server'
 
-import { avvalgiSurat, cheklovOl, OLIB_TASHLANDI, radQayd, YOPIQ } from '@/lib/guvohnoma/surat-cheklov'
 import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload, Where } from 'payload'
@@ -10,7 +9,6 @@ import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
 import { isBand, isJins } from '@/lib/shaxs'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
-import { qulfdaYangila } from '@/lib/qulf'
 import { drizzle } from '@/lib/tgchat/yozish'
 import { birmaBir, boshqaAmaldagi } from '@/lib/guvohnoma/takror'
 import { volRadXabari } from '@/lib/guvohnoma/volontyor-rad'
@@ -239,48 +237,6 @@ export async function setMemberLevel(id: number, level: string): Promise<R> {
     return { ok: true, message: `Bosqich berildi: ${darajaNomi(level)}. Guvohnoma a’zoga yuborilmoqda${r.arizalar.length ? ', ochiq arizasi yopildi' : ''}` }
   } catch {
     return { ok: false, message: 'Bosqichni o‘zgartirib bo‘lmadi.' }
-  }
-}
-
-/** Surat yuklash cheklovini olish: odam yana surat qo‘ya oladi */
-export async function suratRuxsat(id: number): Promise<R> {
-  if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
-  if (!(await staff())) return { ok: false, message: await ruxsatYoq() }
-  const m = await (await getPayloadClient()).findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true, disableErrors: true })
-  if (typeof m?.tgChat !== 'number') return { ok: false, message: 'Bu guvohnomaga Telegram hisobi bog‘lanmagan.' }
-  await cheklovOl(m.tgChat)
-  await qayd('memberships', id, 'Surat yuklash cheklovi olindi')
-  refresh()
-  return { ok: true, message: 'Cheklov olindi, endi surat yuklash mumkin' }
-}
-
-/** Talabga mos bo‘lmagan surat olib tashlanadi: guvohnoma suratsiz qoladi, a’zoga yangi surat yuklash havolasi boradi */
-export async function suratniRadEt(id: number, /** xodim ko‘rib turgan surat: a’zo shu orada yangisini qo‘ygan bo‘lsa, unga tegilmaydi */ korilgan: number): Promise<R> {
-  if (!isId(id) || !isId(korilgan)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
-  const user = await staff()
-  if (!user) return { ok: false, message: await ruxsatYoq() }
-  const payload = await getPayloadClient()
-  try {
-    const eski = await payload.findByID({ collection: 'memberships', id, depth: 0, overrideAccess: true })
-    if (typeof eski.photo !== 'number') return { ok: false, message: 'Bu guvohnomada surat yo‘q.' }
-    // qator qulflab yangilanadi: shu paytda guvohnoma bekor qilinsa yoki bosqich berilsa, eskisiga qaytib qolmaydi
-    if (!(await qulfdaYangila('memberships', id, { photo: null }, sql`"photo_id" = ${korilgan}`))) return { ok: false, message: 'A’zo shu orada suratini almashtirgan yoki u allaqachon olib tashlangan. Yangi holatini ko‘ring.' }
-    // fayl saqlanadi: shu surat qayta yuklansa, tanib olinadi (surat-cheklov.ts)
-    await qayd('memberships', id, OLIB_TASHLANDI, `Talabga mos emas. ${avvalgiSurat(korilgan)}`)
-    const suhbat = eski.tgChat
-    const chek = typeof suhbat === 'number' ? await radQayd(suhbat) : null
-    if (typeof suhbat === 'number')
-      after(() =>
-        xabarBer(
-          suhbat,
-          chek?.yopiq ? `Guvohnomangizdagi surat talabga mos kelmagani uchun olib tashlandi.\n\n${YOPIQ}` : `Guvohnomangizdagi surat hujjat talabiga mos emas, shu sababli olib tashlandi. Guvohnomangiz amal qiladi, lekin hozircha suratsiz.\n\nYangi suratni guvohnoma sahifangizda yuklang: ${SITE}/uz/guvohnoma/${eski.certToken}\n\nTalab: 3×4 hujjat surati, fon oq, yuz to‘g‘ridan va yirik tushgan bo‘lsin.\n\n${chek && chek.soni >= 2 ? 'Bu ikkinchi holat. Talabga mos bo‘lmagan surat yana qo‘yilsa, surat yuklash imkoniyati cheklanadi.' : 'Olib tashlangan suratni qayta yuklamang: bunday holda surat qo‘yish imkoniyati cheklanadi.'}`,
-        ),
-      )
-    refresh()
-    return { ok: true, message: typeof suhbat === 'number' ? 'Surat olib tashlandi, a’zoga xabar yuborildi' : 'Surat olib tashlandi. A’zoda Telegram yo‘q, unga o‘zingiz xabar bering' }
-  } catch (e) {
-    logError('surat', e)
-    return { ok: false, message: 'Suratni olib tashlab bo‘lmadi.' }
   }
 }
 

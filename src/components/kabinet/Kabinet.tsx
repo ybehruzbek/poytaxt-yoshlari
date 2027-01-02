@@ -5,7 +5,8 @@ import { KoordinatorTuzatish } from '@/components/guvohnoma/KoordinatorTuzatish'
 import { MalumotTuzatish } from '@/components/guvohnoma/MalumotTuzatish'
 import { SuratQoshish } from '@/components/guvohnoma/SuratQoshish'
 import { bandNomi, jinsNomi } from '@/lib/shaxs'
-import { DARAJALAR, darajaNomi, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
+import { FAOL_TADBIR } from '@/lib/guvohnoma/bosqich-ruxsat'
+import { BOSQICH_YOPIQ, DARAJALAR, darajaNomi, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
 import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
 import { ochiqSorovim } from '@/lib/yetakchi/oz-sorov'
 import { tayyorFakultetlar } from '@/lib/yetakchi/fakultet'
@@ -80,7 +81,9 @@ async function Umumiy({ L, m, anketa, tuzilmalar, takliflar }: { takliflar: Takl
   const rahbar = m.amal.rahbar
   const guv = azo ?? rahbar ?? vol
   const koord = rahbar && YETAKCHI_KORADI.includes(rahbar.post) ? rahbar : null
-  const qoldi = Math.max(0, 5 - m.yillikTadbir)
+  const b = m.bosqich
+  const sanoq = Math.min(FAOL_TADBIR, b?.tadbir ?? 0)
+  const qoldi = FAOL_TADBIR - sanoq
   const faolga = m.keyingi?.v === 'faol'
   const { oldinda } = await tadbirlarim(m.chat.id)
   const tadbir = oldinda.find((t) => t.holat !== 'bormaydi')
@@ -136,20 +139,27 @@ tadbir && <IlQator key="t" b="taqvim" t={tadbir.title} izoh={`${tadbir.kun}, soa
           </span>
         </Link>
       )}
-      {azo && m.keyingi && (
+      {azo && m.keyingi && b && !b.rahbar && (
         <section className="il-k kbn-bosqich">
-          <h2>{faolga && qoldi ? `“${m.keyingi.t}” bosqichigacha ${qoldi} ta tadbir` : `Keyingi bosqich: ${m.keyingi.t}`}</h2>
-          {faolga && (
-            <div className="yulduzlar" role="img" aria-label={`5 ta tadbirdan ${Math.min(5, m.yillikTadbir)} tasi tasdiqlangan`}>
-              {Array.from({ length: 5 }, (_, i) => (
-                <svg key={i} viewBox="0 0 100 100" width="32" height="32" className={i < m.yillikTadbir ? 'on' : undefined} aria-hidden="true">
+          <h2>{b.ruxsat ? `“${m.keyingi.t}” bosqichiga ariza ochildi` : faolga && qoldi ? `“${m.keyingi.t}” bosqichigacha ${qoldi} ta tadbir` : `Keyingi bosqich: ${m.keyingi.t}`}</h2>
+          {faolga && !b.ruxsat && (
+            <div className="yulduzlar" role="img" aria-label={`${FAOL_TADBIR} ta tadbirdan ${sanoq} tasi tasdiqlangan`}>
+              {Array.from({ length: FAOL_TADBIR }, (_, i) => (
+                <svg key={i} viewBox="0 0 100 100" width="32" height="32" className={i < sanoq ? 'on' : undefined} aria-hidden="true">
                   <path d="M50 1l14.500 13.900L84.700 15.300 85.100 35.500 99 50 85.100 64.500 84.700 84.700 64.500 85.100 50 99 35.500 85.100 15.300 84.700 14.900 64.500 1 50 14.900 35.500 15.300 15.300 35.500 14.900z" />
                 </svg>
               ))}
             </div>
           )}
           <p className="il-izoh">{m.keyingi.d}</p>
-          <a className="kbn-kich" href={L(`/guvohnoma/${azo.certToken}#bosqich`)}>Bosqichga ariza berish</a>
+          {b.ruxsat ? (
+            <>
+              <p className="il-izoh">Ariza {nuqtali(b.gacha)} gacha ochiq turadi.</p>
+              <a className="btn btn-primary" href={L(`/guvohnoma/${azo.certToken}#bosqich`)}>Ariza topshirish</a>
+            </>
+          ) : (
+            <p className="il-izoh">{BOSQICH_YOPIQ}</p>
+          )}
         </section>
       )}
       {ishlar.length > 0 && (

@@ -14,6 +14,7 @@ import { rahbarMuddati } from '@/lib/guvohnoma/muddat'
 import { xato } from '../amal'
 import { Icon } from '../Icon'
 import { Karta } from './Karta'
+import { SuratAmali } from './SuratAmali'
 import { RahbarTahrir } from './RahbarTahrir'
 
 type P = { id: number; status: string; r: Rahbar; isAdmin: boolean; say: (t: string, bad?: boolean) => void; copy: (v: string) => void; /** qaror qabul qilindi: yozuv ochiq varaqdan ketsa, keyingisi ochiladi */
@@ -77,6 +78,7 @@ export function RahbarBlok({ id, status, r, isAdmin, say, copy, tugadi }: P) {
           ) : (
             <span className={`pill t-${status === 'rad' ? 'pink' : 'orange'}`}>{status === 'rad' ? 'Rad etilgan' : 'Berilmagan'}</span>
           )}
+          {berilgan && isAdmin && <SuratAmali tur="rahbar" id={id} suratId={r.bekor ? null : r.suratId} yopiq={r.suratYopiq} say={say} />}
           {!berilgan && (
             <dl className="ix__qisqa">
               {r.qisqa.map((x) => (

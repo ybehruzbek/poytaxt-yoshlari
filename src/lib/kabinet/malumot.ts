@@ -5,6 +5,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { suratliAriza } from '@/lib/guvohnoma/lavozim'
 import { APPEAL_TYPES } from '@/collections/Appeals'
 import { yuqoriBosqichlar } from '@/lib/guvohnoma/bosqich'
+import { bosqichHolat } from '@/lib/guvohnoma/bosqich-ruxsat'
 import { darajaNomi, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
@@ -64,7 +65,6 @@ export async function kabinetMalumot(chat: TgChat) {
   const bosqichlar = azo ? (await p.find({ collection: 'level-requests', where: { member: { equals: azo.id } }, ...o })).docs : []
   // bekor qilingan volontyor guvohnomasining soatlari kabinet, portfolio va QR sahifada ko‘rinmaydi
   const soatlar = [...((vol && guvohnomaHolati(vol, bugunSana()) !== 'bekor' && vol.hours) || [])].sort((a, b) => b.date.localeCompare(a.date))
-  const yil = `${Number(bugunSana().slice(0, 4)) - 1}${bugunSana().slice(4)}`
 
   const davomat = await qatnashgan(chat.id) // QR kod bilan tasdiqlangan tadbirlari
 
@@ -79,9 +79,6 @@ export async function kabinetMalumot(chat: TgChat) {
     ...murojaatlar.map((m) => q(`m${m.id}`, `Murojaat: ${(APPEAL_TYPES.find((t) => t.value === m.type)?.label ?? '').toLocaleLowerCase('uz')}`, m.message.slice(0, 90), m.createdAt, m.status === 'yopildi' ? ['Yopildi', 'yashil'] : H.kut)),
   ].sort((a, b) => b.sana.localeCompare(a.sana))
 
-  // guvohnomasi “qayta olsin” deb almashtirilgan a’zoning avvalgi tadbirlari ham sanaladi: a’zoligi birinchi guvohnomadan boshlanadi
-  const azoBoshi = amal.azo ? [amal.azo.certIssuedAt, ...azolar.filter((m) => m.certNo && m.certReissue && m.certRevokedAt && m.status !== 'rad').map((m) => m.certIssuedAt)].filter((x): x is string => !!x).sort()[0] : ''
-  const boshi = [yil, azoBoshi ?? ''].sort().at(-1)!
   const egasi = amal.azo ?? amal.vol ?? amal.rahbar ?? azo ?? vol ?? rahbar ?? azolar[0] ?? volontyorlar[0] ?? rahbarlar[0]
   return {
     chat,
@@ -99,8 +96,8 @@ export async function kabinetMalumot(chat: TgChat) {
     keyingi: amal.azo ? (yuqoriBosqichlar(amal.azo.level)[0] ?? null) : null,
     soatlar,
     jami: jamiSoat(soatlar),
-    // “Faol” bosqichi uchun: oxirgi bir yilda va faqat a’zolik guvohnomasi berilgan kundan keyingi tadbirlar
-    yillikTadbir: soatlar.filter((s) => s.date >= boshi).length + davomat.filter((s) => s.sana >= boshi).length,
+    /** Bosqich sharti, tadbirlar soni va Kengash ochgan ariza */
+    bosqich: amal.azo ? await bosqichHolat(amal.azo.id) : null,
     davomat,
     yutuqlar: yutuqlar as Achievement[],
     tadbirlar,

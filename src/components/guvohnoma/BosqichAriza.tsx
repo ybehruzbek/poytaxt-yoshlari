@@ -4,12 +4,10 @@ import { useState, useTransition } from 'react'
 
 import { bosqichAriza } from '@/app/(frontend)/actions/bosqich'
 import { TelegramTasdiq } from '@/components/telegram/TelegramTasdiq'
-import { FAOL_SHARTI } from '@/lib/guvohnoma/daraja'
 import { NET_ERR, safeCall } from '@/lib/net'
 
-/** Keyingi a’zolik bosqichiga ariza: bosqich, qilingan ish va dalil fayllari */
-export function BosqichAriza({ token, tasdiqKerak, berilgan, bosqichlar }: { token: string; /** egasi shaxsiy kabinetga hozirgina kirmagan: Telegram hisobi so‘raladi */ tasdiqKerak: boolean; /** guvohnoma berilgan kun: 31.12.2026 */ berilgan: string; bosqichlar: { v: string; t: string; d: string }[] }) {
-  const [level, setLevel] = useState(bosqichlar[0].v)
+/** Kengash ochgan bosqichga ariza: qilingan ish va dalil fayllari. Bosqichni server ruxsatdan oladi */
+export function BosqichAriza({ token, tasdiqKerak, nomi, shart, gacha }: { token: string; /** egasi shaxsiy kabinetga hozirgina kirmagan: Telegram hisobi so‘raladi */ tasdiqKerak: boolean; nomi: string; shart: string; /** ariza yopiladigan kun: 01.02.2027 */ gacha: string }) {
   const [fayllar, setFayllar] = useState<string[]>([])
   const [tasdiq, setTasdiq] = useState(tasdiqKerak)
   const [xato, setXato] = useState('')
@@ -23,7 +21,6 @@ export function BosqichAriza({ token, tasdiqKerak, berilgan, bosqichlar }: { tok
       onSubmit={(e) => {
         e.preventDefault()
         const fd = new FormData(e.currentTarget)
-        if (level === 'faol' && fd.get('shart') !== 'ha') return setXato(FAOL_SHARTI)
         if (fd.getAll('files').length > 3) return setXato('Ko‘pi bilan 3 ta fayl biriktiring.')
         start(async () => {
           const r = await safeCall(() => bosqichAriza(token, fd), { ok: false, message: NET_ERR }, fd)
@@ -33,31 +30,8 @@ export function BosqichAriza({ token, tasdiqKerak, berilgan, bosqichlar }: { tok
         })
       }}
     >
-      <p className="az-form-title">Keyingi bosqichga ariza</p>
-      <fieldset className="az-field">
-        <legend>
-          Bosqich <i aria-hidden="true">*</i>
-        </legend>
-        <div className="az-tanlov is-uch">
-          {bosqichlar.map((b) => (
-            <label key={b.v}>
-              <input type="radio" name="level" value={b.v} checked={level === b.v} onChange={() => setLevel(b.v)} />
-              <span>{b.t}</span>
-            </label>
-          ))}
-        </div>
-        <small>{bosqichlar.find((b) => b.v === level)?.d}</small>
-      </fieldset>
-      {level === 'faol' && (
-        <div className="gv-xabar is-ogoh">
-          <b>Avvalgi tadbirlar hisobga olinmaydi</b>
-          <p>Guvohnomangiz {berilgan} kuni berilgan. Faqat shu kundan keyin qatnashgan tadbirlaringiz hisoblanadi, kamida 5 ta bo‘lishi kerak.</p>
-          <label className="az-check">
-            <input type="checkbox" name="shart" value="ha" />
-            <span>A’zo bo‘lganimdan keyin kamida 5 ta tadbirda qatnashganman</span>
-          </label>
-        </div>
-      )}
+      <p className="az-form-title">“{nomi}” bosqichiga ariza</p>
+      <p>Kengash Sizga arizani ochdi, uni {gacha} gacha topshiring. {shart}</p>
       <label className="az-field">
         <span>
           Qilgan ishlaringiz <i aria-hidden="true">*</i>

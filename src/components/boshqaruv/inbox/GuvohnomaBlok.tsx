@@ -4,12 +4,13 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import type { Guvohnoma } from '@/lib/boshqaruv/inbox'
-import { setCertRevoked, setMemberLevel, suratniRadEt, suratRuxsat } from '@/lib/boshqaruv/inbox-actions'
+import { setCertRevoked, setMemberLevel } from '@/lib/boshqaruv/inbox-actions'
 import { DARAJALAR, darajaNomi, HOLAT } from '@/lib/guvohnoma/daraja'
 
 import { xato } from '../amal'
 import { Icon } from '../Icon'
 import { Karta } from './Karta'
+import { SuratAmali } from './SuratAmali'
 import { TahrirBlok } from './TahrirBlok'
 
 const TONE = { haqiqiy: 'green', muddati: 'pink', bekor: 'pink' } as const
@@ -19,7 +20,6 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
   const router = useRouter()
   const [daraja, setDaraja] = useState(g.daraja)
   const [sora, setSora] = useState(false)
-  const [suratSora, setSuratSora] = useState(false)
   const [tahrir, setTahrir] = useState(false)
   const [pending, start] = useTransition()
 
@@ -30,19 +30,6 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
       const r = await setMemberLevel(id, daraja).catch(xato)
       say(r.message, !r.ok)
       if (!r.ok) setDaraja(g.daraja)
-      router.refresh()
-    })
-  const suratRad = () =>
-    start(async () => {
-      const r = await suratniRadEt(id, g.suratId ?? 0).catch(xato)
-      say(r.message, !r.ok)
-      setSuratSora(false)
-      router.refresh()
-    })
-  const ruxsat = () =>
-    start(async () => {
-      const r = await suratRuxsat(id).catch(xato)
-      say(r.message, !r.ok)
       router.refresh()
     })
   const bekor = (v: boolean, qayta = false) =>
@@ -62,32 +49,7 @@ export function GuvohnomaBlok({ id, g, isAdmin, say, copy }: { id: number; g: Gu
         <div>
           <b>{g.raqam}</b>
           <span className={`pill t-${TONE[g.holat]}`}>{HOLAT[g.holat].t}</span>
-          {g.surat &&
-            (suratSora ? (
-              <p className="pub-confirm">
-                Surat o‘chirilib, a’zodan yangisi so‘ralsinmi?
-                <button type="button" className="btn btn-sm btn-red" disabled={pending} onClick={suratRad}>
-                  Ha
-                </button>
-                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSuratSora(false)}>
-                  Yo‘q
-                </button>
-              </p>
-            ) : (
-              <p>
-                <button type="button" className="ix__del" onClick={() => setSuratSora(true)}>
-                  Surat talabga mos emas
-                </button>
-              </p>
-            ))}
-          {g.suratYopiq && (
-            <p>
-              Surat yuklash cheklangan: talabga mos bo‘lmagan surat takroran qo‘yilgan.{' '}
-              <button type="button" className="ix__del" disabled={pending} onClick={ruxsat}>
-                Cheklovni olish
-              </button>
-            </p>
-          )}
+          <SuratAmali tur="azo" id={id} suratId={g.bekor ? null : g.suratId} yopiq={g.suratYopiq} say={say} />
           {!isAdmin && <p>A’zolik bosqichini administrator o‘zgartiradi.</p>}
         </div>
       </div>

@@ -16,8 +16,9 @@ vi.mock('@/lib/tgchat/guvohnoma', async (asl) => ({ ...(await asl<object>()), gu
 vi.mock('@/lib/cms/imkoniyatlar', () => ({ getVolDirs: async () => [] }))
 vi.mock('@/lib/boshqaruv/auth', async () => {
   const { getPayload } = await import('payload')
-  return { getUser: async () => ({ id: 1, role: 'admin', name: 'Sinov xodimi' }), getPayloadClient: async () => getPayload({ config: (await import('@/payload.config')).default }) }
+  return { getUser: async () => ({ id: 1, role: rol.v, name: 'Sinov xodimi' }), telegramSessiya: async () => false, getPayloadClient: async () => getPayload({ config: (await import('@/payload.config')).default }) }
 })
+const rol = vi.hoisted(() => ({ v: 'admin' }))
 const ketgan: string[] = []
 let raqam = 5000
 process.env.TG_CHAT_BOT_TOKEN = `1:${'a'.repeat(30)}`
@@ -26,7 +27,8 @@ vi.stubGlobal('fetch', async (u: string, o: RequestInit) => {
   return new Response(JSON.stringify({ ok: true, result: { message_id: ++raqam } }))
 })
 
-const { setInboxStatus, setMemberLevel, suratniRadEt } = await import('@/lib/boshqaruv/inbox-actions')
+const { setInboxStatus, setMemberLevel } = await import('@/lib/boshqaruv/inbox-actions')
+const { suratlarKorildi, suratQaytar, suratRad } = await import('@/lib/boshqaruv/surat-actions')
 const { yutuqRad } = await import('@/lib/boshqaruv/yutuq-actions')
 const { volBekor } = await import('@/lib/boshqaruv/volontyor-actions')
 const { tadbirlariniKochir, yangiGuvohnoma } = await import('@/lib/guvohnoma/takror')
@@ -72,9 +74,9 @@ const vol = async (o: { status?: string; no?: string; bekor?: boolean; muddat?: 
   Number((await q(sql`INSERT INTO "volunteers" ("status", "name", "last_name", "first_name", "patronymic", "gender", "birth_year", "birth_date", "phone", "place", "region", "dirs", "direction", "photo_id", "tg_chat_id", "cert_no", "cert_revoked_at", "cert_valid_until")
     VALUES (${o.status ?? 'yangi'}::"enum_volunteers_status", 'Qarorov Sinov', 'Qarorov', 'Sinov', 'Ali o‘g‘li', 'erkak', 2003, '2003-03-03', '+998900006611', ${J}, 'Toshkent shahri', 'Ekologiya', 'Ekologiya', ${surat}, ${o.chat === undefined ? c1 : o.chat}, ${o.no ?? null}, ${o.bekor ? new Date().toISOString() : null}::timestamptz, ${o.gacha ?? (o.no ? kun(200) : null)}) RETURNING "id"`))[0].id)
 const yangiSurat = async (n: number) => Number((await q(sql`INSERT INTO "membership_photos" ("filename", "mime_type", "filesize") VALUES (${`qarorsinov${n}.jpg`}, 'image/jpeg', 10) RETURNING "id"`))[0].id)
-const azo = async (o: { no: string; level?: string; bekor?: boolean; qayta?: boolean; photo?: number }) =>
+const azo = async (o: { no: string; level?: string; bekor?: boolean; qayta?: boolean; photo?: number; chat?: number }) =>
   Number((await q(sql`INSERT INTO "memberships" ("status", "name", "last_name", "first_name", "birth_year", "birth_date", "phone", "place", "cert_no", "cert_issued_at", "cert_valid_until", "level", "tg_chat_id", "cert_revoked_at", "cert_reissue", "photo_id")
-    VALUES ('qabul', 'Qarorov Sinov', 'Qarorov', 'Sinov', 2003, '2003-03-03', '+998900006612', ${J}, ${o.no}, '2026-12-01', '2034-03-02', ${o.level ?? 'azo'}::"enum_memberships_level", ${c1}, ${o.bekor ? new Date().toISOString() : null}::timestamptz, ${!!o.qayta}, ${o.photo ?? null}) RETURNING "id"`))[0].id)
+    VALUES ('qabul', 'Qarorov Sinov', 'Qarorov', 'Sinov', 2003, '2003-03-03', '+998900006612', ${J}, ${o.no}, '2026-12-01', '2034-03-02', ${o.level ?? 'azo'}::"enum_memberships_level", ${o.chat ?? c1}, ${o.bekor ? new Date().toISOString() : null}::timestamptz, ${!!o.qayta}, ${o.photo ?? null}) RETURNING "id"`))[0].id)
 const rahbar = async (o: { post?: string; no?: string; status?: string; gacha?: string; review?: string; sana?: string }) =>
   Number((await q(sql`INSERT INTO "officers" ("status", "post", "name", "last_name", "first_name", "phone", "place", "unit", "appointed_at", "cert_token", "cert_code", "cert_no", "cert_valid_until", "cert_issued_at", "tg_chat_id", "birth_date", "birth_region", "photo_id", "leader_review")
     VALUES (${o.status ?? 'yangi'}::"enum_officers_status", ${o.post ?? 'yetakchi'}::"enum_officers_post", 'Qarorov Sinov', 'Qarorov', 'Sinov', '+998900006613', ${J}, ${o.post ? 'Ekologiya' : null}, ${o.sana ?? kun(-5)}, md5(random()::text), substr(md5(random()::text), 1, 8), ${o.no ?? null}, ${o.gacha ?? null}, ${o.no ? '2024-08-01' : null}, ${c1}, '2004-03-15', 'Toshkent shahri', (SELECT max("id") FROM "membership_photos" WHERE "filename" = 'qarorsinov99.jpg'), ${o.review ?? null}::"enum_officers_leader_review") RETURNING "id"`))[0].id)
@@ -123,10 +125,67 @@ describe('ikki xodimning bir vaqtdagi qarori', () => {
   it('surat: a’zo yangisini qo‘ygan bo‘lsa, yangi surat olib tashlanmaydi', async () => {
     const [eski, yangi] = [await yangiSurat(3), await yangiSurat(4)]
     const id = await azo({ no: 'QRS-A-1', photo: yangi })
-    expect((await suratniRadEt(id, eski)).ok).toBe(false)
+    expect((await suratRad(eski, 'fon')).ok).toBe(false)
     expect(Number((await ol('memberships', id)).photo_id)).toBe(yangi)
-    expect((await suratniRadEt(id, yangi)).ok).toBe(true)
+    expect((await suratRad(yangi, 'fon')).ok).toBe(true)
     expect((await ol('memberships', id)).photo_id).toBeNull()
+  })
+  it('surat: volontyordan ham olinadi, xato bo‘lsa faqat o‘z guvohnomasiga qaytadi', async () => {
+    surat = await yangiSurat(5)
+    const v = await vol({ status: 'qabul', no: 'QRS-V-5' })
+    const a = await azo({ no: 'QRS-A-5', photo: surat })
+    expect((await suratRad(surat, 'yoq-sabab')).ok).toBe(false)
+    // rasmiy kiyim a’zo va volontyorga majburiy emas
+    expect((await suratRad(surat, 'kiyim')).ok).toBe(false)
+    expect((await suratRad(surat, 'begona')).ok).toBe(true)
+    expect((await ol('volunteers', v)).photo_id).toBeNull()
+    expect((await ol('memberships', a)).photo_id).toBeNull()
+    const begona = await vol({ status: 'qabul', no: 'QRS-V-6', chat: c2 })
+    await q(sql`UPDATE "volunteers" SET "photo_id" = NULL WHERE "id" = ${begona}`)
+    expect((await suratQaytar('volontyor', begona, surat)).ok).toBe(false)
+    expect((await suratQaytar('volontyor', v, surat)).ok).toBe(true)
+    expect(Number((await ol('volunteers', v)).photo_id)).toBe(surat)
+    expect((await suratQaytar('volontyor', v, surat)).ok).toBe(false)
+  })
+  it('surat: operator koordinator suratini tasdiqlay ham, olib tashlay ham olmaydi; qaytarilgan surat faqat o‘zi oqlanadi', async () => {
+    const { cheklovXatosi } = await import('@/lib/guvohnoma/surat-cheklov')
+    const s = await yangiSurat(20)
+    const r = await rahbar({ no: 'QRS-R-20', status: 'qabul' })
+    await q(sql`UPDATE "officers" SET "photo_id" = ${s} WHERE "id" = ${r}`)
+    rol.v = 'operator'
+    try {
+      expect((await suratlarKorildi([{ surat: s }])).ok).toBe(false)
+      expect((await suratRad(s, 'fon')).ok).toBe(false)
+    } finally {
+      rol.v = 'admin'
+    }
+    expect((await q(sql`SELECT "korildi" FROM "membership_photos" WHERE "id" = ${s}`))[0].korildi).toBeNull()
+    // avval birinchi, keyin ikkinchi surat olindi; ikkinchisi qaytarilsa, birinchisi baribir qabul qilinmaydi
+    const iz = (n: number) => Buffer.alloc(24 * 32, n).toString('base64')
+    const [b1, b2] = [await yangiSurat(21), await yangiSurat(22)]
+    await q(sql`UPDATE "membership_photos" SET "iz" = ${iz(0)} WHERE "id" = ${b1}`)
+    await q(sql`UPDATE "membership_photos" SET "iz" = ${iz(255)} WHERE "id" = ${b2}`)
+    const a = await azo({ no: 'QRS-A-21', photo: b1 })
+    await suratRad(b1, 'fon')
+    await q(sql`UPDATE "memberships" SET "photo_id" = ${b2} WHERE "id" = ${a}`)
+    await suratRad(b2, 'fon')
+    expect((await suratQaytar('azo', a, b2)).ok).toBe(true)
+    expect(await cheklovXatosi(c1, iz(255))).toBeNull()
+    expect(await cheklovXatosi(c1, iz(0))).not.toBeNull()
+  })
+  it('suratlar navbati: bir marta ko‘riladi, yangisi yana tushadi', async () => {
+    const { suratNavbati } = await import('@/lib/boshqaruv/suratlar')
+    const [s1, s2] = [await yangiSurat(7), await yangiSurat(8)]
+    const [a, b] = [await azo({ no: 'QRS-A-7', photo: s1 }), await azo({ no: 'QRS-A-8', photo: s2, chat: c2 })]
+    await q(sql`UPDATE "membership_photos" SET "korildi" = now() WHERE "korildi" IS NULL AND "id" NOT IN (${s1}, ${s2})`)
+    expect((await suratNavbati('azo')).map((x) => x.id)).toEqual([a, b])
+    expect((await suratlarKorildi([{ surat: s1 }, { surat: s2, sabab: 'sifat' }])).message).toBe('1 tasi mos, 1 tasi olib tashlandi.')
+    expect(Number((await ol('memberships', a)).photo_id)).toBe(s1)
+    expect((await ol('memberships', b)).photo_id).toBeNull()
+    expect(await suratNavbati('azo')).toEqual([])
+    const s3 = await yangiSurat(9)
+    await q(sql`UPDATE "memberships" SET "photo_id" = ${s3} WHERE "id" = ${b}`)
+    expect((await suratNavbati('azo')).map((x) => x.surat)).toEqual([s3])
   })
 })
 

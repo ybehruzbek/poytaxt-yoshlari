@@ -6,8 +6,8 @@ import { after } from 'next/server'
 import { getPayload } from 'payload'
 
 import { APPEAL_FILE_MAX, APPEAL_FILE_TYPES } from '@/collections/Appeals'
-import { yuqoriBosqichlar } from '@/lib/guvohnoma/bosqich'
-import { darajaNomi, FAOL_SHARTI, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
+import { bosqichHolat, ruxsatTugat } from '@/lib/guvohnoma/bosqich-ruxsat'
+import { BOSQICH_YOPIQ, darajaNomi, guvohnomaHolati, RAHBARGA_BOSQICH } from '@/lib/guvohnoma/daraja'
 import { tokenBoyicha } from '@/lib/guvohnoma/hujjat'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
@@ -46,16 +46,14 @@ export async function bosqichAriza(token: string, fd: FormData): Promise<R> {
   const oz = await yangiEgasi(m.tgChat)
   const tg = oz ? { chat: oz, ishlat: async () => true, qaytar: async () => null } : await tasdiqlangan(String(fd.get('tgToken') ?? '')).catch(() => null)
   if (!tg || tg.chat.id !== m.tgChat) return { ...xato('Guvohnomangiz bog‘langan Telegram hisobini tasdiqlang.'), tasdiq: true }
-  const level = yuqoriBosqichlar(m.level).find((d) => d.v === fd.get('level'))?.v
-  if (!level) return xato('Bosqichni tanlang.')
-  if (level === 'faol' && fd.get('shart') !== 'ha') return xato(FAOL_SHARTI)
+  // ariza faqat Kengash ochgan a’zodan va faqat ochilgan bosqichga qabul qilinadi
+  const { rahbar, ruxsat: level } = await bosqichHolat(m.id)
+  if (rahbar) return xato(RAHBARGA_BOSQICH)
+  if (!level) return xato(BOSQICH_YOPIQ)
 
   const payload = await getPayload({ config })
   const obuna = await obunaXatosi(tg.chat, 'ariza')
   if (obuna) return xato(obuna)
-  const oy = new Date(Date.now() - 30 * 24 * 3600_000).toISOString()
-  const son = await payload.count({ collection: 'level-requests', where: { and: [{ member: { equals: m.id } }, { createdAt: { greater_than: oy } }] }, overrideAccess: true })
-  if (son.totalDocs >= 3) return xato('Bir oyda ko‘pi bilan 3 marta ariza berish mumkin.')
 
   if (!(await tg.ishlat().catch(() => false))) return { ...xato('Bu tasdiq ishlatilgan. Telegram hisobingizni qayta tasdiqlang.'), tasdiq: true }
 
@@ -74,6 +72,7 @@ export async function bosqichAriza(token: string, fd: FormData): Promise<R> {
       data: { status: yetakchi ? 'tavsiya' : 'yangi', member: m.id, name: m.name, place: m.place, from: m.level ?? 'azo', level, text, files: ids, openKey: `a${m.id}` },
       overrideAccess: true,
     })
+    await ruxsatTugat(m.id).catch((e) => logError('bosqich-ruxsat', e)) // bitta ruxsat — bitta ariza
     after(async () => {
       if (typeof m.tgChat === 'number') await xabarBer(m.tgChat, `“${darajaNomi(level)}” bosqichiga arizangiz qabul qilindi. ${yetakchi ? 'Uni avval oliy ta’lim tashkilotingizning yoshlar yetakchisi, so‘ng Kengash ko‘rib chiqadi.' : 'Uni Kengash ko‘rib chiqadi.'} Natija shu yerga keladi.`)
       if (typeof yetakchi?.tgChat === 'number') await xabarBer(yetakchi.tgChat, `“${darajaNomi(level)}” bosqichiga yangi ariza: ${m.name}. Tavsiyangiz kerak.`, [{ text: 'Ko‘rib chiqish', url: `${SITE}/uz/yetakchi?bolim=bosqichlar` }])

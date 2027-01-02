@@ -65,6 +65,8 @@ import * as migration_20270102_091139_tuzilma_xatlov from './20270102_091139_tuz
 import * as migration_20270102_094802_koordinator_tuzatish from './20270102_094802_koordinator_tuzatish';
 import * as migration_20270102_120548_rahbar_tugilgan_sana from './20270102_120548_rahbar_tugilgan_sana';
 import * as migration_20270102_125750_tugilgan_joy from './20270102_125750_tugilgan_joy';
+import * as migration_20270102_171827_bosqich_ruxsati from './20270102_171827_bosqich_ruxsati';
+import * as migration_20270102_173137_surat_tekshiruvi from './20270102_173137_surat_tekshiruvi';
 
 export const migrations = [
   {
@@ -400,6 +402,16 @@ export const migrations = [
   {
     up: migration_20270102_125750_tugilgan_joy.up,
     down: migration_20270102_125750_tugilgan_joy.down,
-    name: '20270102_125750_tugilgan_joy'
+    name: '20270102_125750_tugilgan_joy',
+  },
+  {
+    up: migration_20270102_171827_bosqich_ruxsati.up,
+    down: migration_20270102_171827_bosqich_ruxsati.down,
+    name: '20270102_171827_bosqich_ruxsati',
+  },
+  {
+    up: migration_20270102_173137_surat_tekshiruvi.up,
+    down: migration_20270102_173137_surat_tekshiruvi.down,
+    name: '20270102_173137_surat_tekshiruvi'
   },
 ];

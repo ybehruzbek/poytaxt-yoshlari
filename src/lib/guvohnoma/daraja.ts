@@ -9,7 +9,9 @@ export const DARAJALAR = [
   { v: 'peshqadam', t: 'Peshqadam', d: 'Kamida bir yil tashabbuskor sifatida faoliyat yuritgan va yoshlarni birlashtirgan a’zolarga Kengash qarori bilan beriladi.' },
 ] as const
 
-export const FAOL_SHARTI = '“Faol” bosqichi uchun a’zo bo‘lgandan keyin kamida 5 ta tadbirda qatnashgan bo‘lishingiz kerak. Shart bajarilgach, ariza bering.'
+/** Bosqichga arizani a’zo o‘zi boshlamaydi: Kengash ochadi (bosqich-ruxsat.ts) */
+export const BOSQICH_YOPIQ = 'Ariza berish shart emas: bosqich sharti bajarilganda Kengash Sizga arizani ochadi va Telegram orqali xabar beradi.'
+export const RAHBARGA_BOSQICH = 'Yetakchi va koordinator guvohnomasi a’zolik bosqichlaridan yuqori turadi, shuning uchun Sizga alohida bosqich berilmaydi va ariza yuborish shart emas.'
 /** Bosqich arizasini rad etish sabablari: yetakchi, panel va botdagi ish stolida bir xil. Birinchisi eng ko‘p uchraydigani */
 export const BOSQICH_SABABLARI = [
   'A’zo bo‘lgandan keyingi 5 ta tadbir hali to‘lmagan. Tadbirlarda qatnashib, qayta ariza bering',

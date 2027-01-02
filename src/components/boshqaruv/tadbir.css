@@ -182,3 +182,67 @@
     font-weight: 500;
   }
 }
+
+/* Bosqichga nomzodlar */
+.tb__k.birdan {
+  display: grid;
+  gap: 14px;
+}
+.nz {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nz li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px 210px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid rgb(20 36 92 / 0.1);
+}
+.nz label,
+.birdan > .nz__h {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+.nz input,
+.nz__h input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+.nz b,
+.nz small {
+  display: block;
+}
+.nz small {
+  color: #53608a;
+  font-size: 14px;
+}
+.nz__t {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+@media (max-width: 860px) {
+  .nz li {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .nz__t {
+    justify-content: flex-start;
+  }
+  .nz__t .btn,
+  .nz__h {
+    min-height: 44px;
+  }
+  .birdan > .nz__h {
+    align-items: center;
+  }
+}

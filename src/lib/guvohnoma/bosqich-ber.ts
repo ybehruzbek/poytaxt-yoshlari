@@ -18,14 +18,14 @@ const MUMKIN = (id: number) => sql`q."id" = ${id} AND q."status"::text IN ('yang
 export async function bosqichYoz(id: number): Promise<{ azo: number; daraja: Daraja } | null> {
   const r = await (await drizzle()).execute(sql`WITH a AS (
       UPDATE "level_requests" q SET "status" = 'qabul', "open_key" = NULL, "updated_at" = now() FROM "memberships" m WHERE ${MUMKIN(id)} RETURNING q."member_id", q."level"::text AS l)
-    UPDATE "memberships" m SET "level" = a.l::"enum_memberships_level", "updated_at" = now() FROM a WHERE m."id" = a."member_id" RETURNING m."id", a.l`)
+    UPDATE "memberships" m SET "level" = a.l::"enum_memberships_level", "level_at" = now(), "level_allow" = NULL, "level_allow_at" = NULL, "level_allow_by" = NULL, "updated_at" = now() FROM a WHERE m."id" = a."member_id" RETURNING m."id", a.l`)
   const x = r.rows[0] as { id: number; l: string } | undefined
   return x && isDaraja(x.l) ? { azo: Number(x.id), daraja: x.l } : null
 }
 /** Administrator bosqichni guvohnomaning o‘zidan beradi. Shu yoki undan past bosqichga ochiq turgan arizalar ham yopiladi: aks holda ularni faqat rad etish mumkin bo‘lib qolardi */
 export async function bosqichQoy(azo: number, daraja: Daraja): Promise<{ arizalar: number[] } | null> {
   return (await drizzle()).transaction(async (tx) => {
-    const m = await tx.execute(sql`UPDATE "memberships" SET "level" = ${daraja}::"enum_memberships_level", "updated_at" = now() WHERE "id" = ${azo} AND "cert_no" IS NOT NULL AND "level"::text IS DISTINCT FROM ${daraja} RETURNING "id"`)
+    const m = await tx.execute(sql`UPDATE "memberships" SET "level" = ${daraja}::"enum_memberships_level", "level_at" = now(), "level_allow" = NULL, "level_allow_at" = NULL, "level_allow_by" = NULL, "updated_at" = now() WHERE "id" = ${azo} AND "cert_no" IS NOT NULL AND "level"::text IS DISTINCT FROM ${daraja} RETURNING "id"`)
     if (!m.rows.length) return null
     const q = await tx.execute(sql`UPDATE "level_requests" SET "status" = 'qabul', "open_key" = NULL, "updated_at" = now() WHERE "member_id" = ${azo} AND "status"::text IN ('yangi', 'tavsiya', 'anketa')
       AND array_position(${TARTIB()}, "level"::text) <= array_position(${TARTIB()}, ${daraja}::text) RETURNING "id"`)
