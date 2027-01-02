@@ -59,6 +59,10 @@ describe('talabalar tuzilmalari reyestri', () => {
     await x.execute(sql`UPDATE "student_orgs" SET "leader_view" = 'qogozda', "leader_at" = now() WHERE "id" = ${id}`)
     expect((await b.royxatgaOl(id, 'Sinov', true)).ok).toBe(false)
     await x.execute(sql`UPDATE "student_orgs" SET "leader_view" = 'doimiy' WHERE "id" = ${id}`)
+    // ariza qayta yuborilgan: eski xulosa qoladi, lekin tasdiq o‘rniga o‘tmaydi
+    await x.execute(sql`UPDATE "student_orgs" SET "leader_at" = NULL WHERE "id" = ${id}`)
+    expect((await b.royxatgaOl(id, 'Sinov', true)).ok).toBe(false)
+    await x.execute(sql`UPDATE "student_orgs" SET "leader_at" = now() WHERE "id" = ${id}`)
     expect((await b.royxatgaOl(id, 'Sinov')).ok).toBe(true)
     await x.execute(sql`DELETE FROM "officers" WHERE "cert_no" = 'SINOV-TZ-Y'`)
   })

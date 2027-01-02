@@ -44,7 +44,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
             o={o}
             telefon={telefonKorinish(chat?.phone)}
             qoshimcha={[
-              ['Yetakchining xulosasi', o.leaderAt ? `${xulosaNomi(o.leaderView)}. ${o.leaderName}, ${sanaVaqt(o.leaderAt)}${o.leaderNote ? `. Izohi: ${o.leaderNote}` : ''}${o.scope !== 'ott' ? '. Diqqat: shundan keyin ariza boshqa qamrovda qayta yuborilgan' : ''}` : o.status === 'yetakchida' ? 'Hali javob bermagan' : 'So‘ralmagan: tashkilotda amaldagi yetakchi yo‘q yoki qamrov kengroq'],
+              ['Yetakchining xulosasi', o.leaderView ? `${xulosaNomi(o.leaderView)}. ${o.leaderName}, ${o.leaderAt ? sanaVaqt(o.leaderAt) : 'ariza qayta yuborilgunga qadar'}${o.leaderNote ? `. Izohi: ${o.leaderNote}` : ''}${o.scope !== 'ott' ? '. Diqqat: shundan keyin ariza boshqa qamrovda qayta yuborilgan' : ''}` : o.status === 'yetakchida' ? 'Hali javob bermagan' : 'So‘ralmagan: tashkilotda amaldagi yetakchi yo‘q yoki qamrov kengroq'],
               ['O‘xshash tuzilma', oxshash.length ? oxshash.map((x) => <span key={x.id} style={{ display: 'block' }}><Link href={`/boshqaruv/tuzilmalar/${x.id}`}>{x.name}</Link>, {x.place || 'shahar miqyosida'}, {TUZILMA_HOLATI[x.status].t.toLowerCase()}</span>) : 'Topilmadi'],
               ['Ittifoq a’zoligi', s ? 'Amaldagi guvohnomasi bor' : bekor ? 'Guvohnomasi bekor qilingan: ro‘yxatdan o‘tkazib bo‘lmaydi' : 'A’zo emas. Bu ro‘yxatdan o‘tishga to‘siq bo‘lmaydi'],
               ['Sababi', o.reason],
