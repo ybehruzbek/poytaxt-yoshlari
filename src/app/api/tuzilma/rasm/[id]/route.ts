@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
 const PAPKA = path.join(process.cwd(), 'private-uploads/tuzilma-suratlari')
 const xato = (status: number) => new Response(null, { status, headers: { 'Cache-Control': 'no-store' } })
 
-/** Yangilik surati. Tasdiqlanmagani faqat rahbariga, tashkilot yetakchisiga va xodimga ko‘rinadi */
+/** Yangilik surati. Tasdiqlanmagani faqat rahbariga, tashkilot yetakchisiga va administratorga ko‘rinadi */
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params
   try {
@@ -23,7 +23,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     const o = n && (await tuzilmaOl(idsi(n.org)!))
     if (!s?.filename || !n || !o) return xato(404)
     const ochiq = n.status === 'qabul' && o.status === 'qabul'
-    if (!ochiq && (await kabinetChat())?.id !== idsi(o.head) && !(o.place && (await sessiyaYetakchisi())?.place === o.place) && !(await getUser())) return xato(404)
+    if (!ochiq && (await kabinetChat())?.id !== idsi(o.head) && !(o.place && (await sessiyaYetakchisi())?.place === o.place) && (await getUser())?.role !== 'admin') return xato(404)
     const eni = new URL(req.url).searchParams.get('k') === '480' ? 480 : 1400
     const b = await kichikSurat(path.join(PAPKA, path.basename(s.filename)), { width: eni, height: eni, fit: 'inside', withoutEnlargement: true }, 82)
     return new Response(new Uint8Array(b), { headers: { 'Content-Type': 'image/webp', 'Cache-Control': ochiq ? 'public, max-age=3600' : 'private, no-store' } })
