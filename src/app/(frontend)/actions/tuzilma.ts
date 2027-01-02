@@ -17,7 +17,7 @@ import { SITE } from '@/lib/seo'
 import { telefonNorm } from '@/lib/telefon'
 import { guvohnomaOchir, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db } from '@/lib/tgchat/yozish'
-import { azoOl, azoQabul, azoYop, idsi, keyingiBosqich, nomKaliti, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { azoOl, azoQabul, azoYop, egasiAmalda, idsi, keyingiBosqich, nomKaliti, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
 import { ISHLAR_MAX, QAMROV, toliqNomi, TUZILMA_TURI, YONALISH } from '@/lib/tuzilma/tur'
 import type { StudentOrg, TgChat } from '@/payload-types'
 
@@ -43,7 +43,8 @@ async function amal(f: (c: TgChat) => Promise<TR>): Promise<TR> {
 }
 const rahbarniki = async (c: TgChat, id: number): Promise<StudentOrg | null> => {
   const o = await tuzilmaOl(id)
-  return o && idsi(o.head) === c.id ? o : null
+  // guvohnomasi bekor bo‘lgan odam rahbarlik amallarini bajara olmaydi
+  return o && idsi(o.head) === c.id && (await egasiAmalda(c.id)) ? o : null
 }
 
 /** Logotip: har qanday rasm 600 px ichiga joylangan PNG’ga aylanadi, fayl ichidagi ortiqcha ma’lumot qolmaydi */
@@ -213,7 +214,7 @@ export async function azolikTugat(id: number, sababIn = ''): Promise<TR> {
     const m = await azoOl(id)
     const o = m && (await tuzilmaOl(idsi(m.org)!))
     const ozi = !!m && idsi(m.chat) === c.id
-    if (!m || !o || (!ozi && idsi(o.head) !== c.id)) return xato('A’zo topilmadi.')
+    if (!m || !o || (!ozi && !(await rahbarniki(c, o.id)))) return xato('A’zo topilmadi.')
     if (m.role === 'rahbar') return xato('Rahbar o‘rniga avval yangi rahbar tayinlanadi: buning uchun Kengashga yozing.')
     const sabab = ozi ? 'A’zoning o‘zi chiqdi' : qisqa(sababIn, 300)
     if (sabab.length < 5) return xato('Sababini yozing: u a’zoga yuboriladi.')

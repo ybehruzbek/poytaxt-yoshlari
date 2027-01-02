@@ -36,6 +36,9 @@ export async function shaxsOl(chat: number): Promise<Shaxs | null> {
   return { lastName: m.lastName, firstName: m.firstName, patronymic: m.patronymic ?? '', name: m.name ?? '', place: ('place' in m && m.place) || '', surat: surat?.filename ?? null }
 }
 
+/** Karta egasining Ittifoq guvohnomasi amalda bo‘lmasa, tuzilmadagi kartasi ham, rahbarlik huquqi ham ishlamaydi: har so‘rovda qayta tekshiriladi */
+export const egasiAmalda = async (chat: StudentOrgMember['chat']): Promise<boolean> => !!idsi(chat) && !!(await shaxsOl(idsi(chat)!))
+
 /** Nomlarni solishtirish uchun: katta-kichik harf, qo‘shtirnoq va tashkiliy shakl so‘zlari hisobga olinmaydi */
 export const nomKaliti = (s: string) =>
   s.toLowerCase().replace(/[‘’ʼ'`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\b(talabalar|klubi?|togaragi?|uyushmasi|assotsiatsiyasi|hamjamiyati|harakati|guruhi|jamoasi|jamiyati|kengashi|student|club|union)\b/g, ' ').replace(/\s+/g, '').trim()
@@ -132,8 +135,14 @@ export const rahbarQoy = (id: number, azo: number): Promise<Natija> =>
     }
     const yangi = await rahbarYoz(o, chat, s)
     const almashdi = idsi(o.head) !== chat
-    if (almashdi) await p.update({ collection: 'student-orgs', id, data: { head: chat, headName: s.name, headSince: Number(bugunSana().slice(0, 4)), headPublic: false }, overrideAccess: true })
+    if (almashdi) await p.update({ collection: 'student-orgs', id, data: { head: chat, certToken: yangiToken(), headName: s.name, headSince: Number(bugunSana().slice(0, 4)), headPublic: false }, overrideAccess: true })
     keyin.push(() => kartaYubor(yangi))
+    if (almashdi) {
+      // tuzilma guvohnomasi yangi rahbarga o‘tadi: avvalgisining suhbatidagi nusxa olib tashlanadi, eski havola yopildi
+      const avval = idsi(o.head)
+      if (avval && o.certNo) keyin.push(() => guvohnomaOchir(avval, o.certNo!))
+      keyin.push(() => tuzilmaYubor(id))
+    }
     return { ok: true, message: almashdi ? `Yangi rahbar: ${s.name}. Guvohnomasi Telegramiga yuboriladi.` : 'Rahbar guvohnomasi bir yilga yangilandi.', keyin: async () => { for (const f of keyin) await f() } }
   })
 
@@ -198,6 +207,6 @@ export async function kodBoyicha(kod: string): Promise<{ no: string; holat: 'haq
   const m = (await p.find({ collection: 'student-org-members', where: { certCode: { equals: kod } }, limit: 1, depth: 1, ...TO })).docs[0]
   const t = m && typeof m.org === 'object' ? m.org : null
   if (!m?.certNo || !t) return null
-  const holat = m.status !== 'qabul' || t.status !== 'qabul' ? 'bekor' : m.certValidUntil && m.certValidUntil < bugunSana() ? 'muddati' : 'haqiqiy'
+  const holat = m.status !== 'qabul' || t.status !== 'qabul' || !(await egasiAmalda(m.chat)) ? 'bekor' : m.certValidUntil && m.certValidUntil < bugunSana() ? 'muddati' : 'haqiqiy'
   return { no: m.certNo, holat, qator: [['Egasi', `${m.lastName} ${[...m.firstName][0]?.toUpperCase() ?? ''}.`], ['Vazifasi', m.role === 'rahbar' ? 'Tuzilma rahbari' : 'Tuzilma a’zosi'], ['Tuzilma', toliqNomi(t)], ['Faoliyat joyi', joyi(t)], ['Berilgan sana', bugunSana(new Date(m.certIssuedAt!))], ...(m.certValidUntil ? [['Amal qilish muddati', m.certValidUntil] as [string, string]] : [])] }
 }

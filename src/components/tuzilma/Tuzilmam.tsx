@@ -47,7 +47,8 @@ export async function Tuzilmam({ L, chat, ich }: { L: L; chat: TgChat; ich: stri
   if (ich) {
     const o = await tuzilmaOl(id)
     if (!o || idsi(o.head) !== chat.id) return <section className="yk-k"><p>Bu tuzilma topilmadi.</p></section>
-    return <Boshqaruv L={L} o={o} rahbar={s?.name ?? o.headName} yil={yil} />
+    if (!s) return <AzoBol L={L} />
+    return <Boshqaruv L={L} o={o} rahbar={s.name} yil={yil} />
   }
   const [r, a] = await Promise.all([rahbarligim(chat.id), azoligim(chat.id)])
   const oddiy = a.filter((m) => m.role !== 'rahbar')

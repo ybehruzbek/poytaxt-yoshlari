@@ -113,6 +113,13 @@ export async function tadbirlariniKochir(eski: number, yangi: number): Promise<v
       OR (p."chat_id" = ${eski} AND q."chat_id" = ${yangi} AND NOT (q."came_at" IS NULL AND (p."came_at" IS NOT NULL OR q."status" = 'taklif'))))`)
     await tx.execute(sql`UPDATE "meet_people" SET "chat_id" = ${yangi}, "key" = "meet_id" || ':' || ${String(yangi)}, "inviter_id" = NULLIF("inviter_id", ${yangi}), "updated_at" = now() WHERE "chat_id" = ${eski}`)
     await tx.execute(sql`UPDATE "meet_people" SET "inviter_id" = CASE WHEN "chat_id" = ${yangi} THEN NULL ELSE ${yangi}::integer END WHERE "inviter_id" = ${eski}`)
+    // tuzilma rahbarligi va a’zoligi ham o‘tadi; eski hisobdagi shaxsiy havolalar ishlamay qoladi. Yangi hisob o‘sha tuzilmaga o‘zi yozilgan bo‘lsa, amaldagi a’zolik qoladi
+    await tx.execute(sql`DELETE FROM "student_org_members" p USING "student_org_members" q WHERE p."org_id" = q."org_id" AND ((p."chat_id" = ${yangi} AND q."chat_id" = ${eski} AND (q."status" = 'qabul' OR p."status" <> 'qabul'))
+      OR (p."chat_id" = ${eski} AND q."chat_id" = ${yangi} AND p."status" <> 'qabul' AND q."status" = 'qabul'))`)
+    for (const x of (await tx.execute(sql`SELECT "id", "cert_token" FROM "student_org_members" WHERE "chat_id" = ${eski}`)).rows)
+      await tx.execute(sql`UPDATE "student_org_members" SET "chat_id" = ${yangi}, "key" = "org_id" || ':' || ${String(yangi)}, "cert_token" = ${x.cert_token ? yangiToken() : null}, "updated_at" = now() WHERE "id" = ${Number(x.id)}`)
+    for (const x of (await tx.execute(sql`SELECT "id" FROM "student_orgs" WHERE "head_id" = ${eski}`)).rows)
+      await tx.execute(sql`UPDATE "student_orgs" SET "head_id" = ${yangi}, "cert_token" = ${yangiToken()}, "updated_at" = now() WHERE "id" = ${Number(x.id)}`)
   })
 }
 

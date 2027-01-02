@@ -3,7 +3,7 @@ import { navbatda, NavbatTola, navbatTola, pdfda } from '@/lib/guvohnoma/navbat'
 import { logError } from '@/lib/log-error'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { db } from '@/lib/tgchat/yozish'
-import { kartaEgasi, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { egasiAmalda, kartaEgasi, tuzilmaOl } from '@/lib/tuzilma/baza'
 import { kartaPdf, kartaWebp, tuzilmaPdf, tuzilmaWebp } from '@/lib/tuzilma/chizish'
 
 export const runtime = 'nodejs'
@@ -27,7 +27,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
     const org = o ?? (m ? await tuzilmaOl(typeof m.org === 'number' ? m.org : m.org.id) : null)
     const no = o?.certNo ?? m?.certNo
     if (!org || !no) return xato(404)
-    if (org.status !== 'qabul' || (m && (m.status !== 'qabul' || (m.certValidUntil && m.certValidUntil < bugunSana())))) return xato(410)
+    if (org.status !== 'qabul' || (m && (m.status !== 'qabul' || (m.certValidUntil && m.certValidUntil < bugunSana()) || !(await egasiAmalda(m.chat))))) return xato(410)
     const chiz = () => navbatda(async () => (m ? (pdf ? kartaPdf : kartaWebp)(await kartaEgasi(m, org)) : (pdf ? tuzilmaPdf : tuzilmaWebp)(org)), 'karta')
     const b = await (pdf ? pdfda(chiz) : chiz())
     return new Response(new Uint8Array(b), { headers: { 'Content-Type': TUR[fayl], 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex', 'Content-Disposition': `${pdf ? 'attachment' : 'inline'}; filename="guvohnoma-${no}.${fayl.split('.')[1]}"` } })

@@ -85,6 +85,32 @@ describe('talabalar tuzilmalari', () => {
     expect((await b.kodBoyicha(k))?.holat).toBe('bekor')
     expect(await b.raqamBoyicha(o.certNo!)).toBeNull()
   })
+  it('rahbar almashsa yoki Telegrami ko‘chsa, eski havola yopiladi; guvohnomasi bekor bo‘lgan odamning kartasi ham bekor', async () => {
+    const b = await baza()
+    const x = await d()
+    const id = await ochish(ID)
+    await b.royxatgaOl(id, 'Sinov')
+    const m = await qosh(id, ID + 1)
+    await b.azoQabul((await b.tuzilmaOl(id))!, m)
+    const t0 = (await b.tuzilmaOl(id))!.certToken
+    await b.rahbarQoy(id, m)
+    const t1 = (await b.tuzilmaOl(id))!.certToken
+    expect(t1).not.toBe(t0)
+    const kod = (await b.azoOl(m))!
+    await x.execute(sql`INSERT INTO "tg_chats" ("id", "chat_id", "blocked") VALUES (${ID + 5}, ${`${ID + 5}`}, true)`)
+    await (await import('@/lib/guvohnoma/takror')).tadbirlariniKochir(ID + 1, ID + 5)
+    const o = (await b.tuzilmaOl(id))!
+    expect(b.idsi(o.head)).toBe(ID + 5)
+    expect(o.certToken).not.toBe(t1)
+    const k = (await b.azoOl(m))!
+    expect([b.idsi(k.chat), k.key]).toEqual([ID + 5, `${id}:${ID + 5}`])
+    expect(k.certToken).not.toBe(kod.certToken)
+    // yangi hisobda amaldagi guvohnoma yo‘q: karta haqiqiy deb ko‘rsatilmaydi
+    expect((await b.kodBoyicha(k.certCode!))?.holat).toBe('bekor')
+    await x.execute(sql`UPDATE "officers" SET "tg_chat_id" = ${ID + 5} WHERE "tg_chat_id" = ${ID + 1}`)
+    expect((await b.kodBoyicha(k.certCode!))?.holat).toBe('haqiqiy')
+    await x.execute(sql`UPDATE "officers" SET "tg_chat_id" = ${ID + 1} WHERE "tg_chat_id" = ${ID + 5}`)
+  })
   it('nom kaliti qo‘shtirnoq va shakl so‘zini hisobga olmaydi, to‘liq nom to‘g‘ri tuziladi', async () => {
     const b = await baza()
     const t = await import('@/lib/tuzilma/tur')
