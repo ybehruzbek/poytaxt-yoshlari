@@ -208,16 +208,6 @@
 .sx__yana small {
   color: var(--muted);
 }
-.sx__orqa {
-  display: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--field);
-  cursor: pointer;
-}
 .sx__oyna {
   flex: 1;
   min-height: 0;
@@ -712,9 +702,6 @@
   .sx:not(.has-item) .sx__view,
   .sx.has-item .sx__list {
     display: none;
-  }
-  .sx__orqa {
-    display: grid;
   }
   .sx__puf {
     max-width: 88%;

@@ -118,10 +118,6 @@ export function InboxDetail({ item, statuses, isAdmin, backHref, varaq, nextHref
   const te = item.textError
   return (
     <article className="card ix">
-      <Link href={backHref} className="ix__back" scroll={false}>
-        <Icon name="chev" size={16} className="flip" />
-        Ro‘yxatga qaytish
-      </Link>
       <header className="ix__head">
         <div>
           <h2>{item.title}</h2>

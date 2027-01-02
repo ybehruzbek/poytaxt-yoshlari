@@ -53,7 +53,14 @@ export function Royxat({ slug, rows, id, statuses, isAdmin }: { slug: InboxSlug;
   }, [rows, id, router])
 
   useEffect(() => {
-    el.current?.querySelector('.is-act')?.scrollIntoView({ block: 'nearest' })
+    // faqat ro‘yxatning o‘zi aylanadi: scrollIntoView butun sahifani ham surib, ochilgan yozuvning ismini yashirib qo‘yardi
+    const a = el.current?.querySelector<HTMLElement>('.is-act')
+    let r = a?.parentElement
+    while (r && r !== document.body && !(r.scrollHeight > r.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(r).overflowY))) r = r.parentElement
+    if (!a || !r || r.matches('.main, body')) return
+    const k = a.getBoundingClientRect(), o = r.getBoundingClientRect()
+    if (k.bottom > o.bottom) r.scrollTop += k.bottom - o.bottom
+    else if (k.top < o.top) r.scrollTop -= o.top - k.top
   }, [id])
 
   const bajar = (s: StatusOpt) =>

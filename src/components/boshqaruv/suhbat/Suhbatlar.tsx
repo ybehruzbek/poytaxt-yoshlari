@@ -1,5 +1,6 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
 import type { Saralash, Sonlar, SuhbatQator, SuhbatToliq } from '@/lib/boshqaruv/suhbat'
@@ -213,6 +214,14 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, ta
     window.history.replaceState(null, '', n ? `/boshqaruv/suhbatlar?id=${n}` : '/boshqaruv/suhbatlar')
   }
 
+  // “Orqaga” tugmasi yoki brauzer manzilni almashtirsa, ochiq suhbat ham shunga moslashadi
+  const manzildagi = Number(useSearchParams().get('id')) || null
+  useEffect(() => {
+     
+    if (manzildagi !== (joriy.current ?? null)) och(manzildagi)
+     
+  }, [manzildagi])
+
   const murTanla = (n: number) => {
     setMur(n)
     if (s?.murojaatlar.some((x) => x.id === n && javobBeriladi(x))) setNishon(n)
@@ -348,9 +357,6 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, ta
         ) : (
           <>
             <header className="sx__bosh">
-              <button type="button" className="sx__orqa" onClick={() => och(null)} aria-label="Ro‘yxatga qaytish">
-                <Icon name="chev" size={18} className="flip" />
-              </button>
               <span className="ava">{harf(s.suhbat.kim)}</span>
               <div>
                 <h2>{s.suhbat.kim}</h2>

@@ -48,10 +48,6 @@ export function LibDetail({ kind, item, usage, isAdmin, backHref }: { kind: 'med
 
   return (
     <article className="card libd">
-      <Link href={backHref} className="ix__back" scroll={false}>
-        <Icon name="chev" size={16} className="flip" />
-        Kutubxonaga qaytish
-      </Link>
       {isFile ? (
         <a className="libd__doc" href={item.url} target="_blank" rel="noopener noreferrer">
           <Icon name="file" size={36} />
