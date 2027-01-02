@@ -4,8 +4,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."enum_student_orgs_status" AS ENUM('yetakchida', 'kengashda', 'tuzatish', 'qabul', 'rad', 'bekor');
   CREATE TYPE "public"."enum_student_orgs_scope" AS ENUM('ott', 'otlararo', 'shahar');
-  CREATE TYPE "public"."enum_student_org_members_status" AS ENUM('yangi', 'qabul', 'rad', 'chiqdi');
-  CREATE TYPE "public"."enum_student_org_members_role" AS ENUM('azo', 'rahbar');
   CREATE TABLE "student_orgs" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"status" "enum_student_orgs_status" DEFAULT 'yetakchida' NOT NULL,
@@ -13,18 +11,19 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"kalit" varchar,
   	"kind" varchar NOT NULL,
   	"direction" varchar NOT NULL,
+  	"direction2" varchar,
   	"scope" "enum_student_orgs_scope" DEFAULT 'ott' NOT NULL,
   	"place" varchar,
   	"logo_id" integer,
   	"goal" varchar NOT NULL,
-  	"works" varchar NOT NULL,
+  	"works" jsonb NOT NULL,
+  	"results" varchar,
+  	"often" varchar,
   	"founded" numeric NOT NULL,
   	"size" numeric NOT NULL,
-  	"meeting" varchar,
-  	"open" boolean DEFAULT true,
   	"telegram" varchar,
   	"instagram" varchar,
-  	"help" varchar,
+  	"needs" jsonb,
   	"head_id" integer,
   	"head_name" varchar NOT NULL,
   	"head_role" varchar NOT NULL,
@@ -33,6 +32,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"deputy" varchar,
   	"deputy_phone" varchar,
   	"leader_name" varchar,
+  	"leader_view" varchar,
   	"leader_note" varchar,
   	"leader_at" timestamp(3) with time zone,
   	"reason" varchar,
@@ -42,28 +42,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"cert_issued_at" timestamp(3) with time zone,
   	"cert_token" varchar NOT NULL,
   	"cert_code" varchar NOT NULL,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
-  CREATE TABLE "student_org_members" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"org_id" integer NOT NULL,
-  	"chat_id" integer,
-  	"key" varchar NOT NULL,
-  	"status" "enum_student_org_members_status" DEFAULT 'yangi' NOT NULL,
-  	"role" "enum_student_org_members_role" DEFAULT 'azo' NOT NULL,
-  	"last_name" varchar NOT NULL,
-  	"first_name" varchar NOT NULL,
-  	"patronymic" varchar,
-  	"place" varchar,
-  	"reason" varchar,
-  	"decided_at" timestamp(3) with time zone,
-  	"cert_no" varchar,
-  	"cert_issued_at" timestamp(3) with time zone,
-  	"cert_valid_until" varchar,
-  	"cert_token" varchar,
-  	"cert_code" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -84,12 +62,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "student_orgs_id" integer;
-  ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "student_org_members_id" integer;
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "org_logos_id" integer;
   ALTER TABLE "student_orgs" ADD CONSTRAINT "student_orgs_logo_id_org_logos_id_fk" FOREIGN KEY ("logo_id") REFERENCES "public"."org_logos"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "student_orgs" ADD CONSTRAINT "student_orgs_head_id_tg_chats_id_fk" FOREIGN KEY ("head_id") REFERENCES "public"."tg_chats"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "student_org_members" ADD CONSTRAINT "student_org_members_org_id_student_orgs_id_fk" FOREIGN KEY ("org_id") REFERENCES "public"."student_orgs"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "student_org_members" ADD CONSTRAINT "student_org_members_chat_id_tg_chats_id_fk" FOREIGN KEY ("chat_id") REFERENCES "public"."tg_chats"("id") ON DELETE set null ON UPDATE no action;
   CREATE INDEX "student_orgs_status_idx" ON "student_orgs" USING btree ("status");
   CREATE INDEX "student_orgs_kalit_idx" ON "student_orgs" USING btree ("kalit");
   CREATE INDEX "student_orgs_place_idx" ON "student_orgs" USING btree ("place");
@@ -100,48 +75,29 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE UNIQUE INDEX "student_orgs_cert_code_idx" ON "student_orgs" USING btree ("cert_code");
   CREATE INDEX "student_orgs_updated_at_idx" ON "student_orgs" USING btree ("updated_at");
   CREATE INDEX "student_orgs_created_at_idx" ON "student_orgs" USING btree ("created_at");
-  CREATE INDEX "student_org_members_org_idx" ON "student_org_members" USING btree ("org_id");
-  CREATE INDEX "student_org_members_chat_idx" ON "student_org_members" USING btree ("chat_id");
-  CREATE UNIQUE INDEX "student_org_members_key_idx" ON "student_org_members" USING btree ("key");
-  CREATE INDEX "student_org_members_status_idx" ON "student_org_members" USING btree ("status");
-  CREATE UNIQUE INDEX "student_org_members_cert_no_idx" ON "student_org_members" USING btree ("cert_no");
-  CREATE UNIQUE INDEX "student_org_members_cert_token_idx" ON "student_org_members" USING btree ("cert_token");
-  CREATE UNIQUE INDEX "student_org_members_cert_code_idx" ON "student_org_members" USING btree ("cert_code");
-  CREATE INDEX "student_org_members_updated_at_idx" ON "student_org_members" USING btree ("updated_at");
-  CREATE INDEX "student_org_members_created_at_idx" ON "student_org_members" USING btree ("created_at");
   CREATE INDEX "org_logos_updated_at_idx" ON "org_logos" USING btree ("updated_at");
   CREATE INDEX "org_logos_created_at_idx" ON "org_logos" USING btree ("created_at");
   CREATE UNIQUE INDEX "org_logos_filename_idx" ON "org_logos" USING btree ("filename");
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_student_orgs_fk" FOREIGN KEY ("student_orgs_id") REFERENCES "public"."student_orgs"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_student_org_members_fk" FOREIGN KEY ("student_org_members_id") REFERENCES "public"."student_org_members"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_org_logos_fk" FOREIGN KEY ("org_logos_id") REFERENCES "public"."org_logos"("id") ON DELETE cascade ON UPDATE no action;
   CREATE INDEX "payload_locked_documents_rels_student_orgs_id_idx" ON "payload_locked_documents_rels" USING btree ("student_orgs_id");
-  CREATE INDEX "payload_locked_documents_rels_student_org_members_id_idx" ON "payload_locked_documents_rels" USING btree ("student_org_members_id");
   CREATE INDEX "payload_locked_documents_rels_org_logos_id_idx" ON "payload_locked_documents_rels" USING btree ("org_logos_id");`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    ALTER TABLE "student_orgs" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "student_org_members" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "org_logos" DISABLE ROW LEVEL SECURITY;
   DROP TABLE "student_orgs" CASCADE;
-  DROP TABLE "student_org_members" CASCADE;
   DROP TABLE "org_logos" CASCADE;
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_student_orgs_fk";
-  
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_student_org_members_fk";
   
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_org_logos_fk";
   
   DROP INDEX "payload_locked_documents_rels_student_orgs_id_idx";
-  DROP INDEX "payload_locked_documents_rels_student_org_members_id_idx";
   DROP INDEX "payload_locked_documents_rels_org_logos_id_idx";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "student_orgs_id";
-  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "student_org_members_id";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "org_logos_id";
   DROP TYPE "public"."enum_student_orgs_status";
-  DROP TYPE "public"."enum_student_orgs_scope";
-  DROP TYPE "public"."enum_student_org_members_status";
-  DROP TYPE "public"."enum_student_org_members_role";`)
+  DROP TYPE "public"."enum_student_orgs_scope";`)
 }

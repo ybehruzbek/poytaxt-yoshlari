@@ -15,10 +15,18 @@ export const TUZILMA_TURI = [
   { v: 'sport', t: 'Sport jamoasi', en: 'Sports team' },
   { v: 'ijodiy', t: 'Ijodiy jamoa', en: 'Creative group' },
   { v: 'ilmiy', t: 'Ilmiy jamiyat', en: 'Scientific society' },
+  { v: 'jamiyat', t: 'Jamiyat', en: 'Society' },
+  { v: 'federatsiya', t: 'Federatsiya', en: 'Federation' },
+  { v: 'liga', t: 'Liga', en: 'League' },
+  { v: 'forum', t: 'Forum', en: 'Forum' },
+  { v: 'markaz', t: 'Talabalar markazi', en: 'Student Centre' },
+  { v: 'akademiya', t: 'Talabalar akademiyasi', en: 'Student Academy' },
+  { v: 'startap', t: 'Startap jamoasi', en: 'Startup team' },
+  { v: 'media', t: 'Media jamoasi', en: 'Media team' },
   { v: 'boshqa', t: 'Boshqa', en: 'Student organisation' },
 ] as const
 export type TuzilmaTuri = (typeof TUZILMA_TURI)[number]['v']
-export const turi = (v: unknown) => TUZILMA_TURI.find((x) => x.v === v) ?? TUZILMA_TURI[15]
+export const turi = (v: unknown) => TUZILMA_TURI.find((x) => x.v === v) ?? TUZILMA_TURI[TUZILMA_TURI.length - 1]
 
 export const YONALISH = [
   { v: 'ilm', t: 'Ilm-fan va ta’lim', en: 'Science and education', c: 'kok' },
@@ -33,7 +41,8 @@ export const YONALISH = [
   { v: 'media', t: 'Media va jurnalistika', en: 'Media and journalism', c: 'sariq' },
   { v: 'madaniyat', t: 'Madaniyat va san’at', en: 'Culture and art', c: 'binafsha' },
   { v: 'sport', t: 'Sport va sog‘lom turmush', en: 'Sport and health', c: 'yashil' },
-  { v: 'debat', t: 'Debat va intellektual o‘yinlar', en: 'Debate and mind games', c: 'indigo' },
+  { v: 'debat', t: 'Debat, notiqlik va munozara', en: 'Debate and public speaking', c: 'indigo' },
+  { v: 'intellekt', t: 'Intellektual o‘yinlar va shaxmat', en: 'Mind games and chess', c: 'indigo' },
   { v: 'xalqaro', t: 'Xalqaro hamkorlik', en: 'International cooperation', c: 'binafsha' },
   { v: 'liderlik', t: 'Liderlik va boshqaruv', en: 'Leadership and governance', c: 'indigo' },
   { v: 'tillar', t: 'Xorijiy tillar', en: 'Foreign languages', c: 'binafsha' },
@@ -42,10 +51,16 @@ export const YONALISH = [
   { v: 'kitob', t: 'Kitobxonlik va adabiyot', en: 'Reading and literature', c: 'binafsha' },
   { v: 'turizm', t: 'Turizm', en: 'Tourism', c: 'yashil' },
   { v: 'kasb', t: 'Kasbiy rivojlanish', en: 'Career development', c: 'sariq' },
+  { v: 'musiqa', t: 'Musiqa, teatr va raqs', en: 'Music, theatre and dance', c: 'binafsha' },
+  { v: 'foto', t: 'Foto, video va kino', en: 'Photo, video and film', c: 'sariq' },
+  { v: 'kibersport', t: 'Kibersport', en: 'Esports', c: 'kok' },
+  { v: 'moliya', t: 'Iqtisodiyot va moliyaviy savodxonlik', en: 'Economics and financial literacy', c: 'sariq' },
+  { v: 'psixologiya', t: 'Psixologiya va mentorlik', en: 'Psychology and mentoring', c: 'pushti' },
+  { v: 'tibbiyot', t: 'Tibbiyot va salomatlik', en: 'Medicine and health', c: 'yashil' },
   { v: 'boshqa', t: 'Boshqa yo‘nalish', en: 'Other', c: 'kul' },
 ] as const
 export type Yonalish = (typeof YONALISH)[number]['v']
-export const yonalish = (v: unknown) => YONALISH.find((x) => x.v === v) ?? YONALISH[21]
+export const yonalish = (v: unknown) => YONALISH.find((x) => x.v === v) ?? YONALISH[YONALISH.length - 1]
 export const RANG = { yashil: ['#1d7440', '#0d4526'], kok: ['#2260ad', '#113a75'], indigo: ['#3b4796', '#1f2860'], pushti: ['#a83260', '#6b1a3a'], sariq: ['#b4552a', '#7c3216'], binafsha: ['#6d3f98', '#432363'], kul: ['#4a5a6b', '#28333f'] } as const
 
 export const QAMROV = [
@@ -79,3 +94,24 @@ export const ga = (t: string) => t + (/k$/i.test(t) ? 'ka' : /q$/i.test(t) ? 'qa
 export const ISHLAR_MAX = 3
 /** Faoliyat joyi: oliy ta’lim tashkiloti yoki kengroq qamrov */
 export const joyi = (x: { scope: string; place?: string | null }) => (x.scope === 'ott' ? (x.place ?? '') : x.scope === 'otlararo' ? 'Bir nechta oliy ta’lim tashkilotida' : 'Toshkent shahri miqyosida')
+
+/** Qanchalik tez-tez yig‘iladi */
+export const UCHRASHISH = ['Har hafta', 'Oyda ikki marta', 'Oyda bir marta', 'Tadbirga qarab'] as const
+/** Kengashdan kerakli yordam: bir nechtasi tanlanadi */
+export const YORDAM = ['Moliyalashtirish', 'Xona', 'Jihoz', 'A’zolarni jalb qilish', 'Hamkor topish', 'Loyiha yozish', 'Mentorlik', 'Axborot yoritish', 'Tadbir tashkil etish', 'Huquqiy maslahat'] as const
+
+/** Bitta ish: nima qilingan, qachon (YYYY-MM), necha kishi qatnashgan va dalil havolasi */
+export type Ish = { t: string; oy: string; soni: number; link: string }
+export const ishlar = (x: unknown): Ish[] =>
+  (Array.isArray(x) ? x : []).filter((v): v is Ish => !!v && typeof v === 'object' && typeof (v as Ish).t === 'string').map((v) => ({ t: v.t, oy: String(v.oy ?? ''), soni: Number(v.soni) || 0, link: String(v.link ?? '') }))
+export const OYLAR = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'] as const
+export const oyNomi = (oy: string) => (/^\d{4}-\d\d$/.test(oy) ? `${oy.slice(5)}.${oy.slice(0, 4)}` : '')
+
+/** Yoshlar yetakchisining xulosasi: tuzilma haqiqatan ishlayaptimi */
+export const XULOSA = [
+  { v: 'doimiy', t: 'Doimiy ishlaydi' },
+  { v: 'bazan', t: 'Ba’zan faoliyat yuritadi' },
+  { v: 'qogozda', t: 'Faqat qog‘ozda bor' },
+  { v: 'bilmayman', t: 'Bilmayman' },
+] as const
+export const xulosaNomi = (v: unknown) => XULOSA.find((x) => x.v === v)?.t ?? ''

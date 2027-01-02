@@ -6,6 +6,7 @@ import { darajaNomi, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
 import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { telefonKorinish } from '@/lib/telefon'
+import { toliqNomi, TUZILMA_HOLATI } from '@/lib/tuzilma/tur'
 
 import { getPayloadClient } from './auth'
 import { type InboxSlug, inboxHref, kindBySlug } from './inbox-config'
@@ -34,13 +35,14 @@ export async function shaxs(chatId: number) {
   const tel = c.phone || ''
   const kim = (tg = 'tgChat'): Where => ({ or: [{ [tg]: { equals: chatId } }, ...(tel ? [{ phone: { equals: tel } }] : [])] })
   const o = { depth: 0, pagination: false, limit: 50, sort: '-createdAt', overrideAccess: true } as const
-  const [azo, rahbar, vol, mur, yutuq, xabar] = await Promise.all([
+  const [azo, rahbar, vol, mur, yutuq, xabar, tuzilma] = await Promise.all([
     payload.find({ ...o, collection: 'memberships', where: kim() }),
     payload.find({ ...o, collection: 'officers', where: kim() }),
     payload.find({ ...o, collection: 'volunteers', where: kim() }),
     payload.find({ ...o, collection: 'appeals', where: kim() }),
     payload.find({ ...o, collection: 'achievements', where: { chat: { equals: chatId } } }),
     payload.find({ ...o, collection: 'tg-messages', where: { and: [{ chat: { equals: chatId } }, { dir: { in: ['in', 'out'] } }] }, sort: '-id', limit: 5 }),
+    payload.find({ ...o, collection: 'student-orgs', where: { head: { equals: chatId } } }),
   ])
   const oziniki = azo.docs.filter((d) => d.tgChat === chatId)
   const bosqich = oziniki.length ? (await payload.find({ ...o, collection: 'level-requests', where: { member: { in: oziniki.map((d) => d.id) } } })).docs : []
@@ -63,6 +65,7 @@ export async function shaxs(chatId: number) {
     kutmoqda: !!c.kutAt && !c.closed,
     son: { soat: soat.reduce((n, x) => n + x.hours, 0), tadbir: soat.length, murojaat: mur.docs.filter((d) => d.tgChat === chatId).length, yutuq: yutuq.docs.filter((d) => d.status !== 'rad').length },
     yozuvlar: [
+      ...tuzilma.docs.map((d): ShaxsQator => ({ kalit: `student-orgs-${d.id}`, tur: 'Talabalar tuzilmasi', nom: `Tuzilma rahbari${d.certNo ? `, ${d.certNo}` : ''}`, izoh: [toliqNomi(d), d.place].filter(Boolean).join(', '), vaqt: sanaVaqt(d.createdAt), href: `/boshqaruv/tuzilmalar/${d.id}`, belgi: { t: TUZILMA_HOLATI[d.status].t, tone: d.status === 'qabul' ? 'green' : d.status === 'rad' || d.status === 'bekor' ? 'pink' : 'brown' }, taxminiy: false })),
       ...rahbar.docs.map((d) => q('officers', 'Yetakchi va koordinator', d, `${lavozim(d.post).t}${d.certNo ? `, ${d.certNo}` : ''}`, [d.unit, d.place].filter(Boolean).join(', '), guv(d, 'officers'), boshqa(d.tgChat))),
       ...azo.docs.map((d) => q('memberships', 'A’zolik', d, d.certNo ? `${darajaNomi(d.level)}, ${d.certNo}` : 'A’zolik arizasi', `${d.name}, ${d.place}`, guv(d, 'memberships'), boshqa(d.tgChat))),
       ...bosqich.map((d) => q('level-requests', 'Bosqich', d, `${darajaNomi(d.from)} → ${darajaNomi(d.level)}`, d.text.replace(/\s+/g, ' ').slice(0, 120), holatBelgisi('level-requests', d.status ?? 'yangi'))),

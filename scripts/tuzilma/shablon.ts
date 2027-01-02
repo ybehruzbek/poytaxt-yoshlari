@@ -1,5 +1,5 @@
 /**
- * Talabalar tuzilmalari guvohnomalarining fonlari (o‘zgarmaydigan qismi). Matnni server chizadi: src/lib/tuzilma/chizish.tsx
+ * Talabalar tuzilmalari guvohnomasining fonlari (o‘zgarmaydigan qismi). Matnni server chizadi: src/lib/tuzilma/chizish.tsx
  * npx tsx scripts/tuzilma/shablon.ts
  */
 import { readFileSync } from 'node:fs'
@@ -54,32 +54,13 @@ function a4(d: (typeof YONALISH)[number]) {
 <div class="lg">${LOGO}</div><div class="us"><b>yoshkent.uz</b><div>${belgi(d.v, T2, 1.35)}${d.v === 'boshqa' ? '' : `<small>${y('Asosiy yo‘nalishi')} / Main field</small><strong>${y(d.t)}</strong><span>${d.en}</span>`}</div></div></div>`
 }
 
-const LB = (uz: string, en: string) => `<small>${y(uz)} <i>/ ${en}</i></small>`
-/** A’zo va rahbar kartasi, bank kartasi nisbatida (1012 × 638) */
-function karta(rahbar: boolean, c: string, c2: string) {
-  const T = 1012
-  const n = Math.round(T / 40), s = T / n
-  let a = '', o = ''
-  for (let i = 0; i <= n; i++) { a += yp(i * s, 20, (s / 2) * 0.95); o += yp(i * s, 20, (s / 2) * 0.56) }
-  let tor = ''
-  for (let q = 0; q <= 720; q += 76) for (let x = 0; x <= 1090; x += 76) tor += yp(x, q, 38) + yp(x, q, 19)
-  return `<div class="v k" style="width:1012px;height:638px;--c:${c}"><svg viewBox="0 0 1012 638"><defs><linearGradient id="f" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f4f8fc"/></linearGradient><linearGradient id="g" x2="0" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="1012" height="638" fill="url(#f)"/><path d="${tor}" fill="none" stroke="${c}" stroke-opacity=".1"/><rect x="928" width="84" height="638" fill="url(#g)"/><rect y="598" width="1012" height="40" fill="#fff"/><g transform="translate(0 598)"><path d="${a}" fill="${c}"/><path d="${o}" fill="#fff"/></g></svg>
-<div class="h"><h1>${y(rahbar ? 'RAHBAR GUVOHNOMASI' : 'A’ZOLIK GUVOHNOMASI')}</h1><p>${rahbar ? 'Leader card' : 'Membership card'}</p></div><div class="kl">${LOGO}</div>
-<div class="l" style="left:334px;top:162px">${LB('Familiyasi', 'Surname')}</div><div class="l" style="left:334px;top:231px">${LB('Ismi', 'Given name')}</div><div class="l" style="left:334px;top:300px">${LB('Otasining ismi', 'Patronymic')}</div>
-<div class="l" style="left:40px;top:530px">${LB('Raqami', 'No.')}</div><div class="l o" style="left:660px;top:162px">${rahbar ? LB('Amal qilish muddati', 'Date of expiry') : LB('A’zolikka qabul qilingan', 'Member since')}</div>
-<div class="yn"><b style="color:${rahbar ? '#e3cf9d' : '#fff'}">${y(rahbar ? 'RAHBAR' : 'A’ZO')}</b><span>${rahbar ? 'LEADER' : 'MEMBER'}</span></div></div>`
-}
 const css = `${shrift}*{box-sizing:border-box;margin:0;padding:0}body{background:#fff}i{font-style:normal}.v{position:relative;overflow:hidden;font:500 16px/1.4 M;color:#10243a}.v>*{position:absolute}.v>svg{inset:0;width:100%;height:100%}.logo{display:block;width:100%}
-.lg{left:322px;top:50px;width:172px}.us{left:846px;top:66px;bottom:62px;width:215px;color:#fff;text-align:center;display:flex;flex-direction:column}.us>b{font-weight:700;font-size:17px;letter-spacing:.02em}.us>div{margin:auto 0;transform:translateY(-18px)}.us .ik{display:block;width:124px;height:124px;margin:0 auto 20px}.us small{display:block;font-size:12.5px;margin-bottom:5px}.us strong{display:block;font-weight:800;font-size:25px;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}.us span{display:block;font-size:15px;margin-top:7px;opacity:.9;text-wrap:balance}
-.h{left:170px;width:530px;top:44px;text-align:center}.h h1{font-size:32px;line-height:1.1;font-weight:800;color:var(--c);white-space:nowrap}.h p{font-size:19px;font-weight:600;color:#4a5d70}.kl{left:714px;top:32px;width:186px}.l small{display:block;font-size:16px;line-height:21px;color:#4a5d70;white-space:nowrap}.l i{color:#5c6e80}.l.o{width:240px;text-align:right}.l.o i{display:block}
-.yn{right:0;top:0;bottom:0;width:84px;color:#fff}.yn>*{position:absolute;left:50%;writing-mode:vertical-rl;text-orientation:sideways;white-space:nowrap;rotate:180deg;translate:-50% 0}.yn b{bottom:66px;font-size:46px;font-weight:800;line-height:1}.yn span{top:30px;font-size:19px;font-weight:700;letter-spacing:.06em}`
+.lg{left:322px;top:50px;width:172px}.us{left:846px;top:66px;bottom:62px;width:215px;color:#fff;text-align:center;display:flex;flex-direction:column}.us>b{font-weight:700;font-size:17px;letter-spacing:.02em}.us>div{margin:auto 0;transform:translateY(-18px)}.us .ik{display:block;width:124px;height:124px;margin:0 auto 20px}.us small{display:block;font-size:12.5px;margin-bottom:5px}.us strong{display:block;font-weight:800;font-size:25px;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}.us span{display:block;font-size:15px;margin-top:7px;opacity:.9;text-wrap:balance}`
 
 async function main() {
   const b = await chromium.launch({ channel: 'chrome' })
   const ish: [string, string, number][] = [
     ...YONALISH.map((d) => [`tuzilma-${d.v}`, a4(d), 3] as [string, string, number]),
-    ...Object.entries(RANG).map(([k, [c, c2]]) => [`azo-${k}`, karta(false, c, c2), 2] as [string, string, number]),
-    ['rahbar', karta(true, '#14284a', '#0a1730'), 2],
   ]
   await Promise.all(
     Array.from({ length: 4 }, async () => {

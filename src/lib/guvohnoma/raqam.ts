@@ -25,9 +25,8 @@ export const yangiVolRaqam = async (payload: Payload, yil: number) => `V-${yil}-
 const RAHBAR: Record<Lavozim, [string, number]> = { yetakchi: ['Y', 20000], yonalish: ['YK', 30000], fakultet: ['FK', 40000], fakyonalish: ['FYK', 50000], hududiy: ['HK', 60000] }
 export const yangiRahbarRaqam = async (payload: Payload, post: Lavozim, yil: number) => `${RAHBAR[post][0]}-${yil}-${String(await keyingi(payload, RAHBAR[post][1] + yil)).padStart(4, '0')}`
 
-/** Talabalar tuzilmasi, uning rahbari va a’zosi guvohnomalari: T-2027-0001, TR-2027-0001, TA-2027-00001 */
-const TUZILMA = { tuzilma: ['T', 70000, 4], rahbar: ['TR', 80000, 4], azo: ['TA', 90000, 5] } as const
-export const yangiTuzilmaRaqam = async (payload: Payload, tur: keyof typeof TUZILMA, yil: number) => `${TUZILMA[tur][0]}-${yil}-${String(await keyingi(payload, TUZILMA[tur][1] + yil)).padStart(TUZILMA[tur][2], '0')}`
+/** Talabalar tuzilmasi guvohnomasi: T-2027-0001 */
+export const yangiTuzilmaRaqam = async (payload: Payload, yil: number) => `T-${yil}-${String(await keyingi(payload, 70000 + yil)).padStart(4, '0')}`
 
 async function keyingi(payload: Payload, kalit: number): Promise<number> {
   const db = (payload.db as unknown as { drizzle: { execute: (q: unknown) => Promise<{ rows: { last: string | number }[] }> } }).drizzle

@@ -129,7 +129,6 @@ export interface Config {
     volunteers: Volunteer;
     achievements: Achievement;
     'student-orgs': StudentOrg;
-    'student-org-members': StudentOrgMember;
     'org-logos': OrgLogo;
     'text-errors': TextError;
     media: Media;
@@ -209,7 +208,6 @@ export interface Config {
     volunteers: VolunteersSelect<false> | VolunteersSelect<true>;
     achievements: AchievementsSelect<false> | AchievementsSelect<true>;
     'student-orgs': StudentOrgsSelect<false> | StudentOrgsSelect<true>;
-    'student-org-members': StudentOrgMembersSelect<false> | StudentOrgMembersSelect<true>;
     'org-logos': OrgLogosSelect<false> | OrgLogosSelect<true>;
     'text-errors': TextErrorsSelect<false> | TextErrorsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -2262,18 +2260,35 @@ export interface StudentOrg {
   kalit?: string | null;
   kind: string;
   direction: string;
+  direction2?: string | null;
   scope: 'ott' | 'otlararo' | 'shahar';
   place?: string | null;
   logo?: (number | null) | OrgLogo;
   goal: string;
-  works: string;
+  works:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  results?: string | null;
+  often?: string | null;
   founded: number;
   size: number;
-  meeting?: string | null;
-  open?: boolean | null;
   telegram?: string | null;
   instagram?: string | null;
-  help?: string | null;
+  needs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   head?: (number | null) | TgChat;
   headName: string;
   headRole: string;
@@ -2282,6 +2297,7 @@ export interface StudentOrg {
   deputy?: string | null;
   deputyPhone?: string | null;
   leaderName?: string | null;
+  leaderView?: string | null;
   leaderNote?: string | null;
   leaderAt?: string | null;
   reason?: string | null;
@@ -2311,31 +2327,6 @@ export interface OrgLogo {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "student-org-members".
- */
-export interface StudentOrgMember {
-  id: number;
-  org: number | StudentOrg;
-  chat?: (number | null) | TgChat;
-  key: string;
-  status: 'yangi' | 'qabul' | 'rad' | 'chiqdi';
-  role: 'azo' | 'rahbar';
-  lastName: string;
-  firstName: string;
-  patronymic?: string | null;
-  place?: string | null;
-  reason?: string | null;
-  decidedAt?: string | null;
-  certNo?: string | null;
-  certIssuedAt?: string | null;
-  certValidUntil?: string | null;
-  certToken?: string | null;
-  certCode?: string | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2622,10 +2613,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'student-orgs';
         value: number | StudentOrg;
-      } | null)
-    | ({
-        relationTo: 'student-org-members';
-        value: number | StudentOrgMember;
       } | null)
     | ({
         relationTo: 'org-logos';
@@ -4064,18 +4051,19 @@ export interface StudentOrgsSelect<T extends boolean = true> {
   kalit?: T;
   kind?: T;
   direction?: T;
+  direction2?: T;
   scope?: T;
   place?: T;
   logo?: T;
   goal?: T;
   works?: T;
+  results?: T;
+  often?: T;
   founded?: T;
   size?: T;
-  meeting?: T;
-  open?: T;
   telegram?: T;
   instagram?: T;
-  help?: T;
+  needs?: T;
   head?: T;
   headName?: T;
   headRole?: T;
@@ -4084,6 +4072,7 @@ export interface StudentOrgsSelect<T extends boolean = true> {
   deputy?: T;
   deputyPhone?: T;
   leaderName?: T;
+  leaderView?: T;
   leaderNote?: T;
   leaderAt?: T;
   reason?: T;
@@ -4091,30 +4080,6 @@ export interface StudentOrgsSelect<T extends boolean = true> {
   decidedAt?: T;
   certNo?: T;
   certIssuedAt?: T;
-  certToken?: T;
-  certCode?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "student-org-members_select".
- */
-export interface StudentOrgMembersSelect<T extends boolean = true> {
-  org?: T;
-  chat?: T;
-  key?: T;
-  status?: T;
-  role?: T;
-  lastName?: T;
-  firstName?: T;
-  patronymic?: T;
-  place?: T;
-  reason?: T;
-  decidedAt?: T;
-  certNo?: T;
-  certIssuedAt?: T;
-  certValidUntil?: T;
   certToken?: T;
   certCode?: T;
   updatedAt?: T;

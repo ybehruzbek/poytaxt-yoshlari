@@ -20236,6 +20236,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "direction2": {
+          "name": "direction2",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "scope": {
           "name": "scope",
           "type": "enum_student_orgs_scope",
@@ -20264,9 +20270,21 @@
         },
         "works": {
           "name": "works",
-          "type": "varchar",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": true
+        },
+        "results": {
+          "name": "results",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "often": {
+          "name": "often",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         },
         "founded": {
           "name": "founded",
@@ -20280,19 +20298,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "meeting": {
-          "name": "meeting",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "open": {
-          "name": "open",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": true
-        },
         "telegram": {
           "name": "telegram",
           "type": "varchar",
@@ -20305,9 +20310,9 @@
           "primaryKey": false,
           "notNull": false
         },
-        "help": {
-          "name": "help",
-          "type": "varchar",
+        "needs": {
+          "name": "needs",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
@@ -20356,6 +20361,12 @@
         },
         "leader_name": {
           "name": "leader_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "leader_view": {
+          "name": "leader_view",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -20601,302 +20612,6 @@
           "tableTo": "tg_chats",
           "columnsFrom": [
             "head_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.student_org_members": {
-      "name": "student_org_members",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "chat_id": {
-          "name": "chat_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "key": {
-          "name": "key",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "enum_student_org_members_status",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'yangi'"
-        },
-        "role": {
-          "name": "role",
-          "type": "enum_student_org_members_role",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'azo'"
-        },
-        "last_name": {
-          "name": "last_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "first_name": {
-          "name": "first_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "patronymic": {
-          "name": "patronymic",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "place": {
-          "name": "place",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "reason": {
-          "name": "reason",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "decided_at": {
-          "name": "decided_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cert_no": {
-          "name": "cert_no",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cert_issued_at": {
-          "name": "cert_issued_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cert_valid_until": {
-          "name": "cert_valid_until",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cert_token": {
-          "name": "cert_token",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cert_code": {
-          "name": "cert_code",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "student_org_members_org_idx": {
-          "name": "student_org_members_org_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "student_org_members_chat_idx": {
-          "name": "student_org_members_chat_idx",
-          "columns": [
-            {
-              "expression": "chat_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "student_org_members_key_idx": {
-          "name": "student_org_members_key_idx",
-          "columns": [
-            {
-              "expression": "key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "student_org_members_status_idx": {
-          "name": "student_org_members_status_idx",
-          "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "student_org_members_cert_no_idx": {
-          "name": "student_org_members_cert_no_idx",
-          "columns": [
-            {
-              "expression": "cert_no",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "student_org_members_cert_token_idx": {
-          "name": "student_org_members_cert_token_idx",
-          "columns": [
-            {
-              "expression": "cert_token",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "student_org_members_cert_code_idx": {
-          "name": "student_org_members_cert_code_idx",
-          "columns": [
-            {
-              "expression": "cert_code",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "student_org_members_updated_at_idx": {
-          "name": "student_org_members_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "student_org_members_created_at_idx": {
-          "name": "student_org_members_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "student_org_members_org_id_student_orgs_id_fk": {
-          "name": "student_org_members_org_id_student_orgs_id_fk",
-          "tableFrom": "student_org_members",
-          "tableTo": "student_orgs",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "student_org_members_chat_id_tg_chats_id_fk": {
-          "name": "student_org_members_chat_id_tg_chats_id_fk",
-          "tableFrom": "student_org_members",
-          "tableTo": "tg_chats",
-          "columnsFrom": [
-            "chat_id"
           ],
           "columnsTo": [
             "id"
@@ -22808,12 +22523,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "student_org_members_id": {
-          "name": "student_org_members_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "org_logos_id": {
           "name": "org_logos_id",
           "type": "integer",
@@ -23827,21 +23536,6 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_student_org_members_id_idx": {
-          "name": "payload_locked_documents_rels_student_org_members_id_idx",
-          "columns": [
-            {
-              "expression": "student_org_members_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "payload_locked_documents_rels_org_logos_id_idx": {
           "name": "payload_locked_documents_rels_org_logos_id_idx",
           "columns": [
@@ -24746,19 +24440,6 @@
           "tableTo": "student_orgs",
           "columnsFrom": [
             "student_orgs_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_student_org_members_fk": {
-          "name": "payload_locked_documents_rels_student_org_members_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "student_org_members",
-          "columnsFrom": [
-            "student_org_members_id"
           ],
           "columnsTo": [
             "id"
@@ -52233,24 +51914,6 @@
         "shahar"
       ]
     },
-    "public.enum_student_org_members_status": {
-      "name": "enum_student_org_members_status",
-      "schema": "public",
-      "values": [
-        "yangi",
-        "qabul",
-        "rad",
-        "chiqdi"
-      ]
-    },
-    "public.enum_student_org_members_role": {
-      "name": "enum_student_org_members_role",
-      "schema": "public",
-      "values": [
-        "azo",
-        "rahbar"
-      ]
-    },
     "public.enum_text_errors_status": {
       "name": "enum_text_errors_status",
       "schema": "public",
@@ -52379,6 +52042,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "ef9c55a4-7b10-40b2-9eec-35ad1aa29152",
+  "id": "db5c2632-3583-4a98-8e15-6965e7e727ed",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

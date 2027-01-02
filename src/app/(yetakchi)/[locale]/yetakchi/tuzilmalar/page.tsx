@@ -37,7 +37,7 @@ export default async function Tuzilmalar() {
         <section key={x.id} className="yk-k">
           <div className="tz-bosh"><TuzilmaBelgisi id={x.id} logo={x.logo} direction={x.direction} v={o.updatedAt} k={64} /><div><h2 data-asl="">{x.toliq}</h2><p>{`Yuborilgan: ${vaqt(x.sana)}`}</p></div></div>
           <TuzilmaMalumoti o={o} telefon={tel} />
-          <p>Tuzilma haqiqatan faoliyat yuritayotganini va rahbari to‘g‘ri ko‘rsatilganini tekshiring. Tasdiqlasangiz, ariza Kengashga o‘tadi.</p>
+          <p>Ma’lumotlar to‘g‘riligini va rahbari haqiqatan shu odam ekanini tekshiring. Xulosangiz reyestrda ishlaydigan tuzilmalarni ajratishga yordam beradi.</p>
           <Tavsiya id={x.id} />
         </section>
       ))}
@@ -49,7 +49,7 @@ export default async function Tuzilmalar() {
             {qolgan.map((x) => (
               <li key={x.id}>
                 <div className="tz-bosh"><TuzilmaBelgisi id={x.id} logo={x.logo} direction={x.direction} k={44} /><div><b data-asl="">{x.toliq}</b><small>{[turi(x.kind).t, yonalish(x.direction).t].map((t) => <span key={t} style={{ display: 'block' }}>{t}</span>)}</small></div></div>
-                <div><span className={`yk-n ${x.status === 'qabul' ? 'yashil' : 'sariq'}`}>{TUZILMA_HOLATI[x.status].t}</span>{x.status === 'qabul' && <small>{`${x.certNo}, a’zolari: ${x.azo}`}</small>}</div>
+                <div><span className={`yk-n ${x.status === 'qabul' ? 'yashil' : 'sariq'}`}>{TUZILMA_HOLATI[x.status].t}</span>{x.status === 'qabul' && <small>{`${x.certNo}, a’zolari: ${x.size}`}</small>}</div>
               </li>
             ))}
           </ul>

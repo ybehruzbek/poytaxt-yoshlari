@@ -9,13 +9,17 @@ import { Belgi, type Bolim, BOLIMLAR } from './bolimlar'
 import { Chiq } from './Chiq'
 
 /** Kompyuterda ingichka menyuda turadiganlari; qolgani “Boshqa” ichida, “Sozlamalar” eng pastda */
-const MENYU: Bolim[] = ['', 'guvohnomalarim', 'xabarlar', 'tadbirlar', 'yutuqlarim', 'malumotlarim']
+const MENYU_AZO: Bolim[] = ['', 'guvohnomalarim', 'xabarlar', 'tadbirlar', 'yutuqlarim', 'malumotlarim']
 /** Telefonda pastki qatorda */
-const PASTKI: Bolim[] = ['', 'guvohnomalarim', 'xabarlar', 'tadbirlar']
+const PASTKI_AZO: Bolim[] = ['', 'guvohnomalarim', 'xabarlar', 'tadbirlar']
+const MENYU_RAHBAR: Bolim[] = ['', 'tuzilmam', 'guvohnomalarim', 'xabarlar', 'tadbirlar', 'malumotlarim']
+const PASTKI_RAHBAR: Bolim[] = ['', 'tuzilmam', 'guvohnomalarim', 'xabarlar']
 const QISQA: Partial<Record<Bolim, string>> = { guvohnomalarim: 'Guvohnoma', yutuqlarim: 'Yutuqlar', malumotlarim: 'Ma’lumotlar' }
 const chiqish = () => kabinetChiqish(false)
 
-export function Menyu({ asos, b, anketa }: { asos: string; b: Bolim; anketa: boolean }) {
+export function Menyu({ asos, b, anketa, tuzilma }: { asos: string; b: Bolim; anketa: boolean; /** tuzilma rahbari: bo‘limi asosiy menyuda turadi */ tuzilma: boolean }) {
+  const MENYU = tuzilma ? MENYU_RAHBAR : MENYU_AZO
+  const PASTKI = tuzilma ? PASTKI_RAHBAR : PASTKI_AZO
   const hammasi = BOLIMLAR.filter((x) => x.v !== 'anketa' || anketa)
   const band = (v: Bolim, qisqa = false) => {
     const x = hammasi.find((y) => y.v === v)

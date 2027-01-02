@@ -9,15 +9,15 @@ import { NET_ERR, safeCall } from '@/lib/net'
 type R = { ok: boolean; message: string }
 type Oyna = '' | 'ha' | 'tuzatish' | 'rad' | 'chiqar' | 'rahbar'
 const MATN: Record<Exclude<Oyna, ''>, { savol: string; tugma: string; qizil?: boolean; sabab?: boolean }> = {
-  ha: { savol: 'Tuzilma reyestrga kiritiladi, unga va rahbariga guvohnoma beriladi. Davom etilsinmi?', tugma: 'Ha, ro‘yxatdan o‘tkazilsin' },
+  ha: { savol: 'Tuzilma reyestrga kiritiladi va guvohnoma oladi. Davom etilsinmi?', tugma: 'Ha, ro‘yxatdan o‘tkazilsin' },
   tuzatish: { savol: 'Nimani tuzatish kerakligini yozing: u rahbarga yuboriladi.', tugma: 'Tuzatishga qaytarish', sabab: true },
   rad: { savol: 'Rad etish sababini yozing: u rahbarga yuboriladi.', tugma: 'Rad etish', qizil: true, sabab: true },
-  chiqar: { savol: 'Tuzilma sahifasi yopiladi, tuzilma, rahbar va hamma a’zolar guvohnomasi bekor bo‘ladi. Sababini yozing.', tugma: 'Ro‘yxatdan chiqarish', qizil: true, sabab: true },
-  rahbar: { savol: 'Yangi rahbarni a’zolar orasidan tanlang. Hozirgi rahbar tanlansa, guvohnomasi bir yilga yangilanadi.', tugma: 'Tasdiqlash' },
+  chiqar: { savol: 'Tuzilma sahifasi yopiladi, guvohnomasi bekor bo‘ladi. Sababini yozing.', tugma: 'Ro‘yxatdan chiqarish', qizil: true, sabab: true },
+  rahbar: { savol: 'Yangi rahbarning Ittifoq guvohnomasi raqamini yozing. Tuzilma kabineti unga o‘tadi.', tugma: 'Tasdiqlash' },
 }
 
 /** Tuzilma bo‘yicha qarorlar: ariza uchun yoki ro‘yxatdan o‘tgani uchun */
-export function TuzilmaAmal({ id, royxatda, azolar = [], ogoh }: { id: number; royxatda: boolean; azolar?: { id: number; ism: string }[]; /** qarordan oldin aytiladigan gap */ ogoh?: string }) {
+export function TuzilmaAmal({ id, royxatda, ogoh }: { id: number; royxatda: boolean; /** qarordan oldin aytiladigan gap */ ogoh?: string }) {
   const router = useRouter()
   const [o, setO] = useState<Oyna>('')
   const [sabab, setSabab] = useState('')
@@ -26,7 +26,7 @@ export function TuzilmaAmal({ id, royxatda, azolar = [], ogoh }: { id: number; r
   const [pending, start] = useTransition()
   const bajar = () =>
     start(async () => {
-      const r = await safeCall(() => (o === 'ha' ? tuzilmaRoyxatga(id) : o === 'chiqar' ? tuzilmaChiqar(id, sabab) : o === 'rahbar' ? tuzilmaRahbari(id, Number(azo)) : tuzilmaQaytar(id, o === 'rad' ? 'rad' : 'tuzatish', sabab)), { ok: false, message: NET_ERR })
+      const r = await safeCall(() => (o === 'ha' ? tuzilmaRoyxatga(id) : o === 'chiqar' ? tuzilmaChiqar(id, sabab) : o === 'rahbar' ? tuzilmaRahbari(id, azo) : tuzilmaQaytar(id, o === 'rad' ? 'rad' : 'tuzatish', sabab)), { ok: false, message: NET_ERR })
       setX(r)
       if (!r.ok) return
       setO('')
@@ -41,10 +41,7 @@ export function TuzilmaAmal({ id, royxatda, azolar = [], ogoh }: { id: number; r
           <p>{o === 'ha' && ogoh ? `${ogoh} ` : ''}{m.savol}</p>
           {m.sabab && <textarea className="inp" rows={2} maxLength={500} value={sabab} aria-label="Sababi" onChange={(e) => setSabab(e.target.value)} />}
           {o === 'rahbar' && (
-            <select className="inp" value={azo} aria-label="Yangi rahbar" onChange={(e) => setAzo(e.target.value)}>
-              <option value="" disabled>Tanlang</option>
-              {azolar.map((k) => <option key={k.id} value={k.id}>{k.ism}</option>)}
-            </select>
+            <input className="inp" value={azo} aria-label="Yangi rahbarning guvohnoma raqami" placeholder="2026-00001" maxLength={20} onChange={(e) => setAzo(e.target.value)} />
           )}
           <button type="button" className={`btn btn-sm ${m.qizil ? 'btn-red' : 'btn-primary'}`} disabled={pending || (o === 'rahbar' && !azo)} onClick={bajar}>{m.tugma}</button>
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => setO('')}>Bekor qilish</button>

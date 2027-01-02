@@ -288,3 +288,151 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* rahbar kabineti varaqlari: telefonda yonga suriladi */
+.tz-varaq {
+  display: flex;
+  overflow-x: auto;
+  gap: 6px;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+  scrollbar-width: none;
+}
+.tz-varaq a {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--bg, #fff);
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: none;
+}
+.tz-varaq a[aria-current] {
+  background: var(--navy);
+  color: #fff;
+}
+.tz-varaq em {
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: #8adbd5;
+  color: #0c2a5c;
+  font-size: 13px;
+  font-style: normal;
+}
+.tz-son.is-besh {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.tz-kop input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--navy);
+}
+.tz-kop {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.tz-kop legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.tz-kop > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 2px 14px;
+}
+.tz-kop label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+}
+/* bitta ish haqidagi maydonlar guruhi */
+.tz-ish {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line, #dbe3ec);
+  border-radius: 16px;
+  margin: 0;
+}
+.tz-ish legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+.az-field .tz-oy {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+.tz-ishlar,
+.tz-ishlar > span {
+  display: grid;
+  gap: 2px;
+}
+.tz-ishlar {
+  gap: 10px;
+}
+.tz-ishlar small {
+  color: var(--muted, #4a5d70);
+  font-weight: 400;
+}
+.tz-omil {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.tz-omil li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+}
+.tz-omil small {
+  color: #5d6b7a;
+}
+.tz-omil i {
+  display: block;
+  overflow: hidden;
+  height: 6px;
+  grid-column: 1 / -1;
+  border-radius: 3px;
+  background: #e2e8f5;
+}
+.tz-omil i > b {
+  display: block;
+  height: 100%;
+  background: #1e3f9f;
+}
+.content > .tz-son {
+  margin-bottom: 0;
+}
+.content > .tz-son > div {
+  border: 1px solid #dbe3ec;
+  background: #fff;
+}
+.content .tb__k > h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+.tz-saralash {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr auto;
+  gap: 8px;
+}
+@media (max-width: 1100px) {
+  .tz-saralash {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

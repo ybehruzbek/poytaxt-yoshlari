@@ -15,10 +15,10 @@ import { logError } from '@/lib/log-error'
 import { rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { telefonNorm } from '@/lib/telefon'
-import { guvohnomaOchir, xabarBer } from '@/lib/tgchat/guvohnoma'
+import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db } from '@/lib/tgchat/yozish'
-import { azoOl, azoQabul, azoYop, egasiAmalda, idsi, keyingiBosqich, nomKaliti, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
-import { ISHLAR_MAX, QAMROV, toliqNomi, TUZILMA_TURI, YONALISH } from '@/lib/tuzilma/tur'
+import { idsi, keyingiBosqich, nomKaliti, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { type Ish, ISHLAR_MAX, QAMROV, toliqNomi, TUZILMA_TURI, UCHRASHISH, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
 import type { StudentOrg, TgChat } from '@/payload-types'
 
 export type TR = { ok: boolean; message: string; errors?: Record<string, string>; id?: number }
@@ -44,7 +44,7 @@ async function amal(f: (c: TgChat) => Promise<TR>): Promise<TR> {
 const rahbarniki = async (c: TgChat, id: number): Promise<StudentOrg | null> => {
   const o = await tuzilmaOl(id)
   // guvohnomasi bekor bo‘lgan odam rahbarlik amallarini bajara olmaydi
-  return o && idsi(o.head) === c.id && (await egasiAmalda(c.id)) ? o : null
+  return o && idsi(o.head) === c.id && (await shaxsOl(c.id)) ? o : null
 }
 
 /** Logotip: har qanday rasm 600 px ichiga joylangan PNG’ga aylanadi, fayl ichidagi ortiqcha ma’lumot qolmaydi */
@@ -68,14 +68,30 @@ const logoOchir = async (id: number | null) => void (id && (await (await db()).d
 function faoliyat(fd: FormData, e: Record<string, string>) {
   const goal = qisqa(fd.get('goal'), 800)
   if (goal.length < 40) e.goal = 'Maqsadini 2–4 gapda yozing (kamida 40 belgi).'
-  const works = Array.from({ length: ISHLAR_MAX }, (_, i) => qisqa(fd.get(`work${i}`), 200)).filter(Boolean)
-  if (!works.length) e.work0 = 'Kamida bitta ishni yozing.'
+  const bugun = bugunSana()
+  const works: Ish[] = []
+  for (let n = 0; n < ISHLAR_MAX; n++) {
+    const v = { t: qisqa(fd.get(`work${n}`), 200), oy: String(fd.get(`oy${n}`) ?? ''), soni: Number(fd.get(`soni${n}`)) || 0, link: typeof fd.get(`link${n}`) === 'string' ? String(fd.get(`link${n}`)).trim().slice(0, 300) : '' }
+    if (!v.t && !v.oy && !v.soni && !v.link) {
+      if (!n) e.work0 = 'Kamida bitta ishni yozing.'
+      continue
+    }
+    if (v.t.length < 5) e[`work${n}`] = 'Nima ish qilinganini yozing.'
+    if (!/^(19|20)\d\d-(0[1-9]|1[0-2])$/.test(v.oy) || v.oy > bugun.slice(0, 7)) e[`oy${n}`] = 'Qachon bo‘lganini tanlang.'
+    if (!Number.isInteger(v.soni) || v.soni < 1 || v.soni > 100_000) e[`soni${n}`] = 'Qatnashganlar sonini yozing.'
+    if (v.link && !/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v.link)) e[`link${n}`] = 'Havolani to‘liq yozing, masalan: t.me/kanal/123'
+    works.push({ ...v, link: v.link && !/^https?:/i.test(v.link) ? `https://${v.link}` : v.link })
+  }
+  const often = UCHRASHISH.find((x) => x === fd.get('often'))
+  if (!often) e.often = 'Qanchalik tez-tez yig‘ilishingizni tanlang.'
+  const size = Number(fd.get('size'))
+  if (!Number.isInteger(size) || size < 1 || size > 20000) e.size = 'Hozir faol a’zolar sonini yozing.'
   const tarmoq = (k: 'telegram' | 'instagram', dom: string) => {
     const v = typeof fd.get(k) === 'string' ? (fd.get(k) as string).trim().replace(new RegExp(`^(https?://)?(www\\.)?(${dom})/`, 'i'), '').replace(/^@/, '').replace(/[/?].*$/, '') : ''
     if (v && !/^[\w.]{3,40}$/.test(v)) e[k] = 'Sahifa nomini yozing, masalan: @ochiqfikr'
     return v || null
   }
-  return { goal, works: works.join('\n'), meeting: qisqa(fd.get('meeting'), 160) || null, open: fd.get('open') !== 'yoq', telegram: tarmoq('telegram', 't\\.me|telegram\\.me'), instagram: tarmoq('instagram', 'instagram\\.com'), headPublic: fd.get('headPublic') === 'on' }
+  return { goal, works, often, size, results: qisqa(fd.get('results'), 800) || null, telegram: tarmoq('telegram', 't\\.me|telegram\\.me'), instagram: tarmoq('instagram', 'instagram\\.com'), headPublic: fd.get('headPublic') === 'on' }
 }
 
 /** Yangi ariza yoki tuzatishga qaytarilgan arizani qayta yuborish */
@@ -96,11 +112,10 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
     if (!scope) e.scope = 'Qayerda faoliyat yuritishini tanlang.'
     const place = typeof fd.get('place') === 'string' ? String(fd.get('place')) : ''
     if (scope === 'ott' && !(await kengashOttlari()).includes(place)) e.place = 'Oliy ta’lim tashkilotini ro‘yxatdan tanlang.'
+    const direction2 = YONALISH.find((x) => x.v === fd.get('direction2') && x.v !== direction && x.v !== 'boshqa')?.v ?? null
     const f = faoliyat(fd, e)
     const founded = Number(fd.get('founded'))
     if (!Number.isInteger(founded) || founded < 1990 || founded > buYil) e.founded = 'Tashkil topgan yilini tanlang.'
-    const size = Number(fd.get('size'))
-    if (!Number.isInteger(size) || size < 3 || size > 20000) e.size = 'Faol a’zolar sonini yozing (kamida 3 nafar).'
     const headRole = qisqa(fd.get('headRole'), 80)
     if (headRole.length < 3) e.headRole = 'Tuzilmadagi vazifangizni yozing.'
     const headSince = Number(fd.get('headSince'))
@@ -118,12 +133,12 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
     if (logo && typeof logo === 'object') return { ok: false, errors: { logo: logo.xato }, message: BELGILANGAN }
     const p = await db()
     const bosqich = await keyingiBosqich({ scope, place })
-    const data = { ...f, name, kalit: nomKaliti(name), kind, direction, scope, place: scope === 'ott' ? place : null, founded, size, help: qisqa(fd.get('help'), 500) || null, headName: s.name || `${s.lastName} ${s.firstName}`, headRole, headSince, deputy, deputyPhone, status: bosqich.status, ...(logo ? { logo } : {}) }
+    const data = { ...f, name, kalit: nomKaliti(name), kind, direction, scope, place: scope === 'ott' ? place : null, founded, direction2, needs: YORDAM.filter((x) => fd.getAll('needs').includes(x)), headName: s.name, headRole, headSince, deputy, deputyPhone, status: bosqich.status, ...(logo ? { logo } : {}) }
     const r = await birmaBir(async (): Promise<TR> => {
       if (eski) {
         const o = await rahbarniki(c, eski)
         if (!o || o.status !== 'tuzatish') return xato('Bu arizani hozir o‘zgartirib bo‘lmaydi.')
-        await p.update({ collection: 'student-orgs', id: eski, data: { ...data, leaderNote: null, leaderAt: null, leaderName: null }, overrideAccess: true })
+        await p.update({ collection: 'student-orgs', id: eski, data: { ...data, leaderNote: null, leaderAt: null, leaderName: null, leaderView: null }, overrideAccess: true })
         if (logo) await logoOchir(idsi(o.logo))
         return { ok: true, message: 'Ariza qayta yuborildi.', id: eski }
       }
@@ -161,69 +176,5 @@ export async function tuzilmaSaqla(fd: FormData): Promise<TR> {
     if (logo) await logoOchir(idsi(o.logo))
     revalidatePath('/[locale]/faoliyat/talabalar-tuzilmalari', 'layout')
     return { ok: true, message: 'Saqlandi. Tuzilmangiz sahifasi yangilandi.' }
-  })
-}
-
-/** Tuzilmaga a’zo bo‘lish arizasi: ma’lumot amaldagi guvohnomadan olinadi */
-export async function azolikSora(id: number): Promise<TR> {
-  return amal(async (c) => {
-    const o = await tuzilmaOl(id)
-    if (!o || o.status !== 'qabul') return xato('Tuzilma topilmadi.')
-    if (!o.open) return xato('Tuzilma hozircha yangi a’zo qabul qilmayapti.')
-    const s = await shaxsOl(c.id)
-    if (!s) return xato('Ariza berish uchun amaldagi Ittifoq guvohnomasi kerak. Avval a’zo bo‘ling.')
-    const p = await db()
-    const key = `${o.id}:${c.id}`
-    const r = await birmaBir(async (): Promise<TR> => {
-      const bor = (await p.find({ collection: 'student-org-members', where: { key: { equals: key } }, limit: 1, depth: 0, pagination: false, overrideAccess: true })).docs[0]
-      if (bor?.status === 'qabul') return xato('Siz bu tuzilma a’zosisiz.')
-      if (bor?.status === 'yangi') return xato('Arizangiz allaqachon yuborilgan, rahbar javobini kuting.')
-      const data = { status: 'yangi' as const, role: 'azo' as const, reason: null, lastName: s.lastName, firstName: s.firstName, patronymic: s.patronymic || null, place: s.place || null }
-      await (bor ? p.update({ collection: 'student-org-members', id: bor.id, data, overrideAccess: true }) : p.create({ collection: 'student-org-members', data: { ...data, org: o.id, chat: c.id, key }, overrideAccess: true }))
-      return { ok: true, message: 'Arizangiz tuzilma rahbariga yuborildi.' }
-    })
-    const bosh = idsi(o.head)
-    if (r.ok && bosh) after(() => xabarBer(bosh, `Tuzilmangizga a’zolik arizasi keldi: ${s.name}.\n\nKo‘rib chiqish: ${SITE}/uz/kabinet/tuzilmam/t${o.id}`))
-    return r
-  })
-}
-
-/** Rahbarning a’zolik arizasiga javobi */
-export async function azolikJavob(id: number, ha: boolean, sababIn = ''): Promise<TR> {
-  return amal(async (c) => {
-    const m = await azoOl(id)
-    const o = m && (await rahbarniki(c, idsi(m.org)!))
-    if (!m || !o || o.status !== 'qabul') return xato('Ariza topilmadi.')
-    if (ha === true) {
-      const r = await azoQabul(o, id)
-      if (r.keyin) after(r.keyin)
-      return { ok: r.ok, message: r.message }
-    }
-    const sabab = qisqa(sababIn, 300)
-    if (sabab.length < 5) return xato('Rad etish sababini yozing: u arizachiga yuboriladi.')
-    if (!(await azoYop(m, 'rad', sabab))) return xato('Bu ariza allaqachon ko‘rib chiqilgan.')
-    const chat = idsi(m.chat)
-    if (chat) after(() => xabarBer(chat, `Tuzilmaga a’zolik arizangiz qabul qilinmadi: ${toliqNomi(o)}.\nSababi: ${sabab.replace(/\.$/, '')}.`))
-    return { ok: true, message: 'Ariza rad etildi, sababi arizachiga yuborildi.' }
-  })
-}
-
-/** A’zolikni tugatish: rahbar sababini yozib chiqaradi yoki a’zoning o‘zi chiqadi */
-export async function azolikTugat(id: number, sababIn = ''): Promise<TR> {
-  return amal(async (c) => {
-    const m = await azoOl(id)
-    const o = m && (await tuzilmaOl(idsi(m.org)!))
-    const ozi = !!m && idsi(m.chat) === c.id
-    if (!m || !o || (!ozi && !(await rahbarniki(c, o.id)))) return xato('A’zo topilmadi.')
-    if (m.role === 'rahbar') return xato('Rahbar o‘rniga avval yangi rahbar tayinlanadi: buning uchun Kengashga yozing.')
-    const sabab = ozi ? 'A’zoning o‘zi chiqdi' : qisqa(sababIn, 300)
-    if (sabab.length < 5) return xato('Sababini yozing: u a’zoga yuboriladi.')
-    if (!(await azoYop(m, 'chiqdi', sabab))) return xato('A’zolik allaqachon tugatilgan.')
-    const chat = idsi(m.chat)
-    after(async () => {
-      if (chat && m.certNo) await guvohnomaOchir(chat, m.certNo)
-      if (chat && !ozi) await xabarBer(chat, `Tuzilmadagi a’zoligingiz tugatildi: ${toliqNomi(o)}.\nSababi: ${sabab.replace(/\.$/, '')}.`)
-    })
-    return { ok: true, message: ozi ? 'Tuzilmadan chiqdingiz.' : 'A’zolik tugatildi, guvohnomasi bekor bo‘ldi.' }
   })
 }

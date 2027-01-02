@@ -8,7 +8,7 @@ import { TUZILMA_TURI, turi, YONALISH, yonalish } from '@/lib/tuzilma/tur'
 
 import { TuzilmaBelgisi } from './Belgi'
 
-export type ReyestrQatori = { id: number; no: string; nom: string; joy: string; kind: string; direction: string; logo: boolean; azo: number; open: boolean }
+export type ReyestrQatori = { id: number; no: string; nom: string; joy: string; kind: string; direction: string; logo: boolean; azo: number }
 const soz = (s: string) => toJoriyAlifbo(s).toLowerCase().replace(/[‘’“”]/g, '')
 
 /** Ro‘yxatdan o‘tgan tuzilmalar: nomi, tashkiloti, turi va yo‘nalishi bo‘yicha qidiruv */
@@ -48,7 +48,7 @@ export function Reyestr({ l, asos }: { l: ReyestrQatori[]; asos: string }) {
                 <div>
                   <span className="tz-chip">{turi(x.kind).t}</span>
                   <span className="tz-chip">{yonalish(x.direction).t}</span>
-                  {x.open && <span className="tz-chip">A’zo qabul qiladi</span>}
+                  <span className="tz-chip">{`${x.azo} a’zo`}</span>
                 </div>
               </Link>
             </li>

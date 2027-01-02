@@ -5,9 +5,34 @@ import { type ReactNode, useState, useTransition } from 'react'
 
 import { tuzilmaAriza, tuzilmaSaqla } from '@/app/(frontend)/actions/tuzilma'
 import { NET_ERR, safeCall } from '@/lib/net'
-import { ISHLAR_MAX, QAMROV, type Qamrov, TUZILMA_TURI, YONALISH } from '@/lib/tuzilma/tur'
+import { type Ish, ISHLAR_MAX, OYLAR, QAMROV, type Qamrov, TUZILMA_TURI, UCHRASHISH, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
 
-export type TuzilmaQiymat = { id: number; name: string; kind: string; direction: string; scope: string; place: string; goal: string; works: string[]; founded: number; size: number; meeting: string; open: boolean; telegram: string; instagram: string; help: string; headRole: string; headSince: number; headPublic: boolean; deputy: string; deputyPhone: string; logo: boolean }
+export type TuzilmaQiymat = { id: number; name: string; kind: string; direction: string; direction2: string; scope: string; place: string; founded: number; size: number; often: string; goal: string; works: Ish[]; results: string; telegram: string; instagram: string; logo: boolean; headRole: string; headSince: number; headPublic: boolean; deputy: string; deputyPhone: string; needs: string[] }
+
+type Maydon = (x: { n: string; t: string; izoh?: string; kerak?: boolean; children: ReactNode }) => ReactNode
+/** Bitta ish: nima, qachon, necha kishi va dalil havolasi. Baho shundan hisoblanadi (lib/tuzilma/faollik.ts) */
+function IshQatori({ i, v, yillar, M, p }: { i: number; v?: Ish; yillar: number[]; M: Maydon; p: (n: string) => object }) {
+  const [oy, setOy] = useState(v?.oy.slice(5) ?? '')
+  const [y, setY] = useState(v?.oy.slice(0, 4) || String(yillar[0]))
+  const kerak = !i
+  return (
+    <fieldset className="tz-ish">
+      <legend>{i ? `${i + 1}-ish (ixtiyoriy)` : 'Oxirgi qilgan eng muhim ishi'}</legend>
+      {M({ n: `work${i}`, t: 'Nima ish qilindi', kerak, children: <input {...p(`work${i}`)} maxLength={200} defaultValue={v?.t} placeholder="Universitetlararo debat turniri" /> })}
+      <div className="az-row">
+        {M({ n: `oy${i}`, t: 'Qachon', kerak, children: (
+          <span className="tz-oy">
+            <select {...p('')} aria-label="Oy" value={oy} onChange={(e) => setOy(e.target.value)}><option value="">Oy</option>{OYLAR.map((x, k) => <option key={x} value={String(k + 1).padStart(2, '0')}>{x}</option>)}</select>
+            <select name="" aria-label="Yil" value={y} onChange={(e) => setY(e.target.value)}>{yillar.map((x) => <option key={x}>{x}</option>)}</select>
+            <input type="hidden" name={`oy${i}`} value={oy ? `${y}-${oy}` : ''} />
+          </span>
+        ) })}
+        {M({ n: `soni${i}`, t: 'Necha kishi qatnashdi', kerak, children: <input {...p(`soni${i}`)} type="number" inputMode="numeric" min={1} max={100000} defaultValue={v?.soni || undefined} /> })}
+      </div>
+      {M({ n: `link${i}`, t: 'Dalil havolasi (ixtiyoriy)', izoh: 'Shu ish haqidagi post yoki xabar.', children: <input {...p(`link${i}`)} maxLength={300} defaultValue={v?.link} placeholder="t.me/ochiqfikr/25" /> })}
+    </fieldset>
+  )
+}
 
 /** Tuzilma shakli: yangi ariza, tuzatish yoki (`faqatFaoliyat`) ro‘yxatdan o‘tgan tuzilma sahifasini yangilash */
 export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, faqatFaoliyat }: { q?: TuzilmaQiymat; ottlar?: string[]; yil: number; rahbar: string; /** rahbarning o‘z tashkiloti */ joy?: string; orqaga: string; faqatFaoliyat?: boolean }) {
@@ -26,6 +51,15 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
     </label>
   )
   const p = (n: string) => ({ name: n, 'aria-invalid': !!xato[n] || undefined })
+  /** Bir nechtasini tanlash mumkin bo‘lgan qator */
+  const Kop = (n: string, t: string, l: readonly { v: string; t: string }[], bor: string[] = [], kerak = false) => (
+    <fieldset className="tz-kop">
+      <legend>{t}{kerak && <i aria-hidden="true"> *</i>}</legend>
+      <div>{l.map((x, i) => <label key={x.v}><input type="checkbox" name={n} value={x.v} defaultChecked={bor.includes(x.v)} aria-invalid={(!i && !!xato[n]) || undefined} /><span>{x.t}</span></label>)}</div>
+      {xato[n] && <em className="az-err" role="alert">{xato[n]}</em>}
+    </fieldset>
+  )
+  const satr = (l: readonly string[]) => l.map((v) => ({ v, t: v }))
   const yillar = (dan: number) => Array.from({ length: yil - dan + 1 }, (_, i) => yil - i)
   return (
     <form
@@ -36,6 +70,7 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
         // to‘ldirilgan maydon ostidagi xato darhol yo‘qoladi
         const n = (e.target as unknown as HTMLInputElement).name
         if (n && xato[n]) setXato(({ [n]: _, ...q }) => q)
+        else if (!n && Object.keys(xato).some((k) => k.startsWith('oy'))) setXato((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith('oy'))))
       }}
       onSubmit={(e) => {
         e.preventDefault()
@@ -61,30 +96,31 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
             {M({ n: 'kind', t: 'Turi', kerak: true, children: <select {...p('kind')} defaultValue={q?.kind ?? ''}><option value="" disabled>Tanlang</option>{TUZILMA_TURI.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}</select> })}
             {M({ n: 'direction', t: 'Asosiy yo‘nalishi', kerak: true, children: <select {...p('direction')} defaultValue={q?.direction ?? ''}><option value="" disabled>Tanlang</option>{YONALISH.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}</select> })}
           </div>
+          {M({ n: 'direction2', t: 'Ikkinchi yo‘nalishi (ixtiyoriy)', children: <select {...p('direction2')} defaultValue={q?.direction2 ?? ''}><option value="">Tanlanmagan</option>{YONALISH.filter((x) => x.v !== 'boshqa').map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}</select> })}
           {M({ n: 'scope', t: 'Qayerda faoliyat yuritadi', kerak: true, children: <select {...p('scope')} value={scope} onChange={(e) => setScope(e.target.value as Qamrov)}>{QAMROV.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}</select> })}
           {scope === 'ott' && M({ n: 'place', t: 'Oliy ta’lim tashkiloti', kerak: true, children: <select {...p('place')} defaultValue={q?.place || (ottlar.includes(joy) ? joy : '')}><option value="" disabled>Ro‘yxatdan tanlang</option>{ottlar.map((x) => <option key={x}>{x}</option>)}</select> })}
-          <div className="az-row">
-            {M({ n: 'founded', t: 'Tashkil topgan yili', kerak: true, children: <select {...p('founded')} defaultValue={q?.founded ?? ''}><option value="" disabled>Tanlang</option>{yillar(1990).map((x) => <option key={x}>{x}</option>)}</select> })}
-            {M({ n: 'size', t: 'Faol a’zolari soni', kerak: true, children: <input {...p('size')} type="number" inputMode="numeric" min={3} max={20000} defaultValue={q?.size} /> })}
-          </div>
+          {M({ n: 'founded', t: 'Tashkil topgan yili', kerak: true, children: <select {...p('founded')} defaultValue={q?.founded ?? ''}><option value="" disabled>Tanlang</option>{yillar(1990).map((x) => <option key={x}>{x}</option>)}</select> })}
         </fieldset>
       )}
       <fieldset className="tz-qism">
         <legend>Faoliyati</legend>
         {M({ n: 'goal', t: 'Maqsadi va nima bilan shug‘ullanadi', kerak: true, izoh: '2–4 ta gap. Tuzilmaning sahifasida chiqadi.', children: <textarea {...p('goal')} rows={4} maxLength={800} defaultValue={q?.goal} /> })}
-        {Array.from({ length: ISHLAR_MAX }, (_, i) => <div key={i}>{M({ n: `work${i}`, t: i ? `${i + 1}-muhim ish (ixtiyoriy)` : 'Oxirgi bir yildagi eng muhim ish', kerak: !i, children: <input {...p(`work${i}`)} maxLength={200} defaultValue={q?.works[i]} /> })}</div>)}
-        {M({ n: 'meeting', t: 'Uchrashuv joyi va vaqti (ixtiyoriy)', children: <input {...p('meeting')} maxLength={160} defaultValue={q?.meeting} placeholder="Har payshanba, soat 16:00, 2-bino" /> })}
+        <div className="az-row">
+          {M({ n: 'size', t: 'Hozir faol a’zolari soni', kerak: true, izoh: 'Ro‘yxatdagi emas, oxirgi oyda qatnashganlar.', children: <input {...p('size')} type="number" inputMode="numeric" min={1} max={20000} defaultValue={q?.size} /> })}
+          {M({ n: 'often', t: 'Qanchalik tez-tez yig‘iladi', kerak: true, children: <select {...p('often')} defaultValue={q?.often ?? ''}><option value="" disabled>Tanlang</option>{UCHRASHISH.map((x) => <option key={x}>{x}</option>)}</select> })}
+        </div>
+        {Array.from({ length: ISHLAR_MAX }, (_, i) => <IshQatori key={i} i={i} v={q?.works[i]} yillar={yillar(Math.max(1990, yil - 9))} M={M} p={p} />)}
+        {M({ n: 'results', t: 'Yutuq va natijalari (ixtiyoriy)', izoh: 'Tanlovdagi o‘rin, yakunlangan loyiha, yordam berilganlar soni va boshqalar.', children: <textarea {...p('results')} rows={3} maxLength={800} defaultValue={q?.results} /> })}
         <div className="az-row">
           {M({ n: 'telegram', t: 'Telegram (ixtiyoriy)', children: <input {...p('telegram')} maxLength={80} defaultValue={q?.telegram} placeholder="@nomi" /> })}
           {M({ n: 'instagram', t: 'Instagram (ixtiyoriy)', children: <input {...p('instagram')} maxLength={80} defaultValue={q?.instagram} placeholder="@nomi" /> })}
         </div>
-        {M({ n: 'open', t: 'Yangi a’zo qabul qiladimi', children: <select {...p('open')} defaultValue={q?.open === false ? 'yoq' : 'ha'}><option value="ha">Ha</option><option value="yoq">Yo‘q</option></select> })}
         <div className="az-field">
         <label className="az-yukla">
           <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" onChange={(e) => setLogo(e.target.files?.[0]?.name ?? '')} />
           <span>
             <b>{logo ? 'Logotip tanlandi' : q?.logo ? 'Logotipni almashtirish' : 'Logotipni yuklash (ixtiyoriy)'}</b>
-            <small>PNG yoki JPG, 5 MB gacha. A’zolik va rahbar guvohnomasida chiqadi.</small>
+            <small>PNG yoki JPG, 5 MB gacha. Tuzilmaning sahifasida chiqadi.</small>
           </span>
         </label>
         {xato.logo && <em className="az-err" role="alert">{xato.logo}</em>}
@@ -102,7 +138,7 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
             {M({ n: 'deputy', t: 'O‘rinbosari (ixtiyoriy)', children: <input {...p('deputy')} maxLength={120} defaultValue={q?.deputy} /> })}
             {M({ n: 'deputyPhone', t: 'O‘rinbosarining telefoni (ixtiyoriy)', children: <input {...p('deputyPhone')} type="tel" maxLength={24} defaultValue={q?.deputyPhone} placeholder="+998 90 123 45 67" /> })}
           </div>
-          {M({ n: 'help', t: 'Kengashdan qanday yordam kerak (ixtiyoriy)', children: <textarea {...p('help')} rows={2} maxLength={500} defaultValue={q?.help} /> })}
+          {Kop('needs', 'Kengashdan qanday yordam kerak (ixtiyoriy)', satr(YORDAM), q?.needs)}
         </fieldset>
       )}
       <label className="az-check"><input type="checkbox" name="headPublic" defaultChecked={q?.headPublic} /><span>Rahbar sifatida ismim tuzilma sahifasida ko‘rinsin (ixtiyoriy).</span></label>

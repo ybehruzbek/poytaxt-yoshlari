@@ -2,10 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { IshlarRoyxati } from '@/components/tuzilma/Malumot'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
 import { TuzilmaBelgisi } from '@/components/tuzilma/Belgi'
 import type { Locale } from '@/i18n/config'
-import { azolarim, raqamBoyicha } from '@/lib/tuzilma/baza'
+import { raqamBoyicha } from '@/lib/tuzilma/baza'
 import { joyi, toliqNomi, turi, yonalish } from '@/lib/tuzilma/tur'
 
 import '@/components/tuzilma/tuzilma.css'
@@ -17,22 +18,21 @@ export async function generateMetadata(props: P): Promise<Metadata> {
   return { title: o ? toliqNomi(o) : 'Talabalar tuzilmalari', robots: { index: false, follow: false } }
 }
 
-/** Tuzilmaning ochiq sahifasi. Rahbar ismi faqat o‘zi rozi bo‘lsa ko‘rinadi, a’zolar ro‘yxati ko‘rsatilmaydi */
+/** Tuzilmaning ochiq sahifasi. Rahbar ismi faqat o‘zi rozi bo‘lsa ko‘rinadi, faollik bahosi faqat Kengashga ko‘rinadi */
 export default async function TuzilmaRoute(props: P) {
   const { locale, raqam } = await props.params
   const o = await raqamBoyicha(raqam.toUpperCase())
   if (!o) notFound()
   const asos = `/${locale}/faoliyat/talabalar-tuzilmalari`
   const nom = toliqNomi(o)
-  const azo = (await azolarim(o.id, ['qabul'])).length
   const q: [string, React.ReactNode, boolean?][] = [
     ['Reyestr raqami', o.certNo],
     ['Turi', turi(o.kind).t],
     ['Yo‘nalishi', yonalish(o.direction).t],
     ['Tashkil topgan yili', o.founded],
     ['Rahbari', o.headPublic ? o.headName : '', true],
-    ['Guvohnomali a’zolari', `${azo} nafar`],
-    ['Uchrashuvlari', o.meeting, true],
+    ['Faol a’zolari', `${o.size} nafar`],
+    ['Yig‘ilishi', o.often],
     ['Telegram', o.telegram && <a href={`https://t.me/${o.telegram}`} target="_blank" rel="noopener noreferrer">@{o.telegram}</a>, true],
     ['Instagram', o.instagram && <a href={`https://instagram.com/${o.instagram}`} target="_blank" rel="noopener noreferrer">@{o.instagram}</a>, true],
   ]
@@ -56,14 +56,14 @@ export default async function TuzilmaRoute(props: P) {
             <h2>Maqsadi</h2>
             <p data-asl="" style={{ whiteSpace: 'pre-line' }}>{o.goal}</p>
             <h2>Qilgan ishlari</h2>
-            <ol data-asl="">{o.works.split('\n').map((x) => <li key={x}>{x}</li>)}</ol>
+            <IshlarRoyxati x={o.works} />
+            {o.results && <><h2>Yutuq va natijalari</h2><p data-asl="" style={{ whiteSpace: 'pre-line' }}>{o.results}</p></>}
           </div>
           <aside className="tz-quti">
             <dl className="tz-dl">
               {q.filter(([, v]) => v).map(([t, v, asl]) => <div key={t}><dt>{t}</dt><dd {...(asl ? { 'data-asl': '' } : {})}>{v}</dd></div>)}
             </dl>
-            {o.open ? <Link className="btn btn-primary" href={`/${locale}/kabinet/tuzilmam/a${o.id}`}>A’zo bo‘lish</Link> : <p>Hozircha yangi a’zo qabul qilinmaydi.</p>}
-            <p style={{ marginTop: 14 }}><Link href={asos}>Barcha tuzilmalar</Link></p>
+            <p><Link href={asos}>Barcha tuzilmalar</Link></p>
           </aside>
         </div>
       </section>
