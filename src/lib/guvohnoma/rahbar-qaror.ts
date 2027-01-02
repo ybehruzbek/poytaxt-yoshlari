@@ -82,6 +82,11 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
     const bor = (await payload.find({ collection: 'officers', where: { and: [{ id: { not_equals: id } }, { tgChat: { equals: a.tgChat } }, { post: { equals: a.post } }, { status: { equals: 'qabul' } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs.find((o) => o.certNo && o.id !== eski?.id && guvohnomaHolati(o, bugun) === 'haqiqiy')
     if (bor) return { ok: false, message: `Bu odamda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${bor.certNo}. Avval uni bekor qiling yoki bu arizani rad eting.` }
   }
+  // yetakchi va koordinatorning guvohnomasi suratli bo‘ladi
+  if (a && !a.certNo && !a.photo) {
+    if (typeof a.tgChat === 'number') fon(() => hozirSora(a.tgChat as number))
+    return { ok: false, message: 'Arizada surat yo‘q. Yetakchi va koordinatorlarga faqat suratli guvohnoma beriladi: arizachi suratini yuklagach, tasdiqlaysiz.' }
+  }
   // har bir yetakchi va koordinator avval Ittifoq a’zosi bo‘ladi
   const azolik = a && typeof a.tgChat === 'number' && !a.certNo ? await azolikBer(id).catch((e) => (logError('rahbar-azolik', e), null)) : 'bor'
   if (azolik === null) return { ok: false, message: 'A’zolik guvohnomasini berib bo‘lmadi. Qayta urinib ko‘ring.' }

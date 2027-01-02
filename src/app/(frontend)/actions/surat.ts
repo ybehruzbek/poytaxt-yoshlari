@@ -47,11 +47,11 @@ async function koordinatorga(o: Officer): Promise<void> {
     await guvohnomaYubor(o.id, 'Suratingiz qabul qilindi. Yangilangan guvohnomangizni yuboramiz, raqami o‘zgarmadi.', 'rahbar')
   }
   const y = await amaldagiYetakchi(o.place)
-  if (typeof y?.tgChat === 'number')
+  if (typeof y?.tgChat === 'number' && y.id !== o.id)
     await xabarBer(y.tgChat, `Koordinatoringiz ${o.name} (${o.certNo}) guvohnomasidagi suratini o‘zi almashtirdi.\n\nSurat mos kelmasa, kabinetingizdagi “Koordinatorlar” bo‘limida “Tahrirlash” tugmasini bosib, uni almashtirishingiz mumkin.`)
 }
 
-/** Guvohnomaga surat qo‘shish yoki uni almashtirish: a’zo, koordinator va volontyorning shaxsiy sahifasidan. Yetakchi suratini o‘z kabinetida almashtiradi */
+/** Guvohnomaga surat qo‘shish yoki uni almashtirish: a’zo, koordinator va volontyorning shaxsiy sahifasidan. Yetakchi suratini yetakchi kabinetida almashtiradi, umuman surati bo‘lmasa, shu yerda qo‘yadi */
 export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: boolean; message: string; tasdiq?: boolean }> {
   const f = fd.get('photo')
   if (typeof token !== 'string' || !(f instanceof File) || !f.size) return { ok: false, message: 'Suratingizni yuklang.' }
@@ -61,7 +61,7 @@ export async function suratQoshish(token: string, fd: FormData): Promise<{ ok: b
   if (rateLimited(clientIp(await headers()), 'kalit')) return { ok: false, message: 'Urinishlar soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
   const h = await tokenBoyicha(token)
-  const koord = h?.tur === 'rahbar' && h.m.status === 'qabul' && !!h.m.certNo && YETAKCHI_KORADI.includes(h.m.post)
+  const koord = h?.tur === 'rahbar' && h.m.status === 'qabul' && !!h.m.certNo && (YETAKCHI_KORADI.includes(h.m.post) || (h.m.post === 'yetakchi' && !h.m.photo))
   // guvohnomasi hali berilmagan koordinator: Kengash suratini qaytargan bo‘lsa, arizasiga yangisini shu yerda qo‘yadi
   const ariza = h?.tur === 'rahbar' && suratliAriza(h.m)
   if (!h || (h.tur === 'rahbar' && !koord && !ariza) || (!ariza && (!h.m.certNo || guvohnomaHolati(h.m, bugunSana()) !== 'haqiqiy'))) return { ok: false, message: 'Guvohnoma topilmadi yoki amal qilmaydi.' }

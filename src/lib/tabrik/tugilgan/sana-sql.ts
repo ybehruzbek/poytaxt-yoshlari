@@ -22,5 +22,5 @@ export const SANASI_BOR = sql`(COALESCE(o."birth_date" ${SANA}, false) OR EXISTS
 const JOYI_BOR = sql`(o."birth_region" IS NOT NULL ${sql.join((['officers', 'memberships', 'volunteers'] as const).map((t) => sql`OR EXISTS (SELECT 1 FROM ${sql.identifier(t)} j WHERE j."birth_region" IS NOT NULL AND ${shuOdam('j')})`), sql` `)})`
 /** Amaldagi a’zolik guvohnomasi bormi */
 export const AZOLIGI_BOR = () => sql`EXISTS (SELECT 1 FROM "memberships" z WHERE ${amaldagiAzo('z')} AND ${shuOdam('z')})`
-/** Yetakchi yoki koordinatorda hali nimadir yetishmaydi: sana, joy yoki a’zolik. `tugadi` — javobi olingan, qolgani xodimda */
-export const TOLIQMAS = (holat: ReturnType<typeof sql>) => sql`(NOT ${SANASI_BOR} OR NOT ${JOYI_BOR} OR (${holat} IS DISTINCT FROM 'tugadi' AND NOT ${AZOLIGI_BOR()}))`
+/** Yetakchi yoki koordinatorda hali nimadir yetishmaydi: surat, sana, joy yoki a’zolik. `…:azo` belgisi — a’zolikka rozilik olingan, qolgani xodimda */
+export const TOLIQMAS = () => sql`(o."photo_id" IS NULL OR NOT ${SANASI_BOR} OR NOT ${JOYI_BOR} OR (NOT ${AZOLIGI_BOR()} AND NOT EXISTS (SELECT 1 FROM "tg_notices" q WHERE q."key" = 'tugilgan-sana:' || o."tg_chat_id" || ':azo')))`

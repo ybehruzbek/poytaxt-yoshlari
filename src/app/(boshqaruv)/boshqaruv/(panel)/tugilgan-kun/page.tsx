@@ -84,7 +84,7 @@ export default async function TugilganKunRoute({ searchParams }: { searchParams:
               {h.sanasiz.map((x) => <div key={x.toifa}><dt>{TOIFALAR.find((t) => t.v === x.toifa)!.t}</dt><dd>{x.bor} / {x.jami}</dd></div>)}
             </dl>
             <h3>Yetishmayotgan ma’lumotni so‘rash</h3>
-            <p>Bot har bir yetakchi va koordinatordan tug‘ilgan sanasi, joyi va a’zolikka roziligini so‘raydi. Javob bergach, unga a’zolik guvohnomasi o‘zi beriladi. Xuddi shu ma’lumotni kabinetidagi “Ma’lumotlarim” bo‘limida ham to‘ldirishi mumkin.</p>
+            <p>Bot har bir yetakchi va koordinatordan tug‘ilgan sanasi, joyi, a’zolikka roziligi va surati bo‘lmasa, suratini so‘raydi. Javob bergach, unga a’zolik guvohnomasi o‘zi beriladi. Xuddi shu ma’lumotni kabinetidagi “Ma’lumotlarim” bo‘limida ham to‘ldirishi mumkin.</p>
             <dl className="tbk__s">
               <div><dt>Ma’lumoti yetishmaydi</dt><dd>{s.kerak}</dd></div>
               <div><dt>Hali so‘ralmagan</dt><dd>{s.soralmagan}</dd></div>

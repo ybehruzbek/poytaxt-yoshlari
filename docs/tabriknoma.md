@@ -33,5 +33,6 @@ Boshqaruv panelidagi “Tabriknomalar” bo‘limi bot orqali har bir yetakchi, 
 - Yetakchi va koordinatorning sanasi `officers.birth_date`da; bo‘sh bo‘lsa, o‘sha Telegram hisobidagi shu ismli a’zolik yoki volontyorlik arizasidan olinadi.
 - Tug‘ilgan sana va joy hamma arizada majburiy: a’zolik, volontyorlik, yetakchi va koordinator, tuzilma rahbari (`lib/tug-joy.ts`, `TugJoyMaydoni`). Toshkent shahrida tuman so‘ralmaydi.
 - Yetakchi va koordinator avval a’zo bo‘ladi: a’zolik guvohnomasi `guvohnoma/rahbar-azolik.ts` orqali o‘zi beriladi, usiz yetakchi yoki koordinator guvohnomasi tasdiqlanmaydi.
-- Ma’lumoti yoki a’zoligi yetishmaydiganlardan bot so‘raydi: administrator shu bo‘limda “Botda so‘rash”ni bosadi (`tgchat/tugilgan-sana.ts`). Har 3 kunda, 3 martagacha eslatiladi. Kabinetdagi “Ma’lumotlarim”da ham to‘ldiriladi. Belgilar: `tugilgan-sana:yoqilgan`, `tugilgan-sana:{chat}`. `tugilgan%` kalitlari 30 kunlik tozalashga kirmaydi.
+- Yetakchi va koordinatorning guvohnomasi faqat suratli beriladi, koordinator saytda ruxsat so‘ralmasdan ko‘rinadi. Oddiy a’zo suratli yoki suratsiz guvohnomani o‘zi tanlaydi.
+- Ma’lumoti, a’zoligi yoki surati yetishmaydiganlardan bot so‘raydi: administrator shu bo‘limda “Botda so‘rash”ni bosadi (`tgchat/tugilgan-sana.ts`). Har 3 kunda, 3 martagacha eslatiladi. Kabinetdagi “Ma’lumotlarim”da ham to‘ldiriladi. Belgilar: `tugilgan-sana:yoqilgan`, `tugilgan-sana:{chat}`. `tugilgan%` kalitlari 30 kunlik tozalashga kirmaydi.
 - Hisob `tg_notices` jadvalida: `tugilgan:{sana}:olgan|yetdi|xato:{chat}:{tug‘ilgan sana}`.

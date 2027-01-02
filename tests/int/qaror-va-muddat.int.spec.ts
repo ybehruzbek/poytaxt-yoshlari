@@ -11,6 +11,8 @@ import { qaytaUrin } from './qayta-urin'
 vi.mock('next/server', () => ({ after: () => undefined }))
 vi.mock('next/cache', () => ({ revalidatePath: () => undefined, unstable_cache: (f: unknown) => f, revalidateTag: () => undefined }))
 vi.mock('@/lib/boshqaruv/keyin', () => ({ after: () => undefined, revalidatePath: () => undefined }))
+// a’zolik guvohnomasining rasmi bu sinovda chizilmaydi
+vi.mock('@/lib/tgchat/guvohnoma', async (asl) => ({ ...(await asl<object>()), guvohnomaYubor: async () => true }))
 vi.mock('@/lib/cms/imkoniyatlar', () => ({ getVolDirs: async () => [] }))
 vi.mock('@/lib/boshqaruv/auth', async () => {
   const { getPayload } = await import('payload')
@@ -60,6 +62,7 @@ beforeEach(async () => {
   await db()
   await tozala()
   ;[c1, c2] = await Promise.all(CH.map(async (x) => Number((await q(sql`INSERT INTO "tg_chats" ("chat_id", "phone") VALUES (${x}, ${`+998${x}000`}) RETURNING "id"`))[0].id)))
+  await yangiSurat(99) // rahbar guvohnomasi faqat suratli beriladi
   ketgan.length = 0
   surat = null
 })
@@ -73,8 +76,8 @@ const azo = async (o: { no: string; level?: string; bekor?: boolean; qayta?: boo
   Number((await q(sql`INSERT INTO "memberships" ("status", "name", "last_name", "first_name", "birth_year", "birth_date", "phone", "place", "cert_no", "cert_issued_at", "cert_valid_until", "level", "tg_chat_id", "cert_revoked_at", "cert_reissue", "photo_id")
     VALUES ('qabul', 'Qarorov Sinov', 'Qarorov', 'Sinov', 2003, '2003-03-03', '+998900006612', ${J}, ${o.no}, '2026-12-01', '2034-03-02', ${o.level ?? 'azo'}::"enum_memberships_level", ${c1}, ${o.bekor ? new Date().toISOString() : null}::timestamptz, ${!!o.qayta}, ${o.photo ?? null}) RETURNING "id"`))[0].id)
 const rahbar = async (o: { post?: string; no?: string; status?: string; gacha?: string; review?: string; sana?: string }) =>
-  Number((await q(sql`INSERT INTO "officers" ("status", "post", "name", "last_name", "first_name", "phone", "place", "unit", "appointed_at", "cert_token", "cert_code", "cert_no", "cert_valid_until", "cert_issued_at", "tg_chat_id", "birth_date", "birth_region", "leader_review")
-    VALUES (${o.status ?? 'yangi'}::"enum_officers_status", ${o.post ?? 'yetakchi'}::"enum_officers_post", 'Qarorov Sinov', 'Qarorov', 'Sinov', '+998900006613', ${J}, ${o.post ? 'Ekologiya' : null}, ${o.sana ?? kun(-5)}, md5(random()::text), substr(md5(random()::text), 1, 8), ${o.no ?? null}, ${o.gacha ?? null}, ${o.no ? '2024-08-01' : null}, ${c1}, '2004-03-15', 'Toshkent shahri', ${o.review ?? null}::"enum_officers_leader_review") RETURNING "id"`))[0].id)
+  Number((await q(sql`INSERT INTO "officers" ("status", "post", "name", "last_name", "first_name", "phone", "place", "unit", "appointed_at", "cert_token", "cert_code", "cert_no", "cert_valid_until", "cert_issued_at", "tg_chat_id", "birth_date", "birth_region", "photo_id", "leader_review")
+    VALUES (${o.status ?? 'yangi'}::"enum_officers_status", ${o.post ?? 'yetakchi'}::"enum_officers_post", 'Qarorov Sinov', 'Qarorov', 'Sinov', '+998900006613', ${J}, ${o.post ? 'Ekologiya' : null}, ${o.sana ?? kun(-5)}, md5(random()::text), substr(md5(random()::text), 1, 8), ${o.no ?? null}, ${o.gacha ?? null}, ${o.no ? '2024-08-01' : null}, ${c1}, '2004-03-15', 'Toshkent shahri', (SELECT max("id") FROM "membership_photos" WHERE "filename" = 'qarorsinov99.jpg'), ${o.review ?? null}::"enum_officers_leader_review") RETURNING "id"`))[0].id)
 const ol = async (t: string, id: number) => (await q(sql`SELECT * FROM ${sql.identifier(t)} WHERE "id" = ${id}`))[0]
 
 describe('ikki xodimning bir vaqtdagi qarori', () => {

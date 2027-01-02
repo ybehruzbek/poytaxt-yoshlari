@@ -240,6 +240,12 @@ async function Malumotlarim({ L, m, yangi }: { L: (h: string) => string; m: Kabi
           <SuratQoshish token={v.certToken!} bor={!!v.photo} kabinet={yangi} tugma="Volontyor guvohnomasidagi suratni almashtirish" />
         </div>
       )}
+      {m.amal.rahbar?.post === 'yetakchi' && !m.amal.rahbar.photo && m.amal.rahbar.certToken && (
+        <div className="gv-qosh">
+          <h3>Yetakchi guvohnomasiga surat qo‘shish</h3>
+          <SuratQoshish rasmiy token={m.amal.rahbar.certToken} bor={false} kabinet={yangi} />
+        </div>
+      )}
       {k && (
         <div className="gv-qosh" id="koordinator">
           <h3>{`Koordinator guvohnomasi: ${toliqNom(k)}`}</h3>

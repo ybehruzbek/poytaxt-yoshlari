@@ -14,8 +14,8 @@ export type Azo = { id: number; ism: string; nom: string; izoh: string; surat: s
 /** Yetakchi bu yerda yo‘q: uning ma’lumoti va surati Kengash kiritgan OTT yozuvidan olinadi (components/boshlangich/YoshlarKengashi) */
 export type YoshlarKengashi = { yonalishlar: Azo[]; fakultetlar: { nom: string; azolar: Azo[] }[] }
 
-/** Saytda ko‘rsatiladigan yozuv: roziligi bor va guvohnomasi amalda */
-export const saytda = (o: Officer) => o.post !== 'yetakchi' && !!o.publish && o.status === 'qabul' && !!o.certNo && guvohnomaHolati(o, bugunSana()) === 'haqiqiy'
+/** Saytda ko‘rsatiladigan yozuv: guvohnomasi amaldagi har bir koordinator. Alohida ruxsat so‘ralmaydi, bu lavozimning sharti (2027-01-02 qarori) */
+export const saytda = (o: Officer) => o.post !== 'yetakchi' && o.status === 'qabul' && !!o.certNo && guvohnomaHolati(o, bugunSana()) === 'haqiqiy'
 
 /** Surat almashganda manzili ham o‘zgaradi: brauzerda eskisi qolib ketmaydi */
 const rasmId = (x: Officer['photo']) => (x && typeof x === 'object' ? x.id : x)
@@ -32,7 +32,7 @@ const azo = (o: Officer): Azo => ({
 
 export async function yoshlarKengashi(place: string): Promise<YoshlarKengashi> {
   const payload = await getPayload({ config })
-  const r = await payload.find({ collection: 'officers', where: { and: [{ place: { equals: place } }, { status: { equals: 'qabul' } }, { publish: { equals: true } }, { post: { not_equals: 'yetakchi' } }] }, sort: '-certIssuedAt', limit: 500, depth: 0, pagination: false, overrideAccess: true })
+  const r = await payload.find({ collection: 'officers', where: { and: [{ place: { equals: place } }, { status: { equals: 'qabul' } }, { post: { not_equals: 'yetakchi' } }] }, sort: '-certIssuedAt', limit: 500, depth: 0, pagination: false, overrideAccess: true })
   const l = r.docs.filter(saytda)
   // avval asosiy yo‘nalishlar o‘z tartibida, so‘ng qolganlari; fakultetda birinchi bo‘lib bosh koordinator turadi
   const orin = (o: Officer) => (o.post === 'fakultet' ? -1 : ((YONALISHLAR as readonly string[]).indexOf(o.direction ?? '') + 1 || 99))

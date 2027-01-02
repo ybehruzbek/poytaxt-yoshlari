@@ -63,6 +63,7 @@ beforeAll(async () => {
 const tozala = async () => {
   const d = await (await import('@/lib/tgchat/yozish')).drizzle()
   await d.execute(sql`DELETE FROM "tg_notices" WHERE "key" LIKE 'tugilgan-sana:%'`)
+  await d.execute(sql`DELETE FROM "membership_photos" WHERE "filename" = ${`sinov-${BOSH}.jpg`}`)
   for (const t of ['officers', 'memberships', 'volunteers']) await d.execute(sql`DELETE FROM ${sql.raw(`"${t}"`)} WHERE "tg_chat_id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
   await d.execute(sql`DELETE FROM "tg_messages" WHERE "chat_id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
   await d.execute(sql`DELETE FROM "tg_chats" WHERE "id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
@@ -82,10 +83,11 @@ it('bot sana, joy va a’zolikka rozilikni so‘raydi, a’zolik guvohnomasi o�
   await tozala()
   const d = await drizzle()
   for (let i = 1; i <= 9; i++) await d.execute(sql`INSERT INTO "tg_chats" ("id", "chat_id") VALUES (${BOSH + i}, ${`${BOSH + i}`})`)
+  const surat = Number((await d.execute(sql`INSERT INTO "membership_photos" ("filename") VALUES (${`sinov-${BOSH}.jpg`}) RETURNING "id"`)).rows[0].id)
   let n = 0
-  const rahbar = (i: number, post: string, o: { ism?: string; fam?: string; cert?: boolean } = {}) =>
-    d.execute(sql`INSERT INTO "officers" ("name", "first_name", "last_name", "patronymic", "phone", "place", "unit", "appointed_at", "post", "status", "leader_review", "tg_chat_id", "cert_no", "cert_valid_until", "created_at")
-      VALUES (${`${o.fam ?? `Sinov${'abcdefghij'[i]}ov`} ${o.ism ?? 'Odil'}`}, ${o.ism ?? 'Odil'}, ${o.fam ?? `Sinov${'abcdefghij'[i]}ov`}, 'Yusupovich', ${`+99894${BOSH + ++n}`}, 'Sinov OTT', '', '2026-06-01', ${sql.raw(`'${post}'`)}, ${sql.raw(o.cert === false ? `'yangi'` : `'qabul'`)}, 'ha', ${BOSH + i}, ${o.cert === false ? null : `TS-R-${n}`}, '2028-11-30', '2026-12-25T10:00:00Z')`)
+  const rahbar = (i: number, post: string, o: { ism?: string; fam?: string; cert?: boolean; suratsiz?: boolean } = {}) =>
+    d.execute(sql`INSERT INTO "officers" ("name", "first_name", "last_name", "patronymic", "phone", "place", "unit", "appointed_at", "post", "status", "leader_review", "tg_chat_id", "photo_id", "cert_no", "cert_valid_until", "created_at")
+      VALUES (${`${o.fam ?? `Sinov${'abcdefghij'[i]}ov`} ${o.ism ?? 'Odil'}`}, ${o.ism ?? 'Odil'}, ${o.fam ?? `Sinov${'abcdefghij'[i]}ov`}, 'Yusupovich', ${`+99894${BOSH + ++n}`}, 'Sinov OTT', '', '2026-06-01', ${sql.raw(`'${post}'`)}, ${sql.raw(o.cert === false ? `'yangi'` : `'qabul'`)}, 'ha', ${BOSH + i}, ${o.suratsiz ? null : surat}, ${o.cert === false ? null : `TS-R-${n}`}, '2028-11-30', '2026-12-25T10:00:00Z')`)
   await rahbar(1, 'yetakchi')
   await rahbar(1, 'yonalish') // bitta odam, ikki lavozim: bir marta so‘raladi
   await rahbar(2, 'fakultet') // a’zo, sanasi bor: faqat joyi so‘raladi
@@ -93,7 +95,7 @@ it('bot sana, joy va a’zolikka rozilikni so‘raydi, a’zolik guvohnomasi o�
   await rahbar(3, 'yonalish', { cert: false }) // arizasi ko‘rib chiqilayotgan koordinator
   await rahbar(5, 'yonalish') // botni bloklagan
   await rahbar(6, 'fakyonalish') // Telegram vaqtincha javob bermaydi
-  await rahbar(7, 'yonalish') // chet elda, 1990-yilda tug‘ilgan
+  await rahbar(7, 'yonalish', { suratsiz: true }) // chet elda, 1990-yilda tug‘ilgan
   const biz = () => xatlar.filter((x) => +x.chat > BOSH && +x.chat < BOSH + 100)
   const kimlar = (l: Xat[]) => l.map((x) => +x.chat - BOSH).sort()
   const oxirgi = (i: number) => biz().filter((x) => x.chat === `${BOSH + i}`).at(-1)!
@@ -152,8 +154,10 @@ it('bot sana, joy va a’zolikka rozilikni so‘raydi, a’zolik guvohnomasi o�
   await bosdi(3, `b:v:${hudud('Toshkent shahri')}`)
   await bosdi(3, 'b:a')
   expect(await azolar(3)).toMatchObject([{ sana: '2005-03-15', status: 'qabul' }])
-  const r = await ber()
-  expect(r).toMatchObject({ ok: true })
+  await d.execute(sql`UPDATE "officers" SET "photo_id" = NULL WHERE "id" = ${id3}`)
+  expect(await ber()).toMatchObject({ ok: false, message: expect.stringMatching(/^Arizada surat yo‘q/) })
+  await d.execute(sql`UPDATE "officers" SET "photo_id" = ${surat} WHERE "id" = ${id3}`)
+  expect(await ber()).toMatchObject({ ok: true })
 
   // 30 yoshdan oshgan, chet elda tug‘ilgan amaldagi koordinator: davlat nomini yozadi
   await yozdi(7, '01.05.1990')
@@ -161,6 +165,8 @@ it('bot sana, joy va a’zolikka rozilikni so‘raydi, a’zolik guvohnomasi o�
   await bosdi(7, `b:v:${hudud('Xorijiy davlat')}`)
   await yozdi(7, 'Qozog‘iston')
   await bosdi(7, 'b:a')
+  expect(oxirgi(7).text).toContain('Guvohnomangizda suratingiz yo‘q') // surati yo‘qdan oxirida surat so‘raladi
+  await d.execute(sql`UPDATE "officers" SET "photo_id" = ${surat} WHERE "tg_chat_id" = ${BOSH + 7}`)
   expect(await azolar(7)).toMatchObject([{ hudud: 'Xorijiy davlat', tuman: 'Qozog‘iston', status: 'qabul' }])
 
   // bitta hisobdagi boshqa familiyali a’zo rahbarning o‘zi hisoblanmaydi; tasdiqlangan raqam arizadagidan ustun; blok cheklovi shu yo‘lda ham amal qiladi

@@ -113,7 +113,7 @@ export async function RahbarSahifa({ locale, token, m }: { locale: string; token
         <section className="sec gv-sec" id="sayt">
           <div className="wrap">
             <h2 className="h2">Boshlang‘ich tashkilot sahifasi</h2>
-            <KoordinatorSayt token={token} yoqilgan={!!m.publish} yonalish={m.post !== 'fakultet' && !m.direction} fakultet={m.post !== 'yonalish' && !m.faculty} talim={!m.major} kurs={!m.course} />
+            <KoordinatorSayt token={token} yonalish={m.post !== 'fakultet' && !m.direction} fakultet={m.post !== 'yonalish' && !m.faculty} talim={!m.major} kurs={!m.course} />
           </div>
         </section>
       )}

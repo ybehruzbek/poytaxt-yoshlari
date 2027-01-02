@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
 
 const xato = (status: number) => new Response(null, { status, headers: { 'Cache-Control': 'no-store' } })
 
-/** Yoshlar kengashi sahifasidagi surat: faqat saytda ko‘rsatishga rozi va guvohnomasi amalda bo‘lganlarniki */
+/** Yoshlar kengashi sahifasidagi surat: faqat guvohnomasi amalda bo‘lganlarniki */
 export async function GET(_: Request, ctx: { params: Promise<{ id: string }> }) {
   const id = Number((await ctx.params).id)
   if (!Number.isSafeInteger(id) || id < 1) return xato(404)

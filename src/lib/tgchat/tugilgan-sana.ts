@@ -4,6 +4,7 @@ import { sql } from '@payloadcms/db-postgres'
 
 import { TUMANLAR } from '@/config/tumanlar'
 import { toJoriyAlifbo } from '@/lib/alifbo'
+import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana, sanaTogri } from '@/lib/guvohnoma/muddat'
 import { azolikBer, type AzolikNatija, blokOgohi, shaxsYozuvlari, tugYoz } from '@/lib/guvohnoma/rahbar-azolik'
 import { ismShakli } from '@/lib/ism'
@@ -20,12 +21,13 @@ import { BLOK_OGOH, BLOK_RAD } from './blok-matn'
 import { db, drizzle, matnYubor, type Tugma, yoz } from './yozish'
 
 /**
- * Yetakchi va koordinatorlarning tug‘ilgan sanasi, joyi va a’zoligi: bot nima yetishmasa, shuni ketma-ket so‘raydi. Sana (yil, oy, kun),
+ * Yetakchi va koordinatorlarning tug‘ilgan sanasi, joyi, a’zoligi va surati: bot nima yetishmasa, shuni ketma-ket so‘raydi. Sana (yil, oy, kun),
  * viloyat va tuman tugmadan tanlanadi (sanani yozib yuborsa ham tushuniladi), oxirida a’zolikka rozilik beradi va a’zolik guvohnomasi o‘zi chiqadi. Xuddi shu ma’lumot
  * kabinetdagi “Ma’lumotlarim”da ham to‘ldiriladi.
  * Belgilar `tg_notices`da (tozalanmaydi):
  *   tugilgan-sana:yoqilgan — administrator so‘rashni yoqqan;
  *   tugilgan-sana:{chat} — so‘ralgan; `matn`: “soraldi”, “eslatildi1…3” yoki “tugadi” (hamma javob olingan);
+ *   tugilgan-sana:{chat}:azo — a’zolikka rozilik olingan;
  *   tugilgan-sana:{chat}:davlat — chet elda tug‘ilgan: davlat nomini yozishi kutilmoqda.
  * Tugmalar: b:y[:<bosh yil>] yillar, b:m:<yil> oylar, b:k:<yil>:<oy> kunlar, b:d:<YYYYMMDD> kun tanlandi, b:h:<YYYYMMDD> sana to‘g‘ri, b:v viloyatlar, b:v:<i> viloyat, b:t:<i>:<j> tuman, b:a a’zolikka rozilik.
  */
@@ -43,12 +45,12 @@ const USTAV = `${SITE}/uz/hujjatlar/normativ/ustav`
 const FAOL = sql`((o."status" = 'qabul' AND o."cert_no" IS NOT NULL AND o."cert_revoked_at" IS NULL AND (o."cert_valid_until" IS NULL OR o."cert_valid_until" >= to_char(now() AT TIME ZONE 'Asia/Tashkent', 'YYYY-MM-DD'))) OR (o."status" IN ('yangi', 'tavsiya') AND o."cert_no" IS NULL))`
 const QATOR = sql`FROM "officers" o JOIN "tg_chats" c ON c."id" = o."tg_chat_id" AND c."blocked" IS NOT TRUE
   LEFT JOIN "tg_notices" n ON n."key" = 'tugilgan-sana:' || c."id" WHERE ${FAOL}`
-const KERAK = () => sql`${QATOR} AND ${TOLIQMAS(sql`n."matn"`)}`
+const KERAK = () => sql`${QATOR} AND ${TOLIQMAS()}`
 
 type Rahbar = { id: number; firstName: string; lastName: string; patronymic: string }
 /** Shu hisobdagi rahbar: avval ma’lumoti yetishmaydigani */
 async function rahbari(chat: number): Promise<(Rahbar & { kerak: boolean }) | null> {
-  const r = (await (await drizzle()).execute(sql`SELECT o."id", o."first_name" i, o."last_name" f, o."patronymic" ota, ${TOLIQMAS(sql`n."matn"`)} kerak ${QATOR} AND c."id" = ${chat} ORDER BY kerak DESC, (o."status" = 'qabul') DESC, o."id" DESC LIMIT 1`)).rows[0]
+  const r = (await (await drizzle()).execute(sql`SELECT o."id", o."first_name" i, o."last_name" f, o."patronymic" ota, ${TOLIQMAS()} kerak ${QATOR} AND c."id" = ${chat} ORDER BY kerak DESC, (o."status" = 'qabul') DESC, o."id" DESC LIMIT 1`)).rows[0]
   return r ? { id: Number(r.id), firstName: String(r.i), lastName: String(r.f), patronymic: String(r.ota ?? ''), kerak: !!r.kerak } : null
 }
 const holati = async (chat: number) => (await (await drizzle()).execute(sql`SELECT "matn" FROM "tg_notices" WHERE "key" = ${kalit(chat)}`)).rows[0]?.matn as string | undefined
@@ -57,9 +59,9 @@ const ochir = async (key: string) => void (await (await drizzle()).execute(sql`D
 
 export type SorovHolati = { yoqilgan: boolean; /** ma’lumoti yoki a’zoligi yetishmaydigan hamma */ kerak: number; soralmagan: number; kutilmoqda: number; toldirgan: number }
 export async function sorovHolati(): Promise<SorovHolati> {
-  const r = (await (await drizzle()).execute(sql`SELECT (SELECT count(*)::int FROM "tg_notices" WHERE "key" = ${YOQILGAN}) yoq, (SELECT count(*)::int FROM "tg_notices" WHERE "key" ~ '^tugilgan-sana:[0-9]+$' AND "matn" = 'tugadi') tugadi,
+  const r = (await (await drizzle()).execute(sql`SELECT (SELECT count(*)::int FROM "tg_notices" WHERE "key" = ${YOQILGAN}) yoq, (SELECT count(*)::int FROM "tg_notices" s JOIN "tg_chats" h ON s."key" = 'tugilgan-sana:' || h."id" WHERE h."blocked" IS NOT TRUE) soralgan,
       count(*)::int kerak, count(*) FILTER (WHERE s.h IS NULL)::int soralmagan FROM (SELECT DISTINCT c."id", n."matn" h ${KERAK()}) s`)).rows[0]
-  return { yoqilgan: Number(r.yoq) > 0, kerak: Number(r.kerak), soralmagan: Number(r.soralmagan), kutilmoqda: Number(r.kerak) - Number(r.soralmagan), toldirgan: Number(r.tugadi) }
+  return { yoqilgan: Number(r.yoq) > 0, kerak: Number(r.kerak), soralmagan: Number(r.soralmagan), kutilmoqda: Number(r.kerak) - Number(r.soralmagan), toldirgan: Math.max(0, Number(r.soralgan) - (Number(r.kerak) - Number(r.soralmagan))) }
 }
 export const sorovYoqish = async (kim: string) => void (await (await drizzle()).execute(sql`INSERT INTO "tg_notices" ("key", "matn", "updated_at", "created_at") VALUES (${YOQILGAN}, ${kim}, now(), now()) ON CONFLICT ("key") DO NOTHING`))
 export const sorovOchirish = () => ochir(YOQILGAN)
@@ -82,12 +84,15 @@ const HUDUDLAR = TUG_HUDUDLAR.map((x, i) => cb(x.replace(' Respublikasi', ''), `
 
 /** Hozir yetishmaydigan narsa bo‘yicha navbatdagi savol; hammasi bor bo‘lsa — null */
 async function savol(chat: number, r: Rahbar): Promise<{ text: string; tugma: Tugma[] } | null> {
-  const { tug, amalda } = await shaxsYozuvlari(chat, r)
+  const { tug, amalda, rahbar } = await shaxsYozuvlari(chat, r)
   if (!tug.birthDate) return { text: 'Tug‘ilgan sanangizni tanlang: avval yil, keyin oy va kun.', tugma: [cb('Sanani tanlash', 'y'), PROFIL] }
   if (!tug.birthRegion) return { text: 'Tug‘ilgan hududingizni tanlang. Chet elda tug‘ilgan bo‘lsangiz, “Xorijiy davlat”ni bosing.', tugma: HUDUDLAR }
   const hisob = amalda ? null : await (await db()).findByID({ collection: 'tg-chats', id: chat, depth: 0, overrideAccess: true })
   const ogoh = hisob && (await blokOgohi(hisob)) ? `\n\n${BLOK_OGOH}` : ''
-  if (!amalda) return { text: `Tug‘ilgan sanangiz: ${toliq(tug.birthDate)}.\nTug‘ilgan joyingiz: ${tugJoyMatni(tug)}.\n\nOxirgi qadam: Ittifoqning har bir yetakchi va koordinatori a’zolik guvohnomasiga ega bo‘ladi. Ustav: ${USTAV}\n\n“Roziman”ni bossangiz, Ustav bilan tanishganingizni va Ittifoqqa a’zo bo‘lishga roziligingizni bildirasiz.${ogoh}`, tugma: [cb('Roziman', 'a'), cb('Tug‘ilgan joyni o‘zgartirish', 'v')] }
+  const rozi = amalda || (await (await drizzle()).execute(sql`SELECT 1 FROM "tg_notices" WHERE "key" = ${`${kalit(chat)}:azo`}`)).rows.length > 0
+  if (!rozi) return { text: `Tug‘ilgan sanangiz: ${toliq(tug.birthDate)}.\nTug‘ilgan joyingiz: ${tugJoyMatni(tug)}.\n\nOxirgi qadam: Ittifoqning har bir yetakchi va koordinatori a’zolik guvohnomasiga ega bo‘ladi. Ustav: ${USTAV}\n\n“Roziman”ni bossangiz, Ustav bilan tanishganingizni va Ittifoqqa a’zo bo‘lishga roziligingizni bildirasiz.${ogoh}`, tugma: [cb('Roziman', 'a'), cb('Tug‘ilgan joyni o‘zgartirish', 'v')] }
+  if (rahbar.some((o) => !o.photo && o.post !== 'hududiy' && (o.status === 'yangi' || o.status === 'tavsiya' || guvohnomaHolati(o, bugunSana()) === 'haqiqiy')))
+    return { text: 'Guvohnomangizda suratingiz yo‘q. Yetakchi va koordinatorlarning guvohnomasi suratli bo‘ladi, surat saytda ham ko‘rsatiladi.\n\nRasmiy kiyimda, oq fonda tushgan suratingizni kabinetingizdagi “Ma’lumotlarim” bo‘limida yuklang.', tugma: [{ text: 'Suratni yuklash', url: `${SITE}/uz/kabinet/malumotlarim` }] }
   return null
 }
 
@@ -118,8 +123,10 @@ async function davom(chat: TgChat, r: Rahbar, msg: number | undefined, bosh: str
 }
 async function yakun(chat: TgChat, r: Rahbar, msg: number | undefined, bosh: string): Promise<void> {
   const n = await azolikBer(r.id, true)
-  if (n !== 'malumotsiz') await qoy(kalit(chat.id), 'tugadi')
-  await korsat(chat, msg, `${bosh}${NATIJA[n]}`)
+  if (n !== 'malumotsiz') await qoy(`${kalit(chat.id)}:azo`, n)
+  const s = await savol(chat.id, r) // surati yo‘q bo‘lsa, oxirida shu so‘raladi
+  if (!s) await qoy(kalit(chat.id), 'tugadi')
+  await korsat(chat, msg, `${bosh}${NATIJA[n]}${s ? `\n\n${s.text}` : ''}`, s?.tugma)
 }
 
 const SALOM = (ism: string, eslatma: boolean) =>

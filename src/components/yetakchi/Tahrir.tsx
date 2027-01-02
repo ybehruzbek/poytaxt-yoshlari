@@ -182,7 +182,7 @@ export function AzoForma({ m, fuqaroliklar }: { m: AzoT; fuqaroliklar: readonly 
   )
 }
 
-export type KoordinatorT = { id: number; ott: string; jins: string; saylangan: string; ism: string; familiya: string; ismi: string; otasi: string; tur: string; post: string; nom: string; yonalish: string; fakultet: string; kurs: string; talim: string; raqam: string; sana: string; surat: boolean; saytda: boolean; yoziladi: boolean; muallif: boolean; kutmoqda: string }
+export type KoordinatorT = { id: number; ott: string; jins: string; saylangan: string; ism: string; familiya: string; ismi: string; otasi: string; tur: string; post: string; nom: string; yonalish: string; fakultet: string; kurs: string; talim: string; raqam: string; sana: string; surat: boolean; yoziladi: boolean; muallif: boolean; kutmoqda: string }
 /** Fakultetni ro‘yxatdan tanlash (boshqa fakultetga biriktirish) yoki nomini tuzatib yozish */
 function Fakultet({ joriy, l }: { joriy: string; l: string[] }) {
   const [yoz, setYoz] = useState(!joriy && !l.length)
@@ -280,7 +280,6 @@ export function KoordinatorTahrir({ k, yonalishlar, fakultetlar, kurslar }: { k:
           <p>{[k.kurs, k.talim].filter(Boolean).join(', ') || k.tur}</p>
           <p>{`${k.post === 'yonalish' ? k.ott : 'Fakultet'} darajasi`}</p>
           <p>Guvohnoma: {k.raqam}</p>
-          {!k.saytda && <p>Saytda ko‘rsatishga rozilik bermagan</p>}
           {k.muallif && <span className="yk-n yashil">Material tayyorlaydi</span>}
           {k.kutmoqda && <span className="yk-n sariq">{k.kutmoqda}</span>}
         </div>

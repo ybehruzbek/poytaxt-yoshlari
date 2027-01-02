@@ -70,7 +70,7 @@ export function SanaSorovi({ yoqilgan, soralmagan }: { yoqilgan: boolean; soralm
     })
   return (
     <>
-      {sora && <p>{soralmagan} kishidan botda tug‘ilgan sanasi, joyi va a’zolikka roziligi so‘raladi. To‘ldirmaganlarga har 3 kunda, 3 martagacha eslatiladi. Boshlansinmi?</p>}
+      {sora && <p>{soralmagan} kishidan botda tug‘ilgan sanasi, joyi, a’zolikka roziligi va surati bo‘lmasa, surati so‘raladi. To‘ldirmaganlarga har 3 kunda, 3 martagacha eslatiladi. Boshlansinmi?</p>}
       <div className="xg__amal">
         {yoqilgan ? (
           <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => bajar(sanaSoraToxta)}>So‘rovni to‘xtatish</button>

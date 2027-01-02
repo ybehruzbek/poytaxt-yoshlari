@@ -210,7 +210,7 @@ export async function sahifadaSurat(id: number, fd: FormData): Promise<R> {
     // yetakchining saytdagi asosiy suratini faqat Kengash qo‘yadi (boshqaruv paneli): kabinetdan u almashmaydi
     if (id === y.id) return xato('Saytdagi suratingizni Kengash qo‘yadi. Almashtirish kerak bo‘lsa, Kengashga yozing.')
     const o = await koordinatorTop(y, id)
-    if (!o?.publish) return xato(o ? 'Koordinator saytda ko‘rsatishga rozilik bermagan.' : 'Koordinator topilmadi.')
+    if (!o) return xato('Koordinator topilmadi.')
     if (suratNavbatiTola()) return xato('Hozir band. Bir daqiqadan keyin qayta urinib ko‘ring.')
     const r = await navbatda(() => sahifaSuratiTayyorla(f), 'surat')
     if ('xato' in r) return xato(r.xato)
@@ -238,7 +238,7 @@ export async function sahifadaSurat(id: number, fd: FormData): Promise<R> {
 
 /** Koordinatorning sahifadagi suratini almashtiradi (`null` — guvohnomadagisiga qaytaradi), eskisini o‘chiradi */
 async function koordinatorSurati(o: Officer, yangi: number | null): Promise<boolean> {
-  const ok = await qulfdaYangila('officers', o.id, { pagePhoto: yangi }, sql`"status" = 'qabul' AND "cert_revoked_at" IS NULL AND "publish"`)
+  const ok = await qulfdaYangila('officers', o.id, { pagePhoto: yangi }, sql`"status" = 'qabul' AND "cert_revoked_at" IS NULL`)
   if (ok && typeof o.pagePhoto === 'number') await (await db()).delete({ collection: 'membership-photos', id: o.pagePhoto, overrideAccess: true }).catch(() => null)
   return ok
 }
