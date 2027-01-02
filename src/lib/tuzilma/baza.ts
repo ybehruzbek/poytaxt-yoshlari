@@ -18,7 +18,7 @@ import type { MembershipPhoto, StudentOrg, StudentOrgNew } from '@/payload-types
 
 import { tuzilmaJpeg } from './chizish'
 import { type Faollik, faollik } from './faollik'
-import { joyi, toliqNomi } from './tur'
+import { joyi, tarkib, toliqNomi } from './tur'
 
 const TO = { overrideAccess: true, pagination: false } as const
 export const idsi = (x: number | { id: number } | null | undefined) => (x && typeof x === 'object' ? x.id : (x ?? null))
@@ -119,13 +119,16 @@ export async function royxatdanChiqar(id: number, sabab: string, kim: string): P
 }
 
 /* ---------- O‘qish ---------- */
-const QATOR = sql`o."id", o."status"::text AS status, o."name", o."kind", o."direction", o."scope"::text AS scope, COALESCE(o."place", '') AS place, o."logo_id", o."cert_no", o."head_name", o."created_at", o."size", o."founded", o."works", o."often", o."leader_view", (SELECT json_agg(n."day") FROM "student_org_news" n WHERE n."org_id" = o."id" AND n."status" = 'qabul') AS news`
-export type TuzilmaQator = { id: number; status: StudentOrg['status']; name: string; toliq: string; kind: string; direction: string; scope: string; place: string; logo: boolean; certNo: string; rahbar: string; sana: string; size: number; founded: number; f: Faollik }
+const QATOR = sql`o."id", o."status"::text AS status, o."name", o."kind", o."direction", o."scope"::text AS scope, COALESCE(o."place", '') AS place, o."logo_id", o."cert_no", o."head_name", o."created_at", o."size", o."founded", o."works", o."often", o."leader_view", o."team", o."goal", (SELECT p."id" FROM "student_org_photos" p JOIN "student_org_news" n ON n."id" = p."news_id" WHERE n."org_id" = o."id" AND n."status" = 'qabul' ORDER BY n."day" DESC, n."id" DESC, p."id" LIMIT 1) AS surat, (SELECT json_agg(n."day") FROM "student_org_news" n WHERE n."org_id" = o."id" AND n."status" = 'qabul') AS news`
+export type TuzilmaQator = { id: number; status: StudentOrg['status']; name: string; toliq: string; kind: string; direction: string; scope: string; place: string; logo: boolean; certNo: string; rahbar: string; sana: string; size: number; founded: number; goal: string; often: string; /** oxirgi yangilik surati */ surat: number | null; /** boshqaruvda rahbardan tashqari necha kishi */ tarkib: number; f: Faollik }
 const qator = (x: Record<string, unknown>): TuzilmaQator => ({
-  id: Number(x.id), status: x.status as StudentOrg['status'], name: String(x.name), toliq: toliqNomi({ name: String(x.name), kind: String(x.kind) }), kind: String(x.kind), direction: String(x.direction), scope: String(x.scope), place: String(x.place), logo: !!x.logo_id, certNo: String(x.cert_no ?? ''), rahbar: String(x.head_name), sana: new Date(String(x.created_at)).toISOString(), size: Number(x.size), founded: Number(x.founded),
-  f: faollik({ works: x.works, size: Number(x.size), often: x.often as string | null, founded: Number(x.founded), scope: String(x.scope), leaderView: x.leader_view as string | null, news: (x.news as string[] | null) ?? [] }, bugunSana()),
+  id: Number(x.id), status: x.status as StudentOrg['status'], name: String(x.name), toliq: toliqNomi({ name: String(x.name), kind: String(x.kind) }), kind: String(x.kind), direction: String(x.direction), scope: String(x.scope), place: String(x.place), logo: !!x.logo_id, certNo: String(x.cert_no ?? ''), rahbar: String(x.head_name), sana: new Date(String(x.created_at)).toISOString(), size: Number(x.size), founded: Number(x.founded), goal: String(x.goal), often: String(x.often ?? ''), surat: x.surat ? Number(x.surat) : null, tarkib: tarkib(x.team).length,
+  f: faollik({ team: x.team, works: x.works, size: Number(x.size), often: x.often as string | null, founded: Number(x.founded), scope: String(x.scope), leaderView: x.leader_view as string | null, news: (x.news as string[] | null) ?? [] }, bugunSana()),
 })
 const ol = async (shart: ReturnType<typeof sql>, tartib = sql`o."created_at"`, cheg = 500) => (await (await drizzle()).execute(sql`SELECT ${QATOR} FROM "student_orgs" o WHERE ${shart} ORDER BY ${tartib} LIMIT ${cheg}`)).rows.map(qator)
+
+/** Saytdagi karta uchun kerakli qismi: baho va rahbar ismi brauzerga yuborilmaydi */
+export const kartaQatori = (x: TuzilmaQator) => ({ id: x.id, no: x.certNo, nom: x.toliq, joy: joyi(x), kind: x.kind, direction: x.direction, logo: x.logo, azo: x.size, goal: x.goal.slice(0, 220), surat: x.surat })
 
 /** Saytdagi ochiq reyestr */
 export const reyestr = () => ol(sql`o."status" = 'qabul'`, sql`o."name"`, 5000)

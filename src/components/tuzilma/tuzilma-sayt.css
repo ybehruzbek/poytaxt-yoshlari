@@ -1,0 +1,812 @@
+/* Talabalar tuzilmalarining ochiq sahifalari: saytning jigarrang, sariq va tabiiy ranglari, yirik yumaloq kartalar */
+.ts ul,
+.ts ol,
+.ts-kartalar {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.ts > .sec {
+  padding-block: 44px;
+}
+.ts > .sec:last-child {
+  padding-bottom: 88px;
+}
+.ts-h {
+  margin-bottom: 28px;
+}
+.ts-h3 {
+  margin: 32px 0 14px;
+  color: var(--navy);
+  font: 800 20px/1.3 var(--f-head);
+}
+.ts-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.ts-matn {
+  color: var(--grey);
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.ts :is([data-asl], dd, h1, h3) {
+  overflow-wrap: anywhere;
+}
+/* sahifa boshi */
+.ts-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.ts-hero__m {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 430px;
+  padding: clamp(28px, 3.4vw, 52px);
+  border-radius: var(--r-card);
+  background: var(--soft);
+}
+.ts-hero__l {
+  display: grid;
+  width: 116px;
+  height: 116px;
+  margin-bottom: 26px;
+  place-items: center;
+  border-radius: 30px;
+  background: var(--bg);
+  color: var(--navy);
+}
+.ts-hero h1 {
+  color: var(--navy);
+  font-size: clamp(28px, 2.9vw, 44px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.ts-hero__m > p {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.ts-teg {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 18px !important;
+  gap: 8px;
+}
+.ts-teg li {
+  padding: 9px 15px;
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ts-hero__t {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.ts-hero__r {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-height: 320px;
+  place-items: center;
+  border-radius: var(--r-card);
+  background: radial-gradient(100% 120% at 100% 0%, rgba(255, 210, 90, 0.22), transparent 58%), var(--navy-bg);
+  color: var(--yellow);
+}
+.ts-hero__r > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ts-belgi {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  display: inline-flex;
+  max-width: calc(100% - 40px);
+  align-items: center;
+  gap: 8px;
+  padding: 11px 17px;
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ts-belgi svg {
+  flex: none;
+  color: #2b7d52;
+}
+.ts-son {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 16px !important;
+}
+.ts-son li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 28px;
+  background: var(--navy-bg);
+  color: #fff;
+}
+.ts-son b {
+  flex: none;
+  color: var(--yellow);
+  font: 800 clamp(30px, 2.9vw, 42px)/1 var(--f-head);
+  white-space: nowrap;
+}
+.ts-son span {
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.ts-ikki {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px 56px;
+}
+.ts-foyda {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px 28px;
+}
+.ts-foyda li {
+  position: relative;
+  padding-left: 30px;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.ts-foyda li::before {
+  position: absolute;
+  left: 0;
+  color: #2b7d52;
+  content: '✓';
+  font-weight: 800;
+}
+.ts-qoshil {
+  padding: clamp(24px, 2.4vw, 36px);
+  border-radius: 36px;
+  background: var(--soft);
+}
+.ts :is(.ts-qoshil, .ts-yutuq) h2 {
+  font-size: clamp(21px, 1.7vw, 25px);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.ts-qoshil h2 {
+  color: var(--navy);
+}
+.ts-qoshil dl {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0 24px;
+}
+.ts dt {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ts dd {
+  margin-top: 2px;
+  color: var(--navy);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+/* rahbar va boshqaruv tarkibi */
+.ts-odam {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+}
+.ts-odam.is-bir {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ts-rahbar {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: center;
+  overflow: hidden;
+  border-radius: 36px;
+  background: var(--soft);
+}
+.ts-rahbar > img {
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  background: #fff;
+  object-fit: cover;
+}
+.ts-rahbar > .ts-harf {
+  width: 120px;
+  height: 120px;
+  margin: 32px auto;
+  font-size: 38px;
+}
+.ts-rahbar > div {
+  padding: clamp(22px, 2.2vw, 34px);
+}
+.ts-rahbar em {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: var(--yellow);
+  color: var(--navy);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+}
+.ts-rahbar h3 {
+  margin: 14px 0 6px;
+  color: var(--navy);
+  font-size: clamp(20px, 1.7vw, 25px);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.ts-rahbar small {
+  color: var(--muted);
+  font-size: 15px;
+}
+.ts-rahbar p {
+  margin-top: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.ts-jamoa {
+  display: grid;
+  grid-auto-rows: minmax(84px, 1fr);
+  gap: 12px;
+}
+.ts-odam.is-bir .ts-jamoa,
+.ts-jamoa:has(li:nth-child(5)) {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+.ts-jamoa li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--bg);
+}
+.ts-harf {
+  display: grid;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 210, 90, 0.4);
+  color: var(--navy);
+  font: 800 18px/1 var(--f-head);
+}
+.ts-jamoa :is(b, small) {
+  display: block;
+}
+.ts-jamoa b {
+  color: var(--navy);
+  font-size: 17px;
+  line-height: 1.3;
+}
+.ts-jamoa small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 15px;
+}
+/* yangiliklar */
+.ts-yang {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.ts-yang.n2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ts-yang.n1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ts-yang a {
+  display: flex;
+  overflow: hidden;
+  height: 100%;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  background: var(--bg);
+  transition: transform 0.35s var(--ease-std), box-shadow 0.3s;
+}
+.ts-yang a:hover,
+.ts-karta:hover {
+  box-shadow: 0 18px 36px rgba(83, 40, 34, 0.1);
+  transform: translateY(-3px);
+}
+.ts-yang img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.ts-yang a > div {
+  padding: 20px 24px 26px;
+}
+.ts-yang time {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ts-yang h3 {
+  margin: 8px 0;
+  color: var(--navy);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.ts-yang p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  color: var(--muted);
+  -webkit-line-clamp: 3;
+  line-height: 1.55;
+}
+/* ishlar va yutuqlar */
+.ts-ish li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 20px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.ts-ish li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.ts-ish time {
+  color: var(--navy);
+  font: 800 18px/1.4 var(--f-head);
+  white-space: nowrap;
+}
+.ts-ish b {
+  color: var(--navy);
+  font-size: 18px;
+  line-height: 1.4;
+}
+.ts-ish small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.ts-ish a {
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ts-yutuq {
+  padding: clamp(24px, 2.6vw, 40px);
+  border-radius: 36px;
+  background: radial-gradient(100% 120% at 100% 0%, rgba(255, 210, 90, 0.18), transparent 58%), var(--navy-bg);
+  color: #fff;
+}
+.ts-yutuq ul {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+}
+.ts-yutuq li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 16px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.ts-yutuq svg {
+  color: var(--yellow);
+}
+.ts-tarix {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 32px 56px;
+  padding: clamp(24px, 3vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 40px;
+}
+.ts-tarix.is-bir {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ts-tarix dl {
+  display: grid;
+  align-content: start;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 20px 24px;
+}
+/* kartalar */
+.ts-kartalar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.ts-kartalar {
+  row-gap: 0;
+}
+/* bir qatordagi kartalarda nomi, matni va belgilari bir chiziqda turadi */
+.ts-kartalar > li,
+.ts-karta {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+}
+.ts-kartalar.is-joysiz :is(li, .ts-karta) {
+  grid-row: span 5;
+}
+.ts-kartalar > li {
+  margin-bottom: 18px;
+}
+.ts-karta {
+  overflow: hidden;
+  padding-bottom: 24px;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  background: var(--bg);
+  color: var(--grey);
+  text-decoration: none;
+  transition: transform 0.35s var(--ease-std), box-shadow 0.3s;
+}
+.ts-karta__r {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  background: radial-gradient(100% 120% at 100% 0%, rgba(255, 210, 90, 0.2), transparent 60%), var(--navy-bg);
+  color: var(--yellow);
+}
+.ts-karta__r > svg {
+  position: absolute;
+  right: -34px;
+  bottom: -46px;
+  opacity: 0.34;
+}
+.ts-karta__r img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ts-karta__r em {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  max-width: calc(100% - 32px);
+  padding: 7px 13px;
+  border-radius: 99px;
+  background: var(--yellow);
+  color: var(--navy);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.ts-karta__l {
+  position: relative;
+  display: grid;
+  width: 76px;
+  height: 76px;
+  margin: -42px 0 0 22px;
+  place-items: center;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--navy-bg);
+  box-shadow: 0 6px 18px rgba(83, 40, 34, 0.14);
+}
+.ts-karta > :is(b, small, .ts-karta__m, .ts-karta__p) {
+  margin-inline: 24px;
+}
+.ts-karta > b {
+  margin-top: 18px;
+  color: var(--navy);
+  font: 800 19px/1.3 var(--f-head);
+}
+.ts-karta > small {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ts-karta__m {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  margin-top: 12px;
+  -webkit-line-clamp: 2;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.ts-karta__p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-self: end;
+  padding-top: 18px;
+}
+.ts-karta__p span {
+  padding: 7px 13px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--navy);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.ts-filtr {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 12px;
+}
+.ts-filtr :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  padding: 0 22px;
+  border: 1px solid var(--silver);
+  border-radius: 99px;
+  background-color: var(--bg);
+  color: var(--navy);
+  font: 500 16px/1.2 var(--f-body);
+  text-overflow: ellipsis;
+}
+.ts-filtr select {
+  padding-right: 46px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23532822' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 18px center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+.ts-nechta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin: 18px 4px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.ts-nechta button {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ts-yana {
+  margin-top: 28px;
+  text-align: center;
+}
+.ts-yana button {
+  background: none;
+  cursor: pointer;
+}
+.ts-bosh {
+  padding: 32px 36px;
+  border-radius: 36px;
+  background: var(--soft);
+  color: var(--navy);
+  font-size: 18px;
+}
+.ts-qadam {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.ts-qadam li {
+  padding: 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+}
+.ts-qadam span {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--navy);
+  font: 800 18px/1 var(--f-head);
+}
+.ts-qadam h3 {
+  margin: 18px 0 8px;
+  color: var(--navy);
+  font-size: 19px;
+  font-weight: 800;
+}
+.ts-qadam p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.ts-chaqiriq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 32px 64px;
+  padding: clamp(28px, 4vw, 64px);
+  border-radius: var(--r-card);
+  background: radial-gradient(90% 120% at 0% 100%, rgba(255, 210, 90, 0.16), transparent 58%), var(--navy-bg);
+  color: #fff;
+}
+.ts-chaqiriq .h2 {
+  color: #fff;
+}
+.ts-chaqiriq p {
+  margin: 18px 0 26px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 17px;
+  line-height: 1.6;
+}
+.ts-chaqiriq ul {
+  display: grid;
+  gap: 12px;
+}
+.ts-chaqiriq li {
+  padding: 20px 24px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.ts-chaqiriq :is(li b, li span) {
+  display: block;
+}
+.ts-chaqiriq li b {
+  color: var(--yellow);
+  font: 800 18px/1.3 var(--f-head);
+}
+.ts-chaqiriq li span {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+/* bitta yangilik */
+.ts-maqola {
+  max-width: 980px;
+}
+.ts-maqola__r {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 28px;
+}
+.ts-maqola__r:not(.n1) {
+  grid-template-columns: 1fr 1fr;
+}
+.ts-maqola__r.n3 img:first-child {
+  grid-column: 1 / -1;
+}
+.ts-maqola__r img {
+  width: 100%;
+  border-radius: 32px;
+}
+.ts-maqola__r:not(.n1) img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.ts-maqola > p:first-child {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.ts-maqola a:not(.more-btn) {
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ts-maqola > .more-btn {
+  margin-top: 26px;
+}
+@media (max-width: 1100px) {
+  .ts-hero,
+  .ts-ikki,
+  .ts-odam,
+  .ts-tarix,
+  .ts-chaqiriq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ts-hero__m {
+    min-height: 0;
+  }
+  .ts-kartalar,
+  .ts-yang,
+  .ts-qadam,
+  .ts-filtr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .ts-kartalar,
+  .ts-yang,
+  .ts-yang.n2,
+  .ts-qadam,
+  .ts-filtr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ts-hero__m,
+  .ts-hero__r {
+    border-radius: 32px;
+  }
+  .ts-hero__r {
+    min-height: 240px;
+  }
+  .ts-hero__l {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 20px;
+    border-radius: 26px;
+  }
+  .ts-hero__l .tz-belgi {
+    width: 72px;
+    height: 72px;
+  }
+  .ts-belgi {
+    bottom: 14px;
+    left: 14px;
+    max-width: calc(100% - 28px);
+  }
+  .ts-son {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ts-son li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 18px;
+    border-radius: 24px;
+  }
+  .ts-son li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .ts-h {
+    margin-bottom: 20px;
+  }
+  .ts-rahbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ts-rahbar > img {
+    height: 320px;
+    object-position: center 20%;
+  }
+  .ts-ish li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 18px 0;
+  }
+  .ts-chaqiriq {
+    border-radius: 32px;
+  }
+  .ts-maqola__r img {
+    border-radius: 22px;
+  }
+}

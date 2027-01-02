@@ -82,6 +82,7 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
                 <div><b>{new Set(reyestrda.map((x) => x.place).filter(Boolean)).size}</b>Oliy ta’lim tashkilotlari</div>
                 <div><b>{reyestrda.reduce((s, x) => s + x.size, 0)}</b>Faol a’zolar (rahbarlar aytgan)</div>
                 <div><b>{reyestrda.filter((x) => x.f.daraja === 'faol').length}</b>Faol ishlayapti</div>
+                <div><b>{reyestrda.filter((x) => x.tarkib >= 2).length}</b>Boshqaruvida 3 va undan ko‘p kishi</div>
                 <div><b>{reyestrda.filter((x) => x.f.daraja === 'nomiga' || x.f.daraja === 'sust').length}</b>Sust yoki nomiga</div>
               </div>
               {baholangan.length > 0 && <div className="card tb__k tb__j is-karta">
@@ -119,7 +120,7 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
                       <tr key={x.id}>
                         <td><Link href={`/boshqaruv/tuzilmalar/${x.id}`}><b>{x.toliq}</b></Link><small>{joyi(x)}</small></td>
                         <td data-t="Turi va yo‘nalishi">{turi(x.kind).t}<small>{yonalish(x.direction).t}</small></td>
-                        <td data-t="Rahbari">{x.rahbar}</td>
+                        <td data-t="Rahbari">{x.rahbar}<small>{x.tarkib ? `va yana ${x.tarkib} kishi` : 'yakka o‘zi'}</small></td>
                         <td data-t="A’zolari">{x.size}</td>
                         <td data-t="Faolligi"><Baho x={x} /></td>
                         <td data-t="Holati">{x.certNo && x.status === 'qabul' ? x.certNo : TUZILMA_HOLATI[x.status].t}<small>{sanaVaqt(x.sana)}</small></td>

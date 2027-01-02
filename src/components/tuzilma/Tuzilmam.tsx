@@ -5,7 +5,7 @@ import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { kengashXabarlari } from '@/lib/kabinet/suhbat'
 import { hammaYangiligi, idsi, rahbarligim, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
-import { ishlar, joyi, toliqNomi, TUZILMA_HOLATI } from '@/lib/tuzilma/tur'
+import { ishlar, joyi, tarkib, toliqNomi, TUZILMA_HOLATI } from '@/lib/tuzilma/tur'
 import type { StudentOrg, TgChat } from '@/payload-types'
 
 import { TuzilmaBelgisi } from './Belgi'
@@ -19,7 +19,7 @@ type L = (h: string) => string
 const NISHON = { sariq: 'sariq', yashil: 'yashil', qizil: 'qizil', feruza: '', kul: '' } as const
 const Holat = ({ s }: { s: StudentOrg['status'] }) => <span className={`yk-n ${NISHON[TUZILMA_HOLATI[s].c]}`}>{TUZILMA_HOLATI[s].t}</span>
 const matnlar = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : [])
-const qiymat = (o: StudentOrg): TuzilmaQiymat => ({ id: o.id, name: o.name, kind: o.kind, direction: o.direction, direction2: o.direction2 ?? '', scope: o.scope, place: o.place ?? '', founded: o.founded, size: o.size, often: o.often ?? '', goal: o.goal, founder: o.founder ?? '', history: o.history ?? '', headAbout: o.headAbout ?? '', works: ishlar(o.works), results: o.results ?? '', telegram: o.telegram ?? '', instagram: o.instagram ?? '', logo: !!o.logo, headRole: o.headRole, headSince: o.headSince, headPublic: !!o.headPublic, deputy: o.deputy ?? '', deputyPhone: o.deputyPhone ?? '', needs: matnlar(o.needs) })
+const qiymat = (o: StudentOrg): TuzilmaQiymat => ({ id: o.id, name: o.name, kind: o.kind, direction: o.direction, direction2: o.direction2 ?? '', scope: o.scope, place: o.place ?? '', founded: o.founded, size: o.size, often: o.often ?? '', goal: o.goal, founder: o.founder ?? '', history: o.history ?? '', headAbout: o.headAbout ?? '', works: ishlar(o.works), results: o.results ?? '', telegram: o.telegram ?? '', instagram: o.instagram ?? '', logo: !!o.logo, headRole: o.headRole, headSince: o.headSince, headPublic: !!o.headPublic, team: tarkib(o.team), meet: o.meet ?? '', meetPlace: o.meetPlace ?? '', join: o.join ?? '', gives: o.gives ?? '', needs: matnlar(o.needs) })
 
 const AzoBol = ({ L }: { L: L }) => (
   <section className="yk-k">

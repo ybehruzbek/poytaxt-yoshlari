@@ -20365,14 +20365,32 @@
           "notNull": false,
           "default": false
         },
-        "deputy": {
-          "name": "deputy",
+        "team": {
+          "name": "team",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meet": {
+          "name": "meet",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
-        "deputy_phone": {
-          "name": "deputy_phone",
+        "meet_place": {
+          "name": "meet_place",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "join": {
+          "name": "join",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gives": {
+          "name": "gives",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -52469,6 +52487,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "0467dae7-40d3-4ef5-ade1-f5fc9147185c",
+  "id": "d99d74cd-7097-4edb-aa86-1f68358c936b",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

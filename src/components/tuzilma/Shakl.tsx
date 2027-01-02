@@ -5,11 +5,11 @@ import { type ReactNode, useState, useTransition } from 'react'
 
 import { tuzilmaAriza, tuzilmaSaqla } from '@/app/(frontend)/actions/tuzilma'
 import { NET_ERR, safeCall } from '@/lib/net'
-import { type Ish, ISHLAR_MAX, OYLAR, QAMROV, type Qamrov, TUZILMA_TURI, UCHRASHISH, UNVON, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
+import { type Azo, type Ish, ISHLAR_MAX, OYLAR, QAMROV, type Qamrov, TARKIB_MAX, TUZILMA_TURI, UCHRASHISH, UNVON, VAZIFA, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
 
 import { LogoTanlash } from './LogoTanlash'
 
-export type TuzilmaQiymat = { id: number; name: string; kind: string; direction: string; direction2: string; scope: string; place: string; founded: number; size: number; often: string; goal: string; founder: string; history: string; headAbout: string; works: Ish[]; results: string; telegram: string; instagram: string; logo: boolean; headRole: string; headSince: number; headPublic: boolean; deputy: string; deputyPhone: string; needs: string[] }
+export type TuzilmaQiymat = { id: number; name: string; kind: string; direction: string; direction2: string; scope: string; place: string; founded: number; size: number; often: string; goal: string; founder: string; history: string; headAbout: string; works: Ish[]; results: string; telegram: string; instagram: string; logo: boolean; headRole: string; headSince: number; headPublic: boolean; team: Azo[]; meet: string; meetPlace: string; join: string; gives: string; needs: string[] }
 
 type Maydon = (x: { n: string; t: string; izoh?: string; kerak?: boolean; children: ReactNode }) => ReactNode
 /** Bitta ish: nima, qachon, necha kishi va dalil havolasi. Baho shundan hisoblanadi (lib/tuzilma/faollik.ts) */
@@ -42,6 +42,7 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
   const [xato, setXato] = useState<Record<string, string>>({})
   const [xabar, setXabar] = useState<{ ok: boolean; message: string } | null>(null)
   const [scope, setScope] = useState<Qamrov>((q?.scope as Qamrov) ?? 'ott')
+  const [tarkibSoni, setTarkibSoni] = useState(Math.max(1, q?.team.length ?? 0))
   const [pending, start] = useTransition()
   const M = ({ n, t, izoh, kerak, children }: { n: string; t: string; izoh?: string; kerak?: boolean; children: ReactNode }) => (
     <label className="az-field">
@@ -120,6 +121,15 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
         </div>
         <LogoTanlash hozir={q?.logo ? `/api/tuzilma/logo/${q.id}` : undefined} xato={xato.logo} />
       </fieldset>
+      <fieldset className="tz-qism">
+        <legend>Qo‘shilmoqchi bo‘lganlar uchun</legend>
+        <div className="az-row">
+          {M({ n: 'meet', t: 'Mashg‘ulot kuni va vaqti (ixtiyoriy)', children: <input {...p('meet')} maxLength={120} defaultValue={q?.meet} placeholder="Juma, 16:00" /> })}
+          {M({ n: 'meetPlace', t: 'Mashg‘ulot joyi (ixtiyoriy)', children: <input {...p('meetPlace')} maxLength={160} defaultValue={q?.meetPlace} placeholder="Bosh bino, 214-xona" /> })}
+        </div>
+        {M({ n: 'join', t: 'Qanday qo‘shilish mumkin (ixtiyoriy)', children: <textarea {...p('join')} rows={2} maxLength={500} defaultValue={q?.join} placeholder="Telegram guruhimizga yozing va birinchi mashg‘ulotga keling." /> })}
+        {M({ n: 'gives', t: 'Qatnashganlar nimaga ega bo‘ladi (ixtiyoriy)', izoh: 'Har birini yangi qatordan yozing, masalan: “Notiqlik ko‘nikmasi”.', children: <textarea {...p('gives')} rows={3} maxLength={600} defaultValue={q?.gives} /> })}
+      </fieldset>
       {!faqatFaoliyat && (
         <fieldset className="tz-qism">
           <legend>Rahbari</legend>
@@ -128,14 +138,30 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
             {M({ n: 'headRole', t: 'Tuzilmada qanday atalasiz', kerak: true, izoh: 'Rahbar, prezident, rais: o‘zingizda qanday bo‘lsa, shunday yozing.', children: <input {...p('headRole')} maxLength={80} list="tz-unvon" defaultValue={q?.headRole ?? ''} /> })}
             {M({ n: 'headSince', t: 'Qaysi yildan beri', kerak: true, children: <select {...p('headSince')} defaultValue={q?.headSince ?? ''}><option value="" disabled>Yilni tanlang</option>{yillar(2000).map((x) => <option key={x}>{x}</option>)}</select> })}
           </div>
-          <div className="az-row">
-            {M({ n: 'deputy', t: 'O‘rinbosari (ixtiyoriy)', children: <input {...p('deputy')} maxLength={120} defaultValue={q?.deputy} /> })}
-            {M({ n: 'deputyPhone', t: 'O‘rinbosarining telefoni (ixtiyoriy)', children: <input {...p('deputyPhone')} type="tel" maxLength={24} defaultValue={q?.deputyPhone} placeholder="+998 90 123 45 67" /> })}
-          </div>
           <datalist id="tz-unvon">{UNVON.map((x) => <option key={x} value={x} />)}</datalist>
           {Kop('needs', 'Kengashdan qanday yordam kerak (ixtiyoriy)', satr(YORDAM), q?.needs)}
         </fieldset>
       )}
+      <fieldset className="tz-qism">
+        <legend>Boshqaruv tarkibi</legend>
+        <p>Siz bilan birga tuzilmani yuritadigan kishilar: o‘rinbosar, koordinatorlar, kotib va boshqalar. Kamida bir kishini yozing. Telefonini faqat yoshlar yetakchisi va Kengash ko‘radi.</p>
+        {Array.from({ length: tarkibSoni }, (_, i) => {
+          const v = q?.team[i]
+          return (
+            <fieldset key={i} className="tz-ish">
+              <legend>{`${i + 1}-kishi`}</legend>
+              {M({ n: `an${i}`, t: 'Familiyasi va ismi', kerak: !i, children: <input {...p(`an${i}`)} maxLength={120} defaultValue={v?.n} /> })}
+              <div className="az-row">
+                {M({ n: `av${i}`, t: 'Vazifasi', kerak: !i, children: <input {...p(`av${i}`)} maxLength={80} list="tz-vazifa" defaultValue={v?.v} placeholder="O‘rinbosar" /> })}
+                {M({ n: `at${i}`, t: i ? 'Telefoni (ixtiyoriy)' : 'Telefoni', kerak: !i, children: <input {...p(`at${i}`)} type="tel" maxLength={24} defaultValue={v?.t} placeholder="+998 90 123 45 67" /> })}
+              </div>
+              <label className="az-check"><input type="checkbox" name={`ao${i}`} defaultChecked={v?.och} /><span>Ismi va vazifasi saytda ko‘rinsin, o‘zi bunga rozi.</span></label>
+            </fieldset>
+          )
+        })}
+        <datalist id="tz-vazifa">{VAZIFA.map((x) => <option key={x} value={x} />)}</datalist>
+        {tarkibSoni < TARKIB_MAX && <button type="button" className="yk-t is-oq is-kich" onClick={() => setTarkibSoni(tarkibSoni + 1)}>Yana bir kishi qo‘shish</button>}
+      </fieldset>
       {M({ n: 'headAbout', t: 'Rahbar o‘zi haqida (ixtiyoriy)', izoh: 'Qayerda o‘qiysiz, nima bilan shug‘ullanasiz, tuzilmaga qanday kelgansiz.', children: <textarea {...p('headAbout')} rows={3} maxLength={600} defaultValue={q?.headAbout} /> })}
       <label className="az-check"><input type="checkbox" name="headPublic" defaultChecked={q?.headPublic} /><span>Rahbar sifatida ismim, suratim va o‘zim haqimdagi ma’lumot tuzilma sahifasida ko‘rinsin (ixtiyoriy).</span></label>
       {!faqatFaoliyat && (

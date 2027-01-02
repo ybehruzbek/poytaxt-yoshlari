@@ -19,7 +19,7 @@ import { telefonNorm } from '@/lib/telefon'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db } from '@/lib/tgchat/yozish'
 import { idsi, keyingiBosqich, nomKaliti, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
-import { type Ish, ISHLAR_MAX, QAMROV, toliqNomi, TUZILMA_TURI, UCHRASHISH, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
+import { type Azo, type Ish, ISHLAR_MAX, QAMROV, TARKIB_MAX, toliqNomi, TUZILMA_TURI, UCHRASHISH, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
 import type { StudentOrg, TgChat } from '@/payload-types'
 
 export type TR = { ok: boolean; message: string; errors?: Record<string, string>; id?: number }
@@ -87,6 +87,17 @@ function faoliyat(fd: FormData, e: Record<string, string>) {
   if (!often) e.often = 'Qanchalik tez-tez yig‘ilishingizni tanlang.'
   const size = Number(fd.get('size'))
   if (!Number.isInteger(size) || size < 1 || size > 20000) e.size = 'Hozir faol a’zolar sonini yozing.'
+  // rahbardan tashqari kamida bir kishi: tuzilmani bitta odam yuritmaydi, rahbar topilmasa Kengash unga murojaat qiladi
+  const team: Azo[] = []
+  for (let n = 0; n < TARKIB_MAX; n++) {
+    const v = { n: qisqa(fd.get(`an${n}`), 120), v: qisqa(fd.get(`av${n}`), 80), t: typeof fd.get(`at${n}`) === 'string' ? String(fd.get(`at${n}`)).trim() : '', och: fd.get(`ao${n}`) === 'on' }
+    if (!v.n && !v.v && !v.t && n) continue
+    if (v.n.split(' ').length < 2) e[`an${n}`] = 'Familiyasi va ismini yozing.'
+    if (v.v.length < 3) e[`av${n}`] = 'Vazifasini yozing.'
+    const t = v.t ? telefonNorm(v.t) : ''
+    if (t === null || (!n && !v.t)) e[`at${n}`] = 'Telefon raqamini to‘g‘ri kiriting.'
+    team.push({ ...v, t: t || '' })
+  }
   const founder = qisqa(fd.get('founder'), 160) || null
   const history = qisqa(fd.get('history'), 1500) || null
   const headAbout = qisqa(fd.get('headAbout'), 600) || null
@@ -95,7 +106,7 @@ function faoliyat(fd: FormData, e: Record<string, string>) {
     if (v && !/^[\w.]{3,40}$/.test(v)) e[k] = 'Sahifa nomini yozing, masalan: @ochiqfikr'
     return v || null
   }
-  return { goal, founder, history, headAbout, works, often, size, results: qisqa(fd.get('results'), 800) || null, telegram: tarmoq('telegram', 't\\.me|telegram\\.me'), instagram: tarmoq('instagram', 'instagram\\.com'), headPublic: fd.get('headPublic') === 'on' }
+  return { team, meet: qisqa(fd.get('meet'), 120) || null, meetPlace: qisqa(fd.get('meetPlace'), 160) || null, join: qisqa(fd.get('join'), 500) || null, gives: qisqa(fd.get('gives'), 600) || null, goal, founder, history, headAbout, works, often, size, results: qisqa(fd.get('results'), 800) || null, telegram: tarmoq('telegram', 't\\.me|telegram\\.me'), instagram: tarmoq('instagram', 'instagram\\.com'), headPublic: fd.get('headPublic') === 'on' }
 }
 
 /** Yangi ariza yoki tuzatishga qaytarilgan arizani qayta yuborish */
@@ -125,10 +136,6 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
     const headSince = Number(fd.get('headSince'))
     if (!Number.isInteger(headSince) || headSince < 1990 || headSince > buYil) e.headSince = 'Yilni tanlang.'
     else if (founded && headSince < founded) e.headSince = 'Bu yil tuzilma tashkil topgan yildan oldin bo‘lolmaydi.'
-    const deputy = qisqa(fd.get('deputy'), 120) || null
-    const dt = typeof fd.get('deputyPhone') === 'string' ? String(fd.get('deputyPhone')).trim() : ''
-    const deputyPhone = dt ? telefonNorm(dt) : null
-    if (dt && !deputyPhone) e.deputyPhone = 'Telefon raqamini to‘g‘ri kiriting.'
     if (fd.get('togri') !== 'on') e.togri = 'Ma’lumotlar to‘g‘riligini tasdiqlang.'
     if (fd.get('consent') !== 'on') e.consent = 'Ma’lumotlardan foydalanishga rozilik bildiring.'
     if (Object.keys(e).length || !kind || !direction || !scope) return { ok: false, errors: e, message: BELGILANGAN }
@@ -137,7 +144,7 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
     if (logo && typeof logo === 'object') return { ok: false, errors: { logo: logo.xato }, message: BELGILANGAN }
     const p = await db()
     const bosqich = await keyingiBosqich({ scope, place })
-    const data = { ...f, name, kalit: nomKaliti(name), kind, direction, scope, place: scope === 'ott' ? place : null, founded, direction2, needs: YORDAM.filter((x) => fd.getAll('needs').includes(x)), headName: s.name, headRole, headSince, deputy, deputyPhone, status: bosqich.status, ...(logo ? { logo } : {}) }
+    const data = { ...f, name, kalit: nomKaliti(name), kind, direction, scope, place: scope === 'ott' ? place : null, founded, direction2, needs: YORDAM.filter((x) => fd.getAll('needs').includes(x)), headName: s.name, headRole, headSince, status: bosqich.status, ...(logo ? { logo } : {}) }
     const r = await birmaBir(async (): Promise<TR> => {
       if (eski) {
         const o = await rahbarniki(c, eski)

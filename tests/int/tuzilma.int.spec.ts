@@ -97,7 +97,7 @@ describe('talabalar tuzilmalari reyestri', () => {
 describe('faollik bahosi', () => {
   const B = '2027-01-02'
   const ish = (oy: string, soni = 60, link = 'https://t.me/x/1') => ({ t: 'Turnir', oy, soni, link })
-  const zor = { works: [ish('2026-12'), ish('2026-10'), ish('2026-05')], size: 40, often: 'Har hafta', founded: 2023, leaderView: 'doimiy' }
+  const zor = { works: [ish('2026-12'), ish('2026-10'), ish('2026-05')], size: 40, often: 'Har hafta', founded: 2023, leaderView: 'doimiy', team: [1, 2, 3].map((i) => ({ n: `Sinov ${i}`, v: 'Koordinator' })) }
   it('haqiqatan ishlaydigan tuzilma 100 ball oladi', () => expect(faollik(zor, B)).toMatchObject({ ball: 100, daraja: 'faol' }))
   it('4 kishi bilan ochib qo‘yilgani “nomiga” bo‘lib chiqadi, a’zolar sonini ko‘p yozish yordam bermaydi', () => {
     expect(faollik({ works: [{ t: 'Ochilish', oy: '2025-02', soni: 4, link: '' }], size: 4, often: 'Tadbirga qarab', founded: 2025 }, B).daraja).toBe('nomiga')

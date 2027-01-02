@@ -40,8 +40,11 @@ export const StudentOrgs: CollectionConfig = {
     { name: 'headSince', type: 'number', required: true },
     { name: 'headAbout', type: 'textarea' }, // rahbar o‘zi haqida
     { name: 'headPublic', type: 'checkbox', defaultValue: false }, // ismi, surati va o‘zi haqidagi matn saytda ko‘rinishiga rozilik
-    { name: 'deputy', type: 'text' },
-    { name: 'deputyPhone', type: 'text' },
+    { name: 'team', type: 'json' }, // boshqaruv tarkibi: [{ n: ismi, v: vazifasi, t: telefoni (faqat yetakchi va Kengashga), och: ismi saytda ko‘rinadi }]
+    { name: 'meet', type: 'text' }, // mashg‘ulot kuni va vaqti
+    { name: 'meetPlace', type: 'text' },
+    { name: 'join', type: 'textarea' }, // qanday qo‘shiladi
+    { name: 'gives', type: 'textarea' }, // qatnashganlar nimaga ega bo‘ladi, har biri alohida qatorda
     { name: 'leaderName', type: 'text' },
     { name: 'leaderView', type: 'text' }, // yetakchi xulosasi: haqiqatan ishlayaptimi (tur.ts, XULOSA)
     { name: 'leaderNote', type: 'textarea' },

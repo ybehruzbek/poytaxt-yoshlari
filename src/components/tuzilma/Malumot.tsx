@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { ishlar, joyi, oyNomi, turi, yonalish } from '@/lib/tuzilma/tur'
+import { telefonKorinish } from '@/lib/telefon'
+import { ishlar, joyi, oyNomi, tarkib, turi, yonalish } from '@/lib/tuzilma/tur'
 import type { StudentOrg } from '@/payload-types'
 
 /** Ishlar: sanasi, qatnashganlari va dalili bilan */
@@ -35,7 +36,11 @@ export function TuzilmaMalumoti({ o, telefon, qoshimcha = [] }: { o: StudentOrg;
     ['Instagram', o.instagram && `@${o.instagram}`, true],
     ['Rahbari', `${o.headName}, ${o.headRole}, ${o.headSince}-yildan`, true],
     ['Telefon raqami', telefon],
-    ['O‘rinbosari', [o.deputy, o.deputyPhone].filter(Boolean).join(', '), true],
+    ['Boshqaruv tarkibi', tarkib(o.team).length > 0 && <span key="b" className="tz-ishlar">{tarkib(o.team).map((x) => <span key={x.n + x.v}><span data-asl="">{x.n}</span><small><span data-asl="">{x.v}</span>{x.t && <>, <a href={`tel:${x.t}`}>{telefonKorinish(x.t)}</a></>}</small></span>)}</span>],
+    ['Mashg‘ulot vaqti', o.meet, true],
+    ['Mashg‘ulot joyi', o.meetPlace, true],
+    ['Qanday qo‘shiladi', o.join, true],
+    ['Qatnashganlar nimaga ega bo‘ladi', o.gives, true],
     ['Kengashdan kerakli yordam', qator(o.needs)],
     ...qoshimcha,
   ]

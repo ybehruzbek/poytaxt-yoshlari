@@ -1,4 +1,4 @@
-import { ishlar, UCHRASHISH } from './tur'
+import { ishlar, tarkib, UCHRASHISH } from './tur'
 
 /**
  * Tuzilmaning faollik bahosi, 0–100. Rahbar yozgan sonning o‘ziga ishonilmaydi: yaqinda qilingan ish, uning dalil havolasi va yoshlar
@@ -15,7 +15,7 @@ export const DARAJA = {
   yangi: { t: 'Yangi, hali baholash erta', tone: 'brown' },
 } as const
 
-type T = { works?: unknown; size?: number | null; often?: string | null; founded?: number | null; scope?: string | null; leaderView?: string | null; /** tasdiqlangan yangiliklar sanasi: surati bilan chiqqani uchun dalilli ish hisoblanadi */ news?: string[] }
+type T = { works?: unknown; size?: number | null; often?: string | null; founded?: number | null; scope?: string | null; leaderView?: string | null; team?: unknown; /** tasdiqlangan yangiliklar sanasi: surati bilan chiqqani uchun dalilli ish hisoblanadi */ news?: string[] }
 const pog = (n: number, l: [number, number][]) => l.find(([dan]) => n >= dan)?.[1] ?? 0
 const oylar = (oy: string, bugun: string) => (Number(bugun.slice(0, 4)) - Number(oy.slice(0, 4))) * 12 + Number(bugun.slice(5, 7)) - Number(oy.slice(5, 7))
 
@@ -30,7 +30,8 @@ export function faollik(o: T, bugun: string): Faollik {
     { t: 'Bir yildagi ishlari', ball: pog(yilda.length, [[3, 10], [2, 6], [1, 3]]), eng: 10, izoh: `${yilda.length} ta` },
     { t: 'Dalil havolalari', ball: pog(dalil, [[2, 20], [1, 10]]), eng: 20, izoh: `${dalil} ta` },
     { t: 'Eng ko‘p qatnashchi', ball: pog(qatnashgan, [[50, 10], [20, 6], [10, 3]]), eng: 10, izoh: `${qatnashgan} nafar` },
-    { t: 'Faol a’zolari', ball: pog(o.size ?? 0, [[30, 10], [15, 7], [7, 4]]), eng: 10, izoh: `${o.size ?? 0} nafar (rahbar aytgan)` },
+    { t: 'Faol a’zolari', ball: pog(o.size ?? 0, [[30, 5], [15, 3], [7, 2]]), eng: 5, izoh: `${o.size ?? 0} nafar (rahbar aytgan)` },
+    { t: 'Boshqaruv tarkibi', ball: pog(tarkib(o.team).length, [[3, 5], [1, 3]]), eng: 5, izoh: `rahbardan tashqari ${tarkib(o.team).length} kishi` },
     { t: 'Yig‘ilishi', ball: [5, 4, 3, 1][UCHRASHISH.indexOf(o.often as never)] ?? 0, eng: 5, izoh: o.often ?? 'Aytilmagan' },
   ]
   // yetakchi yo‘q joyda uning xulosasi hisobga olinmaydi, qolgan omillar 100 ga keltiriladi

@@ -118,7 +118,14 @@ export const XULOSA = [
 ] as const
 export const xulosaNomi = (v: unknown) => XULOSA.find((x) => x.v === v)?.t ?? ''
 
-/** Yutuqlar: har biri alohida qatorda yoziladi */
-export const yutuqlari = (s?: string | null): string[] => (s ?? '').split('\n').map((x) => x.replace(/^[\s•*–-]+/, '').trim()).filter((x) => x.length > 2).slice(0, 12)
+/** Har biri alohida qatorda yozilgan ro‘yxat: yutuqlar, qatnashganlar oladigan narsalar */
+export const qatorlari = (s?: string | null): string[] => (s ?? '').split('\n').map((x) => x.replace(/^[\s•*–-]+/, '').trim()).filter((x) => x.length > 2).slice(0, 12)
 /** Rahbarning unvoni: har bir tuzilmada o‘zicha ataladi, ro‘yxatdan tanlanadi yoki yoziladi */
 export const UNVON = ['Rahbar', 'Prezident', 'Rais', 'Direktor', 'Koordinator', 'Kapitan', 'Yetakchi', 'Ta’sischi'] as const
+
+/** Boshqaruv tarkibi: rahbar bilan birga tuzilmani yuritadigan kishilar. Telefoni faqat yetakchi va Kengashga ko‘rinadi */
+export type Azo = { n: string; v: string; t: string; och: boolean }
+export const TARKIB_MAX = 8
+export const VAZIFA = ['O‘rinbosar', 'Koordinator', 'Kotib', 'Kengash a’zosi', 'Loyihalar bo‘yicha mas’ul', 'Media bo‘yicha mas’ul', 'Moliya bo‘yicha mas’ul', 'Murabbiy', 'Ustoz'] as const
+export const tarkib = (x: unknown): Azo[] =>
+  (Array.isArray(x) ? x : []).filter((v): v is Azo => !!v && typeof v === 'object' && typeof (v as Azo).n === 'string').map((v) => ({ n: v.n, v: String(v.v ?? ''), t: String(v.t ?? ''), och: v.och === true }))

@@ -2301,8 +2301,19 @@ export interface StudentOrg {
   headSince: number;
   headAbout?: string | null;
   headPublic?: boolean | null;
-  deputy?: string | null;
-  deputyPhone?: string | null;
+  team?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  meet?: string | null;
+  meetPlace?: string | null;
+  join?: string | null;
+  gives?: string | null;
   leaderName?: string | null;
   leaderView?: string | null;
   leaderNote?: string | null;
@@ -4124,8 +4135,11 @@ export interface StudentOrgsSelect<T extends boolean = true> {
   headSince?: T;
   headAbout?: T;
   headPublic?: T;
-  deputy?: T;
-  deputyPhone?: T;
+  team?: T;
+  meet?: T;
+  meetPlace?: T;
+  join?: T;
+  gives?: T;
   leaderName?: T;
   leaderView?: T;
   leaderNote?: T;

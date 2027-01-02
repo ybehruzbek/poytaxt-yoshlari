@@ -1,57 +1,78 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { More } from '@/components/site/MoreBtn'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
 import { Reyestr } from '@/components/tuzilma/Reyestr'
 import type { Locale } from '@/i18n/config'
-import { joyi } from '@/lib/tuzilma/tur'
-import { reyestr } from '@/lib/tuzilma/baza'
+import { kartaQatori, reyestr } from '@/lib/tuzilma/baza'
 
-import '@/components/tuzilma/tuzilma.css'
+import '@/components/tuzilma/tuzilma-sayt.css'
 
 export const dynamic = 'force-dynamic'
 // menyuga qo‘shilguncha qidiruv tizimlariga ko‘rsatilmaydi
 export const metadata: Metadata = { title: 'Talabalar tuzilmalari', description: 'Toshkent shahridagi talabalar klublari, to‘garaklari, uyushmalari va kengashlari reyestri.', robots: { index: false, follow: false } }
 
+const QADAMLAR = [
+  ['Ariza', 'Rahbar shaxsiy kabinetida shaklni to‘ldiradi: faoliyati, boshqaruv tarkibi va qilgan ishlari.'],
+  ['Yetakchi xulosasi', 'Oliy ta’lim tashkilotining yoshlar yetakchisi tuzilma haqiqatan ishlayotganini tekshiradi.'],
+  ['Kengash qarori', 'Tuzilma reyestrga kiritiladi va raqam oladi.'],
+  ['Guvohnoma', 'Ro‘yxatdan o‘tgani haqidagi guvohnoma Telegram orqali yuboriladi.'],
+] as const
+const IMKON = [
+  ['Rasmiy guvohnoma', 'Reyestr raqami va QR kodi bor: haqiqiyligini istalgan kishi saytda tekshira oladi.'],
+  ['Saytda o‘z sahifasi', 'Logotipi, boshqaruv tarkibi, yangiliklari va yutuqlari bir joyda ko‘rinadi.'],
+  ['Kengash bilan aloqa', 'Rahbar savol va takliflarini kabinetidan to‘g‘ridan-to‘g‘ri Kengashga yozadi.'],
+] as const
+
 export default async function TuzilmalarRoute(props: { params: Promise<{ locale: Locale }>; searchParams: Promise<{ joy?: string | string[] }> }) {
   const { locale } = await props.params
   const { joy } = await props.searchParams
-  const l = await reyestr()
+  const xom = await reyestr()
+  // yaqinda yangilik chiqargani oldinda turadi, qolganlari nomi bo‘yicha
+  const l = [...xom].sort((a, b) => Number(!!b.surat) - Number(!!a.surat)).map(kartaQatori)
   const asos = `/${locale}/faoliyat/talabalar-tuzilmalari`
+  const ariza = `/${locale}/kabinet/tuzilmam/ariza`
   return (
-    <>
+    <div className="ts">
       <header className="pg-head">
         <div className="wrap">
           <PageCrumbs locale={locale} path="/faoliyat/talabalar-tuzilmalari" extra={[{ label: 'Faoliyat' }, { label: 'Talabalar tuzilmalari' }]} />
-          <h1 className="h2 pg-title">Talabalar tuzilmalari</h1>
+          <div className="ts-ust">
+            <h1 className="h2 pg-title">Talabalar tuzilmalari</h1>
+            <Link className="more-btn" href={ariza}><More>Tuzilmani ro‘yxatdan o‘tkazish</More></Link>
+          </div>
+          {l.length > 0 && (
+            <ul className="ts-son">
+              <li><b>{l.length}</b><span>ro‘yxatdan o‘tgan tuzilma</span></li>
+              <li><b>{new Set(xom.map((x) => x.place).filter(Boolean)).size}</b><span>oliy ta’lim tashkiloti</span></li>
+              <li><b>{new Set(l.map((x) => x.direction)).size}</b><span>faoliyat yo‘nalishi</span></li>
+              <li><b>{xom.reduce((s, x) => s + x.size, 0).toLocaleString('ru-RU')}</b><span>faol a’zo</span></li>
+            </ul>
+          )}
         </div>
       </header>
-      <section className="sec" style={{ paddingTop: 0 }}>
+      <section className="sec">
+        <div className="wrap"><Reyestr asos={asos} boshJoy={typeof joy === 'string' && l.some((x) => x.joy === joy) ? joy : ''} l={l} /></div>
+      </section>
+      <section className="sec">
         <div className="wrap">
-          <div className="tz-son">
-            <div><b>{l.length}</b>Tuzilmalar</div>
-            <div><b>{new Set(l.map((x) => x.place).filter(Boolean)).size}</b>Oliy ta’lim tashkilotlari</div>
-            <div><b>{l.reduce((s, x) => s + x.size, 0).toLocaleString('ru-RU')}</b>Faol a’zolar</div>
-          </div>
-          <Reyestr asos={asos} boshJoy={typeof joy === 'string' && l.some((x) => joyi(x) === joy) ? joy : ''} l={l.map((x) => ({ id: x.id, no: x.certNo, nom: x.toliq, joy: joyi(x), kind: x.kind, direction: x.direction, logo: x.logo, azo: x.size }))} />
-          <div className="tz-ikki" style={{ marginTop: 32 }}>
-            <div className="tz-quti">
-              <h2>Ariza qanday ko‘riladi</h2>
-              <ol className="tz-yol" style={{ paddingLeft: 0 }}>
-                <li><b>Ariza</b><span>Tuzilma rahbari shaxsiy kabinetida shaklni to‘ldiradi.</span></li>
-                <li><b>Yetakchi xulosasi</b><span>Oliy ta’lim tashkilotining yoshlar yetakchisi tuzilma haqiqatan ishlayotganini tekshiradi.</span></li>
-                <li><b>Kengash qarori</b><span>Tuzilma reyestrga kiritiladi va raqam oladi.</span></li>
-                <li><b>Guvohnoma</b><span>Ro‘yxatdan o‘tgani haqidagi guvohnoma Telegram orqali yuboriladi.</span></li>
-              </ol>
+          <h2 className="h2 ts-h">Ro‘yxatdan o‘tish tartibi</h2>
+          <ol className="ts-qadam">{QADAMLAR.map(([t, d], i) => <li key={t}><span>{i + 1}</span><h3>{t}</h3><p>{d}</p></li>)}</ol>
+        </div>
+      </section>
+      <section className="sec">
+        <div className="wrap">
+          <div className="ts-chaqiriq">
+            <div>
+              <h2 className="h2">Ro‘yxatdan o‘tish tuzilmaga nima beradi</h2>
+              <p>Klub, to‘garak, uyushma, talabalar kengashi yoki volontyorlik guruhi rahbari ariza beradi. Buning uchun amaldagi Ittifoq guvohnomasi kerak.</p>
+              <Link className="more-btn" href={ariza}><More>Ariza berish</More></Link>
             </div>
-            <div className="tz-quti">
-              <h2>Tuzilmangizni ro‘yxatdan o‘tkazing</h2>
-              <p>Klub, to‘garak, uyushma, assotsiatsiya, talabalar kengashi yoki volontyorlik guruhi rahbari ariza beradi. Buning uchun amaldagi Ittifoq guvohnomasi kerak.</p>
-              <div className="tz-tugma"><Link className="btn btn-primary" href={`/${locale}/kabinet/tuzilmam/ariza`}>Ariza berish</Link></div>
-            </div>
+            <ul>{IMKON.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ul>
           </div>
         </div>
       </section>
-    </>
+    </div>
   )
 }

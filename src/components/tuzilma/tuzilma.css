@@ -9,23 +9,6 @@
   border-radius: 12px;
   object-fit: contain;
 }
-.tz-filtr {
-  display: grid;
-  grid-template-columns: 2fr repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.tz-filtr :is(input, select) {
-  width: 100%;
-  min-width: 0;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 1px solid var(--silver, #c9d3df);
-  border-radius: 12px;
-  background: #fff;
-  color: inherit;
-  font: inherit;
-}
 .tz-royxat {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -87,34 +70,6 @@
 .tz-bosh > div {
   min-width: 0;
 }
-.tz-ikki {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 24px;
-}
-.tz-quti {
-  padding: 24px;
-  border: 1px solid var(--line, #dbe3ec);
-  border-radius: 18px;
-  background: #fff;
-}
-.tz-quti h2 {
-  margin: 0 0 10px;
-  font-size: 20px;
-}
-.tz-quti h2:not(:first-child) {
-  margin-top: 24px;
-}
-.tz-quti :is(p, li) {
-  line-height: 1.6;
-}
-.tz-quti ol {
-  display: grid;
-  gap: 8px;
-  padding-left: 22px;
-  margin: 0;
-}
 .tz-dl {
   display: grid;
   gap: 14px 28px;
@@ -150,36 +105,6 @@
   color: var(--navy, #1e3f9f);
   font-size: 30px;
   line-height: 1.15;
-}
-.tz-yol {
-  display: grid;
-  gap: 14px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  counter-reset: q;
-}
-.tz-yol li {
-  position: relative;
-  padding-left: 44px;
-  counter-increment: q;
-}
-.tz-yol li::before {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--soft, #eaf0f8);
-  color: var(--navy, #1e3f9f);
-  content: counter(q);
-  font-weight: 700;
-}
-.tz-yol :is(b, span) {
-  display: block;
 }
 .tz-guv {
   display: block;
@@ -221,39 +146,6 @@
 .tz-form p {
   margin: 0;
 }
-.tz-azolar {
-  display: grid;
-  gap: 10px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.tz-azolar > li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 8px 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--line, #dbe3ec);
-  border-radius: 14px;
-  background: #fff;
-}
-.tz-azolar > li > :is(.yk-n, .yk-t) {
-  justify-self: start;
-}
-.tz-azolar :is(b, small) {
-  display: block;
-}
-.tz-azolar small {
-  color: var(--muted, #4a5d70);
-  font-size: 14px;
-}
-.tz-azolar .tz-sabab {
-  display: grid;
-  grid-column: 1 / -1;
-  gap: 8px;
-}
-.tz-azolar textarea,
 .tz-sabab textarea {
   width: 100%;
   padding: 10px 12px;
@@ -268,24 +160,11 @@
   color: #4f3600;
 }
 @media (max-width: 860px) {
-  .tz-filtr,
-  .tz-ikki {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .tz-filtr {
-    gap: 8px;
-  }
-  .tz-quti {
-    padding: 18px;
-  }
   .tz-son > div {
     padding: 14px;
   }
   .tz-son b {
     font-size: 24px;
-  }
-  .tz-azolar > li {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 /* rahbar kabineti varaqlari: telefonda yonga suriladi */
@@ -436,113 +315,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.tz-hero {
-  position: relative;
-  display: flex;
-  overflow: hidden;
-  align-items: center;
-  gap: 28px;
-  padding: 44px 48px;
-  border-radius: 28px;
-  color: #fff;
-}
-.tz-hero > :not(.tz-hero__b) {
-  position: relative;
-}
-.tz-hero__b {
-  position: absolute;
-  top: 50%;
-  right: 24px;
-  width: 300px;
-  height: 300px;
-  opacity: 0.14;
-  transform: translateY(-50%);
-}
-.tz-hero .tz-belgi {
-  background: #fff;
-}
-.tz-hero h1 {
-  max-width: 24ch;
-  margin: 0;
-  color: #fff;
-  font: 800 clamp(26px, 3.6vw, 46px) / 1.12 var(--f-head, inherit);
-  overflow-wrap: anywhere;
-}
-.tz-hero p {
-  max-width: 60ch;
-  margin: 10px 0 18px;
-  color: #fff;
-  font-size: 18px;
-}
-.tz-tasdiq {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 18%);
-  font-weight: 600;
-}
-.tz-quti .tz-vaqt {
-  display: grid;
-  gap: 0;
-  padding: 0;
-  list-style: none;
-}
-.tz-vaqt li {
-  display: grid;
-  grid-template-columns: 84px 1fr;
-  gap: 16px;
-  padding: 14px 0;
-}
-.tz-vaqt li + li {
-  border-top: 1px solid var(--line, #dbe3ec);
-}
-.tz-vaqt time {
-  color: var(--muted, #4a5d70);
-  font-weight: 600;
-}
-.tz-vaqt b {
-  display: block;
-}
-.tz-vaqt small {
-  display: flex;
-  gap: 14px;
-  color: var(--muted, #4a5d70);
-  font-size: 15px;
-}
-.tz-vaqt a {
-  text-decoration: underline;
-}
-.tz-yangi {
-  margin: 18px 0 0;
-  color: var(--muted, #4a5d70);
-  font-size: 14px;
-}
-.tz-boshqa {
-  margin-top: 40px;
-}
-.tz-boshqa > h2 {
-  margin: 0 0 18px;
-  font-size: 24px;
-}
-@media (max-width: 700px) {
-  .tz-hero {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
-    padding: 28px 22px;
-    border-radius: 22px;
-  }
-  .tz-hero__b {
-    top: auto;
-    right: -30px;
-    bottom: -60px;
-    width: 220px;
-    height: 220px;
-    transform: none;
-  }
-}
 .tz-dl > .is-keng {
   grid-column: 1 / -1;
 }
@@ -550,118 +322,6 @@
   max-width: 90ch;
   font-weight: 400;
   line-height: 1.55;
-}
-.tz-boshqa > p {
-  margin-top: 16px;
-  font-weight: 600;
-}
-.tz-hero__l {
-  display: grid;
-  flex: none;
-  width: 172px;
-  height: 172px;
-  place-items: center;
-  border-radius: 28px;
-  background: #fff;
-}
-.tz-hero__l .tz-belgi {
-  border-radius: 0;
-}
-.sec.tz-raqam-sec {
-  padding-top: 0;
-  padding-bottom: 24px;
-}
-.tz-raqam {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 14px;
-  margin: 0;
-}
-.tz-raqam > div {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  padding: 20px 22px;
-  border: 1px solid var(--line, #dbe3ec);
-  border-radius: 18px;
-  background: #fff;
-}
-.tz-raqam dd {
-  margin: 0;
-  font: 800 38px/1.1 var(--f-head, inherit);
-}
-.tz-raqam dt {
-  margin-top: 6px;
-  color: var(--muted, #4a5d70);
-  line-height: 1.35;
-}
-.tz-ustun {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-.tz-news {
-  display: grid;
-  gap: 18px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.tz-news a {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  align-items: start;
-  gap: 20px;
-  color: inherit;
-  text-decoration: none;
-}
-.tz-news li:first-child:not(:only-child) a,
-.tz-news li:only-child a {
-  grid-template-columns: minmax(0, 1fr);
-}
-.tz-news img {
-  width: 100%;
-  border-radius: 14px;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-}
-.tz-news li:first-child img {
-  aspect-ratio: 16 / 8;
-}
-.tz-news :is(time, b, div > span) {
-  display: block;
-}
-.tz-news time {
-  color: var(--muted, #4a5d70);
-  font-size: 14px;
-}
-.tz-news b {
-  margin: 4px 0 6px;
-  font-size: 19px;
-  line-height: 1.3;
-}
-.tz-news div > span {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  color: var(--muted, #4a5d70);
-  -webkit-line-clamp: 2;
-  line-height: 1.5;
-}
-.tz-news a:hover b {
-  text-decoration: underline;
-}
-.tz-yutuq {
-  display: grid;
-  gap: 12px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.tz-yutuq li {
-  display: grid;
-  grid-template-columns: 22px 1fr;
-  gap: 12px;
 }
 .tz-bosh-k > div {
   display: flex;
@@ -690,28 +350,6 @@
 }
 .tz-bosh-k > p {
   margin: 14px 0 0;
-}
-.tz-maqola {
-  max-width: 900px;
-}
-.tz-maqola__r {
-  display: grid;
-  gap: 10px;
-  margin: 18px 0;
-}
-.tz-maqola__r:not(.n1) {
-  grid-template-columns: 1fr 1fr;
-}
-.tz-maqola__r.n3 img:first-child {
-  grid-column: 1 / -1;
-}
-.tz-maqola__r img {
-  width: 100%;
-  border-radius: 14px;
-}
-.tz-maqola__r:not(.n1) img {
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
 }
 .tz-logo {
   display: flex;
@@ -826,40 +464,12 @@
   -webkit-line-clamp: 6;
 }
 @media (max-width: 700px) {
-  .tz-hero__l {
-    width: 116px;
-    height: 116px;
-    border-radius: 22px;
-  }
-  .tz-hero__l .tz-belgi {
-    width: 88px;
-    height: 88px;
-  }
-  .tz-raqam {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .tz-raqam > div {
-    padding: 16px;
-  }
-  .tz-raqam dd {
-    font-size: 30px;
-  }
-  .tz-news a {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
   .tz-logo {
     align-items: flex-start;
   }
   .tz-logo > img {
     width: 92px;
     height: 92px;
-  }
-}
-@media (max-width: 700px) {
-  .tz-raqam > div:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
   }
 }
 .tz-logo .az-check {
