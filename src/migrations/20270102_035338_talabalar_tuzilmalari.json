@@ -20826,6 +20826,214 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.student_org_invites": {
+      "name": "student_org_invites",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tg": {
+          "name": "tg",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hub_no": {
+          "name": "hub_no",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "direction": {
+          "name": "direction",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "place": {
+          "name": "place",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "founded": {
+          "name": "founded",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "size": {
+          "name": "size",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "person": {
+          "name": "person",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "username": {
+          "name": "username",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "javob": {
+          "name": "javob",
+          "type": "enum_student_org_invites_javob",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "javob_at": {
+          "name": "javob_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "student_org_invites_tg_idx": {
+          "name": "student_org_invites_tg_idx",
+          "columns": [
+            {
+              "expression": "tg",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "student_org_invites_javob_idx": {
+          "name": "student_org_invites_javob_idx",
+          "columns": [
+            {
+              "expression": "javob",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "student_org_invites_org_idx": {
+          "name": "student_org_invites_org_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "student_org_invites_updated_at_idx": {
+          "name": "student_org_invites_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "student_org_invites_created_at_idx": {
+          "name": "student_org_invites_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "student_org_invites_org_id_student_orgs_id_fk": {
+          "name": "student_org_invites_org_id_student_orgs_id_fk",
+          "tableFrom": "student_org_invites",
+          "tableTo": "student_orgs",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.student_org_photos": {
       "name": "student_org_photos",
       "schema": "",
@@ -22897,6 +23105,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "student_org_invites_id": {
+          "name": "student_org_invites_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "student_org_photos_id": {
           "name": "student_org_photos_id",
           "type": "integer",
@@ -23931,6 +24145,21 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_student_org_invites_id_idx": {
+          "name": "payload_locked_documents_rels_student_org_invites_id_idx",
+          "columns": [
+            {
+              "expression": "student_org_invites_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_student_org_photos_id_idx": {
           "name": "payload_locked_documents_rels_student_org_photos_id_idx",
           "columns": [
@@ -24863,6 +25092,19 @@
           "tableTo": "student_org_news",
           "columnsFrom": [
             "student_org_news_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_student_org_invites_fk": {
+          "name": "payload_locked_documents_rels_student_org_invites_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "student_org_invites",
+          "columnsFrom": [
+            "student_org_invites_id"
           ],
           "columnsTo": [
             "id"
@@ -52359,6 +52601,15 @@
         "rad"
       ]
     },
+    "public.enum_student_org_invites_javob": {
+      "name": "enum_student_org_invites_javob",
+      "schema": "public",
+      "values": [
+        "ariza",
+        "ishlamaydi",
+        "rahbar_emas"
+      ]
+    },
     "public.enum_text_errors_status": {
       "name": "enum_text_errors_status",
       "schema": "public",
@@ -52487,6 +52738,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "d99d74cd-7097-4edb-aa86-1f68358c936b",
+  "id": "11a96258-3f0d-4867-a2a0-b5e49afaf4b7",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

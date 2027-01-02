@@ -18,7 +18,7 @@ import { SITE } from '@/lib/seo'
 import { telefonNorm } from '@/lib/telefon'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db } from '@/lib/tgchat/yozish'
-import { idsi, keyingiBosqich, nomKaliti, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { idsi, keyingiBosqich, nomKaliti, shaxsOl, taklifJavobi, tuzilmaOl } from '@/lib/tuzilma/baza'
 import { type Azo, type Ish, ISHLAR_MAX, QAMROV, TARKIB_MAX, toliqNomi, TUZILMA_TURI, UCHRASHISH, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
 import type { StudentOrg, TgChat } from '@/payload-types'
 
@@ -158,6 +158,8 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
       if (bor.docs.length >= RAHBARLIK_MAX) return xato(`Bir kishi ${RAHBARLIK_MAX} tagacha tuzilmaga rahbarlik qilishi mumkin.`)
       if (bor.docs.some((x) => x.kalit === data.kalit && x.place === data.place)) return xato('Bu tuzilma bo‘yicha arizangiz allaqachon bor.')
       const y = await p.create({ collection: 'student-orgs', data: { ...data, head: c.id, certToken: yangiToken(), certCode: yangiKod() }, overrideAccess: true })
+      const taklif = Number(fd.get('taklif'))
+      if (Number.isSafeInteger(taklif) && taklif > 0) await taklifJavobi(taklif, c.chatId, 'ariza', y.id)
       return { ok: true, message: 'Ariza qabul qilindi.', id: y.id }
     })
     if (!r.ok) {
@@ -252,4 +254,10 @@ export async function yangilikOchir(id: number): Promise<TR> {
     revalidatePath('/[locale]/faoliyat/talabalar-tuzilmalari', 'layout')
     return { ok: true, message: 'Yangilik o‘chirildi.' }
   })
+}
+
+/** Taklif qilingan tuzilma haqidagi qisqa javob: endi ishlamaydi yoki yozgan odam rahbar emas. Inventarizatsiyada ko‘rinadi */
+export async function taklifRad(id: number, javob: 'ishlamaydi' | 'rahbar_emas'): Promise<TR> {
+  if (!Number.isSafeInteger(id) || (javob !== 'ishlamaydi' && javob !== 'rahbar_emas')) return xato('Noto‘g‘ri so‘rov.')
+  return amal(async (c) => ((await taklifJavobi(id, c.chatId, javob)) ? { ok: true, message: 'Javobingiz uchun rahmat.' } : xato('Bu savolga allaqachon javob berilgan.')))
 }

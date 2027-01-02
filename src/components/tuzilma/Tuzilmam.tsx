@@ -4,12 +4,13 @@ import { Yozishma } from '@/components/kabinet/Yozishma'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { kengashXabarlari } from '@/lib/kabinet/suhbat'
-import { hammaYangiligi, idsi, rahbarligim, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { hammaYangiligi, idsi, rahbarligim, shaxsOl, type Taklif, takliflarim, tuzilmaOl } from '@/lib/tuzilma/baza'
 import { ishlar, joyi, tarkib, toliqNomi, TUZILMA_HOLATI } from '@/lib/tuzilma/tur'
 import type { StudentOrg, TgChat } from '@/payload-types'
 
 import { TuzilmaBelgisi } from './Belgi'
 import { TuzilmaMalumoti } from './Malumot'
+import { TaklifJavobi } from './TaklifJavobi'
 import { TuzilmaShakli, type TuzilmaQiymat } from './Shakl'
 import { YangilikKartasi } from './YangilikKartasi'
 import { YangilikOchirish, YangilikShakli } from './Yangiliklar'
@@ -20,6 +21,8 @@ const NISHON = { sariq: 'sariq', yashil: 'yashil', qizil: 'qizil', feruza: '', k
 const Holat = ({ s }: { s: StudentOrg['status'] }) => <span className={`yk-n ${NISHON[TUZILMA_HOLATI[s].c]}`}>{TUZILMA_HOLATI[s].t}</span>
 const matnlar = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : [])
 const qiymat = (o: StudentOrg): TuzilmaQiymat => ({ id: o.id, name: o.name, kind: o.kind, direction: o.direction, direction2: o.direction2 ?? '', scope: o.scope, place: o.place ?? '', founded: o.founded, size: o.size, often: o.often ?? '', goal: o.goal, founder: o.founder ?? '', history: o.history ?? '', headAbout: o.headAbout ?? '', works: ishlar(o.works), results: o.results ?? '', telegram: o.telegram ?? '', instagram: o.instagram ?? '', logo: !!o.logo, headRole: o.headRole, headSince: o.headSince, headPublic: !!o.headPublic, team: tarkib(o.team), meet: o.meet ?? '', meetPlace: o.meetPlace ?? '', join: o.join ?? '', gives: o.gives ?? '', needs: matnlar(o.needs) })
+
+const taklifQiymati = (t: Taklif): TuzilmaQiymat => ({ id: 0, name: t.name, kind: t.kind, direction: t.direction, direction2: '', scope: 'ott', place: t.place, founded: t.founded, size: t.size, often: '', goal: '', founder: '', history: '', headAbout: '', works: [], results: '', telegram: '', instagram: '', logo: false, headRole: t.role, headSince: 0, headPublic: false, team: [], meet: '', meetPlace: '', join: '', gives: '', needs: [] })
 
 const AzoBol = ({ L }: { L: L }) => (
   <section className="yk-k">
@@ -33,6 +36,18 @@ const AzoBol = ({ L }: { L: L }) => (
 export async function Tuzilmam({ L, chat, ich }: { L: L; chat: TgChat; ich: string }) {
   const s = await shaxsOl(chat.id)
   const yil = Number(bugunSana().slice(0, 4))
+  const takliflar = ich === '' || ich.startsWith('ariza-') ? await takliflarim(chat.chatId) : []
+  if (ich.startsWith('ariza-')) {
+    const t = takliflar.find((x) => String(x.id) === ich.slice(6))
+    if (!t) return <section className="yk-k"><p>Bu ariza allaqachon yuborilgan yoki topilmadi.</p></section>
+    if (!s) return <AzoBol L={L} />
+    return (
+      <section className="yk-k">
+        <p className="tz-ogoh">Shakl Siz avval yozgan ma’lumot bilan ochildi. Nomining imlosi tuzatilgan. Hammasini tekshiring va bo‘sh joylarini to‘ldiring.</p>
+        <TuzilmaShakli taklif={t.id} q={taklifQiymati(t)} ottlar={await kengashOttlari()} yil={yil} rahbar={s.name} joy={s.place} orqaga={L('/kabinet/tuzilmam')} />
+      </section>
+    )
+  }
   if (ich === 'ariza') return s ? <section className="yk-k"><TuzilmaShakli ottlar={await kengashOttlari()} yil={yil} rahbar={s.name} joy={s.place} orqaga={L('/kabinet/tuzilmam')} /></section> : <AzoBol L={L} />
   if (ich) {
     const [id, b = ''] = ich.slice(1).split('-')
@@ -43,6 +58,14 @@ export async function Tuzilmam({ L, chat, ich }: { L: L; chat: TgChat; ich: stri
   const r = await rahbarligim(chat.id)
   return (
     <>
+      {takliflar.map((t) => (
+        <section className="yk-k" key={t.id}>
+          <h2 data-asl="">{t.name}</h2>
+          {t.place && <p>{t.place}</p>}
+          <p>Siz bu tuzilma haqida avval ma’lumot bergansiz. Shakl tayyor: tekshirib, yetishmaganini to‘ldiring va yuboring.</p>
+          <TaklifJavobi id={t.id} href={L(`/kabinet/tuzilmam/ariza-${t.id}`)} />
+        </section>
+      ))}
       {r.length > 0 && (
         <section className="yk-k">
           <h2>Rahbarlik qilayotgan tuzilmalarim</h2>

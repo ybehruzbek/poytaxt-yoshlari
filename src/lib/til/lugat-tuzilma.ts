@@ -429,4 +429,16 @@ Saytda o‘z sahifasi => Своя страница на сайте
 Logotipi, boshqaruv tarkibi, yangiliklari va yutuqlari bir joyda ko‘rinadi. => Логотип, руководящий состав, новости и достижения в одном месте.
 Kengash bilan aloqa => Связь с Кенгашем
 Rahbar savol va takliflarini kabinetidan to‘g‘ridan-to‘g‘ri Kengashga yozadi. => Руководитель пишет вопросы и предложения Кенгашу прямо из кабинета.
+Bu ariza allaqachon yuborilgan yoki topilmadi. => Эта заявка уже отправлена или не найдена.
+Shakl Siz avval yozgan ma’lumot bilan ochildi. Nomining imlosi tuzatilgan. Hammasini tekshiring va bo‘sh joylarini to‘ldiring. => Форма открыта с данными, которые Вы указали раньше. Орфография названия исправлена. Проверьте все и заполните пустые поля.
+Siz bu tuzilma haqida avval ma’lumot bergansiz. Shakl tayyor: tekshirib, yetishmaganini to‘ldiring va yuboring. => Вы уже сообщали об этой организации. Форма готова: проверьте, дополните недостающее и отправьте.
+Shakl tayyor: tekshirib, yuboring => Форма готова: проверьте и отправьте
+Tekshirib, yuborish => Проверить и отправить
+Endi ishlamaydi => Больше не работает
+Men rahbar emasman => Я не руководитель
+Tuzilma endi ishlamaydimi? => Организация больше не работает?
+Siz bu tuzilmaning rahbari emasmisiz? => Вы не руководитель этой организации?
+Ha, shunday => Да
+Javobingiz uchun rahmat. => Спасибо за ответ.
+Bu savolga allaqachon javob berilgan. => На этот вопрос уже ответили.
 `

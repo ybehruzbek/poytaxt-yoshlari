@@ -130,6 +130,7 @@ export interface Config {
     achievements: Achievement;
     'student-orgs': StudentOrg;
     'student-org-news': StudentOrgNew;
+    'student-org-invites': StudentOrgInvite;
     'student-org-photos': StudentOrgPhoto;
     'org-logos': OrgLogo;
     'text-errors': TextError;
@@ -211,6 +212,7 @@ export interface Config {
     achievements: AchievementsSelect<false> | AchievementsSelect<true>;
     'student-orgs': StudentOrgsSelect<false> | StudentOrgsSelect<true>;
     'student-org-news': StudentOrgNewsSelect<false> | StudentOrgNewsSelect<true>;
+    'student-org-invites': StudentOrgInvitesSelect<false> | StudentOrgInvitesSelect<true>;
     'student-org-photos': StudentOrgPhotosSelect<false> | StudentOrgPhotosSelect<true>;
     'org-logos': OrgLogosSelect<false> | OrgLogosSelect<true>;
     'text-errors': TextErrorsSelect<false> | TextErrorsSelect<true>;
@@ -2366,6 +2368,29 @@ export interface StudentOrgNew {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "student-org-invites".
+ */
+export interface StudentOrgInvite {
+  id: number;
+  tg: string;
+  hubNo?: string | null;
+  name: string;
+  kind?: string | null;
+  direction?: string | null;
+  place?: string | null;
+  founded?: number | null;
+  size?: number | null;
+  person?: string | null;
+  role?: string | null;
+  username?: string | null;
+  javob?: ('ariza' | 'ishlamaydi' | 'rahbar_emas') | null;
+  javobAt?: string | null;
+  org?: (number | null) | StudentOrg;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "student-org-photos".
  */
 export interface StudentOrgPhoto {
@@ -2672,6 +2697,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'student-org-news';
         value: number | StudentOrgNew;
+      } | null)
+    | ({
+        relationTo: 'student-org-invites';
+        value: number | StudentOrgInvite;
       } | null)
     | ({
         relationTo: 'student-org-photos';
@@ -4168,6 +4197,28 @@ export interface StudentOrgNewsSelect<T extends boolean = true> {
   reason?: T;
   decidedBy?: T;
   decidedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "student-org-invites_select".
+ */
+export interface StudentOrgInvitesSelect<T extends boolean = true> {
+  tg?: T;
+  hubNo?: T;
+  name?: T;
+  kind?: T;
+  direction?: T;
+  place?: T;
+  founded?: T;
+  size?: T;
+  person?: T;
+  role?: T;
+  username?: T;
+  javob?: T;
+  javobAt?: T;
+  org?: T;
   updatedAt?: T;
   createdAt?: T;
 }

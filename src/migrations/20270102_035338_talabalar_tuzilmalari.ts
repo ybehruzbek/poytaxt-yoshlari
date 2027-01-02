@@ -5,6 +5,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
    CREATE TYPE "public"."enum_student_orgs_status" AS ENUM('yetakchida', 'kengashda', 'tuzatish', 'qabul', 'rad', 'bekor');
   CREATE TYPE "public"."enum_student_orgs_scope" AS ENUM('ott', 'otlararo', 'shahar');
   CREATE TYPE "public"."enum_student_org_news_status" AS ENUM('kutmoqda', 'qabul', 'rad');
+  CREATE TYPE "public"."enum_student_org_invites_javob" AS ENUM('ariza', 'ishlamaydi', 'rahbar_emas');
   CREATE TABLE "student_orgs" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"status" "enum_student_orgs_status" DEFAULT 'yetakchida' NOT NULL,
@@ -68,6 +69,26 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
+  CREATE TABLE "student_org_invites" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"tg" varchar NOT NULL,
+  	"hub_no" varchar,
+  	"name" varchar NOT NULL,
+  	"kind" varchar,
+  	"direction" varchar,
+  	"place" varchar,
+  	"founded" numeric,
+  	"size" numeric,
+  	"person" varchar,
+  	"role" varchar,
+  	"username" varchar,
+  	"javob" "enum_student_org_invites_javob",
+  	"javob_at" timestamp(3) with time zone,
+  	"org_id" integer,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
   CREATE TABLE "student_org_photos" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"news_id" integer NOT NULL,
@@ -101,11 +122,13 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "student_orgs_id" integer;
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "student_org_news_id" integer;
+  ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "student_org_invites_id" integer;
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "student_org_photos_id" integer;
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "org_logos_id" integer;
   ALTER TABLE "student_orgs" ADD CONSTRAINT "student_orgs_logo_id_org_logos_id_fk" FOREIGN KEY ("logo_id") REFERENCES "public"."org_logos"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "student_orgs" ADD CONSTRAINT "student_orgs_head_id_tg_chats_id_fk" FOREIGN KEY ("head_id") REFERENCES "public"."tg_chats"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "student_org_news" ADD CONSTRAINT "student_org_news_org_id_student_orgs_id_fk" FOREIGN KEY ("org_id") REFERENCES "public"."student_orgs"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "student_org_invites" ADD CONSTRAINT "student_org_invites_org_id_student_orgs_id_fk" FOREIGN KEY ("org_id") REFERENCES "public"."student_orgs"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "student_org_photos" ADD CONSTRAINT "student_org_photos_news_id_student_org_news_id_fk" FOREIGN KEY ("news_id") REFERENCES "public"."student_org_news"("id") ON DELETE set null ON UPDATE no action;
   CREATE INDEX "student_orgs_status_idx" ON "student_orgs" USING btree ("status");
   CREATE INDEX "student_orgs_kalit_idx" ON "student_orgs" USING btree ("kalit");
@@ -121,6 +144,11 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "student_org_news_status_idx" ON "student_org_news" USING btree ("status");
   CREATE INDEX "student_org_news_updated_at_idx" ON "student_org_news" USING btree ("updated_at");
   CREATE INDEX "student_org_news_created_at_idx" ON "student_org_news" USING btree ("created_at");
+  CREATE INDEX "student_org_invites_tg_idx" ON "student_org_invites" USING btree ("tg");
+  CREATE INDEX "student_org_invites_javob_idx" ON "student_org_invites" USING btree ("javob");
+  CREATE INDEX "student_org_invites_org_idx" ON "student_org_invites" USING btree ("org_id");
+  CREATE INDEX "student_org_invites_updated_at_idx" ON "student_org_invites" USING btree ("updated_at");
+  CREATE INDEX "student_org_invites_created_at_idx" ON "student_org_invites" USING btree ("created_at");
   CREATE INDEX "student_org_photos_news_idx" ON "student_org_photos" USING btree ("news_id");
   CREATE INDEX "student_org_photos_updated_at_idx" ON "student_org_photos" USING btree ("updated_at");
   CREATE INDEX "student_org_photos_created_at_idx" ON "student_org_photos" USING btree ("created_at");
@@ -130,10 +158,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE UNIQUE INDEX "org_logos_filename_idx" ON "org_logos" USING btree ("filename");
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_student_orgs_fk" FOREIGN KEY ("student_orgs_id") REFERENCES "public"."student_orgs"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_student_org_news_fk" FOREIGN KEY ("student_org_news_id") REFERENCES "public"."student_org_news"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_student_org_invites_fk" FOREIGN KEY ("student_org_invites_id") REFERENCES "public"."student_org_invites"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_student_org_photos_fk" FOREIGN KEY ("student_org_photos_id") REFERENCES "public"."student_org_photos"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_org_logos_fk" FOREIGN KEY ("org_logos_id") REFERENCES "public"."org_logos"("id") ON DELETE cascade ON UPDATE no action;
   CREATE INDEX "payload_locked_documents_rels_student_orgs_id_idx" ON "payload_locked_documents_rels" USING btree ("student_orgs_id");
   CREATE INDEX "payload_locked_documents_rels_student_org_news_id_idx" ON "payload_locked_documents_rels" USING btree ("student_org_news_id");
+  CREATE INDEX "payload_locked_documents_rels_student_org_invites_id_idx" ON "payload_locked_documents_rels" USING btree ("student_org_invites_id");
   CREATE INDEX "payload_locked_documents_rels_student_org_photos_id_idx" ON "payload_locked_documents_rels" USING btree ("student_org_photos_id");
   CREATE INDEX "payload_locked_documents_rels_org_logos_id_idx" ON "payload_locked_documents_rels" USING btree ("org_logos_id");`)
 }
@@ -142,15 +172,19 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   await db.execute(sql`
    ALTER TABLE "student_orgs" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "student_org_news" DISABLE ROW LEVEL SECURITY;
+  ALTER TABLE "student_org_invites" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "student_org_photos" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "org_logos" DISABLE ROW LEVEL SECURITY;
   DROP TABLE "student_orgs" CASCADE;
   DROP TABLE "student_org_news" CASCADE;
+  DROP TABLE "student_org_invites" CASCADE;
   DROP TABLE "student_org_photos" CASCADE;
   DROP TABLE "org_logos" CASCADE;
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_student_orgs_fk";
   
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_student_org_news_fk";
+  
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_student_org_invites_fk";
   
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_student_org_photos_fk";
   
@@ -158,13 +192,16 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   
   DROP INDEX "payload_locked_documents_rels_student_orgs_id_idx";
   DROP INDEX "payload_locked_documents_rels_student_org_news_id_idx";
+  DROP INDEX "payload_locked_documents_rels_student_org_invites_id_idx";
   DROP INDEX "payload_locked_documents_rels_student_org_photos_id_idx";
   DROP INDEX "payload_locked_documents_rels_org_logos_id_idx";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "student_orgs_id";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "student_org_news_id";
+  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "student_org_invites_id";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "student_org_photos_id";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "org_logos_id";
   DROP TYPE "public"."enum_student_orgs_status";
   DROP TYPE "public"."enum_student_orgs_scope";
-  DROP TYPE "public"."enum_student_org_news_status";`)
+  DROP TYPE "public"."enum_student_org_news_status";
+  DROP TYPE "public"."enum_student_org_invites_javob";`)
 }

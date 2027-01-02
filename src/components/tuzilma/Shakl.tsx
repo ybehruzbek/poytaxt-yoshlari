@@ -37,7 +37,7 @@ function IshQatori({ i, v, yillar, M, p }: { i: number; v?: Ish; yillar: number[
 }
 
 /** Tuzilma shakli: yangi ariza, tuzatish yoki (`faqatFaoliyat`) ro‘yxatdan o‘tgan tuzilma sahifasini yangilash */
-export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, faqatFaoliyat }: { q?: TuzilmaQiymat; ottlar?: string[]; yil: number; rahbar: string; /** rahbarning o‘z tashkiloti */ joy?: string; orqaga: string; faqatFaoliyat?: boolean }) {
+export function TuzilmaShakli({ q, taklif, ottlar = [], yil, rahbar, joy = '', orqaga, faqatFaoliyat }: { q?: TuzilmaQiymat; /** taklif raqami: shakl tayyor ma’lumot bilan ochilgan, lekin bu hali yangi ariza */ taklif?: number; ottlar?: string[]; yil: number; rahbar: string; /** rahbarning o‘z tashkiloti */ joy?: string; orqaga: string; faqatFaoliyat?: boolean }) {
   const router = useRouter()
   const [xato, setXato] = useState<Record<string, string>>({})
   const [xabar, setXabar] = useState<{ ok: boolean; message: string } | null>(null)
@@ -89,7 +89,8 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
         })
       }}
     >
-      {q && <input type="hidden" name="id" value={q.id} />}
+      {!!q?.id && <input type="hidden" name="id" value={q.id} />}
+      {!!taklif && <input type="hidden" name="taklif" value={taklif} />}
       {!faqatFaoliyat && (
         <fieldset className="tz-qism">
           <legend>Tuzilma haqida</legend>
@@ -101,14 +102,14 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
           {M({ n: 'direction2', t: 'Ikkinchi yo‘nalishi (ixtiyoriy)', children: <select {...p('direction2')} defaultValue={q?.direction2 ?? ''}><option value="">Tanlanmagan</option>{YONALISH.filter((x) => x.v !== 'boshqa').map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}</select> })}
           {M({ n: 'scope', t: 'Qayerda faoliyat yuritadi', kerak: true, children: <select {...p('scope')} value={scope} onChange={(e) => setScope(e.target.value as Qamrov)}>{QAMROV.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}</select> })}
           {scope === 'ott' && M({ n: 'place', t: 'Oliy ta’lim tashkiloti', kerak: true, children: <select {...p('place')} defaultValue={q?.place || (ottlar.includes(joy) ? joy : '')}><option value="" disabled>Ro‘yxatdan tanlang</option>{ottlar.map((x) => <option key={x}>{x}</option>)}</select> })}
-          {M({ n: 'founded', t: 'Tashkil topgan yili', kerak: true, children: <select {...p('founded')} defaultValue={q?.founded ?? ''}><option value="" disabled>Tanlang</option>{yillar(1990).map((x) => <option key={x}>{x}</option>)}</select> })}
+          {M({ n: 'founded', t: 'Tashkil topgan yili', kerak: true, children: <select {...p('founded')} defaultValue={q?.founded || ''}><option value="" disabled>Tanlang</option>{yillar(1990).map((x) => <option key={x}>{x}</option>)}</select> })}
         </fieldset>
       )}
       <fieldset className="tz-qism">
         <legend>Faoliyati</legend>
         {M({ n: 'goal', t: 'Maqsadi va nima bilan shug‘ullanadi', kerak: true, izoh: '2–4 ta gap. Tuzilmaning sahifasida chiqadi.', children: <textarea {...p('goal')} rows={4} maxLength={800} defaultValue={q?.goal} /> })}
         <div className="az-row">
-          {M({ n: 'size', t: 'Hozir faol a’zolari soni', kerak: true, izoh: 'Ro‘yxatdagi emas, oxirgi oyda qatnashganlar.', children: <input {...p('size')} type="number" inputMode="numeric" min={1} max={20000} defaultValue={q?.size} /> })}
+          {M({ n: 'size', t: 'Hozir faol a’zolari soni', kerak: true, izoh: 'Ro‘yxatdagi emas, oxirgi oyda qatnashganlar.', children: <input {...p('size')} type="number" inputMode="numeric" min={1} max={20000} defaultValue={q?.size || undefined} /> })}
           {M({ n: 'often', t: 'Qanchalik tez-tez yig‘iladi', kerak: true, children: <select {...p('often')} defaultValue={q?.often ?? ''}><option value="" disabled>Tanlang</option>{UCHRASHISH.map((x) => <option key={x}>{x}</option>)}</select> })}
         </div>
         {Array.from({ length: ISHLAR_MAX }, (_, i) => <IshQatori key={i} i={i} v={q?.works[i]} yillar={yillar(Math.max(1990, yil - 9))} M={M} p={p} />)}
@@ -136,7 +137,7 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
           <p><b data-asl="">{rahbar}</b><br />Ism, telefon va surat shaxsiy kabinetingizdan olinadi.</p>
           <div className="az-row">
             {M({ n: 'headRole', t: 'Tuzilmada qanday atalasiz', kerak: true, izoh: 'Rahbar, prezident, rais: o‘zingizda qanday bo‘lsa, shunday yozing.', children: <input {...p('headRole')} maxLength={80} list="tz-unvon" defaultValue={q?.headRole ?? ''} /> })}
-            {M({ n: 'headSince', t: 'Qaysi yildan beri', kerak: true, children: <select {...p('headSince')} defaultValue={q?.headSince ?? ''}><option value="" disabled>Yilni tanlang</option>{yillar(2000).map((x) => <option key={x}>{x}</option>)}</select> })}
+            {M({ n: 'headSince', t: 'Qaysi yildan beri', kerak: true, children: <select {...p('headSince')} defaultValue={q?.headSince || ''}><option value="" disabled>Yilni tanlang</option>{yillar(2000).map((x) => <option key={x}>{x}</option>)}</select> })}
           </div>
           <datalist id="tz-unvon">{UNVON.map((x) => <option key={x} value={x} />)}</datalist>
           {Kop('needs', 'Kengashdan qanday yordam kerak (ixtiyoriy)', satr(YORDAM), q?.needs)}
@@ -173,7 +174,7 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
         </>
       )}
       {xabar && <p className={xabar.ok ? 'az-korinish' : 'az-msg'} role={xabar.ok ? 'status' : 'alert'}>{xabar.message}</p>}
-      <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? 'Yuborilmoqda…' : faqatFaoliyat ? 'Saqlash' : q ? 'Qayta yuborish' : 'Arizani yuborish'}</button>
+      <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? 'Yuborilmoqda…' : faqatFaoliyat ? 'Saqlash' : q?.id ? 'Qayta yuborish' : 'Arizani yuborish'}</button>
     </form>
   )
 }

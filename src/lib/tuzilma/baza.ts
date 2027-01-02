@@ -168,3 +168,16 @@ export async function yangilikQaror(id: number, ha: boolean, sabab: string, kim:
     keyin: async () => void (x.chat && (await xabarBer(Number(x.chat), ha ? `Tuzilmangiz yangiligi saytda chiqdi: ${x.title}.\n\nKo‘rish: ${SITE}/uz/faoliyat/talabalar-tuzilmalari/${String(x.cert_no).toLowerCase()}` : `Tuzilmangiz yangiligi saytga chiqarilmadi: ${x.title}.\nSababi: ${sabab.replace(/\.$/, '')}.\n\nTuzatib, qaytadan yuborishingiz mumkin: ${SITE}/uz/kabinet/tuzilmam/t${x.org}-yangilik`))),
   }
 }
+
+/* ---------- Taklif qilingan rahbarlar ---------- */
+export type Taklif = { id: number; name: string; kind: string; direction: string; place: string; founded: number; size: number; person: string; role: string; username: string; javob: 'ariza' | 'ishlamaydi' | 'rahbar_emas' | ''; /** botimizga kirgan */ bot: boolean; org: number | null }
+const taklifOl = async (shart: ReturnType<typeof sql>, cheg = 50): Promise<Taklif[]> =>
+  (await (await drizzle()).execute(sql`SELECT t.*, t."javob"::text AS jv, EXISTS (SELECT 1 FROM "tg_chats" c WHERE c."chat_id" = t."tg") AS bot FROM "student_org_invites" t WHERE ${shart} ORDER BY t."place", t."name", t."id" LIMIT ${cheg}`)).rows.map((x) => ({
+    id: Number(x.id), name: String(x.name), kind: String(x.kind ?? ''), direction: String(x.direction ?? ''), place: String(x.place ?? ''), founded: Number(x.founded) || 0, size: Number(x.size) || 0, person: String(x.person ?? ''), role: String(x.role ?? ''), username: String(x.username ?? ''), javob: (x.jv as Taklif['javob'] | null) ?? '', bot: !!x.bot, org: x.org_id ? Number(x.org_id) : null,
+  }))
+/** Shu odamga atalgan, hali javob berilmagan takliflar */
+export const takliflarim = (chat: string) => taklifOl(sql`t."tg" = ${chat} AND t."javob" IS NULL`)
+export const hammaTakliflar = () => taklifOl(sql`true`, 5000)
+export async function taklifJavobi(id: number, chat: string, javob: 'ariza' | 'ishlamaydi' | 'rahbar_emas', org: number | null = null): Promise<boolean> {
+  return (await (await drizzle()).execute(sql`UPDATE "student_org_invites" SET "javob" = ${javob}::"enum_student_org_invites_javob", "javob_at" = now(), "org_id" = ${org}, "updated_at" = now() WHERE "id" = ${id} AND "tg" = ${chat} AND "javob" IS NULL RETURNING "id"`)).rows.length > 0
+}

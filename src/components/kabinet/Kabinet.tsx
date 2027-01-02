@@ -39,7 +39,7 @@ import { amaldagi } from '@/lib/guvohnoma/rahbar'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { materialYoqilgan } from '@/lib/material/yoqilgan'
 import { sonlar } from '@/lib/yetakchi/suhbat'
-import { rahbarligim, type TuzilmaQator } from '@/lib/tuzilma/baza'
+import { rahbarligim, type Taklif, takliflarim, type TuzilmaQator } from '@/lib/tuzilma/baza'
 import { TUZILMA_HOLATI } from '@/lib/tuzilma/tur'
 import { Tuzilmam } from '@/components/tuzilma/Tuzilmam'
 import { QrSahifa } from './QrSahifa'
@@ -69,7 +69,7 @@ function Qator({ d, t, s, o }: { d: string; t: string; s: string; o?: React.Reac
 const ArizaQ = ({ a }: { a: ArizaQator }) => <Qator d={belgi('arizalarim')} t={a.t} s={[nuqtali(a.sana), a.izoh].filter(Boolean).join('. ')} o={<Nishon t={a.holat} c={a.c} />} />
 
 /** Bosh bo‘lim: saytda ham, Telegram ichida ham shu bitta sahifa */
-async function Umumiy({ L, m, anketa, tuzilmalar }: { L: (h: string) => string; m: KabinetMalumot; tuzilmalar: TuzilmaQator[]; /** anketani to‘ldirish yoki yangilash kerak */ anketa: boolean }) {
+async function Umumiy({ L, m, anketa, tuzilmalar, takliflar }: { takliflar: Taklif[]; L: (h: string) => string; m: KabinetMalumot; tuzilmalar: TuzilmaQator[]; /** anketani to‘ldirish yoki yangilash kerak */ anketa: boolean }) {
   const { azo, vol } = m.amal
   const rahbar = m.amal.rahbar
   const guv = azo ?? rahbar ?? vol
@@ -93,6 +93,7 @@ async function Umumiy({ L, m, anketa, tuzilmalar }: { L: (h: string) => string; 
   ]
   // hozir qilinadigan ishlar: faqat shu odamga tegishlisi chiqadi
   const ishlar = [
+    ...takliflar.map((x) => <IlQator key={`tk${x.id}`} b="koordinator" t={x.name} izoh="Shakl tayyor: tekshirib, yuboring" href={L('/kabinet/tuzilmam')} />),
     ...tuzilmalar.map((x) => <IlQator key={`tz${x.id}`} b="koordinator" t={x.toliq} izoh={x.status === 'qabul' ? 'Guvohnoma, ma’lumotlar va Kengash bilan aloqa' : TUZILMA_HOLATI[x.status].t} href={L(`/kabinet/tuzilmam/t${x.id}`)} />),
     anketa && <IlQator key="n" b="ariza" t="Anketani to‘ldiring" izoh="Bosqich guvohnomasi shundan keyin beriladi" href={L('/kabinet/anketa')} />,
     rahbar?.post === 'yetakchi' && <IlQator key="y" b="yetakchi" t="Yetakchi kabineti" izoh="A’zolar, koordinatorlar va murojaatlar" href={L('/yetakchi')} />,
@@ -339,9 +340,10 @@ export async function Kabinet({ locale, b, m, yangi, ich, nomi, children }: P & 
   const y = m.amal.rahbar?.post === 'yetakchi' ? await sessiyaEgasi() : null
   const yetakchi = y && amaldagi(y) ? y : null
   const tuzilmalar = (await rahbarligim(m.chat.id)).filter((x) => x.status !== 'rad')
+  const takliflar = await takliflarim(m.chat.chatId)
   return (
     <div className="yk-gr">
-      {yetakchi ? <Yon asos={L('/yetakchi')} n={await sonlar(yetakchi)} muallif={false} material={await materialYoqilgan()} /> : <Menyu asos={L('/kabinet')} b={b} anketa={!!anketa} tuzilma={tuzilmalar.length > 0} />}
+      {yetakchi ? <Yon asos={L('/yetakchi')} n={await sonlar(yetakchi)} muallif={false} material={await materialYoqilgan()} /> : <Menyu asos={L('/kabinet')} b={b} anketa={!!anketa} tuzilma={tuzilmalar.length + takliflar.length > 0} />}
       <main className="yk-oq">
         <div className="yk-bar">
           <Link href={L('')} className="yk-bar__logo" aria-label="Saytga o‘tish">
@@ -373,7 +375,7 @@ export async function Kabinet({ locale, b, m, yangi, ich, nomi, children }: P & 
               </div>
             </header>
           )}
-        {b === '' && <Umumiy L={L} m={m} tuzilmalar={tuzilmalar} anketa={!!anketa && (!anketa.a?.toliqAt || anketa.kutmoqda || !!anketa.a.sorovAt)} />}
+        {b === '' && <Umumiy L={L} m={m} tuzilmalar={tuzilmalar} takliflar={takliflar} anketa={!!anketa && (!anketa.a?.toliqAt || anketa.kutmoqda || !!anketa.a.sorovAt)} />}
         {b === 'anketa' && <AnketaBolimi L={L} x={anketa} m={m} />}
         {b === 'tadbirlar' && (ich ? <TadbirKor id={Number(ich.slice(1))} m={m} /> : <Tadbirlarim L={L} chat={m.chat} />)}
         {b === 'xabarlar' && <Xabarlar L={L} m={m} ich={ich} />}

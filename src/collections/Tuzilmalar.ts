@@ -94,3 +94,29 @@ export const StudentOrgPhotos: CollectionConfig = {
   fields: [{ name: 'news', type: 'relationship', relationTo: 'student-org-news', required: true, index: true }],
   upload: { staticDir: 'private-uploads/tuzilma-suratlari', mimeTypes: ['image/webp'], modifyResponseHeaders: maxfiySarlavha },
 }
+
+/**
+ * Taklif qilingan rahbarlar: avvalgi xatlovda (Toshkent Hub) yozilgan, nomi tahrirdan o‘tgan tuzilmalar. Rahbar kabinetga kirganda shakl shu
+ * ma’lumot bilan ochiladi. Arizaning o‘zi emas: rahbar tekshirib yubormaguncha reyestrga ta’sir qilmaydi.
+ */
+export const StudentOrgInvites: CollectionConfig = {
+  slug: 'student-org-invites',
+  admin: { hidden: true },
+  access: yopiq,
+  fields: [
+    { name: 'tg', type: 'text', required: true, index: true }, // rahbarning Telegram raqami (tg_chats.chat_id)
+    { name: 'hubNo', type: 'text' },
+    { name: 'name', type: 'text', required: true },
+    { name: 'kind', type: 'text' },
+    { name: 'direction', type: 'text' },
+    { name: 'place', type: 'text' },
+    { name: 'founded', type: 'number' },
+    { name: 'size', type: 'number' },
+    { name: 'person', type: 'text' },
+    { name: 'role', type: 'text' },
+    { name: 'username', type: 'text' },
+    { name: 'javob', type: 'select', index: true, options: tanlov(['ariza', 'ishlamaydi', 'rahbar_emas']) }, // bo‘sh — hali javob bermagan
+    { name: 'javobAt', type: 'date' },
+    { name: 'org', type: 'relationship', relationTo: 'student-orgs' },
+  ],
+}
