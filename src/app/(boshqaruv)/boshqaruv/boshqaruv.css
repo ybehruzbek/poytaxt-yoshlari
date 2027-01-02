@@ -6331,3 +6331,98 @@ input:is([type='checkbox'], [type='radio']) {
 .mtp > .btn {
   justify-self: start;
 }
+
+/* odamlar ro‘yxatlari: to‘rt bo‘lim bir xil ko‘rinishda, har birida amaldagi guvohnomalar soni */
+.odam {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.odam a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.odam strong,
+.odam small {
+  display: block;
+}
+.odam small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.odam b {
+  color: var(--brown);
+  font-size: 22px;
+  white-space: nowrap;
+}
+.odam a[aria-current='page'] {
+  border-color: var(--brown);
+  background: var(--brown);
+  color: #fff;
+}
+.odam a[aria-current='page'] :is(b, small) {
+  color: inherit;
+}
+.odam-son {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 0 4px;
+  margin: 0 0 16px;
+  list-style: none;
+}
+.odam-son b {
+  color: var(--brown);
+  font-size: 18px;
+}
+.odam-son small {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.odam-son a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.azolar.odam-j .drow {
+  grid-template-columns: var(--ustun);
+}
+.azolar.odam-j .dcell {
+  display: block;
+  overflow: visible;
+}
+@media (max-width: 1380px) {
+  .azolar.odam-j .drow:not(.thead) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1100px) {
+  .odam {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .odam {
+    gap: 8px;
+  }
+  .odam a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 12px;
+  }
+  .odam :is(svg, small) {
+    display: none;
+  }
+  .odam b {
+    font-size: 18px;
+  }
+  .azolar.odam-j .drow:not(.thead) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

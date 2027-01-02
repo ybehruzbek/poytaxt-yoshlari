@@ -70,7 +70,7 @@ export default async function Karta({ searchParams }: { searchParams: Promise<{ 
               [son(t.son.azo), 'a’zo', `shu oyda ${t.son.oy}`, `/boshqaruv/azolar?ott=${p}`],
               [foizMatn(t.qamrov), 'talabalar qamrovi', t.talaba ? `${son(t.talabaAzo)} talaba a’zo` : '', ''],
               [t.son.yuqori, 'yuqori bosqichdagi a’zo', '', ''],
-              [t.son.koord, 'koordinator', '', `/boshqaruv/yetakchilar?ott=${p}`],
+              [t.son.koord, 'koordinator', '', `/boshqaruv/koordinatorlar?ott=${p}`],
               [t.son.ariza, 'kutayotgan ariza', '', ''],
             ] as const
           ).map(([n, nom, izoh, href]) => {

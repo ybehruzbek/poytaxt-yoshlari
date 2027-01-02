@@ -44,9 +44,17 @@ export const MENU: MenuGroup[] = [
     roles: KIRUVCHI,
     items: [
       { t: 'Tadbirlar', href: '/boshqaruv/tadbirlar', icon: 'calendar' },
-      { t: 'A’zolar', href: '/boshqaruv/azolar', icon: 'users' },
+      {
+        t: 'Odamlar ro‘yxati',
+        icon: 'users',
+        sub: [
+          { t: 'A’zolar', href: '/boshqaruv/azolar' },
+          { t: 'Volontyorlar', href: '/boshqaruv/volontyorlar' },
+          { t: 'Yoshlar yetakchilari', href: '/boshqaruv/yetakchilar' },
+          { t: 'Koordinatorlar', href: '/boshqaruv/koordinatorlar' },
+        ],
+      },
       { t: 'Iqtidorlar bazasi', href: '/boshqaruv/iqtidorlar', icon: 'star' },
-      { t: 'Yetakchilar', href: '/boshqaruv/yetakchilar', icon: 'flag' },
       { t: 'Tashkilotlar', href: '/boshqaruv/tashkilotlar', icon: 'folder' },
       { t: 'Tuzilmalar', href: '/boshqaruv/tuzilmalar', icon: 'heart', count: 'student-orgs', roles: ['admin'] },
       { t: 'Hisobot', href: '/boshqaruv/hisobot', icon: 'chart' },

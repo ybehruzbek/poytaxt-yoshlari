@@ -13,9 +13,10 @@ import { xlsx } from '@/lib/xlsx'
 import type { Membership } from '@/payload-types'
 
 import { getPayloadClient } from './auth'
+import { suratSharti, tartibOl } from './odamlar'
 
 /** A’zolar bazasi: guvohnoma olganlar (sukut) va eski shakldan kelgan guvohnomasiz arizalar */
-export type AzoSorov = { guruh?: string; q?: string; ott?: string; bosqich?: string; holat?: string; jins?: string; band?: string; sahifa?: string }
+export type AzoSorov = { guruh?: string; q?: string; ott?: string; bosqich?: string; holat?: string; jins?: string; band?: string; surat?: string; hudud?: string; tartib?: string; sahifa?: string }
 export const AZO_SAHIFADA = 50
 /** Excel varag‘iga sig‘adigan qatorlar soni 1 048 576 ta */
 const EKSPORT_MAX = 1_048_000
@@ -39,6 +40,8 @@ function shart(s: AzoSorov): Where {
   if (ott) and.push({ place: { equals: ott } })
   if (isJins(s.jins) || s.jins === 'yoq') and.push({ gender: isJins(s.jins) ? { equals: s.jins } : { exists: false } })
   if (isBand(s.band) || s.band === 'yoq') and.push({ band: isBand(s.band) ? { equals: s.band } : { exists: false } })
+  and.push(...suratSharti(s.surat))
+  if (matn(s.hudud)) and.push({ region: { equals: matn(s.hudud) } })
   if (arizami(s)) return { and }
   if (isDaraja(s.bosqich)) and.push({ level: { equals: s.bosqich as Daraja } })
   const bugun = bugunSana()
@@ -74,26 +77,29 @@ export async function azolar(s: AzoSorov) {
   const buOy = bugun.slice(0, 7) + '-%'
   const A = amaldagiAzo()
   const db = await drizzle()
-  const [r, jami, ottlar] = await Promise.all([
-    payload.find({ collection: 'memberships', where: shart(s), sort: '-createdAt', page, limit: AZO_SAHIFADA, depth: 1, populate: CHAT, overrideAccess: true }),
+  const [r, jami, ottlar, hududlar] = await Promise.all([
+    payload.find({ collection: 'memberships', where: shart(s), sort: tartibOl(s.tartib, '-createdAt'), page, limit: AZO_SAHIFADA, depth: 1, populate: CHAT, overrideAccess: true }),
     db.execute(sql`SELECT (count(*) FILTER (WHERE ${A}))::int AS azo, count("cert_no")::int AS berilgan, (count(*) - count("cert_no"))::int AS ariza,
       (count(*) FILTER (WHERE ${A} AND "cert_issued_at" = ${bugun}))::int AS bugun,
       (count(*) FILTER (WHERE ${A} AND "cert_issued_at" LIKE ${buOy}))::int AS oy,
       (count(DISTINCT "place") FILTER (WHERE ${A}))::int AS ott,
       (count(*) FILTER (WHERE ${A} AND "level" IS DISTINCT FROM ${boshlangich}))::int AS yuqori,
       (count(*) FILTER (WHERE ${A} AND "gender"::text = ${ERKAK}))::int AS erkak,
-      (count(*) FILTER (WHERE ${A} AND "gender"::text = ${AYOL}))::int AS ayol FROM "memberships"`),
+      (count(*) FILTER (WHERE ${A} AND "gender"::text = ${AYOL}))::int AS ayol,
+      (count(*) FILTER (WHERE ${A} AND "photo_id" IS NULL))::int AS suratsiz FROM "memberships"`),
     db.execute(arizami(s)
       ? sql`SELECT "place" AS t, count(*)::int AS n FROM "memberships" WHERE "cert_no" IS NULL GROUP BY "place" ORDER BY n DESC, t LIMIT 400`
       : sql`SELECT "place" AS t, count(*)::int AS n FROM "memberships" WHERE "cert_no" IS NOT NULL GROUP BY "place" ORDER BY n DESC, t LIMIT 400`),
+    db.execute(sql`SELECT "region" AS t, count(*)::int AS n FROM "memberships" WHERE COALESCE("region", '') <> '' AND ("cert_no" IS NULL) = ${arizami(s)} GROUP BY 1 ORDER BY n DESC, t LIMIT 40`),
   ])
   return {
     qatorlar: r.docs.map(qator),
     sahifa: r.page ?? 1,
     sahifalar: r.totalPages,
     topildi: r.totalDocs,
-    jami: jami.rows[0] as { /** amaldagi guvohnoma egalari */ azo: number; /** hamma berilgan guvohnomalar: bekor qilingani va muddati tugagani ham */ berilgan: number; ariza: number; bugun: number; oy: number; ott: number; yuqori: number; erkak: number; ayol: number },
+    jami: jami.rows[0] as { /** amaldagi guvohnoma egalari */ azo: number; /** hamma berilgan guvohnomalar: bekor qilingani va muddati tugagani ham */ berilgan: number; ariza: number; bugun: number; oy: number; ott: number; yuqori: number; erkak: number; ayol: number; suratsiz: number },
     ottlar: ottlar.rows as { t: string; n: number }[],
+    hududlar: hududlar.rows as { t: string; n: number }[],
   }
 }
 
