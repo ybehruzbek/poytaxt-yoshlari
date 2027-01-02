@@ -7,6 +7,7 @@ import { logError } from '@/lib/log-error'
 import { SOAT_DAN } from '@/lib/tabrik/tugilgan/umumiy'
 import { kunduzi, tugilganOchirish, tugilganQayta, tugilganSinovi, tugilganTarqat, tugilganYoqish } from '@/lib/tabrik/tugilgan/yubor'
 import { botYoqilgan } from '@/lib/tgchat/api'
+import { joyHolati, joyOchirish, joySora, joyYoqish } from '@/lib/tgchat/hamma-joy'
 import { sanaSora, sorovHolati, sorovOchirish, sorovYoqish } from '@/lib/tgchat/tugilgan-sana'
 
 import { getUser, telegramSessiya } from './auth'
@@ -82,6 +83,25 @@ export async function sanaSoraToxta(): Promise<R> {
   const user = await getUser()
   if (user?.role !== 'admin') return xato(await ruxsatYoq())
   await sorovOchirish()
+  revalidatePath(YOL)
+  return { ok: true, message: 'So‘rov to‘xtatildi. Oldin so‘ralganlar javobini baribir yuborishi mumkin.' }
+}
+
+/** Hamma a’zo va volontyordan tug‘ilgan joyini botda so‘rashni boshlash */
+export async function joySoraYoq(): Promise<R> {
+  const user = await ruxsat()
+  if ('ok' in user) return user
+  await joyYoqish(user.name)
+  const { soralmagan } = await joyHolati()
+  after(() => joySora(new Date(Date.now() + 5 * 3600 * 1000).getUTCHours()).catch((e) => logError('tug-joy', e)))
+  revalidatePath(YOL)
+  return { ok: true, message: kunduzi() ? `So‘rov boshlandi: ${soralmagan} kishiga birin-ketin boradi.` : `So‘rov yoqildi. Xabarlar ertalab soat ${SOAT_DAN}:00 dan boshlab boradi.` }
+}
+
+export async function joySoraToxta(): Promise<R> {
+  const user = await getUser()
+  if (user?.role !== 'admin') return xato(await ruxsatYoq())
+  await joyOchirish()
   revalidatePath(YOL)
   return { ok: true, message: 'So‘rov to‘xtatildi. Oldin so‘ralganlar javobini baribir yuborishi mumkin.' }
 }

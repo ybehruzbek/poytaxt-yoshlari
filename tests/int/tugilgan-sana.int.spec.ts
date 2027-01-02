@@ -132,11 +132,8 @@ it('bot sana, joy va a’zolikka rozilikni so‘raydi, a’zolik guvohnomasi o�
   await bosdi(1, `b:v:${hudud('Qashqadaryo viloyati')}`)
   expect(oxirgi(1).tugma).toHaveLength(17)
   await bosdi(1, oxirgi(1).tugma[5])
-  expect(oxirgi(1).text).toContain('Tug‘ilgan joyingiz: Qashqadaryo viloyati, Koson tumani.\n\nOxirgi qadam')
-  expect(oxirgi(1).tugma).toEqual(['b:a', 'b:v'])
-  expect(await azolar(1)).toEqual([]) // rozilik bermaguncha a’zolik yo‘q
-  await bosdi(1, 'b:a')
-  await bosdi(1, 'b:a') // ikki marta bosilsa ham bitta guvohnoma
+  expect(oxirgi(1).text).toContain('Tug‘ilgan joyingiz saqlandi: Qashqadaryo viloyati, Koson tumani. A’zolik guvohnomangiz tayyorlanmoqda') // rozilik alohida so‘ralmaydi
+  await bosdi(1, 'b:a') // eski xabardagi tugma bosilsa ham bitta guvohnoma
   expect(await azolar(1)).toMatchObject([{ sana: '2004-01-02', hudud: 'Qashqadaryo viloyati', tuman: 'Koson tumani', status: 'qabul', raqam: expect.stringMatching(/\d/) }])
   expect((await kunRoyxati('2027-01-02')).filter((x) => x.chat === BOSH + 1)).toMatchObject([{ toifa: 'yetakchi' }]) // tabrik bitta
 
@@ -152,7 +149,6 @@ it('bot sana, joy va a’zolikka rozilikni so‘raydi, a’zolik guvohnomasi o�
   await yozdi(3, '15-mart 2005') // yozib yuborsa ham tushunadi
   await bosdi(3, 'b:h:20050315')
   await bosdi(3, `b:v:${hudud('Toshkent shahri')}`)
-  await bosdi(3, 'b:a')
   expect(await azolar(3)).toMatchObject([{ sana: '2005-03-15', status: 'qabul' }])
   await d.execute(sql`UPDATE "officers" SET "photo_id" = NULL WHERE "id" = ${id3}`)
   expect(await ber()).toMatchObject({ ok: false, message: expect.stringMatching(/^Arizada surat yo‘q/) })
@@ -164,7 +160,6 @@ it('bot sana, joy va a’zolikka rozilikni so‘raydi, a’zolik guvohnomasi o�
   await bosdi(7, 'b:h:19900501')
   await bosdi(7, `b:v:${hudud('Xorijiy davlat')}`)
   await yozdi(7, 'Qozog‘iston')
-  await bosdi(7, 'b:a')
   expect(oxirgi(7).text).toContain('Guvohnomangizda suratingiz yo‘q') // surati yo‘qdan oxirida surat so‘raladi
   await d.execute(sql`UPDATE "officers" SET "photo_id" = ${surat} WHERE "tg_chat_id" = ${BOSH + 7}`)
   expect(await azolar(7)).toMatchObject([{ hudud: 'Xorijiy davlat', tuman: 'Qozog‘iston', status: 'qabul' }])
@@ -187,6 +182,21 @@ it('bot sana, joy va a’zolikka rozilikni so‘raydi, a’zolik guvohnomasi o�
   expect((await d.execute(sql`SELECT "phone" p FROM "memberships" WHERE "tg_chat_id" = ${BOSH + 4}`)).rows).toEqual([{ p: '+998970000044' }])
   await d.execute(sql`UPDATE "officers" SET "status" = 'rad' WHERE "tg_chat_id" = ${BOSH + 8}`)
 
+  // ma’lumoti to‘liq, a’zoligi yo‘q amaldagi koordinatorga so‘ramasdan beriladi; botni bloklagan esa avval qoidaga rozilik beradi
+  for (const i of [10, 11]) {
+    await d.execute(sql`INSERT INTO "tg_chats" ("id", "chat_id", "blok_soni") VALUES (${BOSH + i}, ${`${BOSH + i}`}, ${i === 11 ? 1 : 0})`)
+    await rahbar(i, 'yonalish', { fam: i === 10 ? 'Ozidanov' : 'Blokov' })
+    await yangi(i)
+  }
+  await s.azolikTarqat()
+  await s.azolikTarqat()
+  expect((await azolar(10)).map((x) => x.status)).toEqual(['qabul'])
+  expect(await azolar(11)).toEqual([])
+  await s.sanaSora(12)
+  expect(oxirgi(11)).toMatchObject({ tugma: ['b:a', 'b:v'], text: expect.stringContaining('bloklaganingiz') })
+  await bosdi(11, 'b:a')
+  expect((await azolar(11)).map((x) => x.status)).toEqual(['qabul'])
+
   // so‘ralmagan odamning gapi Kengashga boradi
   await yozdi(9, '15.03.2004')
   expect((await d.execute(sql`SELECT "kut_at" IS NOT NULL k FROM "tg_chats" WHERE "id" = ${BOSH + 9}`)).rows[0].k).toBe(true)
@@ -199,5 +209,5 @@ it('bot sana, joy va a’zolikka rozilikni so‘raydi, a’zolik guvohnomasi o�
   }
   const eslatma = biz().slice(oldin).filter((x) => /hali to‘liq emas/.test(x.text))
   expect(kimlar(eslatma)).toEqual([6, 6, 6])
-  expect(await s.sorovHolati()).toMatchObject({ yoqilgan: true, kerak: 1, soralmagan: 0, kutilmoqda: 1, toldirgan: 4 })
+  expect(await s.sorovHolati()).toMatchObject({ yoqilgan: true, kerak: 1, soralmagan: 0, kutilmoqda: 1, toldirgan: 5 })
 }, 120_000)

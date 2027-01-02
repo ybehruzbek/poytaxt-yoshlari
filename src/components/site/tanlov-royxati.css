@@ -1,0 +1,55 @@
+/* <select> ro‘yxati (TanlovRoyxati.tsx): ko‘rinishi qidiruvli tanlov (.az-q ul) bilan bir xil */
+.sr-royxat {
+  position: fixed;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  padding: 6px;
+  margin: 0;
+  overflow-y: auto;
+  border: 1.5px solid color-mix(in srgb, var(--sr-rang) 16%, #fff);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--sr-rang) 16%, transparent);
+  color: var(--sr-rang);
+  list-style: none;
+  overscroll-behavior: contain;
+}
+.sr-royxat li {
+  min-height: 1.35em;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.sr-royxat li.is-faol {
+  background: color-mix(in srgb, var(--sr-rang) 10%, #fff);
+}
+.sr-royxat li.is-tanlangan {
+  font-weight: 700;
+}
+.sr-royxat li.is-yopiq {
+  cursor: default;
+  opacity: 0.55;
+}
+.sr-royxat li.is-guruh {
+  padding-bottom: 4px;
+  cursor: default;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+/* yopiq turgan maydonning strelkasi ham qidiruvli tanlovniki bilan bir xil */
+:is(.az-field.az-field, .yk.yk) select:not([multiple], [size]) {
+  padding-right: 42px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23532822' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+  background-size: 18px 18px;
+  text-overflow: ellipsis;
+}
+.yk.yk select:not([multiple], [size]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%231f3c9c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}

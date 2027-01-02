@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { Alifbo } from '@/components/site/Alifbo'
 import { EskiOyna } from '@/components/site/EskiOyna'
 import { ShaklOgohi } from '@/components/site/ShaklOgohi'
+import { TanlovRoyxati } from '@/components/site/TanlovRoyxati'
 import { TgFayl } from '@/components/telegram/TgFayl'
 import { TgIlova } from '@/components/telegram/TgIlova'
 import { isLocale } from '@/i18n/config'
@@ -42,6 +43,7 @@ export default async function KabinetRoot(props: { children: ReactNode; params: 
         <TgIlova />
         <EskiOyna />
         {locale === 'uz' && <Alifbo />}
+        <TanlovRoyxati />
         <ShaklOgohi />
       </body>
     </html>

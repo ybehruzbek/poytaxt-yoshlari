@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 import { Top } from '@/components/boshqaruv/Shell'
 import { TuzilmaAmal } from '@/components/boshqaruv/TuzilmaAmal'
 import { Eslatish, LogoOlish, QaytaYuborish } from '@/components/boshqaruv/TuzilmaTugmalar'
+import { TuzilmaMatni } from '@/components/boshqaruv/TuzilmaMatni'
 import { ArizaYoli, type QadamHolati } from '@/components/boshqaruv/TuzilmaYoli'
 import { TuzilmaBelgisi } from '@/components/tuzilma/Belgi'
 import { TuzilmaMalumoti } from '@/components/tuzilma/Malumot'
@@ -18,7 +19,7 @@ import { telefonKorinish } from '@/lib/telefon'
 import { db } from '@/lib/tgchat/yozish'
 import { bekorQilingan, hammaYangiligi, idsi, oxshashlar, shaxsOl, tasdiqTosigi, tuzilmaOl } from '@/lib/tuzilma/baza'
 import { DARAJA, faollik } from '@/lib/tuzilma/faollik'
-import { toifasi, toliqNomi, TUZILMA_HOLATI, xulosaNomi } from '@/lib/tuzilma/tur'
+import { ishlar, MATN, toifasi, toliqNomi, TUZILMA_HOLATI, xulosaNomi } from '@/lib/tuzilma/tur'
 
 import '@/components/tuzilma/tuzilma.css'
 
@@ -85,6 +86,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
         </section>
         <article className="card yks__k">
           <div className="tz-bosh"><TuzilmaBelgisi id={o.id} logo={!!o.logo} direction={o.direction} v={o.updatedAt} k={72} /><div><h2>{toliqNomi(o)}</h2><p>{toifasi(o).t}. Ariza sanasi: {sanaVaqt(o.createdAt)}</p>{o.logo && <LogoOlish id={o.id} />}</div></div>
+          <TuzilmaMatni id={o.id} v={o.updatedAt} matn={Object.fromEntries(MATN.map((m) => [m.k, o[m.k] ?? '']))} ishlar={ishlar(o.works).map((x) => x.t)} />
           <TuzilmaMalumoti
             o={o}
             telefon={telefonKorinish(chat?.phone)}

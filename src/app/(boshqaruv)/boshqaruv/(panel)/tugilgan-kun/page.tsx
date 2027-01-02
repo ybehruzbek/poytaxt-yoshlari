@@ -10,6 +10,7 @@ import { HOLAT } from '@/lib/tabrik/bayramlar'
 import { FASLLAR, isToifa, kunOy, kunQosh, nechaYosh, oyna, SOAT_DAN, SOAT_GACHA, TOIFALAR } from '@/lib/tabrik/tugilgan/umumiy'
 import { kunlarSoni, kunRoyxati, tugilganHolati } from '@/lib/tabrik/tugilgan/yubor'
 import { botYoqilgan } from '@/lib/tgchat/api'
+import { joyHolati } from '@/lib/tgchat/hamma-joy'
 import { sorovHolati } from '@/lib/tgchat/tugilgan-sana'
 
 export const metadata = { title: 'Tug‘ilgan kunlar' }
@@ -26,7 +27,7 @@ export default async function TugilganKunRoute({ searchParams }: { searchParams:
   const kun = q.kun && sanaTogri(q.kun) ? q.kun : bugun
   const toifa = isToifa(q.toifa) ? q.toifa : 'azo'
   const orqa = oyna(bugun)
-  const [h, l, kunlar, s] = await Promise.all([tugilganHolati(), kunRoyxati(kun), kunlarSoni(orqa[0], orqa.length + 7), sorovHolati()])
+  const [h, l, kunlar, s, j] = await Promise.all([tugilganHolati(), kunRoyxati(kun), kunlarSoni(orqa[0], orqa.length + 7), sorovHolati(), joyHolati()])
   const bugungi = kun === bugun ? l : await kunRoyxati(bugun)
   const otgan = kunlar.filter((x) => x.sana <= bugun)
   const son = (holat: string) => bugungi.filter((x) => x.holat === holat).length
@@ -84,7 +85,7 @@ export default async function TugilganKunRoute({ searchParams }: { searchParams:
               {h.sanasiz.map((x) => <div key={x.toifa}><dt>{TOIFALAR.find((t) => t.v === x.toifa)!.t}</dt><dd>{x.bor} / {x.jami}</dd></div>)}
             </dl>
             <h3>Yetishmayotgan ma’lumotni so‘rash</h3>
-            <p>Bot har bir yetakchi va koordinatordan tug‘ilgan sanasi, joyi, a’zolikka roziligi va surati bo‘lmasa, suratini so‘raydi. Javob bergach, unga a’zolik guvohnomasi o‘zi beriladi. Xuddi shu ma’lumotni kabinetidagi “Ma’lumotlarim” bo‘limida ham to‘ldirishi mumkin.</p>
+            <p>Bot har bir yetakchi va koordinatordan tug‘ilgan sanasi, joyi va surati bo‘lmasa, suratini so‘raydi. Sana va joyini kiritgach, unga a’zolik guvohnomasi o‘zi beriladi. Xuddi shu ma’lumotni kabinetidagi “Ma’lumotlarim” bo‘limida ham to‘ldirishi mumkin.</p>
             <dl className="tbk__s">
               <div><dt>Ma’lumoti yetishmaydi</dt><dd>{s.kerak}</dd></div>
               <div><dt>Hali so‘ralmagan</dt><dd>{s.soralmagan}</dd></div>
@@ -92,6 +93,17 @@ export default async function TugilganKunRoute({ searchParams }: { searchParams:
               <div><dt>Botda to‘ldirgan</dt><dd>{s.toldirgan}</dd></div>
             </dl>
             {botYoqilgan() && <SanaSorovi yoqilgan={s.yoqilgan} soralmagan={s.soralmagan} />}
+          </section>
+          <section className="card xg__k">
+            <h2>A’zo va volontyorlarning tug‘ilgan joyi</h2>
+            <p>Bot har bir a’zo va volontyordan tug‘ilgan viloyati va tumanini, sanasi yozilmagan bo‘lsa, sanasini ham tugmalar orqali so‘raydi. Xabarlar soat {SOAT_DAN}:00 dan {SOAT_GACHA}:00 gacha, daqiqasiga 30 tadan boradi.</p>
+            <dl className="tbk__s">
+              <div><dt>Ma’lumoti yetishmaydi</dt><dd>{j.kerak}</dd></div>
+              <div><dt>Hali so‘ralmagan</dt><dd>{j.soralmagan}</dd></div>
+              <div><dt>Javobi kutilmoqda</dt><dd>{j.kerak - j.soralmagan}</dd></div>
+              <div><dt>Botda to‘ldirgan</dt><dd>{j.toldirgan}</dd></div>
+            </dl>
+            {botYoqilgan() && <SanaSorovi hamma yoqilgan={j.yoqilgan} soralmagan={j.soralmagan} />}
           </section>
           <section className="card xg__k">
             <h2>Dizaynlar</h2>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Alifbo } from '@/components/site/Alifbo'
 import { TilTanlov } from '@/components/site/TilTanlov'
 import { ShaklOgohi } from '@/components/site/ShaklOgohi'
+import { TanlovRoyxati } from '@/components/site/TanlovRoyxati'
 import { EskiOyna } from '@/components/site/EskiOyna'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
@@ -68,6 +69,7 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
         )}
         <EskiOyna />
         {locale === 'uz' && <Alifbo />}
+        <TanlovRoyxati />
         <ShaklOgohi />
       </body>
     </html>

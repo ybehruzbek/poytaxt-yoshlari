@@ -25,6 +25,8 @@ export async function register() {
     void import('./lib/tabrik/tugilgan/yubor').then((m) => m.tugilganTaymeri())
     // tug‘ilgan sanasi yo‘q yetakchi va koordinatorlardan botda so‘raladi (administrator yoqqan bo‘lsa)
     void import('./lib/tgchat/tugilgan-sana').then((m) => m.sanaTaymeri())
+    // tug‘ilgan joyi yo‘q a’zo va volontyorlardan ham shunday so‘raladi
+    void import('./lib/tgchat/hamma-joy').then((m) => m.joyTaymeri())
     // tadbirlar: taklif, eslatma va tadbirdan keyingi so‘rov
     void import('./lib/tadbir/xabar').then((m) => m.tadbirTaymeri())
     // xodimlar guruhi: yangi arizalar va hisobotlar (guruh ulanmagan bo‘lsa, hech narsa qilmaydi)

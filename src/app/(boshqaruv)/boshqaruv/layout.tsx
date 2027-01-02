@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 
 import { Alifbo } from '@/components/site/Alifbo'
 import { ShaklOgohi } from '@/components/site/ShaklOgohi'
+import { TanlovRoyxati } from '@/components/site/TanlovRoyxati'
 import { golos } from '@/lib/shrift/golos'
 import { ALIFBO_GATE, TG_GATE } from '@/lib/inline-scripts'
 
@@ -28,6 +29,7 @@ export default function BoshqaruvRoot({ children }: { children: React.ReactNode 
       <body>
         {children}
         <Alifbo />
+        <TanlovRoyxati />
         <ShaklOgohi />
       </body>
     </html>

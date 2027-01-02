@@ -19,7 +19,7 @@ export const SANA_MANBAI = sql`SELECT (array_agg(z.tug ORDER BY z.n, z."id" DESC
 /** Sanasi ma’lummi: o‘zi yozgan yoki arizasidan topilgan */
 export const SANASI_BOR = sql`(COALESCE(o."birth_date" ${SANA}, false) OR EXISTS (SELECT 1 FROM ${MANBALAR} z))`
 /** Tug‘ilgan joyi ma’lummi */
-const JOYI_BOR = sql`(o."birth_region" IS NOT NULL ${sql.join((['officers', 'memberships', 'volunteers'] as const).map((t) => sql`OR EXISTS (SELECT 1 FROM ${sql.identifier(t)} j WHERE j."birth_region" IS NOT NULL AND ${shuOdam('j')})`), sql` `)})`
+export const JOYI_BOR = sql`(o."birth_region" IS NOT NULL ${sql.join((['officers', 'memberships', 'volunteers'] as const).map((t) => sql`OR EXISTS (SELECT 1 FROM ${sql.identifier(t)} j WHERE j."birth_region" IS NOT NULL AND ${shuOdam('j')})`), sql` `)})`
 /** Amaldagi a’zolik guvohnomasi bormi */
 export const AZOLIGI_BOR = () => sql`EXISTS (SELECT 1 FROM "memberships" z WHERE ${amaldagiAzo('z')} AND ${shuOdam('z')})`
 /** Yetakchi yoki koordinatorda hali nimadir yetishmaydi: surat, sana, joy yoki a’zolik. `…:azo` belgisi — a’zolikka rozilik olingan, qolgani xodimda */

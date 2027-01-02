@@ -8,8 +8,8 @@ import { kunlikTolgan } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db, drizzle } from '@/lib/tgchat/yozish'
-import { idsi, type Natija, rahbarQoy, royxatdanChiqar, royxatgaOl, tuzilmaYubor, yangilikQaror, yetakchisizMatni } from '@/lib/tuzilma/baza'
-import { toliqNomi } from '@/lib/tuzilma/tur'
+import { idsi, type Natija, rahbarQoy, royxatdanChiqar, royxatgaOl, tuzilmaOl, tuzilmaYubor, yangilikQaror, yetakchisizMatni } from '@/lib/tuzilma/baza'
+import { ishlar, MATN, type MatnKaliti, toliqNomi } from '@/lib/tuzilma/tur'
 
 import { getUser } from './auth'
 import { isId, str } from './guard'
@@ -94,6 +94,45 @@ export const tuzilmaLogosiz = async (id: number): Promise<R> =>
       keyin: async () => void (o.chat && (await xabarBer(Number(o.chat), `${toliqNomi(o)}: logotip o‘rniga yuklangan rasm olib tashlandi, chunki u tuzilma belgisi emas.\n\nLogotip — tuzilmaning o‘z belgisi: nomi yoki ramzi chizilgan, foni oq yoki shaffof rasm (PNG yoki JPG). Odam surati, tadbir surati va e’lon to‘g‘ri kelmaydi.\n\nLogotipingiz bo‘lsa, shu yerda yuklang: ${SITE}/uz/kabinet/tuzilmam/t${id}\nBo‘lmasa, hech narsa qilish shart emas: o‘rniga yo‘nalishingiz belgisi chiqadi.`))),
     }
   })
+
+/**
+ * Saytdagi matnni tahrirlash. Faqat MATN dagi maydonlar va tadbir nomlari o‘zgaradi; raqamlar, sanalar va havolalar rahbarniki bo‘lib qoladi.
+ * `v` — xodim ko‘rgan holat: shu orada rahbar o‘zi o‘zgartirgan bo‘lsa, uning yozgani ustiga yozilmaydi.
+ */
+export async function tuzilmaMatni(id: number, v: string, matn: Partial<Record<MatnKaliti, string>>, ishNomi: string[], xabar: boolean): Promise<R> {
+  if (!matn || typeof matn !== 'object' || !Array.isArray(ishNomi)) return xato('Noto‘g‘ri so‘rov.')
+  return amal(id, async (kim) => {
+    const o = await tuzilmaOl(id)
+    if (!o) return xato('Tuzilma topilmadi.')
+    if (o.updatedAt !== v) return xato('Ma’lumot shu orada o‘zgargan. Sahifani yangilab, qayta tahrirlang.')
+    const data: Record<string, unknown> = {}
+    const nima: string[] = []
+    for (const m of MATN) {
+      if (typeof matn[m.k] !== 'string') continue
+      const y = matn[m.k]!.replace(/\r/g, '').trim().slice(0, m.max)
+      if (y === (o[m.k] ?? '').trim()) continue
+      if (!y && (m.k === 'goal' || m.k === 'headRole')) return xato(`“${m.t}” bo‘sh qolmasin.`)
+      data[m.k] = y || null
+      nima.push(m.t.replace(/ \(.*/, ''))
+    }
+    const ish = ishlar(o.works)
+    const works = ish.map((x, i) => ({ ...x, t: str(ishNomi[i] ?? x.t, 200).trim() || x.t }))
+    if (works.some((x, i) => x.t !== ish[i].t)) {
+      data.works = works
+      nima.push('Tadbir nomlari')
+    }
+    if (!nima.length) return xato('Hech narsa o‘zgarmadi.')
+    const p = await db()
+    await p.update({ collection: 'student-orgs', id, data, overrideAccess: true })
+    await p.create({ collection: 'xodim-jurnali', data: { tur: 'student-orgs', yozuv: id, amal: 'Matn tahrirlandi', izoh: nima.join(', '), kim }, overrideAccess: true })
+    const chat = idsi(o.head)
+    return {
+      ok: true,
+      message: 'Saqlandi. Saytda darhol ko‘rinadi.',
+      keyin: async () => void (xabar === true && chat && (await xabarBer(chat, `${toliqNomi(o)}: saytdagi sahifangiz matni Kengash tomonidan tahrirlandi (${nima.join(', ').toLowerCase()}).\n\nKo‘rish va o‘zgartirish: ${SITE}/uz/kabinet/tuzilmam/t${id}`))),
+    }
+  })
+}
 
 /** Yetakchisi tasdiqlagan arizalarga birga guvohnoma berish. Har biri royxatgaOl dan o‘tadi: tasdiqsizi va Kengash o‘zi tekshirishi kerak bo‘lgani o‘tmaydi */
 export async function tuzilmaBirga(idlar: number[]): Promise<R> {

@@ -1028,3 +1028,47 @@
   color: #9c2a2a;
   font-weight: 600;
 }
+
+.tz-matn {
+  margin: 4px 0 18px;
+}
+.tz-matn > summary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--brown, #1f3c9c);
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tz-matn form {
+  display: grid;
+  gap: 14px;
+  max-width: 860px;
+  padding: 12px 0 8px;
+}
+.tz-matn label > span {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.tz-matn .inp {
+  width: 100%;
+}
+.tz-matn textarea.inp {
+  height: auto;
+  padding-block: 10px;
+  line-height: 1.5;
+}
+.tz-matn .tz-belgila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tz-matn .tz-belgila > span {
+  margin: 0;
+}
+.tz-matn button {
+  justify-self: start;
+}

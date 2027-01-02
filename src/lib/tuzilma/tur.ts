@@ -157,6 +157,21 @@ export const XATLOV = [
 ] as const
 export const xatlovi = (v: unknown) => XATLOV.find((x) => x.v === v)
 
+/** Saytda chiqadigan matnlar: Kengash ularni paneldan tahrirlaydi. Uzunligi shakldagi bilan bir xil */
+export const MATN = [
+  { k: 'goal', t: 'Tuzilma haqida', max: 800, rows: 4 },
+  { k: 'gives', t: 'Qatnashganlar nimaga ega bo‘ladi (har biri yangi qatorda)', max: 600, rows: 3 },
+  { k: 'history', t: 'Tarixi', max: 1500, rows: 4 },
+  { k: 'results', t: 'Yutuqlari (har biri yangi qatorda)', max: 800, rows: 3 },
+  { k: 'meet', t: 'Mashg‘ulot vaqti', max: 120, rows: 1 },
+  { k: 'meetPlace', t: 'Mashg‘ulot joyi', max: 160, rows: 1 },
+  { k: 'join', t: 'Qanday qo‘shiladi', max: 300, rows: 2 },
+  { k: 'founder', t: 'Asoschisi', max: 160, rows: 1 },
+  { k: 'headRole', t: 'Rahbarning vazifasi', max: 60, rows: 1 },
+  { k: 'headAbout', t: 'Rahbar haqida', max: 600, rows: 3 },
+] as const
+export type MatnKaliti = (typeof MATN)[number]['k']
+
 /** Har biri alohida qatorda yozilgan ro‘yxat: yutuqlar, qatnashganlar oladigan narsalar */
 export const qatorlari = (s?: string | null): string[] => (s ?? '').split('\n').map((x) => x.replace(/^[\s•*–-]+/, '').trim()).filter((x) => x.length > 2).slice(0, 12)
 /** Rahbarning unvoni: har bir tuzilmada o‘zicha ataladi, ro‘yxatdan tanlanadi yoki yoziladi */

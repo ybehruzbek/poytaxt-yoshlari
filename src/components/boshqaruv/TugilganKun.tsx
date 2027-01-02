@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
-import { sanaSoraToxta, sanaSoraYoq, tugilganQaytaYubor, tugilganSina, tugilganToxta, tugilganYoq } from '@/lib/boshqaruv/tugilgan-actions'
+import { joySoraToxta, joySoraYoq, sanaSoraToxta, sanaSoraYoq, tugilganQaytaYubor, tugilganSina, tugilganToxta, tugilganYoq } from '@/lib/boshqaruv/tugilgan-actions'
 
 import { xato } from './amal'
 import './tabriknoma.css'
@@ -55,8 +55,8 @@ export function TugilganKun({ yoqilgan, kim, navbatda, yetmagan, vaqt, telegram 
   )
 }
 
-/** Sanasi yo‘q yetakchi va koordinatorlardan botda so‘rash */
-export function SanaSorovi({ yoqilgan, soralmagan }: { yoqilgan: boolean; soralmagan: number }) {
+/** Yetishmagan ma’lumotni botda so‘rash: yetakchi va koordinatorlardan yoki (`hamma`) a’zo va volontyorlardan */
+export function SanaSorovi({ yoqilgan, soralmagan, hamma }: { yoqilgan: boolean; soralmagan: number; hamma?: boolean }) {
   const router = useRouter()
   const [xabar, setXabar] = useState<{ t: string; ok: boolean } | null>(null)
   const [sora, setSora] = useState(false)
@@ -70,13 +70,14 @@ export function SanaSorovi({ yoqilgan, soralmagan }: { yoqilgan: boolean; soralm
     })
   return (
     <>
-      {sora && <p>{soralmagan} kishidan botda tug‘ilgan sanasi, joyi, a’zolikka roziligi va surati bo‘lmasa, surati so‘raladi. To‘ldirmaganlarga har 3 kunda, 3 martagacha eslatiladi. Boshlansinmi?</p>}
+      {sora && hamma && <p>{soralmagan} kishidan botda tug‘ilgan joyi, sanasi yo‘qlardan sanasi ham so‘raladi. Javob bermaganga 3 kundan keyin bir marta eslatiladi. Boshlansinmi?</p>}
+      {sora && !hamma && <p>{soralmagan} kishidan botda tug‘ilgan sanasi, joyi va surati bo‘lmasa, surati so‘raladi. Sana va joyni kiritganga a’zolik guvohnomasi o‘zi beriladi. To‘ldirmaganlarga har 3 kunda, 3 martagacha eslatiladi. Boshlansinmi?</p>}
       <div className="xg__amal">
         {yoqilgan ? (
-          <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => bajar(sanaSoraToxta)}>So‘rovni to‘xtatish</button>
+          <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => bajar(hamma ? joySoraToxta : sanaSoraToxta)}>So‘rovni to‘xtatish</button>
         ) : sora ? (
           <>
-            <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(sanaSoraYoq)}>{pending ? 'Bajarilmoqda…' : 'Ha, so‘ralsin'}</button>
+            <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => bajar(hamma ? joySoraYoq : sanaSoraYoq)}>{pending ? 'Bajarilmoqda…' : 'Ha, so‘ralsin'}</button>
             <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => setSora(false)}>Bekor qilish</button>
           </>
         ) : (
