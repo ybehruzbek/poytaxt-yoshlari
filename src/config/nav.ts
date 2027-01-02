@@ -57,6 +57,7 @@ export const NAV: NavGroup[] = [
       { label: 'Davlat mukofotlari', href: '/faoliyat/davlat-mukofotlari', desc: 'Yoshlar uchun ta’sis etilgan davlat mukofotlari' },
       { label: 'Imtiyozlar', href: '/faoliyat/imtiyozlar', desc: 'Talabalar, o‘quvchilar va yoshlar uchun imtiyozlar' },
       { label: 'Volontyorlik', href: '/faoliyat/volontyorlik', desc: 'Volontyorlik yo‘nalishlari va ariza' },
+      { label: 'Talabalar tuzilmalari', href: '/faoliyat/talabalar-tuzilmalari', desc: 'Oliy ta’lim tashkilotlaridagi klub, to‘garak va jamoalar' },
       { label: 'Natijalar va hisobotlar', href: '/faoliyat/natijalar', desc: 'Kengash faoliyati yakunlari' },
     ],
   },

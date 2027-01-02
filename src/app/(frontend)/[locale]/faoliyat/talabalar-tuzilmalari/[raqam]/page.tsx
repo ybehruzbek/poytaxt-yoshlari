@@ -15,6 +15,7 @@ import '@/components/tuzilma/tuzilma-sayt.css'
 
 export const dynamic = 'force-dynamic'
 type P = { params: Promise<{ locale: Locale; raqam: string }> }
+// tuzilma sahifasida rahbar va jamoa a’zolarining ismi bor: qidiruv tizimlariga faqat umumiy ro‘yxat ochiq
 export async function generateMetadata(props: P): Promise<Metadata> {
   const o = await raqamBoyicha((await props.params).raqam.toUpperCase())
   return { title: o ? toliqNomi(o) : 'Talabalar tuzilmalari', robots: { index: false, follow: false } }
@@ -50,7 +51,7 @@ export default async function TuzilmaRoute(props: P) {
     <div className="ts">
       <header className="pg-head">
         <div className="wrap">
-          <PageCrumbs locale={locale} path="/faoliyat/talabalar-tuzilmalari" extra={[{ label: 'Faoliyat' }, { label: 'Talabalar tuzilmalari', href: '/faoliyat/talabalar-tuzilmalari' }, { label: nom }]} />
+          <PageCrumbs locale={locale} path="/faoliyat/talabalar-tuzilmalari" extra={[{ label: nom }]} />
           <div className="ts-hero">
             <div className="ts-hero__m">
               <span className="ts-hero__l">{o.logo ? <TuzilmaBelgisi id={o.id} logo direction={o.direction} v={o.updatedAt} k={88} /> : <YonalishIkoni d={o.direction} k={52} />}</span>

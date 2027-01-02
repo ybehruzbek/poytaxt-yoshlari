@@ -32,7 +32,7 @@ export default async function TuzilmaYangiligi(props: P) {
     <div className="ts">
       <header className="pg-head">
         <div className="wrap">
-          <PageCrumbs locale={locale} path={asos} extra={[{ label: 'Faoliyat' }, { label: 'Talabalar tuzilmalari', href: asos }, { label: toliqNomi(o), href: `${asos}/${raqam.toLowerCase()}` }, { label: x.title }]} />
+          <PageCrumbs locale={locale} path={asos} extra={[{ label: toliqNomi(o), href: `${asos}/${raqam.toLowerCase()}` }, { label: x.title }]} />
           <h1 className="h2 pg-title" data-asl="">{x.title}</h1>
         </div>
       </header>

@@ -32,6 +32,7 @@ const KALIT: Record<string, string> = {
   '/boglanish/azo-bolish': 'ariza royxatdan otish',
   '/boglanish/murojaat': 'murojaat ariza taklif shikoyat xat',
   '/faoliyat/volontyorlik': 'volontyor guvohnomasi kongilli',
+  '/faoliyat/talabalar-tuzilmalari': 'klub togarak jamoa uyushma talaba tashkilot',
   '/boglanish/aloqa': 'telefon manzil pochta qabul',
 }
 const SAHIFALAR: Natija[] = NAV.flatMap((g) =>

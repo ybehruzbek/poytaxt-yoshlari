@@ -1,17 +1,16 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { More } from '@/components/site/MoreBtn'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
 import { Reyestr } from '@/components/tuzilma/Reyestr'
 import type { Locale } from '@/i18n/config'
+import { sahifaMeta } from '@/lib/seo'
 import { kartaQatori, reyestr } from '@/lib/tuzilma/baza'
 
 import '@/components/tuzilma/tuzilma-sayt.css'
 
 export const dynamic = 'force-dynamic'
-// menyuga qo‘shilguncha qidiruv tizimlariga ko‘rsatilmaydi
-export const metadata: Metadata = { title: 'Talabalar tuzilmalari', description: 'Toshkent shahridagi talabalar klublari, to‘garaklari, uyushmalari va kengashlari reyestri.', robots: { index: false, follow: false } }
+export const metadata = sahifaMeta('/faoliyat/talabalar-tuzilmalari')
 
 const QADAMLAR = [
   ['Ariza', 'Rahbar shaxsiy kabinetida shaklni to‘ldiradi: faoliyati, boshqaruv tarkibi va qilgan ishlari.'],
@@ -37,7 +36,7 @@ export default async function TuzilmalarRoute(props: { params: Promise<{ locale:
     <div className="ts">
       <header className="pg-head">
         <div className="wrap">
-          <PageCrumbs locale={locale} path="/faoliyat/talabalar-tuzilmalari" extra={[{ label: 'Faoliyat' }, { label: 'Talabalar tuzilmalari' }]} />
+          <PageCrumbs locale={locale} path="/faoliyat/talabalar-tuzilmalari" />
           <div className="ts-ust">
             <h1 className="h2 pg-title">Talabalar tuzilmalari</h1>
             <Link className="more-btn" href={ariza}><More>Tuzilmani ro‘yxatdan o‘tkazish</More></Link>

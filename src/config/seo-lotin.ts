@@ -105,6 +105,10 @@ export const SAHIFA: Record<string, Matn> = {
     t: 'Volontyorlik: volontyor bo‘lish tartibi, turlari va qonun',
     d: 'Volontyorlik nima, uning turlari va yo‘nalishlari, volontyor bo‘lish tartibi, onlayn ariza, volontyor guvohnomasi hamda volontyorlik faoliyati to‘g‘risidagi qonun bo‘yicha huquq va majburiyatlar.',
   },
+  '/faoliyat/talabalar-tuzilmalari': {
+    t: 'Toshkent talabalar klublari, to‘garaklari va tashkilotlari',
+    d: 'Toshkent shahridagi oliy ta’lim tashkilotlarida ro‘yxatdan o‘tgan talabalar klublari, to‘garaklari, jamoalari va volontyorlik guruhlari: toifasi, universiteti va faoliyati hamda tuzilmani ro‘yxatdan o‘tkazish tartibi.',
+  },
   '/faoliyat/natijalar': {
     t: 'Yoshlar ittifoqi Toshkent: natijalar va hisobotlar',
     d: 'O‘zbekiston yoshlar ittifoqi Toshkent shahar hududiy Kengashi faoliyatining yillar kesimidagi asosiy natijalari va hisobotlari.',
