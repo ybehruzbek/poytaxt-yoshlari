@@ -39,6 +39,7 @@ import { amaldagi } from '@/lib/guvohnoma/rahbar'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { materialYoqilgan } from '@/lib/material/yoqilgan'
 import { sonlar } from '@/lib/yetakchi/suhbat'
+import { Tuzilmam } from '@/components/tuzilma/Tuzilmam'
 import { QrSahifa } from './QrSahifa'
 import { Sozlamalar } from './Sozlamalar'
 import { Xabarlar, Yuz } from './Xabarlar'
@@ -376,6 +377,7 @@ export async function Kabinet({ locale, b, m, yangi, ich, nomi, children }: P & 
         {b === 'guvohnomalarim' && <Guvohnomalarim L={L} m={m} />}
         {b === 'faoliyatim' && <><Obro chat={m.chat.id} /><Faoliyatim m={m} /></>}
         {b === 'yutuqlarim' && <Yutuqlar guvohnomali={!!(m.amal.azo || m.amal.vol || m.amal.rahbar)} l={m.yutuqlar.map((y) => ({ id: y.id, status: y.status, kind: y.kind, title: y.title, izoh: [yutuqIzohi(y), y.text].filter(Boolean).join('. '), fayl: !!y.file, link: y.link ?? '', qaror: y.decidedAt ? nuqtali(bugunSana(new Date(y.decidedAt))) : '', sabab: y.status === 'rad' ? (y.reason ?? '') : '' }))} yil={Number(bugunSana().slice(0, 4))} oy={bugunSana().slice(0, 7)} />}
+        {b === 'tuzilmam' && <Tuzilmam L={L} chat={m.chat} ich={ich} />}
         {b === 'qr-sahifam' && <QrSahifa on={!!m.chat.pubOn} kor={korinishOqi(m.chat.pubKor)} url={m.chat.pubToken ? pubHavola(m.chat.pubToken) : ''} mumkin={!!(m.amal.azo || m.amal.vol || m.amal.rahbar)} />}
         {b === 'arizalarim' && (
           <section className="kbn-k">

@@ -280,16 +280,17 @@ export async function xabarlar(thread: number, limit = 200): Promise<LeaderMessa
 export const oqildi = async (id: number) => void (await (await drizzle()).execute(sql`UPDATE "leader_threads" SET "unread" = 0 WHERE "id" = ${id} AND COALESCE("unread", 0) > 0`))
 
 /** Menyudagi sonlar */
-export async function sonlar(y: Officer): Promise<{ xabar: number; murojaat: number; koordinator: number; bosqich: number; material: number }> {
+export async function sonlar(y: Officer): Promise<{ xabar: number; murojaat: number; koordinator: number; bosqich: number; material: number; tuzilma: number }> {
   const r = await (await drizzle()).execute(sql`SELECT
     (SELECT count(*) FROM "leader_threads" WHERE "kind" = 'xabar' AND "leader_chat_id" = ${yetakchiChati(y) ?? 0} AND "place" = ${y.place} AND COALESCE("unread", 0) > 0) xabar,
     (SELECT count(*) FROM "leader_threads" WHERE "kind" = 'murojaat' AND "place" = ${y.place} AND ("status" = 'yangi' OR (COALESCE("unread", 0) > 0 AND "status" <> 'yopildi')))
       + (SELECT count(*) FROM "appeals" WHERE "ijro_place" = ${y.place} AND ("ijro" = 'yetakchida' OR COALESCE("ijro_yangi", 0) > 0)) murojaat,
     (SELECT count(*) FROM "officers" WHERE "place" = ${y.place} AND "status" = 'tavsiya' AND "post" IN ('fakultet', 'yonalish', 'fakyonalish')) koordinator,
     (SELECT count(*) FROM "level_requests" WHERE "place" = ${y.place} AND "status" = 'tavsiya') bosqich,
-    (SELECT count(*) FROM "org_materials" WHERE "place" = ${y.place} AND ("status" = 'qaytarildi' OR ("status" = 'qoralama' AND "ready"))) material`)
+    (SELECT count(*) FROM "org_materials" WHERE "place" = ${y.place} AND ("status" = 'qaytarildi' OR ("status" = 'qoralama' AND "ready"))) material,
+    (SELECT count(*) FROM "student_orgs" WHERE "place" = ${y.place} AND "status" = 'yetakchida') tuzilma`)
   const x = r.rows[0] ?? {}
-  return { xabar: Number(x.xabar ?? 0), murojaat: Number(x.murojaat ?? 0), koordinator: Number(x.koordinator ?? 0), bosqich: Number(x.bosqich ?? 0), material: Number(x.material ?? 0) }
+  return { xabar: Number(x.xabar ?? 0), murojaat: Number(x.murojaat ?? 0), koordinator: Number(x.koordinator ?? 0), bosqich: Number(x.bosqich ?? 0), material: Number(x.material ?? 0), tuzilma: Number(x.tuzilma ?? 0) }
 }
 
 /** Murojaatni hal qilindi deb belgilash yoki qayta ochish; a’zoga xabar boradi */

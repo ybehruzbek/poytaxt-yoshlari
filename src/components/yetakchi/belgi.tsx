@@ -15,6 +15,7 @@ const D = {
   karta: 'M3 6h18v12H3zM3 10h18M7 15h4',
   taqvim: 'M4 6.5h16V20H4zM4 11h16M8 4v4M16 4v4',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2h-2z',
+  tuzilma: 'M12 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM5 20c.7-3.700 3.400-5.500 7-5.500s6.300 1.800 7 5.500M4.500 11.500a2.300 2.300 0 111-4.300M19.500 11.500a2.300 2.300 0 10-1-4.300',
   boshqa: 'M5 12h.01M12 12h.01M19 12h.01',
 } as const
 export type BelgiNomi = keyof typeof D

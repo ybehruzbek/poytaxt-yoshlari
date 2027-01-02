@@ -10,6 +10,7 @@ import { lavozim } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { jamiSoat, volDarajaNomi } from '@/lib/guvohnoma/volontyor-daraja'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
+import { kodBoyicha as tuzilmaKodi } from '@/lib/tuzilma/baza'
 
 import '../../../guvohnoma.css'
 
@@ -30,7 +31,9 @@ export default async function TekshiruvRoute(props: { params: Promise<{ locale: 
   const cheklov = rateLimited(clientIp(await headers()), 'tekshiruv')
   const h = cheklov ? null : await kodBoyicha(kod.toUpperCase())
   const m = h?.m
-  const holat = m ? guvohnomaHolati(m, bugunSana()) : null
+  const tz = h || cheklov ? null : await tuzilmaKodi(kod.toUpperCase())
+  const holat = m ? guvohnomaHolati(m, bugunSana()) : (tz?.holat ?? null)
+  const raqam = m?.certNo ?? tz?.no
   const qator: [string, string][] = h && m
     ? [
         ['Guvohnoma raqami', m.certNo ?? ''],
@@ -52,7 +55,9 @@ export default async function TekshiruvRoute(props: { params: Promise<{ locale: 
         ['Berilgan sana', nuqtali(m.certIssuedAt)],
         ['Amal qilish muddati', nuqtali(m.certValidUntil)],
       ]
-    : []
+    : tz
+      ? [['Guvohnoma raqami', tz.no], ...tz.qator.map(([k, v]) => [k, /^\d{4}-\d\d-\d\d$/.test(v) ? nuqtali(v) : v] as [string, string])]
+      : []
   return (
     <div className="gv">
       <header className="pg-head">
@@ -72,7 +77,7 @@ export default async function TekshiruvRoute(props: { params: Promise<{ locale: 
                   ? HOLAT[holat].d
                   : 'Bunday kodli guvohnoma ro‘yxatda mavjud emas.'}
             </p>
-            {m && holat !== 'bekor' && (
+            {raqam && holat !== 'bekor' && (
               <dl>
                 {qator.map(([k, v]) => (
                   <div key={k}>
@@ -82,11 +87,11 @@ export default async function TekshiruvRoute(props: { params: Promise<{ locale: 
                 ))}
               </dl>
             )}
-            {m && holat === 'bekor' && (
+            {raqam && holat === 'bekor' && (
               <dl>
                 <div>
                   <dt>Guvohnoma raqami</dt>
-                  <dd>{m.certNo}</dd>
+                  <dd>{raqam}</dd>
                 </div>
               </dl>
             )}

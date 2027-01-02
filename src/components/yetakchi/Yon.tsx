@@ -11,7 +11,7 @@ import { Chiq } from '@/components/kabinet/Chiq'
 import { Belgi, type BelgiNomi } from './belgi'
 import { useYangilik } from './yangilik'
 
-type Son = { xabar: number; murojaat: number; koordinator: number; bosqich: number; material: number }
+type Son = { xabar: number; murojaat: number; koordinator: number; bosqich: number; material: number; tuzilma: number }
 const HAMMASI: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
   { y: '', t: 'Umumiy', b: 'umumiy' },
   { y: '/statistika', t: 'Statistika', b: 'statistika' },
@@ -23,6 +23,7 @@ const HAMMASI: { y: string; t: string; b: BelgiNomi; n?: keyof Son }[] = [
   { y: '/elon', t: 'E’lon yuborish', b: 'elon' },
   { y: '/koordinatorlar', t: 'Koordinatorlar', b: 'koordinatorlar', n: 'koordinator' },
   { y: '/bosqichlar', t: 'Bosqich arizalari', b: 'ariza', n: 'bosqich' },
+  { y: '/tuzilmalar', t: 'Tuzilmalar', b: 'tuzilma', n: 'tuzilma' },
   { y: '/tarix', t: 'O‘zgarishlar tarixi', b: 'tarix' },
   { y: '/malumotlarim', t: 'Saytdagi sahifam', b: 'malumotlarim' },
   { y: '/sozlamalar', t: 'Sozlamalar', b: 'sozlamalar' },
@@ -35,6 +36,7 @@ const PROFIL: { y: string; t: string; b: BelgiNomi }[] = [
   { y: '/yutuqlarim', t: 'Yutuqlarim', b: 'bosqichlar' },
   { y: '/xabarlar', t: 'Kengash bilan suhbat', b: 'xabarlar' },
   { y: '/faoliyatim', t: 'Faoliyatim', b: 'tarix' },
+  { y: '/tuzilmam', t: 'Tuzilmam', b: 'tuzilma' },
   { y: '/qr-sahifam', t: 'QR sahifam', b: 'qr' },
   { y: '/arizalarim', t: 'Arizalarim', b: 'ariza' },
   { y: '/sozlamalar', t: 'Profil sozlamalari', b: 'sozlamalar' },

@@ -10,7 +10,7 @@ import { kutSharti } from './inbox'
 import type { CountKey, Role } from './menu'
 import { navbatSoni } from './suhbat'
 
-const INBOX: Exclude<CountKey, 'ijro' | 'appeals' | 'leader-requests' | 'org-materials' | 'org-appeals'>[] = ['memberships', 'officers', 'level-requests', 'volunteers', 'text-errors']
+const INBOX: Exclude<CountKey, 'ijro' | 'appeals' | 'leader-requests' | 'org-materials' | 'org-appeals' | 'student-orgs'>[] = ['memberships', 'officers', 'level-requests', 'volunteers', 'text-errors']
 
 /** Javob kutayotgan xabarlar soni (yon menyu va bosh sahifa bir xil sonni ko‘rsatadi) — faqat ularni körişga ruxsati bor rollar uçun */
 export async function getCounts(role: Role): Promise<Partial<Record<CountKey, number>>> {
@@ -22,7 +22,7 @@ export async function getCounts(role: Role): Promise<Partial<Record<CountKey, nu
   const kiruvchi = role === 'admin' || role === 'operator'
   // bu arizalar bo‘yicha qarorni faqat administrator qabul qiladi: operatorga “kutmoqda” deb ko‘rsatilmaydi
   const FAQAT_ADMIN: string[] = ['memberships', 'officers', 'level-requests']
-  const [material, etiroz, res, ijro, navbat, sorov] = await Promise.all([
+  const [material, etiroz, res, ijro, navbat, sorov, tuzilma] = await Promise.all([
     kontent ? son('org-materials', { status: { in: ['navbatda', 'korilmoqda'] } }) : 0,
     kontent ? son('org-appeals', { status: { equals: 'yangi' } }) : 0,
     kiruvchi ? Promise.all(INBOX.map((c) => (role === 'operator' && FAQAT_ADMIN.includes(c) ? 0 : son(c, kutSharti(c))))) : [],
@@ -31,7 +31,8 @@ export async function getCounts(role: Role): Promise<Partial<Record<CountKey, nu
     // murojaat va suhbatlar bitta navbatda
     kiruvchi ? navbatSoni().then((r) => r.n).catch((e) => (logError('menyu-son-suhbat', e), 0)) : 0,
     role === 'admin' ? son('leader-requests', { status: { equals: 'kutmoqda' } }) : 0,
+    role === 'admin' ? son('student-orgs', { status: { equals: 'kengashda' } }) : 0,
   ])
   if (!kiruvchi) return { 'org-materials': material, 'org-appeals': etiroz }
-  return { ...Object.fromEntries(INBOX.map((k, i) => [k, res[i]])), appeals: navbat, ijro, 'leader-requests': sorov, 'org-materials': material, 'org-appeals': etiroz }
+  return { ...Object.fromEntries(INBOX.map((k, i) => [k, res[i]])), appeals: navbat, ijro, 'leader-requests': sorov, 'student-orgs': tuzilma, 'org-materials': material, 'org-appeals': etiroz }
 }

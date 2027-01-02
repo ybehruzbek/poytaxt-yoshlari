@@ -1,0 +1,51 @@
+'use server'
+
+import { sql } from '@payloadcms/db-postgres'
+import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
+
+import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
+import { logError } from '@/lib/log-error'
+import { rateLimited } from '@/lib/rate-limit'
+import { SITE } from '@/lib/seo'
+import { xabarBer } from '@/lib/tgchat/guvohnoma'
+import { drizzle } from '@/lib/tgchat/yozish'
+import { toliqNomi } from '@/lib/tuzilma/tur'
+
+type R = { ok: boolean; message: string }
+const YANGI = { ha: 'kengashda', tuzatish: 'tuzatish', yoq: 'rad' } as const
+
+/** Yetakchi o‘z tashkilotidagi tuzilma arizasini tasdiqlaydi, tuzatishga qaytaradi yoki rad etadi. Yakuniy qarorni Kengash qabul qiladi */
+export async function tuzilmaTavsiya(id: number, javob: keyof typeof YANGI, izohIn: string): Promise<R> {
+  const izoh = typeof izohIn === 'string' ? izohIn.replace(/\s+/g, ' ').trim().slice(0, 500) : ''
+  if (!Number.isSafeInteger(id) || !Object.hasOwn(YANGI, javob)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  if (javob !== 'ha' && izoh.length < 5) return { ok: false, message: 'Sababini yozing: u tuzilma rahbariga yuboriladi.' }
+  try {
+    const y = await sessiyaYetakchisi()
+    if (!y) return { ok: false, message: 'Kabinetga qayta kiring.' }
+    if (rateLimited(String(y.id), 'yetakchi-tahrir')) return { ok: false, message: 'Amallar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.' }
+    const st = YANGI[javob]
+    const r = await (await drizzle()).execute(sql`UPDATE "student_orgs" SET "status" = ${st}::"enum_student_orgs_status", "leader_name" = ${y.name}, "leader_note" = ${izoh || null}, "leader_at" = now(), "reason" = ${javob === 'ha' ? null : izoh}, "updated_at" = now()
+      WHERE "id" = ${id} AND "status" = 'yetakchida' AND "scope" = 'ott' AND "place" = ${y.place} RETURNING "id", "head_id" AS chat, "name", "kind"`)
+    const o = r.rows[0] as { chat: number | null; name: string; kind: string } | undefined
+    if (!o) return { ok: false, message: 'Bu ariza allaqachon ko‘rib chiqilgan.' }
+    const nomi = toliqNomi(o)
+    const sabab = izoh.replace(/\.$/, '')
+    if (o.chat)
+      after(() =>
+        xabarBer(
+          Number(o.chat),
+          javob === 'ha'
+            ? `Yoshlar yetakchisi tuzilmangizni tasdiqladi: ${nomi}.\nArizani endi Kengash ko‘rib chiqadi.`
+            : javob === 'tuzatish'
+              ? `Tuzilma arizangiz tuzatishga qaytarildi: ${nomi}.\nSababi: ${sabab}.\n\nTuzatish: ${SITE}/uz/kabinet/tuzilmam/t${id}`
+              : `Tuzilma arizangiz rad etildi: ${nomi}.\nSababi: ${sabab}.`,
+        ),
+      )
+    revalidatePath('/[locale]/yetakchi', 'layout')
+    return { ok: true, message: javob === 'ha' ? 'Tasdiqlandi, ariza Kengashga o‘tdi.' : javob === 'tuzatish' ? 'Ariza tuzatishga qaytarildi.' : 'Ariza rad etildi.' }
+  } catch (e) {
+    logError('tuzilma-tavsiya', e)
+    return { ok: false, message: 'Amalni bajarib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
+  }
+}
