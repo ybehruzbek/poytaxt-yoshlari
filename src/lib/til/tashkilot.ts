@@ -112,7 +112,7 @@ function litsey(s: string): string | null {
 
 function idora(s: string): string | null {
   let m = re(`(${JOY.slice(1, -1)} (?:tumani?|shahar|shahri|viloyati?)) hokimligi(?: (.+))?`).exec(s)
-  if (m) { const h = hudud(m[1], true); const b = m[2] && /^yoshlar ishlari bo‘limi$/u.test(m[2].replace('õ', 'o‘')) ? 'Отдел по делам молодежи, х' : m[2] ? null : 'Х'; return h && b && `${b}окимият ${h}` }
+  if (m) { const h = hudud(m[1], true); const b = m[2] && /^yoshlar ishlari bo‘limi$/u.test(m[2].replace('\u00f5', 'o‘')) ? 'Отдел по делам молодежи, х' : m[2] ? null : 'Х'; return h && b && `${b}окимият ${h}` }
   m = re('(.+?) (Mirobod|[\\p{Lu}][\\p{L}‘’]+) tumani (bo‘limi|bo‘linmasi|filiali)').exec(s)
   if (m) {
     const [ota, h] = [bitta(m[1].replace(/ Toshkent shahar$/, '')), hudud(`${m[2]} tumani`)]

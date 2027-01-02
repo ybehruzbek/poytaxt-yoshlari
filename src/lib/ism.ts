@@ -7,7 +7,7 @@ const QOSHIMCHA = new Set(['o‘g‘li', 'qizi', 'uli', 'oglu', 'al', 'bin'])
 const bosh = (x: string) => x.toLocaleLowerCase('uz').replace(/(^|-)(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('uz'))
 
 /** Telefon klaviaturasida “o‘” o‘rniga yoziladigan harflar: “Jõraqulova”, “Jòraqulova” → “Jo‘raqulova”. Qoraqalpoqcha yozilgan ismga (“Úsenova”, “Ǵayratdin”) tegilmaydi */
-export const ismHarflari = (s: string) => (/[ÁáÚúǴǵŃńÍíı]/u.test(s) ? s : s.normalize('NFC').replace(/[ÕÒÔÓŌ]/g, 'O‘').replace(/[õòôóō]/g, 'o‘').replace(/[ĜĢĠ]/g, 'G‘').replace(/[ĝģġ]/g, 'g‘').replace(/([OoGg]‘)['‘’ʻʼ`´]+/g, '$1'))
+export const ismHarflari = (s: string) => (/[ÁáÚúǴǵŃńÍíı]/u.test(s) ? s : s.normalize('NFC').replace(/[ÕÒÔÓŌŎŐ]/g, 'O‘').replace(/[õòôóōŏő]/g, 'o‘').replace(/[ĜĢĠǦ]/g, 'G‘').replace(/[ĝģġǧ]/g, 'g‘').replace(/([OoGg]‘)['‘’ʻʼ`´]+/g, '$1'))
 
 /** “SHOMA’RUF”, “aliyev” → “Shoma’ruf”, “Aliyev”. Bosh va kichik harfi aralash so‘zga (“McDonald”) tegilmaydi */
 export const ismShakli = (s: string) =>

@@ -24,7 +24,16 @@ export const TUTUQ = 'ʼ'
 /** Tutuq yoki oʻ/gʻ belgisi o'rnida uchraydigan barcha belgilar */
 const APOS = "['‘’ʻʼ`´]"
 
+/** Klaviaturada “ğ”, “ö” o‘rniga tanlab yuboriladigan o‘xshash begona harflar. Qoraqalpoqcha “ǵ”, “ó”, “ú” bunga kirmaydi: ular haqiqiy harf */
+const OXSHASH: Array<[RegExp, string]> = [
+  [/[ǦĜĠĢ]/g, 'Ğ'],
+  [/[ǧĝġģ]/g, 'ğ'],
+  [/[ŎŐÕ]/g, 'Ö'],
+  [/[ŏőõ]/g, 'ö'],
+]
+
 const RULES: Array<[RegExp, string]> = [
+  ...OXSHASH,
   [new RegExp('O' + APOS, 'g'), 'Ö'],
   [new RegExp('o' + APOS, 'g'), 'ö'],
   [new RegExp('G' + APOS, 'g'), 'Ğ'],
@@ -158,7 +167,7 @@ const JORIY_RULES: Array<[RegExp, string]> = [
   ],
 ]
 
-const joriy = (t: string) => JORIY_RULES.reduce((s, [re, to]) => s.replace(re, to), eskiLotin(t))
+const joriy = (t: string) => JORIY_RULES.reduce((s, [re, to]) => s.replace(re, to), eskiLotin(OXSHASH.reduce((s, [re, to]) => s.replace(re, to), t)))
 
 /** Har qanday o'zbekcha lotin matnni (yangi alifboda yoki noto'g'ri apostrof bilan) joriy alifboga keltiradi. Qayta qo'llash xavfsiz. */
 export function toJoriyAlifbo(text: string): string {
