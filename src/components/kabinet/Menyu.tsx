@@ -1,5 +1,6 @@
 'use client'
 
+import { qoralamaOchir } from '@/components/tuzilma/qoralama'
 import Link from 'next/link'
 
 import { kabinetChiqish } from '@/app/(frontend)/actions/kabinet'
@@ -15,7 +16,7 @@ const PASTKI_AZO: Bolim[] = ['', 'guvohnomalarim', 'xabarlar', 'tadbirlar']
 const MENYU_RAHBAR: Bolim[] = ['', 'tuzilmam', 'guvohnomalarim', 'xabarlar', 'tadbirlar', 'malumotlarim']
 const PASTKI_RAHBAR: Bolim[] = ['', 'tuzilmam', 'guvohnomalarim', 'xabarlar']
 const QISQA: Partial<Record<Bolim, string>> = { guvohnomalarim: 'Guvohnoma', yutuqlarim: 'Yutuqlar', malumotlarim: 'Ma’lumotlar' }
-const chiqish = () => kabinetChiqish(false)
+const chiqish = () => (qoralamaOchir(), kabinetChiqish(false))
 
 export function Menyu({ asos, b, anketa, tuzilma }: { asos: string; b: Bolim; anketa: boolean; /** tuzilma rahbari: bo‘limi asosiy menyuda turadi */ tuzilma: boolean }) {
   const MENYU = tuzilma ? MENYU_RAHBAR : MENYU_AZO

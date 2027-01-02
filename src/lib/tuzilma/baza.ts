@@ -112,7 +112,7 @@ export const rahbarQoy = (id: number, raqam: string, ismi = ''): Promise<Natija>
     if (nom.split(' ').length < 2) return xato('Bu odam Ittifoq a’zosi emas: familiyasi va ismini ham yozing.')
     const avval = idsi(o.head)
     if (avval === chat) return xato('Bu odam hozir ham shu tuzilma rahbari.')
-    await (await db()).update({ collection: 'student-orgs', id, data: { head: chat, certToken: yangiToken(), headName: nom, headPhone: tel, headSince: Number(bugunSana().slice(0, 4)), headPublic: false, headAbout: null }, overrideAccess: true })
+    await (await db()).update({ collection: 'student-orgs', id, data: { head: chat, certToken: yangiToken(), headName: nom, headPhone: tel, headSince: Number(bugunSana().slice(0, 4)), headPublic: false, headAbout: null, headStudy: null }, overrideAccess: true })
     return {
       ok: true,
       message: `Yangi rahbar: ${nom}. Guvohnoma uning Telegramiga yuboriladi.`,

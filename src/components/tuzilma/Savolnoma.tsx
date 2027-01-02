@@ -11,14 +11,18 @@ import { LogoTanlash } from './LogoTanlash'
 
 const QADAM = ['Tuzilma', 'Faoliyati', 'Tadbirlari', 'Mas’ullar', 'Aloqa va yordam'] as const
 const HAFTA = 7 * 86_400_000
+// ism, telefon va ochiq aytilmaydigan javoblar qurilmada saqlanmaydi: umumiy kompyuterda boshqa odam ko‘rib qolmasin
+const SHAXSIY = /^(head\w*|problem|a[nvto]\d|taklif|id|togri)$/
 
 type P = { q: TuzilmaQiymat; /** taklif raqami: shakl tayyor ma’lumot bilan ochilgan, lekin bu hali yangi ariza */ taklif?: number; ottlar?: string[]; yil: number; /** a’zoning guvohnomadagi ismi; bo‘sh bo‘lsa, ismi va telefoni so‘raladi */ rahbar: string; /** rahbarning o‘z tashkiloti */ joy?: string; orqaga?: string; /** ro‘yxatdan o‘tgan tuzilma ma’lumotini yangilash: guvohnomada yozilgan savollar chiqmaydi */ yangilash?: boolean; /** yozilgani shu kalit bilan qurilmada saqlanadi: boshqa odam kirsa ko‘rmaydi */ kalit?: string }
 
-/** Yozib bo‘linmagan javoblar: matn maydonlari qurilmada bir hafta turadi, yuborilgach o‘chadi */
+/** Yozib bo‘linmagan javoblar qurilmada bir hafta turadi, yuborilganda yoki kabinetdan chiqilganda o‘chadi */
 const oqi = (k: string): Record<string, string[]> | null => {
   try {
     const x = JSON.parse(localStorage.getItem(k) ?? 'null') as { v: number; m: Record<string, string[]> } | null
-    return x && Date.now() - x.v < HAFTA ? x.m : null
+    if (x && Date.now() - x.v < HAFTA) return x.m
+    localStorage.removeItem(k)
+    return null
   } catch {
     return null
   }
@@ -31,10 +35,8 @@ function qosh(q: TuzilmaQiymat, m: Record<string, string[]>): TuzilmaQiymat {
   return {
     ...(r as TuzilmaQiymat),
     scope: ['shahar', 'otlararo'].includes(s('place')) ? s('place') : 'ott',
-    headPublic: 'headPublic' in m,
     needs: m.needs ?? [],
     works: Array.from({ length: nechta('work') }, (_, i) => ({ t: s(`work${i}`), oy: s(`oy${i}`), soni: Number(s(`soni${i}`)) || 0, link: s(`link${i}`) })),
-    team: Array.from({ length: nechta('an') }, (_, i) => ({ n: s(`an${i}`), v: s(`av${i}`), t: s(`at${i}`), och: `ao${i}` in m })),
   }
 }
 
@@ -66,7 +68,7 @@ function Shakl({ q, taklif, ottlar = [], yil, rahbar, joy = '', orqaga = '', yan
   const yozib = (f: HTMLFormElement) => {
     if (!saqlovchi) return
     const m: Record<string, string[]> = {}
-    for (const [n, v] of new FormData(f)) if (typeof v === 'string' && n && n !== 'taklif' && n !== 'togri') (m[n] ??= []).push(v)
+    for (const [n, v] of new FormData(f)) if (typeof v === 'string' && n && !SHAXSIY.test(n)) (m[n] ??= []).push(v)
     try {
       localStorage.setItem(saqlovchi, JSON.stringify({ v: Date.now(), m }))
     } catch {}

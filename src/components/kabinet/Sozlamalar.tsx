@@ -1,5 +1,6 @@
 'use client'
 
+import { qoralamaOchir } from '@/components/tuzilma/qoralama'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
@@ -16,6 +17,7 @@ export function Sozlamalar({ bor, yangi, login, telegram }: { bor: boolean; yang
   const [pending, start] = useTransition()
   const chiq = (hamma: boolean) =>
     start(async () => {
+      qoralamaOchir()
       await safeCall(() => kabinetChiqish(hamma), undefined)
       router.refresh()
     })

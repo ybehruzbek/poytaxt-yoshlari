@@ -70,8 +70,9 @@ describe('talabalar tuzilmalari reyestri', () => {
     // a’zo bo‘lmagan kishi botda tasdiqlangan telefoni bilan topiladi, ismi yozilishi shart
     await (await d()).execute(sql`UPDATE "tg_chats" SET "phone" = '+998900972505' WHERE "id" = ${ID + 5}`)
     expect((await b.rahbarQoy(id, '+998 90 097 25 05')).ok).toBe(false)
+    await (await d()).execute(sql`UPDATE "student_orgs" SET "head_study" = 'eski', "head_about" = 'eski' WHERE "id" = ${id}`)
     expect((await b.rahbarQoy(id, '+998 90 097 25 05', 'Sinov Yangi')).ok).toBe(true)
-    expect(await b.tuzilmaOl(id)).toMatchObject({ headName: 'Sinov Yangi', headPhone: '+998900972505' })
+    expect(await b.tuzilmaOl(id)).toMatchObject({ headName: 'Sinov Yangi', headPhone: '+998900972505', headStudy: null, headAbout: null })
     expect((await b.rahbarQoy(id, 'sinov-tz-1')).ok).toBe(true)
     const o = (await b.tuzilmaOl(id))!
     expect(b.idsi(o.head)).toBe(ID + 1)
