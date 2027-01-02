@@ -19,3 +19,14 @@ Boshqaruv panelidagi “Tabriknomalar” bo‘limi bot orqali har bir yetakchi, 
 - Yuborish boshlangan guruhning rasmi va ism joyi qulflanadi. Yuborilgan bayram o‘chirilmaydi.
 - Rasmlar `private-uploads/tabrik` papkasida, hisob `tg_notices` jadvalida (`tabrik:{bayram}:…`) turadi.
 - 2027-yil Yangi yil tabrigi kod bilan qo‘shilgan: `src/lib/tabrik/bayramlar.ts` va `src/lib/tabrik/shablon`.
+
+## Tug‘ilgan kun tabriknomasi
+
+“Tug‘ilgan kunlar” bo‘limi (`/boshqaruv/tugilgan-kun`). Administrator bir marta “Yoqish”ni bosadi, keyin tabrik har kuni soat 9:00 dan 21:00 gacha o‘zi boradi. “To‘xtatish” hammasini to‘xtatadi.
+
+- Oluvchilar: amaldagi guvohnomali a’zolar, koordinatorlar va yetakchilar. Lavozimi bor odam faqat lavozim tabrigini oladi. Yetakchi va koordinatorlarda sana maydoni yo‘q, u o‘sha Telegram hisobidagi shu ismli a’zolik yoki volontyorlik arizasidan olinadi.
+- Tabriklash 2027-yil 1-yanvardan boshlangan. Server ishlamay qolsa, 5 kungacha orqadagilar ham tabriklanadi, rasm ostidagi matn shunga mos o‘zgaradi.
+- 29-fevralda tug‘ilganlar oddiy yilda 28-fevralda tabriklanadi.
+- Dizayn: 4 toifa, 4 fasl, erkak va ayol (32 ta fon). Toifa, fasl va yosh sanadan o‘zi aniqlanadi.
+- Kod: `src/lib/tabrik/tugilgan`. Fonlar, qo‘lyozma sanalar va shriftlar dizayn papkasidagi `tabriknoma-tugilgan-kun/manba/server.py` bilan qayta tayyorlanadi.
+- Hisob `tg_notices` jadvalida: `tugilgan:{sana}:olgan|yetdi|xato:{chat}:{tug‘ilgan sana}`.

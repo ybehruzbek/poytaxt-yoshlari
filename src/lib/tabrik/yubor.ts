@@ -38,7 +38,7 @@ const IZI = (b: Bayram, g: Guruh) => (b.id ? sql`"chat" = ${mazmunIzi(b, g)}` : 
 
 type Oluvchi = { id: number; chatId: string; guruh: Guruh; odam: Odam }
 
-const amalda = (t: string) => sql.raw(`${t}."cert_no" IS NOT NULL AND ${t}."cert_revoked_at" IS NULL AND (${t}."cert_valid_until" IS NULL OR ${t}."cert_valid_until" >= '${bugunSana()}')`)
+export const amalda = (t: string) => sql.raw(`${t}."cert_no" IS NOT NULL AND ${t}."cert_revoked_at" IS NULL AND (${t}."cert_valid_until" IS NULL OR ${t}."cert_valid_until" >= '${bugunSana()}')`)
 /** Bayram faqat ayollar yoki erkaklar uchun bo‘lsa */
 const jins = (b: Bayram, t: string) => (b.kimga === 'ayol' || b.kimga === 'erkak' ? sql.raw(`AND ${t}."gender"::text = '${b.kimga}'`) : sql``)
 /** Har bir Telegram hisobi bitta guruhda: avval yetakchi, keyin koordinator, qolgani a’zo */
@@ -55,9 +55,9 @@ async function navbatdagilar(b: Bayram, guruh: Guruh): Promise<Oluvchi[]> {
   return r.rows.map((x) => ({ id: Number(x.chat), chatId: String(x.chat_id), guruh, odam: odamdan({ ...x, familiya: x.fam }) }))
 }
 
-const belgila = async (key: string) =>
+export const belgila = async (key: string) =>
   (await (await drizzle()).execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${key}, now(), now()) ON CONFLICT ("key") DO NOTHING RETURNING "key"`)).rows.length > 0
-const ochir = async (key: string) => void (await (await drizzle()).execute(sql`DELETE FROM "tg_notices" WHERE "key" = ${key}`))
+export const ochir = async (key: string) => void (await (await drizzle()).execute(sql`DELETE FROM "tg_notices" WHERE "key" = ${key}`))
 const ruxsatBor = async (b: Bayram, guruh: Guruh) =>
   tayyormi(b, guruh) &&
   ochiqmi(b, bugunSana()) &&
@@ -171,16 +171,17 @@ export async function boshlangan(b: Bayram, guruh?: Guruh): Promise<boolean> {
   return (await (await drizzle()).execute(sql`SELECT 1 FROM ${HOLATLI(b)} h WHERE h.urinilgan ${guruh ? sql`AND h.guruh = ${guruh}` : sql``} LIMIT 1`)).rows.length > 0
 }
 
-type Surat = { message_id?: number; photo?: { file_id?: string; width: number; height: number }[] }
-async function yubor(b: Bayram, chatId: string, guruh: Guruh, odam: Odam, izoh = b.izoh): Promise<Surat> {
-  const rasm = await tabrikRasmi(b, guruh, odam)
+export type Surat = { message_id?: number; photo?: { file_id?: string; width: number; height: number }[] }
+const yubor = async (b: Bayram, chatId: string, guruh: Guruh, odam: Odam, izoh = b.izoh): Promise<Surat> => rasmYubor(chatId, await tabrikRasmi(b, guruh, odam), izoh, `tabrik-${b.v}.jpg`)
+/** Tayyor rasm izohi va Kengash sahifalari tugmalari bilan yuboriladi (bayram va tug‘ilgan kun tabrigi uchun bir xil) */
+export async function rasmYubor(chatId: string, rasm: Buffer, izoh: string, fayl: string): Promise<Surat> {
   const tugmalar = tarmoqTugmalari(await getSocials())
   const fd = new FormData()
   fd.set('chat_id', chatId)
   fd.set('caption', izoh)
   fd.set('caption_entities', JSON.stringify(storiBelgisi(izoh))) // sahifa nomi begona Telegram hisobiga havola bo‘lib qolmasin
   if (tugmalar.length) fd.set('reply_markup', JSON.stringify({ inline_keyboard: tugmalar.reduce<(typeof tugmalar)[]>((l, t, i) => (i % 2 ? [...l.slice(0, -1), [...l[l.length - 1], t]] : [...l, [t]]), []) }))
-  fd.set('photo', new Blob([new Uint8Array(rasm)], { type: 'image/jpeg' }), `tabrik-${b.v}.jpg`)
+  fd.set('photo', new Blob([new Uint8Array(rasm)], { type: 'image/jpeg' }), fayl)
   await sekin()
   return tg<Surat>('sendPhoto', fd, 60_000)
 }
@@ -200,7 +201,7 @@ const ishda = (g.__tabrik ??= new Set())
  * Tabriknoma odamning suhbatida rasmi bilan ko‘rinadi. Suhbatning oxirgi vaqti ataylab o‘zgarmaydi (yoz() ishlatilmaydi):
  * minglab tabrik “Suhbatlar” ro‘yxatida odamlarning savollarini pastga surib yubormasin. Yozilmay qolsa, tabrik qayta yuborilmaydi.
  */
-async function suhbatgaYoz(b: Bayram, o: Oluvchi, s: Surat): Promise<void> {
+export async function suhbatgaYoz(b: { t: string; izoh: string }, o: { id: number; chatId: string }, s: Surat): Promise<void> {
   try {
     const data = { chat: o.id, dir: 'out' as const, text: b.izoh, fileId: s.photo?.at(-1)?.file_id, fileName: `${TABRIK_FAYL}${b.t}.jpg`, fileKind: 'rasm' as const, key: `${o.chatId}:${s.message_id}` }
     await (await db()).create({ collection: 'tg-messages', data, overrideAccess: true })

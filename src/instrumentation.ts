@@ -21,6 +21,8 @@ export async function register() {
     void import('./lib/tgchat/navbat').then((m) => m.navbatTaymeri())
     // bayram tabriknomalari: administrator tasdiqlagan, lekin uzilib qolgan yuborish davom etadi
     void import('./lib/tabrik/yubor').then((m) => m.tabrikTaymeri())
+    // tug‘ilgan kun tabriknomasi: administrator yoqqan bo‘lsa, har kuni o‘zi boradi
+    void import('./lib/tabrik/tugilgan/yubor').then((m) => m.tugilganTaymeri())
     // tadbirlar: taklif, eslatma va tadbirdan keyingi so‘rov
     void import('./lib/tadbir/xabar').then((m) => m.tadbirTaymeri())
     // xodimlar guruhi: yangi arizalar va hisobotlar (guruh ulanmagan bo‘lsa, hech narsa qilmaydi)

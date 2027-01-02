@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: '12mb',
   },
   // guvohnoma shablonlari va shriftlari ishlash vaqtida diskdan o‘qiladi — standalone yig‘ishga qo‘shiladi
-  outputFileTracingIncludes: { '/api/tuzilma/**': ['./src/lib/tuzilma/shablon/**', './src/lib/tuzilma/shrift/**'], '/api/guvohnoma/**': ['./src/lib/guvohnoma/shablon/**', './src/lib/guvohnoma/shrift/**'], '/boshqaruv/tabriknoma': ['./src/lib/tabrik/shablon/**', './src/lib/tabrik/shrift/**'] },
+  outputFileTracingIncludes: { '/api/tuzilma/**': ['./src/lib/tuzilma/shablon/**', './src/lib/tuzilma/shrift/**'], '/api/guvohnoma/**': ['./src/lib/guvohnoma/shablon/**', './src/lib/guvohnoma/shrift/**'], '/boshqaruv/tabriknoma': ['./src/lib/tabrik/shablon/**', './src/lib/tabrik/shrift/**'], '/boshqaruv/tugilgan-kun': ['./src/lib/tabrik/tugilgan/fon/**', './src/lib/tabrik/tugilgan/shrift/**', './src/lib/tabrik/tugilgan/qolyozma.json'] },
   images: {
     // 124/248 va 280/560 — “Yetakchilik maktabi” portretlarining ekrandagi aniq o'lchami (oddiy va zich ekran)
     imageSizes: [32, 48, 64, 96, 124, 128, 248, 256, 280, 384, 560],

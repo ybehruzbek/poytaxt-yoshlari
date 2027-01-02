@@ -59,6 +59,7 @@ export const MENU: MenuGroup[] = [
       { t: 'Tuzilmalar', href: '/boshqaruv/tuzilmalar', icon: 'heart', count: 'student-orgs', roles: ['admin'] },
       { t: 'Hisobot', href: '/boshqaruv/hisobot', icon: 'chart' },
       { t: 'Tabriknomalar', href: '/boshqaruv/tabriknoma', icon: 'star', roles: ['admin'] },
+      { t: 'Tug‘ilgan kunlar', href: '/boshqaruv/tugilgan-kun', icon: 'calendar', roles: ['admin'] },
       { t: 'Yetakchi kabinetlari', href: '/boshqaruv/yetakchi-kabinetlari', icon: 'lock', count: 'leader-requests', roles: ['admin'] },
     ],
   },

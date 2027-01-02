@@ -455,3 +455,31 @@ button.tbk__r.is-yoq {
     transition: none;
   }
 }
+.tbk__d {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 16px;
+}
+.tbk__d figure {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.tbk__d img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #e1e7f4;
+}
+.tbk__k2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.tbk__k2 .inp {
+  width: 200px;
+}
