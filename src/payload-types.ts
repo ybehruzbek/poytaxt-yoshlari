@@ -128,6 +128,9 @@ export interface Config {
     'content-views': ContentView;
     volunteers: Volunteer;
     achievements: Achievement;
+    'student-orgs': StudentOrg;
+    'student-org-members': StudentOrgMember;
+    'org-logos': OrgLogo;
     'text-errors': TextError;
     media: Media;
     files: File;
@@ -205,6 +208,9 @@ export interface Config {
     'content-views': ContentViewsSelect<false> | ContentViewsSelect<true>;
     volunteers: VolunteersSelect<false> | VolunteersSelect<true>;
     achievements: AchievementsSelect<false> | AchievementsSelect<true>;
+    'student-orgs': StudentOrgsSelect<false> | StudentOrgsSelect<true>;
+    'student-org-members': StudentOrgMembersSelect<false> | StudentOrgMembersSelect<true>;
+    'org-logos': OrgLogosSelect<false> | OrgLogosSelect<true>;
     'text-errors': TextErrorsSelect<false> | TextErrorsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     files: FilesSelect<false> | FilesSelect<true>;
@@ -2247,6 +2253,92 @@ export interface Achievement {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "student-orgs".
+ */
+export interface StudentOrg {
+  id: number;
+  status: 'yetakchida' | 'kengashda' | 'tuzatish' | 'qabul' | 'rad' | 'bekor';
+  name: string;
+  kalit?: string | null;
+  kind: string;
+  direction: string;
+  scope: 'ott' | 'otlararo' | 'shahar';
+  place?: string | null;
+  logo?: (number | null) | OrgLogo;
+  goal: string;
+  works: string;
+  founded: number;
+  size: number;
+  meeting?: string | null;
+  open?: boolean | null;
+  telegram?: string | null;
+  instagram?: string | null;
+  help?: string | null;
+  head?: (number | null) | TgChat;
+  headName: string;
+  headRole: string;
+  headSince: number;
+  headPublic?: boolean | null;
+  deputy?: string | null;
+  deputyPhone?: string | null;
+  leaderName?: string | null;
+  leaderNote?: string | null;
+  leaderAt?: string | null;
+  reason?: string | null;
+  decidedBy?: string | null;
+  decidedAt?: string | null;
+  certNo?: string | null;
+  certIssuedAt?: string | null;
+  certToken: string;
+  certCode: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-logos".
+ */
+export interface OrgLogo {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "student-org-members".
+ */
+export interface StudentOrgMember {
+  id: number;
+  org: number | StudentOrg;
+  chat?: (number | null) | TgChat;
+  key: string;
+  status: 'yangi' | 'qabul' | 'rad' | 'chiqdi';
+  role: 'azo' | 'rahbar';
+  lastName: string;
+  firstName: string;
+  patronymic?: string | null;
+  place?: string | null;
+  reason?: string | null;
+  decidedAt?: string | null;
+  certNo?: string | null;
+  certIssuedAt?: string | null;
+  certValidUntil?: string | null;
+  certToken?: string | null;
+  certCode?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "text-errors".
  */
 export interface TextError {
@@ -2526,6 +2618,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'achievements';
         value: number | Achievement;
+      } | null)
+    | ({
+        relationTo: 'student-orgs';
+        value: number | StudentOrg;
+      } | null)
+    | ({
+        relationTo: 'student-org-members';
+        value: number | StudentOrgMember;
+      } | null)
+    | ({
+        relationTo: 'org-logos';
+        value: number | OrgLogo;
       } | null)
     | ({
         relationTo: 'text-errors';
@@ -3949,6 +4053,89 @@ export interface AchievementsSelect<T extends boolean = true> {
   note?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "student-orgs_select".
+ */
+export interface StudentOrgsSelect<T extends boolean = true> {
+  status?: T;
+  name?: T;
+  kalit?: T;
+  kind?: T;
+  direction?: T;
+  scope?: T;
+  place?: T;
+  logo?: T;
+  goal?: T;
+  works?: T;
+  founded?: T;
+  size?: T;
+  meeting?: T;
+  open?: T;
+  telegram?: T;
+  instagram?: T;
+  help?: T;
+  head?: T;
+  headName?: T;
+  headRole?: T;
+  headSince?: T;
+  headPublic?: T;
+  deputy?: T;
+  deputyPhone?: T;
+  leaderName?: T;
+  leaderNote?: T;
+  leaderAt?: T;
+  reason?: T;
+  decidedBy?: T;
+  decidedAt?: T;
+  certNo?: T;
+  certIssuedAt?: T;
+  certToken?: T;
+  certCode?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "student-org-members_select".
+ */
+export interface StudentOrgMembersSelect<T extends boolean = true> {
+  org?: T;
+  chat?: T;
+  key?: T;
+  status?: T;
+  role?: T;
+  lastName?: T;
+  firstName?: T;
+  patronymic?: T;
+  place?: T;
+  reason?: T;
+  decidedAt?: T;
+  certNo?: T;
+  certIssuedAt?: T;
+  certValidUntil?: T;
+  certToken?: T;
+  certCode?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "org-logos_select".
+ */
+export interface OrgLogosSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

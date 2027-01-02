@@ -29,7 +29,7 @@ const kirgan = async (req: Request) => !!(await kim(req))
  * shaxsiy ma’lumotli ro‘yxatni ko‘chirish yopiq. Alohida faylni ochish mumkin.
  */
 const parolsizKirgan = async (req: Request) => !!(await kim(req))?._sid?.startsWith(BOT_SESSIYA)
-const SHAXSIY = /^(memberships|officers|volunteers|appeals|achievements|level-requests|leader-|anketa|users|xodim-jurnali|tg-|membership-photos|appeal-files|meet)/i
+const SHAXSIY = /^(memberships|officers|volunteers|appeals|achievements|level-requests|leader-|anketa|users|xodim-jurnali|tg-|membership-photos|appeal-files|meet|student-org|org-logos)/i
 const PAROL = 'Bu amal uchun panelga brauzerda parol bilan kiring.'
 /** POST orqali yuborilgan o‘qish so‘rovi (Payload shunday ruxsat beradi): kirmagan odamga kerak emas */
 const yashirinOqish = (req: Request) => req.headers.has('x-payload-http-method-override') || req.headers.has('x-http-method-override')
