@@ -46,7 +46,7 @@ export async function RahbarPage({ L, crumbs }: { L: (h: string) => string; crum
           </div>
           <div className="az-f">
             <Darvoza azoHref={L('/boglanish/azo-bolish')}>
-              <RahbarForm ottlar={ottlar} guvohnomaHref={L('/guvohnoma')} />
+              <RahbarForm ottlar={ottlar} ustavHref={L('/hujjatlar/normativ/ustav')} guvohnomaHref={L('/guvohnoma')} />
             </Darvoza>
           </div>
         </div>

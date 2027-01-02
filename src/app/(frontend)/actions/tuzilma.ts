@@ -15,6 +15,7 @@ import { logError } from '@/lib/log-error'
 import { rasmTayyorla } from '@/lib/material/oqim'
 import { kunlikTolgan, rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
+import { tugJoyOqi } from '@/lib/tug-joy'
 import { telefonNorm } from '@/lib/telefon'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db } from '@/lib/tgchat/yozish'
@@ -130,6 +131,10 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
     const headName = s?.name ?? qisqa(fd.get('headName'), 120)
     const headPhone = s ? null : telefonNorm(typeof fd.get('headPhone') === 'string' ? String(fd.get('headPhone')) : '')
     if (!s && (headName.split(' ').length < 2 || !/^[\p{L}‘’ -]+$/u.test(headName))) e.headName = 'Familiyangiz, ismingiz va otangizning ismini yozing.'
+    const headBirthDate = s ? null : String(fd.get('birthDate') ?? '')
+    const tugJoy = s ? null : tugJoyOqi(String(fd.get('birthRegion') ?? ''), qisqa(fd.get('birthDistrict'), 60))
+    if (headBirthDate !== null && (!sanaTogri(headBirthDate) || headBirthDate > bugunSana())) e.birthDate = 'Tug‘ilgan sanangizni to‘liq kiriting.'
+    if (tugJoy && 'xato' in tugJoy) e.birthRegion = tugJoy.xato
     if (!s && !headPhone) e.headPhone = 'Telefon raqamini to‘g‘ri kiriting.'
     const buYil = Number(bugunSana().slice(0, 4))
     const name = qisqa(fd.get('name'), 120)
@@ -155,7 +160,7 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
     if (logo && typeof logo === 'object') return { ok: false, errors: { logo: logo.xato }, message: BELGILANGAN }
     const p = await db()
     const bosqich = await keyingiBosqich({ scope, place })
-    const data = { ...f, direction2: f.direction2 === direction ? null : f.direction2, name, kalit: nomKaliti(name), kind, direction, scope, place: scope === 'ott' ? place : null, founded, headName, headPhone, headRole, status: bosqich.status, ...(logo ? { logo } : {}) }
+    const data = { ...f, direction2: f.direction2 === direction ? null : f.direction2, name, kalit: nomKaliti(name), kind, direction, scope, place: scope === 'ott' ? place : null, founded, headName, headPhone, ...(tugJoy && !('xato' in tugJoy) ? { headBirthDate, headBirthRegion: tugJoy.birthRegion, headBirthDistrict: tugJoy.birthDistrict } : {}), headRole, status: bosqich.status, ...(logo ? { logo } : {}) }
     const r = await birmaBir(async (): Promise<TR> => {
       if (eski) {
         const o = await rahbarniki(c, eski)

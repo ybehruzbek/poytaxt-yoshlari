@@ -5,10 +5,11 @@ import { useState } from 'react'
 import { buYil } from '@/lib/guvohnoma/muddat'
 import { IsmKorinishi, SanaField } from '@/components/azolik/Client'
 import { JinsMaydoni } from '@/components/azolik/Joy'
+import { TugJoyMaydoni } from '@/components/azolik/TugJoyMaydoni'
 import { ismNamuna, OTA_IZOH } from '@/lib/ism'
 import { type Jins, jinsTaxmin } from '@/lib/shaxs'
 
-type K = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'gender'
+type K = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'birthRegion' | 'gender'
 const yillar = () => Array.from({ length: 21 }, (_, i) => buYil() - 15 - i)
 
 /** Volontyor arizasi va guvohnomasi uchun umumiy qism: ism (guvohnomadagi ko‘rinishi bilan), tug‘ilgan sana, jinsi */
@@ -35,6 +36,7 @@ export function ShaxsMaydonlari({ err, tozala, jinsi = null }: { err?: (k: K) =>
       </div>
       <p className="az-izoh">{OTA_IZOH}</p>
       <SanaField err={err?.('birthDate')} yillar={yillar()} />
+      <TugJoyMaydoni err={err?.('birthRegion')} />
       <JinsMaydoni taxmin={taxmin} err={taxmin ? undefined : err?.('gender')} tozala={() => tozala?.('gender')} onTanla={setJins} />
       <IsmKorinishi fio={fio.map((x) => x.trim())} jins={jins ?? taxmin} />
     </>

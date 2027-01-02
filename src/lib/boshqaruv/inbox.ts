@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { tugJoyMatni } from '@/lib/tug-joy'
 import type { Where } from 'payload'
 
 import { suratYopiqmi } from '@/lib/guvohnoma/surat-cheklov'
@@ -323,6 +324,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         ...contact(m),
         ...tgMaydon(m.tgChat, m.phone),
         m.birthDate ? { t: 'Tug‘ilgan sanasi', v: nuqtali(m.birthDate) } : { t: 'Tug‘ilgan yili', v: String(m.birthYear) },
+        ...(m.birthRegion ? [{ t: 'Tug‘ilgan joyi', v: tugJoyMatni(m) }] : []),
         ...(m.citizenship ? [{ t: 'Fuqaroligi', v: FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '' }] : []),
         { t: m.band === 'ishlaydi' ? 'Ish joyi' : 'O‘qish yoki ish joyi', v: m.place },
         ...(m.region ? [{ t: 'Hudud', v: m.region }] : []),
@@ -369,6 +371,8 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         ...tgMaydon(o.tgChat, o.phone),
         ...(o.gender ? [{ t: 'Jinsi', v: jinsNomi(o.gender) }] : []),
         ...(o.citizenship ? [{ t: 'Fuqaroligi', v: FUQAROLIK.find((f) => f.v === o.citizenship)?.t ?? '' }] : []),
+        { t: 'Tug‘ilgan sanasi', v: nuqtali(o.birthDate) || 'Kiritilmagan' },
+        { t: 'Tug‘ilgan joyi', v: tugJoyMatni(o) || 'Kiritilmagan' },
         { t: 'Oliy ta’lim tashkiloti', v: o.place },
         { t: 'Faoliyat turi', v: toliqNom(o) },
         ...(o.course ? [{ t: 'Kursi', v: o.course }] : []),
@@ -455,6 +459,7 @@ export async function getInboxItem(kind: InboxKind, id: number, isAdmin: boolean
         ...contact(v),
         ...tgMaydon(v.tgChat, v.phone),
         v.birthDate ? { t: 'Tug‘ilgan sanasi', v: nuqtali(v.birthDate) } : { t: 'Tug‘ilgan yili', v: String(v.birthYear) },
+        ...(v.birthRegion ? [{ t: 'Tug‘ilgan joyi', v: tugJoyMatni(v) }] : []),
         { t: v.band === 'ishlaydi' ? 'Ish joyi' : 'O‘qish yoki ish joyi', v: v.place },
         ...(v.region ? [{ t: 'Hudud', v: v.region }] : []),
         { t: 'Yo‘nalishlar', v: v.dirs },

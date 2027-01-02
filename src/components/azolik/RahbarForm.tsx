@@ -20,12 +20,13 @@ import { JinsMaydoni } from './Joy'
 import { FakultetTanla } from './FakultetTanla'
 import { FaoliyatTuri } from './FaoliyatTuri'
 import { Qidiruv } from './Qidiruv'
+import { TugJoyMaydoni } from './TugJoyMaydoni'
 
 /** Yetakchi avvalgi muddatlarda ham saylangan bo‘lishi mumkin */
 const saylanganYillar = (yetakchi: boolean) => Array.from({ length: yetakchi ? 15 : 4 }, (_, i) => buYil() - i)
 
 /** Yoshlar yetakchisi va koordinator guvohnomasiga ariza */
-export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohnomaHref: string }) {
+export function RahbarForm({ ottlar, ustavHref, guvohnomaHref }: { ottlar: string[]; ustavHref: string; guvohnomaHref: string }) {
   const [post, setPost] = useState<Lavozim | ''>('')
   const [joy, setJoy] = useState('')
   const [state, setState] = useState<OfficerState | null>(null)
@@ -115,6 +116,8 @@ export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohn
         {matn('patronymic', 'Otasining ismi', { auto: 'additional-name', ph: namuna.patronymic })}
       </div>
       <p className="az-izoh">{OTA_IZOH}</p>
+      <SanaField err={err('birthDate')} />
+      <TugJoyMaydoni err={err('birthRegion')} />
       <JinsMaydoni taxmin={taxmin} err={taxmin ? undefined : err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} onTanla={setJins} />
       <IsmKorinishi fio={fio} jins={jins ?? taxmin} />
       {quti(
@@ -175,6 +178,16 @@ export function RahbarForm({ ottlar, guvohnomaHref }: { ottlar: string[]; guvohn
       </div>
       <SuratField majburiy rasmiy err={err('photo')} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="az-hp" aria-hidden="true" />
+      <label className="az-check">
+        <input type="checkbox" name="agree" aria-invalid={err('agree') ? true : undefined} />
+        <span>
+          <a href={ustavHref} target="_blank" rel="noopener noreferrer">
+            Ittifoq Ustavi
+          </a>{' '}
+          bilan tanishdim va Ittifoqqa a’zo bo‘lishga roziman. A’zolik guvohnomasi ham shu ariza bilan beriladi.
+        </span>
+      </label>
+      {err('agree') && <small className="az-err">{err('agree')}</small>}
       <label className="az-check">
         <input key={String(koordinator)} type="checkbox" name="consent" aria-invalid={err('consent') ? true : undefined} />
         <span>Shaxsiy ma’lumotlarimning faoliyat turimni tasdiqlash va guvohnoma berish maqsadida qayta ishlanishiga{koordinator && ', ismim, suratim, faoliyat turim, kursim va ta’lim yo‘nalishim saytdagi yoshlar kengashi sahifasida ko‘rsatilishiga'} roziman.</span>

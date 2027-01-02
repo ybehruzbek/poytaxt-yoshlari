@@ -2,6 +2,8 @@ import 'server-only'
 
 import { sql } from '@payloadcms/db-postgres'
 
+import { amaldagiAzo } from '@/lib/guvohnoma/amaldagi-azo'
+
 /** “YYYY-MM-DD” ko‘rinishidagi to‘g‘ri yozilgan sana */
 export const SANA = sql.raw(`~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'`)
 const shuOdam = (t: string) => sql.raw(`${t}."tg_chat_id" = o."tg_chat_id" AND lower(btrim(${t}."first_name")) = lower(btrim(o."first_name"))`)
@@ -16,3 +18,9 @@ const MANBALAR = sql`(
 export const SANA_MANBAI = sql`SELECT (array_agg(z.tug ORDER BY z.n, z."id" DESC))[1] tug, (array_agg(z.jins ORDER BY z.n, z."id" DESC) FILTER (WHERE z.jins IS NOT NULL))[1] jins FROM ${MANBALAR} z`
 /** Sanasi ma’lummi: o‘zi yozgan yoki arizasidan topilgan */
 export const SANASI_BOR = sql`(COALESCE(o."birth_date" ${SANA}, false) OR EXISTS (SELECT 1 FROM ${MANBALAR} z))`
+/** Tug‘ilgan joyi ma’lummi */
+const JOYI_BOR = sql`(o."birth_region" IS NOT NULL ${sql.join((['officers', 'memberships', 'volunteers'] as const).map((t) => sql`OR EXISTS (SELECT 1 FROM ${sql.identifier(t)} j WHERE j."birth_region" IS NOT NULL AND ${shuOdam('j')})`), sql` `)})`
+/** Amaldagi a’zolik guvohnomasi bormi */
+export const AZOLIGI_BOR = () => sql`EXISTS (SELECT 1 FROM "memberships" z WHERE ${amaldagiAzo('z')} AND ${shuOdam('z')})`
+/** Yetakchi yoki koordinatorda hali nimadir yetishmaydi: sana, joy yoki a’zolik. `tugadi` — javobi olingan, qolgani xodimda */
+export const TOLIQMAS = (holat: ReturnType<typeof sql>) => sql`(NOT ${SANASI_BOR} OR NOT ${JOYI_BOR} OR (${holat} IS DISTINCT FROM 'tugadi' AND NOT ${AZOLIGI_BOR()}))`

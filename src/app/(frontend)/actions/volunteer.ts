@@ -24,7 +24,7 @@ import { obunaXatosi } from '@/lib/tgchat/obuna'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
-export type VolField = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'gender' | 'phone' | 'photo' | 'place' | 'dirs' | 'agree' | 'telegram'
+export type VolField = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'birthRegion' | 'gender' | 'phone' | 'photo' | 'place' | 'dirs' | 'agree' | 'telegram'
 export type VolState = {
   ok: boolean
   message: string

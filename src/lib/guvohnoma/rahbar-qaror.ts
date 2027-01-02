@@ -14,12 +14,14 @@ import { logError } from '@/lib/log-error'
 import { yetakchiEmasXabari } from '@/lib/tgchat/faoliyat'
 import { guruhdaBelgila } from '@/lib/tgchat/guruh-belgisi'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
+import { hozirSora } from '@/lib/tgchat/tugilgan-sana'
 import { yoriqnomaBer } from '@/lib/tgchat/orin'
 import { drizzle, type Tx } from '@/lib/tgchat/yozish'
 import { koordinatorligi, koordinatormi, koordinatorQulfi } from '@/lib/yetakchi/bitta'
 import { arizalarniOtkaz, tuzilmalarKutmoqda } from '@/lib/yetakchi/otkazish'
 import type { Officer } from '@/payload-types'
 
+import { azolikBer, type AzolikNatija } from './rahbar-azolik'
 import { azolikMuddatiniMosla } from './saylangan'
 
 /**
@@ -51,6 +53,13 @@ async function ozAmaldagilari(a: Officer): Promise<Officer[]> {
   return r.docs.filter((o) => guvohnomaHolati(o, bugunSana()) === 'haqiqiy')
 }
 
+/** A’zolik guvohnomasisiz yetakchi yoki koordinator guvohnomasi berilmaydi */
+const AZOLIK_TOSIGI: Partial<Record<AzolikNatija, string>> = {
+  malumotsiz: 'Arizachi tug‘ilgan sanasi va joyini hali kiritmagan, shu sababli a’zolik guvohnomasi yo‘q. Bu ma’lumot undan botda so‘raldi. To‘ldirgach, guvohnoma berasiz.',
+  tekshir: 'Arizachining a’zolik arizasi tekshiruvda. Avval “A’zolik arizalari” bo‘limida uni ko‘rib chiqing, keyin bu guvohnomani bering.',
+  band: 'Bu Telegram hisobi bilan boshqa shaxsga a’zolik guvohnomasi berilgan. Arizachi o‘z Telegram hisobi orqali qayta ariza berishi kerak.',
+}
+
 /** Arizani tasdiqlash: raqam beriladi, guvohnoma ochiladi va Telegramga yuboriladi */
 export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: string, muddatIn: string, korilgan: string): Promise<R> {
   if (!isId(id)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
@@ -70,6 +79,13 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
   if (typeof a?.tgChat === 'number' && !koordinatormi(a.post)) {
     const bor = (await payload.find({ collection: 'officers', where: { and: [{ id: { not_equals: id } }, { tgChat: { equals: a.tgChat } }, { post: { equals: a.post } }, { status: { equals: 'qabul' } }] }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs.find((o) => o.certNo && o.id !== eski?.id && guvohnomaHolati(o, bugun) === 'haqiqiy')
     if (bor) return { ok: false, message: `Bu odamda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${bor.certNo}. Avval uni bekor qiling yoki bu arizani rad eting.` }
+  }
+  // har bir yetakchi va koordinator avval Ittifoq a’zosi bo‘ladi
+  const azolik = a && typeof a.tgChat === 'number' && !a.certNo ? await azolikBer(id).catch((e) => (logError('rahbar-azolik', e), null)) : 'bor'
+  if (azolik === null) return { ok: false, message: 'A’zolik guvohnomasini berib bo‘lmadi. Qayta urinib ko‘ring.' }
+  if (AZOLIK_TOSIGI[azolik]) {
+    if (azolik === 'malumotsiz') fon(() => hozirSora(a!.tgChat as number))
+    return { ok: false, message: AZOLIK_TOSIGI[azolik] }
   }
   // bitta amal bilan band qilinadi: tugma ikki marta bosilsa ham bitta raqam beriladi
   // va bitta OTTda ikki yetakchi bo‘lib qolmaydi: OTT bo‘yicha navbat (qulf) bilan tekshiriladi
@@ -106,6 +122,8 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
     if (almashdi) await qayd('officers', eski.id, 'Yangi muddatdagi guvohnomaga almashtirildi', o.certNo ?? undefined, kim)
     await azolikMuddatiniMosla(o.tgChat)
     fon(async () => {
+      // 30 yoshdan oshgan rahbar: a’zoligi saylangani tasdiqlangandan keyin beriladi (Ustavning 4.3-bandi)
+      if (azolik === 'yosh') await azolikBer(id).catch((e) => logError('rahbar-azolik', e))
       if (almashdi) await guvohnomaOchir(o.tgChat as number, eski.certNo!, 'yangilandi').catch((e) => logError('yetakchi-tasdiq', e))
       await guvohnomaYubor(id, `Arizangiz tasdiqlandi. ${lavozim(o.post).bosh} tayyor.`, 'rahbar')
       // yetakchiga kabinet logini va paroli o‘zi yaratiladi va faqat uning Telegramiga boradi

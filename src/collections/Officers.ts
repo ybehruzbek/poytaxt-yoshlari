@@ -88,6 +88,8 @@ export const Officers: CollectionConfig = {
           fields: [
             { name: 'gender', label: 'Jinsi', type: 'select', options: JINS.map((x) => ({ label: x.t, value: x.v })) },
             { name: 'birthDate', label: 'Tug‘ilgan sanasi', type: 'text', maxLength: 10 }, // “YYYY-MM-DD”: egasi botda yozadi (tgchat/tugilgan-sana.ts)
+            { name: 'birthRegion', label: 'Tug‘ilgan viloyati', type: 'text' },
+            { name: 'birthDistrict', label: 'Tug‘ilgan tumani yoki shahri', type: 'text' },
             { name: 'citizenship', label: 'Fuqaroligi', type: 'select', options: FUQAROLIK.map((f) => ({ label: f.t, value: f.v })) },
           ],
         },

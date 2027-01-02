@@ -18,6 +18,7 @@ import { obunaYozuvi, TelegramTasdiq } from '../telegram/TelegramTasdiq'
 import { type Hudud, JinsMaydoni, JoyMaydoni } from './Joy'
 import { suratKorish } from './surat'
 import { SuratNamuna } from './SuratNamuna'
+import { TugJoyMaydoni } from './TugJoyMaydoni'
 
 // yoshi to‘g‘ri kelmaydiganlar ham haqiqiy yilini tanlab, sababini ko‘radi
 // saylanganlarda yosh chegarasi yo‘q
@@ -267,6 +268,7 @@ export function OnlineForm({ ottlar, ustavHref, savolHref, guvohnomaHref }: { ot
       </div>
       <p className="az-izoh">{OTA_IZOH}</p>
       <SanaField err={yoshXato ?? err('birthDate')} azoYoshi={setYoshXato} />
+      <TugJoyMaydoni err={err('birthRegion')} />
       <JinsMaydoni taxmin={taxmin} err={taxmin ? undefined : err('gender')} tozala={() => state?.errors?.gender && setState({ ...state, errors: { ...state.errors, gender: undefined } })} onTanla={setJins} />
       <IsmKorinishi fio={fio} jins={jins ?? taxmin} />
       <label className="az-field">

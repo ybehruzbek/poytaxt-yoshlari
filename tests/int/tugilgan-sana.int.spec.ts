@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { sanaOqi } from '@/lib/tabrik/tugilgan/sana-oqi'
+import { TUG_HUDUDLAR, tugJoyMatni, tugJoyOqi } from '@/lib/tug-joy'
 
 vi.mock('server-only', () => ({}))
 
@@ -24,23 +25,35 @@ describe('Botda yozilgan sana', () => {
   })
 })
 
+it('tug‘ilgan joy: Toshkent shahrida tuman so‘ralmaydi, viloyatda so‘raladi', () => {
+  expect(tugJoyOqi('Toshkent shahri', 'Chilonzor tumani')).toEqual({ birthRegion: 'Toshkent shahri', birthDistrict: '' })
+  expect(tugJoyOqi('Qashqadaryo viloyati', '')).toHaveProperty('xato')
+  expect(tugJoyOqi('Qashqadaryo viloyati', 'Quva tumani')).toHaveProperty('xato')
+  const j = tugJoyOqi('Qashqadaryo viloyati', 'Koson tumani')
+  expect('xato' in j ? '' : tugJoyMatni(j)).toBe('Qashqadaryo viloyati, Koson tumani')
+  expect(tugJoyOqi('Xorijiy davlat', 'Qozog‘iston')).not.toHaveProperty('xato')
+  expect(tugJoyOqi('', '')).toHaveProperty('xato')
+})
+
 const BOSH = 970000
 type Xat = { amal: string; chat: string; text: string; tugma: string[] }
 const xatlar: Xat[] = []
 let uzilsin = true
+let raqam = 5000
 let server: Server
 beforeAll(async () => {
   server = createServer((q, s) => {
     const b: Buffer[] = []
     q.on('data', (x) => b.push(x))
     q.on('end', () => {
-      const f = JSON.parse(Buffer.concat(b).toString() || '{}')
+      const json = (q.headers['content-type'] ?? '').includes('json')
+      const f = json ? JSON.parse(Buffer.concat(b).toString() || '{}') : {}
       const javob = (kod: number, j: object) => (s.writeHead(kod, { 'Content-Type': 'application/json' }), s.end(JSON.stringify(j)))
       const amal = q.url!.split('/').pop()!
       if (amal === 'sendMessage' && f.chat_id === `${BOSH + 5}`) return javob(403, { ok: false, description: 'Forbidden: bot was blocked by the user' })
       if (amal === 'sendMessage' && f.chat_id === `${BOSH + 6}` && uzilsin) return javob(502, { ok: false, description: 'Bad Gateway' })
       if (f.text && f.chat_id) xatlar.push({ amal, chat: f.chat_id, text: toJoriyAlifbo(f.text), tugma: (f.reply_markup?.inline_keyboard ?? []).flat().map((t: { callback_data: string }) => t.callback_data) })
-      javob(200, { ok: true, result: { message_id: 5000 + xatlar.length } })
+      javob(200, { ok: true, result: { message_id: ++raqam, photo: [{ file_id: 'r' }], document: { file_id: 'd' } } })
     })
   })
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
@@ -50,7 +63,7 @@ beforeAll(async () => {
 const tozala = async () => {
   const d = await (await import('@/lib/tgchat/yozish')).drizzle()
   await d.execute(sql`DELETE FROM "tg_notices" WHERE "key" LIKE 'tugilgan-sana:%'`)
-  for (const t of ['officers', 'memberships']) await d.execute(sql`DELETE FROM ${sql.raw(`"${t}"`)} WHERE "tg_chat_id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
+  for (const t of ['officers', 'memberships', 'volunteers']) await d.execute(sql`DELETE FROM ${sql.raw(`"${t}"`)} WHERE "tg_chat_id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
   await d.execute(sql`DELETE FROM "tg_messages" WHERE "chat_id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
   await d.execute(sql`DELETE FROM "tg_chats" WHERE "id" BETWEEN ${BOSH} AND ${BOSH + 99}`)
 }
@@ -59,75 +72,108 @@ afterAll(async () => {
   server.close()
 })
 
-it('bot sanani so‘raydi, tasdiqlatib saqlaydi va tabrik ro‘yxatiga tushiradi', async () => {
+it('bot sana, joy va a’zolikka rozilikni so‘raydi, a’zolik guvohnomasi o‘zi chiqadi', async () => {
   const { db, drizzle } = await import('@/lib/tgchat/yozish')
   const s = await import('@/lib/tgchat/tugilgan-sana')
   const { kelgan } = await import('@/lib/tgchat/kelgan')
   const { kunRoyxati } = await import('@/lib/tabrik/tugilgan/yubor')
+  const { tasdiqlaYadro } = await import('@/lib/guvohnoma/rahbar-qaror')
   await db()
   await tozala()
   const d = await drizzle()
-  for (let i = 1; i <= 8; i++) await d.execute(sql`INSERT INTO "tg_chats" ("id", "chat_id") VALUES (${BOSH + i}, ${`${BOSH + i}`})`)
+  for (let i = 1; i <= 9; i++) await d.execute(sql`INSERT INTO "tg_chats" ("id", "chat_id") VALUES (${BOSH + i}, ${`${BOSH + i}`})`)
   let n = 0
-  const rahbar = (i: number, post: string, ism = 'Odil', cert = true) =>
-    d.execute(sql`INSERT INTO "officers" ("name", "first_name", "last_name", "patronymic", "phone", "place", "appointed_at", "post", "status", "tg_chat_id", "cert_no", "cert_valid_until", "created_at")
-      VALUES ('Sinov Rahbar', ${ism}, 'Sinov', 'Yusupovich', ${`+99894${BOSH + ++n}`}, 'Sinov OTT', '2026-01-01', ${sql.raw(`'${post}'`)}, ${sql.raw(cert ? `'qabul'` : `'yangi'`)}, ${BOSH + i}, ${cert ? `TS-R-${n}` : null}, '2099-01-01', '2026-12-25T10:00:00Z')`)
+  const rahbar = (i: number, post: string, o: { ism?: string; fam?: string; cert?: boolean } = {}) =>
+    d.execute(sql`INSERT INTO "officers" ("name", "first_name", "last_name", "patronymic", "phone", "place", "unit", "appointed_at", "post", "status", "leader_review", "tg_chat_id", "cert_no", "cert_valid_until", "created_at")
+      VALUES (${`${o.fam ?? `Sinov${'abcdefghij'[i]}ov`} ${o.ism ?? 'Odil'}`}, ${o.ism ?? 'Odil'}, ${o.fam ?? `Sinov${'abcdefghij'[i]}ov`}, 'Yusupovich', ${`+99894${BOSH + ++n}`}, 'Sinov OTT', '', '2026-06-01', ${sql.raw(`'${post}'`)}, ${sql.raw(o.cert === false ? `'yangi'` : `'qabul'`)}, 'ha', ${BOSH + i}, ${o.cert === false ? null : `TS-R-${n}`}, '2028-11-30', '2026-12-25T10:00:00Z')`)
   await rahbar(1, 'yetakchi')
   await rahbar(1, 'yonalish') // bitta odam, ikki lavozim: bir marta so‘raladi
-  await rahbar(2, 'fakultet') // sanasi a’zolik arizasida bor: so‘ralmaydi
-  await d.execute(sql`INSERT INTO "memberships" ("name", "first_name", "last_name", "birth_year", "birth_date", "gender", "phone", "place", "tg_chat_id", "cert_no", "cert_valid_until") VALUES ('Sinov Odil', 'ODIL', 'SINOV', 2005, '2005-05-05', 'erkak', '+998930000000', 'Sinov OTT', ${BOSH + 2}, 'TS-A-1', '2099-01-01')`)
-  await rahbar(3, 'yonalish')
-  await rahbar(4, 'yonalish', 'Odil', false) // guvohnomasi yo‘q
+  await rahbar(2, 'fakultet') // a’zo, sanasi bor: faqat joyi so‘raladi
+  await d.execute(sql`INSERT INTO "memberships" ("name", "first_name", "last_name", "birth_year", "birth_date", "gender", "phone", "place", "tg_chat_id", "status", "cert_no", "cert_valid_until") VALUES ('Sinovcov Odil', 'Odil', 'Sinovcov', 2005, '2005-05-05', 'erkak', '+998930000000', 'Sinov OTT', ${BOSH + 2}, 'qabul', 'TS-A-1', '2099-01-01')`)
+  await rahbar(3, 'yonalish', { cert: false }) // arizasi ko‘rib chiqilayotgan koordinator
   await rahbar(5, 'yonalish') // botni bloklagan
   await rahbar(6, 'fakyonalish') // Telegram vaqtincha javob bermaydi
+  await rahbar(7, 'yonalish') // chet elda, 1990-yilda tug‘ilgan
   const biz = () => xatlar.filter((x) => +x.chat > BOSH && +x.chat < BOSH + 100)
-  const oxirgi = (i: number) => biz().filter((x) => x.chat === `${BOSH + i}`).at(-1)
+  const kimlar = (l: Xat[]) => l.map((x) => +x.chat - BOSH).sort()
+  const oxirgi = (i: number) => biz().filter((x) => x.chat === `${BOSH + i}`).at(-1)!
   let m = 100
   const yozdi = (i: number, text: string) => kelgan({ update_id: ++m, message: { message_id: m, date: 0, chat: { id: BOSH + i, type: 'private' }, from: { id: BOSH + i, is_bot: false, first_name: 'Sinov' }, text } } as never)
   const bosdi = (i: number, data: string) => kelgan({ update_id: ++m, callback_query: { id: `${m}`, from: { id: BOSH + i, is_bot: false, first_name: 'Sinov' }, data, message: { message_id: 7, date: 0, chat: { id: BOSH + i, type: 'private' } } } } as never)
-  const sana = async (i: number) => (await d.execute(sql`SELECT "birth_date" b FROM "officers" WHERE "tg_chat_id" = ${BOSH + i} ORDER BY "id"`)).rows.map((x) => x.b)
+  const azolar = async (i: number) => (await d.execute(sql`SELECT "birth_date" sana, "birth_region" hudud, "birth_district" tuman, "cert_no" raqam, "status" FROM "memberships" WHERE "tg_chat_id" = ${BOSH + i} ORDER BY "id"`)).rows
+  const hudud = (t: string) => TUG_HUDUDLAR.indexOf(t)
 
   expect(await s.sanaSora(12)).toBe(0) // yoqilmagan
   await s.sorovYoqish('Sinov')
   expect(await s.sanaSora(22)).toBe(0) // kechasi yozilmaydi
-  expect(biz()).toHaveLength(0)
   await s.sanaSora(12)
-  expect(biz().map((x) => +x.chat - BOSH).sort()).toEqual([1, 3])
-  expect(oxirgi(1)!.text).toMatch(/^Hurmatli Odil Yusupovich!/)
   uzilsin = false
   await s.sanaSora(12)
   await s.sanaSora(12)
-  expect(biz().map((x) => +x.chat - BOSH).sort()).toEqual([1, 3, 6]) // uzilgani keyin yetdi, hech kimga takror emas
+  expect(kimlar(biz())).toEqual([1, 2, 3, 6, 7]) // hech kimga takror emas, uzilgani keyin yetdi
+  expect(oxirgi(1).text).toMatch(/^Hurmatli Odil Yusupovich!/)
+  expect(oxirgi(1).tugma[0]).toBe('b:y')
+  expect(oxirgi(2).text).toContain('Tug‘ilgan hududingizni tanlang')
 
-  await yozdi(1, '31.02.2004')
-  expect(oxirgi(1)!.text).toMatch(/^Bunday sana yo‘q/)
-  await yozdi(1, '2-yanvar 2004')
-  expect(oxirgi(1)).toMatchObject({ text: 'Tug‘ilgan sanangiz: 2004-yil 2-yanvar. To‘g‘rimi?', tugma: ['b:h:20040102', 'b:q'] })
-  expect(await sana(1)).toEqual([null, null]) // tasdiqlamaguncha saqlanmaydi
+  // sana tugmalardan tanlanadi: yil, oy, kun
+  await bosdi(1, 'b:y')
+  expect(oxirgi(1).tugma).toContain('b:m:2004')
+  await bosdi(1, 'b:m:2004')
+  await bosdi(1, 'b:k:2004:2')
+  expect(oxirgi(1).tugma.filter((x) => x.startsWith('b:d:'))).toHaveLength(29)
+  await bosdi(1, 'b:k:2004:1')
+  await bosdi(1, 'b:d:20040102')
+  expect(oxirgi(1)).toMatchObject({ text: 'Tug‘ilgan sanangiz: 2004-yil 2-yanvar. To‘g‘rimi?', tugma: ['b:h:20040102', 'b:y'] })
   await bosdi(1, 'b:h:20040102')
-  expect(await sana(1)).toEqual(['2004-01-02', '2004-01-02'])
-  expect((await kunRoyxati('2027-01-02')).filter((x) => x.chat === BOSH + 1)).toMatchObject([{ toifa: 'yetakchi', tug: '2004-01-02' }])
-  // xatosini o‘zi tuzatadi
-  await yozdi(1, '03.01.2004')
-  await bosdi(1, 'b:h:20040103')
-  expect(await sana(1)).toEqual(['2004-01-03', '2004-01-03'])
+  expect((await d.execute(sql`SELECT "birth_date" b FROM "officers" WHERE "tg_chat_id" = ${BOSH + 1}`)).rows.map((x) => x.b)).toEqual(['2004-01-02', '2004-01-02'])
+  // viloyat, keyin tuman
+  await bosdi(1, `b:v:${hudud('Qashqadaryo viloyati')}`)
+  expect(oxirgi(1).tugma).toHaveLength(17)
+  await bosdi(1, oxirgi(1).tugma[5])
+  expect(oxirgi(1).text).toContain('Tug‘ilgan joyingiz: Qashqadaryo viloyati, Koson tumani.\n\nOxirgi qadam')
+  expect(oxirgi(1).tugma).toEqual(['b:a', 'b:v'])
+  expect(await azolar(1)).toEqual([]) // rozilik bermaguncha a’zolik yo‘q
+  await bosdi(1, 'b:a')
+  await bosdi(1, 'b:a') // ikki marta bosilsa ham bitta guvohnoma
+  expect(await azolar(1)).toMatchObject([{ sana: '2004-01-02', hudud: 'Qashqadaryo viloyati', tuman: 'Koson tumani', status: 'qabul', raqam: expect.stringMatching(/\d/) }])
+  expect((await kunRoyxati('2027-01-02')).filter((x) => x.chat === BOSH + 1)).toMatchObject([{ toifa: 'yetakchi' }]) // tabrik bitta
 
-  // so‘ralmagan odamning sanasi va oddiy gap Kengashga savol bo‘lib boradi
-  const kutmoqda = async (i: number) => (await d.execute(sql`SELECT "kut_at" IS NOT NULL k FROM "tg_chats" WHERE "id" = ${BOSH + i}`)).rows[0].k
-  await yozdi(4, '15.03.2004')
-  expect([await sana(4), await kutmoqda(4), await kutmoqda(1)]).toEqual([[null], true, false])
-  await bosdi(4, 'b:h:20040315')
-  expect(await sana(4)).toEqual([null])
+  // a’zodan faqat joyi; Toshkent shahrida tuman so‘ralmaydi, yangi guvohnoma chiqmaydi
+  await bosdi(2, `b:v:${hudud('Toshkent shahri')}`)
+  expect(oxirgi(2).text).toBe('Tug‘ilgan joyingiz saqlandi: Toshkent shahri.')
+  expect(await azolar(2)).toMatchObject([{ raqam: 'TS-A-1', hudud: 'Toshkent shahri', tuman: '' }])
 
-  await bosdi(3, 'b:x')
-  await d.execute(sql`UPDATE "tg_notices" SET "updated_at" = now() - interval '4 days' WHERE "key" LIKE 'tugilgan-sana:%'`)
+  // ma’lumotsiz koordinatorga guvohnoma berilmaydi; to‘ldirgach, avval a’zolik, keyin koordinatorlik
+  const id3 = Number((await d.execute(sql`SELECT "id" FROM "officers" WHERE "tg_chat_id" = ${BOSH + 3}`)).rows[0].id)
+  const ber = () => tasdiqlaYadro({ id: 1, name: 'Sinov' }, () => undefined, id3, '2026-06-01', '2028-11-30', '')
+  expect(await ber()).toMatchObject({ ok: false, message: expect.stringMatching(/tug‘ilgan sanasi va joyini hali kiritmagan/) })
+  await yozdi(3, '15-mart 2005') // yozib yuborsa ham tushunadi
+  await bosdi(3, 'b:h:20050315')
+  await bosdi(3, `b:v:${hudud('Toshkent shahri')}`)
+  await bosdi(3, 'b:a')
+  expect(await azolar(3)).toMatchObject([{ sana: '2005-03-15', status: 'qabul' }])
+  const r = await ber()
+  expect(r).toMatchObject({ ok: true })
+
+  // 30 yoshdan oshgan, chet elda tug‘ilgan amaldagi koordinator: davlat nomini yozadi
+  await yozdi(7, '01.05.1990')
+  await bosdi(7, 'b:h:19900501')
+  await bosdi(7, `b:v:${hudud('Xorijiy davlat')}`)
+  await yozdi(7, 'Qozog‘iston')
+  await bosdi(7, 'b:a')
+  expect(await azolar(7)).toMatchObject([{ hudud: 'Xorijiy davlat', tuman: 'Qozog‘iston', status: 'qabul' }])
+
+  // so‘ralmagan odamning gapi Kengashga boradi
+  await yozdi(9, '15.03.2004')
+  expect((await d.execute(sql`SELECT "kut_at" IS NOT NULL k FROM "tg_chats" WHERE "id" = ${BOSH + 9}`)).rows[0].k).toBe(true)
+
+  // to‘ldirmaganga har 3 kunda, 3 martagacha eslatiladi; to‘ldirganlarga yozilmaydi
   const oldin = biz().length
-  await s.sanaSora(12)
-  await s.sanaSora(12)
-  expect(biz().slice(oldin).map((x) => +x.chat - BOSH)).toEqual([6]) // rad etgan va yozganlarga eslatilmaydi
-  expect(oxirgi(6)!.text).toMatch(/hali yozmadingiz/)
-  await yozdi(3, '15.03.2004') // fikri o‘zgardi
-  await bosdi(3, 'b:h:20040315')
-  expect(await sana(3)).toEqual(['2004-03-15'])
-  expect(await s.sorovHolati()).toMatchObject({ yoqilgan: true, soralmagan: 0, kutilmoqda: 1, rad: 0, yozgan: 2 })
+  for (let k = 0; k < 5; k++) {
+    await d.execute(sql`UPDATE "tg_notices" SET "updated_at" = now() - interval '4 days' WHERE "key" LIKE 'tugilgan-sana:%'`)
+    await s.sanaSora(12)
+  }
+  const eslatma = biz().slice(oldin).filter((x) => /hali to‘liq emas/.test(x.text))
+  expect(kimlar(eslatma)).toEqual([6, 6, 6])
+  expect(await s.sorovHolati()).toMatchObject({ yoqilgan: true, kerak: 1, soralmagan: 0, kutilmoqda: 1, toldirgan: 4 })
 }, 120_000)

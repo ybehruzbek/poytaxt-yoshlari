@@ -4,6 +4,7 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
+import { tugJoyOqi } from '@/lib/tug-joy'
 import { drizzle } from '@/lib/tgchat/yozish'
 import { isJins, type Jins } from '@/lib/shaxs'
 
@@ -12,7 +13,7 @@ import { yangiKod } from './raqam'
 import { ISM, ismJoriy } from './surat'
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '')
-export type VolShaxsXato = Partial<Record<'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'gender', string>>
+export type VolShaxsXato = Partial<Record<'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'birthRegion' | 'gender', string>>
 
 /** Volontyorning shaxsiy ma’lumoti: a’zolik arizasidagi ism qoidalari, yoshi Qonunning 12-moddasi bo‘yicha 16 dan */
 export function volShaxs(fd: FormData) {
@@ -30,8 +31,10 @@ export function volShaxs(fd: FormData) {
   if (y === null) errors.birthDate = 'Tug‘ilgan sanangizni to‘liq kiriting.'
   else if (y < 16) errors.birthDate = 'Volontyorlik faoliyatini 16 yoshga to‘lgan shaxslar amalga oshirishi mumkin (Qonunning 12-moddasi).'
   else if (y > 35) errors.birthDate = 'Volontyorlikka ariza 35 yoshdan oshmagan shaxslardan qabul qilinadi.'
+  const joy = tugJoyOqi(str(fd.get('birthRegion')), str(fd.get('birthDistrict')))
+  if ('xato' in joy) errors.birthRegion = joy.xato
   if (!gender) errors.gender = 'Jinsingizni tanlang.'
-  return { errors, yosh: y ?? 0, data: { name: [lastName, firstName, ota.nom].join(' '), lastName, firstName, patronymic: ota.nom, birthDate, birthYear: Number(birthDate.slice(0, 4)), gender: gender ?? undefined } }
+  return { errors, yosh: y ?? 0, data: { name: [lastName, firstName, ota.nom].join(' '), lastName, firstName, patronymic: ota.nom, birthDate, birthYear: Number(birthDate.slice(0, 4)), ...('xato' in joy ? {} : joy), gender: gender ?? undefined } }
 }
 
 /**

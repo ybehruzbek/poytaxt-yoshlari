@@ -124,6 +124,8 @@ export const Memberships: CollectionConfig = {
           fields: [
             // “YYYY-MM-DD” satri: vaqt mintaqasi sababli kun siljimasin
             { name: 'birthDate', label: 'Tug‘ilgan sanasi', type: 'text', maxLength: 10 },
+            { name: 'birthRegion', label: 'Tug‘ilgan viloyati', type: 'text' },
+            { name: 'birthDistrict', label: 'Tug‘ilgan tumani yoki shahri', type: 'text' },
             { name: 'citizenship', label: 'Fuqaroligi', type: 'select', options: FUQAROLIK.map((f) => ({ label: f.t, value: f.v })) },
             { name: 'photo', label: 'Surat', type: 'upload', relationTo: 'membership-photos' },
           ],

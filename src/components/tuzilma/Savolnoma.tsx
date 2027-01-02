@@ -6,13 +6,16 @@ import { useEffect, useState } from 'react'
 import { tuzilmaAriza, tuzilmaSaqla } from '@/app/(frontend)/actions/tuzilma'
 import { ISHLAR_MAX, RASMIY, TARKIB_MAX, TUZILMA_TURI, UCHRASHISH, UNVON, VAZIFA, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
 
+import { SanaField } from '@/components/azolik/Client'
+import { TugJoyMaydoni } from '@/components/azolik/TugJoyMaydoni'
+
 import { OyTanlash, type TuzilmaQiymat, useQadamlar, yillar } from './forma'
 import { LogoTanlash } from './LogoTanlash'
 
 const QADAM = ['Tuzilma', 'Faoliyati', 'Tadbirlari', 'Mas’ullar', 'Aloqa va yordam'] as const
 const HAFTA = 7 * 86_400_000
 // ism, telefon va ochiq aytilmaydigan javoblar qurilmada saqlanmaydi: umumiy kompyuterda boshqa odam ko‘rib qolmasin
-const SHAXSIY = /^(head\w*|problem|a[nvto]\d|taklif|id|togri)$/
+const SHAXSIY = /^(head\w*|birth\w*|problem|a[nvto]\d|taklif|id|togri)$/
 
 type P = { q: TuzilmaQiymat; /** taklif raqami: shakl tayyor ma’lumot bilan ochilgan, lekin bu hali yangi ariza */ taklif?: number; ottlar?: string[]; yil: number; /** a’zoning guvohnomadagi ismi; bo‘sh bo‘lsa, ismi va telefoni so‘raladi */ rahbar: string; /** rahbarning o‘z tashkiloti */ joy?: string; orqaga?: string; /** ro‘yxatdan o‘tgan tuzilma ma’lumotini yangilash: guvohnomada yozilgan savollar chiqmaydi */ yangilash?: boolean; /** yozilgani shu kalit bilan qurilmada saqlanadi: boshqa odam kirsa ko‘rmaydi */ kalit?: string }
 
@@ -164,6 +167,7 @@ function Shakl({ q, taklif, ottlar = [], yil, rahbar, joy = '', orqaga = '', yan
             {M({ n: 'headPhone', t: 'Telefon raqamingiz', kerak: true, children: <input {...p('headPhone', true)} type="tel" autoComplete="tel" maxLength={24} defaultValue={q.headPhone} placeholder="+998 90 123 45 67" /> })}
           </div>
         )}
+        {!rahbar && !yangilash && <><SanaField err={xato.birthDate} /><TugJoyMaydoni err={xato.birthRegion} /></>}
         <div className="az-row">
           {!yangilash && M({ n: 'headRole', t: 'Tuzilmada kimsiz', kerak: true, children: <input {...p('headRole', true)} maxLength={80} list="tz-unvon" defaultValue={q.headRole} placeholder="Prezident, rais, rahbar" /> })}
           {M({ n: 'headSince', t: 'Qaysi yildan beri rahbarsiz', kerak: true, children: <select {...p('headSince', true)} defaultValue={q.headSince || ''}><option value="" disabled>Yilni tanlang</option>{yillar(2000, yil).map((x) => <option key={x}>{x}</option>)}</select> })}

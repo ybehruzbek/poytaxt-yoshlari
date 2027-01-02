@@ -44,9 +44,12 @@ import { materialYoqilgan } from '@/lib/material/yoqilgan'
 import { sonlar } from '@/lib/yetakchi/suhbat'
 import { rahbarligim, type Taklif, takliflarim, type TuzilmaQator } from '@/lib/tuzilma/baza'
 import { TUZILMA_HOLATI } from '@/lib/tuzilma/tur'
+import { tugHolati } from '@/lib/kabinet/tugilgan'
+import { tugJoyMatni } from '@/lib/tug-joy'
 import { Tuzilmam } from '@/components/tuzilma/Tuzilmam'
 import { QrSahifa } from './QrSahifa'
 import { Sozlamalar } from './Sozlamalar'
+import { TugilganShakli } from './TugilganShakli'
 import { Xabarlar, Yuz } from './Xabarlar'
 import { Yutuqlar } from './Yutuqlar'
 
@@ -85,8 +88,10 @@ async function Umumiy({ L, m, anketa, tuzilmalar, takliflar }: { takliflar: Takl
   const y = 'y' in j ? await yetakchiKartasi(j.y) : null
   const volMuddati = !!m.vol && guvohnomaHolati(m.vol, bugunSana()) === 'muddati'
   const egasi = azo ?? vol ?? m.azo ?? m.vol
+  const tug = await tugHolati(m.chat.id)
   const rasmiy: [string, string][] = [
-    ['Tug‘ilgan sanasi', nuqtali(egasi?.birthDate)],
+    ['Tug‘ilgan sanasi', nuqtali(tug?.tug.birthDate || egasi?.birthDate)],
+    ['Tug‘ilgan joyi', tugJoyMatni(tug?.tug)],
     [egasi?.band === 'ishlaydi' ? 'Ish joyi' : egasi?.band ? 'O‘qish joyi' : 'O‘qish yoki ish joyi', m.joy],
     ['Koordinatorlik yo‘nalishi', koord ? koord.unit || koord.direction || koord.faculty || '' : ''],
     ['Yashash hududi', egasi?.region ?? ''],
@@ -98,9 +103,10 @@ async function Umumiy({ L, m, anketa, tuzilmalar, takliflar }: { takliflar: Takl
   const ishlar = [
     ...takliflar.map((x) => <IlQator key={`tk${x.id}`} b="koordinator" t={x.name} izoh="Shakl tayyor: tekshirib, yuboring" href={L('/kabinet/tuzilmam')} />),
     ...tuzilmalar.map((x) => <IlQator key={`tz${x.id}`} b="koordinator" t={x.toliq} izoh={x.status === 'qabul' ? 'Guvohnoma, ma’lumotlar va Kengash bilan aloqa' : TUZILMA_HOLATI[x.status].t} href={L(`/kabinet/tuzilmam/t${x.id}`)} />),
+    tug && (tug.sanaKerak || tug.joyKerak || tug.azolikKerak) && <IlQator key="tug" b="ariza" t={tug.sanaKerak ? 'Tug‘ilgan sana va joyingizni kiriting' : tug.joyKerak ? 'Tug‘ilgan joyingizni kiriting' : 'A’zolik guvohnomangizni oling'} izoh={tug.azolikKerak ? 'Shundan keyin a’zolik guvohnomasi beriladi' : 'Bir daqiqa vaqt oladi'} href={L('/kabinet/malumotlarim#tugilgan')} />,
     anketa && <IlQator key="n" b="ariza" t="Anketani to‘ldiring" izoh="Bosqich guvohnomasi shundan keyin beriladi" href={L('/kabinet/anketa')} />,
     rahbar?.post === 'yetakchi' && <IlQator key="y" b="yetakchi" t="Yetakchi kabineti" izoh="A’zolar, koordinatorlar va murojaatlar" href={L('/yetakchi')} />,
-    !azo && !m.azoKutmoqda && <IlQator key="a" b="karta" t="A’zolik arizasini to‘ldiring" izoh="Tasdiqlangach, elektron guvohnoma olasiz" href={L('/boglanish/azo-bolish')} />,
+    !azo && !m.azoKutmoqda && !tug?.azolikKerak && <IlQator key="a" b="karta" t="A’zolik arizasini to‘ldiring" izoh="Tasdiqlangach, elektron guvohnoma olasiz" href={L('/boglanish/azo-bolish')} />,
     m.ochiq > 0 && <IlQator key="k" b="ariza" t={m.ochiq === 1 ? 'Arizangiz ko‘rib chiqilmoqda' : `${m.ochiq} ta arizangiz ko‘rib chiqilmoqda`} izoh="Natija shu yerda va botda ko‘rinadi" href={L('/kabinet/arizalarim')} />,
     guv && !guv.photo && <IlQator key="s" b="odam" t="Suratingizni qo‘shing" izoh="Guvohnomangizda surat o‘rni bo‘sh turibdi" href={L('/kabinet/malumotlarim')} />,
 tadbir && <IlQator key="t" b="taqvim" t={tadbir.title} izoh={`${tadbir.kun}, soat ${tadbir.soat}. ${tadbir.joy}`} qiymat={tadbir.holat === 'boradi' ? 'Borasiz' : 'Javob bering'} href={L(`/kabinet/tadbirlar/t${tadbir.id}`)} />,
@@ -185,12 +191,14 @@ async function TadbirKor({ id, m }: { id: number; m: KabinetMalumot }) {
   return t ? <Tadbir t={t} /> : <section className="kbn-k"><p>Bu tadbir topilmadi yoki u boshqa yoshlar uchun.</p></section>
 }
 
-async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean }) {
+async function Malumotlarim({ L, m, yangi }: { L: (h: string) => string; m: KabinetMalumot; yangi: boolean }) {
+  const tug = await tugHolati(m.chat.id)
   const a = m.azo
   const s = m.amal.azo ?? m.amal.vol ?? m.azo ?? m.vol
   const q: [string, string][] = [
     ['Familiya, ism, otasining ismi', m.ism],
-    ['Tug‘ilgan sanasi', nuqtali(s?.birthDate)],
+    ['Tug‘ilgan sanasi', nuqtali(tug?.tug.birthDate || s?.birthDate)],
+    ['Tug‘ilgan joyi', tugJoyMatni(tug?.tug)],
     ['Jinsi', jinsNomi(s?.gender)],
     [bandNomi(s?.band) === 'Ishlaydi' ? 'Ish joyi' : 'O‘qish yoki ish joyi', m.joy],
     ['Hududi', s?.region ?? ''],
@@ -213,6 +221,11 @@ async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean })
           </div>
         ))}
       </dl>
+      {tug && (
+        <div className="gv-qosh" id="tugilgan">
+          <TugilganShakli sanaKerak={tug.sanaKerak} joyKerak={tug.joyKerak} azolikKerak={tug.azolikKerak} hudud={tug.tug.birthRegion} tuman={tug.tug.birthDistrict} ustavHref={L('/hujjatlar/normativ/ustav')} />
+        </div>
+      )}
       {haqiqiy ? (
         <div className="gv-qosh" id="surat">
           <MalumotTuzatish token={a.certToken!} m={{ ...malumotOl(a), email: '' }} ottlar={await ottlarRoyxati()} kabinet={yangi} />
@@ -389,7 +402,7 @@ export async function Kabinet({ locale, b, m, yangi, ich, nomi, children }: P & 
         {b === 'anketa' && <AnketaBolimi L={L} x={anketa} m={m} />}
         {b === 'tadbirlar' && (ich ? <TadbirKor id={Number(ich.slice(1))} m={m} /> : <Tadbirlarim L={L} chat={m.chat} />)}
         {b === 'xabarlar' && <Xabarlar L={L} m={m} ich={ich} />}
-        {b === 'malumotlarim' && <Malumotlarim m={m} yangi={yangi} />}
+        {b === 'malumotlarim' && <Malumotlarim L={L} m={m} yangi={yangi} />}
         {b === 'guvohnomalarim' && <Guvohnomalarim L={L} m={m} />}
         {b === 'faoliyatim' && <><Obro chat={m.chat.id} /><Faoliyatim m={m} /></>}
         {b === 'yutuqlarim' && <Yutuqlar guvohnomali={!!(m.amal.azo || m.amal.vol || m.amal.rahbar)} l={m.yutuqlar.map((y) => ({ id: y.id, status: y.status, kind: y.kind, title: y.title, izoh: [yutuqIzohi(y), y.text].filter(Boolean).join('. '), fayl: !!y.file, link: y.link ?? '', qaror: y.decidedAt ? nuqtali(bugunSana(new Date(y.decidedAt))) : '', sabab: y.status === 'rad' ? (y.reason ?? '') : '' }))} yil={Number(bugunSana().slice(0, 4))} oy={bugunSana().slice(0, 7)} />}

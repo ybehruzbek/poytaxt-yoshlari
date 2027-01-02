@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { tugJoyMatni } from '@/lib/tug-joy'
 import { sql } from '@payloadcms/db-postgres'
 import type { Where } from 'payload'
 
@@ -84,10 +85,10 @@ export async function volontyorlar(s: VolSorov) {
 /** Tanlangan saralash bo‘yicha Excel: faqat administrator (api/volontyorlar) */
 export async function volontyorlarExcel(s: VolSorov): Promise<{ fayl: Buffer; soni: number }> {
   const r = await (await getPayloadClient()).find({ collection: 'volunteers', where: shart(s), sort: tartibOl(s.tartib, '-certIssuedAt,-id'), limit: 20_000, pagination: false, depth: 1, populate: CHAT, overrideAccess: true })
-  const ustun = [['№', 6], ['Familiya, ism, otasining ismi', 38], ['Tug‘ilgan sana', 14], ['Jinsi', 9], ['Telefon', 17], ['Telegram raqami', 17], ['Telegram username', 22], ['O‘qishi yoki ishi', 14], ['Hudud', 24], ['O‘qish yoki ish joyi', 50], ['Asosiy yo‘nalishi', 30], ['Tanlagan yo‘nalishlari', 50], ['Jamoasi', 22], ['Darajasi', 18], ['Tasdiqlangan soatlari', 18], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18], ['Yetishmayotgan ma’lumot', 36]] as const
+  const ustun = [['№', 6], ['Familiya, ism, otasining ismi', 38], ['Tug‘ilgan sana', 14], ['Tug‘ilgan joyi', 34], ['Jinsi', 9], ['Telefon', 17], ['Telegram raqami', 17], ['Telegram username', 22], ['O‘qishi yoki ishi', 14], ['Hudud', 24], ['O‘qish yoki ish joyi', 50], ['Asosiy yo‘nalishi', 30], ['Tanlagan yo‘nalishlari', 50], ['Jamoasi', 22], ['Darajasi', 18], ['Tasdiqlangan soatlari', 18], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18], ['Yetishmayotgan ma’lumot', 36]] as const
   const fayl = await xlsx('Volontyorlar', ustun.map(([t, eni]) => ({ t, eni })), r.docs.map((v, i) => {
     const x = qator(v)
-    return [String(i + 1), x.ism, v.birthDate ? nuqtali(v.birthDate) : String(v.birthYear), jinsNomi(v.gender), x.telefon, telefonKorinish(chat(v)?.phone), x.username, bandNomi(v.band), v.region ?? '', x.joy, x.yonalish, v.dirs, x.jamoa, x.bosqich, x.soat, x.raqam, nuqtali(v.certIssuedAt), x.muddat, x.holat ? HOLAT[x.holat].t : '', x.kerak]
+    return [String(i + 1), x.ism, v.birthDate ? nuqtali(v.birthDate) : String(v.birthYear), tugJoyMatni(v), jinsNomi(v.gender), x.telefon, telefonKorinish(chat(v)?.phone), x.username, bandNomi(v.band), v.region ?? '', x.joy, x.yonalish, v.dirs, x.jamoa, x.bosqich, x.soat, x.raqam, nuqtali(v.certIssuedAt), x.muddat, x.holat ? HOLAT[x.holat].t : '', x.kerak]
   }))
   return { fayl, soni: r.docs.length }
 }

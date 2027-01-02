@@ -67,7 +67,7 @@ export async function tugilganQaytaYubor(): Promise<R> {
   return { ok: true, message: `${n} kishi navbatga qaytarildi.` }
 }
 
-/** Tug‘ilgan sanasi yo‘q yetakchi va koordinatorlardan botda so‘rashni boshlash */
+/** Ma’lumoti yoki a’zoligi yetishmaydigan yetakchi va koordinatorlardan botda so‘rashni boshlash */
 export async function sanaSoraYoq(): Promise<R> {
   const user = await ruxsat()
   if ('ok' in user) return user
@@ -83,5 +83,5 @@ export async function sanaSoraToxta(): Promise<R> {
   if (user?.role !== 'admin') return xato(await ruxsatYoq())
   await sorovOchirish()
   revalidatePath(YOL)
-  return { ok: true, message: 'So‘rov to‘xtatildi. Oldin so‘ralganlar sanasini baribir yozib yuborishi mumkin.' }
+  return { ok: true, message: 'So‘rov to‘xtatildi. Oldin so‘ralganlar javobini baribir yuborishi mumkin.' }
 }

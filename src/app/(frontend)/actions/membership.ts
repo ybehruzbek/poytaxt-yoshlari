@@ -21,6 +21,7 @@ import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { logError } from '@/lib/log-error'
 import { joyOqi } from '@/lib/joy'
 import { isJins } from '@/lib/shaxs'
+import { tugJoyOqi } from '@/lib/tug-joy'
 import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -29,7 +30,7 @@ import { BLOK_ESLATMA, BLOK_OGOH, BLOK_RAD } from '@/lib/tgchat/blok-matn'
 import { azomi, tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import config from '@/payload.config'
 
-export type MemberField = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'gender' | 'citizenship' | 'phone' | 'email' | 'place' | 'telegram' | 'photo' | 'agree' | 'consent' | 'blok'
+export type MemberField = 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'birthRegion' | 'gender' | 'citizenship' | 'phone' | 'email' | 'place' | 'telegram' | 'photo' | 'agree' | 'consent' | 'blok'
 export type MemberState = {
   ok: boolean
   message: string
@@ -67,6 +68,8 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
   if (!ISM.test(otasi) || !ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
   else if (ota.xato) errors.patronymic = ota.xato
   if (!sanaTogri(birthDate)) errors.birthDate = 'Tug‘ilgan sanangizni to‘liq kiriting.'
+  const tugJoy = tugJoyOqi(str(fd.get('birthRegion')), str(fd.get('birthDistrict')))
+  if ('xato' in tugJoy) errors.birthRegion = tugJoy.xato
   if (!FUQAROLIK.some((f) => f.v === citizenship)) errors.citizenship = 'Fuqaroligingizni tanlang.'
   // yagona shakl: +998901234567 (takror tekshiruvi va saqlash uchun)
   // raqam Telegramdan olinadi (hisob egasiniki ekani tasdiqlangan); bot ulanmagan bo‘lsa, shaklda yoziladi
@@ -102,7 +105,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
       if (belgi) errors.photo = belgi
     }
   }
-  if (Object.keys(errors).length || 'xato' in j || !isJins(gender)) return { ok: false, errors, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
+  if (Object.keys(errors).length || 'xato' in j || 'xato' in tugJoy || !isJins(gender)) return { ok: false, errors, message: 'Iltimos, belgilangan maydonlarni tekshiring.' }
 
   // faqat to‘g‘ri to‘ldirilgan ariza hisobga olinadi: xatoni tuzatayotgan odam bloklanib qolmasin
   if (rateLimited(clientIp(await headers()), 'membership'))
@@ -154,6 +157,7 @@ export async function submitMembership(fd: FormData): Promise<MemberState> {
       patronymic: patronymic || undefined,
       birthDate,
       birthYear: Number(birthDate.slice(0, 4)),
+      ...tugJoy,
       citizenship,
       phone: phoneNorm,
       email,

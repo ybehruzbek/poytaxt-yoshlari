@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { tugJoyMatni } from '@/lib/tug-joy'
 import { sql } from '@payloadcms/db-postgres'
 import type { Where } from 'payload'
 
@@ -107,7 +108,7 @@ export async function azolar(s: AzoSorov) {
 export async function azolarExcel(s: AzoSorov): Promise<{ fayl: Buffer; soni: number }> {
   const payload = await getPayloadClient()
   const ustun = [
-    ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Tug‘ilgan sana', 14], ['Jinsi', 9], ['Fuqaroligi', 24], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
+    ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Tug‘ilgan sana', 14], ['Tug‘ilgan joyi', 34], ['Jinsi', 9], ['Fuqaroligi', 24], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
     ['O‘qishi yoki ishi', 14], ['Hudud', 24], ['O‘qish yoki ish joyi', 50], ['A’zolik bosqichi', 16], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18], ['Ariza sanasi', 14],
   ] as const
   // 1000 tadan o‘qiladi va darhol faylga yoziladi. Keyingi bo‘lak oxirgi yozuvdan davom etadi: shu payt yangi a’zo qo‘shilsa ham hech kim takrorlanmaydi va tushib qolmaydi
@@ -118,7 +119,7 @@ export async function azolarExcel(s: AzoSorov): Promise<{ fayl: Buffer; soni: nu
       if (!r.docs.length) return
       yield r.docs.map((m) => {
         const x = qator(m)
-        return [String(++soni), m.name, m.birthDate ? nuqtali(m.birthDate) : String(m.birthYear), jinsNomi(m.gender), FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '', x.telefon, m.email ?? '', telefonKorinish(suhbat(m)?.phone), x.username, bandNomi(m.band), m.region ?? '', m.place, x.bosqich, x.raqam, m.certNo ? x.sana : '', nuqtali(m.certValidUntil), x.holat ? HOLAT[x.holat].t : '', sana(m.createdAt)]
+        return [String(++soni), m.name, m.birthDate ? nuqtali(m.birthDate) : String(m.birthYear), tugJoyMatni(m), jinsNomi(m.gender), FUQAROLIK.find((f) => f.v === m.citizenship)?.t ?? '', x.telefon, m.email ?? '', telefonKorinish(suhbat(m)?.phone), x.username, bandNomi(m.band), m.region ?? '', m.place, x.bosqich, x.raqam, m.certNo ? x.sana : '', nuqtali(m.certValidUntil), x.holat ? HOLAT[x.holat].t : '', sana(m.createdAt)]
       })
       if (r.docs.length < 1000) return
       oxirgi = r.docs[r.docs.length - 1].id

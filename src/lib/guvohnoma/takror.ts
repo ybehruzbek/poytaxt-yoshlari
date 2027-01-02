@@ -102,7 +102,7 @@ export async function boshqaAmaldagi(payload: Payload, a: Pick<Membership, 'id' 
 }
 
 const MALUMOT = ['name', 'lastName', 'firstName', 'patronymic', 'birthDate', 'birthYear', 'gender', 'citizenship', 'phone', 'email', 'place', 'band', 'region', 'photo', 'tgChat'] as const
-export type Malumot = Partial<Pick<Membership, (typeof MALUMOT)[number]>>
+export type Malumot = Partial<Pick<Membership, (typeof MALUMOT)[number] | 'birthRegion' | 'birthDistrict'>>
 
 /** Yutuqlari, tadbirlari, ballari va kirish kodi yangi Telegram hisobiga o‘tadi. Yangi hisob shu tadbirga o‘zi yozilgan bo‘lsa, kelgani ustun turadi, ikkinchisi olib tashlanadi */
 export async function tadbirlariniKochir(eski: number, yangi: number): Promise<void> {
@@ -124,7 +124,7 @@ export async function yangila(payload: Payload, eski: Membership, y: Malumot): P
   const chat = (m: Malumot) => (m.tgChat && typeof m.tgChat === 'object' ? m.tgChat.id : (m.tgChat ?? null))
   const almashdi = !!chat(y) && chat(y) !== chat(eski)
   const data = Object.fromEntries(MALUMOT.map((k) => [k, y[k] ?? null])) as Malumot
-  await payload.update({ collection: 'memberships', id: eski.id, data: { ...data, tgChat: y.tgChat ?? eski.tgChat, certValidUntil: amalQilishMuddati(y.birthDate!, await saylanganMuddati(y.tgChat ?? eski.tgChat, y)), ...(almashdi ? { certToken: yangiToken() } : {}) }, overrideAccess: true })
+  await payload.update({ collection: 'memberships', id: eski.id, data: { ...data, ...(y.birthRegion ? { birthRegion: y.birthRegion, birthDistrict: y.birthDistrict } : {}), tgChat: y.tgChat ?? eski.tgChat, certValidUntil: amalQilishMuddati(y.birthDate!, await saylanganMuddati(y.tgChat ?? eski.tgChat, y)), ...(almashdi ? { certToken: yangiToken() } : {}) }, overrideAccess: true })
   if (almashdi && chat(eski)) await tadbirlariniKochir(chat(eski)!, chat(y)!).catch((e) => logError('tadbir-kochirish', e))
   const surat = typeof eski.photo === 'object' ? eski.photo?.id : eski.photo
   const yangi = typeof y.photo === 'object' ? y.photo?.id : y.photo

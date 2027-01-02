@@ -83,6 +83,8 @@ export const Volunteers: CollectionConfig = {
         ] },
         { type: 'row', fields: [
           { name: 'birthDate', label: 'Tug‘ilgan sanasi', type: 'text', maxLength: 10 },
+          { name: 'birthRegion', label: 'Tug‘ilgan viloyati', type: 'text' },
+          { name: 'birthDistrict', label: 'Tug‘ilgan tumani yoki shahri', type: 'text' },
           { name: 'photo', label: 'Surat', type: 'upload', relationTo: 'membership-photos' },
         ] },
         { type: 'row', fields: [

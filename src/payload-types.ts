@@ -1456,6 +1456,8 @@ export interface Membership {
   firstName?: string | null;
   patronymic?: string | null;
   birthDate?: string | null;
+  birthRegion?: string | null;
+  birthDistrict?: string | null;
   citizenship?: ('uz' | 'yoq') | null;
   photo?: (number | null) | MembershipPhoto;
   level?: ('azo' | 'faol' | 'tashabbuskor' | 'peshqadam') | null;
@@ -1507,6 +1509,8 @@ export interface Officer {
   patronymic?: string | null;
   gender?: ('erkak' | 'ayol') | null;
   birthDate?: string | null;
+  birthRegion?: string | null;
+  birthDistrict?: string | null;
   citizenship?: ('uz' | 'yoq') | null;
   phone: string;
   email?: string | null;
@@ -2209,6 +2213,8 @@ export interface Volunteer {
   firstName?: string | null;
   patronymic?: string | null;
   birthDate?: string | null;
+  birthRegion?: string | null;
+  birthDistrict?: string | null;
   photo?: (number | null) | MembershipPhoto;
   level?: ('volontyor' | 'lider' | 'bosh') | null;
   direction?: string | null;
@@ -2308,6 +2314,9 @@ export interface StudentOrg {
     | null;
   head?: (number | null) | TgChat;
   headName: string;
+  headBirthDate?: string | null;
+  headBirthRegion?: string | null;
+  headBirthDistrict?: string | null;
   headPhone?: string | null;
   headRole: string;
   headSince?: number | null;
@@ -3478,6 +3487,8 @@ export interface MembershipsSelect<T extends boolean = true> {
   firstName?: T;
   patronymic?: T;
   birthDate?: T;
+  birthRegion?: T;
+  birthDistrict?: T;
   citizenship?: T;
   photo?: T;
   level?: T;
@@ -3525,6 +3536,8 @@ export interface OfficersSelect<T extends boolean = true> {
   patronymic?: T;
   gender?: T;
   birthDate?: T;
+  birthRegion?: T;
+  birthDistrict?: T;
   citizenship?: T;
   phone?: T;
   email?: T;
@@ -4101,6 +4114,8 @@ export interface VolunteersSelect<T extends boolean = true> {
   firstName?: T;
   patronymic?: T;
   birthDate?: T;
+  birthRegion?: T;
+  birthDistrict?: T;
   photo?: T;
   level?: T;
   direction?: T;
@@ -4182,6 +4197,9 @@ export interface StudentOrgsSelect<T extends boolean = true> {
   needs?: T;
   head?: T;
   headName?: T;
+  headBirthDate?: T;
+  headBirthRegion?: T;
+  headBirthDistrict?: T;
   headPhone?: T;
   headRole?: T;
   headSince?: T;

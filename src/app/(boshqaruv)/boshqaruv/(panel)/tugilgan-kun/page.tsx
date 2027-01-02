@@ -79,16 +79,17 @@ export default async function TugilganKunRoute({ searchParams }: { searchParams:
           </section>
           <section className="card xg__k">
             <h2>Tug‘ilgan sanasi bor rahbarlar</h2>
-            <p>Yetakchi va koordinatorlarning sanasi a’zolik yoki volontyorlik arizasidan olinadi, qolganlaridan botda so‘raladi. Sanasi yo‘qlarga tabrik bormaydi.</p>
+            <p>Yetakchi va koordinatorlarning sanasi o‘zi yozgan ma’lumotdan yoki a’zolik va volontyorlik arizasidan olinadi. Sanasi yo‘qlarga tabrik bormaydi.</p>
             <dl className="tbk__s">
               {h.sanasiz.map((x) => <div key={x.toifa}><dt>{TOIFALAR.find((t) => t.v === x.toifa)!.t}</dt><dd>{x.bor} / {x.jami}</dd></div>)}
             </dl>
-            <h3>Botdagi so‘rov</h3>
+            <h3>Yetishmayotgan ma’lumotni so‘rash</h3>
+            <p>Bot har bir yetakchi va koordinatordan tug‘ilgan sanasi, joyi va a’zolikka roziligini so‘raydi. Javob bergach, unga a’zolik guvohnomasi o‘zi beriladi. Xuddi shu ma’lumotni kabinetidagi “Ma’lumotlarim” bo‘limida ham to‘ldirishi mumkin.</p>
             <dl className="tbk__s">
+              <div><dt>Ma’lumoti yetishmaydi</dt><dd>{s.kerak}</dd></div>
               <div><dt>Hali so‘ralmagan</dt><dd>{s.soralmagan}</dd></div>
               <div><dt>Javobi kutilmoqda</dt><dd>{s.kutilmoqda}</dd></div>
-              <div><dt>Sanasini yozgan</dt><dd>{s.yozgan}</dd></div>
-              <div><dt>Yozishni istamagan</dt><dd>{s.rad}</dd></div>
+              <div><dt>Botda to‘ldirgan</dt><dd>{s.toldirgan}</dd></div>
             </dl>
             {botYoqilgan() && <SanaSorovi yoqilgan={s.yoqilgan} soralmagan={s.soralmagan} />}
           </section>

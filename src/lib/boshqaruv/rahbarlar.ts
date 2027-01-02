@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { tugJoyMatni } from '@/lib/tug-joy'
 import { sql } from '@payloadcms/db-postgres'
 import type { Where } from 'payload'
 
@@ -108,7 +109,7 @@ export async function rahbarlarExcel(s: RahbarSorov): Promise<{ fayl: Buffer; so
   const payload = await getPayloadClient()
   const r = await payload.find({ collection: 'officers', where: shart(s), sort: 'place,post', limit: 10_000, pagination: false, depth: 1, populate: CHAT, overrideAccess: true })
   const ustun = [
-    ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Jinsi', 9], ['Fuqaroligi', 24], ['Faoliyat turi', 24], ['Fakultet, yo‘nalish yoki guruh', 30], ['Oliy ta’lim tashkiloti', 50], ['Kursi', 18], ['Ta’lim yo‘nalishi', 30], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
+    ['№', 6], ['Familiya, ism, otasining ismi', 38], ['Tug‘ilgan sana', 14], ['Tug‘ilgan joyi', 34], ['Jinsi', 9], ['Fuqaroligi', 24], ['Faoliyat turi', 24], ['Fakultet, yo‘nalish yoki guruh', 30], ['Oliy ta’lim tashkiloti', 50], ['Kursi', 18], ['Ta’lim yo‘nalishi', 30], ['Telefon', 17], ['Elektron pochta', 28], ['Telegram raqami', 17], ['Telegram username', 22],
     ['Saylangan sana', 18], ['Guvohnoma raqami', 18], ['Berilgan sana', 14], ['Amal qilish muddati', 18], ['Guvohnoma holati', 18],
   ] as const
   const fayl = await xlsx(
@@ -116,7 +117,7 @@ export async function rahbarlarExcel(s: RahbarSorov): Promise<{ fayl: Buffer; so
     ustun.map(([t, eni]) => ({ t, eni })),
     r.docs.map((o, i) => {
       const x = qator(o)
-      return [String(i + 1), x.ism, jinsNomi(o.gender), FUQAROLIK.find((f) => f.v === o.citizenship)?.t ?? '', x.lavozim, x.birlik, x.ott, o.course ?? '', o.major ?? '', x.telefon, o.email ?? '', telefonKorinish(chat(o)?.phone), x.username, nuqtali(o.appointedAt), x.raqam, nuqtali(o.certIssuedAt), x.muddat, HOLAT[x.holat].t]
+      return [String(i + 1), x.ism, nuqtali(o.birthDate), tugJoyMatni(o), jinsNomi(o.gender), FUQAROLIK.find((f) => f.v === o.citizenship)?.t ?? '', x.lavozim, x.birlik, x.ott, o.course ?? '', o.major ?? '', x.telefon, o.email ?? '', telefonKorinish(chat(o)?.phone), x.username, nuqtali(o.appointedAt), x.raqam, nuqtali(o.certIssuedAt), x.muddat, HOLAT[x.holat].t]
     }),
   )
   return { fayl, soni: r.docs.length }

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { nuqtali } from '@/lib/guvohnoma/muddat'
+import { tugJoyMatni } from '@/lib/tug-joy'
 import { telefonKorinish } from '@/lib/telefon'
 import { ishlar, joyi, oyNomi, rasmiyNomi, tarkib, turi, yonalish } from '@/lib/tuzilma/tur'
 import type { StudentOrg } from '@/payload-types'
@@ -49,6 +51,8 @@ export function TuzilmaMalumoti({ o, telefon, qoshimcha = [] }: { o: StudentOrg;
     { t: 'Rahbari va boshqaruv tarkibi', l: [
       ['Rahbari', `${o.headName}, ${o.headRole}${o.headSince ? `, ${o.headSince}-yildan` : ''}`, true],
       ['Telefon raqami', telefon || telefonKorinish(o.headPhone)],
+      ['Tug‘ilgan sanasi', nuqtali(o.headBirthDate)],
+      ['Tug‘ilgan joyi', tugJoyMatni({ birthRegion: o.headBirthRegion, birthDistrict: o.headBirthDistrict })],
       ['O‘qish yoki ish joyi', o.headStudy, true],
       ...(o.headPhone ? ([['Shaxsi', telefon ? 'Ismini o‘zi yozgan, telefoni Telegram orqali tasdiqlangan' : 'Ismi va telefonini o‘zi yozgan, tasdiqlanmagan']] as Q[]) : []),
       ['O‘zi haqida', o.headAbout, true],

@@ -9,10 +9,12 @@ import { FUQAROLIK, type Fuqarolik, guvohnomaHolati } from '@/lib/guvohnoma/dara
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
 import { KURSLAR, talimTogri, toliqNom, YONALISHLAR, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
 import { FAKULTET_MAX, KAFEDRA, KAFEDRA_MATNI, fakultetTogri, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
-import { bugunSana, sanaTogri, saylanganXatosi, uzaytirishKuni } from '@/lib/guvohnoma/muddat'
+import { bugunSana, sanaTogri, yosh, saylanganXatosi, uzaytirishKuni } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { fakultetAniqla, oxshashMatni } from '@/lib/guvohnoma/nom-mos'
 import { amaldagiYetakchi, kengashOttlari } from '@/lib/guvohnoma/rahbar'
+import { azolikBer } from '@/lib/guvohnoma/rahbar-azolik'
+import { takrorTop } from '@/lib/guvohnoma/takror'
 import { yangiKod, yangiToken } from '@/lib/guvohnoma/raqam'
 import { suratIzi } from '@/lib/guvohnoma/surat-izi'
 import { cheklovXatosi } from '@/lib/guvohnoma/surat-cheklov'
@@ -28,6 +30,7 @@ import { takrorOtkaz, takrorYop } from '@/lib/yetakchi/takror-ariza'
 import { isJins } from '@/lib/shaxs'
 import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
+import { tugJoyOqi } from '@/lib/tug-joy'
 import { telefonNorm } from '@/lib/telefon'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { boshqaYetakchi, koordinatorQabulMatni, xabarOldi, yetakchiEmasXabari } from '@/lib/tgchat/faoliyat'
@@ -37,7 +40,7 @@ import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
 import { drizzle } from '@/lib/tgchat/yozish'
 import config from '@/payload.config'
 
-export type OfficerField = 'post' | 'direction' | 'faculty' | 'major' | 'course' | 'lastName' | 'firstName' | 'patronymic' | 'gender' | 'citizenship' | 'phone' | 'email' | 'place' | 'appointedAt' | 'telegram' | 'photo' | 'consent'
+export type OfficerField = 'post' | 'direction' | 'faculty' | 'major' | 'course' | 'lastName' | 'firstName' | 'patronymic' | 'birthDate' | 'birthRegion' | 'gender' | 'citizenship' | 'phone' | 'email' | 'place' | 'appointedAt' | 'telegram' | 'photo' | 'agree' | 'consent'
 export type OfficerState = { ok: boolean; message: string; errors?: Partial<Record<OfficerField, string>>; token?: string }
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '')
@@ -67,6 +70,12 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   else if (ornAlmashgan(lastName, firstName)) errors.firstName = 'Ism va familiya o‘rni almashgan ko‘rinadi. Tekshirib, to‘g‘rilang.'
   if (!ISM.test(otasi) || !ISM.test(patronymic)) errors.patronymic = 'Otangizning ismini lotin yozuvida kiriting.'
   else if (ota.xato) errors.patronymic = ota.xato
+  const birthDate = str(fd.get('birthDate'))
+  const yoshi = sanaTogri(birthDate) ? yosh(birthDate, bugun) : -1
+  if (yoshi < 0) errors.birthDate = 'Tug‘ilgan sanangizni to‘liq kiriting.'
+  else if (yoshi < 14) errors.birthDate = 'Yetakchi va koordinatorlar Ittifoq a’zosi bo‘ladi, a’zolik esa 14 yoshdan boshlanadi (Ustavning 4.2-bandi).'
+  const tugJoy = tugJoyOqi(str(fd.get('birthRegion')), str(fd.get('birthDistrict')))
+  if ('xato' in tugJoy) errors.birthRegion = tugJoy.xato
   if (!isJins(gender)) errors.gender = 'Jinsingizni tanlang.'
   if (!FUQAROLIK.some((f) => f.v === citizenship)) errors.citizenship = 'Fuqaroligingizni tanlang.'
   const tg = botYoqilgan() ? await tasdiqlangan(str(fd.get('tgToken')), true).catch(() => null) : null
@@ -106,8 +115,9 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
     const belgi = suratTasdiqXatosi(fd)
     if (belgi) errors.photo = belgi
   }
+  if (fd.get('agree') !== 'on') errors.agree = 'Ustav bilan tanishganingizni tasdiqlang.'
   if (fd.get('consent') !== 'on') errors.consent = 'Shaxsiy ma’lumotlaringizni qayta ishlashga rozilik bildiring.'
-  if (Object.keys(errors).length || !isJins(gender)) return { ok: false, errors, message: BELGILANGAN }
+  if (Object.keys(errors).length || !isJins(gender) || 'xato' in tugJoy) return { ok: false, errors, message: BELGILANGAN }
 
   if (rateLimited(clientIp(await headers()), 'yetakchi')) return { ok: false, message: 'Yuborish urinishlari soni belgilangan chegaradan oshdi. Iltimos, birozdan keyin qayta yuboring.' }
   const obuna = tg ? await obunaXatosi(tg.chat, 'ariza') : null
@@ -127,6 +137,8 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
     const amalda = bor.find((o) => guvohnomaHolati(o, uzaytirishKuni()) === 'haqiqiy')
     if (amalda) return { ok: false, errors: { telegram: `Sizda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${amalda.certNo}. Ma’lumoti o‘zgargan bo‘lsa, botga yozing.` }, message: BELGILANGAN }
   }
+  // a’zolik guvohnomasi ham shu hisobga beriladi: hisob boshqa a’zoniki bo‘lsa, ariza qabul qilinmaydi
+  if (tg && (await takrorTop(await getPayload({ config }), { lastName, firstName, birthDate, phone: phoneNorm }, tg.chat.id))?.tur === 'band') return { ok: false, errors: { telegram: 'Bu Telegram hisobi bilan boshqa shaxsga a’zolik guvohnomasi berilgan. Arizani o‘z Telegram hisobingiz orqali yuboring.' }, message: BELGILANGAN }
   if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
   const r = await navbatda(() => suratTayyorla(photo as File), 'surat')
   if ('xato' in r) return { ok: false, errors: { photo: r.xato }, message: BELGILANGAN }
@@ -159,6 +171,8 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
         lastName,
         firstName,
         patronymic: patronymic || undefined,
+        birthDate,
+        ...tugJoy,
         gender,
         citizenship,
         phone: phoneNorm,
@@ -179,6 +193,8 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
       overrideAccess: true,
     })
     after(async () => {
+      // avval a’zolik guvohnomasi: koordinator yoki yetakchi guvohnomasi undan keyin beriladi
+      await azolikBer(ariza.id).catch((e) => logError('rahbar-azolik', e))
       if (boshqa) return yetakchiEmasXabari(ariza.id)
       if (koordinator) await xabarOldi(ariza.id).catch((e) => logError('telegram-kutayotganlar', e))
       if (tg)
