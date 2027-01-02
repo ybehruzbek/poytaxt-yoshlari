@@ -31,7 +31,7 @@ export async function getCounts(role: Role): Promise<Partial<Record<CountKey, nu
     // murojaat va suhbatlar bitta navbatda
     kiruvchi ? navbatSoni().then((r) => r.n).catch((e) => (logError('menyu-son-suhbat', e), 0)) : 0,
     role === 'admin' ? son('leader-requests', { status: { equals: 'kutmoqda' } }) : 0,
-    role === 'admin' ? son('student-orgs', { status: { equals: 'kengashda' } }) : 0,
+    role === 'admin' ? Promise.all([son('student-orgs', { status: { equals: 'kengashda' } }), son('student-org-news', { status: { equals: 'kutmoqda' } })]).then(([a, b]) => a + b) : 0,
   ])
   if (!kiruvchi) return { 'org-materials': material, 'org-appeals': etiroz }
   return { ...Object.fromEntries(INBOX.map((k, i) => [k, res[i]])), appeals: navbat, ijro, 'leader-requests': sorov, 'student-orgs': tuzilma, 'org-materials': material, 'org-appeals': etiroz }

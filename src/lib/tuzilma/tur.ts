@@ -117,3 +117,8 @@ export const XULOSA = [
   { v: 'bilmayman', t: 'Bilmayman' },
 ] as const
 export const xulosaNomi = (v: unknown) => XULOSA.find((x) => x.v === v)?.t ?? ''
+
+/** Yutuqlar: har biri alohida qatorda yoziladi */
+export const yutuqlari = (s?: string | null): string[] => (s ?? '').split('\n').map((x) => x.replace(/^[\s•*–-]+/, '').trim()).filter((x) => x.length > 2).slice(0, 12)
+/** Rahbarning unvoni: har bir tuzilmada o‘zicha ataladi, ro‘yxatdan tanlanadi yoki yoziladi */
+export const UNVON = ['Rahbar', 'Prezident', 'Rais', 'Direktor', 'Koordinator', 'Kapitan', 'Yetakchi', 'Ta’sischi'] as const

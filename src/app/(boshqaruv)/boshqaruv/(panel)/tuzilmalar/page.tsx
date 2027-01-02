@@ -2,10 +2,13 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { Top } from '@/components/boshqaruv/Shell'
+import { YangilikKartasi } from '@/components/tuzilma/YangilikKartasi'
+import { YangilikQarori } from '@/components/tuzilma/Yangiliklar'
+import { yangilikPaneldan } from '@/lib/boshqaruv/tuzilma-actions'
 import { requireUser } from '@/lib/boshqaruv/auth'
 import { sanaVaqt } from '@/lib/boshqaruv/vaqt'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
-import { hammaTuzilmalar, type TuzilmaQator } from '@/lib/tuzilma/baza'
+import { hammaTuzilmalar, kutayotganYangiliklar, type TuzilmaQator } from '@/lib/tuzilma/baza'
 import { DARAJA } from '@/lib/tuzilma/faollik'
 import { joyi, TUZILMA_TURI, turi, TUZILMA_HOLATI, type TuzilmaHolati, YONALISH, yonalish } from '@/lib/tuzilma/tur'
 
@@ -47,6 +50,8 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
   if (user.role !== 'admin') redirect('/boshqaruv')
   const sp = await searchParams
   const tahlil = sp.bolim === 'tahlil'
+  const yangilikda = sp.bolim === 'yangilik'
+  const yangilik = await kutayotganYangiliklar()
   const b = BOLIM.find((x) => x.k === (sp.bolim ?? '')) ?? BOLIM[0]
   const hammasi = await hammaTuzilmalar()
   const k = (sp.q ?? '').trim().toLowerCase()
@@ -63,10 +68,13 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
       <Top title="Talabalar tuzilmalari" crumbs={[{ t: 'Odamlar va tashkilotlar' }, { t: 'Talabalar tuzilmalari' }]}><a className="btn btn-sm btn-ghost" href={EXCEL} download>Excel yuklab olish</a></Top>
       <div className="content yks tb">
         <nav className="yks__n" aria-label="Bo‘limlar">
-          {BOLIM.map((x) => <Link key={x.k} className={`btn btn-sm ${!tahlil && b === x ? 'btn-primary' : 'btn-ghost'}`} aria-current={!tahlil && b === x ? 'page' : undefined} href={href(x.k)}>{x.t}: {hammasi.filter((v) => x.s.includes(v.status)).length}</Link>)}
+          {BOLIM.map((x) => <Link key={x.k} className={`btn btn-sm ${!tahlil && !yangilikda && b === x ? 'btn-primary' : 'btn-ghost'}`} aria-current={!tahlil && !yangilikda && b === x ? 'page' : undefined} href={href(x.k)}>{x.t}: {hammasi.filter((v) => x.s.includes(v.status)).length}</Link>)}
+          <Link className={`btn btn-sm ${yangilikda ? 'btn-primary' : 'btn-ghost'}`} aria-current={yangilikda ? 'page' : undefined} href={href('yangilik')}>Yangiliklar: {yangilik.length}</Link>
           <Link className={`btn btn-sm ${tahlil ? 'btn-primary' : 'btn-ghost'}`} aria-current={tahlil ? 'page' : undefined} href={href('tahlil')}>Tahlil</Link>
         </nav>
-        {tahlil ? (
+        {yangilikda ? (
+          yangilik.length ? <div className="card tb__k tz-yanglar">{yangilik.map((x) => <YangilikKartasi key={x.id} x={x} ust={<Link href={`/boshqaruv/tuzilmalar/${x.org}`}><b>{x.nom}</b></Link>}><YangilikQarori id={x.id} amal={yangilikPaneldan} panel /></YangilikKartasi>)}</div> : <div className="card empty-state">Tasdiq kutayotgan yangilik yo‘q.</div>
+        ) : tahlil ? (
           reyestrda.length ? (
             <>
               <div className="tz-son is-besh">

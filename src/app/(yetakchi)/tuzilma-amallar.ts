@@ -10,6 +10,7 @@ import { rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
+import { yangilikQaror } from '@/lib/tuzilma/baza'
 import { toliqNomi, XULOSA } from '@/lib/tuzilma/tur'
 
 type R = { ok: boolean; message: string }
@@ -67,6 +68,28 @@ export async function xulosaYangila(id: number, xulosa: string): Promise<R> {
     return { ok: true, message: 'Xulosangiz saqlandi.' }
   } catch (e) {
     logError('tuzilma-xulosa', e)
+    return { ok: false, message: 'Amalni bajarib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
+  }
+}
+
+/** Yetakchi o‘z tashkilotidagi tuzilma yangiligini saytga chiqaradi, chiqarmaydi yoki keyin olib tashlaydi */
+export async function tuzilmaYangiligi(id: number, ha: boolean, sababIn: string): Promise<R> {
+  const sabab = typeof sababIn === 'string' ? sababIn.replace(/\s+/g, ' ').trim().slice(0, 300) : ''
+  if (!Number.isSafeInteger(id) || typeof ha !== 'boolean') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  if (!ha && sabab.length < 5) return { ok: false, message: 'Sababini yozing: u rahbarga yuboriladi.' }
+  try {
+    const y = await sessiyaYetakchisi()
+    if (!y) return { ok: false, message: 'Kabinetga qayta kiring.' }
+    if (rateLimited(String(y.id), 'yetakchi-tahrir')) return { ok: false, message: 'Amallar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.' }
+    const r = await yangilikQaror(id, ha, sabab, `Yetakchi: ${y.name}`, y.place)
+    if (r.ok) {
+      revalidatePath('/[locale]/yetakchi', 'layout')
+      revalidatePath('/[locale]/faoliyat/talabalar-tuzilmalari', 'layout')
+    }
+    if (r.keyin) after(r.keyin)
+    return { ok: r.ok, message: r.message }
+  } catch (e) {
+    logError('tuzilma-yangilik', e)
     return { ok: false, message: 'Amalni bajarib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
   }
 }

@@ -5,12 +5,15 @@ import { Top } from '@/components/boshqaruv/Shell'
 import { TuzilmaAmal } from '@/components/boshqaruv/TuzilmaAmal'
 import { TuzilmaBelgisi } from '@/components/tuzilma/Belgi'
 import { TuzilmaMalumoti } from '@/components/tuzilma/Malumot'
+import { YangilikKartasi } from '@/components/tuzilma/YangilikKartasi'
+import { YangilikQarori } from '@/components/tuzilma/Yangiliklar'
+import { yangilikPaneldan } from '@/lib/boshqaruv/tuzilma-actions'
 import { requireUser } from '@/lib/boshqaruv/auth'
 import { sanaVaqt } from '@/lib/boshqaruv/vaqt'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { telefonKorinish } from '@/lib/telefon'
 import { db } from '@/lib/tgchat/yozish'
-import { idsi, oxshashlar, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { hammaYangiligi, idsi, oxshashlar, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
 import { DARAJA, faollik } from '@/lib/tuzilma/faollik'
 import { toliqNomi, TUZILMA_HOLATI, xulosaNomi } from '@/lib/tuzilma/tur'
 
@@ -26,7 +29,8 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
   const bosh = idsi(o.head)
   const [oxshash, chat, s] = await Promise.all([oxshashlar(o), bosh ? (await db()).findByID({ collection: 'tg-chats', id: bosh, depth: 0, overrideAccess: true, disableErrors: true }) : null, bosh ? shaxsOl(bosh) : null])
   const ochiq = o.status === 'kengashda' || o.status === 'yetakchida'
-  const f = faollik(o, bugunSana())
+  const yangilik = await hammaYangiligi(o.id)
+  const f = faollik({ ...o, news: yangilik.filter((x) => x.status === 'qabul').map((x) => x.day) }, bugunSana())
   return (
     <>
       <Top title={toliqNomi(o)} crumbs={[{ t: 'Odamlar va tashkilotlar' }, { t: 'Talabalar tuzilmalari', href: '/boshqaruv/tuzilmalar' }, { t: o.certNo ?? 'Ariza' }]} />
@@ -53,6 +57,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
           <p>Baho rahbar yozgan ma’lumot, dalil havolalari va yetakchi xulosasidan hisoblanadi. U faqat shu yerda ko‘rinadi va qaroringiz uchun yordamchi, xolos.</p>
           <ul className="tz-omil">{f.omillar.map((x) => <li key={x.t}><span>{x.t} <small>{x.izoh}</small></span><strong>{x.ball} / {x.eng}</strong><i><b style={{ width: `${(x.ball / x.eng) * 100}%` }} /></i></li>)}</ul>
         </article>
+        {yangilik.length > 0 && <article className="card yks__k"><h2>Yangiliklari: {yangilik.length}</h2><div className="tz-yanglar">{yangilik.slice(0, 30).map((x) => <YangilikKartasi key={x.id} x={x}>{x.status === 'rad' ? <p>Chiqarilmagan. Sababi: {x.reason}</p> : <YangilikQarori id={x.id} chiqqan={x.status === 'qabul'} amal={yangilikPaneldan} panel />}</YangilikKartasi>)}</div></article>}
         {o.status === 'qabul' && (
           <article className="card yks__k">
             <h2>Guvohnoma</h2>

@@ -15,12 +15,12 @@ export const DARAJA = {
   yangi: { t: 'Yangi, hali baholash erta', tone: 'brown' },
 } as const
 
-type T = { works?: unknown; size?: number | null; often?: string | null; founded?: number | null; scope?: string | null; leaderView?: string | null }
+type T = { works?: unknown; size?: number | null; often?: string | null; founded?: number | null; scope?: string | null; leaderView?: string | null; /** tasdiqlangan yangiliklar sanasi: surati bilan chiqqani uchun dalilli ish hisoblanadi */ news?: string[] }
 const pog = (n: number, l: [number, number][]) => l.find(([dan]) => n >= dan)?.[1] ?? 0
 const oylar = (oy: string, bugun: string) => (Number(bugun.slice(0, 4)) - Number(oy.slice(0, 4))) * 12 + Number(bugun.slice(5, 7)) - Number(oy.slice(5, 7))
 
 export function faollik(o: T, bugun: string): Faollik {
-  const l = ishlar(o.works).filter((x) => /^\d{4}-\d\d$/.test(x.oy) && oylar(x.oy, bugun) >= 0)
+  const l = [...ishlar(o.works), ...(o.news ?? []).map((d) => ({ t: '', oy: d.slice(0, 7), soni: 0, link: 'sahifa' }))].filter((x) => /^\d{4}-\d\d$/.test(x.oy) && oylar(x.oy, bugun) >= 0)
   const yaqin = l.length ? Math.min(...l.map((x) => oylar(x.oy, bugun))) : 99
   const yilda = l.filter((x) => oylar(x.oy, bugun) <= 12)
   const dalil = yilda.filter((x) => x.link).length
@@ -39,5 +39,5 @@ export function faollik(o: T, bugun: string): Faollik {
   const jami = Math.round((omillar.reduce((s, q) => s + q.ball, 0) * 100) / omillar.reduce((s, q) => s + q.eng, 0))
   const ball = x === 'qogozda' ? Math.min(jami, 15) : jami
   const yangi = Number(o.founded) === Number(bugun.slice(0, 4)) && ball < 40 && x !== 'qogozda'
-  return { ball, omillar, daraja: yangi ? 'yangi' : !ishlar(o.works).length && x !== 'qogozda' ? 'malumotsiz' : ball >= 70 ? 'faol' : ball >= 40 ? 'orta' : ball >= 20 ? 'sust' : 'nomiga' }
+  return { ball, omillar, daraja: yangi ? 'yangi' : !ishlar(o.works).length && !o.news?.length && x !== 'qogozda' ? 'malumotsiz' : ball >= 70 ? 'faol' : ball >= 40 ? 'orta' : ball >= 20 ? 'sust' : 'nomiga' }
 }

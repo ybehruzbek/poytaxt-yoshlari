@@ -5,11 +5,13 @@ import { notFound } from 'next/navigation'
 import { Tavsiya, XulosaYangilash } from '@/components/tuzilma/Amallar'
 import { TuzilmaBelgisi } from '@/components/tuzilma/Belgi'
 import { TuzilmaMalumoti } from '@/components/tuzilma/Malumot'
+import { YangilikKartasi } from '@/components/tuzilma/YangilikKartasi'
+import { YangilikQarori } from '@/components/tuzilma/Yangiliklar'
 import { Bosh, vaqt } from '@/components/yetakchi/Qism'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { telefonKorinish } from '@/lib/telefon'
 import { db } from '@/lib/tgchat/yozish'
-import { idsi, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { idsi, tuzilmaOl, yangiliklari } from '@/lib/tuzilma/baza'
 import { joyi, toliqNomi, TUZILMA_HOLATI, xulosaNomi } from '@/lib/tuzilma/tur'
 
 import '@/components/tuzilma/tuzilma.css'
@@ -26,6 +28,7 @@ export default async function TuzilmaYetakchida({ params }: { params: Promise<{ 
   if (!o || o.scope !== 'ott' || o.place !== y.place || o.status === 'rad' || o.status === 'bekor') notFound()
   const c = idsi(o.head) ? await (await db()).findByID({ collection: 'tg-chats', id: idsi(o.head)!, depth: 0, overrideAccess: true, disableErrors: true }) : null
   const qabul = o.status === 'qabul'
+  const yangilik = qabul ? await yangiliklari(o.id) : []
   return (
     <>
       <Bosh t={toliqNomi(o)} izoh={qabul ? `${o.certNo}, ro‘yxatdan o‘tgan` : TUZILMA_HOLATI[o.status].t}>
@@ -50,6 +53,7 @@ export default async function TuzilmaYetakchida({ params }: { params: Promise<{ 
             <p>Faoliyati to‘xtagan yoki kuchaygan bo‘lsa, xulosangizni yangilang. Uni faqat Kengash ko‘radi.</p>
             <XulosaYangilash id={o.id} hozir={o.leaderView ?? ''} />
           </section>
+          {yangilik.length > 0 && <section className="yk-k"><h2>{`Saytdagi yangiliklari: ${yangilik.length}`}</h2><div className="tz-yanglar">{yangilik.slice(0, 20).map((x) => <YangilikKartasi key={x.id} x={x}><YangilikQarori id={x.id} chiqqan /></YangilikKartasi>)}</div></section>}
           <section className="yk-k">
             <h2>Guvohnomasi</h2>
             {/* eslint-disable-next-line @next/next/no-img-element -- shaxsiy rasm, umumiy rasm keshiga tushmasin */}

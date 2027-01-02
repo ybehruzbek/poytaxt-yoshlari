@@ -5,9 +5,11 @@ import { type ReactNode, useState, useTransition } from 'react'
 
 import { tuzilmaAriza, tuzilmaSaqla } from '@/app/(frontend)/actions/tuzilma'
 import { NET_ERR, safeCall } from '@/lib/net'
-import { type Ish, ISHLAR_MAX, OYLAR, QAMROV, type Qamrov, TUZILMA_TURI, UCHRASHISH, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
+import { type Ish, ISHLAR_MAX, OYLAR, QAMROV, type Qamrov, TUZILMA_TURI, UCHRASHISH, UNVON, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
 
-export type TuzilmaQiymat = { id: number; name: string; kind: string; direction: string; direction2: string; scope: string; place: string; founded: number; size: number; often: string; goal: string; works: Ish[]; results: string; telegram: string; instagram: string; logo: boolean; headRole: string; headSince: number; headPublic: boolean; deputy: string; deputyPhone: string; needs: string[] }
+import { LogoTanlash } from './LogoTanlash'
+
+export type TuzilmaQiymat = { id: number; name: string; kind: string; direction: string; direction2: string; scope: string; place: string; founded: number; size: number; often: string; goal: string; founder: string; history: string; headAbout: string; works: Ish[]; results: string; telegram: string; instagram: string; logo: boolean; headRole: string; headSince: number; headPublic: boolean; deputy: string; deputyPhone: string; needs: string[] }
 
 type Maydon = (x: { n: string; t: string; izoh?: string; kerak?: boolean; children: ReactNode }) => ReactNode
 /** Bitta ish: nima, qachon, necha kishi va dalil havolasi. Baho shundan hisoblanadi (lib/tuzilma/faollik.ts) */
@@ -40,7 +42,6 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
   const [xato, setXato] = useState<Record<string, string>>({})
   const [xabar, setXabar] = useState<{ ok: boolean; message: string } | null>(null)
   const [scope, setScope] = useState<Qamrov>((q?.scope as Qamrov) ?? 'ott')
-  const [logo, setLogo] = useState('')
   const [pending, start] = useTransition()
   const M = ({ n, t, izoh, kerak, children }: { n: string; t: string; izoh?: string; kerak?: boolean; children: ReactNode }) => (
     <label className="az-field">
@@ -110,38 +111,33 @@ export function TuzilmaShakli({ q, ottlar = [], yil, rahbar, joy = '', orqaga, f
           {M({ n: 'often', t: 'Qanchalik tez-tez yig‘iladi', kerak: true, children: <select {...p('often')} defaultValue={q?.often ?? ''}><option value="" disabled>Tanlang</option>{UCHRASHISH.map((x) => <option key={x}>{x}</option>)}</select> })}
         </div>
         {Array.from({ length: ISHLAR_MAX }, (_, i) => <IshQatori key={i} i={i} v={q?.works[i]} yillar={yillar(Math.max(1990, yil - 9))} M={M} p={p} />)}
-        {M({ n: 'results', t: 'Yutuq va natijalari (ixtiyoriy)', izoh: 'Tanlovdagi o‘rin, yakunlangan loyiha, yordam berilganlar soni va boshqalar.', children: <textarea {...p('results')} rows={3} maxLength={800} defaultValue={q?.results} /> })}
+        {M({ n: 'results', t: 'Yutuqlari (ixtiyoriy)', izoh: 'Har birini yangi qatordan yozing, masalan: “Shahar debat ligasi, 2-o‘rin, 2026-yil”.', children: <textarea {...p('results')} rows={3} maxLength={800} defaultValue={q?.results} /> })}
+        {M({ n: 'history', t: 'Qanday boshlangan (ixtiyoriy)', izoh: 'Tuzilma qachon, nima sababdan tashkil topgani va bosib o‘tgan yo‘li.', children: <textarea {...p('history')} rows={4} maxLength={1500} defaultValue={q?.history} /> })}
+        {M({ n: 'founder', t: 'Kim asos solgan (ixtiyoriy)', children: <input {...p('founder')} maxLength={160} defaultValue={q?.founder} /> })}
         <div className="az-row">
           {M({ n: 'telegram', t: 'Telegram (ixtiyoriy)', children: <input {...p('telegram')} maxLength={80} defaultValue={q?.telegram} placeholder="@nomi" /> })}
           {M({ n: 'instagram', t: 'Instagram (ixtiyoriy)', children: <input {...p('instagram')} maxLength={80} defaultValue={q?.instagram} placeholder="@nomi" /> })}
         </div>
-        <div className="az-field">
-        <label className="az-yukla">
-          <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" onChange={(e) => setLogo(e.target.files?.[0]?.name ?? '')} />
-          <span>
-            <b>{logo ? 'Logotip tanlandi' : q?.logo ? 'Logotipni almashtirish' : 'Logotipni yuklash (ixtiyoriy)'}</b>
-            <small>PNG yoki JPG, 5 MB gacha. Tuzilmaning sahifasida chiqadi.</small>
-          </span>
-        </label>
-        {xato.logo && <em className="az-err" role="alert">{xato.logo}</em>}
-        </div>
+        <LogoTanlash hozir={q?.logo ? `/api/tuzilma/logo/${q.id}` : undefined} xato={xato.logo} />
       </fieldset>
       {!faqatFaoliyat && (
         <fieldset className="tz-qism">
           <legend>Rahbari</legend>
           <p><b data-asl="">{rahbar}</b><br />Ism, telefon va surat shaxsiy kabinetingizdan olinadi.</p>
           <div className="az-row">
-            {M({ n: 'headRole', t: 'Tuzilmadagi vazifangiz', kerak: true, children: <input {...p('headRole')} maxLength={80} defaultValue={q?.headRole ?? 'Rahbar'} /> })}
+            {M({ n: 'headRole', t: 'Tuzilmada qanday atalasiz', kerak: true, izoh: 'Rahbar, prezident, rais: o‘zingizda qanday bo‘lsa, shunday yozing.', children: <input {...p('headRole')} maxLength={80} list="tz-unvon" defaultValue={q?.headRole ?? ''} /> })}
             {M({ n: 'headSince', t: 'Qaysi yildan beri', kerak: true, children: <select {...p('headSince')} defaultValue={q?.headSince ?? ''}><option value="" disabled>Yilni tanlang</option>{yillar(2000).map((x) => <option key={x}>{x}</option>)}</select> })}
           </div>
           <div className="az-row">
             {M({ n: 'deputy', t: 'O‘rinbosari (ixtiyoriy)', children: <input {...p('deputy')} maxLength={120} defaultValue={q?.deputy} /> })}
             {M({ n: 'deputyPhone', t: 'O‘rinbosarining telefoni (ixtiyoriy)', children: <input {...p('deputyPhone')} type="tel" maxLength={24} defaultValue={q?.deputyPhone} placeholder="+998 90 123 45 67" /> })}
           </div>
+          <datalist id="tz-unvon">{UNVON.map((x) => <option key={x} value={x} />)}</datalist>
           {Kop('needs', 'Kengashdan qanday yordam kerak (ixtiyoriy)', satr(YORDAM), q?.needs)}
         </fieldset>
       )}
-      <label className="az-check"><input type="checkbox" name="headPublic" defaultChecked={q?.headPublic} /><span>Rahbar sifatida ismim tuzilma sahifasida ko‘rinsin (ixtiyoriy).</span></label>
+      {M({ n: 'headAbout', t: 'Rahbar o‘zi haqida (ixtiyoriy)', izoh: 'Qayerda o‘qiysiz, nima bilan shug‘ullanasiz, tuzilmaga qanday kelgansiz.', children: <textarea {...p('headAbout')} rows={3} maxLength={600} defaultValue={q?.headAbout} /> })}
+      <label className="az-check"><input type="checkbox" name="headPublic" defaultChecked={q?.headPublic} /><span>Rahbar sifatida ismim, suratim va o‘zim haqimdagi ma’lumot tuzilma sahifasida ko‘rinsin (ixtiyoriy).</span></label>
       {!faqatFaoliyat && (
         <>
           <label className="az-check"><input type="checkbox" name="togri" aria-invalid={!!xato.togri || undefined} /><span>Men shu tuzilmaning rahbariman va ma’lumotlar to‘g‘ri.</span></label>

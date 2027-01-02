@@ -5,13 +5,14 @@ import { after } from 'next/server'
 import sharp from 'sharp'
 
 import { toJoriyAlifbo } from '@/lib/alifbo'
-import { bugunSana } from '@/lib/guvohnoma/muddat'
+import { bugunSana, sanaTogri } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
-import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
+import { amaldagiYetakchi, kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { yangiKod, yangiToken } from '@/lib/guvohnoma/raqam'
 import { birmaBir } from '@/lib/guvohnoma/takror'
 import { kabinetChat } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
+import { rasmTayyorla } from '@/lib/material/oqim'
 import { rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { telefonNorm } from '@/lib/telefon'
@@ -86,12 +87,15 @@ function faoliyat(fd: FormData, e: Record<string, string>) {
   if (!often) e.often = 'Qanchalik tez-tez yig‘ilishingizni tanlang.'
   const size = Number(fd.get('size'))
   if (!Number.isInteger(size) || size < 1 || size > 20000) e.size = 'Hozir faol a’zolar sonini yozing.'
+  const founder = qisqa(fd.get('founder'), 160) || null
+  const history = qisqa(fd.get('history'), 1500) || null
+  const headAbout = qisqa(fd.get('headAbout'), 600) || null
   const tarmoq = (k: 'telegram' | 'instagram', dom: string) => {
     const v = typeof fd.get(k) === 'string' ? (fd.get(k) as string).trim().replace(new RegExp(`^(https?://)?(www\\.)?(${dom})/`, 'i'), '').replace(/^@/, '').replace(/[/?].*$/, '') : ''
     if (v && !/^[\w.]{3,40}$/.test(v)) e[k] = 'Sahifa nomini yozing, masalan: @ochiqfikr'
     return v || null
   }
-  return { goal, works, often, size, results: qisqa(fd.get('results'), 800) || null, telegram: tarmoq('telegram', 't\\.me|telegram\\.me'), instagram: tarmoq('instagram', 'instagram\\.com'), headPublic: fd.get('headPublic') === 'on' }
+  return { goal, founder, history, headAbout, works, often, size, results: qisqa(fd.get('results'), 800) || null, telegram: tarmoq('telegram', 't\\.me|telegram\\.me'), instagram: tarmoq('instagram', 'instagram\\.com'), headPublic: fd.get('headPublic') === 'on' }
 }
 
 /** Yangi ariza yoki tuzatishga qaytarilgan arizani qayta yuborish */
@@ -177,5 +181,68 @@ export async function tuzilmaSaqla(fd: FormData): Promise<TR> {
     if (logo) await logoOchir(idsi(o.logo))
     revalidatePath('/[locale]/faoliyat/talabalar-tuzilmalari', 'layout')
     return { ok: true, message: 'Saqlandi. Tuzilmangiz sahifasi yangilandi.' }
+  })
+}
+
+/* ---------- Yangiliklar ---------- */
+const SURAT_MAX = 4
+const KUNIGA = 3
+
+/** Rahbar tuzilma sahifasiga yangilik yozadi. Sayt rasmiy, shuning uchun u yetakchi yoki Kengash tasdiqlagach chiqadi */
+export async function yangilikYoz(fd: FormData): Promise<TR> {
+  return amal(async (c) => {
+    const o = await rahbarniki(c, Number(fd.get('id')))
+    if (!o || o.status !== 'qabul') return xato('Tuzilma topilmadi.')
+    const e: Record<string, string> = {}
+    const title = qisqa(fd.get('title'), 140)
+    if (title.length < 8) e.title = 'Sarlavhani yozing (kamida 8 belgi).'
+    const text = qisqa(fd.get('text'), 3000)
+    if (text.length < 40) e.text = 'Nima bo‘lganini yozing (kamida 40 belgi).'
+    const day = String(fd.get('day') ?? '')
+    if (!sanaTogri(day) || day > bugunSana() || day < '2000-01-01') e.day = 'Sanasini tanlang.'
+    const xom = typeof fd.get('link') === 'string' ? String(fd.get('link')).trim().slice(0, 300) : ''
+    if (xom && !/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(xom)) e.link = 'Havolani to‘liq yozing, masalan: t.me/kanal/123'
+    const f = fd.getAll('surat').filter((x): x is File => x instanceof File && x.size > 0)
+    if (!f.length) e.surat = 'Kamida bitta surat yuklang.'
+    else if (f.length > SURAT_MAX) e.surat = `Suratlar ${SURAT_MAX} tadan oshmasin.`
+    else if (f.some((x) => x.size > 10 * 1024 * 1024)) e.surat = 'Har bir surat 10 MB dan oshmasin.'
+    if (Object.keys(e).length) return { ok: false, errors: e, message: BELGILANGAN }
+    const p = await db()
+    const bugungi = await p.count({ collection: 'student-org-news', where: { and: [{ org: { equals: o.id } }, { createdAt: { greater_than: new Date(Date.now() - 86_400_000).toISOString() } }] }, overrideAccess: true })
+    if (bugungi.totalDocs >= KUNIGA) return xato(`Bir kunda ${KUNIGA} tagacha yangilik yuboriladi.`)
+    if (suratNavbatiTola()) return xato('Hozir band. Bir daqiqadan keyin qayta urinib ko‘ring.')
+    const tayyor: Buffer[] = []
+    for (const x of f) {
+      const b = await navbatda(() => rasmTayyorla(x), 'surat')
+      if (!b) return { ok: false, errors: { surat: 'Surat ochilmadi. JPG, PNG yoki WEBP, tomonlari kamida 400 piksel bo‘lsin.' }, message: BELGILANGAN }
+      tayyor.push(b)
+    }
+    const n = await p.create({ collection: 'student-org-news', data: { org: o.id, status: 'kutmoqda', title, text, day, link: xom ? (/^https?:/i.test(xom) ? xom : `https://${xom}`) : null }, overrideAccess: true })
+    try {
+      for (const b of tayyor) await p.create({ collection: 'student-org-photos', data: { news: n.id }, file: { data: b, mimetype: 'image/webp', name: `${yangiKod().toLowerCase()}.webp`, size: b.length }, overrideAccess: true })
+    } catch (err) {
+      await yangilikniYoq(n.id)
+      throw err
+    }
+    after(async () => {
+      const y = o.scope === 'ott' && o.place ? await amaldagiYetakchi(o.place) : null
+      const yc = y && idsi(y.tgChat as number | { id: number } | null)
+      if (yc) await xabarBer(yc, `Tashkilotingizdagi tuzilma yangilik yubordi: ${toliqNomi(o)}.\n${title}\n\nTasdiqlash: ${SITE}/uz/yetakchi/tuzilmalar`)
+    })
+    return { ok: true, message: 'Yangilik yuborildi. Tasdiqlangach, sahifangizda chiqadi.' }
+  })
+}
+async function yangilikniYoq(id: number) {
+  const p = await db()
+  for (const x of (await p.find({ collection: 'student-org-photos', where: { news: { equals: id } }, limit: 20, depth: 0, pagination: false, overrideAccess: true })).docs) await p.delete({ collection: 'student-org-photos', id: x.id, overrideAccess: true })
+  await p.delete({ collection: 'student-org-news', id, overrideAccess: true })
+}
+export async function yangilikOchir(id: number): Promise<TR> {
+  return amal(async (c) => {
+    const n = Number.isSafeInteger(id) ? await (await db()).findByID({ collection: 'student-org-news', id, depth: 0, overrideAccess: true, disableErrors: true }) : null
+    if (!n || !(await rahbarniki(c, idsi(n.org)!))) return xato('Yangilik topilmadi.')
+    await yangilikniYoq(id)
+    revalidatePath('/[locale]/faoliyat/talabalar-tuzilmalari', 'layout')
+    return { ok: true, message: 'Yangilik o‘chirildi.' }
   })
 }

@@ -4,20 +4,22 @@ import { Yozishma } from '@/components/kabinet/Yozishma'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { kengashXabarlari } from '@/lib/kabinet/suhbat'
-import { idsi, rahbarligim, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { hammaYangiligi, idsi, rahbarligim, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
 import { ishlar, joyi, toliqNomi, TUZILMA_HOLATI } from '@/lib/tuzilma/tur'
 import type { StudentOrg, TgChat } from '@/payload-types'
 
 import { TuzilmaBelgisi } from './Belgi'
 import { TuzilmaMalumoti } from './Malumot'
 import { TuzilmaShakli, type TuzilmaQiymat } from './Shakl'
+import { YangilikKartasi } from './YangilikKartasi'
+import { YangilikOchirish, YangilikShakli } from './Yangiliklar'
 import './tuzilma.css'
 
 type L = (h: string) => string
 const NISHON = { sariq: 'sariq', yashil: 'yashil', qizil: 'qizil', feruza: '', kul: '' } as const
 const Holat = ({ s }: { s: StudentOrg['status'] }) => <span className={`yk-n ${NISHON[TUZILMA_HOLATI[s].c]}`}>{TUZILMA_HOLATI[s].t}</span>
 const matnlar = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : [])
-const qiymat = (o: StudentOrg): TuzilmaQiymat => ({ id: o.id, name: o.name, kind: o.kind, direction: o.direction, direction2: o.direction2 ?? '', scope: o.scope, place: o.place ?? '', founded: o.founded, size: o.size, often: o.often ?? '', goal: o.goal, works: ishlar(o.works), results: o.results ?? '', telegram: o.telegram ?? '', instagram: o.instagram ?? '', logo: !!o.logo, headRole: o.headRole, headSince: o.headSince, headPublic: !!o.headPublic, deputy: o.deputy ?? '', deputyPhone: o.deputyPhone ?? '', needs: matnlar(o.needs) })
+const qiymat = (o: StudentOrg): TuzilmaQiymat => ({ id: o.id, name: o.name, kind: o.kind, direction: o.direction, direction2: o.direction2 ?? '', scope: o.scope, place: o.place ?? '', founded: o.founded, size: o.size, often: o.often ?? '', goal: o.goal, founder: o.founder ?? '', history: o.history ?? '', headAbout: o.headAbout ?? '', works: ishlar(o.works), results: o.results ?? '', telegram: o.telegram ?? '', instagram: o.instagram ?? '', logo: !!o.logo, headRole: o.headRole, headSince: o.headSince, headPublic: !!o.headPublic, deputy: o.deputy ?? '', deputyPhone: o.deputyPhone ?? '', needs: matnlar(o.needs) })
 
 const AzoBol = ({ L }: { L: L }) => (
   <section className="yk-k">
@@ -70,7 +72,7 @@ export async function Tuzilmam({ L, chat, ich }: { L: L; chat: TgChat; ich: stri
   )
 }
 
-const VARAQ = [['', 'Umumiy'], ['kengash', 'Kengash bilan aloqa'], ['malumot', 'Ma’lumotlarni yangilash']] as const
+const VARAQ = [['', 'Umumiy'], ['yangilik', 'Yangiliklar'], ['kengash', 'Kengash bilan aloqa'], ['malumot', 'Ma’lumotlarni yangilash']] as const
 
 /** Tuzilma rahbarining kabineti: guvohnomasi, Kengash bilan aloqa va faoliyati haqidagi ma’lumot */
 async function Boshqaruv({ L, o, rahbar, yil, b, chat }: { L: L; o: StudentOrg; rahbar: string; yil: number; b: string; chat: number }) {
@@ -93,6 +95,7 @@ async function Boshqaruv({ L, o, rahbar, yil, b, chat }: { L: L; o: StudentOrg; 
       </section>
     )
   const joy = L(`/kabinet/tuzilmam/t${o.id}`)
+  const yangiliklar = b === 'yangilik' ? await hammaYangiligi(o.id) : []
   return (
     <>
       <nav className="tz-varaq" aria-label="Tuzilma bo‘limlari">
@@ -103,8 +106,9 @@ async function Boshqaruv({ L, o, rahbar, yil, b, chat }: { L: L; o: StudentOrg; 
           <section className="yk-k">
             {bosh}
             <div className="tz-tugma">
-              <Link className="yk-t" href={`${joy}-kengash`}>Kengashga yozish</Link>
-              <Link className="yk-t is-oq" href={`${joy}-malumot`}>Yangi ish qo‘shish</Link>
+              <Link className="yk-t" href={`${joy}-yangilik`}>Yangilik yozish</Link>
+              <Link className="yk-t is-oq" href={`${joy}-malumot`}>Sahifani to‘ldirish</Link>
+              <Link className="yk-t is-oq" href={`${joy}-kengash`}>Kengashga yozish</Link>
               <Link className="yk-t is-oq" href={L(`/faoliyat/talabalar-tuzilmalari/${o.certNo!.toLowerCase()}`)}>Saytdagi sahifasi</Link>
             </div>
           </section>
@@ -115,6 +119,28 @@ async function Boshqaruv({ L, o, rahbar, yil, b, chat }: { L: L; o: StudentOrg; 
             <p>{o.certNo}</p>
             <a className="yk-t is-oq is-kich" href={`/api/tuzilma/${o.certToken}/guvohnoma.pdf`} download>PDF yuklab olish</a>
           </section>
+        </>
+      )}
+      {b === 'yangilik' && (
+        <>
+          <section className="yk-k">
+            <h2>Yangilik yozish</h2>
+            <p>Tadbir, yutuq yoki yangi loyihangiz haqida yozing. Yoshlar yetakchisi yoki Kengash tasdiqlagach, u saytdagi sahifangizda chiqadi.</p>
+            <YangilikShakli id={o.id} bugun={bugunSana()} />
+          </section>
+          {yangiliklar.length > 0 && (
+            <section className="yk-k">
+              <h2>{`Yangiliklarim: ${yangiliklar.length}`}</h2>
+              <div className="tz-yanglar">
+                {yangiliklar.map((x) => (
+                  <YangilikKartasi key={x.id} x={x} ust={<span className={`yk-n ${x.status === 'qabul' ? 'yashil' : x.status === 'rad' ? 'qizil' : 'sariq'}`}>{x.status === 'qabul' ? 'Saytda' : x.status === 'rad' ? 'Chiqarilmadi' : 'Tasdiq kutmoqda'}</span>}>
+                    {x.status === 'rad' && <p className="tz-ogoh"><b>Sababi: </b><span data-asl="">{x.reason}</span></p>}
+                    <YangilikOchirish id={x.id} />
+                  </YangilikKartasi>
+                ))}
+              </div>
+            </section>
+          )}
         </>
       )}
       {b === 'kengash' && (

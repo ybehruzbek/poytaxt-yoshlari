@@ -4,13 +4,15 @@ import Link from 'next/link'
 import { Tavsiya } from '@/components/tuzilma/Amallar'
 import { TuzilmaBelgisi } from '@/components/tuzilma/Belgi'
 import { TuzilmaMalumoti } from '@/components/tuzilma/Malumot'
+import { YangilikKartasi } from '@/components/tuzilma/YangilikKartasi'
+import { YangilikQarori } from '@/components/tuzilma/Yangiliklar'
 import { Bosh, vaqt } from '@/components/yetakchi/Qism'
 import { Nusxa } from '@/components/yetakchi/Tahrir'
 import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { SITE } from '@/lib/seo'
 import { telefonKorinish } from '@/lib/telefon'
 import { db } from '@/lib/tgchat/yozish'
-import { idsi, ottTuzilmalari, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { idsi, kutayotganYangiliklar, ottTuzilmalari, tuzilmaOl } from '@/lib/tuzilma/baza'
 import { turi, TUZILMA_HOLATI, yonalish } from '@/lib/tuzilma/tur'
 
 import '@/components/tuzilma/tuzilma.css'
@@ -23,6 +25,7 @@ export default async function Tuzilmalar({ params }: { params: Promise<{ locale:
   const y = await sessiyaYetakchisi()
   if (!y) return null
   const l = await ottTuzilmalari(y.place)
+  const yangilik = await kutayotganYangiliklar(y.place)
   const p = await db()
   const kutmoqda = await Promise.all(l.filter((x) => x.status === 'yetakchida').slice(0, 30).map(async (x) => {
     const o = (await tuzilmaOl(x.id))!
@@ -43,6 +46,12 @@ export default async function Tuzilmalar({ params }: { params: Promise<{ locale:
           <Tavsiya id={x.id} />
         </section>
       ))}
+      {yangilik.length > 0 && (
+        <section className="yk-k">
+          <h2>{`Saytga chiqishini kutayotgan yangiliklar: ${yangilik.length}`}</h2>
+          <div className="tz-yanglar">{yangilik.map((x) => <YangilikKartasi key={x.id} x={x} ust={<b data-asl="">{x.nom}</b>}><YangilikQarori id={x.id} /></YangilikKartasi>)}</div>
+        </section>
+      )}
       {!l.length && <section className="yk-k"><p>Tashkilotingizdan hali ariza kelmagan. Klub va talabalar birlashmalari rahbarlariga ariza havolasini yuboring.</p></section>}
       {qolgan.length > 0 && (
         <section className="yk-k">

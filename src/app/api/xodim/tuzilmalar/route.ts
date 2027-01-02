@@ -21,11 +21,13 @@ export async function GET() {
     const p = await getPayloadClient()
     const bugun = bugunSana()
     const l = (await p.find({ collection: 'student-orgs', sort: 'createdAt', limit: 10_000, depth: 1, pagination: false, overrideAccess: true })).docs
+    const news = new Map<number, string[]>()
+    for (const n of (await p.find({ collection: 'student-org-news', where: { status: { equals: 'qabul' } }, limit: 50_000, depth: 0, pagination: false, overrideAccess: true })).docs) news.set(Number(n.org), [...(news.get(Number(n.org)) ?? []), n.day])
     const fayl = await xlsx(
       'Tuzilmalar',
       USTUN.map(([t, eni]) => ({ t, eni })),
       l.map((o) => {
-        const f = faollik(o, bugun)
+        const f = faollik({ ...o, news: news.get(o.id) }, bugun)
         const oxirgi = [...ishlar(o.works)].sort((a, b) => b.oy.localeCompare(a.oy))[0]
         const tel = o.head && typeof o.head === 'object' ? (o.head.phone ?? '') : ''
         return [o.certNo ?? '', toliqNomi(o), turi(o.kind).t, yonalish(o.direction).t, o.direction2 ? yonalish(o.direction2).t : '', joyi(o), o.founded, o.size, o.often ?? '', f.ball, DARAJA[f.daraja].t, xulosaNomi(o.leaderView), oxirgi?.t ?? '', oxirgi ? oyNomi(oxirgi.oy) : '', o.headName, o.headRole, tel, o.telegram ? `@${o.telegram}` : '', o.instagram ? `@${o.instagram}` : '', TUZILMA_HOLATI[o.status].t, nuqtali(bugunSana(new Date(o.createdAt)))]

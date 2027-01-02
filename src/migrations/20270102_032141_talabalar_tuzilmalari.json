@@ -20292,6 +20292,18 @@
           "primaryKey": false,
           "notNull": true
         },
+        "founder": {
+          "name": "founder",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "history": {
+          "name": "history",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "size": {
           "name": "size",
           "type": "numeric",
@@ -20339,6 +20351,12 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": true
+        },
+        "head_about": {
+          "name": "head_about",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         },
         "head_public": {
           "name": "head_public",
@@ -20612,6 +20630,338 @@
           "tableTo": "tg_chats",
           "columnsFrom": [
             "head_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.student_org_news": {
+      "name": "student_org_news",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "enum_student_org_news_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'kutmoqda'"
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day": {
+          "name": "day",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "link": {
+          "name": "link",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decided_by": {
+          "name": "decided_by",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "student_org_news_org_idx": {
+          "name": "student_org_news_org_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "student_org_news_status_idx": {
+          "name": "student_org_news_status_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "student_org_news_updated_at_idx": {
+          "name": "student_org_news_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "student_org_news_created_at_idx": {
+          "name": "student_org_news_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "student_org_news_org_id_student_orgs_id_fk": {
+          "name": "student_org_news_org_id_student_orgs_id_fk",
+          "tableFrom": "student_org_news",
+          "tableTo": "student_orgs",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.student_org_photos": {
+      "name": "student_org_photos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "news_id": {
+          "name": "news_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "url": {
+          "name": "url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "thumbnail_u_r_l": {
+          "name": "thumbnail_u_r_l",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "filename": {
+          "name": "filename",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mime_type": {
+          "name": "mime_type",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "filesize": {
+          "name": "filesize",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "width": {
+          "name": "width",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "height": {
+          "name": "height",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "focal_x": {
+          "name": "focal_x",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "focal_y": {
+          "name": "focal_y",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "student_org_photos_news_idx": {
+          "name": "student_org_photos_news_idx",
+          "columns": [
+            {
+              "expression": "news_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "student_org_photos_updated_at_idx": {
+          "name": "student_org_photos_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "student_org_photos_created_at_idx": {
+          "name": "student_org_photos_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "student_org_photos_filename_idx": {
+          "name": "student_org_photos_filename_idx",
+          "columns": [
+            {
+              "expression": "filename",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "student_org_photos_news_id_student_org_news_id_fk": {
+          "name": "student_org_photos_news_id_student_org_news_id_fk",
+          "tableFrom": "student_org_photos",
+          "tableTo": "student_org_news",
+          "columnsFrom": [
+            "news_id"
           ],
           "columnsTo": [
             "id"
@@ -22523,6 +22873,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "student_org_news_id": {
+          "name": "student_org_news_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "student_org_photos_id": {
+          "name": "student_org_photos_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "org_logos_id": {
           "name": "org_logos_id",
           "type": "integer",
@@ -23536,6 +23898,36 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_student_org_news_id_idx": {
+          "name": "payload_locked_documents_rels_student_org_news_id_idx",
+          "columns": [
+            {
+              "expression": "student_org_news_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_student_org_photos_id_idx": {
+          "name": "payload_locked_documents_rels_student_org_photos_id_idx",
+          "columns": [
+            {
+              "expression": "student_org_photos_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_org_logos_id_idx": {
           "name": "payload_locked_documents_rels_org_logos_id_idx",
           "columns": [
@@ -24440,6 +24832,32 @@
           "tableTo": "student_orgs",
           "columnsFrom": [
             "student_orgs_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_student_org_news_fk": {
+          "name": "payload_locked_documents_rels_student_org_news_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "student_org_news",
+          "columnsFrom": [
+            "student_org_news_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_student_org_photos_fk": {
+          "name": "payload_locked_documents_rels_student_org_photos_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "student_org_photos",
+          "columnsFrom": [
+            "student_org_photos_id"
           ],
           "columnsTo": [
             "id"
@@ -51914,6 +52332,15 @@
         "shahar"
       ]
     },
+    "public.enum_student_org_news_status": {
+      "name": "enum_student_org_news_status",
+      "schema": "public",
+      "values": [
+        "kutmoqda",
+        "qabul",
+        "rad"
+      ]
+    },
     "public.enum_text_errors_status": {
       "name": "enum_text_errors_status",
       "schema": "public",
@@ -52042,6 +52469,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "db5c2632-3583-4a98-8e15-6965e7e727ed",
+  "id": "0467dae7-40d3-4ef5-ade1-f5fc9147185c",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

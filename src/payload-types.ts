@@ -129,6 +129,8 @@ export interface Config {
     volunteers: Volunteer;
     achievements: Achievement;
     'student-orgs': StudentOrg;
+    'student-org-news': StudentOrgNew;
+    'student-org-photos': StudentOrgPhoto;
     'org-logos': OrgLogo;
     'text-errors': TextError;
     media: Media;
@@ -208,6 +210,8 @@ export interface Config {
     volunteers: VolunteersSelect<false> | VolunteersSelect<true>;
     achievements: AchievementsSelect<false> | AchievementsSelect<true>;
     'student-orgs': StudentOrgsSelect<false> | StudentOrgsSelect<true>;
+    'student-org-news': StudentOrgNewsSelect<false> | StudentOrgNewsSelect<true>;
+    'student-org-photos': StudentOrgPhotosSelect<false> | StudentOrgPhotosSelect<true>;
     'org-logos': OrgLogosSelect<false> | OrgLogosSelect<true>;
     'text-errors': TextErrorsSelect<false> | TextErrorsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -2277,6 +2281,8 @@ export interface StudentOrg {
   results?: string | null;
   often?: string | null;
   founded: number;
+  founder?: string | null;
+  history?: string | null;
   size: number;
   telegram?: string | null;
   instagram?: string | null;
@@ -2293,6 +2299,7 @@ export interface StudentOrg {
   headName: string;
   headRole: string;
   headSince: number;
+  headAbout?: string | null;
   headPublic?: boolean | null;
   deputy?: string | null;
   deputyPhone?: string | null;
@@ -2316,6 +2323,43 @@ export interface StudentOrg {
  */
 export interface OrgLogo {
   id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "student-org-news".
+ */
+export interface StudentOrgNew {
+  id: number;
+  org: number | StudentOrg;
+  status: 'kutmoqda' | 'qabul' | 'rad';
+  title: string;
+  text: string;
+  day: string;
+  link?: string | null;
+  reason?: string | null;
+  decidedBy?: string | null;
+  decidedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "student-org-photos".
+ */
+export interface StudentOrgPhoto {
+  id: number;
+  news: number | StudentOrgNew;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2613,6 +2657,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'student-orgs';
         value: number | StudentOrg;
+      } | null)
+    | ({
+        relationTo: 'student-org-news';
+        value: number | StudentOrgNew;
+      } | null)
+    | ({
+        relationTo: 'student-org-photos';
+        value: number | StudentOrgPhoto;
       } | null)
     | ({
         relationTo: 'org-logos';
@@ -4060,6 +4112,8 @@ export interface StudentOrgsSelect<T extends boolean = true> {
   results?: T;
   often?: T;
   founded?: T;
+  founder?: T;
+  history?: T;
   size?: T;
   telegram?: T;
   instagram?: T;
@@ -4068,6 +4122,7 @@ export interface StudentOrgsSelect<T extends boolean = true> {
   headName?: T;
   headRole?: T;
   headSince?: T;
+  headAbout?: T;
   headPublic?: T;
   deputy?: T;
   deputyPhone?: T;
@@ -4084,6 +4139,41 @@ export interface StudentOrgsSelect<T extends boolean = true> {
   certCode?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "student-org-news_select".
+ */
+export interface StudentOrgNewsSelect<T extends boolean = true> {
+  org?: T;
+  status?: T;
+  title?: T;
+  text?: T;
+  day?: T;
+  link?: T;
+  reason?: T;
+  decidedBy?: T;
+  decidedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "student-org-photos_select".
+ */
+export interface StudentOrgPhotosSelect<T extends boolean = true> {
+  news?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

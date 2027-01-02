@@ -288,7 +288,7 @@ export async function sonlar(y: Officer): Promise<{ xabar: number; murojaat: num
     (SELECT count(*) FROM "officers" WHERE "place" = ${y.place} AND "status" = 'tavsiya' AND "post" IN ('fakultet', 'yonalish', 'fakyonalish')) koordinator,
     (SELECT count(*) FROM "level_requests" WHERE "place" = ${y.place} AND "status" = 'tavsiya') bosqich,
     (SELECT count(*) FROM "org_materials" WHERE "place" = ${y.place} AND ("status" = 'qaytarildi' OR ("status" = 'qoralama' AND "ready"))) material,
-    (SELECT count(*) FROM "student_orgs" WHERE "place" = ${y.place} AND "status" = 'yetakchida') tuzilma`)
+    (SELECT count(*) FROM "student_orgs" WHERE "place" = ${y.place} AND "status" = 'yetakchida') + (SELECT count(*) FROM "student_org_news" n JOIN "student_orgs" o ON o."id" = n."org_id" WHERE n."status" = 'kutmoqda' AND o."status" = 'qabul' AND o."scope" = 'ott' AND o."place" = ${y.place}) tuzilma`)
   const x = r.rows[0] ?? {}
   return { xabar: Number(x.xabar ?? 0), murojaat: Number(x.murojaat ?? 0), koordinator: Number(x.koordinator ?? 0), bosqich: Number(x.bosqich ?? 0), material: Number(x.material ?? 0), tuzilma: Number(x.tuzilma ?? 0) }
 }

@@ -14,7 +14,7 @@ import { SITE } from '@/lib/seo'
 import { botYoqilgan } from '@/lib/tgchat/api'
 import { guvohnomaOchir, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db, drizzle, faylYubor } from '@/lib/tgchat/yozish'
-import type { StudentOrg } from '@/payload-types'
+import type { MembershipPhoto, StudentOrg, StudentOrgNew } from '@/payload-types'
 
 import { tuzilmaJpeg } from './chizish'
 import { type Faollik, faollik } from './faollik'
@@ -25,13 +25,15 @@ export const idsi = (x: number | { id: number } | null | undefined) => (x && typ
 export const tuzilmaOl = async (id: number): Promise<StudentOrg | null> => (Number.isSafeInteger(id) && id > 0 ? (await db()).findByID({ collection: 'student-orgs', id, depth: 1, overrideAccess: true, disableErrors: true }) : null)
 
 /** Tuzilma rahbari: ismi va tashkiloti amaldagi Ittifoq guvohnomasidan olinadi. Guvohnomasi bo‘lmasa — null */
-export type Shaxs = { name: string; place: string }
+export type Shaxs = { name: string; place: string; /** guvohnomasidagi surat fayli */ surat: string | null }
 export async function shaxsOl(chat: number): Promise<Shaxs | null> {
   const p = await db()
-  const o = { where: { tgChat: { equals: chat } }, sort: '-certIssuedAt', limit: 20, depth: 0, ...TO } as const
+  const o = { where: { tgChat: { equals: chat } }, sort: '-certIssuedAt', limit: 20, depth: 1, ...TO } as const
   const [a, r, v] = await Promise.all([p.find({ collection: 'memberships', ...o }), p.find({ collection: 'officers', ...o }), p.find({ collection: 'volunteers', ...o })])
-  const m = [...a.docs, ...r.docs, ...v.docs].find((x) => x.certNo && x.status !== 'rad' && x.lastName && x.firstName && guvohnomaHolati(x, bugunSana()) === 'haqiqiy')
-  return m ? { name: [m.lastName, m.firstName, m.patronymic].filter(Boolean).join(' '), place: ('place' in m && m.place) || '' } : null
+  const l = [...a.docs, ...r.docs, ...v.docs].filter((x) => x.certNo && x.status !== 'rad' && x.lastName && x.firstName && guvohnomaHolati(x, bugunSana()) === 'haqiqiy')
+  const m = l[0]
+  const surat = l.map((x) => x.photo).find((x): x is MembershipPhoto => !!x && typeof x === 'object')
+  return m ? { surat: surat?.filename ?? null, name: [m.lastName, m.firstName, m.patronymic].filter(Boolean).join(' '), place: ('place' in m && m.place) || '' } : null
 }
 
 /** Nomlarni solishtirish uchun: katta-kichik harf, qo‘shtirnoq va tashkiliy shakl so‘zlari hisobga olinmaydi */
@@ -88,7 +90,7 @@ export const rahbarQoy = (id: number, raqam: string): Promise<Natija> =>
     if (!chat || !s) return xato('Bunday raqamli amaldagi guvohnoma topilmadi yoki uning Telegrami ulanmagan.')
     const avval = idsi(o.head)
     if (avval === chat) return xato('Bu odam hozir ham shu tuzilma rahbari.')
-    await (await db()).update({ collection: 'student-orgs', id, data: { head: chat, certToken: yangiToken(), headName: s.name, headSince: Number(bugunSana().slice(0, 4)), headPublic: false }, overrideAccess: true })
+    await (await db()).update({ collection: 'student-orgs', id, data: { head: chat, certToken: yangiToken(), headName: s.name, headSince: Number(bugunSana().slice(0, 4)), headPublic: false, headAbout: null }, overrideAccess: true })
     return {
       ok: true,
       message: `Yangi rahbar: ${s.name}. Guvohnoma uning Telegramiga yuboriladi.`,
@@ -117,11 +119,11 @@ export async function royxatdanChiqar(id: number, sabab: string, kim: string): P
 }
 
 /* ---------- O‘qish ---------- */
-const QATOR = sql`o."id", o."status"::text AS status, o."name", o."kind", o."direction", o."scope"::text AS scope, COALESCE(o."place", '') AS place, o."logo_id", o."cert_no", o."head_name", o."created_at", o."size", o."founded", o."works", o."often", o."leader_view"`
+const QATOR = sql`o."id", o."status"::text AS status, o."name", o."kind", o."direction", o."scope"::text AS scope, COALESCE(o."place", '') AS place, o."logo_id", o."cert_no", o."head_name", o."created_at", o."size", o."founded", o."works", o."often", o."leader_view", (SELECT json_agg(n."day") FROM "student_org_news" n WHERE n."org_id" = o."id" AND n."status" = 'qabul') AS news`
 export type TuzilmaQator = { id: number; status: StudentOrg['status']; name: string; toliq: string; kind: string; direction: string; scope: string; place: string; logo: boolean; certNo: string; rahbar: string; sana: string; size: number; founded: number; f: Faollik }
 const qator = (x: Record<string, unknown>): TuzilmaQator => ({
   id: Number(x.id), status: x.status as StudentOrg['status'], name: String(x.name), toliq: toliqNomi({ name: String(x.name), kind: String(x.kind) }), kind: String(x.kind), direction: String(x.direction), scope: String(x.scope), place: String(x.place), logo: !!x.logo_id, certNo: String(x.cert_no ?? ''), rahbar: String(x.head_name), sana: new Date(String(x.created_at)).toISOString(), size: Number(x.size), founded: Number(x.founded),
-  f: faollik({ works: x.works, size: Number(x.size), often: x.often as string | null, founded: Number(x.founded), scope: String(x.scope), leaderView: x.leader_view as string | null }, bugunSana()),
+  f: faollik({ works: x.works, size: Number(x.size), often: x.often as string | null, founded: Number(x.founded), scope: String(x.scope), leaderView: x.leader_view as string | null, news: (x.news as string[] | null) ?? [] }, bugunSana()),
 })
 const ol = async (shart: ReturnType<typeof sql>, tartib = sql`o."created_at"`, cheg = 500) => (await (await drizzle()).execute(sql`SELECT ${QATOR} FROM "student_orgs" o WHERE ${shart} ORDER BY ${tartib} LIMIT ${cheg}`)).rows.map(qator)
 
@@ -137,4 +139,29 @@ export async function kodBoyicha(kod: string): Promise<{ no: string; holat: 'haq
   if (!/^[A-Z2-9]{12}$/.test(kod)) return null
   const o = (await (await db()).find({ collection: 'student-orgs', where: { certCode: { equals: kod } }, limit: 1, depth: 0, ...TO })).docs[0]
   return o?.certNo ? { no: o.certNo, holat: o.status === 'qabul' ? 'haqiqiy' : 'bekor', qator: [['Tuzilma', toliqNomi(o)], ['Faoliyat joyi', joyi(o)], ['Ro‘yxatga olingan sana', bugunSana(new Date(o.certIssuedAt!))]] } : null
+}
+
+/* ---------- Yangiliklar ---------- */
+export type Yangilik = { id: number; org: number; status: StudentOrgNew['status']; title: string; text: string; day: string; link: string; reason: string; suratlar: number[]; nom: string; direction: string; logo: boolean }
+async function yangilikOl(shart: ReturnType<typeof sql>, cheg = 60): Promise<Yangilik[]> {
+  const r = await (await drizzle()).execute(sql`SELECT n."id", n."org_id", n."status"::text AS status, n."title", n."text", n."day", n."link", n."reason", o."name", o."kind", o."direction", o."logo_id", (SELECT json_agg(p."id" ORDER BY p."id") FROM "student_org_photos" p WHERE p."news_id" = n."id") AS suratlar
+    FROM "student_org_news" n JOIN "student_orgs" o ON o."id" = n."org_id" WHERE ${shart} ORDER BY n."day" DESC, n."id" DESC LIMIT ${cheg}`)
+  return r.rows.map((x) => ({ id: Number(x.id), org: Number(x.org_id), status: x.status as Yangilik['status'], title: String(x.title), text: String(x.text), day: String(x.day), link: String(x.link ?? ''), reason: String(x.reason ?? ''), suratlar: ((x.suratlar as number[] | null) ?? []).map(Number), nom: toliqNomi({ name: String(x.name), kind: String(x.kind) }), direction: String(x.direction), logo: !!x.logo_id }))
+}
+/** Saytdagi sahifada: faqat tasdiqlangani */
+export const yangiliklari = (org: number) => yangilikOl(sql`n."org_id" = ${org} AND n."status" = 'qabul' AND o."status" = 'qabul'`)
+export const hammaYangiligi = (org: number) => yangilikOl(sql`n."org_id" = ${org}`, 100)
+export const kutayotganYangiliklar = (place?: string) => yangilikOl(place ? sql`n."status" = 'kutmoqda' AND o."status" = 'qabul' AND o."scope" = 'ott' AND o."place" = ${place}` : sql`n."status" = 'kutmoqda' AND o."status" = 'qabul'`, 200)
+
+/** Yangilikka qaror: yetakchi (faqat o‘z tashkiloti, `place`) yoki Kengash. Chiqqan yangilikni ham keyin olib tashlash mumkin */
+export async function yangilikQaror(id: number, ha: boolean, sabab: string, kim: string, place?: string): Promise<Natija> {
+  const r = await (await drizzle()).execute(sql`UPDATE "student_org_news" n SET "status" = ${ha ? 'qabul' : 'rad'}::"enum_student_org_news_status", "reason" = ${ha ? null : sabab}, "decided_by" = ${kim}, "decided_at" = now(), "updated_at" = now()
+    FROM "student_orgs" o WHERE n."id" = ${id} AND o."id" = n."org_id" AND o."status" = 'qabul' AND ${ha ? sql`n."status" = 'kutmoqda'` : sql`n."status" IN ('kutmoqda', 'qabul')`} ${place ? sql`AND o."scope" = 'ott' AND o."place" = ${place}` : sql``} RETURNING n."title", o."head_id" AS chat, o."cert_no", o."id" AS org`)
+  const x = r.rows[0]
+  if (!x) return xato('Bu yangilik allaqachon ko‘rib chiqilgan.')
+  return {
+    ok: true,
+    message: ha ? 'Yangilik saytda chiqdi.' : 'Yangilik chiqarilmadi, sababi rahbarga yuboriladi.',
+    keyin: async () => void (x.chat && (await xabarBer(Number(x.chat), ha ? `Tuzilmangiz yangiligi saytda chiqdi: ${x.title}.\n\nKo‘rish: ${SITE}/uz/faoliyat/talabalar-tuzilmalari/${String(x.cert_no).toLowerCase()}` : `Tuzilmangiz yangiligi saytga chiqarilmadi: ${x.title}.\nSababi: ${sabab.replace(/\.$/, '')}.\n\nTuzatib, qaytadan yuborishingiz mumkin: ${SITE}/uz/kabinet/tuzilmam/t${x.org}-yangilik`))),
+  }
 }

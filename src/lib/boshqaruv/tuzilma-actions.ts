@@ -6,7 +6,7 @@ import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
-import { type Natija, rahbarQoy, royxatdanChiqar, royxatgaOl } from '@/lib/tuzilma/baza'
+import { type Natija, rahbarQoy, royxatdanChiqar, royxatgaOl, yangilikQaror } from '@/lib/tuzilma/baza'
 import { toliqNomi } from '@/lib/tuzilma/tur'
 
 import { getUser } from './auth'
@@ -68,3 +68,10 @@ export const tuzilmaRahbari = async (id: number, raqam: string): Promise<R> => (
         const rad = await parolsiz()
         return rad ? xato(rad) : rahbarQoy(id, str(raqam, 30))
       }) : xato('Yangi rahbarning guvohnoma raqamini yozing.'))
+
+export async function yangilikPaneldan(id: number, ha: boolean, sababIn: string): Promise<R> {
+  const sabab = str(sababIn, 300).trim()
+  if (typeof ha !== 'boolean') return xato('Noto‘g‘ri so‘rov.')
+  if (!ha && sabab.length < 5) return xato('Sababini yozing: u rahbarga yuboriladi.')
+  return amal(id, (kim) => yangilikQaror(id, ha, sabab, kim))
+}

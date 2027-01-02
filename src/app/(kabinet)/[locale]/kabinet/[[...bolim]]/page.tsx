@@ -21,7 +21,7 @@ export default async function KabinetRoute(props: { params: Promise<{ locale: Lo
   const { locale, bolim } = await props.params
   const b = BOLIMLAR.find((x) => x.v === (bolim?.[0] ?? ''))
   const ich = bolim?.[1] ?? ''
-  if (!b || (bolim?.length ?? 0) > 2 || (ich && !(b.v === 'xabarlar' && /^(yetakchi|kengash|murojaat|yangi|m\d{1,9})$/.test(ich)) && !(b.v === 'tadbirlar' && /^t\d{1,9}$/.test(ich)) && !(b.v === 'tuzilmam' && /^(ariza|t\d{1,9}(-(kengash|malumot))?)$/.test(ich)))) notFound()
+  if (!b || (bolim?.length ?? 0) > 2 || (ich && !(b.v === 'xabarlar' && /^(yetakchi|kengash|murojaat|yangi|m\d{1,9})$/.test(ich)) && !(b.v === 'tadbirlar' && /^t\d{1,9}$/.test(ich)) && !(b.v === 'tuzilmam' && /^(ariza|t\d{1,9}(-(yangilik|kengash|malumot))?)$/.test(ich)))) notFound()
   const chat = await kabinetChat()
   if (!chat)
     return (

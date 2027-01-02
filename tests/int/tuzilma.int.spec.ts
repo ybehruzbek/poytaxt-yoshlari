@@ -13,6 +13,7 @@ const d = async () => (await import('@/lib/tgchat/yozish')).drizzle()
 const baza = () => import('@/lib/tuzilma/baza')
 const tozala = async () => {
   const x = await d()
+  await x.execute(sql`DELETE FROM "student_org_news" WHERE "org_id" IN (SELECT "id" FROM "student_orgs" WHERE "place" = ${OTT})`)
   await x.execute(sql`DELETE FROM "student_orgs" WHERE "place" = ${OTT}`)
   await x.execute(sql`DELETE FROM "officers" WHERE "tg_chat_id" BETWEEN ${ID} AND ${ID + 9}`)
   await x.execute(sql`DELETE FROM "tg_chats" WHERE "id" BETWEEN ${ID} AND ${ID + 9}`)
@@ -43,6 +44,20 @@ describe('talabalar tuzilmalari reyestri', () => {
     expect(r.filter((x) => x.ok)).toHaveLength(1)
     expect((await b.tuzilmaOl(id))?.certNo).toMatch(/^T-20\d\d-\d{4}$/)
     expect((await b.royxatgaOl(await ochish(ID + 2), 'Sinov')).ok).toBe(false)
+  })
+  it('yangilikni faqat o‘z tashkiloti yetakchisi yoki Kengash hal qiladi, ikki marta hal qilinmaydi', async () => {
+    const b = await baza()
+    const id = await ochish(ID)
+    await b.royxatgaOl(id, 'Sinov')
+    const p = await (await import('@/lib/tgchat/yozish')).db()
+    const n = (await p.create({ collection: 'student-org-news', data: { org: id, status: 'kutmoqda', title: 'Sinov yangiligi', text: 'x', day: '2026-12-01' }, overrideAccess: true })).id
+    expect(await b.yangiliklari(id)).toHaveLength(0)
+    expect((await b.yangilikQaror(n, true, '', 'Yetakchi', 'Boshqa OTT')).ok).toBe(false)
+    expect((await b.yangilikQaror(n, true, '', 'Yetakchi', OTT)).ok).toBe(true)
+    expect((await b.yangilikQaror(n, true, '', 'Kengash')).ok).toBe(false)
+    expect(await b.yangiliklari(id)).toHaveLength(1)
+    expect((await b.yangilikQaror(n, false, 'Sinov sababi', 'Kengash')).ok).toBe(true)
+    expect(await b.yangiliklari(id)).toHaveLength(0)
   })
   it('rahbar almashsa yoki Telegrami ko‘chsa, eski guvohnoma havolasi yopiladi', async () => {
     const b = await baza()

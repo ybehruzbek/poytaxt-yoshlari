@@ -28,6 +28,8 @@ export const StudentOrgs: CollectionConfig = {
     { name: 'results', type: 'textarea' }, // yutuq va natijalari
     { name: 'often', type: 'text' }, // qanchalik tez-tez yig‘iladi
     { name: 'founded', type: 'number', required: true },
+    { name: 'founder', type: 'text' }, // kim asos solgan
+    { name: 'history', type: 'textarea' }, // qanday boshlangani
     { name: 'size', type: 'number', required: true }, // arizada aytilgan faol a’zolar soni
     { name: 'telegram', type: 'text' },
     { name: 'instagram', type: 'text' },
@@ -36,7 +38,8 @@ export const StudentOrgs: CollectionConfig = {
     { name: 'headName', type: 'text', required: true },
     { name: 'headRole', type: 'text', required: true },
     { name: 'headSince', type: 'number', required: true },
-    { name: 'headPublic', type: 'checkbox', defaultValue: false }, // ismi saytda ko‘rinishiga rozilik
+    { name: 'headAbout', type: 'textarea' }, // rahbar o‘zi haqida
+    { name: 'headPublic', type: 'checkbox', defaultValue: false }, // ismi, surati va o‘zi haqidagi matn saytda ko‘rinishiga rozilik
     { name: 'deputy', type: 'text' },
     { name: 'deputyPhone', type: 'text' },
     { name: 'leaderName', type: 'text' },
@@ -60,4 +63,31 @@ export const OrgLogos: CollectionConfig = {
   access: yopiq,
   fields: [],
   upload: { staticDir: 'private-uploads/tuzilma-logotiplari', mimeTypes: ['image/png'], modifyResponseHeaders: maxfiySarlavha },
+}
+
+/** Tuzilma yangiliklari: rahbar yozadi, yoshlar yetakchisi yoki Kengash tasdiqlagach saytdagi sahifasida chiqadi */
+export const StudentOrgNews: CollectionConfig = {
+  slug: 'student-org-news',
+  admin: { hidden: true },
+  access: yopiq,
+  fields: [
+    { name: 'org', type: 'relationship', relationTo: 'student-orgs', required: true, index: true },
+    { name: 'status', type: 'select', required: true, defaultValue: 'kutmoqda', index: true, options: tanlov(['kutmoqda', 'qabul', 'rad']) },
+    { name: 'title', type: 'text', required: true },
+    { name: 'text', type: 'textarea', required: true },
+    { name: 'day', type: 'text', required: true }, // qachon bo‘lgani, YYYY-MM-DD
+    { name: 'link', type: 'text' },
+    { name: 'reason', type: 'text' },
+    { name: 'decidedBy', type: 'text' },
+    { name: 'decidedAt', type: 'date' },
+  ],
+}
+
+/** Yangilik suratlari: server tayyorlagan WEBP, tasdiqlangan yangilikniki ochiq manzilda beriladi (api/tuzilma/rasm) */
+export const StudentOrgPhotos: CollectionConfig = {
+  slug: 'student-org-photos',
+  admin: { hidden: true },
+  access: yopiq,
+  fields: [{ name: 'news', type: 'relationship', relationTo: 'student-org-news', required: true, index: true }],
+  upload: { staticDir: 'private-uploads/tuzilma-suratlari', mimeTypes: ['image/webp'], modifyResponseHeaders: maxfiySarlavha },
 }

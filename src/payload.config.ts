@@ -22,7 +22,7 @@ import { ContentViews, OrgAppeals, OrgBlocks, OrgLogs, OrgMaterials, OrgPhotos, 
 import { AppealSteps } from './collections/MurojaatIjrosi'
 import { LeaderMessages, LeaderPosts, LeaderRequests, LeaderThreads } from './collections/YetakchiKabineti'
 import { Achievements } from './collections/Achievements'
-import { OrgLogos, StudentOrgs } from './collections/Tuzilmalar'
+import { OrgLogos, StudentOrgNews, StudentOrgPhotos, StudentOrgs } from './collections/Tuzilmalar'
 import { Volunteers } from './collections/Volunteers'
 import { Authors } from './collections/Authors'
 import { NewsRatings } from './collections/NewsRatings'
@@ -160,6 +160,8 @@ export default buildConfig({
     Volunteers,
     Achievements,
     StudentOrgs,
+    StudentOrgNews,
+    StudentOrgPhotos,
     OrgLogos,
     TextErrors,
     Media,
