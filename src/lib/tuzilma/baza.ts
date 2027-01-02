@@ -181,6 +181,12 @@ export const kartaQatori = (x: TuzilmaQator) => ({ id: x.id, no: x.certNo, nom: 
 export const reyestr = () => ol(sql`o."status" = 'qabul'`, sql`o."name"`, 5000)
 export const ottTuzilmalari = (place: string) => ol(sql`o."place" = ${place} AND o."status" IN ('yetakchida', 'kengashda', 'tuzatish', 'qabul')`, sql`o."status" = 'yetakchida' DESC, o."created_at" DESC`)
 export const hammaTuzilmalar = () => ol(sql`true`, sql`o."created_at"`, 5000)
+/** Ro‘yxatdagi tuzilmalarning guvohnomasi rahbarning Telegramiga qachon yetgani va rahbar suhbati */
+export async function guvohnomasiYetgan(): Promise<Map<number, { chat: number; yetdi: string | null; blok: boolean }>> {
+  const r = await (await drizzle()).execute(sql`SELECT o."id", o."head_id" chat, COALESCE(c."blocked", false) blok, (SELECT max(m."created_at") FROM "tg_messages" m WHERE m."chat_id" = o."head_id" AND m."dir" = 'out' AND m."file_name" = 'guvohnoma-' || o."cert_no" || '.jpg') yetdi
+    FROM "student_orgs" o JOIN "tg_chats" c ON c."id" = o."head_id" WHERE o."status" = 'qabul' AND o."cert_no" IS NOT NULL`)
+  return new Map(r.rows.map((x) => [Number(x.id), { chat: Number(x.chat), yetdi: x.yetdi ? new Date(x.yetdi as string).toISOString() : null, blok: !!x.blok }]))
+}
 export const rahbarligim = (chat: number) => ol(sql`o."head_id" = ${chat} AND o."status" <> 'bekor'`, sql`o."created_at" DESC`, 20)
 export const raqamBoyicha = async (no: string): Promise<StudentOrg | null> => (/^T-\d{4}-\d{4,6}$/.test(no) ? ((await (await db()).find({ collection: 'student-orgs', where: { and: [{ certNo: { equals: no } }, { status: { equals: 'qabul' } }] }, limit: 1, depth: 1, ...TO })).docs[0] ?? null) : null)
 

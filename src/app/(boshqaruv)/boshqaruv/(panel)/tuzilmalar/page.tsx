@@ -12,7 +12,7 @@ import { yangilikPaneldan } from '@/lib/boshqaruv/tuzilma-actions'
 import { requireUser } from '@/lib/boshqaruv/auth'
 import { sanaVaqt } from '@/lib/boshqaruv/vaqt'
 import { amaldagiYetakchi, kengashOttlari } from '@/lib/guvohnoma/rahbar'
-import { hammaTakliflar, hammaTuzilmalar, kutayotganYangiliklar, type Taklif, tasdiqTosigi, type TuzilmaQator } from '@/lib/tuzilma/baza'
+import { guvohnomasiYetgan, hammaTakliflar, hammaTuzilmalar, kutayotganYangiliklar, type Taklif, tasdiqTosigi, type TuzilmaQator } from '@/lib/tuzilma/baza'
 import { DARAJA } from '@/lib/tuzilma/faollik'
 import { joyi, rasmiyNomi, turi, TOIFA, toifasi, TUZILMA_HOLATI, TUZILMA_TURI, XATLOV, type TuzilmaHolati, xatlovi, xulosaNomi, YONALISH, yonalish, YORDAM } from '@/lib/tuzilma/tur'
 
@@ -108,6 +108,17 @@ function Takliflar({ l: hammasi, sp }: { l: Taklif[]; sp: Saralash }) {
   )
 }
 
+/** Guvohnoma rahbarning Telegramiga yetganmi va rahbar bilan suhbat */
+function Yetgani({ t }: { t?: { chat: number; yetdi: string | null; blok: boolean } }) {
+  return (
+    <td data-t="Guvohnoma Telegramda">
+      <span className={`pill no-dot t-${t?.yetdi ? 'green' : t?.blok || !t ? 'pink' : 'yellow'}`}>{t?.yetdi ? 'Yetib borgan' : !t ? 'Telegrami ulanmagan' : t.blok ? 'Rahbar botni bloklagan' : 'Yuborilmoqda'}</span>
+      {t?.yetdi && <small>{sanaVaqt(t.yetdi)}</small>}
+      {t && <small><Link href={`/boshqaruv/suhbatlar?id=${t.chat}`}>Suhbatni ochish</Link></small>}
+    </td>
+  )
+}
+
 /** Kim qanday yordam so‘ragan: yordam turi bo‘yicha, muammosi bilan. Rahbar savolnomada yozgani, guvohnoma olmagan bo‘lsa ham ko‘rinadi */
 function Yordamlar({ l }: { l: TuzilmaQator[] }) {
   if (!l.length) return <div className="card empty-state">Hali yordam so‘ralmagan.</div>
@@ -151,6 +162,7 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
   const baholangan = reyestrda.filter((x) => x.f.daraja !== 'malumotsiz' && x.f.daraja !== 'yangi')
   // kimning tasdig‘i kerakligi har bir ariza uchun bitta joydan olinadi (baza.ts): ro‘yxat ham, qaror ham bir xil qoidada
   const tosiq = new Map(await Promise.all((b.k === '' && !tahlil && !taklifda && !yangilikda ? l : []).map(async (x) => [x.id, await tasdiqTosigi({ scope: x.scope as 'ott', place: x.place, status: x.status, leaderView: (x.xulosa || null) as 'doimiy' | null, leaderAt: x.yetakchi ? x.sana : null })] as const)))
+  const yetgan = b.k === 'reyestr' ? await guvohnomasiYetgan() : null
   const tayyor = l.filter((x) => tosiq.get(x.id)?.tur === null)
   const yetakchilar = new Map(b.k === 'yetakchida' ? await Promise.all([...new Set(l.map((x) => x.place))].map(async (j) => [j, (await amaldagiYetakchi(j))?.name ?? ''] as const)) : [])
   const borOtt = new Set(hammasi.filter((x) => x.status !== 'rad' && x.status !== 'bekor').map((x) => x.place))
@@ -249,7 +261,7 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
             )) : l.length ? (
               <div className="card tb__k tb__j is-karta">
                 <table>
-                  <thead><tr><th>Tuzilma</th><th>Turi va yo‘nalishi</th><th>Rahbari</th><th>A’zolari</th><th>Faolligi</th><th>{b.k === 'reyestr' ? 'Raqami' : 'Holati'}</th></tr></thead>
+                  <thead><tr><th>Tuzilma</th><th>Turi va yo‘nalishi</th><th>Rahbari</th><th>A’zolari</th><th>Faolligi</th><th>{b.k === 'reyestr' ? 'Raqami' : 'Holati'}</th>{yetgan && <th>Guvohnoma Telegramda</th>}</tr></thead>
                   <tbody>
                     {l.map((x) => (
                       <tr key={x.id}>
@@ -259,6 +271,7 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
                         <td data-t="A’zolari">{x.size}</td>
                         <td data-t="Faolligi"><Baho x={x} /></td>
                         <td data-t="Holati">{x.certNo && x.status === 'qabul' ? x.certNo : TUZILMA_HOLATI[x.status].t}<small>{sanaVaqt(x.sana)}</small></td>
+                        {yetgan && <Yetgani t={yetgan.get(x.id)} />}
                       </tr>
                     ))}
                   </tbody>
