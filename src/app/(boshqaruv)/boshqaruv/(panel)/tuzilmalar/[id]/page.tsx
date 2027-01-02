@@ -31,6 +31,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
   const bekor = !!bosh && !s && (await bekorQilingan(bosh))
   const ochiq = o.status === 'kengashda' || o.status === 'yetakchida'
   const yangilik = await hammaYangiligi(o.id)
+  const ozgarish = (await (await db()).find({ collection: 'xodim-jurnali', where: { and: [{ tur: { equals: 'student-orgs' } }, { yozuv: { equals: o.id } }] }, sort: '-id', limit: 20, depth: 0, overrideAccess: true })).docs
   const f = faollik({ ...o, news: yangilik.filter((x) => x.status === 'qabul').map((x) => x.day) }, bugunSana())
   return (
     <>
@@ -58,6 +59,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
           <p>Baho rahbar yozgan ma’lumot, dalil havolalari va yetakchi xulosasidan hisoblanadi. U faqat shu yerda ko‘rinadi va qaroringiz uchun yordamchi, xolos.</p>
           <ul className="tz-omil">{f.omillar.map((x) => <li key={x.t}><span>{x.t} <small>{x.izoh}</small></span><strong>{x.ball} / {x.eng}</strong><i><b style={{ width: `${(x.ball / x.eng) * 100}%` }} /></i></li>)}</ul>
         </article>
+        {ozgarish.length > 0 && <article className="card yks__k"><h2>Sahifadagi o‘zgarishlar</h2><ul className="yks__x">{ozgarish.map((x) => <li key={x.id}><b>{x.kim}</b> <time>{sanaVaqt(x.createdAt)}</time><p>{x.amal}</p>{x.izoh && <p style={{ whiteSpace: 'pre-line' }}>{x.izoh}</p>}</li>)}</ul></article>}
         {yangilik.length > 0 && <article className="card yks__k"><h2>Yangiliklari: {yangilik.length}</h2><div className="tz-yanglar">{yangilik.slice(0, 30).map((x) => <YangilikKartasi key={x.id} x={x}>{x.status === 'rad' ? <p>Chiqarilmagan. Sababi: {x.reason}</p> : <YangilikQarori id={x.id} chiqqan={x.status === 'qabul'} amal={yangilikPaneldan} panel />}</YangilikKartasi>)}</div></article>}
         {o.status === 'qabul' && (
           <article className="card yks__k">

@@ -13,7 +13,7 @@ import { birmaBir } from '@/lib/guvohnoma/takror'
 import { kabinetChat } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
 import { rasmTayyorla } from '@/lib/material/oqim'
-import { rateLimited } from '@/lib/rate-limit'
+import { kunlikTolgan, rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { telefonNorm } from '@/lib/telefon'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
@@ -161,7 +161,7 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
         const o = await rahbarniki(c, eski)
         if (!o || o.status !== 'tuzatish') return xato('Bu arizani hozir o‘zgartirib bo‘lmaydi.')
         // yetakchining avvalgi xulosasi o‘chmaydi: qamrovni o‘zgartirib qayta yuborilsa ham Kengash uni ko‘radi va u bahoga kiradi
-        await p.update({ collection: 'student-orgs', id: eski, data, overrideAccess: true })
+        await p.update({ collection: 'student-orgs', id: eski, data: { ...data, reason: null }, overrideAccess: true })
         if (logo) await logoOchir(idsi(o.logo))
         return { ok: true, message: 'Ariza qayta yuborildi.', id: eski }
       }
@@ -200,6 +200,21 @@ export async function tuzilmaSaqla(fd: FormData): Promise<TR> {
     if (logo && typeof logo === 'object') return { ok: false, errors: { logo: logo.xato }, message: BELGILANGAN }
     await (await db()).update({ collection: 'student-orgs', id: o.id, data: { ...f, direction2: f.direction2 === o.direction ? null : f.direction2, ...(logo ? { logo } : {}) }, overrideAccess: true })
     if (logo) await logoOchir(idsi(o.logo))
+    // sahifa darhol yangilanadi, lekin izsiz emas: nima o‘zgargani jurnalga yoziladi, yetakchiga kuniga bir marta xabar boradi
+    const KUZAT = { goal: 'maqsadi', works: 'ishlari', results: 'natijalari', history: 'tarixi', telegram: 'Telegrami', instagram: 'Instagrami', team: 'tarkibi' } as const
+    const y = f as Record<string, unknown>, avvalgi = o as unknown as Record<string, unknown>
+    // baza JSON kalitlari tartibini almashtiradi: solishtirishdan oldin tartiblanadi
+    const matni = (v: unknown) => JSON.stringify(v || null, (_, z: unknown) => (z && typeof z === 'object' && !Array.isArray(z) ? Object.fromEntries(Object.entries(z).sort(([a], [b]) => a.localeCompare(b))) : z))
+    const ozgardi = Object.entries(KUZAT).filter(([k]) => k in y && matni(y[k]) !== matni(avvalgi[k]))
+    const nima = [...(logo ? ['logotipi'] : []), ...ozgardi.map(([, v]) => v)]
+    if (nima.length)
+      after(async () => {
+        const izoh = ozgardi.filter(([k]) => k !== 'team').map(([k, v]) => `${v}: ${JSON.stringify(avvalgi[k] ?? '')} → ${JSON.stringify(y[k] ?? '')}`.slice(0, 400)).join('\n').slice(0, 1500)
+        await (await db()).create({ collection: 'xodim-jurnali', data: { tur: 'student-orgs', yozuv: o.id, amal: `Rahbari sahifani yangiladi: ${nima.join(', ')}`.slice(0, 200), izoh: izoh || undefined, kim: o.headName }, overrideAccess: true }).catch((err) => logError('tuzilma-jurnal', err))
+        const e = o.scope === 'ott' && o.place ? await amaldagiYetakchi(o.place) : null
+        const yc = e && idsi(e.tgChat as number | { id: number } | null)
+        if (yc && !kunlikTolgan(`tuzilma-sahifa:${o.id}`, 1)) await xabarBer(yc, `“${o.name}” tuzilmasining rahbari sahifasini yangiladi: ${nima.join(', ')}.\n\nKo‘rish: ${SITE}/uz/yetakchi/tuzilmalar`)
+      })
     revalidatePath('/[locale]/faoliyat/talabalar-tuzilmalari', 'layout')
     return { ok: true, message: 'Saqlandi. Tuzilmangiz sahifasi yangilandi.' }
   })
@@ -231,6 +246,7 @@ export async function yangilikYoz(fd: FormData): Promise<TR> {
     const p = await db()
     const bugungi = await p.count({ collection: 'student-org-news', where: { and: [{ org: { equals: o.id } }, { createdAt: { greater_than: new Date(Date.now() - 86_400_000).toISOString() } }] }, overrideAccess: true })
     if (bugungi.totalDocs >= KUNIGA) return xato(`Bir kunda ${KUNIGA} tagacha yangilik yuboriladi.`)
+    if (kunlikTolgan(`tuzilma-yangilik:${o.id}`, KUNIGA * 2)) return xato('Bugun yangilik yuborish chegarasi to‘ldi. Ertaga qayta urinib ko‘ring.')
     if (suratNavbatiTola()) return xato('Hozir band. Bir daqiqadan keyin qayta urinib ko‘ring.')
     const tayyor: Buffer[] = []
     for (const x of f) {

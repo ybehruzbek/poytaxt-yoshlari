@@ -93,6 +93,17 @@ export function rateLimited(ip: string, scope: keyof typeof CHEGARA = 'appeal'):
   return false
 }
 
+const kunlar: { kun: string; son: Map<string, number> } = { kun: '', son: new Map() }
+/** Kunlik chegara (Toshkent kuni): `max` martadan keyin “to‘ldi” qaytaradi. Joy tugasa, yangi kalit rad etiladi */
+export function kunlikTolgan(kalit: string, max: number): boolean {
+  const kun = new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10)
+  if (kunlar.kun !== kun) Object.assign(kunlar, { kun, son: new Map() })
+  const n = kunlar.son.get(kalit) ?? 0
+  if (n >= max || (!n && kunlar.son.size >= MAX_KEYS * 4)) return true
+  kunlar.son.set(kalit, n + 1)
+  return false
+}
+
 /**
  * Mijoz IP'si — faqat ishonchli proksi qo'shgan qiymatdan.
  * Serverda (Dokploy → Traefik) teskari proksi X-Forwarded-For oxiriga haqiqiy ulanish manzilini QO'SHADI;
