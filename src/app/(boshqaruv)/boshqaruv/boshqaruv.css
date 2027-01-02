@@ -405,6 +405,8 @@ body {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  /* yangi sahifa ochilganda boshi yopishqoq sarlavha ostida qolib ketmasin */
+  scroll-padding-top: 180px;
   overscroll-behavior: contain;
   background: var(--page);
   border-radius: 0 34px 34px 0;
