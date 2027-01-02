@@ -223,7 +223,7 @@ async function Malumotlarim({ L, m, yangi }: { L: (h: string) => string; m: Kabi
       </dl>
       {tug && (
         <div className="gv-qosh" id="tugilgan">
-          <TugilganShakli sanaKerak={tug.sanaKerak} joyKerak={tug.joyKerak} azolikKerak={tug.azolikKerak} hudud={tug.tug.birthRegion} tuman={tug.tug.birthDistrict} ustavHref={L('/hujjatlar/normativ/ustav')} />
+          <TugilganShakli sanaKerak={tug.sanaKerak} joyKerak={tug.joyKerak} azolikKerak={tug.azolikKerak} ogoh={tug.ogoh} hudud={tug.tug.birthRegion} tuman={tug.tug.birthDistrict} ustavHref={L('/hujjatlar/normativ/ustav')} />
         </div>
       )}
       {haqiqiy ? (

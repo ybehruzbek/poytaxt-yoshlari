@@ -5,7 +5,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { TUMANLAR } from '@/config/tumanlar'
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { bugunSana, sanaTogri } from '@/lib/guvohnoma/muddat'
-import { azolikBer, type AzolikNatija, shaxsYozuvlari, tugYoz } from '@/lib/guvohnoma/rahbar-azolik'
+import { azolikBer, type AzolikNatija, blokOgohi, shaxsYozuvlari, tugYoz } from '@/lib/guvohnoma/rahbar-azolik'
 import { ismShakli } from '@/lib/ism'
 import { logError } from '@/lib/log-error'
 import { SITE } from '@/lib/seo'
@@ -16,6 +16,7 @@ import { davlatTogri, TUG_HUDUDLAR, tugJoyMatni, tugJoyOqi, TUMANSIZ, XORIJ } fr
 import type { TgChat } from '@/payload-types'
 
 import { botYoqilgan, tg, vaqtincha } from './api'
+import { BLOK_OGOH, BLOK_RAD } from './blok-matn'
 import { db, drizzle, matnYubor, type Tugma, yoz } from './yozish'
 
 /**
@@ -70,6 +71,8 @@ const NATIJA: Record<AzolikNatija, string> = {
   tekshir: ' A’zolik arizangizni Kengash tekshiradi, natijasi shu suhbatga keladi.',
   yosh: ' A’zolik guvohnomasi yetakchi yoki koordinator guvohnomangiz bilan birga beriladi.',
   band: ' Bu Telegram hisobi bilan boshqa shaxsga a’zolik guvohnomasi berilgan. Kengash Siz bilan bog‘lanadi.',
+  ogohlantirish: '',
+  blok: ` ${BLOK_RAD}`,
   malumotsiz: '',
   hisobsiz: '',
 }
@@ -82,7 +85,9 @@ async function savol(chat: number, r: Rahbar): Promise<{ text: string; tugma: Tu
   const { tug, amalda } = await shaxsYozuvlari(chat, r)
   if (!tug.birthDate) return { text: 'Tug‘ilgan sanangizni tanlang: avval yil, keyin oy va kun.', tugma: [cb('Sanani tanlash', 'y'), PROFIL] }
   if (!tug.birthRegion) return { text: 'Tug‘ilgan hududingizni tanlang. Chet elda tug‘ilgan bo‘lsangiz, “Xorijiy davlat”ni bosing.', tugma: HUDUDLAR }
-  if (!amalda) return { text: `Tug‘ilgan sanangiz: ${toliq(tug.birthDate)}.\nTug‘ilgan joyingiz: ${tugJoyMatni(tug)}.\n\nOxirgi qadam: Ittifoqning har bir yetakchi va koordinatori a’zolik guvohnomasiga ega bo‘ladi. Ustav: ${USTAV}\n\n“Roziman”ni bossangiz, Ustav bilan tanishganingizni va Ittifoqqa a’zo bo‘lishga roziligingizni bildirasiz.`, tugma: [cb('Roziman', 'a'), cb('Tug‘ilgan joyni o‘zgartirish', 'v')] }
+  const hisob = amalda ? null : await (await db()).findByID({ collection: 'tg-chats', id: chat, depth: 0, overrideAccess: true })
+  const ogoh = hisob && (await blokOgohi(hisob)) ? `\n\n${BLOK_OGOH}` : ''
+  if (!amalda) return { text: `Tug‘ilgan sanangiz: ${toliq(tug.birthDate)}.\nTug‘ilgan joyingiz: ${tugJoyMatni(tug)}.\n\nOxirgi qadam: Ittifoqning har bir yetakchi va koordinatori a’zolik guvohnomasiga ega bo‘ladi. Ustav: ${USTAV}\n\n“Roziman”ni bossangiz, Ustav bilan tanishganingizni va Ittifoqqa a’zo bo‘lishga roziligingizni bildirasiz.${ogoh}`, tugma: [cb('Roziman', 'a'), cb('Tug‘ilgan joyni o‘zgartirish', 'v')] }
   return null
 }
 
@@ -112,7 +117,7 @@ async function davom(chat: TgChat, r: Rahbar, msg: number | undefined, bosh: str
   await yakun(chat, r, msg, bosh)
 }
 async function yakun(chat: TgChat, r: Rahbar, msg: number | undefined, bosh: string): Promise<void> {
-  const n = await azolikBer(r.id)
+  const n = await azolikBer(r.id, true)
   if (n !== 'malumotsiz') await qoy(kalit(chat.id), 'tugadi')
   await korsat(chat, msg, `${bosh}${NATIJA[n]}`)
 }

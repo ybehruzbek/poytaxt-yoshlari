@@ -57,6 +57,8 @@ async function ozAmaldagilari(a: Officer): Promise<Officer[]> {
 const AZOLIK_TOSIGI: Partial<Record<AzolikNatija, string>> = {
   malumotsiz: 'Arizachi tug‘ilgan sanasi va joyini hali kiritmagan, shu sababli a’zolik guvohnomasi yo‘q. Bu ma’lumot undan botda so‘raldi. To‘ldirgach, guvohnoma berasiz.',
   tekshir: 'Arizachining a’zolik arizasi tekshiruvda. Avval “A’zolik arizalari” bo‘limida uni ko‘rib chiqing, keyin bu guvohnomani bering.',
+  ogohlantirish: 'Arizachi botni bloklagani uchun avvalgi a’zolik guvohnomasi bekor qilingan. Yangisini olish uchun botda rozilik berishi kerak: undan so‘raldi.',
+  blok: 'Arizachi botni bloklagan, shu sababli a’zolik guvohnomasi berilmaydi. Istisno qilish uchun uning avvalgi a’zolik guvohnomasini tiklang.',
   band: 'Bu Telegram hisobi bilan boshqa shaxsga a’zolik guvohnomasi berilgan. Arizachi o‘z Telegram hisobi orqali qayta ariza berishi kerak.',
 }
 
@@ -84,7 +86,7 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
   const azolik = a && typeof a.tgChat === 'number' && !a.certNo ? await azolikBer(id).catch((e) => (logError('rahbar-azolik', e), null)) : 'bor'
   if (azolik === null) return { ok: false, message: 'A’zolik guvohnomasini berib bo‘lmadi. Qayta urinib ko‘ring.' }
   if (AZOLIK_TOSIGI[azolik]) {
-    if (azolik === 'malumotsiz') fon(() => hozirSora(a!.tgChat as number))
+    if (azolik === 'malumotsiz' || azolik === 'ogohlantirish') fon(() => hozirSora(a!.tgChat as number))
     return { ok: false, message: AZOLIK_TOSIGI[azolik] }
   }
   // bitta amal bilan band qilinadi: tugma ikki marta bosilsa ham bitta raqam beriladi

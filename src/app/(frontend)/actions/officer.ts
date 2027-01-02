@@ -37,6 +37,7 @@ import { boshqaYetakchi, koordinatorQabulMatni, xabarOldi, yetakchiEmasXabari } 
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { obunaXatosi } from '@/lib/tgchat/obuna'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
+import { hozirSora } from '@/lib/tgchat/tugilgan-sana'
 import { drizzle } from '@/lib/tgchat/yozish'
 import config from '@/payload.config'
 
@@ -138,7 +139,7 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
     if (amalda) return { ok: false, errors: { telegram: `Sizda shu faoliyat turi bo‘yicha amaldagi guvohnoma bor: ${amalda.certNo}. Ma’lumoti o‘zgargan bo‘lsa, botga yozing.` }, message: BELGILANGAN }
   }
   // a’zolik guvohnomasi ham shu hisobga beriladi: hisob boshqa a’zoniki bo‘lsa, ariza qabul qilinmaydi
-  if (tg && (await takrorTop(await getPayload({ config }), { lastName, firstName, birthDate, phone: phoneNorm }, tg.chat.id))?.tur === 'band') return { ok: false, errors: { telegram: 'Bu Telegram hisobi bilan boshqa shaxsga a’zolik guvohnomasi berilgan. Arizani o‘z Telegram hisobingiz orqali yuboring.' }, message: BELGILANGAN }
+  if (tg && (await takrorTop(await getPayload({ config }), { lastName, firstName, birthDate, phone: tg.chat.phone || phoneNorm }, tg.chat.id))?.tur === 'band') return { ok: false, errors: { telegram: 'Bu Telegram hisobi bilan boshqa shaxsga a’zolik guvohnomasi berilgan. Arizani o‘z Telegram hisobingiz orqali yuboring.' }, message: BELGILANGAN }
   if (suratNavbatiTola()) return { ok: false, message: 'Hozir arizalar soni ko‘p. Iltimos, bir daqiqadan keyin qayta yuboring.' }
   const r = await navbatda(() => suratTayyorla(photo as File), 'surat')
   if ('xato' in r) return { ok: false, errors: { photo: r.xato }, message: BELGILANGAN }
@@ -194,7 +195,9 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
     })
     after(async () => {
       // avval a’zolik guvohnomasi: koordinator yoki yetakchi guvohnomasi undan keyin beriladi
-      await azolikBer(ariza.id).catch((e) => logError('rahbar-azolik', e))
+      const azolik = await azolikBer(ariza.id).catch((e) => (logError('rahbar-azolik', e), null))
+      // botni bir marta bloklagan: qoida botda aytiladi va rozilik shu yerda olinadi
+      if (azolik === 'ogohlantirish' && tg) await hozirSora(tg.chat.id)
       if (boshqa) return yetakchiEmasXabari(ariza.id)
       if (koordinator) await xabarOldi(ariza.id).catch((e) => logError('telegram-kutayotganlar', e))
       if (tg)

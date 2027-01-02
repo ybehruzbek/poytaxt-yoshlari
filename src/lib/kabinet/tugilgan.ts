@@ -2,11 +2,11 @@ import 'server-only'
 
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
-import { shaxsYozuvlari, type Tug } from '@/lib/guvohnoma/rahbar-azolik'
+import { blokOgohi, shaxsYozuvlari, type Tug } from '@/lib/guvohnoma/rahbar-azolik'
 import { TUZATISH } from '@/lib/guvohnoma/takror'
 import { db } from '@/lib/tgchat/yozish'
 
-export type TugHolati = { kim: { lastName: string; firstName: string }; tug: Tug; sanaKerak: boolean; joyKerak: boolean; /** a’zoligi yo‘q yetakchi yoki koordinator */ azolikKerak: boolean; /** uning arizasi yoki guvohnomasi */ rahbar: number | null }
+export type TugHolati = { kim: { lastName: string; firstName: string }; tug: Tug; sanaKerak: boolean; joyKerak: boolean; /** a’zoligi yo‘q yetakchi yoki koordinator */ azolikKerak: boolean; /** uning arizasi yoki guvohnomasi */ rahbar: number | null; /** botni bloklagani uchun guvohnomasi bekor qilingan: rozilikdan oldin qoida aytiladi */ ogoh: boolean }
 
 /** Kabinet egasining tug‘ilgan sanasi, joyi va a’zoligidan nima yetishmaydi. Hech qanday arizasi bo‘lmasa — null */
 export async function tugHolati(chat: number): Promise<TugHolati | null> {
@@ -21,6 +21,7 @@ export async function tugHolati(chat: number): Promise<TugHolati | null> {
   if (!kim?.firstName || !kim.lastName) return null
   const k = { lastName: kim.lastName, firstName: kim.firstName }
   const s = await shaxsYozuvlari(chat, k)
+  const hisob = await p.findByID({ collection: 'tg-chats', id: chat, depth: 0, overrideAccess: true, disableErrors: true })
   const men = s.rahbar.find((x) => x.id === rahbar?.id) ?? null
-  return { kim: k, tug: s.tug, sanaKerak: !s.tug.birthDate, joyKerak: !s.tug.birthRegion, azolikKerak: !!men && !s.amalda && !s.azo.some((m) => m.status === 'tekshir'), rahbar: men?.id ?? null }
+  return { kim: k, tug: s.tug, sanaKerak: !s.tug.birthDate, joyKerak: !s.tug.birthRegion, azolikKerak: !!men && !s.amalda && !s.azo.some((m) => m.status === 'tekshir'), rahbar: men?.id ?? null, ogoh: hisob ? await blokOgohi(hisob) : false }
 }

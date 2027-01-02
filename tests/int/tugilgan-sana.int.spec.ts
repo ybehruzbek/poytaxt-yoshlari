@@ -163,6 +163,24 @@ it('bot sana, joy va a’zolikka rozilikni so‘raydi, a’zolik guvohnomasi o�
   await bosdi(7, 'b:a')
   expect(await azolar(7)).toMatchObject([{ hudud: 'Xorijiy davlat', tuman: 'Qozog‘iston', status: 'qabul' }])
 
+  // bitta hisobdagi boshqa familiyali a’zo rahbarning o‘zi hisoblanmaydi; tasdiqlangan raqam arizadagidan ustun; blok cheklovi shu yo‘lda ham amal qiladi
+  const { azolikBer } = await import('@/lib/guvohnoma/rahbar-azolik')
+  const yangi = async (i: number) => Number((await d.execute(sql`UPDATE "officers" SET "birth_date" = '2004-06-07', "birth_region" = 'Toshkent shahri' WHERE "tg_chat_id" = ${BOSH + i} RETURNING "id"`)).rows[0].id)
+  await rahbar(8, 'yonalish', { fam: 'Karimjonov' })
+  await rahbar(4, 'yonalish')
+  await d.execute(sql`INSERT INTO "memberships" ("name", "first_name", "last_name", "birth_year", "birth_date", "gender", "phone", "place", "tg_chat_id", "status", "cert_no", "cert_valid_until") VALUES ('Boshqayev Odil', 'Odil', 'Boshqayev', 2001, '2001-01-01', 'erkak', '+998930000009', 'Sinov OTT', ${BOSH + 8}, 'qabul', 'TS-A-8', '2099-01-01')`)
+  expect(await azolikBer(await yangi(8))).toBe('tekshir')
+  expect((await azolar(8)).map((x) => x.status)).toEqual(['qabul', 'tekshir'])
+  const id4 = await yangi(4)
+  await d.execute(sql`UPDATE "tg_chats" SET "blok_soni" = 2, "phone" = '+998970000044' WHERE "id" = ${BOSH + 4}`)
+  expect(await azolikBer(id4, true)).toBe('blok')
+  await d.execute(sql`UPDATE "tg_chats" SET "blok_soni" = 1 WHERE "id" = ${BOSH + 4}`)
+  expect(await azolikBer(id4)).toBe('ogohlantirish')
+  expect(await azolar(4)).toEqual([])
+  expect(await azolikBer(id4, true)).toBe('berildi')
+  expect((await d.execute(sql`SELECT "phone" p FROM "memberships" WHERE "tg_chat_id" = ${BOSH + 4}`)).rows).toEqual([{ p: '+998970000044' }])
+  await d.execute(sql`UPDATE "officers" SET "status" = 'rad' WHERE "tg_chat_id" = ${BOSH + 8}`)
+
   // so‘ralmagan odamning gapi Kengashga boradi
   await yozdi(9, '15.03.2004')
   expect((await d.execute(sql`SELECT "kut_at" IS NOT NULL k FROM "tg_chats" WHERE "id" = ${BOSH + 9}`)).rows[0].k).toBe(true)

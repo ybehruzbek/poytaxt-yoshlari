@@ -6,10 +6,9 @@ import path from 'node:path'
 import { sql } from '@payloadcms/db-postgres'
 
 import { logError } from '@/lib/log-error'
-import { tekis } from '@/lib/qidir'
 import { guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db, drizzle } from '@/lib/tgchat/yozish'
-import type { Membership, MembershipPhoto, Officer, Volunteer } from '@/payload-types'
+import type { Membership, MembershipPhoto, Officer, TgChat, Volunteer } from '@/payload-types'
 
 import { guvohnomaHolati } from './daraja'
 import { YETAKCHI_KORADI } from './lavozim'
@@ -31,14 +30,17 @@ export type AzolikNatija =
   | 'malumotsiz' // tug‘ilgan sanasi yoki joyi yo‘q
   | 'yosh' // 30 yoshdan oshgan: saylangani tasdiqlangandan keyin beriladi (Ustavning 4.3-bandi)
   | 'band' // Telegram hisobi boshqa a’zoniki
+  | 'ogohlantirish' // botni bir marta bloklagan: qoidani bilib, rozilik berishi kerak
+  | 'blok' // botni hozir bloklab turibdi yoki ikki marta bloklagan: a’zolik guvohnomasi berilmaydi
   | 'hisobsiz'
 
-type Shaxs = { lastName?: string | null; firstName?: string | null }
+type Shaxs = { lastName?: string | null; firstName?: string | null; birthDate?: string | null }
 const raqam = (x: unknown) => (x && typeof x === 'object' ? (x as { id: number }).id : ((x as number | null) ?? null))
-/** Bitta Telegram hisobidagi ikki yozuv bir odamnikimi: oila a’zolarining ma’lumoti aralashmasin */
+/** Bitta Telegram hisobidagi ikki yozuv bir odamnikimi: familiyasi ham, ismi ham mos keladi, sanasi ikkalasida bo‘lsa, u ham bir xil. Oila a’zolarining ma’lumoti aralashmasin */
 export function birShaxs(a: Shaxs, b: Shaxs): boolean {
+  if (a.birthDate && b.birthDate && a.birthDate !== b.birthDate) return false
   const [x, y] = [a, b].map((s) => ({ lastName: s.lastName ?? '', firstName: s.firstName ?? '', birthDate: '-' }))
-  return birOdam(x, y) || oxshashOdam(x, y) || (!!x.firstName && tekis(x.firstName) === tekis(y.firstName))
+  return birOdam(x, y) || oxshashOdam(x, y)
 }
 
 export type Tug = { birthDate: string; birthRegion: string; birthDistrict: string }
@@ -76,12 +78,21 @@ async function suratNusxasi(photo: Officer['photo']): Promise<{ id: number; iz: 
   return b ? { id: await suratSaqla(p, b, s.iz ?? '-'), iz: s.iz ?? '' } : null
 }
 
-/** A’zolik guvohnomasi bo‘lmasa, beradi. Ikki marta chaqirilsa ham bitta guvohnoma chiqadi. `birmaBir` ichidan chaqirilmaydi */
-export async function azolikBer(id: number): Promise<AzolikNatija> {
+const blokRozi = (chat: number) => `tugilgan-sana:${chat}:blok`
+/** Botni bir marta bloklab, guvohnomasi bekor qilingan va qoidaga hali rozilik bermagan odam */
+export async function blokOgohi(chat: TgChat): Promise<boolean> {
+  return chat.blokSoni === 1 && !(await (await drizzle()).execute(sql`SELECT 1 FROM "tg_notices" WHERE "key" = ${blokRozi(chat.id)}`)).rows.length
+}
+
+/** A’zolik guvohnomasi bo‘lmasa, beradi. `rozi` — odamning o‘zi hozir rozilik berdi (bot bloklansa nima bo‘lishi unga aytilgan). Ikki marta chaqirilsa ham bitta guvohnoma chiqadi. `birmaBir` ichidan chaqirilmaydi */
+export async function azolikBer(id: number, rozi = false): Promise<AzolikNatija> {
   const p = await db()
   const o = await p.findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true })
   const chat = raqam(o?.tgChat)
-  if (!o || !chat) return 'hisobsiz'
+  const hisob = chat ? await p.findByID({ collection: 'tg-chats', id: chat, depth: 0, overrideAccess: true, disableErrors: true }) : null
+  if (!o || !chat || !hisob) return 'hisobsiz'
+  // arizadagi raqam tekshirilmagan: Telegram tasdiqlagani asosiy
+  const phone = hisob.phone || o.phone
   let surat: number | undefined
   try {
     const r = await birmaBir(async (): Promise<{ n: AzolikNatija; azo?: number }> => {
@@ -89,9 +100,15 @@ export async function azolikBer(id: number): Promise<AzolikNatija> {
       if (s.amalda) return { n: 'bor' }
       if (!s.tug.birthDate || !s.tug.birthRegion) return { n: 'malumotsiz' }
       if (s.azo.some((m) => m.status === 'tekshir' && !m.certNo)) return { n: 'tekshir' }
+      // a’zolik arizasidagi qoida: bot bloklangani uchun guvohnomasi bekor qilingan odam uni shu yo‘l bilan ham qaytarib ololmaydi
+      if (hisob.blocked || (hisob.blokSoni ?? 0) >= 2) return { n: 'blok' }
+      if (await blokOgohi(hisob)) {
+        if (!rozi) return { n: 'ogohlantirish' }
+        await (await drizzle()).execute(sql`INSERT INTO "tg_notices" ("key", "updated_at", "created_at") VALUES (${blokRozi(chat)}, now(), now()) ON CONFLICT ("key") DO NOTHING`)
+      }
       const { birthDate } = s.tug
       if (yoshXatosi(birthDate, bugunSana(), !!(await saylanganMuddati(chat, o)))) return { n: 'yosh' }
-      const shaxs = { lastName: o.lastName, firstName: o.firstName, birthDate, phone: o.phone }
+      const shaxs = { lastName: o.lastName, firstName: o.firstName, birthDate, phone }
       if ((await takrorTop(p, shaxs, chat))?.tur === 'band') return { n: 'band' }
       const n = await suratNusxasi(o.photo)
       surat = n?.id
@@ -105,7 +122,7 @@ export async function azolikBer(id: number): Promise<AzolikNatija> {
         birthYear: Number(birthDate.slice(0, 4)),
         gender: o.gender ?? undefined,
         citizenship: o.citizenship ?? undefined,
-        phone: o.phone,
+        phone,
         email: o.email || undefined,
         place: o.place,
         band: YETAKCHI_KORADI.includes(o.post) ? ('talaba' as const) : undefined,

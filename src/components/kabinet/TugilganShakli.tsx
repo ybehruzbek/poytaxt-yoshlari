@@ -6,9 +6,10 @@ import { tugilganSaqla } from '@/app/(frontend)/actions/tugilgan'
 import { SanaField } from '@/components/azolik/Client'
 import { TugJoyMaydoni } from '@/components/azolik/TugJoyMaydoni'
 import { NET_ERR, safeCall } from '@/lib/net'
+import { BLOK_OGOH } from '@/lib/tgchat/blok-matn'
 
 /** Kabinet: tug‘ilgan sana va joyni o‘zi to‘ldiradi. Hammasi to‘liq bo‘lsa, shakl yopiq turadi va joyni o‘zgartirish uchun ochiladi */
-export function TugilganShakli({ sanaKerak, joyKerak, azolikKerak, hudud, tuman, ustavHref }: { sanaKerak: boolean; joyKerak: boolean; azolikKerak: boolean; hudud: string; tuman: string; ustavHref: string }) {
+export function TugilganShakli({ sanaKerak, joyKerak, azolikKerak, ogoh, hudud, tuman, ustavHref }: { ogoh: boolean; sanaKerak: boolean; joyKerak: boolean; azolikKerak: boolean; hudud: string; tuman: string; ustavHref: string }) {
   const [ochiq, setOchiq] = useState(sanaKerak || joyKerak || azolikKerak)
   const [r, setR] = useState<{ ok: boolean; message: string } | null>(null)
   const [pending, start] = useTransition()
@@ -40,6 +41,7 @@ export function TugilganShakli({ sanaKerak, joyKerak, azolikKerak, hudud, tuman,
       {azolikKerak && <p className="az-izoh">Har bir yetakchi va koordinator Ittifoqning a’zolik guvohnomasiga ega bo‘ladi. Ma’lumotni to‘ldirsangiz, guvohnomangiz Telegramingizga keladi.</p>}
       {sanaKerak && <SanaField />}
       <TugJoyMaydoni hudud={hudud} tuman={tuman} />
+      {azolikKerak && ogoh && <p className="az-izoh">{BLOK_OGOH}</p>}
       {azolikKerak && (
         <label className="az-check">
           <input type="checkbox" name="agree" />
