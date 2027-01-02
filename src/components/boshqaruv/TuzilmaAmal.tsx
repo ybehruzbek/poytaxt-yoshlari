@@ -9,7 +9,7 @@ import { NET_ERR, safeCall } from '@/lib/net'
 type R = { ok: boolean; message: string }
 type Oyna = '' | 'ha' | 'tuzatish' | 'rad' | 'chiqar' | 'rahbar'
 const MATN: Record<Exclude<Oyna, ''>, { savol: string; tugma: string; qizil?: boolean; sabab?: boolean }> = {
-  ha: { savol: 'Tuzilma reyestrga kiritiladi va guvohnoma oladi. Davom etilsinmi?', tugma: 'Ha, ro‘yxatdan o‘tkazilsin' },
+  ha: { savol: 'Tuzilma ro‘yxatga olinadi, guvohnomasi rahbarining Telegramiga boradi va saytda sahifasi ochiladi. Davom etilsinmi?', tugma: 'Ha, guvohnoma berilsin' },
   tuzatish: { savol: 'Nimani tuzatish kerakligini yozing: u rahbarga yuboriladi.', tugma: 'Tuzatishga qaytarish', sabab: true },
   rad: { savol: 'Rad etish sababini yozing: u rahbarga yuboriladi.', tugma: 'Rad etish', qizil: true, sabab: true },
   chiqar: { savol: 'Tuzilma sahifasi yopiladi, guvohnomasi bekor bo‘ladi. Sababini yozing.', tugma: 'Ro‘yxatdan chiqarish', qizil: true, sabab: true },
@@ -59,7 +59,7 @@ export function TuzilmaAmal({ id, royxatda, ogoh, tosiq, ozi }: { id: number; ro
         </>
       ) : (
         <>
-          {tosiq ? <p>{tosiq}</p> : <button type="button" className="btn btn-sm btn-primary" onClick={() => och('ha')}>Ro‘yxatdan o‘tkazish</button>}
+          {tosiq ? <p>{tosiq}</p> : <button type="button" className="btn btn-sm btn-primary" onClick={() => och('ha')}>Guvohnoma berish</button>}
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => och('tuzatish')}>Tuzatishga qaytarish</button>
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => och('rad')}>Rad etish</button>
         </>

@@ -558,4 +558,14 @@ Bunday tuzilma yo‘q => Такой организации нет
 Faoliyati to‘xtagan => Деятельность прекращена
 Uchala bandni ham tekshirib belgilang: guvohnoma Sizning tasdig‘ingiz asosida beriladi. => Проверьте и отметьте все три пункта: удостоверение выдаётся на основании Вашего подтверждения.
 Ishlamaydigan yoki o‘zingiz bilmaydigan tuzilmani tasdiqlab bo‘lmaydi. Avval tekshiring yoki sababini yozib rad eting. => Нельзя подтвердить организацию, которая не работает или Вам неизвестна. Сначала проверьте её или откажите с указанием причины.
+Ishlari va rejalari => Работа и планы
+A’zolari va mashg‘ulotlari => Участники и занятия
+Ijtimoiy tarmoqlari => Социальные сети
+Tekshiruv => Проверка
+Jami a’zolari => Всего участников
+Qizlar => Девушек
+Yozilmagan: {0}. => Не указано: {0}.
+Yordam turi belgilanmagan. => Вид помощи не указан.
+Nimaga qiynaladi: => С чем возникают трудности:
+yozilmagan => не указано
 `

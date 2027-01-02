@@ -265,7 +265,7 @@ async function yangiXabarlar(beri: string, guruh = false): Promise<Xabar[]> {
   const d = await drizzle()
   const q = async (s: ReturnType<typeof sql>) => (await d.execute(s)).rows as Record<string, string | number | null>[]
   const yoq = (kalit: string, jadval: string) => (guruh ? sql`AND NOT EXISTS (SELECT 1 FROM "tg_notices" n WHERE n."key" = ${kalit} || ${sql.identifier(jadval)}."id")` : sql``)
-  const [mud, tuz, ijr, mur, azo, rah, bos, vol, suh, mat, sor, mat2] = await Promise.all([
+  const [mud, tuz, ijr, mur, azo, rah, bos, vol, suh, mat, sor, mat2, tzl] = await Promise.all([
     // muddati 30 kun ichida tugaydigan guvohnomalar: faqat guruhga, har biri bir marta
     guruh
       ? q(sql`SELECT * FROM (SELECT 'muddat-guruh:y' || "id" || ':' || "cert_valid_until" AS kalit, "id", "name", "place", "post"::text AS post, "cert_valid_until" AS sana FROM "officers" WHERE ${MUDDATI()}
@@ -283,6 +283,8 @@ async function yangiXabarlar(beri: string, guruh = false): Promise<Xabar[]> {
     q(sql`SELECT "id", "page" FROM "text_errors" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 100`),
     q(sql`SELECT "id", "target_name" AS name, "place" FROM "leader_requests" WHERE "created_at" > ${beri}::timestamptz AND "status" = 'kutmoqda' ORDER BY "id" LIMIT 100`),
     q(sql`SELECT "id", "title", "place", "due_at" < now() AS kech, floor(extract(epoch from "sent_at"))::bigint AS vaqt FROM "org_materials" WHERE "status" IN ('navbatda', 'korilmoqda') AND ("sent_at" > ${beri}::timestamptz OR ("due_at" < now() AND "due_at" > ${beri}::timestamptz)) ORDER BY "id" LIMIT 100`),
+    // Kengash qarorini kutayotgan tuzilma arizalari: yetakchi tasdiqlagani yoki yetakchisi yo‘q tashkilotdan kelgani
+    q(sql`SELECT "id", "name", "place", "leader_name" AS yetakchi, "leader_at" IS NOT NULL AS tasdiq, floor(extract(epoch from COALESCE("leader_at", "created_at")))::bigint AS vaqt FROM "student_orgs" WHERE "status" = 'kengashda' AND "updated_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 100`),
   ])
   const s = (v: unknown) => String(v ?? '')
   const yol = (p: string, id: unknown) => `${PANEL}/${p}?holat=all&id=${Number(id)}`
@@ -308,6 +310,7 @@ async function yangiXabarlar(beri: string, guruh = false): Promise<Xabar[]> {
       { bolim: 'material', kalit: `material:${x.id}:${x.vaqt}`, sarlavha: 'Yangi material tekshiruvni kutmoqda', qatorlar: [s(x.title), s(x.place)], yol: `/boshqaruv/materiallar/${Number(x.id)}` },
       ...(x.kech ? [{ bolim: 'material' as const, kalit: `material:${x.id}:${x.vaqt}:kech`, sarlavha: 'Material muddati o‘tdi', qatorlar: [s(x.title), s(x.place)], yol: `/boshqaruv/materiallar/${Number(x.id)}` }] : []),
     ]),
+    ...tzl.map((x): Xabar => ({ bolim: 'yetakchi', kalit: `tuzilma:${x.id}:${x.vaqt}`, sarlavha: 'Talabalar tuzilmasi guvohnoma kutmoqda', qatorlar: [s(x.name), s(x.place), x.tasdiq ? `Yetakchi tasdiqlagan: ${s(x.yetakchi)}` : 'Yetakchisi yo‘q, Kengash o‘zi tekshiradi'], yol: `/boshqaruv/tuzilmalar/${Number(x.id)}` })),
     ...sor.map((x): Xabar => ({ bolim: 'yetakchi', qaror: 'tah', kalit: `ysorov:${x.id}`, sarlavha: 'Yetakchining so‘rovi: Kengash tasdig‘i kerak', qatorlar: [s(x.name), s(x.place)], yol: '/boshqaruv/yetakchi-kabinetlari' })),
     ...vol.map((x): Xabar => ({ bolim: 'volontyor', qaror: 'vol', kalit: `volontyor:${x.id}`, sarlavha: 'Volontyorlikka ariza', qatorlar: [s(x.name), s(x.place)], yol: yol('volontyorlik', x.id) })),
     // bitta suhbat haqida soatiga ko‘pi bilan bir marta

@@ -2,11 +2,13 @@
 
 import { sql } from '@payloadcms/db-postgres'
 
+import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { logError } from '@/lib/log-error'
+import { kunlikTolgan } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
-import { type Natija, rahbarQoy, royxatdanChiqar, royxatgaOl, yangilikQaror } from '@/lib/tuzilma/baza'
+import { idsi, type Natija, rahbarQoy, royxatdanChiqar, royxatgaOl, tuzilmaYubor, yangilikQaror } from '@/lib/tuzilma/baza'
 import { toliqNomi } from '@/lib/tuzilma/tur'
 
 import { getUser } from './auth'
@@ -75,3 +77,44 @@ export async function yangilikPaneldan(id: number, ha: boolean, sababIn: string)
   if (!ha && sabab.length < 5) return xato('Sababini yozing: u rahbarga yuboriladi.')
   return amal(id, (kim) => yangilikQaror(id, ha, sabab, kim))
 }
+
+/** Yetakchisi tasdiqlagan arizalarga birga guvohnoma berish. Har biri royxatgaOl dan o‘tadi: tasdiqsizi va Kengash o‘zi tekshirishi kerak bo‘lgani o‘tmaydi */
+export async function tuzilmaBirga(idlar: number[]): Promise<R> {
+  const user = await getUser()
+  if (!user || user.role !== 'admin') return xato(await ruxsatYoq())
+  const l = [...new Set(Array.isArray(idlar) ? idlar.filter(isId) : [])].slice(0, 50)
+  if (!l.length) return xato('Hech narsa tanlanmagan.')
+  let n = 0
+  const xatolar: string[] = []
+  for (const id of l) {
+    const r = await tuzilmaRoyxatga(id)
+    if (r.ok) n++
+    else xatolar.push(r.message)
+  }
+  return { ok: n > 0, message: [`${n} ta guvohnoma berildi, rahbarlarning Telegramiga yuborilmoqda.`, ...(xatolar.length ? [`${xatolar.length} tasi qoldi: ${xatolar[0]}`] : [])].join(' ') }
+}
+
+export async function tuzilmaEslat(joyIn: string): Promise<R> {
+  const user = await getUser()
+  if (!user || user.role !== 'admin') return xato(await ruxsatYoq())
+  const joy = str(joyIn, 300).trim()
+  try {
+    const y = await amaldagiYetakchi(joy)
+    const chat = y && idsi(y.tgChat as number | { id: number } | null)
+    if (!y || !chat) return xato('Bu tashkilotda Telegrami ulangan amaldagi yetakchi yo‘q.')
+    const n = Number((await (await drizzle()).execute(sql`SELECT count(*) AS n FROM "student_orgs" WHERE "place" = ${joy} AND "scope" = 'ott' AND "status" = 'yetakchida'`)).rows[0]?.n ?? 0)
+    if (!n) return xato('Bu tashkilotda javob kutayotgan ariza yo‘q.')
+    if (kunlikTolgan(`tuzilma-eslatma:${joy}`, 1)) return xato('Bugun eslatma yuborilgan. Ertaga yana yuborish mumkin.')
+    await xabarBer(chat, `Talabalar tuzilmalaridan ${n} ta ariza javobingizni kutmoqda. Tuzilma haqiqatan borligini va ma’lumotlari haqqoniyligini tekshirib, tasdiqlang yoki sababini yozib qaytaring. Guvohnoma Sizning tasdig‘ingizdan keyin beriladi.\n\nKo‘rib chiqish: ${SITE}/uz/yetakchi/tuzilmalar`)
+    return { ok: true, message: `Eslatma yuborildi: ${y.name}.` }
+  } catch (e) {
+    logError('tuzilma-eslatma', e)
+    return xato('Yuborib bo‘lmadi. Qayta urinib ko‘ring.')
+  }
+}
+
+export const tuzilmaQaytaYubor = async (id: number): Promise<R> =>
+  amal(id, async () => {
+    if (kunlikTolgan(`tuzilma-qayta:${id}`, 5)) return xato('Bugun bu guvohnoma bir necha marta yuborilgan.')
+    return (await tuzilmaYubor(id, 'Tuzilmangizning guvohnomasi qayta yuborildi.')) ? { ok: true, message: 'Guvohnoma rahbarning Telegramiga yuborildi.' } : xato('Yuborib bo‘lmadi: rahbar botni to‘xtatgan yoki Telegrami ulanmagan.')
+  })

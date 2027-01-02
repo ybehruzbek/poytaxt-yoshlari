@@ -707,3 +707,282 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* koordinator so‘ragan to‘g‘rilash: eski va yangi qiymat */
+.oz-farq {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+.oz-farq dt {
+  color: var(--muted, #5a6b88);
+  font-size: 14px;
+}
+.oz-farq dd {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 0;
+}
+.oz-farq dd span {
+  color: var(--muted, #5a6b88);
+  text-decoration: line-through;
+}
+/* tuzilmaning yo‘li: to‘rt bosqich, soni va kim nima qilishi */
+.tz-yol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.tz-yol li {
+  display: grid;
+}
+.tz-yol a {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 18px 20px;
+  border: 1px solid var(--line, #d8e2f2);
+  border-radius: 18px;
+  background: var(--card, #fff);
+  color: inherit;
+}
+.tz-yol span,
+.tz-yol small {
+  color: var(--muted, #5a6b88);
+  font-size: 14px;
+}
+.tz-yol b {
+  color: var(--navy, #1e3f9f);
+  font-size: 32px;
+  line-height: 1.15;
+}
+.tz-yol a[aria-current='page'] {
+  border-color: var(--navy, #1e3f9f);
+  background: var(--navy, #1e3f9f);
+  color: #fff;
+}
+.tz-yol a[aria-current='page'] :is(span, small, b) {
+  color: inherit;
+}
+.tz-yol a.is-navbat:not([aria-current]) b {
+  color: #b4451f;
+}
+/* ariza sahifasidagi bosqichlar */
+.tz-qadamlar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.tz-qadamlar li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--soft, #eaf0f8);
+}
+.tz-qadamlar i {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card, #fff);
+  color: var(--muted, #5a6b88);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 700;
+}
+.tz-qadamlar b,
+.tz-qadamlar span {
+  display: block;
+}
+.tz-qadamlar span {
+  color: var(--muted, #5a6b88);
+  font-size: 14px;
+}
+.tz-qadamlar .is-bajarildi i {
+  background: #1d7a4b;
+  color: #fff;
+}
+.tz-qadamlar .is-hozir {
+  background: var(--navy, #1e3f9f);
+  color: #fff;
+}
+.tz-qadamlar .is-hozir span {
+  color: inherit;
+}
+/* qaror: chapda guvohnoma ko‘rinishi, o‘ngda holati va tugmalari */
+.tz-karor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 24px 32px;
+}
+.tz-karor:not(:has(.tz-guv)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tz-karor > div {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.tz-navbat {
+  display: grid;
+  gap: 18px;
+  padding: 22px 24px;
+}
+.tz-navbat__b {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+.tz-navbat h2 {
+  font-size: 20px;
+}
+.tz-navbat :is(p, dt, small) {
+  color: var(--muted, #5a6b88);
+  font-size: 14px;
+}
+.tz-navbat dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 0;
+}
+.tz-navbat dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.tz-navbat small {
+  display: block;
+  font-weight: 400;
+}
+.tz-navbat__t {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tz-birga,
+.tz-yetb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.tz-birga {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #e3f4ea;
+}
+.tz-birga > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tz-yetb {
+  margin-bottom: 12px;
+}
+.tz-ok {
+  color: #1d6b43;
+}
+.tz-eslat {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+@media (max-width: 1100px) {
+  .tz-yol,
+  .tz-qadamlar,
+  .tz-navbat dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tz-karor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .tz-yol {
+    gap: 8px;
+  }
+  .tz-yol a {
+    padding: 14px;
+  }
+  .tz-qadamlar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .tz-navbat {
+    padding: 18px;
+  }
+  .tz-navbat__b {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .tz-navbat__b > .pill {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+/* ariza ma’lumoti mavzusi bo‘yicha bloklarda, kerakli yordam eng tepada */
+.tz-bloklar {
+  display: grid;
+  gap: 28px;
+  margin-top: 20px;
+}
+.tz-bloklar h3 {
+  margin-bottom: 10px;
+  color: var(--navy, #1e3f9f);
+  font-size: 18px;
+}
+.tz-bloklar .tz-dl {
+  margin: 0;
+}
+.tz-yoq {
+  margin-top: 10px;
+  color: var(--muted, #5a6b88);
+  font-size: 14px;
+}
+.tz-yordam {
+  display: grid;
+  gap: 12px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: #fff4d6;
+}
+.tz-yordam h3 {
+  margin: 0;
+}
+.tz-yordam ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.tz-yordam li {
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+.tz-yordam p {
+  max-width: 90ch;
+}
+/* rasm chizilib kelguncha joyi band turadi: sahifa sakramaydi */
+.tz-karor .tz-guv {
+  aspect-ratio: 297 / 210;
+  background: var(--soft, #eaf0f8);
+  color: transparent;
+}
