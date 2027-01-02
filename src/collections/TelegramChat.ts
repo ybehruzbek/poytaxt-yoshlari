@@ -36,6 +36,7 @@ export const TgChats: CollectionConfig = {
     { name: 'ytRejimAt', type: 'date' },
     { name: 'ytQoralama', type: 'textarea' }, // yetakchi botda yozgan, hali yuborilmagan e’lon
     { name: 'ytFayl', type: 'json' }, // shu e’longa biriktirilgan fayl: { id, nom, tur }
+    { name: 'tuzilma', type: 'checkbox', defaultValue: false, access: { read: () => false } }, // talabalar tuzilmasini ro‘yxatdan o‘tkazmoqchi: Ittifoq a’zosi bo‘lmasa ham kabineti ochiladi
     { name: 'til', type: 'text' }, // “uz” yoki “ru”: bot va kabinet shu tilda; bo‘sh — hali tanlamagan
     { name: 'ismRu', type: 'json', access: { read: () => false } }, // guvohnomaning ruscha ko‘rinishi uchun odam tasdiqlagan kirillcha ism (guvohnoma/ism-ru.ts)
     { name: 'tadbirYoq', type: 'checkbox', defaultValue: false }, // tadbir takliflari botga kelmasin (kabinetda ko‘rinaveradi)

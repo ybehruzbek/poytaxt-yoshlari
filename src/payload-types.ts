@@ -1402,6 +1402,7 @@ export interface TgChat {
     | number
     | boolean
     | null;
+  tuzilma?: boolean | null;
   til?: string | null;
   ismRu?:
     | {
@@ -2299,6 +2300,7 @@ export interface StudentOrg {
     | null;
   head?: (number | null) | TgChat;
   headName: string;
+  headPhone?: string | null;
   headRole: string;
   headSince: number;
   headAbout?: string | null;
@@ -3603,6 +3605,7 @@ export interface TgChatsSelect<T extends boolean = true> {
   ytRejimAt?: T;
   ytQoralama?: T;
   ytFayl?: T;
+  tuzilma?: T;
   til?: T;
   ismRu?: T;
   tadbirYoq?: T;
@@ -4160,6 +4163,7 @@ export interface StudentOrgsSelect<T extends boolean = true> {
   needs?: T;
   head?: T;
   headName?: T;
+  headPhone?: T;
   headRole?: T;
   headSince?: T;
   headAbout?: T;

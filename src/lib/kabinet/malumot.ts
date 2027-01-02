@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { sql } from '@payloadcms/db-postgres'
+
 import { suratliAriza } from '@/lib/guvohnoma/lavozim'
 import { APPEAL_TYPES } from '@/collections/Appeals'
 import { yuqoriBosqichlar } from '@/lib/guvohnoma/bosqich'
@@ -9,7 +11,7 @@ import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { jamiSoat, volDarajaNomi } from '@/lib/guvohnoma/volontyor-daraja'
 import { qatnashgan } from '@/lib/tadbir/baza'
 import { getYaqinTadbirlar } from '@/lib/cms/tadbirlar'
-import { db } from '@/lib/tgchat/yozish'
+import { db, drizzle } from '@/lib/tgchat/yozish'
 import type { Achievement, Membership, Officer, TgChat, Volunteer } from '@/payload-types'
 
 export type Rang = 'sariq' | 'yashil' | 'qizil' | 'kul' | 'feruza'
@@ -17,11 +19,13 @@ export type ArizaQator = { k: string; t: string; izoh: string; sana: string; hol
 
 const amalda = <T extends Membership | Officer | Volunteer>(l: T[]) => l.find((m) => m.certNo && guvohnomaHolati(m, bugunSana()) === 'haqiqiy') ?? l.find((m) => m.certNo) ?? null
 
-/** Shu Telegram hisobida hech bo‘lmasa bitta ariza bormi: begona odamga bo‘sh kabinet ochilmaydi */
+/** Shu Telegram hisobida hech bo‘lmasa bitta ariza bormi: begona odamga bo‘sh kabinet ochilmaydi. Talabalar tuzilmasi rahbariga a’zolik shart emas */
 export async function kabinetBormi(chat: number): Promise<boolean> {
   const p = await db()
   const n = await Promise.all((['memberships', 'volunteers', 'officers'] as const).map((collection) => p.count({ collection, where: { tgChat: { equals: chat } }, overrideAccess: true })))
-  return n.some((x) => x.totalDocs > 0)
+  if (n.some((x) => x.totalDocs > 0)) return true
+  const r = await (await drizzle()).execute(sql`SELECT 1 FROM "tg_chats" c WHERE c."id" = ${chat} AND (c."tuzilma" OR EXISTS (SELECT 1 FROM "student_orgs" o WHERE o."head_id" = c."id") OR EXISTS (SELECT 1 FROM "student_org_invites" t WHERE t."tg" = c."chat_id"))`)
+  return r.rows.length > 0
 }
 
 /** Rad etilmagan a’zoligi yoki arizasi bormi */

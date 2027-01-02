@@ -1,3 +1,4 @@
+import { botNomi, havolaBoshi } from '@/lib/tgchat/api'
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 
@@ -29,6 +30,13 @@ export default async function KabinetRoute(props: { params: Promise<{ locale: Lo
         <div className="kir__k">
           <TilTanlov />
           <TgKirish tur="kabinet" />
+          {b.v === 'tuzilmam' && (
+            <section className="kir__tz">
+              <h2>Tuzilmani ro‘yxatdan o‘tkazish</h2>
+              <p>Ittifoq a’zosi bo‘lish shart emas. Botga kiring, shakl shu yerning o‘zida ochiladi.</p>
+              <a className="btn btn-primary" href={`${havolaBoshi()}/${await botNomi().catch(() => 'yoshkent_uz_bot')}?start=tuzilma`}>Telegram orqali boshlash</a>
+            </section>
+          )}
           <Kirish locale={locale} />
         </div>
       </main>

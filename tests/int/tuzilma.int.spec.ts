@@ -37,13 +37,13 @@ beforeAll(async () => {
 afterAll(tozala)
 
 describe('talabalar tuzilmalari reyestri', () => {
-  it('bir vaqtda ikki marta tasdiqlansa ham bitta raqam beriladi, bekor guvohnomali rahbar ro‘yxatdan o‘tmaydi', async () => {
+  it('bir vaqtda ikki marta tasdiqlansa ham bitta raqam beriladi, Ittifoq a’zosi bo‘lmagan rahbar ham ro‘yxatdan o‘tadi', async () => {
     const b = await baza()
     const id = await ochish(ID)
     const r = await Promise.all([b.royxatgaOl(id, 'Sinov'), b.royxatgaOl(id, 'Sinov')])
     expect(r.filter((x) => x.ok)).toHaveLength(1)
     expect((await b.tuzilmaOl(id))?.certNo).toMatch(/^T-20\d\d-\d{4}$/)
-    expect((await b.royxatgaOl(await ochish(ID + 2), 'Sinov')).ok).toBe(false)
+    expect((await b.royxatgaOl(await ochish(ID + 2), 'Sinov')).ok).toBe(true)
   })
   it('yangilikni faqat o‘z tashkiloti yetakchisi yoki Kengash hal qiladi, ikki marta hal qilinmaydi', async () => {
     const b = await baza()
@@ -65,6 +65,11 @@ describe('talabalar tuzilmalari reyestri', () => {
     await b.royxatgaOl(id, 'Sinov')
     const t0 = (await b.tuzilmaOl(id))!.certToken
     expect((await b.rahbarQoy(id, 'SINOV-TZ-2')).ok).toBe(false)
+    // a’zo bo‘lmagan kishi botda tasdiqlangan telefoni bilan topiladi, ismi yozilishi shart
+    await (await d()).execute(sql`UPDATE "tg_chats" SET "phone" = '+998900972505' WHERE "id" = ${ID + 5}`)
+    expect((await b.rahbarQoy(id, '+998 90 097 25 05')).ok).toBe(false)
+    expect((await b.rahbarQoy(id, '+998 90 097 25 05', 'Sinov Yangi')).ok).toBe(true)
+    expect(await b.tuzilmaOl(id)).toMatchObject({ headName: 'Sinov Yangi', headPhone: '+998900972505' })
     expect((await b.rahbarQoy(id, 'sinov-tz-1')).ok).toBe(true)
     const o = (await b.tuzilmaOl(id))!
     expect(b.idsi(o.head)).toBe(ID + 1)

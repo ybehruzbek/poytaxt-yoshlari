@@ -1,8 +1,10 @@
 import 'server-only'
 
+import { telefonNorm } from '@/lib/telefon'
 import { sql } from '@payloadcms/db-postgres'
 
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
+import { toJoriyAlifbo } from '@/lib/alifbo'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { navbatda } from '@/lib/guvohnoma/navbat'
 import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
@@ -24,7 +26,7 @@ const TO = { overrideAccess: true, pagination: false } as const
 export const idsi = (x: number | { id: number } | null | undefined) => (x && typeof x === 'object' ? x.id : (x ?? null))
 export const tuzilmaOl = async (id: number): Promise<StudentOrg | null> => (Number.isSafeInteger(id) && id > 0 ? (await db()).findByID({ collection: 'student-orgs', id, depth: 1, overrideAccess: true, disableErrors: true }) : null)
 
-/** Tuzilma rahbari: ismi va tashkiloti amaldagi Ittifoq guvohnomasidan olinadi. Guvohnomasi bo‘lmasa — null */
+/** Ismi va tashkiloti amaldagi Ittifoq guvohnomasidan. Guvohnomasi bo‘lmasa — null: tuzilma rahbari uchun a’zolik majburiy emas, ismini o‘zi yozadi */
 export type Shaxs = { name: string; place: string; /** guvohnomasidagi surat fayli */ surat: string | null }
 export async function shaxsOl(chat: number): Promise<Shaxs | null> {
   const p = await db()
@@ -72,28 +74,35 @@ export const royxatgaOl = (id: number, kim: string): Promise<Natija> =>
   birmaBir(async () => {
     const o = await tuzilmaOl(id)
     if (!o || (o.status !== 'kengashda' && o.status !== 'yetakchida')) return xato('Bu ariza allaqachon ko‘rib chiqilgan.')
-    const chat = idsi(o.head)
-    if (!chat || !(await shaxsOl(chat))) return xato('Rahbarning amaldagi Ittifoq guvohnomasi yo‘q.')
+    if (!idsi(o.head)) return xato('Rahbarning Telegram hisobi ulanmagan.')
     const p = await db()
     const certNo = await yangiTuzilmaRaqam(p, Number(bugunSana().slice(0, 4)))
     await p.update({ collection: 'student-orgs', id, data: { status: 'qabul', certNo, certIssuedAt: new Date().toISOString(), decidedBy: kim, decidedAt: new Date().toISOString(), reason: null }, overrideAccess: true })
     return { ok: true, message: `Ro‘yxatdan o‘tkazildi: ${certNo}. Guvohnoma rahbarning Telegramiga yuboriladi.`, keyin: () => tuzilmaYubor(id) }
   })
 
-/** Rahbarni almashtirish: yangi rahbar Ittifoq guvohnomasi raqami bilan topiladi. Eski rahbardagi guvohnoma havolasi yopiladi */
-export const rahbarQoy = (id: number, raqam: string): Promise<Natija> =>
+/**
+ * Rahbarni almashtirish: yangi rahbar Ittifoq guvohnomasi raqami yoki botda tasdiqlangan telefon raqami bilan topiladi. A’zo bo‘lmasa, ismini
+ * xodim yozadi. Eski rahbardagi guvohnoma havolasi yopiladi
+ */
+export const rahbarQoy = (id: number, raqam: string, ismi = ''): Promise<Natija> =>
   birmaBir(async () => {
     const o = await tuzilmaOl(id)
     if (!o || o.status !== 'qabul') return xato('Tuzilma ro‘yxatda emas.')
-    const chat = await raqamEgasi(raqam.trim().toUpperCase())
-    const s = chat ? await shaxsOl(chat) : null
-    if (!chat || !s) return xato('Bunday raqamli amaldagi guvohnoma topilmadi yoki uning Telegrami ulanmagan.')
+    const tel = /[-–]/.test(raqam) && !raqam.trim().startsWith('+') ? null : telefonNorm(raqam)
+    const egalari = tel ? (await (await db()).find({ collection: 'tg-chats', where: { phone: { equals: tel } }, limit: 2, depth: 0, ...TO })).docs : []
+    if (tel && egalari.length !== 1) return xato(egalari.length ? 'Bu telefon raqami bir nechta Telegram hisobida bor. Guvohnoma raqamini yozing.' : 'Bu telefon raqami botda topilmadi. U odam avval botga kirib, raqamini tasdiqlashi kerak.')
+    const chat = tel ? egalari[0].id : await raqamEgasi(raqam.trim().toUpperCase())
+    const azo = chat ? await shaxsOl(chat) : null
+    if (!chat || (!tel && !azo)) return xato('Bunday raqamli amaldagi guvohnoma topilmadi yoki uning Telegrami ulanmagan.')
+    const nom = azo?.name ?? toJoriyAlifbo(ismi.replace(/\s+/g, ' ').trim()).slice(0, 120)
+    if (nom.split(' ').length < 2) return xato('Bu odam Ittifoq a’zosi emas: familiyasi va ismini ham yozing.')
     const avval = idsi(o.head)
     if (avval === chat) return xato('Bu odam hozir ham shu tuzilma rahbari.')
-    await (await db()).update({ collection: 'student-orgs', id, data: { head: chat, certToken: yangiToken(), headName: s.name, headSince: Number(bugunSana().slice(0, 4)), headPublic: false, headAbout: null }, overrideAccess: true })
+    await (await db()).update({ collection: 'student-orgs', id, data: { head: chat, certToken: yangiToken(), headName: nom, headPhone: tel, headSince: Number(bugunSana().slice(0, 4)), headPublic: false, headAbout: null }, overrideAccess: true })
     return {
       ok: true,
-      message: `Yangi rahbar: ${s.name}. Guvohnoma uning Telegramiga yuboriladi.`,
+      message: `Yangi rahbar: ${nom}. Guvohnoma uning Telegramiga yuboriladi.`,
       keyin: async () => {
         if (avval && o.certNo) await guvohnomaOchir(avval, o.certNo)
         await tuzilmaYubor(id)

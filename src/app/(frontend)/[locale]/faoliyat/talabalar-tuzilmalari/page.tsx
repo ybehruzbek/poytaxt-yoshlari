@@ -66,7 +66,7 @@ export default async function TuzilmalarRoute(props: { params: Promise<{ locale:
           <div className="ts-chaqiriq">
             <div>
               <h2 className="h2">Ro‘yxatdan o‘tish tuzilmaga nima beradi</h2>
-              <p>Klub, to‘garak, uyushma, talabalar kengashi yoki volontyorlik guruhi rahbari ariza beradi. Buning uchun amaldagi Ittifoq guvohnomasi kerak.</p>
+              <p>Klub, to‘garak, uyushma, talabalar kengashi yoki volontyorlik guruhi rahbari ariza beradi. Ittifoq a’zosi bo‘lish shart emas.</p>
               <Link className="more-btn" href={ariza}><More>Ariza berish</More></Link>
             </div>
             <ul>{IMKON.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ul>

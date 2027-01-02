@@ -14455,6 +14455,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "tuzilma": {
+          "name": "tuzilma",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
         "til": {
           "name": "til",
           "type": "varchar",
@@ -20339,6 +20346,12 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
+        },
+        "head_phone": {
+          "name": "head_phone",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         },
         "head_role": {
           "name": "head_role",
@@ -52738,6 +52751,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "11a96258-3f0d-4867-a2a0-b5e49afaf4b7",
+  "id": "06f64c6d-db16-4f4c-94a3-1deae33da067",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

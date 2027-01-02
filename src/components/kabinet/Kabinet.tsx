@@ -343,7 +343,7 @@ export async function Kabinet({ locale, b, m, yangi, ich, nomi, children }: P & 
   const takliflar = await takliflarim(m.chat.chatId)
   return (
     <div className="yk-gr">
-      {yetakchi ? <Yon asos={L('/yetakchi')} n={await sonlar(yetakchi)} muallif={false} material={await materialYoqilgan()} /> : <Menyu asos={L('/kabinet')} b={b} anketa={!!anketa} tuzilma={tuzilmalar.length + takliflar.length > 0} />}
+      {yetakchi ? <Yon asos={L('/yetakchi')} n={await sonlar(yetakchi)} muallif={false} material={await materialYoqilgan()} /> : <Menyu asos={L('/kabinet')} b={b} anketa={!!anketa} tuzilma={tuzilmalar.length + takliflar.length > 0 || !!m.chat.tuzilma} />}
       <main className="yk-oq">
         <div className="yk-bar">
           <Link href={L('')} className="yk-bar__logo" aria-label="Saytga o‘tish">

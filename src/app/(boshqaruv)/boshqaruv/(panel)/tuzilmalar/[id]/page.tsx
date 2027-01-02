@@ -43,7 +43,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
             qoshimcha={[
               ['Yetakchining xulosasi', o.leaderAt ? `${xulosaNomi(o.leaderView)}. ${o.leaderName}, ${sanaVaqt(o.leaderAt)}${o.leaderNote ? `. Izohi: ${o.leaderNote}` : ''}${o.scope !== 'ott' ? '. Diqqat: shundan keyin ariza boshqa qamrovda qayta yuborilgan' : ''}` : o.status === 'yetakchida' ? 'Hali javob bermagan' : 'So‘ralmagan: tashkilotda amaldagi yetakchi yo‘q yoki qamrov kengroq'],
               ['O‘xshash tuzilma', oxshash.length ? oxshash.map((x) => <span key={x.id} style={{ display: 'block' }}><Link href={`/boshqaruv/tuzilmalar/${x.id}`}>{x.name}</Link>, {x.place || 'shahar miqyosida'}, {TUZILMA_HOLATI[x.status].t.toLowerCase()}</span>) : 'Topilmadi'],
-              ['Rahbarning guvohnomasi', s ? 'Amaldagi Ittifoq guvohnomasi bor' : 'Amaldagi guvohnomasi yo‘q: ro‘yxatdan o‘tkazib bo‘lmaydi'],
+              ['Ittifoq a’zoligi', s ? 'Amaldagi guvohnomasi bor' : 'A’zo emas yoki guvohnomasi amalda emas. Ro‘yxatdan o‘tishga to‘siq bo‘lmaydi'],
               ['Sababi', o.reason],
               ['Qaror', o.decidedAt && `${o.decidedBy ?? ''}, ${sanaVaqt(o.decidedAt)}`],
             ]}

@@ -10,7 +10,7 @@ import { BOSQICH_BUYRUQ, bosqichXabari } from './bosqich'
 import { faoliyatMatni, faoliyatTugma } from './faoliyat'
 import { type GuruhChat, guruhgaUla, guruhHuquqi, guruhKochdi, guruhSorovi } from './guruh'
 import { GUVOHNOMA_BUYRUQ, guvohnomaSora, guvohnomaTugma } from './guvohnoma-sora'
-import { KABINET_BUYRUQ, kabinetXabari } from './kabinet'
+import { KABINET_BUYRUQ, kabinetXabari, tuzilmaBoshla } from './kabinet'
 import { orinTugma } from './orin'
 import { PANEL_BUYRUQ, panelXabari } from './panel'
 import { ozJavob } from './oz-javob'
@@ -215,6 +215,7 @@ export async function kelgan(u: Update): Promise<void> {
   }
   if (start?.[1] && isTadbirStart(start[1])) return tadbirStart(chat, start[1])
   if (start?.[1] === 'yetakchim') return yetakchimMenyu(chat)
+  if (start?.[1] === 'tuzilma') return tuzilmaBoshla(chat)
   if (start) {
     if (start[1] && (await kodYubor(start[1], chat))) return
     if (!start[1]) return chat.til ? salomBer(chat) : tilSora(chat)

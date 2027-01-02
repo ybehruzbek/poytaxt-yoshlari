@@ -33,7 +33,7 @@ export default async function TuzilmaRoute(props: P) {
   const men = `${asos}/${raqam.toLowerCase()}`
   const nom = toliqNomi(o)
   const l = [...ishlar(o.works)].sort((a, b) => b.oy.localeCompare(a.oy))
-  const [yangilik, bosh, hammasi] = await Promise.all([yangiliklari(o.id), o.headPublic && idsi(o.head) ? shaxsOl(idsi(o.head)!) : null, o.place ? reyestr() : []])
+  const [yangilik, bosh, hammasi] = await Promise.all([yangiliklari(o.id), o.headPublic && idsi(o.head) ? shaxsOl(idsi(o.head)!).then((x) => x ?? { surat: null }) : null, o.place ? reyestr() : []])
   const boshqa = hammasi.filter((x) => x.id !== o.id && x.place === o.place).sort((a, b) => b.f.ball - a.f.ball || b.size - a.size)
   const yutuq = qatorlari(o.results)
   const foyda = qatorlari(o.gives)

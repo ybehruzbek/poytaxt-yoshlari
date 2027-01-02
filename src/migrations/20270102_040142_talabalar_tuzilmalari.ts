@@ -30,6 +30,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"needs" jsonb,
   	"head_id" integer,
   	"head_name" varchar NOT NULL,
+  	"head_phone" varchar,
   	"head_role" varchar NOT NULL,
   	"head_since" numeric NOT NULL,
   	"head_about" varchar,
@@ -120,6 +121,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"focal_y" numeric
   );
   
+  ALTER TABLE "tg_chats" ADD COLUMN "tuzilma" boolean DEFAULT false;
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "student_orgs_id" integer;
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "student_org_news_id" integer;
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "student_org_invites_id" integer;
@@ -195,6 +197,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP INDEX "payload_locked_documents_rels_student_org_invites_id_idx";
   DROP INDEX "payload_locked_documents_rels_student_org_photos_id_idx";
   DROP INDEX "payload_locked_documents_rels_org_logos_id_idx";
+  ALTER TABLE "tg_chats" DROP COLUMN "tuzilma";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "student_orgs_id";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "student_org_news_id";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "student_org_invites_id";

@@ -60,7 +60,7 @@ import * as migration_20261231_174104_tezlik_indekslari from './20261231_174104_
 import * as migration_20270101_040239_tasdiq_ismi from './20270101_040239_tasdiq_ismi';
 import * as migration_20270101_060000_parol_nusxasi from './20270101_060000_parol_nusxasi';
 import * as migration_20270101_080000_ikki_bosqich from './20270101_080000_ikki_bosqich';
-import * as migration_20270102_035338_talabalar_tuzilmalari from './20270102_035338_talabalar_tuzilmalari';
+import * as migration_20270102_040142_talabalar_tuzilmalari from './20270102_040142_talabalar_tuzilmalari';
 
 export const migrations = [
   {
@@ -374,8 +374,8 @@ export const migrations = [
     name: '20270101_080000_ikki_bosqich',
   },
   {
-    up: migration_20270102_035338_talabalar_tuzilmalari.up,
-    down: migration_20270102_035338_talabalar_tuzilmalari.down,
-    name: '20270102_035338_talabalar_tuzilmalari'
+    up: migration_20270102_040142_talabalar_tuzilmalari.up,
+    down: migration_20270102_040142_talabalar_tuzilmalari.down,
+    name: '20270102_040142_talabalar_tuzilmalari'
   },
 ];

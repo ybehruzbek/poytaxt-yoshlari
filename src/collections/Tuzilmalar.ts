@@ -36,6 +36,7 @@ export const StudentOrgs: CollectionConfig = {
     { name: 'needs', type: 'json' }, // Kengashdan kerakli yordam turlari
     { name: 'head', type: 'relationship', relationTo: 'tg-chats', index: true },
     { name: 'headName', type: 'text', required: true },
+    { name: 'headPhone', type: 'text' }, // Ittifoq a’zosi bo‘lmagan rahbar o‘zi yozadi
     { name: 'headRole', type: 'text', required: true },
     { name: 'headSince', type: 'number', required: true },
     { name: 'headAbout', type: 'textarea' }, // rahbar o‘zi haqida

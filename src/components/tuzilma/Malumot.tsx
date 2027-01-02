@@ -35,7 +35,7 @@ export function TuzilmaMalumoti({ o, telefon, qoshimcha = [] }: { o: StudentOrg;
     ['Telegram', o.telegram && `@${o.telegram}`, true],
     ['Instagram', o.instagram && `@${o.instagram}`, true],
     ['Rahbari', `${o.headName}, ${o.headRole}, ${o.headSince}-yildan`, true],
-    ['Telefon raqami', telefon],
+    ['Telefon raqami', telefon || telefonKorinish(o.headPhone)],
     ['Boshqaruv tarkibi', tarkib(o.team).length > 0 && <span key="b" className="tz-ishlar">{tarkib(o.team).map((x) => <span key={x.n + x.v}><span data-asl="">{x.n}</span><small><span data-asl="">{x.v}</span>{x.t && <>, <a href={`tel:${x.t}`}>{telefonKorinish(x.t)}</a></>}</small></span>)}</span>],
     ['Mashg‘ulot vaqti', o.meet, true],
     ['Mashg‘ulot joyi', o.meetPlace, true],

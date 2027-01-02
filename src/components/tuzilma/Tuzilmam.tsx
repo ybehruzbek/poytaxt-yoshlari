@@ -20,15 +20,17 @@ type L = (h: string) => string
 const NISHON = { sariq: 'sariq', yashil: 'yashil', qizil: 'qizil', feruza: '', kul: '' } as const
 const Holat = ({ s }: { s: StudentOrg['status'] }) => <span className={`yk-n ${NISHON[TUZILMA_HOLATI[s].c]}`}>{TUZILMA_HOLATI[s].t}</span>
 const matnlar = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : [])
-const qiymat = (o: StudentOrg): TuzilmaQiymat => ({ id: o.id, name: o.name, kind: o.kind, direction: o.direction, direction2: o.direction2 ?? '', scope: o.scope, place: o.place ?? '', founded: o.founded, size: o.size, often: o.often ?? '', goal: o.goal, founder: o.founder ?? '', history: o.history ?? '', headAbout: o.headAbout ?? '', works: ishlar(o.works), results: o.results ?? '', telegram: o.telegram ?? '', instagram: o.instagram ?? '', logo: !!o.logo, headRole: o.headRole, headSince: o.headSince, headPublic: !!o.headPublic, team: tarkib(o.team), meet: o.meet ?? '', meetPlace: o.meetPlace ?? '', join: o.join ?? '', gives: o.gives ?? '', needs: matnlar(o.needs) })
+const qiymat = (o: StudentOrg): TuzilmaQiymat => ({ id: o.id, name: o.name, kind: o.kind, direction: o.direction, direction2: o.direction2 ?? '', scope: o.scope, place: o.place ?? '', founded: o.founded, size: o.size, often: o.often ?? '', goal: o.goal, founder: o.founder ?? '', history: o.history ?? '', headAbout: o.headAbout ?? '', works: ishlar(o.works), results: o.results ?? '', telegram: o.telegram ?? '', instagram: o.instagram ?? '', logo: !!o.logo, headName: o.headName, headPhone: o.headPhone ?? '', headRole: o.headRole, headSince: o.headSince, headPublic: !!o.headPublic, team: tarkib(o.team), meet: o.meet ?? '', meetPlace: o.meetPlace ?? '', join: o.join ?? '', gives: o.gives ?? '', needs: matnlar(o.needs) })
 
-const taklifQiymati = (t: Taklif): TuzilmaQiymat => ({ id: 0, name: t.name, kind: t.kind, direction: t.direction, direction2: '', scope: 'ott', place: t.place, founded: t.founded, size: t.size, often: '', goal: '', founder: '', history: '', headAbout: '', works: [], results: '', telegram: '', instagram: '', logo: false, headRole: t.role, headSince: 0, headPublic: false, team: [], meet: '', meetPlace: '', join: '', gives: '', needs: [] })
+const BOSH: TuzilmaQiymat = { id: 0, name: '', kind: '', direction: '', direction2: '', scope: 'ott', place: '', founded: 0, size: 0, often: '', goal: '', founder: '', history: '', headAbout: '', works: [], results: '', telegram: '', instagram: '', logo: false, headName: '', headPhone: '', headRole: '', headSince: 0, headPublic: false, team: [], meet: '', meetPlace: '', join: '', gives: '', needs: [] }
+const taklifQiymati = (t: Taklif): TuzilmaQiymat => ({ ...BOSH, name: t.name, kind: t.kind, direction: t.direction, place: t.place, founded: t.founded, size: t.size, headName: t.person, headRole: t.role })
 
-const AzoBol = ({ L }: { L: L }) => (
+/** A’zolik tuzilma uchun shart emas: faqat taklif */
+const AzolikTaklifi = ({ L }: { L: L }) => (
   <section className="yk-k">
-    <h2>Avval Ittifoq a’zosi bo‘ling</h2>
-    <p>Tuzilmani ro‘yxatdan o‘tkazish uchun rahbarining amaldagi Ittifoq guvohnomasi kerak: ismi undan olinadi.</p>
-    <div className="tz-tugma"><Link className="yk-t" href={L('/boglanish/azo-bolish')}>A’zolik arizasi</Link></div>
+    <h2>Ittifoqqa a’zo bo‘lishni ham taklif qilamiz</h2>
+    <p>Bu ixtiyoriy: tuzilmani ro‘yxatdan o‘tkazish uchun a’zolik shart emas. A’zo bo‘lsangiz, shaxsiy guvohnoma olasiz va Ittifoq tadbirlarida qatnashasiz.</p>
+    <div className="tz-tugma"><Link className="yk-t is-oq" href={L('/boglanish/azo-bolish')}>A’zo bo‘lish</Link></div>
   </section>
 )
 
@@ -40,20 +42,19 @@ export async function Tuzilmam({ L, chat, ich }: { L: L; chat: TgChat; ich: stri
   if (ich.startsWith('ariza-')) {
     const t = takliflar.find((x) => String(x.id) === ich.slice(6))
     if (!t) return <section className="yk-k"><p>Bu ariza allaqachon yuborilgan yoki topilmadi.</p></section>
-    if (!s) return <AzoBol L={L} />
     return (
       <section className="yk-k">
         <p className="tz-ogoh">Shakl Siz avval yozgan ma’lumot bilan ochildi. Nomining imlosi tuzatilgan. Hammasini tekshiring va bo‘sh joylarini to‘ldiring.</p>
-        <TuzilmaShakli taklif={t.id} q={taklifQiymati(t)} ottlar={await kengashOttlari()} yil={yil} rahbar={s.name} joy={s.place} orqaga={L('/kabinet/tuzilmam')} />
+        <TuzilmaShakli taklif={t.id} q={{ ...taklifQiymati(t), headPhone: chat.phone ?? '' }} ottlar={await kengashOttlari()} yil={yil} rahbar={s?.name ?? ''} joy={s?.place} orqaga={L('/kabinet/tuzilmam')} />
       </section>
     )
   }
-  if (ich === 'ariza') return s ? <section className="yk-k"><TuzilmaShakli ottlar={await kengashOttlari()} yil={yil} rahbar={s.name} joy={s.place} orqaga={L('/kabinet/tuzilmam')} /></section> : <AzoBol L={L} />
+  if (ich === 'ariza') return <section className="yk-k"><TuzilmaShakli q={{ ...BOSH, headName: '', headPhone: chat.phone ?? '' }} ottlar={await kengashOttlari()} yil={yil} rahbar={s?.name ?? ''} joy={s?.place} orqaga={L('/kabinet/tuzilmam')} /></section>
   if (ich) {
     const [id, b = ''] = ich.slice(1).split('-')
     const o = await tuzilmaOl(Number(id))
     if (!o || idsi(o.head) !== chat.id) return <section className="yk-k"><p>Bu tuzilma topilmadi.</p></section>
-    return s ? <Boshqaruv L={L} o={o} rahbar={s.name} yil={yil} b={b} chat={chat.id} /> : <AzoBol L={L} />
+    return <Boshqaruv L={L} o={o} rahbar={s?.name ?? ''} yil={yil} b={b} chat={chat.id} />
   }
   const r = await rahbarligim(chat.id)
   return (
@@ -91,6 +92,7 @@ export async function Tuzilmam({ L, chat, ich }: { L: L; chat: TgChat; ich: stri
           <Link className="yk-t is-oq" href={L('/faoliyat/talabalar-tuzilmalari')}>Tuzilmalar reyestri</Link>
         </div>
       </section>
+      {!s && <AzolikTaklifi L={L} />}
     </>
   )
 }

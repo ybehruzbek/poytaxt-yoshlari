@@ -29,7 +29,7 @@ export async function GET() {
       l.map((o) => {
         const f = faollik({ ...o, news: news.get(o.id) }, bugun)
         const oxirgi = [...ishlar(o.works)].sort((a, b) => b.oy.localeCompare(a.oy))[0]
-        const tel = o.head && typeof o.head === 'object' ? (o.head.phone ?? '') : ''
+        const tel = o.head && typeof o.head === 'object' ? (o.head.phone ?? o.headPhone ?? '') : (o.headPhone ?? '')
         return [o.certNo ?? '', toliqNomi(o), turi(o.kind).t, yonalish(o.direction).t, o.direction2 ? yonalish(o.direction2).t : '', joyi(o), o.founded, o.size, o.often ?? '', f.ball, DARAJA[f.daraja].t, xulosaNomi(o.leaderView), oxirgi?.t ?? '', oxirgi ? oyNomi(oxirgi.oy) : '', o.headName, o.headRole, tel, tarkib(o.team).length + 1, tarkib(o.team).map((x) => `${x.n} (${x.v}${x.t ? `, ${x.t}` : ''})`).join('; '), o.telegram ? `@${o.telegram}` : '', o.instagram ? `@${o.instagram}` : '', TUZILMA_HOLATI[o.status].t, nuqtali(bugunSana(new Date(o.createdAt)))]
       }),
     )

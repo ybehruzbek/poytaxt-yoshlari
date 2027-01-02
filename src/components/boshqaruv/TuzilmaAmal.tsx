@@ -13,7 +13,7 @@ const MATN: Record<Exclude<Oyna, ''>, { savol: string; tugma: string; qizil?: bo
   tuzatish: { savol: 'Nimani tuzatish kerakligini yozing: u rahbarga yuboriladi.', tugma: 'Tuzatishga qaytarish', sabab: true },
   rad: { savol: 'Rad etish sababini yozing: u rahbarga yuboriladi.', tugma: 'Rad etish', qizil: true, sabab: true },
   chiqar: { savol: 'Tuzilma sahifasi yopiladi, guvohnomasi bekor bo‘ladi. Sababini yozing.', tugma: 'Ro‘yxatdan chiqarish', qizil: true, sabab: true },
-  rahbar: { savol: 'Yangi rahbarning Ittifoq guvohnomasi raqamini yozing. Tuzilma kabineti unga o‘tadi.', tugma: 'Tasdiqlash' },
+  rahbar: { savol: 'Yangi rahbarning Ittifoq guvohnomasi raqamini yozing. A’zo bo‘lmasa, botda tasdiqlangan telefon raqami va ismini yozing. Tuzilma kabineti unga o‘tadi.', tugma: 'Tasdiqlash' },
 }
 
 /** Tuzilma bo‘yicha qarorlar: ariza uchun yoki ro‘yxatdan o‘tgani uchun */
@@ -22,11 +22,12 @@ export function TuzilmaAmal({ id, royxatda, ogoh }: { id: number; royxatda: bool
   const [o, setO] = useState<Oyna>('')
   const [sabab, setSabab] = useState('')
   const [azo, setAzo] = useState('')
+  const [ism, setIsm] = useState('')
   const [x, setX] = useState<R | null>(null)
   const [pending, start] = useTransition()
   const bajar = () =>
     start(async () => {
-      const r = await safeCall(() => (o === 'ha' ? tuzilmaRoyxatga(id) : o === 'chiqar' ? tuzilmaChiqar(id, sabab) : o === 'rahbar' ? tuzilmaRahbari(id, azo) : tuzilmaQaytar(id, o === 'rad' ? 'rad' : 'tuzatish', sabab)), { ok: false, message: NET_ERR })
+      const r = await safeCall(() => (o === 'ha' ? tuzilmaRoyxatga(id) : o === 'chiqar' ? tuzilmaChiqar(id, sabab) : o === 'rahbar' ? tuzilmaRahbari(id, azo, ism) : tuzilmaQaytar(id, o === 'rad' ? 'rad' : 'tuzatish', sabab)), { ok: false, message: NET_ERR })
       setX(r)
       if (!r.ok) return
       setO('')
@@ -41,7 +42,10 @@ export function TuzilmaAmal({ id, royxatda, ogoh }: { id: number; royxatda: bool
           <p>{o === 'ha' && ogoh ? `${ogoh} ` : ''}{m.savol}</p>
           {m.sabab && <textarea className="inp" rows={2} maxLength={500} value={sabab} aria-label="Sababi" onChange={(e) => setSabab(e.target.value)} />}
           {o === 'rahbar' && (
-            <input className="inp" value={azo} aria-label="Yangi rahbarning guvohnoma raqami" placeholder="2026-00001" maxLength={20} onChange={(e) => setAzo(e.target.value)} />
+            <>
+              <input className="inp" value={azo} aria-label="Yangi rahbarning guvohnoma yoki telefon raqami" placeholder="2026-00001 yoki +998 90 123 45 67" maxLength={24} onChange={(e) => setAzo(e.target.value)} />
+              <input className="inp" value={ism} aria-label="Familiyasi, ismi, otasining ismi" placeholder="A’zo bo‘lmasa: familiyasi, ismi, otasining ismi" maxLength={120} onChange={(e) => setIsm(e.target.value)} />
+            </>
           )}
           <button type="button" className={`btn btn-sm ${m.qizil ? 'btn-red' : 'btn-primary'}`} disabled={pending || (o === 'rahbar' && !azo)} onClick={bajar}>{m.tugma}</button>
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => setO('')}>Bekor qilish</button>

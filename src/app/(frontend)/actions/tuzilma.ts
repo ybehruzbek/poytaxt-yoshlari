@@ -44,8 +44,7 @@ async function amal(f: (c: TgChat) => Promise<TR>): Promise<TR> {
 }
 const rahbarniki = async (c: TgChat, id: number): Promise<StudentOrg | null> => {
   const o = await tuzilmaOl(id)
-  // guvohnomasi bekor bo‘lgan odam rahbarlik amallarini bajara olmaydi
-  return o && idsi(o.head) === c.id && (await shaxsOl(c.id)) ? o : null
+  return o && idsi(o.head) === c.id ? o : null
 }
 
 /** Logotip: har qanday rasm 600 px ichiga joylangan PNG’ga aylanadi, fayl ichidagi ortiqcha ma’lumot qolmaydi */
@@ -115,7 +114,11 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
     const eski = Number(fd.get('id')) || 0
     const e: Record<string, string> = {}
     const s = await shaxsOl(c.id)
-    if (!s) return xato('Ariza berish uchun amaldagi Ittifoq guvohnomasi kerak. Avval a’zo bo‘ling.')
+    // Ittifoq a’zosi bo‘lmagan rahbar ismi va telefonini o‘zi yozadi, a’zoniki guvohnomasidan olinadi
+    const headName = s?.name ?? qisqa(fd.get('headName'), 120)
+    const headPhone = s ? null : telefonNorm(typeof fd.get('headPhone') === 'string' ? String(fd.get('headPhone')) : '')
+    if (!s && (headName.split(' ').length < 2 || !/^[\p{L}‘’ -]+$/u.test(headName))) e.headName = 'Familiyangiz, ismingiz va otangizning ismini yozing.'
+    if (!s && !headPhone) e.headPhone = 'Telefon raqamini to‘g‘ri kiriting.'
     const buYil = Number(bugunSana().slice(0, 4))
     const name = qisqa(fd.get('name'), 120)
     if (name.length < 3 || !/\p{L}/u.test(name)) e.name = 'Tuzilma nomini to‘liq yozing.'
@@ -144,7 +147,7 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
     if (logo && typeof logo === 'object') return { ok: false, errors: { logo: logo.xato }, message: BELGILANGAN }
     const p = await db()
     const bosqich = await keyingiBosqich({ scope, place })
-    const data = { ...f, name, kalit: nomKaliti(name), kind, direction, scope, place: scope === 'ott' ? place : null, founded, direction2, needs: YORDAM.filter((x) => fd.getAll('needs').includes(x)), headName: s.name, headRole, headSince, status: bosqich.status, ...(logo ? { logo } : {}) }
+    const data = { ...f, name, kalit: nomKaliti(name), kind, direction, scope, place: scope === 'ott' ? place : null, founded, direction2, needs: YORDAM.filter((x) => fd.getAll('needs').includes(x)), headName, headPhone, headRole, headSince, status: bosqich.status, ...(logo ? { logo } : {}) }
     const r = await birmaBir(async (): Promise<TR> => {
       if (eski) {
         const o = await rahbarniki(c, eski)
@@ -170,7 +173,7 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
     after(async () => {
       await xabarBer(c.id, `Tuzilmani ro‘yxatdan o‘tkazish arizangiz qabul qilindi: ${nomi}.\n${bosqich.y ? 'Uni avval oliy ta’lim tashkilotingizning yoshlar yetakchisi, keyin Kengash ko‘rib chiqadi.' : 'Uni Kengash ko‘rib chiqadi.'}`)
       const yc = bosqich.y && idsi(bosqich.y.tgChat as number | { id: number } | null)
-      if (yc) await xabarBer(yc, `Talabalar tuzilmasini ro‘yxatdan o‘tkazish arizasi keldi: ${nomi}.\nRahbari: ${s.name}.\n\nKo‘rib chiqish: ${SITE}/uz/yetakchi/tuzilmalar`)
+      if (yc) await xabarBer(yc, `Talabalar tuzilmasini ro‘yxatdan o‘tkazish arizasi keldi: ${nomi}.\nRahbari: ${headName}.\n\nKo‘rib chiqish: ${SITE}/uz/yetakchi/tuzilmalar`)
     })
     return r
   })

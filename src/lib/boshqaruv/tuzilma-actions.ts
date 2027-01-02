@@ -64,10 +64,10 @@ export async function tuzilmaChiqar(id: number, sababIn: string): Promise<R> {
   })
 }
 
-export const tuzilmaRahbari = async (id: number, raqam: string): Promise<R> => (str(raqam, 30).trim().length > 5 ? amal(id, async () => {
+export const tuzilmaRahbari = async (id: number, raqam: string, ism = ''): Promise<R> => (str(raqam, 30).trim().length > 5 ? amal(id, async () => {
         const rad = await parolsiz()
-        return rad ? xato(rad) : rahbarQoy(id, str(raqam, 30))
-      }) : xato('Yangi rahbarning guvohnoma raqamini yozing.'))
+        return rad ? xato(rad) : rahbarQoy(id, str(raqam, 30), str(ism, 120))
+      }) : xato('Yangi rahbarning guvohnoma yoki telefon raqamini yozing.'))
 
 export async function yangilikPaneldan(id: number, ha: boolean, sababIn: string): Promise<R> {
   const sabab = str(sababIn, 300).trim()

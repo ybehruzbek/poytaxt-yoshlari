@@ -9,7 +9,7 @@ import { type Azo, type Ish, ISHLAR_MAX, OYLAR, QAMROV, type Qamrov, TARKIB_MAX,
 
 import { LogoTanlash } from './LogoTanlash'
 
-export type TuzilmaQiymat = { id: number; name: string; kind: string; direction: string; direction2: string; scope: string; place: string; founded: number; size: number; often: string; goal: string; founder: string; history: string; headAbout: string; works: Ish[]; results: string; telegram: string; instagram: string; logo: boolean; headRole: string; headSince: number; headPublic: boolean; team: Azo[]; meet: string; meetPlace: string; join: string; gives: string; needs: string[] }
+export type TuzilmaQiymat = { id: number; name: string; kind: string; direction: string; direction2: string; scope: string; place: string; founded: number; size: number; often: string; goal: string; founder: string; history: string; headAbout: string; works: Ish[]; results: string; telegram: string; instagram: string; logo: boolean; headName: string; headPhone: string; headRole: string; headSince: number; headPublic: boolean; team: Azo[]; meet: string; meetPlace: string; join: string; gives: string; needs: string[] }
 
 type Maydon = (x: { n: string; t: string; izoh?: string; kerak?: boolean; children: ReactNode }) => ReactNode
 /** Bitta ish: nima, qachon, necha kishi va dalil havolasi. Baho shundan hisoblanadi (lib/tuzilma/faollik.ts) */
@@ -37,11 +37,12 @@ function IshQatori({ i, v, yillar, M, p }: { i: number; v?: Ish; yillar: number[
 }
 
 /** Tuzilma shakli: yangi ariza, tuzatish yoki (`faqatFaoliyat`) ro‘yxatdan o‘tgan tuzilma sahifasini yangilash */
-export function TuzilmaShakli({ q, taklif, ottlar = [], yil, rahbar, joy = '', orqaga, faqatFaoliyat }: { q?: TuzilmaQiymat; /** taklif raqami: shakl tayyor ma’lumot bilan ochilgan, lekin bu hali yangi ariza */ taklif?: number; ottlar?: string[]; yil: number; rahbar: string; /** rahbarning o‘z tashkiloti */ joy?: string; orqaga: string; faqatFaoliyat?: boolean }) {
+export function TuzilmaShakli({ q, taklif, ottlar = [], yil, rahbar, joy = '', orqaga, faqatFaoliyat }: { q?: TuzilmaQiymat; /** taklif raqami: shakl tayyor ma’lumot bilan ochilgan, lekin bu hali yangi ariza */ taklif?: number; ottlar?: string[]; yil: number; /** a’zoning guvohnomadagi ismi; bo‘sh bo‘lsa, ismi va telefoni so‘raladi */ rahbar: string; /** rahbarning o‘z tashkiloti */ joy?: string; orqaga: string; faqatFaoliyat?: boolean }) {
   const router = useRouter()
   const [xato, setXato] = useState<Record<string, string>>({})
   const [xabar, setXabar] = useState<{ ok: boolean; message: string } | null>(null)
   const [scope, setScope] = useState<Qamrov>((q?.scope as Qamrov) ?? 'ott')
+  const [ishSoni, setIshSoni] = useState(Math.max(1, q?.works.length ?? 0))
   const [tarkibSoni, setTarkibSoni] = useState(Math.max(1, q?.team.length ?? 0))
   const [pending, start] = useTransition()
   const M = ({ n, t, izoh, kerak, children }: { n: string; t: string; izoh?: string; kerak?: boolean; children: ReactNode }) => (
@@ -112,7 +113,8 @@ export function TuzilmaShakli({ q, taklif, ottlar = [], yil, rahbar, joy = '', o
           {M({ n: 'size', t: 'Hozir faol a’zolari soni', kerak: true, izoh: 'Ro‘yxatdagi emas, oxirgi oyda qatnashganlar.', children: <input {...p('size')} type="number" inputMode="numeric" min={1} max={20000} defaultValue={q?.size || undefined} /> })}
           {M({ n: 'often', t: 'Qanchalik tez-tez yig‘iladi', kerak: true, children: <select {...p('often')} defaultValue={q?.often ?? ''}><option value="" disabled>Tanlang</option>{UCHRASHISH.map((x) => <option key={x}>{x}</option>)}</select> })}
         </div>
-        {Array.from({ length: ISHLAR_MAX }, (_, i) => <IshQatori key={i} i={i} v={q?.works[i]} yillar={yillar(Math.max(1990, yil - 9))} M={M} p={p} />)}
+        {Array.from({ length: ishSoni }, (_, i) => <IshQatori key={i} i={i} v={q?.works[i]} yillar={yillar(Math.max(1990, yil - 9))} M={M} p={p} />)}
+        {ishSoni < ISHLAR_MAX && <button type="button" className="yk-t is-oq is-kich" onClick={() => setIshSoni(ishSoni + 1)}>Yana bir ish qo‘shish</button>}
         {M({ n: 'results', t: 'Yutuqlari (ixtiyoriy)', izoh: 'Har birini yangi qatordan yozing, masalan: “Shahar debat ligasi, 2-o‘rin, 2026-yil”.', children: <textarea {...p('results')} rows={3} maxLength={800} defaultValue={q?.results} /> })}
         {M({ n: 'history', t: 'Qanday boshlangan (ixtiyoriy)', izoh: 'Tuzilma qachon, nima sababdan tashkil topgani va bosib o‘tgan yo‘li.', children: <textarea {...p('history')} rows={4} maxLength={1500} defaultValue={q?.history} /> })}
         {M({ n: 'founder', t: 'Kim asos solgan (ixtiyoriy)', children: <input {...p('founder')} maxLength={160} defaultValue={q?.founder} /> })}
@@ -134,7 +136,14 @@ export function TuzilmaShakli({ q, taklif, ottlar = [], yil, rahbar, joy = '', o
       {!faqatFaoliyat && (
         <fieldset className="tz-qism">
           <legend>Rahbari</legend>
-          <p><b data-asl="">{rahbar}</b><br />Ism, telefon va surat shaxsiy kabinetingizdan olinadi.</p>
+          {rahbar ? (
+            <p><b data-asl="">{rahbar}</b><br />Ism, telefon va surat shaxsiy kabinetingizdan olinadi.</p>
+          ) : (
+            <div className="az-row">
+              {M({ n: 'headName', t: 'Familiyangiz, ismingiz, otangizning ismi', kerak: true, children: <input {...p('headName')} maxLength={120} autoComplete="name" defaultValue={q?.headName} /> })}
+              {M({ n: 'headPhone', t: 'Telefon raqamingiz', kerak: true, izoh: 'Saytda ko‘rinmaydi.', children: <input {...p('headPhone')} type="tel" autoComplete="tel" maxLength={24} defaultValue={q?.headPhone} placeholder="+998 90 123 45 67" /> })}
+            </div>
+          )}
           <div className="az-row">
             {M({ n: 'headRole', t: 'Tuzilmada qanday atalasiz', kerak: true, izoh: 'Rahbar, prezident, rais: o‘zingizda qanday bo‘lsa, shunday yozing.', children: <input {...p('headRole')} maxLength={80} list="tz-unvon" defaultValue={q?.headRole ?? ''} /> })}
             {M({ n: 'headSince', t: 'Qaysi yildan beri', kerak: true, children: <select {...p('headSince')} defaultValue={q?.headSince || ''}><option value="" disabled>Yilni tanlang</option>{yillar(2000).map((x) => <option key={x}>{x}</option>)}</select> })}
