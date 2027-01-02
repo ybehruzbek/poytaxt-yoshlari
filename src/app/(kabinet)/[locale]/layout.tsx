@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next'
-import { Golos_Text } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
@@ -9,6 +8,7 @@ import { ShaklOgohi } from '@/components/site/ShaklOgohi'
 import { TgFayl } from '@/components/telegram/TgFayl'
 import { TgIlova } from '@/components/telegram/TgIlova'
 import { isLocale } from '@/i18n/config'
+import { golos } from '@/lib/shrift/golos'
 import { ALIFBO_GATE, TG_GATE } from '@/lib/inline-scripts'
 
 import '@/app/(frontend)/styles.css'
@@ -19,7 +19,6 @@ import '@/components/telegram/telegram.css'
 import '@/app/(yetakchi)/yetakchi.css'
 import '../kabinet.css'
 
-const shrift = Golos_Text({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--f-golos', display: 'swap' })
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'),
@@ -32,7 +31,7 @@ export default async function KabinetRoot(props: { children: ReactNode; params: 
   const { locale } = await props.params
   if (!isLocale(locale)) notFound()
   return (
-    <html lang={locale} className={shrift.variable} suppressHydrationWarning>
+    <html lang={locale} className={golos.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: TG_GATE }} />
         {locale === 'uz' && <script dangerouslySetInnerHTML={{ __html: ALIFBO_GATE }} />}

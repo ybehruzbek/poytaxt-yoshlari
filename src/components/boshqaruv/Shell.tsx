@@ -3,7 +3,7 @@
 import { mosmi } from '@/lib/qidir'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { COLLAPSE_COOKIE, type CountKey, type MenuGroup, type MenuLink, type Pinned } from '@/lib/boshqaruv/menu'
 
@@ -12,6 +12,7 @@ import { chiqish } from '@/lib/boshqaruv/session'
 
 import { Icon, type IconName } from './Icon'
 import { AlifboTanlov } from '@/components/site/AlifboTanlov'
+import { IzYozuvchi, Orqaga } from './Orqaga'
 import { otsaBoladi } from './Saqlanmagan'
 import { Xabar } from './Xabar'
 
@@ -220,6 +221,7 @@ export function Shell({ initialCollapsed, menu, pinned, counts: serverdan, user,
       </aside>
 
       <main className="main">
+        <Suspense fallback={null}><IzYozuvchi /></Suspense>
         <div className="bar">
           {qidiruv}
           <AlifboTanlov />
@@ -381,6 +383,7 @@ export function Top({
       <button className="burger" type="button" aria-label="Menyuni ochish" onClick={() => window.dispatchEvent(new Event('bq:menu'))}>
         <Icon name="menu" />
       </button>
+      <Orqaga yuqori={crumbs?.filter((c) => c.href).at(-1)?.href} />
       <div className="top__t">
         {crumbs && crumbs.length > 0 && (
           <nav className="crumbs" aria-label="Yo‘l">

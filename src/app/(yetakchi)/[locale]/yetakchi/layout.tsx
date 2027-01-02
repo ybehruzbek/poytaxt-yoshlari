@@ -3,7 +3,6 @@ import { Alifbo } from '@/components/site/Alifbo'
 import { TilTanlov } from '@/components/site/TilTanlov'
 import { ShaklOgohi } from '@/components/site/ShaklOgohi'
 import { EskiOyna } from '@/components/site/EskiOyna'
-import { Golos_Text } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
@@ -12,6 +11,7 @@ import { TgFayl } from '@/components/telegram/TgFayl'
 import { TgKirish } from '@/components/telegram/TgKirish'
 import { Ust, Yon } from '@/components/yetakchi/Yon'
 import { isLocale } from '@/i18n/config'
+import { golos } from '@/lib/shrift/golos'
 import { amaldagi } from '@/lib/guvohnoma/rahbar'
 import { materialYoqilgan } from '@/lib/material/yoqilgan'
 import { sessiyaEgasi } from '@/lib/guvohnoma/yetakchi-sessiya'
@@ -25,7 +25,6 @@ import '@/components/telegram/telegram.css'
 import '@/components/material/material.css'
 import '../../yetakchi.css'
 
-const shrift = Golos_Text({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--f-golos', display: 'swap' })
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: { template: '%s — Yoshlar yetakchisi kabineti', default: 'Yoshlar yetakchisi kabineti' }, robots: { index: false, follow: false }, referrer: 'no-referrer', icons: { icon: '/favicon.ico' } }
@@ -37,7 +36,7 @@ export default async function YetakchiLayout(props: { children: ReactNode; param
   const y = await sessiyaEgasi()
   const asos = `/${locale}/yetakchi`
   return (
-    <html lang={locale} className={shrift.variable} suppressHydrationWarning>
+    <html lang={locale} className={golos.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: TG_GATE }} />
         {locale === 'uz' && <script dangerouslySetInnerHTML={{ __html: ALIFBO_GATE }} />}

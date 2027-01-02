@@ -433,6 +433,27 @@ body {
   background: var(--field);
   color: var(--brown);
 }
+/* oldingi sahifaga qaytish: sarlavhaning chap tomonida, hamma ichki sahifada bir xil joyda */
+.orqaga {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 44px;
+  gap: 6px;
+  padding: 0 18px 0 12px;
+  border-radius: 14px;
+  background: var(--field);
+  color: var(--brown);
+  font-size: 15px;
+  font-weight: 600;
+}
+.orqaga svg {
+  transform: rotate(180deg);
+}
+.orqaga:hover {
+  background: var(--brown);
+  color: #fff;
+}
 .top__t {
   min-width: 0;
 }
@@ -551,6 +572,22 @@ body {
     padding: 10px 16px;
     min-height: 66px;
     gap: 12px;
+  }
+  .orqaga {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  /* telefonda joy tor: yo‘l o‘rniga “Orqaga” tugmasi va sarlavha yetarli */
+  .crumbs {
+    display: none;
+  }
+  .orqaga span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
   .top__t h1 {
     font-size: 20px;
