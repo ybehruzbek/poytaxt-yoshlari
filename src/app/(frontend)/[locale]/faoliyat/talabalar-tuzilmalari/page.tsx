@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { More } from '@/components/site/MoreBtn'
 import { PageCrumbs } from '@/components/site/PageCrumbs'
+import { son } from '@/components/tuzilma/Kartalar'
 import { Reyestr } from '@/components/tuzilma/Reyestr'
 import type { Locale } from '@/i18n/config'
 import { sahifaMeta } from '@/lib/seo'
@@ -18,18 +19,13 @@ const QADAMLAR = [
   ['Kengash qarori', 'Tuzilma reyestrga kiritiladi va raqam oladi.'],
   ['Guvohnoma', 'Ro‘yxatdan o‘tgani haqidagi guvohnoma Telegram orqali yuboriladi.'],
 ] as const
-const IMKON = [
-  ['Rasmiy guvohnoma', 'Reyestr raqami va QR kodi bor: haqiqiyligini istalgan kishi saytda tekshira oladi.'],
-  ['Saytda o‘z sahifasi', 'Logotipi, boshqaruv tarkibi, yangiliklari va yutuqlari bir joyda ko‘rinadi.'],
-  ['Kengash bilan aloqa', 'Rahbar savol va takliflarini kabinetidan to‘g‘ridan-to‘g‘ri Kengashga yozadi.'],
-] as const
 
 export default async function TuzilmalarRoute(props: { params: Promise<{ locale: Locale }>; searchParams: Promise<{ joy?: string | string[]; toifa?: string | string[] }> }) {
   const { locale } = await props.params
   const { joy, toifa } = await props.searchParams
   const xom = await reyestr()
-  // yaqinda yangilik chiqargani oldinda turadi, qolganlari nomi bo‘yicha
-  const l = [...xom].sort((a, b) => Number(!!b.surat) - Number(!!a.surat)).map(kartaQatori)
+  // yangiligi va logotipi bori oldinda, qolganlari nomi bo‘yicha
+  const l = [...xom].sort((a, b) => Number(!!b.surat) - Number(!!a.surat) || Number(b.logo) - Number(a.logo)).map(kartaQatori)
   const asos = `/${locale}/faoliyat/talabalar-tuzilmalari`
   const ariza = `/${locale}/kabinet/tuzilmam/ariza`
   return (
@@ -42,11 +38,10 @@ export default async function TuzilmalarRoute(props: { params: Promise<{ locale:
             <Link className="more-btn" href={ariza}><More>Tuzilmani ro‘yxatdan o‘tkazish</More></Link>
           </div>
           {l.length > 0 && (
-            <ul className="ts-son">
-              <li><b>{l.length}</b><span>ro‘yxatdan o‘tgan tuzilma</span></li>
+            <ul className="ts-son is-ixcham">
+              <li><b>{l.length}</b><span>tuzilma</span></li>
               <li><b>{new Set(xom.map((x) => x.place).filter(Boolean)).size}</b><span>oliy ta’lim tashkiloti</span></li>
-              <li><b>{new Set(l.map((x) => x.toifa)).size}</b><span>toifa</span></li>
-              <li><b>{xom.reduce((s, x) => s + x.size, 0).toLocaleString('ru-RU')}</b><span>faol a’zo</span></li>
+              <li><b>{son(xom.reduce((s, x) => s + x.size, 0))}</b><span>faol a’zo</span></li>
             </ul>
           )}
         </div>
@@ -56,19 +51,13 @@ export default async function TuzilmalarRoute(props: { params: Promise<{ locale:
       </section>
       <section className="sec">
         <div className="wrap">
-          <h2 className="h2 ts-h">Ro‘yxatdan o‘tish tartibi</h2>
-          <ol className="ts-qadam">{QADAMLAR.map(([t, d], i) => <li key={t}><span>{i + 1}</span><h3>{t}</h3><p>{d}</p></li>)}</ol>
-        </div>
-      </section>
-      <section className="sec">
-        <div className="wrap">
           <div className="ts-chaqiriq">
             <div>
-              <h2 className="h2">Ro‘yxatdan o‘tish tuzilmaga nima beradi</h2>
-              <p>Klub, to‘garak, uyushma, talabalar kengashi yoki volontyorlik guruhi rahbari ariza beradi. Ittifoq a’zosi bo‘lish shart emas.</p>
+              <h2 className="h2">Tuzilmangizni ro‘yxatdan o‘tkazing</h2>
+              <p>Klub, to‘garak, uyushma yoki volontyorlik guruhi rahbari ariza beradi, Ittifoq a’zosi bo‘lish shart emas. Ro‘yxatdan o‘tgan tuzilma rasmiy guvohnoma, saytda o‘z sahifasi va Kengash bilan to‘g‘ridan-to‘g‘ri aloqaga ega bo‘ladi.</p>
               <Link className="more-btn" href={ariza}><More>Ariza berish</More></Link>
             </div>
-            <ul>{IMKON.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ul>
+            <ol>{QADAMLAR.map(([t, d], i) => <li key={t}><em>{i + 1}</em><b>{t}</b><span>{d}</span></li>)}</ol>
           </div>
         </div>
       </section>

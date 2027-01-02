@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 
 import { Top } from '@/components/boshqaruv/Shell'
 import { TuzilmaAmal } from '@/components/boshqaruv/TuzilmaAmal'
-import { Eslatish, QaytaYuborish } from '@/components/boshqaruv/TuzilmaTugmalar'
+import { Eslatish, LogoOlish, QaytaYuborish } from '@/components/boshqaruv/TuzilmaTugmalar'
 import { ArizaYoli, type QadamHolati } from '@/components/boshqaruv/TuzilmaYoli'
 import { TuzilmaBelgisi } from '@/components/tuzilma/Belgi'
 import { TuzilmaMalumoti } from '@/components/tuzilma/Malumot'
@@ -84,7 +84,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
           </div>
         </section>
         <article className="card yks__k">
-          <div className="tz-bosh"><TuzilmaBelgisi id={o.id} logo={!!o.logo} direction={o.direction} v={o.updatedAt} k={72} /><div><h2>{toliqNomi(o)}</h2><p>{toifasi(o).t}. Ariza sanasi: {sanaVaqt(o.createdAt)}</p></div></div>
+          <div className="tz-bosh"><TuzilmaBelgisi id={o.id} logo={!!o.logo} direction={o.direction} v={o.updatedAt} k={72} /><div><h2>{toliqNomi(o)}</h2><p>{toifasi(o).t}. Ariza sanasi: {sanaVaqt(o.createdAt)}</p>{o.logo && <LogoOlish id={o.id} />}</div></div>
           <TuzilmaMalumoti
             o={o}
             telefon={telefonKorinish(chat?.phone)}

@@ -7,7 +7,7 @@ import { logError } from '@/lib/log-error'
 import { kunlikTolgan } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
-import { drizzle } from '@/lib/tgchat/yozish'
+import { db, drizzle } from '@/lib/tgchat/yozish'
 import { idsi, type Natija, rahbarQoy, royxatdanChiqar, royxatgaOl, tuzilmaYubor, yangilikQaror, yetakchisizMatni } from '@/lib/tuzilma/baza'
 import { toliqNomi } from '@/lib/tuzilma/tur'
 
@@ -77,6 +77,23 @@ export async function yangilikPaneldan(id: number, ha: boolean, sababIn: string)
   if (!ha && sabab.length < 5) return xato('Sababini yozing: u rahbarga yuboriladi.')
   return amal(id, (kim) => yangilikQaror(id, ha, sabab, kim))
 }
+
+/** Logotip o‘rniga odam yoki tadbir surati yuklangan bo‘lsa: rasm olib tashlanadi, rahbarga nima kerakligi yoziladi */
+export const tuzilmaLogosiz = async (id: number): Promise<R> =>
+  amal(id, async (kim) => {
+    const r = await (await drizzle()).execute(sql`WITH e AS (SELECT "id", "logo_id" FROM "student_orgs" WHERE "id" = ${id} AND "logo_id" IS NOT NULL FOR UPDATE)
+      UPDATE "student_orgs" o SET "logo_id" = NULL, "updated_at" = now() FROM e WHERE o."id" = e."id" RETURNING e."logo_id" AS logo, o."head_id" AS chat, o."name", o."kind"`)
+    const o = r.rows[0] as { logo: number; chat: number | null; name: string; kind: string } | undefined
+    if (!o) return xato('Logotip allaqachon olib tashlangan. Sahifani yangilang.')
+    const p = await db()
+    await p.delete({ collection: 'org-logos', id: Number(o.logo), overrideAccess: true }).catch((e) => logError('tuzilma-logo', e))
+    await p.create({ collection: 'xodim-jurnali', data: { tur: 'student-orgs', yozuv: id, amal: 'Logotip olib tashlandi', izoh: 'Logotip o‘rniga boshqa rasm yuklangan', kim }, overrideAccess: true })
+    return {
+      ok: true,
+      message: 'Logotip olib tashlandi, rahbarga tushuntirish yuboriladi.',
+      keyin: async () => void (o.chat && (await xabarBer(Number(o.chat), `${toliqNomi(o)}: logotip o‘rniga yuklangan rasm olib tashlandi, chunki u tuzilma belgisi emas.\n\nLogotip — tuzilmaning o‘z belgisi: nomi yoki ramzi chizilgan, foni oq yoki shaffof rasm (PNG yoki JPG). Odam surati, tadbir surati va e’lon to‘g‘ri kelmaydi.\n\nLogotipingiz bo‘lsa, shu yerda yuklang: ${SITE}/uz/kabinet/tuzilmam/t${id}\nBo‘lmasa, hech narsa qilish shart emas: o‘rniga yo‘nalishingiz belgisi chiqadi.`))),
+    }
+  })
 
 /** Yetakchisi tasdiqlagan arizalarga birga guvohnoma berish. Har biri royxatgaOl dan o‘tadi: tasdiqsizi va Kengash o‘zi tekshirishi kerak bo‘lgani o‘tmaydi */
 export async function tuzilmaBirga(idlar: number[]): Promise<R> {

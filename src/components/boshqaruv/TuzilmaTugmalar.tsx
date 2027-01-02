@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
-import { tuzilmaBirga, tuzilmaEslat, tuzilmaQaytaYubor, tuzilmaTushuntir } from '@/lib/boshqaruv/tuzilma-actions'
+import { tuzilmaBirga, tuzilmaEslat, tuzilmaLogosiz, tuzilmaQaytaYubor, tuzilmaTushuntir } from '@/lib/boshqaruv/tuzilma-actions'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 type R = { ok: boolean; message: string }
@@ -40,4 +40,21 @@ export function Eslatish({ joy, bor }: { joy: string; bor: boolean }) {
 export function QaytaYuborish({ id }: { id: number }) {
   const { pending, bos, xabar } = useBos()
   return <><button type="button" className="btn btn-sm btn-ghost" disabled={pending} onClick={() => bos(() => tuzilmaQaytaYubor(id))}>{pending ? 'Yuborilmoqda…' : 'Telegramga qayta yuborish'}</button>{xabar}</>
+}
+/** Logotip o‘rniga surat yuklangan bo‘lsa. Rasm butunlay o‘chadi, shuning uchun tasdiq so‘raladi */
+export function LogoOlish({ id }: { id: number }) {
+  const { pending, bos, xabar } = useBos()
+  const [sora, setSora] = useState(false)
+  return (
+    <div className="tz-logo-ol">
+      {sora ? (
+        <>
+          <p>Rasm o‘chiriladi, rahbarga qanday logotip kerakligi Telegramda tushuntiriladi.</p>
+          <button type="button" className="btn btn-sm btn-primary" disabled={pending} onClick={() => bos(() => tuzilmaLogosiz(id))}>{pending ? 'Olib tashlanmoqda…' : 'Ha, olib tashlansin'}</button>{' '}
+          <button type="button" className="btn btn-sm btn-ghost" disabled={pending} onClick={() => setSora(false)}>Bekor qilish</button>
+        </>
+      ) : <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSora(true)}>Bu logotip emas</button>}
+      {xabar}
+    </div>
+  )
 }

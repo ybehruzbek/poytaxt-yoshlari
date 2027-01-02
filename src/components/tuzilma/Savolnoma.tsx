@@ -123,7 +123,7 @@ function Shakl({ q, taklif, ottlar = [], yil, rahbar, joy = '', orqaga = '', yan
       </fieldset>
 
       <fieldset {...bolim(1)}>
-        {M({ n: 'goal', t: 'Nima ish qilasiz', kerak: true, izoh: 'Maqsadingiz va asosiy ishlaringiz, 2–4 ta gap. Sahifangizda chiqadi.', children: <textarea {...p('goal', true)} rows={4} maxLength={800} defaultValue={q.goal} /> })}
+        {M({ n: 'goal', t: 'Tuzilma nima ish qiladi', kerak: true, izoh: 'O‘zingiz haqingizda emas, tuzilma haqida 2–4 ta gap: saytda shu matn chiqadi. Masalan: “Har hafta debat o‘tkazamiz, yangi a’zolarni notiqlikka o‘rgatamiz”.', children: <textarea {...p('goal', true)} rows={4} maxLength={800} defaultValue={q.goal} /> })}
         <div className="tz-uch">
           {M({ n: 'total', t: 'Jami a’zolar', kerak: true, children: <input {...p('total', true)} type="number" inputMode="numeric" min={1} max={20000} defaultValue={q.total || undefined} /> })}
           {M({ n: 'size', t: 'Shundan faoli', kerak: true, children: <input {...p('size', true)} type="number" inputMode="numeric" min={1} max={20000} defaultValue={q.size || undefined} /> })}
