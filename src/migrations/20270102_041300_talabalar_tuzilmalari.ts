@@ -32,7 +32,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"head_name" varchar NOT NULL,
   	"head_phone" varchar,
   	"head_role" varchar NOT NULL,
-  	"head_since" numeric NOT NULL,
+  	"head_since" numeric,
   	"head_about" varchar,
   	"head_public" boolean DEFAULT false,
   	"team" jsonb,

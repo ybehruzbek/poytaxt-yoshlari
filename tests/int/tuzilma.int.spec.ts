@@ -43,7 +43,9 @@ describe('talabalar tuzilmalari reyestri', () => {
     const r = await Promise.all([b.royxatgaOl(id, 'Sinov'), b.royxatgaOl(id, 'Sinov')])
     expect(r.filter((x) => x.ok)).toHaveLength(1)
     expect((await b.tuzilmaOl(id))?.certNo).toMatch(/^T-20\d\d-\d{4}$/)
-    expect((await b.royxatgaOl(await ochish(ID + 2), 'Sinov')).ok).toBe(true)
+    expect((await b.royxatgaOl(await ochish(ID + 5), 'Sinov')).ok).toBe(true)
+    // guvohnomasi bekor qilingan odam a’zo bo‘lmagan bilan bir xil emas
+    expect((await b.royxatgaOl(await ochish(ID + 2), 'Sinov')).ok).toBe(false)
   })
   it('yangilikni faqat o‘z tashkiloti yetakchisi yoki Kengash hal qiladi, ikki marta hal qilinmaydi', async () => {
     const b = await baza()

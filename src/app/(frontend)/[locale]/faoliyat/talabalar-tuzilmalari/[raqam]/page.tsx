@@ -103,7 +103,7 @@ export default async function TuzilmaRoute(props: P) {
                   <div>
                     <em data-asl="">{o.headRole}</em>
                     <h3 data-asl="">{o.headName}</h3>
-                    <small>{`${o.headSince}-yildan beri`}</small>
+                    {!!o.headSince && <small>{`${o.headSince}-yildan beri`}</small>}
                     {o.headAbout && <p data-asl="">{o.headAbout}</p>}
                   </div>
                 </article>

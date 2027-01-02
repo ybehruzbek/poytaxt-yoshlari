@@ -38,6 +38,16 @@ export async function shaxsOl(chat: number): Promise<Shaxs | null> {
   return m ? { surat: surat?.filename ?? null, name: [m.lastName, m.firstName, m.patronymic].filter(Boolean).join(' '), place: ('place' in m && m.place) || '' } : null
 }
 
+/**
+ * Guvohnomasi Kengash tomonidan bekor qilingan va boshqa amaldagisi yo‘q. Hech qachon a’zo bo‘lmagan odam bunga kirmaydi: unga a’zolik shart emas,
+ * lekin guvohnomasi bekor qilingan odam tuzilma nomidan ish yurita olmaydi.
+ */
+export async function bekorQilingan(chat: number): Promise<boolean> {
+  if (await shaxsOl(chat)) return false
+  const r = await (await drizzle()).execute(sql`SELECT 1 FROM "memberships" WHERE "tg_chat_id" = ${chat} AND "cert_revoked_at" IS NOT NULL UNION ALL SELECT 1 FROM "officers" WHERE "tg_chat_id" = ${chat} AND "cert_revoked_at" IS NOT NULL UNION ALL SELECT 1 FROM "volunteers" WHERE "tg_chat_id" = ${chat} AND "cert_revoked_at" IS NOT NULL LIMIT 1`)
+  return r.rows.length > 0
+}
+
 /** Nomlarni solishtirish uchun: katta-kichik harf, qo‘shtirnoq va tashkiliy shakl so‘zlari hisobga olinmaydi */
 export const nomKaliti = (s: string) =>
   s.toLowerCase().replace(/[‘’ʼ'`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\b(talabalar|klubi?|togaragi?|uyushmasi|assotsiatsiyasi|hamjamiyati|harakati|guruhi|jamoasi|jamiyati|kengashi|student|club|union)\b/g, ' ').replace(/\s+/g, '').trim()
@@ -74,7 +84,9 @@ export const royxatgaOl = (id: number, kim: string): Promise<Natija> =>
   birmaBir(async () => {
     const o = await tuzilmaOl(id)
     if (!o || (o.status !== 'kengashda' && o.status !== 'yetakchida')) return xato('Bu ariza allaqachon ko‘rib chiqilgan.')
-    if (!idsi(o.head)) return xato('Rahbarning Telegram hisobi ulanmagan.')
+    const bosh = idsi(o.head)
+    if (!bosh) return xato('Rahbarning Telegram hisobi ulanmagan.')
+    if (await bekorQilingan(bosh)) return xato('Rahbarning guvohnomasi bekor qilingan. Avval shu masalani hal qiling yoki boshqa rahbar ariza bersin.')
     const p = await db()
     const certNo = await yangiTuzilmaRaqam(p, Number(bugunSana().slice(0, 4)))
     await p.update({ collection: 'student-orgs', id, data: { status: 'qabul', certNo, certIssuedAt: new Date().toISOString(), decidedBy: kim, decidedAt: new Date().toISOString(), reason: null }, overrideAccess: true })
@@ -95,6 +107,7 @@ export const rahbarQoy = (id: number, raqam: string, ismi = ''): Promise<Natija>
     const chat = tel ? egalari[0].id : await raqamEgasi(raqam.trim().toUpperCase())
     const azo = chat ? await shaxsOl(chat) : null
     if (!chat || (!tel && !azo)) return xato('Bunday raqamli amaldagi guvohnoma topilmadi yoki uning Telegrami ulanmagan.')
+    if (!azo && (await bekorQilingan(chat))) return xato('Bu odamning guvohnomasi bekor qilingan.')
     const nom = azo?.name ?? toJoriyAlifbo(ismi.replace(/\s+/g, ' ').trim()).slice(0, 120)
     if (nom.split(' ').length < 2) return xato('Bu odam Ittifoq a’zosi emas: familiyasi va ismini ham yozing.')
     const avval = idsi(o.head)

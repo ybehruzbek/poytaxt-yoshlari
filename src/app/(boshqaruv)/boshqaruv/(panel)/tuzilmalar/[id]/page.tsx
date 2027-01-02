@@ -13,7 +13,7 @@ import { sanaVaqt } from '@/lib/boshqaruv/vaqt'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { telefonKorinish } from '@/lib/telefon'
 import { db } from '@/lib/tgchat/yozish'
-import { hammaYangiligi, idsi, oxshashlar, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { bekorQilingan, hammaYangiligi, idsi, oxshashlar, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
 import { DARAJA, faollik } from '@/lib/tuzilma/faollik'
 import { toliqNomi, TUZILMA_HOLATI, xulosaNomi } from '@/lib/tuzilma/tur'
 
@@ -28,6 +28,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
   if (!o) notFound()
   const bosh = idsi(o.head)
   const [oxshash, chat, s] = await Promise.all([oxshashlar(o), bosh ? (await db()).findByID({ collection: 'tg-chats', id: bosh, depth: 0, overrideAccess: true, disableErrors: true }) : null, bosh ? shaxsOl(bosh) : null])
+  const bekor = !!bosh && !s && (await bekorQilingan(bosh))
   const ochiq = o.status === 'kengashda' || o.status === 'yetakchida'
   const yangilik = await hammaYangiligi(o.id)
   const f = faollik({ ...o, news: yangilik.filter((x) => x.status === 'qabul').map((x) => x.day) }, bugunSana())
@@ -43,7 +44,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
             qoshimcha={[
               ['Yetakchining xulosasi', o.leaderAt ? `${xulosaNomi(o.leaderView)}. ${o.leaderName}, ${sanaVaqt(o.leaderAt)}${o.leaderNote ? `. Izohi: ${o.leaderNote}` : ''}${o.scope !== 'ott' ? '. Diqqat: shundan keyin ariza boshqa qamrovda qayta yuborilgan' : ''}` : o.status === 'yetakchida' ? 'Hali javob bermagan' : 'So‘ralmagan: tashkilotda amaldagi yetakchi yo‘q yoki qamrov kengroq'],
               ['O‘xshash tuzilma', oxshash.length ? oxshash.map((x) => <span key={x.id} style={{ display: 'block' }}><Link href={`/boshqaruv/tuzilmalar/${x.id}`}>{x.name}</Link>, {x.place || 'shahar miqyosida'}, {TUZILMA_HOLATI[x.status].t.toLowerCase()}</span>) : 'Topilmadi'],
-              ['Ittifoq a’zoligi', s ? 'Amaldagi guvohnomasi bor' : 'A’zo emas yoki guvohnomasi amalda emas. Ro‘yxatdan o‘tishga to‘siq bo‘lmaydi'],
+              ['Ittifoq a’zoligi', s ? 'Amaldagi guvohnomasi bor' : bekor ? 'Guvohnomasi bekor qilingan: ro‘yxatdan o‘tkazib bo‘lmaydi' : 'A’zo emas. Bu ro‘yxatdan o‘tishga to‘siq bo‘lmaydi'],
               ['Sababi', o.reason],
               ['Qaror', o.decidedAt && `${o.decidedBy ?? ''}, ${sanaVaqt(o.decidedAt)}`],
             ]}

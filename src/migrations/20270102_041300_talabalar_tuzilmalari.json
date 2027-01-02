@@ -20363,7 +20363,7 @@
           "name": "head_since",
           "type": "numeric",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "head_about": {
           "name": "head_about",
@@ -52751,6 +52751,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "06f64c6d-db16-4f4c-94a3-1deae33da067",
+  "id": "e72660a2-c35b-4587-ba0a-7c151bf49822",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

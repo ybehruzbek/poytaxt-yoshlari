@@ -38,7 +38,7 @@ export const StudentOrgs: CollectionConfig = {
     { name: 'headName', type: 'text', required: true },
     { name: 'headPhone', type: 'text' }, // Ittifoq a’zosi bo‘lmagan rahbar o‘zi yozadi
     { name: 'headRole', type: 'text', required: true },
-    { name: 'headSince', type: 'number', required: true },
+    { name: 'headSince', type: 'number' },
     { name: 'headAbout', type: 'textarea' }, // rahbar o‘zi haqida
     { name: 'headPublic', type: 'checkbox', defaultValue: false }, // ismi, surati va o‘zi haqidagi matn saytda ko‘rinishiga rozilik
     { name: 'team', type: 'json' }, // boshqaruv tarkibi: [{ n: ismi, v: vazifasi, t: telefoni (faqat yetakchi va Kengashga), och: ismi saytda ko‘rinadi }]

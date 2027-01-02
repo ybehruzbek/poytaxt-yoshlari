@@ -11,7 +11,9 @@ import type { StudentOrg, TgChat } from '@/payload-types'
 import { TuzilmaBelgisi } from './Belgi'
 import { TuzilmaMalumoti } from './Malumot'
 import { TaklifJavobi } from './TaklifJavobi'
-import { TuzilmaShakli, type TuzilmaQiymat } from './Shakl'
+import type { TuzilmaQiymat } from './forma'
+import { Savolnoma } from './Savolnoma'
+import { TuzilmaShakli } from './Shakl'
 import { YangilikKartasi } from './YangilikKartasi'
 import { YangilikOchirish, YangilikShakli } from './Yangiliklar'
 import './tuzilma.css'
@@ -20,7 +22,7 @@ type L = (h: string) => string
 const NISHON = { sariq: 'sariq', yashil: 'yashil', qizil: 'qizil', feruza: '', kul: '' } as const
 const Holat = ({ s }: { s: StudentOrg['status'] }) => <span className={`yk-n ${NISHON[TUZILMA_HOLATI[s].c]}`}>{TUZILMA_HOLATI[s].t}</span>
 const matnlar = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : [])
-const qiymat = (o: StudentOrg): TuzilmaQiymat => ({ id: o.id, name: o.name, kind: o.kind, direction: o.direction, direction2: o.direction2 ?? '', scope: o.scope, place: o.place ?? '', founded: o.founded, size: o.size, often: o.often ?? '', goal: o.goal, founder: o.founder ?? '', history: o.history ?? '', headAbout: o.headAbout ?? '', works: ishlar(o.works), results: o.results ?? '', telegram: o.telegram ?? '', instagram: o.instagram ?? '', logo: !!o.logo, headName: o.headName, headPhone: o.headPhone ?? '', headRole: o.headRole, headSince: o.headSince, headPublic: !!o.headPublic, team: tarkib(o.team), meet: o.meet ?? '', meetPlace: o.meetPlace ?? '', join: o.join ?? '', gives: o.gives ?? '', needs: matnlar(o.needs) })
+const qiymat = (o: StudentOrg): TuzilmaQiymat => ({ id: o.id, name: o.name, kind: o.kind, direction: o.direction, direction2: o.direction2 ?? '', scope: o.scope, place: o.place ?? '', founded: o.founded, size: o.size, often: o.often ?? '', goal: o.goal, founder: o.founder ?? '', history: o.history ?? '', headAbout: o.headAbout ?? '', works: ishlar(o.works), results: o.results ?? '', telegram: o.telegram ?? '', instagram: o.instagram ?? '', logo: !!o.logo, headName: o.headName, headPhone: o.headPhone ?? '', headRole: o.headRole, headSince: o.headSince ?? 0, headPublic: !!o.headPublic, team: tarkib(o.team), meet: o.meet ?? '', meetPlace: o.meetPlace ?? '', join: o.join ?? '', gives: o.gives ?? '', needs: matnlar(o.needs) })
 
 const BOSH: TuzilmaQiymat = { id: 0, name: '', kind: '', direction: '', direction2: '', scope: 'ott', place: '', founded: 0, size: 0, often: '', goal: '', founder: '', history: '', headAbout: '', works: [], results: '', telegram: '', instagram: '', logo: false, headName: '', headPhone: '', headRole: '', headSince: 0, headPublic: false, team: [], meet: '', meetPlace: '', join: '', gives: '', needs: [] }
 const taklifQiymati = (t: Taklif): TuzilmaQiymat => ({ ...BOSH, name: t.name, kind: t.kind, direction: t.direction, place: t.place, founded: t.founded, size: t.size, headName: t.person, headRole: t.role })
@@ -45,11 +47,11 @@ export async function Tuzilmam({ L, chat, ich }: { L: L; chat: TgChat; ich: stri
     return (
       <section className="yk-k">
         <p className="tz-ogoh">Shakl Siz avval yozgan ma’lumot bilan ochildi. Nomining imlosi tuzatilgan. Hammasini tekshiring va bo‘sh joylarini to‘ldiring.</p>
-        <TuzilmaShakli taklif={t.id} q={{ ...taklifQiymati(t), headPhone: chat.phone ?? '' }} ottlar={await kengashOttlari()} yil={yil} rahbar={s?.name ?? ''} joy={s?.place} orqaga={L('/kabinet/tuzilmam')} />
+        <Savolnoma taklif={t.id} q={{ ...taklifQiymati(t), headPhone: chat.phone ?? '' }} ottlar={await kengashOttlari()} yil={yil} rahbar={s?.name ?? ''} joy={s?.place} orqaga={L('/kabinet/tuzilmam')} />
       </section>
     )
   }
-  if (ich === 'ariza') return <section className="yk-k"><TuzilmaShakli q={{ ...BOSH, headName: '', headPhone: chat.phone ?? '' }} ottlar={await kengashOttlari()} yil={yil} rahbar={s?.name ?? ''} joy={s?.place} orqaga={L('/kabinet/tuzilmam')} /></section>
+  if (ich === 'ariza') return <section className="yk-k"><Savolnoma q={{ ...BOSH, headName: '', headPhone: chat.phone ?? '' }} ottlar={await kengashOttlari()} yil={yil} rahbar={s?.name ?? ''} joy={s?.place} orqaga={L('/kabinet/tuzilmam')} /></section>
   if (ich) {
     const [id, b = ''] = ich.slice(1).split('-')
     const o = await tuzilmaOl(Number(id))
@@ -97,7 +99,7 @@ export async function Tuzilmam({ L, chat, ich }: { L: L; chat: TgChat; ich: stri
   )
 }
 
-const VARAQ = [['', 'Umumiy'], ['yangilik', 'Yangiliklar'], ['kengash', 'Kengash bilan aloqa'], ['malumot', 'Ma’lumotlarni yangilash']] as const
+const VARAQ = [['', 'Umumiy'], ['yangilik', 'Yangiliklar'], ['kengash', 'Kengash bilan aloqa'], ['malumot', 'Sahifani to‘ldirish']] as const
 
 /** Tuzilma rahbarining kabineti: guvohnomasi, Kengash bilan aloqa va faoliyati haqidagi ma’lumot */
 async function Boshqaruv({ L, o, rahbar, yil, b, chat }: { L: L; o: StudentOrg; rahbar: string; yil: number; b: string; chat: number }) {
@@ -106,7 +108,7 @@ async function Boshqaruv({ L, o, rahbar, yil, b, chat }: { L: L; o: StudentOrg; 
     return (
       <>
         <section className="yk-k">{bosh}<p className="tz-ogoh"><b>Nimani tuzatish kerak: </b><span data-asl="">{o.reason}</span></p></section>
-        <section className="yk-k"><TuzilmaShakli q={qiymat(o)} ottlar={await kengashOttlari()} yil={yil} rahbar={rahbar} orqaga={L('/kabinet/tuzilmam')} /></section>
+        <section className="yk-k"><Savolnoma q={qiymat(o)} ottlar={await kengashOttlari()} yil={yil} rahbar={rahbar} orqaga={L('/kabinet/tuzilmam')} /></section>
       </>
     )
   if (o.status !== 'qabul')
@@ -180,9 +182,9 @@ async function Boshqaruv({ L, o, rahbar, yil, b, chat }: { L: L; o: StudentOrg; 
       )}
       {b === 'malumot' && (
         <section className="yk-k">
-          <h2>Faoliyati haqida ma’lumot</h2>
-          <p>Yangi ish qilsangiz yoki a’zolar soni o‘zgarsa, shu yerda yangilang. Nomi, turi, yo‘nalishi va tashkiloti guvohnomada yozilgan, ularni o‘zgartirish uchun Kengashga yozing.</p>
-          <TuzilmaShakli q={qiymat(o)} yil={yil} rahbar={rahbar} orqaga="" faqatFaoliyat />
+          <h2>Sahifani to‘ldirish</h2>
+          <p>Bu ma’lumot tuzilmangizning saytdagi sahifasida chiqadi. Logotip, yutuqlar va tarix qo‘shilsa, sahifa to‘liq bo‘ladi. Nomi, turi, yo‘nalishi va tashkiloti guvohnomada yozilgan, ularni o‘zgartirish uchun Kengashga yozing.</p>
+          <TuzilmaShakli q={qiymat(o)} yil={yil} />
         </section>
       )}
     </>

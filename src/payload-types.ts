@@ -2302,7 +2302,7 @@ export interface StudentOrg {
   headName: string;
   headPhone?: string | null;
   headRole: string;
-  headSince: number;
+  headSince?: number | null;
   headAbout?: string | null;
   headPublic?: boolean | null;
   team?:
