@@ -32,6 +32,7 @@ import { IJRO_MATN, isNatija, NATIJA_MIN } from '@/lib/yetakchi/ijro-matn'
 import { type Farq, farqlar, oshaOdam, sahifam, saytdaIsm, saytSaqla, saytTekshir, yaqinOdam } from '@/lib/yetakchi/malumot'
 import { type Joy, joyAlmashtir, joyTogri, ozgarishXabari } from '@/lib/yetakchi/orin'
 import { sahifaSuratiTayyorla } from '@/lib/yetakchi/sahifa-surati'
+import { ozSorovHal } from '@/lib/yetakchi/oz-sorov'
 import { jurnal, koordinatorTop, sorovOch } from '@/lib/yetakchi/sorov'
 import { asosiyIsm, GUVOHNOMADA, koordinatorTuzat } from '@/lib/yetakchi/tuzatish'
 import { holatQoy, javobKut, javobYoli, kengashga, MATN_MAX, suhbatTop, yetakchiYozdi, yozishmaOch } from '@/lib/yetakchi/suhbat'
@@ -485,6 +486,18 @@ export async function koordinatorSaqla(id: number, fd: FormData): Promise<R> {
     after(() => ozgarishXabari(y, o, yozuv, guvohnoma, r.raqam))
     const yangiRaqam = turi ? ` Yangi raqami: ${r.raqam}.` : ''
     return { ok: true, message: !guvohnoma ? 'Saqlandi.' : typeof o.tgChat === 'number' ? `Saqlandi. Yangilangan guvohnoma koordinatorning Telegramiga yuborildi.${yangiRaqam}` : `Saqlandi, guvohnoma yangilandi.${yangiRaqam} Koordinatorning Telegrami ulanmagan, unga xabar bormadi.` }
+  })
+}
+
+/** Koordinator o‘zi so‘ragan to‘g‘rilashga yetakchining qarori */
+export async function ozSorovQaror(id: number, ha: boolean, sababIn: string): Promise<R> {
+  return amal('yetakchi-tahrir', async (y) => {
+    const sabab = bir(satr(sababIn, 300))
+    if (ha !== true && sabab.length < 5) return xato('Sababini yozing: u koordinatorga yuboriladi.')
+    const { keyin, ...r } = await ozSorovHal(y, id, ha === true, sabab)
+    if (keyin) after(keyin)
+    if (r.ok) revalidatePath(KENGASH, 'page')
+    return r
   })
 }
 

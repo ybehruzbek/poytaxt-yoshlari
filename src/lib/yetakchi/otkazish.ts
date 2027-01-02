@@ -13,12 +13,13 @@ import { drizzle } from '@/lib/tgchat/yozish'
  */
 export async function egasizlarniQaytar(): Promise<number> {
   const d = await drizzle()
-  const egasiz = (t: 'officers' | 'level_requests' | 'student_orgs') => sql`NOT EXISTS (SELECT 1 FROM "officers" y WHERE y."post" = 'yetakchi' AND y."status" = 'qabul' AND y."place" = ${sql.identifier(t)}."place"
+  const egasiz = (t: 'officers' | 'level_requests' | 'student_orgs' | 'leader_requests') => sql`NOT EXISTS (SELECT 1 FROM "officers" y WHERE y."post" = 'yetakchi' AND y."status" = 'qabul' AND y."place" = ${sql.identifier(t)}."place"
     AND y."cert_no" IS NOT NULL AND y."cert_revoked_at" IS NULL AND (y."cert_valid_until" IS NULL OR y."cert_valid_until" >= ${bugunSana()}))`
   const k = await d.execute(sql`UPDATE "officers" SET "status" = 'yangi', "updated_at" = now() WHERE "status" = 'tavsiya' AND "cert_no" IS NULL AND "post" IN ('fakultet', 'yonalish', 'fakyonalish') AND ${egasiz('officers')} RETURNING "id"`)
   const b = await d.execute(sql`UPDATE "level_requests" SET "status" = 'yangi', "updated_at" = now() WHERE "status" = 'tavsiya' AND ${egasiz('level_requests')} RETURNING "id"`)
   const t = await d.execute(sql`UPDATE "student_orgs" SET "status" = 'kengashda', "updated_at" = now() WHERE "status" = 'yetakchida' AND "scope" = 'ott' AND ${egasiz('student_orgs')} RETURNING "id"`)
-  return k.rows.length + b.rows.length + t.rows.length
+  const s = await d.execute(sql`UPDATE "leader_requests" SET "status" = 'kutmoqda', "updated_at" = now() WHERE "status" = 'yetakchida' AND "egasi" AND ${egasiz('leader_requests')} RETURNING "id"`)
+  return k.rows.length + b.rows.length + t.rows.length + s.rows.length
 }
 
 /**

@@ -61,7 +61,7 @@ export async function sorovTasdiq(id: number): Promise<R> {
   const yangi: Partial<Officer> = {}
   if (s.kind === 'yetakchi' || s.kind === 'koordinator') {
     // faqat shu maydonlar: bazadagi yozuvda boshqa kalit bo‘lsa ham qo‘llanmaydi
-    const mumkin = s.kind === 'yetakchi' ? ['lastName', 'firstName', 'patronymic', 'place'] : ['lastName', 'firstName', 'patronymic', 'direction', 'faculty']
+    const mumkin = s.kind === 'yetakchi' ? ['lastName', 'firstName', 'patronymic', 'place'] : ['lastName', 'firstName', 'patronymic', 'direction', 'faculty', ...(s.egasi ? ['course', 'major'] : [])]
     // so‘rov yuborilgandan keyin ma’lumot o‘zgargan bo‘lsa, eskirgan so‘rov tasdiqlanmaydi
     if (f.some((x) => mumkin.includes(x.k) && (x.eski ?? '').trim() !== String(o[x.k as keyof Officer] ?? '').replace(/\s+/g, ' ').trim())) return xato('So‘rov yuborilgandan keyin ma’lumot o‘zgargan. Uni rad eting, yetakchi qayta yuboradi.')
     for (const x of f) if (mumkin.includes(x.k)) Object.assign(yangi, { [x.k]: x.yangi || null })
@@ -133,7 +133,9 @@ export async function sorovRad(id: number, sababIn: string): Promise<R> {
   if (!s || !(await band(id, 'rad', user.name, sabab))) return xato('So‘rov allaqachon ko‘rib chiqilgan.')
   const photo = idOl(s.photo)
   if (photo) await payload.delete({ collection: 'membership-photos', id: photo, overrideAccess: true }).catch(() => null)
-  const chat = s.leader && typeof s.leader === 'object' ? idOl(s.leader.tgChat) : null
+  // koordinatorning o‘zi so‘ragan bo‘lsa, javob unga boradi
+  const kim = s.egasi ? s.target : s.leader
+  const chat = kim && typeof kim === 'object' ? idOl(kim.tgChat) : null
   if (chat) after(() => xabarBer(chat, `So‘rovingiz rad etildi: ${s.targetName}.\nSababi: ${sabab.replace(/\.$/, '')}.`))
   after(() => guruhdaBelgila([`ysorov:${id}`], 'Rad etildi'))
   refresh()

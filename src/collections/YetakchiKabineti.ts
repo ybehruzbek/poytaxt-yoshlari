@@ -79,11 +79,12 @@ export const LeaderRequests: CollectionConfig = {
   access: yopiq,
   fields: [
     { name: 'kind', type: 'select', required: true, options: tanlov(['sahifa', 'biriktirish', 'yetakchi', 'koordinator', 'chiqarish']) },
-    { name: 'status', type: 'select', required: true, options: tanlov(['kutmoqda', 'bajarildi', 'qabul', 'rad']), index: true },
+    { name: 'status', type: 'select', required: true, options: tanlov(['yetakchida', 'kutmoqda', 'bajarildi', 'qabul', 'rad']), index: true },
     { name: 'place', type: 'text', required: true, index: true },
     { name: 'leader', type: 'relationship', relationTo: 'officers', index: true },
     { name: 'target', type: 'relationship', relationTo: 'officers', index: true }, // kimning ma’lumoti o‘zgaradi
     { name: 'targetName', type: 'text' },
+    { name: 'egasi', type: 'checkbox', defaultValue: false }, // koordinatorning o‘zi so‘ragan: avval yetakchi hal qiladi (yetakchi/oz-sorov.ts)
     { name: 'data', type: 'json' }, // [{ k, t, eski, yangi }]
     { name: 'photo', type: 'upload', relationTo: 'membership-photos' },
     { name: 'note', type: 'textarea' },

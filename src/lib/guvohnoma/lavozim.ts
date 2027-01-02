@@ -39,6 +39,8 @@ export const GURUHLAR = Array.from({ length: 9 }, (_, i) => `${i + 1}-guruh`)
 /** 60 kam edi: odamlar joy yetmagani uchun nomni qisqartirib yozgan (“texnologiyas fakultet”). Guvohnomaga sig‘dirish — satrlar.ts da */
 export const FAKULTET_MAX = 120
 /** Fakultet yoki yangi yo‘nalish nomi botdan yetakchiga ham boradi: nuqta, “/”, “:” va “@” qabul qilinmaydi — havola yozib yuborib bo‘lmaydi */
+export const KAFEDRA = /kafedra|cafedra|кафедр/i
+export const KAFEDRA_MATNI = 'Kafedra emas, fakultet nomini yozing. Masalan: Iqtisodiyot fakulteti.'
 export const fakultetTogri = (s: string) => s.length >= 3 && s.length <= FAKULTET_MAX && /^[A-Za-z\u00C0-\u024F0-9'`´‘’ʻʼ“”",() -]+$/.test(s) && /[A-Za-z]{2}/.test(s)
 
 

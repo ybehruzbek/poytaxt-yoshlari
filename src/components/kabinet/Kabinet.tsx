@@ -1,11 +1,14 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { KoordinatorTuzatish } from '@/components/guvohnoma/KoordinatorTuzatish'
 import { MalumotTuzatish } from '@/components/guvohnoma/MalumotTuzatish'
 import { SuratQoshish } from '@/components/guvohnoma/SuratQoshish'
 import { bandNomi, jinsNomi } from '@/lib/shaxs'
 import { DARAJALAR, darajaNomi, guvohnomaHolati, HOLAT } from '@/lib/guvohnoma/daraja'
 import { toliqNom } from '@/lib/guvohnoma/kengash-nomi'
+import { ochiqSorovim } from '@/lib/yetakchi/oz-sorov'
+import { tayyorFakultetlar } from '@/lib/yetakchi/fakultet'
 import { lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, nuqtali } from '@/lib/guvohnoma/muddat'
 import { ottlarRoyxati } from '@/lib/guvohnoma/ottlar'
@@ -198,6 +201,7 @@ async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean })
   const haqiqiy = a?.certToken && guvohnomaHolati(a, bugunSana()) === 'haqiqiy'
   // yetakchi suratini yoshlar yetakchisi kabinetida almashtiradi
   const k = m.rahbar && YETAKCHI_KORADI.includes(m.rahbar.post) && m.rahbar.certToken && guvohnomaHolati(m.rahbar, bugunSana()) === 'haqiqiy' ? m.rahbar : null
+  const sorov = k ? await ochiqSorovim(k.id) : null
   const v = m.vol?.certToken && guvohnomaHolati(m.vol, bugunSana()) === 'haqiqiy' ? m.vol : null
   return (
     <section className="kbn-k">
@@ -224,7 +228,13 @@ async function Malumotlarim({ m, yangi }: { m: KabinetMalumot; yangi: boolean })
         </div>
       )}
       {k && (
-        <div className="gv-qosh">
+        <div className="gv-qosh" id="koordinator">
+          <h3>{`Koordinator guvohnomasi: ${toliqNom(k)}`}</h3>
+          <KoordinatorTuzatish
+            m={{ id: k.id, post: k.post, lastName: k.lastName, firstName: k.firstName, patronymic: k.patronymic ?? '', direction: k.direction ?? '', faculty: k.faculty ?? '', course: k.course ?? '', major: k.major ?? '' }}
+            fakultetlar={k.post === 'yonalish' ? [] : await tayyorFakultetlar(k.place)}
+            kutmoqda={sorov ? `To‘g‘rilash so‘rovingiz ${sorov.status === 'yetakchida' ? 'yoshlar yetakchingizda' : 'Kengashda'} ko‘rib chiqilmoqda: ${((Array.isArray(sorov.data) ? sorov.data : []) as { t: string; yangi: string }[]).map((x) => `${x.t.toLowerCase()} “${x.yangi}”`).join(', ')}.` : ''}
+          />
           {!k.photo && <h3>Koordinator guvohnomasiga surat qo‘shish</h3>}
           <SuratQoshish rasmiy token={k.certToken!} bor={!!k.photo} kabinet={yangi} tugma={haqiqiy ? 'Koordinator guvohnomasidagi suratni almashtirish' : undefined} />
         </div>

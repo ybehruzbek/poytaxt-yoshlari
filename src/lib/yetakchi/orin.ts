@@ -4,7 +4,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { revalidatePath } from 'next/cache'
 
 import { fakultetNomi, ottTuri, toliqNom } from '@/lib/guvohnoma/kengash-nomi'
-import { fakultetTogri, type Lavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { fakultetTogri, KAFEDRA, KAFEDRA_MATNI, type Lavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, uzaytirishKuni } from '@/lib/guvohnoma/muddat'
 import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db, drizzle, type Tx } from '@/lib/tgchat/yozish'
@@ -33,6 +33,8 @@ export function joyTogri(j: Joy): { j: Joy } | { xato: string; k: string } {
   if (!YETAKCHI_KORADI.includes(j.post)) return { xato: 'Faoliyat turini tanlang.', k: 'tur' }
   const t: Joy = { post: j.post, direction: j.post === 'fakultet' ? '' : j.direction, faculty: j.post === 'yonalish' ? '' : j.faculty && fakultetNomi(j.faculty) }
   if (t.post !== 'fakultet' && !fakultetTogri(t.direction)) return { xato: 'Yo‘nalish nomini lotin yozuvida, nuqta va havolasiz kiriting.', k: 'yonalish' }
+  // fakultet koordinatori guvohnomasida kafedra yozilmaydi (2027-01-02 qarori)
+  if (t.post !== 'yonalish' && KAFEDRA.test(t.faculty)) return { xato: KAFEDRA_MATNI, k: 'fakultet' }
   if (t.post !== 'yonalish' && !fakultetTogri(t.faculty)) return { xato: 'Fakultetni tanlang yoki nomini to‘g‘ri yozing.', k: 'fakultet' }
   return { j: t }
 }

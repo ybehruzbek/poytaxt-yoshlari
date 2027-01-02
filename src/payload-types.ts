@@ -1934,11 +1934,12 @@ export interface LeaderPost {
 export interface LeaderRequest {
   id: number;
   kind: 'sahifa' | 'biriktirish' | 'yetakchi' | 'koordinator' | 'chiqarish';
-  status: 'kutmoqda' | 'bajarildi' | 'qabul' | 'rad';
+  status: 'yetakchida' | 'kutmoqda' | 'bajarildi' | 'qabul' | 'rad';
   place: string;
   leader?: (number | null) | Officer;
   target?: (number | null) | Officer;
   targetName?: string | null;
+  egasi?: boolean | null;
   data?:
     | {
         [k: string]: unknown;
@@ -3930,6 +3931,7 @@ export interface LeaderRequestsSelect<T extends boolean = true> {
   leader?: T;
   target?: T;
   targetName?: T;
+  egasi?: T;
   data?: T;
   photo?: T;
   note?: T;

@@ -8,7 +8,7 @@ import { getPayload } from 'payload'
 import { FUQAROLIK, type Fuqarolik, guvohnomaHolati } from '@/lib/guvohnoma/daraja'
 import { ismShakli, ornAlmashgan, otaIsmi } from '@/lib/ism'
 import { KURSLAR, talimTogri, toliqNom, YONALISHLAR, yonalishNomi } from '@/lib/guvohnoma/kengash-nomi'
-import { FAKULTET_MAX, fakultetTogri, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
+import { FAKULTET_MAX, KAFEDRA, KAFEDRA_MATNI, fakultetTogri, isLavozim, lavozim, YETAKCHI_KORADI } from '@/lib/guvohnoma/lavozim'
 import { bugunSana, sanaTogri, saylanganXatosi, uzaytirishKuni } from '@/lib/guvohnoma/muddat'
 import { navbatda, suratNavbatiTola } from '@/lib/guvohnoma/navbat'
 import { fakultetAniqla, oxshashMatni } from '@/lib/guvohnoma/nom-mos'
@@ -87,7 +87,8 @@ export async function submitOfficer(fd: FormData): Promise<OfficerState> {
   const fakXom = nomJoriy(str(fd.get('faculty')) === 'boshqa' ? str(fd.get('facultyOther')) : str(fd.get('faculty')))
   const fak = fakultetli && fakXom ? fakultetAniqla(fakXom, await tayyorFakultetlar(place), fd.get('facultyAniq') === 'on') : { nom: '' }
   const faculty = 'nom' in fak ? fak.nom : ''
-  if ('oxshash' in fak) errors.faculty = oxshashMatni(fak.oxshash)
+  if (fakultetli && KAFEDRA.test(fakXom)) errors.faculty = KAFEDRA_MATNI
+  else if ('oxshash' in fak) errors.faculty = oxshashMatni(fak.oxshash)
   else if (fakultetli && !fakultetTogri(faculty)) errors.faculty = `Fakultet nomini lotin yozuvida, nuqta va havolasiz kiriting (${FAKULTET_MAX} belgigacha).`
   const major = talim.length > 100 ? talim : toJoriyAlifbo(talim)
   if (koordinator && !talimTogri(major)) errors.major = 'Ta’lim yo‘nalishi nomini lotin yozuvida, nuqta va havolasiz to‘liq kiriting (100 belgigacha).'

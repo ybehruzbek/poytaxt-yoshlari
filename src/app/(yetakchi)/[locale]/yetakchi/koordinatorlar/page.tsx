@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { Koordinatorlar } from '@/components/guvohnoma/Koordinatorlar'
 import { Fakultetlar } from '@/components/yetakchi/Fakultetlar'
+import { OzSorov } from '@/components/yetakchi/OzSorov'
 import { Bosh } from '@/components/yetakchi/Qism'
 import { ArizaJoyi, KoordinatorTahrir, Nusxa } from '@/components/yetakchi/Tahrir'
 import { KURSLAR, YONALISHLAR } from '@/lib/guvohnoma/kengash-nomi'
@@ -10,11 +11,14 @@ import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { SITE } from '@/lib/seo'
 import { fakultetlarim } from '@/lib/yetakchi/fakultet'
 import { hamkasblar } from '@/lib/yetakchi/orin'
+import { ozSorovlari } from '@/lib/yetakchi/oz-sorov'
+import type { Farq } from '@/lib/yetakchi/malumot'
 import { koordinatorlarim } from '@/lib/yetakchi/sorov'
 import { takrorHolatlari } from '@/lib/yetakchi/takror-ariza'
 import { ottFakultetlari } from '@/lib/yetakchi/tuzatish'
 
 import '@/app/(frontend)/guvohnoma.css'
+import '@/components/tuzilma/tuzilma.css'
 
 export const metadata: Metadata = { title: 'Koordinatorlar' }
 
@@ -22,6 +26,7 @@ export default async function KoordinatorlarSahifa() {
   const y = await sessiyaYetakchisi()
   if (!y) return null
   const [yangi, tarkib, korilgan, fakultetlar, hamkasb, fak] = await Promise.all([kutayotganlar(y.place), koordinatorlarim(y), koribChiqilganlar(y.place), ottFakultetlari(y.place), hamkasblar(y.place), fakultetlarim(y.place)])
+  const tuzatish = await ozSorovlari(y.place)
   const takror = await takrorHolatlari(yangi.map((a) => a.id))
   const royxat = { yonalishlar: YONALISHLAR, fakultetlar }
   const boshqa = korilgan.filter((x) => !x.yaxshi)
@@ -30,6 +35,12 @@ export default async function KoordinatorlarSahifa() {
       <Bosh t="Koordinatorlar" izoh="Tashkilotingiz yoshlar kengashi tarkibi">
         <Nusxa matn={`${SITE}/uz/boglanish/yetakchi-guvohnomasi`} t="Koordinator taklif qilish" />
       </Bosh>
+      {tuzatish.length > 0 && (
+        <section className="yk-qism">
+          <h2>{`Ma’lumotini to‘g‘rilashni so‘raganlar: ${tuzatish.length}`}</h2>
+          {tuzatish.map((x) => <OzSorov key={x.id} id={x.id} ism={x.targetName ?? ''} l={(Array.isArray(x.data) ? x.data : []) as Farq[]} />)}
+        </section>
+      )}
       {yangi.length > 0 && (
         <section className="yk-qism">
           <h2>Yangi arizalar</h2>

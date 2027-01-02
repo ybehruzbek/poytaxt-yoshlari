@@ -285,7 +285,7 @@ export async function sonlar(y: Officer): Promise<{ xabar: number; murojaat: num
     (SELECT count(*) FROM "leader_threads" WHERE "kind" = 'xabar' AND "leader_chat_id" = ${yetakchiChati(y) ?? 0} AND "place" = ${y.place} AND COALESCE("unread", 0) > 0) xabar,
     (SELECT count(*) FROM "leader_threads" WHERE "kind" = 'murojaat' AND "place" = ${y.place} AND ("status" = 'yangi' OR (COALESCE("unread", 0) > 0 AND "status" <> 'yopildi')))
       + (SELECT count(*) FROM "appeals" WHERE "ijro_place" = ${y.place} AND ("ijro" = 'yetakchida' OR COALESCE("ijro_yangi", 0) > 0)) murojaat,
-    (SELECT count(*) FROM "officers" WHERE "place" = ${y.place} AND "status" = 'tavsiya' AND "post" IN ('fakultet', 'yonalish', 'fakyonalish')) koordinator,
+    (SELECT count(*) FROM "officers" WHERE "place" = ${y.place} AND "status" = 'tavsiya' AND "post" IN ('fakultet', 'yonalish', 'fakyonalish')) + (SELECT count(*) FROM "leader_requests" WHERE "place" = ${y.place} AND "egasi" AND "status" = 'yetakchida') koordinator,
     (SELECT count(*) FROM "level_requests" WHERE "place" = ${y.place} AND "status" = 'tavsiya') bosqich,
     (SELECT count(*) FROM "org_materials" WHERE "place" = ${y.place} AND ("status" = 'qaytarildi' OR ("status" = 'qoralama' AND "ready"))) material,
     (SELECT count(*) FROM "student_orgs" WHERE "place" = ${y.place} AND "status" = 'yetakchida') + (SELECT count(*) FROM "student_org_news" n JOIN "student_orgs" o ON o."id" = n."org_id" WHERE n."status" = 'kutmoqda' AND o."status" = 'qabul' AND o."scope" = 'ott' AND o."place" = ${y.place}) tuzilma`)
