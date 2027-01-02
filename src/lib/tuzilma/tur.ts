@@ -129,3 +129,11 @@ export const TARKIB_MAX = 8
 export const VAZIFA = ['O‘rinbosar', 'Koordinator', 'Kotib', 'Kengash a’zosi', 'Loyihalar bo‘yicha mas’ul', 'Media bo‘yicha mas’ul', 'Moliya bo‘yicha mas’ul', 'Murabbiy', 'Ustoz'] as const
 export const tarkib = (x: unknown): Azo[] =>
   (Array.isArray(x) ? x : []).filter((v): v is Azo => !!v && typeof v === 'object' && typeof (v as Azo).n === 'string').map((v) => ({ n: v.n, v: String(v.v ?? ''), t: String(v.t ?? ''), och: v.och === true }))
+
+/** Universitet tuzilmani rasman tan olganmi: inventarizatsiyada muhim belgi */
+export const RASMIY = [
+  { v: 'buyruq', t: 'Ha, rektor buyrug‘i bor' },
+  { v: 'kelishilgan', t: 'Og‘zaki kelishilgan, hujjati yo‘q' },
+  { v: 'yoq', t: 'Yo‘q, o‘zimiz ochganmiz' },
+] as const
+export const rasmiyNomi = (v: unknown) => RASMIY.find((x) => x.v === v)?.t ?? ''

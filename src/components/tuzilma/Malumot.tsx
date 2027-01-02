@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { telefonKorinish } from '@/lib/telefon'
-import { ishlar, joyi, oyNomi, tarkib, turi, yonalish } from '@/lib/tuzilma/tur'
+import { ishlar, joyi, oyNomi, rasmiyNomi, tarkib, turi, yonalish } from '@/lib/tuzilma/tur'
 import type { StudentOrg } from '@/payload-types'
 
 /** Ishlar: sanasi, qatnashganlari va dalili bilan */
@@ -26,12 +26,15 @@ export function TuzilmaMalumoti({ o, telefon, qoshimcha = [] }: { o: StudentOrg;
     ['Maqsadi', o.goal, true],
     ['Tarixi', o.history, true],
     ['Asos solgan', o.founder, true],
+    ['Rahbarning o‘qish yoki ish joyi', o.headStudy, true],
     ['Rahbar o‘zi haqida', o.headAbout, true],
     ['Qilgan ishlari', ishlar(o.works).length > 0 && <IshlarRoyxati key="i" x={o.works} />],
     ['Yutuqlari', o.results, true],
     ['Qanchalik tez-tez yig‘iladi', o.often],
     ['Tashkil topgan yili', o.founded],
-    ['Hozir faol a’zolari', o.size],
+    ['Universitet tan olganmi', rasmiyNomi(o.official)],
+    ['A’zolari', [o.total && `jami ${o.total}`, `faoli ${o.size}`, o.girls !== null && o.girls !== undefined && `qizlar ${o.girls}`].filter(Boolean).join(', ')],
+    ['Yaqin rejalari', o.plan, true],
     ['Telegram', o.telegram && `@${o.telegram}`, true],
     ['Instagram', o.instagram && `@${o.instagram}`, true],
     ['Rahbari', `${o.headName}, ${o.headRole}${o.headSince ? `, ${o.headSince}-yildan` : ''}`, true],
@@ -43,6 +46,7 @@ export function TuzilmaMalumoti({ o, telefon, qoshimcha = [] }: { o: StudentOrg;
     ['Qanday qo‘shiladi', o.join, true],
     ['Qatnashganlar nimaga ega bo‘ladi', o.gives, true],
     ['Kengashdan kerakli yordam', qator(o.needs)],
+    ['Nimaga qiynaladi', o.problem, true],
     ...qoshimcha,
   ]
   return (

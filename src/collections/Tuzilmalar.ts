@@ -30,6 +30,12 @@ export const StudentOrgs: CollectionConfig = {
     { name: 'founded', type: 'number', required: true },
     { name: 'founder', type: 'text' }, // kim asos solgan
     { name: 'history', type: 'textarea' }, // qanday boshlangani
+    { name: 'official', type: 'text' }, // universitet rasman tan olganmi (RASMIY)
+    { name: 'total', type: 'number' }, // jami a’zolar
+    { name: 'girls', type: 'number' },
+    { name: 'plan', type: 'textarea' }, // yaqin oylardagi rejasi
+    { name: 'problem', type: 'textarea' }, // qiynalayotgan masalasi: faqat yetakchi va Kengashga
+    { name: 'headStudy', type: 'text' }, // rahbar qayerda o‘qiydi yoki ishlaydi
     { name: 'size', type: 'number', required: true }, // arizada aytilgan faol a’zolar soni
     { name: 'telegram', type: 'text' },
     { name: 'instagram', type: 'text' },

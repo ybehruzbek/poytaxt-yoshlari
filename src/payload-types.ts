@@ -2286,6 +2286,12 @@ export interface StudentOrg {
   founded: number;
   founder?: string | null;
   history?: string | null;
+  official?: string | null;
+  total?: number | null;
+  girls?: number | null;
+  plan?: string | null;
+  problem?: string | null;
+  headStudy?: string | null;
   size: number;
   telegram?: string | null;
   instagram?: string | null;
@@ -4157,6 +4163,12 @@ export interface StudentOrgsSelect<T extends boolean = true> {
   founded?: T;
   founder?: T;
   history?: T;
+  official?: T;
+  total?: T;
+  girls?: T;
+  plan?: T;
+  problem?: T;
+  headStudy?: T;
   size?: T;
   telegram?: T;
   instagram?: T;

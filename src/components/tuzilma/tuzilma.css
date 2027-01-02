@@ -514,3 +514,107 @@
 .tz-form .tz-logo .az-izoh {
   margin: 0;
 }
+.tz-qism[hidden] {
+  display: none;
+}
+.tz-qism > h3 {
+  margin: 14px 0 -6px;
+  font-size: 18px;
+}
+.tz-uch {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+/* qadamlar: qaysi joyda ekani va qancha qolgani */
+.tz-yul {
+  margin-bottom: 4px;
+}
+.tz-yul ol {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.tz-yul li {
+  position: relative;
+  display: grid;
+}
+.tz-yul li:not(:first-child)::before {
+  position: absolute;
+  top: 19px;
+  right: 50%;
+  width: 100%;
+  height: 3px;
+  background: #d8e1f2;
+  content: '';
+}
+.tz-yul li:is([aria-current], [data-otdi])::before {
+  background: #1e3f9f;
+}
+.tz-yul li > :is(span, button) {
+  z-index: 1;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  justify-self: center;
+  padding: 0;
+  border: 3px solid #d8e1f2;
+  border-radius: 50%;
+  background: #fff;
+  color: #4a5d80;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+.tz-yul li button {
+  cursor: pointer;
+}
+.tz-yul li[data-otdi] > :is(span, button) {
+  border-color: #1e3f9f;
+  color: #1e3f9f;
+}
+.tz-yul li[aria-current] > :is(span, button) {
+  border-color: #1e3f9f;
+  background: #1e3f9f;
+  color: #fff;
+}
+.tz-yul h2 {
+  margin: 20px 0 4px;
+  font-size: 22px;
+}
+.tz-yul p {
+  color: #4a5d80;
+  font-size: 15px;
+}
+.tz-past {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.tz-past .yk-t {
+  min-width: 150px;
+  min-height: 52px;
+  justify-content: center;
+}
+@media (max-width: 560px) {
+  .tz-past .yk-t {
+    flex: 1;
+    min-width: 0;
+  }
+  .tz-uch {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .tz-uch > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+.tz-yul .tz-ogoh {
+  margin: 10px 0;
+  color: #4f3600;
+}

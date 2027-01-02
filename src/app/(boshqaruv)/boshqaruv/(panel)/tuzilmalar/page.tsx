@@ -10,7 +10,7 @@ import { sanaVaqt } from '@/lib/boshqaruv/vaqt'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { hammaTakliflar, hammaTuzilmalar, kutayotganYangiliklar, type Taklif, type TuzilmaQator } from '@/lib/tuzilma/baza'
 import { DARAJA } from '@/lib/tuzilma/faollik'
-import { joyi, TUZILMA_TURI, turi, TUZILMA_HOLATI, type TuzilmaHolati, YONALISH, yonalish } from '@/lib/tuzilma/tur'
+import { joyi, rasmiyNomi, turi, TUZILMA_HOLATI, TUZILMA_TURI, type TuzilmaHolati, YONALISH, yonalish, YORDAM } from '@/lib/tuzilma/tur'
 
 import '@/components/boshqaruv/tadbir.css'
 import '@/components/tuzilma/tuzilma.css'
@@ -129,6 +129,14 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
                 </table>
               </div>}
               <Jadval t="Faolligi bo‘yicha" l={reyestrda} guruh={(x) => DARAJA[x.f.daraja].t} />
+              <Jadval t="Universitet tan olganmi" l={reyestrda} guruh={(x) => rasmiyNomi(x.official) || 'Aytilmagan'} />
+              <div className="card tb__k tb__j is-karta">
+                <h2>Kengashdan qanday yordam so‘ralgan</h2>
+                <table>
+                  <thead><tr><th>Yordam turi</th><th>Nechta tuzilma so‘ragan</th></tr></thead>
+                  <tbody>{YORDAM.map((t) => [t, reyestrda.filter((x) => x.needs.includes(t)).length] as const).sort((a, c) => c[1] - a[1]).map(([t, n]) => <tr key={t}><td><b>{t}</b></td><td data-t="Nechta tuzilma so‘ragan">{n}</td></tr>)}</tbody>
+                </table>
+              </div>
               <Jadval t="Yo‘nalishlar bo‘yicha" l={reyestrda} guruh={(x) => yonalish(x.direction).t} />
               <Jadval t="Turlari bo‘yicha" l={reyestrda} guruh={(x) => turi(x.kind).t} />
               <Jadval t="Oliy ta’lim tashkilotlari bo‘yicha" l={reyestrda} guruh={joyi} />

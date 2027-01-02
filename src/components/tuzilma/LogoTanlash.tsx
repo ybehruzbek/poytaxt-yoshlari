@@ -38,7 +38,7 @@ export function LogoTanlash({ hozir, xato }: { /** hozirgi logotip manzili */ ho
   const rasm = k?.url ?? hozir
   return (
     <div className="az-field">
-      <span>Logotipi (ixtiyoriy)</span>
+      <span>Logotipi</span>
       <div className="tz-logo">
         {rasm && (
           // eslint-disable-next-line @next/next/no-img-element -- brauzerda tayyorlangan rasm

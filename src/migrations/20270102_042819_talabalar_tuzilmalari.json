@@ -20311,6 +20311,42 @@
           "primaryKey": false,
           "notNull": false
         },
+        "official": {
+          "name": "official",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "total": {
+          "name": "total",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "girls": {
+          "name": "girls",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plan": {
+          "name": "plan",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "problem": {
+          "name": "problem",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "head_study": {
+          "name": "head_study",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "size": {
           "name": "size",
           "type": "numeric",
@@ -52751,6 +52787,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "e72660a2-c35b-4587-ba0a-7c151bf49822",
+  "id": "2822b029-7923-4fd3-8f6e-85a1cc437d9d",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

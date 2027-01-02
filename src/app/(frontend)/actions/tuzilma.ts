@@ -19,7 +19,7 @@ import { telefonNorm } from '@/lib/telefon'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db } from '@/lib/tgchat/yozish'
 import { bekorQilingan, idsi, keyingiBosqich, nomKaliti, shaxsOl, taklifJavobi, tuzilmaOl } from '@/lib/tuzilma/baza'
-import { type Azo, type Ish, ISHLAR_MAX, QAMROV, TARKIB_MAX, toliqNomi, TUZILMA_TURI, UCHRASHISH, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
+import { type Azo, type Ish, ISHLAR_MAX, QAMROV, RASMIY, TARKIB_MAX, toliqNomi, TUZILMA_TURI, UCHRASHISH, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
 import type { StudentOrg, TgChat } from '@/payload-types'
 
 export type TR = { ok: boolean; message: string; errors?: Record<string, string>; id?: number }
@@ -67,7 +67,7 @@ const logoOchir = async (id: number | null) => void (id && (await (await db()).d
 /** Faoliyat haqidagi maydonlar: arizada ham, ro‘yxatdan o‘tgandan keyin ham rahbar o‘zi yozadi */
 function faoliyat(fd: FormData, e: Record<string, string>) {
   const goal = qisqa(fd.get('goal'), 800)
-  if (goal.length < 20) e.goal = 'Nima ish qilishingizni 1–3 gapda yozing.'
+  if (goal.length < 30) e.goal = 'Nima ish qilishingizni 2–4 gapda yozing.'
   const bugun = bugunSana()
   const works: Ish[] = []
   for (let n = 0; n < ISHLAR_MAX; n++) {
@@ -86,6 +86,17 @@ function faoliyat(fd: FormData, e: Record<string, string>) {
   if (!often) e.often = 'Qanchalik tez-tez yig‘ilishingizni tanlang.'
   const size = Number(fd.get('size'))
   if (!Number.isInteger(size) || size < 1 || size > 20000) e.size = 'Hozir faol a’zolar sonini yozing.'
+  const son = (k: string) => (String(fd.get(k) ?? '').trim() ? Number(fd.get(k)) : null)
+  const [total, girls] = [son('total'), son('girls')]
+  if (total === null || !Number.isInteger(total) || total < 1 || total > 20000) e.total = 'Jami a’zolar sonini yozing.'
+  else if (Number.isInteger(size) && size > total) e.size = 'Faol a’zolar jami a’zolardan ko‘p bo‘lolmaydi.'
+  if (girls !== null && (!Number.isInteger(girls) || girls < 0 || (total !== null && girls > total))) e.girls = 'Jami a’zolardan ko‘p bo‘lmagan son yozing.'
+  const official = RASMIY.find((x) => x.v === fd.get('official'))?.v
+  if (!official) e.official = 'Birini tanlang.'
+  const headStudy = qisqa(fd.get('headStudy'), 160)
+  if (headStudy.length < 4) e.headStudy = 'O‘qish yoki ish joyingizni yozing.'
+  const headSince = Number(fd.get('headSince'))
+  if (!Number.isInteger(headSince) || headSince < 1990 || headSince > Number(bugun.slice(0, 4))) e.headSince = 'Yilni tanlang.'
   // rahbardan tashqari kamida bir kishi: tuzilmani bitta odam yuritmaydi, rahbar topilmasa Kengash unga murojaat qiladi
   const team: Azo[] = []
   for (let n = 0; n < TARKIB_MAX; n++) {
@@ -105,7 +116,7 @@ function faoliyat(fd: FormData, e: Record<string, string>) {
     if (v && !/^[\w.]{3,40}$/.test(v)) e[k] = 'Sahifa nomini yozing, masalan: @ochiqfikr'
     return v || null
   }
-  return { team, meet: qisqa(fd.get('meet'), 120) || null, meetPlace: qisqa(fd.get('meetPlace'), 160) || null, join: qisqa(fd.get('join'), 500) || null, gives: qisqa(fd.get('gives'), 600) || null, goal, founder, history, headAbout, works, often, size, results: qisqa(fd.get('results'), 800) || null, telegram: tarmoq('telegram', 't\\.me|telegram\\.me'), instagram: tarmoq('instagram', 'instagram\\.com'), headPublic: fd.get('headPublic') === 'on' }
+  return { team, total, girls, official, headStudy, headSince, plan: qisqa(fd.get('plan'), 500) || null, problem: qisqa(fd.get('problem'), 600) || null, direction2: YONALISH.find((x) => x.v === fd.get('direction2') && x.v !== 'boshqa')?.v ?? null, needs: YORDAM.filter((x) => fd.getAll('needs').includes(x)), meet: qisqa(fd.get('meet'), 120) || null, meetPlace: qisqa(fd.get('meetPlace'), 160) || null, join: qisqa(fd.get('join'), 500) || null, gives: qisqa(fd.get('gives'), 600) || null, goal, founder, history, headAbout, works, often, size, results: qisqa(fd.get('results'), 800) || null, telegram: tarmoq('telegram', 't\\.me|telegram\\.me'), instagram: tarmoq('instagram', 'instagram\\.com'), headPublic: fd.get('headPublic') === 'on' }
 }
 
 /** Yangi ariza yoki tuzatishga qaytarilgan arizani qayta yuborish */
@@ -134,6 +145,7 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
     const f = faoliyat(fd, e)
     const founded = Number(fd.get('founded'))
     if (!Number.isInteger(founded) || founded < 1990 || founded > buYil) e.founded = 'Tashkil topgan yilini tanlang.'
+    else if (f.headSince && f.headSince < founded) e.headSince = 'Bu yil tuzilma ochilgan yildan oldin bo‘lolmaydi.'
     const headRole = qisqa(fd.get('headRole'), 80)
     if (headRole.length < 3) e.headRole = 'Tuzilmada kimligingizni yozing.'
     if (fd.get('togri') !== 'on') e.togri = 'Ma’lumotlar to‘g‘riligini va rozilikni tasdiqlang.'
@@ -143,7 +155,7 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
     if (logo && typeof logo === 'object') return { ok: false, errors: { logo: logo.xato }, message: BELGILANGAN }
     const p = await db()
     const bosqich = await keyingiBosqich({ scope, place })
-    const data = { ...f, name, kalit: nomKaliti(name), kind, direction, scope, place: scope === 'ott' ? place : null, founded, headName, headPhone, headRole, status: bosqich.status, ...(logo ? { logo } : {}) }
+    const data = { ...f, direction2: f.direction2 === direction ? null : f.direction2, name, kalit: nomKaliti(name), kind, direction, scope, place: scope === 'ott' ? place : null, founded, headName, headPhone, headRole, status: bosqich.status, ...(logo ? { logo } : {}) }
     const r = await birmaBir(async (): Promise<TR> => {
       if (eski) {
         const o = await rahbarniki(c, eski)
@@ -182,13 +194,11 @@ export async function tuzilmaSaqla(fd: FormData): Promise<TR> {
     if (!o || o.status !== 'qabul') return xato('Tuzilma topilmadi.')
     const e: Record<string, string> = {}
     const f = faoliyat(fd, e)
-    const headSince = Number(fd.get('headSince')) || null
-    if (headSince && (!Number.isInteger(headSince) || headSince < o.founded || headSince > Number(bugunSana().slice(0, 4)))) e.headSince = 'Bu yil tuzilma tashkil topgan yildan oldin bo‘lolmaydi.'
-    const direction2 = YONALISH.find((x) => x.v === fd.get('direction2') && x.v !== o.direction && x.v !== 'boshqa')?.v ?? null
+    if (f.headSince && f.headSince < o.founded) e.headSince = 'Bu yil tuzilma ochilgan yildan oldin bo‘lolmaydi.'
     if (Object.keys(e).length) return { ok: false, errors: e, message: BELGILANGAN }
     const logo = await logoYoz(fd)
     if (logo && typeof logo === 'object') return { ok: false, errors: { logo: logo.xato }, message: BELGILANGAN }
-    await (await db()).update({ collection: 'student-orgs', id: o.id, data: { ...f, headSince, direction2, needs: YORDAM.filter((x) => fd.getAll('needs').includes(x)), ...(logo ? { logo } : {}) }, overrideAccess: true })
+    await (await db()).update({ collection: 'student-orgs', id: o.id, data: { ...f, direction2: f.direction2 === o.direction ? null : f.direction2, ...(logo ? { logo } : {}) }, overrideAccess: true })
     if (logo) await logoOchir(idsi(o.logo))
     revalidatePath('/[locale]/faoliyat/talabalar-tuzilmalari', 'layout')
     return { ok: true, message: 'Saqlandi. Tuzilmangiz sahifasi yangilandi.' }
