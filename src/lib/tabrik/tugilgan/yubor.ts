@@ -25,11 +25,11 @@ const kalit = (sana: string, tur: 'olgan' | 'yetdi' | 'xato', kim: string) => `t
 
 /** Berilgan kunlarda tug‘ilganlar; bir necha lavozimi bor odam eng yuqorisi bo‘yicha bir marta. Yetakchi va koordinatorlarniki — o‘zi botda yozgan sana, bo‘lmasa o‘sha Telegram hisobidagi shu ismli a’zolik yoki volontyorlik yozuvidan */
 const ROYXAT = (kunlar: string[]) => sql`SELECT DISTINCT ON (x.sana, x.chat, x.tug) x.*, x.chat || ':' || x.tug AS kim, c."chat_id", COALESCE(c."blocked", false) AS blok FROM (
-    SELECT s.sana, o."tg_chat_id" chat, t.tug, COALESCE(o."gender"::text, b.jins) jins, o."post"::text post, o."first_name" ism, o."patronymic" ota, o."name" nom, o."cert_no" raqam, o."created_at" qoshilgan, CASE o."post"::text WHEN 'yetakchi' THEN 0 WHEN 'fakultet' THEN 1 ELSE 2 END t, o."id"
+    SELECT s.sana, o."tg_chat_id" chat, t.tug, COALESCE(o."gender"::text, b.jins) jins, o."post"::text post, o."first_name" ism, o."patronymic" ota, o."name" nom, o."cert_no" raqam, CASE o."post"::text WHEN 'yetakchi' THEN 0 WHEN 'fakultet' THEN 1 ELSE 2 END t, o."id"
       FROM "officers" o LEFT JOIN LATERAL (${SANA_MANBAI}) b ON true CROSS JOIN LATERAL (SELECT CASE WHEN o."birth_date" ${SANA} THEN o."birth_date" ELSE b.tug END tug) t
       JOIN ${KUNLAR(kunlar)} ON right(t.tug, 5) = s.ok WHERE o."status" = 'qabul' AND ${amalda('o')}
     UNION ALL
-    SELECT s.sana, m."tg_chat_id", m."birth_date", m."gender"::text, NULL, m."first_name", m."patronymic", m."name", m."cert_no", m."created_at", 3, m."id"
+    SELECT s.sana, m."tg_chat_id", m."birth_date", m."gender"::text, NULL, m."first_name", m."patronymic", m."name", m."cert_no", 3, m."id"
       FROM "memberships" m JOIN ${KUNLAR(kunlar)} ON right(m."birth_date", 5) = s.ok WHERE m."birth_date" ${SANA} AND ${amalda('m')}
   ) x JOIN "tg_chats" c ON c."id" = x.chat ORDER BY x.sana, x.chat, x.tug, x.t, x."id" DESC`
 /** Sanalar faqat shu faylda hisoblanadi, tashqaridan matn kelmaydi */
@@ -129,14 +129,13 @@ async function bittaga(o: Oluvchi, bugun: string): Promise<boolean> {
 }
 
 const g = globalThis as { __tugilgan?: boolean }
-/** Navbatdagilarga yuboradi. Kechikkan kun uchun faqat o‘sha kuni ro‘yxatda bo‘lganlar tabriklanadi: kecha qo‘shilgan odamga o‘tgan kun tabrigi bormaydi */
+/** Navbatdagilarga yuboradi. Tug‘ilgan kunidan keyin, oyna ichida a’zo bo‘lganlar ham kechikkan tabrikni oladi */
 export async function tugilganTarqat(now = new Date()): Promise<void> {
   if (g.__tugilgan || !botYoqilgan() || !kunduzi(now) || !(await yoqilganmi())) return
   g.__tugilgan = true
   try {
     const bugun = bugunSana(now)
-    const r = await (await drizzle()).execute(sql`SELECT * FROM ${HOLATLI(oyna(bugun))} h WHERE h.holat = 'navbat' AND NOT h.urinilgan
-      AND (h.sana = ${bugun} OR to_char(h.qoshilgan AT TIME ZONE 'Asia/Tashkent', 'YYYY-MM-DD') <= h.sana) ORDER BY h.sana DESC, h.chat`)
+    const r = await (await drizzle()).execute(sql`SELECT * FROM ${HOLATLI(oyna(bugun))} h WHERE h.holat = 'navbat' AND NOT h.urinilgan ORDER BY h.sana DESC, h.chat`)
     for (const o of r.rows.map(qator)) if (!(await yoqilganmi()) || !(await bittaga(o, bugun))) break
   } catch (e) {
     logError('tugilgan', e)
