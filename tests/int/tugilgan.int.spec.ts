@@ -93,7 +93,7 @@ it('har kuni shu kuni tug‘ilganlarga bir martadan boradi', async () => {
   await azo(6, '2005-01-02') // yuborish paytida blok chiqadi
   await azo(7, '2005-01-02') // birinchi urinishda Telegram ishlamaydi
   await azo(8, '2005-01-03') // ertaga
-  await azo(9, '2005-01-01', { qoshilgan: '2027-01-02T08:00:00+05:00' }) // tug‘ilgan kunidan keyin a’zo bo‘lgan: kechikkan tabrik boradi
+  await azo(9, '2005-01-01', { qoshilgan: '2027-01-02T08:00:00+05:00' }) // kecha hali a’zo emas edi
   await azo(10, '2005-06-10')
   await rahbar(10, 'fakultet', 'Boshqa') // ismi boshqa: sanasi begona yozuvdan olinmaydi
   await azo(11, '2004-12-31') // 2027-yildan oldingi kun
@@ -115,21 +115,21 @@ it('har kuni shu kuni tug‘ilganlarga bir martadan boradi', async () => {
   uzilsin = false
   await y.tugilganTarqat(vaqt('2027-01-02T10:01'))
   await Promise.all([y.tugilganTarqat(vaqt('2027-01-02T10:02')), y.tugilganTarqat(vaqt('2027-01-02T10:02'))])
-  expect(biz().sort()).toEqual([1, 2, 3, 3, 7, 9].map((i) => `${BOSH + i}`))
+  expect(biz().sort()).toEqual([1, 2, 3, 3, 7].map((i) => `${BOSH + i}`))
   expect(yetdi.find((x) => x.chat === `${BOSH + 1}`)!.izoh).toMatch(/^Ke(ch|ç)agi/) // imlo-ok: bot izohni yangi alifboda yuboradi
   const m = await sharp(yetdi[0].rasm).metadata()
   expect([m.width, m.height, m.format]).toEqual([1080, 1920, 'jpeg'])
 
   // ertasi kuni faqat yangilari
   await y.tugilganTarqat(vaqt('2027-01-03T09:00'))
-  expect(biz().slice(6)).toEqual([`${BOSH + 8}`])
+  expect(biz().slice(5)).toEqual([`${BOSH + 8}`])
   // keyingi yili yana boradi (31-dekabrdagi ham, 5 kun ichida), to‘xtatilsa — bormaydi
   await y.tugilganOchirish()
   await y.tugilganTarqat(vaqt('2028-01-03T09:00'))
-  expect(biz()).toHaveLength(7)
+  expect(biz()).toHaveLength(6)
   await y.tugilganYoqish('Sinov')
   await y.tugilganTarqat(vaqt('2028-01-03T09:00'))
-  expect(biz().slice(7).sort()).toEqual([1, 2, 3, 3, 7, 8, 9, 11].map((i) => `${BOSH + i}`))
+  expect(biz().slice(6).sort()).toEqual([1, 2, 3, 3, 7, 8, 9, 11].map((i) => `${BOSH + i}`))
 
   // suhbatda rasmi bilan ko‘rinadi, guvohnomasi bekor bo‘lmaydi
   expect((await d.execute(sql`SELECT count(*)::int n FROM "tg_messages" WHERE "chat_id" = ${BOSH + 8} AND "dir" = 'out'`)).rows[0].n).toBe(2)

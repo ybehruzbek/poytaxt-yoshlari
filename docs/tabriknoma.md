@@ -26,7 +26,6 @@ Boshqaruv panelidagi “Tabriknomalar” bo‘limi bot orqali har bir yetakchi, 
 
 - Oluvchilar: amaldagi guvohnomali a’zolar, koordinatorlar va yetakchilar. Lavozimi bor odam faqat lavozim tabrigini oladi. Yetakchi va koordinatorlarda sana maydoni yo‘q, u o‘sha Telegram hisobidagi shu ismli a’zolik yoki volontyorlik arizasidan olinadi.
 - Tabriklash 2027-yil 1-yanvardan boshlangan. Server ishlamay qolsa, 5 kungacha orqadagilar ham tabriklanadi, rasm ostidagi matn shunga mos o‘zgaradi.
-- Tug‘ilgan kunidan keyin 5 kun ichida a’zo bo‘lgan odamga ham kechikkan tabrik boradi.
 - 29-fevralda tug‘ilganlar oddiy yilda 28-fevralda tabriklanadi.
 - Dizayn: 4 toifa, 4 fasl, erkak va ayol (32 ta fon). Toifa, fasl va yosh sanadan o‘zi aniqlanadi.
 - Kod: `src/lib/tabrik/tugilgan`. Fonlar, qo‘lyozma sanalar va shriftlar dizayn papkasidagi `tabriknoma-tugilgan-kun/manba/server.py` bilan qayta tayyorlanadi.
