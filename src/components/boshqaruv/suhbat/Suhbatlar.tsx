@@ -216,10 +216,13 @@ export function Suhbatlar({ boshlangich, jami: jamiBosh, tanlangan, murojaat, ta
 
   // “Orqaga” tugmasi yoki brauzer manzilni almashtirsa, ochiq suhbat ham shunga moslashadi
   const manzildagi = Number(useSearchParams().get('id')) || null
+  const oldingiManzil = useRef(manzildagi)
   useEffect(() => {
-     
+    // birinchi ochilishda server tanlagani turadi: `?murojaat=` havolasida `id` bo‘lmaydi
+    if (oldingiManzil.current === manzildagi) return
+    oldingiManzil.current = manzildagi
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- manzil tashqi holat: u o‘zgarganda ekran ergashadi
     if (manzildagi !== (joriy.current ?? null)) och(manzildagi)
-     
   }, [manzildagi])
 
   const murTanla = (n: number) => {

@@ -190,7 +190,7 @@ export function RateStars({ newsId, initial }: { newsId: number; initial: Rating
       </div>
       <div className="ar-foot-cell">
         <span className="ar-foot-l">Reyting</span>
-        <b className="ar-foot-num">{stats.count ? stats.avg.toLocaleString('uz-UZ') : '—'}</b>
+        <b className="ar-foot-num">{stats.count ? String(Math.round(stats.avg * 10) / 10).replace('.', ',') : '—'}</b>
       </div>
       <div className="ar-foot-cell">
         <span className="ar-foot-l" id={`rate-${newsId}`}>
