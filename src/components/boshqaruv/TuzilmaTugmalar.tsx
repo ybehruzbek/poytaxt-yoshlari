@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
-import { tuzilmaBirga, tuzilmaEslat, tuzilmaQaytaYubor } from '@/lib/boshqaruv/tuzilma-actions'
+import { tuzilmaBirga, tuzilmaEslat, tuzilmaQaytaYubor, tuzilmaTushuntir } from '@/lib/boshqaruv/tuzilma-actions'
 import { NET_ERR, safeCall } from '@/lib/net'
 
 type R = { ok: boolean; message: string }
@@ -32,10 +32,10 @@ export function BirgaBerish({ idlar }: { idlar: number[] }) {
     </div>
   )
 }
-/** Yetakchiga bot orqali eslatma: bir kunda bir marta */
-export function Eslatish({ joy }: { joy: string }) {
+/** Yetakchiga eslatma; u tizimda hali yo‘q bo‘lsa, tuzilma rahbarlariga holat tushuntiriladi. Ikkalasi ham bir kunda bir marta */
+export function Eslatish({ joy, bor }: { joy: string; bor: boolean }) {
   const { pending, bos, xabar } = useBos()
-  return <span className="tz-eslat"><button type="button" className="btn btn-sm btn-ghost" disabled={pending} onClick={() => bos(() => tuzilmaEslat(joy))}>Yetakchiga eslatish</button>{xabar}</span>
+  return <span className="tz-eslat"><button type="button" className="btn btn-sm btn-ghost" disabled={pending} onClick={() => bos(() => (bor ? tuzilmaEslat(joy) : tuzilmaTushuntir(joy)))}>{bor ? 'Yetakchiga eslatish' : 'Rahbarlarga tushuntirish yuborish'}</button>{xabar}</span>
 }
 export function QaytaYuborish({ id }: { id: number }) {
   const { pending, bos, xabar } = useBos()

@@ -31,12 +31,12 @@ it('raqamsiz qolgan tasdiq navbatga qaytadi, yangisiga tegilmaydi', async () => 
   expect(await h(a.id)).toBe('yangi')
   expect(await h(b.id)).toBe('qabul')
 })
-it('yetakchisi yo‘q OTT tuzilmasining arizasi Kengashga o‘tadi', async () => {
+it('yetakchisi ro‘yxatdan o‘tmagan OTT tuzilmasi uni kutadi, Kengashga o‘tmaydi', async () => {
   const d = await drizzle()
-  const r = await d.execute(sql`INSERT INTO "student_orgs" ("name", "kind", "direction", "scope", "place", "founded", "goal", "works", "size", "head_name", "head_role", "cert_token", "cert_code", "status", "updated_at", "created_at") VALUES ('Yetkazish klubi', 'klub', 'media', 'ott', ${JOY}, 2024, 'sinov', '[]', 5, 'Sinov Rahbar', 'rahbar', 'sinov-yetkazish-token', 'SINOVYETKAZ', 'yetakchida', now(), now()) RETURNING "id"`)
+  const r = await d.execute(sql`INSERT INTO "student_orgs" ("name", "kind", "direction", "scope", "place", "founded", "goal", "works", "size", "head_name", "head_role", "cert_token", "cert_code", "status", "updated_at", "created_at") VALUES ('Yetkazish klubi', 'klub', 'media', 'ott', ${JOY}, 2024, 'sinov', '[]', 5, 'Sinov Rahbar', 'rahbar', 'sinov-yetkazish-token', 'SINOVYETKAZ', 'kengashda', now(), now()) RETURNING "id"`)
   await egasizlarniQaytar()
   const s = await d.execute(sql`SELECT "status"::text AS s FROM "student_orgs" WHERE "id" = ${Number(r.rows[0].id)}`)
-  expect(s.rows[0].s).toBe('kengashda')
+  expect(s.rows[0].s).toBe('yetakchida')
 })
 it('kunlik chegara', () => {
   expect([1, 2, 3].map(() => kunlikTolgan('sinov:1', 2))).toEqual([false, false, true])

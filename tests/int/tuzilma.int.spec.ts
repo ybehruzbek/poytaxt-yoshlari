@@ -21,7 +21,7 @@ const tozala = async () => {
 const ochish = async (head: number) => {
   const p = await (await import('@/lib/tgchat/yozish')).db()
   const { yangiKod, yangiToken } = await import('@/lib/guvohnoma/raqam')
-  return (await p.create({ collection: 'student-orgs', data: { status: 'kengashda', name: '“Sinov” debat klubi', kalit: 'sinovdebat', kind: 'klub', direction: 'debat', scope: 'ott', place: OTT, goal: 'x', works: [], founded: 2024, size: 10, head, headName: 'Sinov', headRole: 'Rahbar', headSince: 2024, certToken: yangiToken(), certCode: yangiKod() }, overrideAccess: true })).id
+  return (await p.create({ collection: 'student-orgs', data: { status: 'kengashda', leaderView: 'doimiy', leaderName: 'Sinov', leaderAt: new Date().toISOString(), name: '“Sinov” debat klubi', kalit: 'sinovdebat', kind: 'klub', direction: 'debat', scope: 'ott', place: OTT, goal: 'x', works: [], founded: 2024, size: 10, head, headName: 'Sinov', headRole: 'Rahbar', headSince: 2024, certToken: yangiToken(), certCode: yangiKod() }, overrideAccess: true })).id
 }
 
 beforeAll(async () => {
@@ -51,8 +51,12 @@ describe('talabalar tuzilmalari reyestri', () => {
     const b = await baza()
     const x = await d()
     const id = await ochish(ID)
-    // yetakchisi yo‘q tashkilotda Kengash o‘zi tekshirganini belgilaydi
-    expect((await b.royxatgaOl(id, 'Sinov')).ok).toBe(false)
+    // yetakchi tizimda hali ro‘yxatdan o‘tmagan: Kengash uning o‘rniga tasdiqlamaydi, ariza kutadi
+    await x.execute(sql`UPDATE "student_orgs" SET "leader_at" = NULL, "leader_view" = NULL WHERE "id" = ${id}`)
+    expect((await b.royxatgaOl(id, 'Sinov', true)).message).toContain('hali ro‘yxatdan o‘tmagan')
+    expect(await b.keyingiBosqich({ scope: 'ott', place: OTT })).toMatchObject({ status: 'yetakchida', y: null })
+    // bir nechta tashkilotni qamragan tuzilmani Kengash o‘zi tekshiradi
+    expect(await b.keyingiBosqich({ scope: 'shahar' })).toMatchObject({ status: 'kengashda' })
     await x.execute(sql`INSERT INTO "officers" ("name", "first_name", "last_name", "phone", "place", "appointed_at", "post", "status", "cert_no", "cert_token", "cert_code", "cert_valid_until") VALUES ('Sinova Yetakchi', 'Yetakchi', 'Sinova', '+998900000000', ${OTT}, '2026-01-01', 'yetakchi', 'qabul', 'SINOV-TZ-Y', 'sinov-tz-token-y', 'sinov-tz-kod-y', '2099-01-01')`)
     // yetakchi bor: Kengash uni chetlab o‘ta olmaydi
     expect((await b.royxatgaOl(id, 'Sinov', true)).message).toContain('Sinova Yetakchi')

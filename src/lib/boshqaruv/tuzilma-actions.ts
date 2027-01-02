@@ -8,7 +8,7 @@ import { kunlikTolgan } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
-import { idsi, type Natija, rahbarQoy, royxatdanChiqar, royxatgaOl, tuzilmaYubor, yangilikQaror } from '@/lib/tuzilma/baza'
+import { idsi, type Natija, rahbarQoy, royxatdanChiqar, royxatgaOl, tuzilmaYubor, yangilikQaror, yetakchisizMatni } from '@/lib/tuzilma/baza'
 import { toliqNomi } from '@/lib/tuzilma/tur'
 
 import { getUser } from './auth'
@@ -109,6 +109,24 @@ export async function tuzilmaEslat(joyIn: string): Promise<R> {
     return { ok: true, message: `Eslatma yuborildi: ${y.name}.` }
   } catch (e) {
     logError('tuzilma-eslatma', e)
+    return xato('Yuborib bo‘lmadi. Qayta urinib ko‘ring.')
+  }
+}
+
+/** Yetakchisi tizimda ro‘yxatdan o‘tmagan tashkilot: ariza bergan rahbarlarga nimani kutayotgani va nima qila olishi yoziladi */
+export async function tuzilmaTushuntir(joyIn: string): Promise<R> {
+  const user = await getUser()
+  if (!user || user.role !== 'admin') return xato(await ruxsatYoq())
+  const joy = str(joyIn, 300).trim()
+  try {
+    if (await amaldagiYetakchi(joy)) return xato('Bu tashkilotning yetakchisi ro‘yxatdan o‘tgan. Sahifani yangilang.')
+    const r = (await (await drizzle()).execute(sql`SELECT "head_id" AS chat, string_agg("name", ', ' ORDER BY "id") AS nom FROM "student_orgs" WHERE "place" = ${joy} AND "scope" = 'ott' AND "status" = 'yetakchida' AND "head_id" IS NOT NULL GROUP BY 1`)).rows as { chat: number; nom: string }[]
+    if (!r.length) return xato('Bu tashkilotda kutayotgan ariza yo‘q.')
+    if (kunlikTolgan(`tuzilma-tushuntirish:${joy}`, 1)) return xato('Bugun yuborilgan. Ertaga yana yuborish mumkin.')
+    for (const x of r) await xabarBer(Number(x.chat), `Arizangiz bo‘yicha: ${x.nom}.\n\n${yetakchisizMatni(joy)}`)
+    return { ok: true, message: `Yuborildi: ${r.length} ta rahbar.` }
+  } catch (e) {
+    logError('tuzilma-tushuntirish', e)
     return xato('Yuborib bo‘lmadi. Qayta urinib ko‘ring.')
   }
 }

@@ -228,7 +228,7 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
                         <div><dt>Toifasi</dt><dd>{toifasi(x).t}</dd></div>
                         <div><dt>Rahbari</dt><dd>{x.rahbar}{x.unvon && <small>{x.unvon}</small>}</dd></div>
                         <div><dt>A’zolari</dt><dd>{x.size} faol{x.total > 0 && <small>{`jami ${x.total}`}</small>}</dd></div>
-                        <div><dt>Kim tekshirgan</dt><dd>{y.tur === null ? <>{x.yetakchi}<small>{`Yetakchi: ${xulosaNomi(x.xulosa).toLowerCase()}`}</small></> : y.tur === 'ozi' ? <>Hali tekshirilmagan<small>{x.scope === 'ott' ? 'Yetakchisi yo‘q, Kengash tekshiradi' : 'Qamrovi keng, Kengash tekshiradi'}</small></> : 'Yetakchi tasdiqlamagan'}</dd></div>
+                        <div><dt>Kim tekshirgan</dt><dd>{y.tur === null ? <>{x.yetakchi}<small>{`Yetakchi: ${xulosaNomi(x.xulosa).toLowerCase()}`}</small></> : y.tur === 'ozi' ? <>Hali tekshirilmagan<small>{'Qamrovi keng, Kengash tekshiradi'}</small></> : 'Yetakchi tasdiqlamagan'}</dd></div>
                       </dl>
                       <div className="tz-navbat__t">
                         <TuzilmaAmal id={x.id} royxatda={false} tosiq={y.tur === 'yetakchi' ? y.matn : undefined} ozi={y.tur === 'ozi' ? y.matn : undefined} ogoh={x.f.daraja === 'nomiga' ? 'Bu tuzilma nomiga ochilgan bo‘lishi mumkin.' : undefined} />
@@ -240,7 +240,7 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
               </>
             ) : l.length && b.k === 'yetakchida' ? guruhla(l, (x) => x.place).map(([joy, gl]) => (
               <article key={joy} className="card tb__k tb__j is-karta">
-                <div className="tz-yetb"><div><h2>{joy}</h2><p>{yetakchilar.get(joy) ? `Yoshlar yetakchisi: ${yetakchilar.get(joy)}` : 'Amaldagi yetakchisi yo‘q, arizalar Kengashga o‘tadi'}</p></div>{yetakchilar.get(joy) && <Eslatish joy={joy} />}</div>
+                <div className="tz-yetb"><div><h2>{joy}</h2><p>{yetakchilar.get(joy) ? `Yoshlar yetakchisi: ${yetakchilar.get(joy)}` : 'Yoshlar yetakchisi tizimda hali ro‘yxatdan o‘tmagan. Arizalar u kabinet ochishini kutmoqda'}</p></div><Eslatish joy={joy} bor={!!yetakchilar.get(joy)} /></div>
                 <table>
                   <thead><tr><th>Tuzilma</th><th>Toifasi</th><th>Rahbari</th><th>Yuborilgan</th></tr></thead>
                   <tbody>{gl.map((x) => <tr key={x.id}><td><Link href={`/boshqaruv/tuzilmalar/${x.id}`}><b>{x.toliq}</b></Link></td><td data-t="Toifasi">{toifasi(x).t}</td><td data-t="Rahbari">{x.rahbar}</td><td data-t="Yuborilgan">{sanaVaqt(x.sana)}</td></tr>)}</tbody>

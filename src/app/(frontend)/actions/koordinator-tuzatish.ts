@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 
 import { toJoriyAlifbo } from '@/lib/alifbo'
 import { guvohnomaHolati } from '@/lib/guvohnoma/daraja'
@@ -10,10 +11,11 @@ import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { fakultetAniqla, oxshashMatni } from '@/lib/guvohnoma/nom-mos'
 import { ISM, ismJoriy } from '@/lib/guvohnoma/surat'
 import { ismShakli, otaIsmi } from '@/lib/ism'
-import { kabinetChat } from '@/lib/kabinet/sessiya'
+import { kabinetChat, yangiEgasi } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
 import { rateLimited } from '@/lib/rate-limit'
 import { isJins } from '@/lib/shaxs'
+import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db } from '@/lib/tgchat/yozish'
 import { tayyorFakultetlar } from '@/lib/yetakchi/fakultet'
 import type { Farq } from '@/lib/yetakchi/malumot'
@@ -32,6 +34,9 @@ export async function koordinatorTuzatSora(id: number, fd: FormData): Promise<R>
     if (rateLimited(String(c.id), 'yutuq')) return xato('Amallar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.')
     const o = Number.isSafeInteger(id) ? await (await db()).findByID({ collection: 'officers', id, depth: 0, overrideAccess: true, disableErrors: true }) : null
     if (!o || o.tgChat !== c.id || o.status !== 'qabul' || !o.certNo || !YETAKCHI_KORADI.includes(o.post) || guvohnomaHolati(o, bugunSana()) !== 'haqiqiy') return xato('Amaldagi koordinator guvohnomasi topilmadi.')
+
+    // a’zo ma’lumotini tuzatishdagi kabi: ochiq qolgan eski sessiya bilan so‘rov yuborib bo‘lmaydi
+    if (!(await yangiEgasi(c.id))) return xato('Xavfsizlik uchun kabinetga qayta kiring: botga /kabinet deb yozib, “Kabinetni ochish” tugmasini bosing.')
 
     const [lastName, firstName] = ['lastName', 'firstName'].map((k) => ismShakli(ismJoriy(satr(fd, k, 60))))
     if (!ISM.test(lastName)) return xato('Familiyani lotin yozuvida kiriting.')
@@ -76,6 +81,7 @@ export async function koordinatorTuzatSora(id: number, fd: FormData): Promise<R>
     if (!l.length) return xato('Hech narsa o‘zgarmadi.')
     const r = await ozSorovOch(o, l)
     if ('xato' in r) return xato(r.xato)
+    after(() => xabarBer(c.id, `Guvohnomangizdagi ma’lumotni to‘g‘rilash so‘rovi yuborildi:\n${l.map((x) => `${x.t}: ${x.yangi || 'olib tashlash'}`).join('\n')}\n\nBuni Siz yubormagan bo‘lsangiz, shu yerga yozing.`))
     revalidatePath('/[locale]/kabinet', 'layout')
     return { ok: true, message: r.kimga === 'yetakchi' ? 'So‘rovingiz yoshlar yetakchingizga yuborildi. U tasdiqlagach, yangilangan guvohnomangiz Telegramingizga keladi.' : 'So‘rovingiz Kengashga yuborildi. Tasdiqlangach, yangilangan guvohnomangiz Telegramingizga keladi.' }
   } catch (e) {

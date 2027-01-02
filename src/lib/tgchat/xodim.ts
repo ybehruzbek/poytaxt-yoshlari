@@ -272,7 +272,7 @@ async function yangiXabarlar(beri: string, guruh = false): Promise<Xabar[]> {
           UNION ALL SELECT 'muddat-guruh:v' || "id" || ':' || "cert_valid_until", "id", "name", "place", 'volontyor', "cert_valid_until" FROM "volunteers" WHERE ${MUDDATI()}) x
           WHERE NOT EXISTS (SELECT 1 FROM "tg_notices" n WHERE n."key" = x.kalit) ORDER BY sana, "id" LIMIT 200`)
       : [],
-    q(sql`SELECT "id", "target_name" AS name, "place" FROM "leader_requests" WHERE "created_at" > ${beri}::timestamptz AND "status" = 'bajarildi' AND "kind" = 'koordinator' AND "data"::text ~ '"(lastName|firstName|patronymic|direction|faculty|appointedAt|photo)"' ORDER BY "id" LIMIT 100`),
+    q(sql`SELECT "id", "target_name" AS name, "place" FROM "leader_requests" WHERE COALESCE("decided_at", "created_at") > ${beri}::timestamptz AND "status" = 'bajarildi' AND "kind" = 'koordinator' AND "data"::text ~ '"(lastName|firstName|patronymic|direction|faculty|appointedAt|photo)"' ORDER BY "id" LIMIT 100`),
     q(sql`SELECT s."id", s."kind"::text AS kind, s."appeal_id" AS murojaat, a."ijro_place" AS place FROM "appeal_steps" s JOIN "appeals" a ON a."id" = s."appeal_id" WHERE s."side" = 'yetakchi' AND s."kind" IN ('natija', 'izoh', 'qaytardi') AND s."created_at" > ${beri}::timestamptz ORDER BY s."id" LIMIT 200`),
     q(sql`SELECT "id", "type"::text AS type, "name" FROM "appeals" WHERE "created_at" > ${beri}::timestamptz ${yoq('murojaat:', 'appeals')} ORDER BY "id" LIMIT 200`),
     q(sql`SELECT "id", "name", "place", "status"::text AS status, "cert_no" AS raqam FROM "memberships" WHERE "created_at" > ${beri}::timestamptz ${yoq('azo:', 'memberships')} ORDER BY ("status" IN ('tekshir', 'takror')) DESC, "id" LIMIT 500`),
@@ -281,9 +281,9 @@ async function yangiXabarlar(beri: string, guruh = false): Promise<Xabar[]> {
     q(sql`SELECT "id", "name", "place" FROM "volunteers" WHERE "created_at" > ${beri}::timestamptz ${yoq('volontyor:', 'volunteers')} ORDER BY "id" LIMIT 200`),
     q(sql`SELECT "id", "name", "username", "unread", floor(extract(epoch from "last_at") / 3600)::bigint AS soat FROM "tg_chats" WHERE "unread" > 0 AND "last_at" > ${beri}::timestamptz ORDER BY "last_at" DESC LIMIT 300`),
     q(sql`SELECT "id", "page" FROM "text_errors" WHERE "created_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 100`),
-    q(sql`SELECT "id", "target_name" AS name, "place" FROM "leader_requests" WHERE "created_at" > ${beri}::timestamptz AND "status" = 'kutmoqda' ORDER BY "id" LIMIT 100`),
+    q(sql`SELECT "id", "target_name" AS name, "place" FROM "leader_requests" WHERE "updated_at" > ${beri}::timestamptz AND "status" = 'kutmoqda' ORDER BY "id" LIMIT 100`),
     q(sql`SELECT "id", "title", "place", "due_at" < now() AS kech, floor(extract(epoch from "sent_at"))::bigint AS vaqt FROM "org_materials" WHERE "status" IN ('navbatda', 'korilmoqda') AND ("sent_at" > ${beri}::timestamptz OR ("due_at" < now() AND "due_at" > ${beri}::timestamptz)) ORDER BY "id" LIMIT 100`),
-    // Kengash qarorini kutayotgan tuzilma arizalari: yetakchi tasdiqlagani yoki yetakchisi yo‘q tashkilotdan kelgani
+    // Kengash qarorini kutayotgan tuzilma arizalari: yetakchi tasdiqlagani yoki qamrovi bitta tashkilotdan kengi
     q(sql`SELECT "id", "name", "place", "leader_name" AS yetakchi, "leader_at" IS NOT NULL AS tasdiq, floor(extract(epoch from COALESCE("leader_at", "created_at")))::bigint AS vaqt FROM "student_orgs" WHERE "status" = 'kengashda' AND "updated_at" > ${beri}::timestamptz ORDER BY "id" LIMIT 100`),
   ])
   const s = (v: unknown) => String(v ?? '')
@@ -310,7 +310,7 @@ async function yangiXabarlar(beri: string, guruh = false): Promise<Xabar[]> {
       { bolim: 'material', kalit: `material:${x.id}:${x.vaqt}`, sarlavha: 'Yangi material tekshiruvni kutmoqda', qatorlar: [s(x.title), s(x.place)], yol: `/boshqaruv/materiallar/${Number(x.id)}` },
       ...(x.kech ? [{ bolim: 'material' as const, kalit: `material:${x.id}:${x.vaqt}:kech`, sarlavha: 'Material muddati o‘tdi', qatorlar: [s(x.title), s(x.place)], yol: `/boshqaruv/materiallar/${Number(x.id)}` }] : []),
     ]),
-    ...tzl.map((x): Xabar => ({ bolim: 'yetakchi', kalit: `tuzilma:${x.id}:${x.vaqt}`, sarlavha: 'Talabalar tuzilmasi guvohnoma kutmoqda', qatorlar: [s(x.name), s(x.place), x.tasdiq ? `Yetakchi tasdiqlagan: ${s(x.yetakchi)}` : 'Yetakchisi yo‘q, Kengash o‘zi tekshiradi'], yol: `/boshqaruv/tuzilmalar/${Number(x.id)}` })),
+    ...tzl.map((x): Xabar => ({ bolim: 'yetakchi', kalit: `tuzilma:${x.id}:${x.vaqt}`, sarlavha: 'Talabalar tuzilmasi guvohnoma kutmoqda', qatorlar: [s(x.name), s(x.place), x.tasdiq ? `Yetakchi tasdiqlagan: ${s(x.yetakchi)}` : 'Qamrovi keng, Kengash o‘zi tekshiradi'], yol: `/boshqaruv/tuzilmalar/${Number(x.id)}` })),
     ...sor.map((x): Xabar => ({ bolim: 'yetakchi', qaror: 'tah', kalit: `ysorov:${x.id}`, sarlavha: 'Yetakchining so‘rovi: Kengash tasdig‘i kerak', qatorlar: [s(x.name), s(x.place)], yol: '/boshqaruv/yetakchi-kabinetlari' })),
     ...vol.map((x): Xabar => ({ bolim: 'volontyor', qaror: 'vol', kalit: `volontyor:${x.id}`, sarlavha: 'Volontyorlikka ariza', qatorlar: [s(x.name), s(x.place)], yol: yol('volontyorlik', x.id) })),
     // bitta suhbat haqida soatiga ko‘pi bilan bir marta

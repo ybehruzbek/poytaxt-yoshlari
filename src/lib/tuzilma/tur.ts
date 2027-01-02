@@ -94,7 +94,7 @@ export const QAMROV = [
 ] as const
 export type Qamrov = (typeof QAMROV)[number]['v']
 
-/** Ariza yo‘li: yetakchi tavsiyasi → Kengash qarori → reyestr. OTTda yetakchi bo‘lmasa yoki qamrov shahar bo‘lsa, darhol Kengashga boradi */
+/** Ariza yo‘li: yetakchi tavsiyasi → Kengash qarori → reyestr. Yetakchi tizimda ro‘yxatdan o‘tmagan bo‘lsa, ariza uni kutadi; qamrovi keng bo‘lsa, darhol Kengashga boradi */
 export const TUZILMA_HOLATI = {
   yetakchida: { t: 'Yoshlar yetakchisida', c: 'feruza' },
   kengashda: { t: 'Kengash qarorini kutmoqda', c: 'sariq' },

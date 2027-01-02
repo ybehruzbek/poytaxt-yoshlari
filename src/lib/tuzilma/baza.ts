@@ -57,11 +57,17 @@ export async function oxshashlar(o: Pick<StudentOrg, 'id' | 'kalit' | 'place'>):
   return r.rows.map((x) => ({ id: Number(x.id), name: String(x.name), place: String(x.place), status: x.status as StudentOrg['status'] }))
 }
 
-/** Ariza keyingi bosqichga: OTTning amaldagi yetakchisi bo‘lsa — unga, bo‘lmasa yoki qamrov kengroq bo‘lsa — Kengashga */
+/**
+ * Ariza keyingi bosqichga. Bitta tashkilotdagi tuzilmani har doim o‘sha yerning yoshlar yetakchisi tasdiqlaydi. Yetakchi tizimda hali ro‘yxatdan
+ * o‘tmagan bo‘lsa (`y` bo‘sh), ariza uni kutib turadi: Kengashga o‘tmaydi (foydalanuvchi qarori, 2027-01-02). Kengroq qamrovdagisi Kengashga boradi
+ */
 export async function keyingiBosqich(o: { scope: StudentOrg['scope']; place?: string | null }) {
-  const y = o.scope === 'ott' && o.place ? await amaldagiYetakchi(o.place) : null
-  return { status: y ? ('yetakchida' as const) : ('kengashda' as const), y }
+  if (o.scope !== 'ott' || !o.place) return { status: 'kengashda' as const, y: null }
+  return { status: 'yetakchida' as const, y: await amaldagiYetakchi(o.place) }
 }
+/** Yetakchisi tizimda ro‘yxatdan o‘tmagan tuzilma rahbariga: nimani kutayotgani va nima qila olishi */
+export const yetakchisizMatni = (place: string) =>
+  `${place} yoshlar yetakchisi tizimimizda hali ro‘yxatdan o‘tmagan. U ro‘yxatdan o‘tib, kabinetini ochgach, arizangiz unga ko‘rinadi. Yetakchi tuzilmangizni tekshirib, tavsiya bergandan keyin Kengash Sizga rasmiy guvohnoma beradi.\n\nJarayon tezlashishi uchun shu havolani yetakchingizga yuboring: ${SITE}/uz/boglanish/yetakchi-guvohnomasi`
 
 /** Tuzilma guvohnomasi rahbarning Telegramiga boradi */
 export async function tuzilmaYubor(id: number, kirish = 'Tabriklaymiz! Tuzilmangiz ro‘yxatdan o‘tkazildi.'): Promise<boolean> {
@@ -83,12 +89,13 @@ const xato = (message: string): Natija => ({ ok: false, message })
 
 /**
  * Guvohnoma berishdan oldingi to‘siq: tuzilma haqiqatan borligini va ma’lumoti haqqoniyligini joyidagi yoshlar yetakchisi tasdiqlaydi.
- * Amaldagi yetakchisi yo‘q tashkilotda yoki kengroq qamrovda bu ishni Kengash o‘zi bajaradi va shuni belgilaydi (`ozi`).
+ * Faqat bitta tashkilotdan keng qamrovda bu ishni Kengash o‘zi bajaradi va shuni belgilaydi (`ozi`).
  */
 export async function tasdiqTosigi(o: Pick<StudentOrg, 'scope' | 'place' | 'status' | 'leaderView' | 'leaderAt'>): Promise<{ tur: 'yetakchi' | 'ozi' | null; matn: string }> {
   if (o.scope === 'ott' && o.leaderAt && o.status === 'kengashda') return o.leaderView === 'doimiy' || o.leaderView === 'bazan' ? { tur: null, matn: '' } : { tur: 'yetakchi', matn: 'Yoshlar yetakchisi tuzilma ishlashini tasdiqlamagan. Guvohnoma berilmaydi.' }
-  const y = o.scope === 'ott' && o.place ? await amaldagiYetakchi(o.place) : null
-  return y ? { tur: 'yetakchi', matn: `Avval yoshlar yetakchisi tasdiqlashi kerak: ${y.name}.` } : { tur: 'ozi', matn: o.scope === 'ott' ? 'Bu tashkilotda amaldagi yoshlar yetakchisi yo‘q. Tuzilmani Kengash o‘zi tekshiradi.' : 'Qamrovi bitta tashkilotdan keng. Tuzilmani Kengash o‘zi tekshiradi.' }
+  if (o.scope !== 'ott' || !o.place) return { tur: 'ozi', matn: 'Qamrovi bitta tashkilotdan keng. Tuzilmani Kengash o‘zi tekshiradi.' }
+  const y = await amaldagiYetakchi(o.place)
+  return { tur: 'yetakchi', matn: y ? `Avval yoshlar yetakchisi tasdiqlashi kerak: ${y.name}.` : 'Yoshlar yetakchisi tizimda hali ro‘yxatdan o‘tmagan. U kabinetini ochib, tuzilmani tasdiqlagach, guvohnoma beriladi.' }
 }
 
 /** Reyestrga kiritish va guvohnoma berish. Birma-bir bajariladi: ikki marta bosilsa ham bitta raqam chiqadi */

@@ -4,7 +4,8 @@ import { Yozishma } from '@/components/kabinet/Yozishma'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { kengashXabarlari } from '@/lib/kabinet/suhbat'
-import { hammaYangiligi, idsi, rahbarligim, shaxsOl, type Taklif, takliflarim, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
+import { hammaYangiligi, idsi, rahbarligim, shaxsOl, type Taklif, takliflarim, tuzilmaOl, yetakchisizMatni } from '@/lib/tuzilma/baza'
 import { ishlar, joyi, tarkib, toliqNomi, TUZILMA_HOLATI } from '@/lib/tuzilma/tur'
 import type { StudentOrg, TgChat } from '@/payload-types'
 
@@ -114,7 +115,7 @@ async function Boshqaruv({ L, o, rahbar, yil, b, chat }: { L: L; o: StudentOrg; 
       <section className="yk-k">
         {bosh}
         {o.reason && <p className="tz-ogoh"><b>Sababi: </b><span data-asl="">{o.reason}</span></p>}
-        {o.status === 'yetakchida' && <p>Arizani hozir oliy ta’lim tashkilotingizning yoshlar yetakchisi ko‘rib chiqmoqda. Keyin u Kengashga o‘tadi.</p>}
+        {o.status === 'yetakchida' && (o.place && !(await amaldagiYetakchi(o.place)) ? <p style={{ whiteSpace: 'pre-line' }}>{yetakchisizMatni(o.place)}</p> : <p>Arizani hozir oliy ta’lim tashkilotingizning yoshlar yetakchisi ko‘rib chiqmoqda. Keyin u Kengashga o‘tadi.</p>)}
         {o.status === 'kengashda' && <p>Arizani hozir Kengash ko‘rib chiqmoqda. Natija Telegramga keladi.</p>}
         <TuzilmaMalumoti o={o} />
       </section>

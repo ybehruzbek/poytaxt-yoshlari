@@ -13,6 +13,7 @@ import { yangilikPaneldan } from '@/lib/boshqaruv/tuzilma-actions'
 import { requireUser } from '@/lib/boshqaruv/auth'
 import { sanaVaqt } from '@/lib/boshqaruv/vaqt'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
+import { amaldagiYetakchi } from '@/lib/guvohnoma/rahbar'
 import { telefonKorinish } from '@/lib/telefon'
 import { db } from '@/lib/tgchat/yozish'
 import { bekorQilingan, hammaYangiligi, idsi, oxshashlar, shaxsOl, tasdiqTosigi, tuzilmaOl } from '@/lib/tuzilma/baza'
@@ -33,6 +34,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
   const bekor = !!bosh && !s && (await bekorQilingan(bosh))
   const ochiq = o.status === 'kengashda' || o.status === 'yetakchida'
   const tosiq = await tasdiqTosigi(o)
+  const yetakchi = o.scope === 'ott' && o.place ? await amaldagiYetakchi(o.place) : null
   const yangilik = await hammaYangiligi(o.id)
   const ozgarish = (await (await db()).find({ collection: 'xodim-jurnali', where: { and: [{ tur: { equals: 'student-orgs' } }, { yozuv: { equals: o.id } }] }, sort: '-id', limit: 20, depth: 0, overrideAccess: true })).docs
   const f = faollik({ ...o, news: yangilik.filter((x) => x.status === 'qabul').map((x) => x.day) }, bugunSana())
@@ -41,7 +43,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
   const h = (n: number): QadamHolati => (n === 3 ? 'bajarildi' : n === 1 ? 'hozir' : 'kutadi')
   const yol = [
     { t: 'Ariza', d: o.status === 'tuzatish' ? 'Rahbar tuzatmoqda' : sanaVaqt(o.createdAt), h: h(A) },
-    { t: 'Yetakchi tasdig‘i', d: o.leaderAt ? `${o.leaderName}, ${sanaVaqt(o.leaderAt)}` : o.status === 'yetakchida' ? 'Javobi kutilmoqda' : o.status === 'qabul' ? 'Yetakchi yo‘q, Kengash tekshirgan' : tosiq.tur === 'ozi' ? 'Yetakchi yo‘q, Kengash tekshiradi' : 'Navbati kelmagan', h: h(Y) },
+    { t: 'Yetakchi tasdig‘i', d: o.leaderAt ? `${o.leaderName}, ${sanaVaqt(o.leaderAt)}` : o.status === 'yetakchida' ? (yetakchi ? 'Javobi kutilmoqda' : 'Hali ro‘yxatdan o‘tmagan') : o.status === 'qabul' ? 'Kengash tekshirgan' : tosiq.tur === 'ozi' ? 'Qamrovi keng, Kengash tekshiradi' : 'Navbati kelmagan', h: h(Y) },
     { t: 'Kengash qarori', d: o.status === 'kengashda' ? 'Sizning qaroringiz kerak' : o.decidedAt ? `${o.decidedBy ?? ''}, ${sanaVaqt(o.decidedAt)}` : 'Navbati kelmagan', h: h(K) },
     { t: 'Guvohnoma va sayt', d: o.status === 'qabul' ? (o.certNo ?? '') : 'Qarordan keyin o‘zi chiqadi', h: h(G) },
   ]
@@ -68,9 +70,9 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
             ) : ochiq ? (
               <>
                 <h2>{tosiq.tur === 'yetakchi' ? 'Yetakchi tasdig‘i kutilmoqda' : 'Guvohnoma berish'}</h2>
-                <p>{tosiq.tur === 'yetakchi' ? 'Yetakchi kabinetida tuzilma borligini tasdiqlagach, shu yerda “Guvohnoma berish” tugmasi chiqadi.' : tosiq.tur === 'ozi' ? `${tosiq.matn} Pastdagi ma’lumotni ko‘ring, rahbari bilan gaplashing. Hammasi to‘g‘ri bo‘lsa, guvohnoma bering.` : `${o.leaderName} tuzilma borligini va ma’lumotlari haqqoniyligini tasdiqlagan. Guvohnoma shu ko‘rinishda chiqadi, raqami berilganda qo‘yiladi.`}</p>
+                <p>{tosiq.tur === 'yetakchi' ? yetakchi ? 'Yetakchi kabinetida tuzilma borligini tasdiqlagach, shu yerda “Guvohnoma berish” tugmasi chiqadi.' : 'Universitetda yetakchi bor, lekin u tizimda hali kabinet ochmagan. Yetakchi ro‘yxatdan o‘tgach, ariza unga o‘zi ko‘rinadi.' : tosiq.tur === 'ozi' ? `${tosiq.matn} Pastdagi ma’lumotni ko‘ring, rahbari bilan gaplashing. Hammasi to‘g‘ri bo‘lsa, guvohnoma bering.` : `${o.leaderName} tuzilma borligini va ma’lumotlari haqqoniyligini tasdiqlagan. Guvohnoma shu ko‘rinishda chiqadi, raqami berilganda qo‘yiladi.`}</p>
                 <TuzilmaAmal key={o.status} id={o.id} royxatda={false} tosiq={tosiq.tur === 'yetakchi' ? tosiq.matn : undefined} ozi={tosiq.tur === 'ozi' ? tosiq.matn : undefined} ogoh={f.daraja === 'nomiga' ? 'Bu tuzilma nomiga ochilgan bo‘lishi mumkin.' : undefined} />
-                {tosiq.tur === 'yetakchi' && o.place && <Eslatish joy={o.place} />}
+                {tosiq.tur === 'yetakchi' && o.place && <Eslatish joy={o.place} bor={!!yetakchi} />}
               </>
             ) : (
               <>

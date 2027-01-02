@@ -17,7 +17,7 @@ import { guvohnomaOchir, guvohnomaYubor, xabarBer } from '@/lib/tgchat/guvohnoma
 import { yoriqnomaBer } from '@/lib/tgchat/orin'
 import { drizzle, type Tx } from '@/lib/tgchat/yozish'
 import { koordinatorligi, koordinatormi, koordinatorQulfi } from '@/lib/yetakchi/bitta'
-import { arizalarniOtkaz } from '@/lib/yetakchi/otkazish'
+import { arizalarniOtkaz, tuzilmalarKutmoqda } from '@/lib/yetakchi/otkazish'
 import type { Officer } from '@/payload-types'
 
 import { azolikMuddatiniMosla } from './saylangan'
@@ -115,6 +115,7 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
       }
       // undan oldin berilgan koordinatorlik arizalari ham uning kabinetiga tushadi
       if (o.post === 'yetakchi') await arizalarniOtkaz().catch((e) => logError('ariza-otkazish', e))
+      if (o.post === 'yetakchi' && typeof o.tgChat === 'number') await tuzilmalarKutmoqda(o.place, o.tgChat).catch((e) => logError('tuzilma-kutmoqda', e))
     })
     await qayd('officers', id, 'Tasdiqlandi, guvohnoma berildi', o.certNo ?? undefined, kim)
     fon(() => guruhdaBelgila([`rahbar:${id}`, `rahbar:${id}:javob`], `Tasdiqlandi, guvohnoma berildi: ${o.certNo}`, undefined, kim.name))

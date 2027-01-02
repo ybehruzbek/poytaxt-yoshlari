@@ -18,7 +18,7 @@ import { SITE } from '@/lib/seo'
 import { telefonNorm } from '@/lib/telefon'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { db } from '@/lib/tgchat/yozish'
-import { bekorQilingan, idsi, keyingiBosqich, nomKaliti, shaxsOl, taklifJavobi, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { bekorQilingan, idsi, keyingiBosqich, nomKaliti, shaxsOl, taklifJavobi, tuzilmaOl, yetakchisizMatni } from '@/lib/tuzilma/baza'
 import { type Azo, type Ish, ISHLAR_MAX, QAMROV, RASMIY, TARKIB_MAX, toliqNomi, TUZILMA_TURI, UCHRASHISH, YONALISH, YORDAM } from '@/lib/tuzilma/tur'
 import type { StudentOrg, TgChat } from '@/payload-types'
 
@@ -180,7 +180,7 @@ export async function tuzilmaAriza(fd: FormData): Promise<TR> {
     }
     const nomi = toliqNomi({ name, kind })
     after(async () => {
-      await xabarBer(c.id, `Tuzilmani ro‘yxatdan o‘tkazish arizangiz qabul qilindi: ${nomi}.\n${bosqich.y ? 'Uni avval oliy ta’lim tashkilotingizning yoshlar yetakchisi, keyin Kengash ko‘rib chiqadi.' : 'Uni Kengash ko‘rib chiqadi.'}`)
+      await xabarBer(c.id, `Tuzilmani ro‘yxatdan o‘tkazish arizangiz qabul qilindi: ${nomi}.\n${bosqich.y ? 'Uni avval oliy ta’lim tashkilotingizning yoshlar yetakchisi, keyin Kengash ko‘rib chiqadi.' : scope === 'ott' && place ? `\n${yetakchisizMatni(place)}` : 'Uni Kengash ko‘rib chiqadi.'}`)
       const yc = bosqich.y && idsi(bosqich.y.tgChat as number | { id: number } | null)
       if (yc) await xabarBer(yc, `Talabalar tuzilmasini ro‘yxatdan o‘tkazish arizasi keldi: ${nomi}.\nRahbari: ${headName}.\n\nKo‘rib chiqish: ${SITE}/uz/yetakchi/tuzilmalar`)
     })
