@@ -64,15 +64,17 @@ export async function keyingiBosqich(o: { scope: StudentOrg['scope']; place?: st
 }
 
 /** Tuzilma guvohnomasi rahbarning Telegramiga boradi */
-export async function tuzilmaYubor(id: number): Promise<void> {
+export async function tuzilmaYubor(id: number, kirish = 'Tabriklaymiz! Tuzilmangiz ro‘yxatdan o‘tkazildi.'): Promise<boolean> {
   const o = await tuzilmaOl(id)
   const c = o && idsi(o.head) ? await (await db()).findByID({ collection: 'tg-chats', id: idsi(o.head)!, depth: 0, overrideAccess: true, disableErrors: true }) : null
-  if (!o?.certNo || o.status !== 'qabul' || !c || c.blocked || !botYoqilgan()) return
+  if (!o?.certNo || o.status !== 'qabul' || !c || c.blocked || !botYoqilgan()) return false
   try {
     const data = await navbatda(() => tuzilmaJpeg(o), 'karta')
-    await faylYubor(c, { data, nom: `guvohnoma-${o.certNo}.jpg`, tur: 'image/jpeg', rasm: true, tugmalar: [{ text: 'Tuzilmam', url: `${SITE}/uz/kabinet/tuzilmam/t${o.id}` }] }, `Tabriklaymiz! Tuzilmangiz ro‘yxatdan o‘tkazildi.\nReyestr raqami: ${o.certNo}\n\nChop etiladigan nusxasi kabinetingizning “Tuzilmam” bo‘limida.`)
+    await faylYubor(c, { data, nom: `guvohnoma-${o.certNo}.jpg`, tur: 'image/jpeg', rasm: true, tugmalar: [{ text: 'Tuzilmam', url: `${SITE}/uz/kabinet/tuzilmam/t${o.id}` }] }, `${kirish}\nReyestr raqami: ${o.certNo}\n\nChop etiladigan nusxasi kabinetingizning “Tuzilmam” bo‘limida.`)
+    return true
   } catch (e) {
     logError('tuzilma-guvohnoma', e)
+    return false
   }
 }
 
@@ -117,8 +119,11 @@ export const rahbarQoy = (id: number, raqam: string, ismi = ''): Promise<Natija>
       ok: true,
       message: `Yangi rahbar: ${nom}. Guvohnoma uning Telegramiga yuboriladi.`,
       keyin: async () => {
-        if (avval && o.certNo) await guvohnomaOchir(avval, o.certNo)
-        await tuzilmaYubor(id)
+        if (avval && o.certNo) {
+          await guvohnomaOchir(avval, o.certNo, 'rahbar')
+          await xabarBer(avval, `“${o.name}” tuzilmasining rahbari almashtirildi. Endi uning sahifasi va guvohnomasini yangi rahbar boshqaradi. Tuzilma ro‘yxatda qoladi, Sizning a’zoligingizga bu ta’sir qilmaydi.\n\nXatolik bo‘lsa, shu yerga yozing.`)
+        }
+        await tuzilmaYubor(id, `Siz “${o.name}” tuzilmasining rahbari etib belgilandingiz. Tuzilma guvohnomasi endi Sizda.`)
       },
     }
   })

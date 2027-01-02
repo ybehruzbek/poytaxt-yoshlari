@@ -10,7 +10,7 @@ import { shaxsiyOqi } from '@/lib/tadbir/kod'
 import { navbatXabari, yozildiXabari } from '@/lib/tadbir/xabar'
 import { telefonNorm } from '@/lib/telefon'
 import { ilovaChati } from '@/lib/tgchat/ilova-sessiya'
-import { db } from '@/lib/tgchat/yozish'
+import { chatYoz, db } from '@/lib/tgchat/yozish'
 import type { TgChat } from '@/payload-types'
 
 type R = { ok: boolean; message: string }
@@ -71,7 +71,7 @@ export async function tadbirFikr(id: number, baho: number, fikr: string): Promis
 
 export async function tadbirTaklifi(kelsin: boolean): Promise<R> {
   return amal(async (c) => {
-    await (await db()).update({ collection: 'tg-chats', id: c.id, data: { tadbirYoq: kelsin !== true }, overrideAccess: true })
+    await chatYoz(c.id, { tadbirYoq: kelsin !== true })
     return { ok: true, message: 'Saqlandi.' }
   })
 }

@@ -82,7 +82,7 @@ export async function tasdiqlaYadro(kim: Kim, fon: Fon, id: number, sanaIn: stri
       const bor = await koordinatorligi({ chat, phone: a.phone, bundan: id }, 'amalda', { tx, kun: uzaytirishKuni() })
       if (bor) return { kim: null, bor, rows: [] }
     }
-    const b = await tx.execute(sql`UPDATE "officers" o SET "status" = 'qabul' FROM (SELECT "id", "status" FROM "officers" WHERE "id" = ${id} FOR UPDATE) e
+    const b = await tx.execute(sql`UPDATE "officers" o SET "status" = 'qabul', "updated_at" = now() FROM (SELECT "id", "status" FROM "officers" WHERE "id" = ${id} FOR UPDATE) e
     WHERE o."id" = e."id" AND e."status" <> 'qabul' AND o."cert_no" IS NULL AND COALESCE(o."unit", '') = ${String(korilgan)}
       AND (o."post" NOT IN ('fakultet', 'yonalish', 'fakyonalish') OR o."leader_review" = 'ha') RETURNING e."status"`)
     return { kim: null, bor: null, rows: b.rows }

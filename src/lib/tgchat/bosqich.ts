@@ -23,7 +23,8 @@ export async function bosqichXabari(chat: TgChat): Promise<void> {
   const ochiq = a && (a.status === 'yangi' || a.status === 'tavsiya') ? a : null
   const url = `${SITE}/uz/guvohnoma/${m.certToken}#bosqich`
   const hozir = `A’zolikning to‘rt bosqichi bor: ${DARAJALAR.map((d) => d.t).join(', ')}. Sizning bosqichingiz: ${darajaNomi(m.level)}.`
-  if (ochiq) await matnYubor(chat, `${hozir}\n\n“${darajaNomi(ochiq.level)}” bosqichiga arizangizni ${ochiq.status === 'tavsiya' ? 'oliy ta’lim tashkilotingizning yoshlar yetakchisi' : 'Kengash'} ko‘rib chiqmoqda.`, undefined, [{ text: 'Guvohnoma sahifam', url }])
+  if (a?.status === 'anketa') await matnYubor(chat, `${hozir}\n\n“${darajaNomi(a.level)}” bosqichiga arizangiz ma’qullandi. Guvohnomani olish uchun anketani to‘ldiring.`, undefined, [{ text: 'Anketani to‘ldirish', url: `${SITE}/uz/kabinet/anketa` }])
+  else if (ochiq) await matnYubor(chat, `${hozir}\n\n“${darajaNomi(ochiq.level)}” bosqichiga arizangizni ${ochiq.status === 'tavsiya' ? 'oliy ta’lim tashkilotingizning yoshlar yetakchisi' : 'Kengash'} ko‘rib chiqmoqda.`, undefined, [{ text: 'Guvohnoma sahifam', url }])
   else if (!keyingi) await matnYubor(chat, `${hozir} Bu eng yuqori bosqich.`, undefined, [{ text: 'Guvohnoma sahifam', url }])
   else await matnYubor(chat, `${hozir}\n\nKeyingi bosqich: ${keyingi.t}. ${keyingi.d}\n\nTalabni bajargan bo‘lsangiz, qilgan ishlaringiz va dalillar bilan ariza bering.`, undefined, [{ text: 'Bosqichga ariza berish', url }])
 }

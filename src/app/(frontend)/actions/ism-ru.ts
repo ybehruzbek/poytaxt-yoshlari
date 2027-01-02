@@ -5,7 +5,7 @@ import { kabinetMalumot } from '@/lib/kabinet/malumot'
 import { kabinetChat } from '@/lib/kabinet/sessiya'
 import { logError } from '@/lib/log-error'
 import { rateLimited } from '@/lib/rate-limit'
-import { db } from '@/lib/tgchat/yozish'
+import { chatYoz } from '@/lib/tgchat/yozish'
 
 /** Guvohnomaning ruscha ko‘rinishidagi ismni egasi tasdiqlaydi */
 export async function ismRuSaqla(x: IsmRu): Promise<{ ok: boolean; message: string }> {
@@ -18,7 +18,7 @@ export async function ismRuSaqla(x: IsmRu): Promise<{ ok: boolean; message: stri
     if (!m) return { ok: false, message: 'Guvohnoma topilmadi yoki amal qilmaydi.' }
     const t = ismTekshir(m, x && typeof x === 'object' ? x : { f: '', i: '', o: '' })
     if (!t) return { ok: false, message: 'Kirillcha ism guvohnomadagi ismga mos kelmadi. Hujjatingizda boshqacha yozilgan bo‘lsa, Kengashga yozing.' }
-    await (await db()).update({ collection: 'tg-chats', id: c.id, data: { ismRu: ismYozuvi(m, t) }, overrideAccess: true })
+    await chatYoz(c.id, { ismRu: ismYozuvi(m, t) })
     return { ok: true, message: 'Saqlandi. Ism guvohnomaning ruscha ko‘rinishiga qo‘shildi.' }
   } catch (e) {
     logError('ism-ru', e)

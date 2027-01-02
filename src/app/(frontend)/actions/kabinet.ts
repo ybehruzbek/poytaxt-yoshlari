@@ -24,7 +24,7 @@ import { clientIp, rateLimited } from '@/lib/rate-limit'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { ilovaUnut } from '@/lib/tgchat/ilova-sessiya'
 import { tasdiqlangan } from '@/lib/tgchat/tasdiq'
-import { db } from '@/lib/tgchat/yozish'
+import { chatYoz, db } from '@/lib/tgchat/yozish'
 import { tilMosla } from '@/lib/til/til-server'
 
 type R = { ok: boolean; message: string }
@@ -120,7 +120,7 @@ export async function kabinetParolQoy(yangi: string, joriy: string): Promise<R> 
     const m = await kabinetMalumot(c)
     const xato = parolXatosi(yangi.trim(), [m.azo?.certNo ?? '', m.vol?.certNo ?? '', m.rahbar?.certNo ?? '', c.phone ?? '', c.username ?? ''])
     if (xato) return { ok: false, message: xato }
-    await (await db()).update({ collection: 'tg-chats', id: c.id, data: { kabinetHash: await parolXesh(yangi.trim()) }, overrideAccess: true })
+    await chatYoz(c.id, { kabinetHash: await parolXesh(yangi.trim()) })
     // yetakchining boshqa qurilmalardagi sessiyasi shaxsiy qismni ham ochadi: u ham yopiladi, shu qurilmada qayta ochiladi
     await hammaSessiyaYop(c.id)
     await sessiyaUnut()
@@ -257,7 +257,7 @@ export async function pubSaqla(on: boolean, kor: string[]): Promise<R> {
   try {
     const { amal } = await kabinetMalumot(c)
     if (on && !amal.azo && !amal.vol && !amal.rahbar) return { ok: false, message: 'Bu sahifa amaldagi guvohnoma bilan ochiladi.' }
-    await (await db()).update({ collection: 'tg-chats', id: c.id, data: { pubOn: on, pubKor: KORINISH.filter((k) => kor.includes(k.v)).map((k) => k.v).join(','), ...(on && !c.pubToken ? { pubToken: yangiPub() } : {}) }, overrideAccess: true })
+    await chatYoz(c.id, { pubOn: on, pubKor: KORINISH.filter((k) => kor.includes(k.v)).map((k) => k.v).join(','), ...(on && !c.pubToken ? { pubToken: yangiPub() } : {}) })
     revalidatePath('/uz/kabinet', 'layout')
     return { ok: true, message: on ? 'Saqlandi. Sahifangiz havola va QR kod orqali ochiladi.' : 'Sahifa yopildi. Havola va QR kod endi ochilmaydi.' }
   } catch (e) {
@@ -272,7 +272,7 @@ export async function pubYangila(): Promise<R> {
   if (!c) return QAYTA
   if (rateLimited(String(c.id), 'yutuq')) return KOP
   try {
-    await (await db()).update({ collection: 'tg-chats', id: c.id, data: { pubToken: yangiPub() }, overrideAccess: true })
+    await chatYoz(c.id, { pubToken: yangiPub() })
     revalidatePath('/uz/kabinet', 'layout')
     return { ok: true, message: 'Havola almashtirildi. Eski havola va QR kod endi ochilmaydi.' }
   } catch (e) {

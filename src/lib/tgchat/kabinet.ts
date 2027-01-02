@@ -6,7 +6,7 @@ import { kabinetBormi } from '@/lib/kabinet/malumot'
 import { SITE } from '@/lib/seo'
 import type { TgChat } from '@/payload-types'
 
-import { db, matnYubor } from './yozish'
+import { chatYoz, db, matnYubor } from './yozish'
 
 export const KABINET_BUYRUQ = /^\/kabinet(?:@\w+)?\s*$|^(?:mening )?kabinetim$/i
 
@@ -21,7 +21,7 @@ export async function kabinetXabari(chat: TgChat): Promise<void> {
 
 /** Botga “tuzilma” havolasi bilan kirgan odam: talabalar tuzilmasini ro‘yxatdan o‘tkazish shakli darhol ochiladi, Ittifoq a’zosi bo‘lish shart emas */
 export async function tuzilmaBoshla(chat: TgChat): Promise<void> {
-  await (await db()).update({ collection: 'tg-chats', id: chat.id, data: { tuzilma: true }, overrideAccess: true })
+  await chatYoz(chat.id, { tuzilma: true })
   return kirishXabari(chat, '/uz/kabinet/tuzilmam', 'Tuzilmani ro‘yxatdan o‘tkazish', 'Talabalar tuzilmasini ro‘yxatdan o‘tkazish shakli')
 }
 

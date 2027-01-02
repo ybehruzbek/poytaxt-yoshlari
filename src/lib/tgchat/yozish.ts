@@ -16,7 +16,7 @@ export const db = () => getPayload({ config })
 export type Tx = { execute: (q: unknown) => Promise<{ rows: Record<string, unknown>[] }> }
 export const drizzle = async () => ((await db()).db as unknown as { drizzle: Tx & { transaction: <T>(f: (tx: Tx) => Promise<T>) => Promise<T> } }).drizzle
 
-const USTUN = { username: 'username', name: 'name', phone: 'phone', blocked: 'blocked', closed: 'closed', unread: 'unread', kutAt: 'kut_at', mavzu: 'mavzu', mavzuQol: 'mavzu_qol', mavzuAt: 'mavzu_at', tadbirYoq: 'tadbir_yoq', ytElonYoq: 'yt_elon_yoq' } as const
+const USTUN = { username: 'username', name: 'name', phone: 'phone', blocked: 'blocked', closed: 'closed', unread: 'unread', kutAt: 'kut_at', mavzu: 'mavzu', mavzuQol: 'mavzu_qol', mavzuAt: 'mavzu_at', tadbirYoq: 'tadbir_yoq', ytElonYoq: 'yt_elon_yoq', tuzilma: 'tuzilma', ismRu: 'ism_ru', kabinetHash: 'kabinet_hash', pubOn: 'pub_on', pubKor: 'pub_kor', pubToken: 'pub_token' } as const
 /**
  * Suhbat yozuvining faqat aytilgan ustunlarini yozadi. Payload `update` hamma ustunni qayta yozardi: shu lahzada kelgan savolning
  * “javob kutmoqda” belgisi o‘chib, u navbatdan tushib qolardi. Shuning uchun `tg-chats` ga Payload `update` ishlatilmaydi.
