@@ -40,9 +40,8 @@ export async function koordinatorlarim(y: Officer): Promise<Koordinator[]> {
 export async function sorovOch(y: Officer, target: Officer, kind: LeaderRequest['kind'], data: Farq[], o: { note?: string; photo?: number } = {}): Promise<boolean> {
   return (await drizzle()).transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`yetakchi-sorov:${target.id}`}))`)
-    // odam o‘zi yuborgan to‘g‘rilash so‘rovi yetakchining so‘rovini (masalan, tarkibdan chiqarish) to‘sib qo‘ymaydi
-    await tx.execute(sql`DELETE FROM "leader_requests" WHERE "target_id" = ${target.id} AND "egasi" AND "status" IN ('yetakchida', 'kutmoqda')`)
-    const bor = await tx.execute(sql`SELECT 1 FROM "leader_requests" WHERE "target_id" = ${target.id} AND "status" = 'kutmoqda' LIMIT 1`)
+    // odam o‘zi yuborgan to‘g‘rilash so‘rovi bilan yonma-yon turadi: birini ikkinchisi to‘smaydi ham, o‘chirmaydi ham
+    const bor = await tx.execute(sql`SELECT 1 FROM "leader_requests" WHERE "target_id" = ${target.id} AND "status" = 'kutmoqda' AND "egasi" IS NOT TRUE LIMIT 1`)
     if (bor.rows.length) return false
     await tx.execute(sql`INSERT INTO "leader_requests" ("kind", "status", "place", "leader_id", "target_id", "target_name", "data", "photo_id", "note", "updated_at", "created_at")
       VALUES (${kind}::"enum_leader_requests_kind", 'kutmoqda', ${y.place}, ${y.id}, ${target.id}, ${target.name}, ${JSON.stringify(data)}::jsonb, ${o.photo ?? null}, ${o.note || null}, now(), now())`)
