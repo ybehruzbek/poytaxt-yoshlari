@@ -10,18 +10,22 @@ import { rateLimited } from '@/lib/rate-limit'
 import { SITE } from '@/lib/seo'
 import { xabarBer } from '@/lib/tgchat/guvohnoma'
 import { drizzle } from '@/lib/tgchat/yozish'
-import { yangilikQaror } from '@/lib/tuzilma/baza'
-import { toliqNomi, XULOSA } from '@/lib/tuzilma/tur'
+import { xatlovJavobi, yangilikQaror } from '@/lib/tuzilma/baza'
+import { TASDIQ, toliqNomi, XULOSA } from '@/lib/tuzilma/tur'
 
 type R = { ok: boolean; message: string }
 const YANGI = { ha: 'kengashda', tuzatish: 'tuzatish', yoq: 'rad' } as const
 
 /** Yetakchi o‘z tashkilotidagi tuzilma arizasini tasdiqlaydi, tuzatishga qaytaradi yoki rad etadi. Yakuniy qarorni Kengash qabul qiladi */
-export async function tuzilmaTavsiya(id: number, javob: keyof typeof YANGI, xulosa: string, izohIn: string): Promise<R> {
+export async function tuzilmaTavsiya(id: number, javob: keyof typeof YANGI, xulosa: string, izohIn: string, tasdiq: string[] = []): Promise<R> {
   const izoh = typeof izohIn === 'string' ? izohIn.replace(/\s+/g, ' ').trim().slice(0, 500) : ''
   if (!Number.isSafeInteger(id) || !Object.hasOwn(YANGI, javob)) return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
   const view = XULOSA.find((x) => x.v === xulosa)?.v
   if (!view) return { ok: false, message: 'Tuzilma haqiqatan ishlayaptimi, belgilang.' }
+  if (javob === 'ha') {
+    if (view !== 'doimiy' && view !== 'bazan') return { ok: false, message: 'Ishlamaydigan yoki o‘zingiz bilmaydigan tuzilmani tasdiqlab bo‘lmaydi. Avval tekshiring yoki sababini yozib rad eting.' }
+    if (!Array.isArray(tasdiq) || !TASDIQ.every((x) => tasdiq.includes(x.v))) return { ok: false, message: 'Uchala bandni ham tekshirib belgilang: guvohnoma Sizning tasdig‘ingiz asosida beriladi.' }
+  }
   if (javob !== 'ha' && izoh.length < 5) return { ok: false, message: 'Sababini yozing: u tuzilma rahbariga yuboriladi.' }
   try {
     const y = await sessiyaYetakchisi()
@@ -49,6 +53,23 @@ export async function tuzilmaTavsiya(id: number, javob: keyof typeof YANGI, xulo
     return { ok: true, message: javob === 'ha' ? 'Ariza Kengashga yuborildi.' : javob === 'tuzatish' ? 'Ariza tuzatishga qaytarildi.' : 'Ariza rad etildi.' }
   } catch (e) {
     logError('tuzilma-tavsiya', e)
+    return { ok: false, message: 'Amalni bajarib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
+  }
+}
+
+/** Xatlov: yetakchi rahbari hali ariza bermagan tuzilma haqiqatan bor-yo‘qligini belgilaydi */
+export async function xatlovBelgila(id: number, javob: string): Promise<R> {
+  if (!Number.isSafeInteger(id) || typeof javob !== 'string') return { ok: false, message: 'Noto‘g‘ri so‘rov.' }
+  try {
+    const y = await sessiyaYetakchisi()
+    if (!y) return { ok: false, message: 'Kabinetga qayta kiring.' }
+    // ro‘yxat uzun bo‘lishi mumkin: har bir tuzilma alohida bosiladi, chegara kengroq
+    if (rateLimited(String(y.id), 'material')) return { ok: false, message: 'Amallar soni ko‘p. Birozdan keyin qayta urinib ko‘ring.' }
+    if (!(await xatlovJavobi(id, y.place, javob, y.name))) return { ok: false, message: 'Tuzilma topilmadi.' }
+    revalidatePath('/[locale]/yetakchi', 'layout')
+    return { ok: true, message: 'Saqlandi.' }
+  } catch (e) {
+    logError('tuzilma-xatlov', e)
     return { ok: false, message: 'Amalni bajarib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }
   }
 }

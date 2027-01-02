@@ -20,7 +20,7 @@ import type { MembershipPhoto, StudentOrg, StudentOrgNew } from '@/payload-types
 
 import { tuzilmaJpeg } from './chizish'
 import { type Faollik, faollik } from './faollik'
-import { joyi, tarkib, toliqNomi } from './tur'
+import { joyi, tarkib, toifasi, toliqNomi, XATLOV } from './tur'
 
 const TO = { overrideAccess: true, pagination: false } as const
 export const idsi = (x: number | { id: number } | null | undefined) => (x && typeof x === 'object' ? x.id : (x ?? null))
@@ -81,11 +81,24 @@ export async function tuzilmaYubor(id: number, kirish = 'Tabriklaymiz! Tuzilmang
 export type Natija = { ok: boolean; message: string; keyin?: () => Promise<unknown> }
 const xato = (message: string): Natija => ({ ok: false, message })
 
+/**
+ * Guvohnoma berishdan oldingi to‘siq: tuzilma haqiqatan borligini va ma’lumoti haqqoniyligini joyidagi yoshlar yetakchisi tasdiqlaydi.
+ * Amaldagi yetakchisi yo‘q tashkilotda yoki kengroq qamrovda bu ishni Kengash o‘zi bajaradi va shuni belgilaydi (`ozi`).
+ */
+export async function tasdiqTosigi(o: Pick<StudentOrg, 'scope' | 'place' | 'status' | 'leaderView' | 'leaderAt'>): Promise<{ tur: 'yetakchi' | 'ozi' | null; matn: string }> {
+  if (o.scope === 'ott' && o.leaderAt && o.status === 'kengashda') return o.leaderView === 'doimiy' || o.leaderView === 'bazan' ? { tur: null, matn: '' } : { tur: 'yetakchi', matn: 'Yoshlar yetakchisi tuzilma ishlashini tasdiqlamagan. Guvohnoma berilmaydi.' }
+  const y = o.scope === 'ott' && o.place ? await amaldagiYetakchi(o.place) : null
+  return y ? { tur: 'yetakchi', matn: `Avval yoshlar yetakchisi tasdiqlashi kerak: ${y.name}.` } : { tur: 'ozi', matn: o.scope === 'ott' ? 'Bu tashkilotda amaldagi yoshlar yetakchisi yo‘q. Tuzilmani Kengash o‘zi tekshiradi.' : 'Qamrovi bitta tashkilotdan keng. Tuzilmani Kengash o‘zi tekshiradi.' }
+}
+
 /** Reyestrga kiritish va guvohnoma berish. Birma-bir bajariladi: ikki marta bosilsa ham bitta raqam chiqadi */
-export const royxatgaOl = (id: number, kim: string): Promise<Natija> =>
+export const royxatgaOl = (id: number, kim: string, ozi = false): Promise<Natija> =>
   birmaBir(async () => {
     const o = await tuzilmaOl(id)
     if (!o || (o.status !== 'kengashda' && o.status !== 'yetakchida')) return xato('Bu ariza allaqachon ko‘rib chiqilgan.')
+    const tosiq = await tasdiqTosigi(o)
+    if (tosiq.tur === 'yetakchi') return xato(tosiq.matn)
+    if (tosiq.tur === 'ozi' && !ozi) return xato('Tuzilma borligi, rahbari va ma’lumotlari tekshirilganini belgilang.')
     const bosh = idsi(o.head)
     if (!bosh) return xato('Rahbarning Telegram hisobi ulanmagan.')
     if (await bekorQilingan(bosh)) return xato('Rahbarning guvohnomasi bekor qilingan. Avval shu masalani hal qiling yoki boshqa rahbar ariza bersin.')
@@ -155,7 +168,7 @@ const qator = (x: Record<string, unknown>): TuzilmaQator => ({
 const ol = async (shart: ReturnType<typeof sql>, tartib = sql`o."created_at"`, cheg = 500) => (await (await drizzle()).execute(sql`SELECT ${QATOR} FROM "student_orgs" o WHERE ${shart} ORDER BY ${tartib} LIMIT ${cheg}`)).rows.map(qator)
 
 /** Saytdagi karta uchun kerakli qismi: baho va rahbar ismi brauzerga yuborilmaydi */
-export const kartaQatori = (x: TuzilmaQator) => ({ id: x.id, no: x.certNo, nom: x.toliq, joy: joyi(x), kind: x.kind, direction: x.direction, logo: x.logo, azo: x.size, goal: x.goal.slice(0, 220), surat: x.surat })
+export const kartaQatori = (x: TuzilmaQator) => ({ id: x.id, no: x.certNo, nom: x.toliq, joy: joyi(x), toifa: toifasi(x).v, kind: x.kind, direction: x.direction, logo: x.logo, azo: x.size, goal: x.goal.slice(0, 220), surat: x.surat })
 
 /** Saytdagi ochiq reyestr */
 export const reyestr = () => ol(sql`o."status" = 'qabul'`, sql`o."name"`, 5000)
@@ -197,14 +210,21 @@ export async function yangilikQaror(id: number, ha: boolean, sabab: string, kim:
 }
 
 /* ---------- Taklif qilingan rahbarlar ---------- */
-export type Taklif = { id: number; name: string; kind: string; direction: string; place: string; founded: number; size: number; person: string; role: string; username: string; javob: 'ariza' | 'ishlamaydi' | 'rahbar_emas' | ''; /** botimizga kirgan */ bot: boolean; org: number | null }
+export type Taklif = { id: number; name: string; kind: string; direction: string; place: string; founded: number; size: number; person: string; role: string; username: string; javob: 'ariza' | 'ishlamaydi' | 'rahbar_emas' | ''; /** botimizga kirgan */ bot: boolean; org: number | null; /** yetakchining xatlov javobi */ yetakchi: string; yetakchiIsmi: string }
 const taklifOl = async (shart: ReturnType<typeof sql>, cheg = 50): Promise<Taklif[]> =>
   (await (await drizzle()).execute(sql`SELECT t.*, t."javob"::text AS jv, EXISTS (SELECT 1 FROM "tg_chats" c WHERE c."chat_id" = t."tg") AS bot FROM "student_org_invites" t WHERE ${shart} ORDER BY t."place", t."name", t."id" LIMIT ${cheg}`)).rows.map((x) => ({
-    id: Number(x.id), name: String(x.name), kind: String(x.kind ?? ''), direction: String(x.direction ?? ''), place: String(x.place ?? ''), founded: Number(x.founded) || 0, size: Number(x.size) || 0, person: String(x.person ?? ''), role: String(x.role ?? ''), username: String(x.username ?? ''), javob: (x.jv as Taklif['javob'] | null) ?? '', bot: !!x.bot, org: x.org_id ? Number(x.org_id) : null,
+    id: Number(x.id), name: String(x.name), kind: String(x.kind ?? ''), direction: String(x.direction ?? ''), place: String(x.place ?? ''), founded: Number(x.founded) || 0, size: Number(x.size) || 0, person: String(x.person ?? ''), role: String(x.role ?? ''), username: String(x.username ?? ''), javob: (x.jv as Taklif['javob'] | null) ?? '', bot: !!x.bot, org: x.org_id ? Number(x.org_id) : null, yetakchi: String(x.yetakchi_javob ?? ''), yetakchiIsmi: String(x.yetakchi_ismi ?? ''),
   }))
 /** Shu odamga atalgan, hali javob berilmagan takliflar */
 export const takliflarim = (chat: string) => taklifOl(sql`t."tg" = ${chat} AND t."javob" IS NULL`)
 export const hammaTakliflar = () => taklifOl(sql`true`, 5000)
+/** Yetakchi uchun: o‘z tashkilotidagi, hali ariza bermagan tuzilmalar. Yozgan kishining Telegrami berilmaydi */
+export const ottTakliflari = (place: string) => taklifOl(sql`t."place" = ${place} AND (t."javob" IS NULL OR t."javob" = 'rahbar_emas')`, 200)
+/** Bir xil nomli yozuvlar (bir tuzilmani bir necha kishi yozgan) birga belgilanadi */
+export async function xatlovJavobi(id: number, place: string, javob: string, kim: string): Promise<boolean> {
+  if (!XATLOV.some((x) => x.v === javob)) return false
+  return (await (await drizzle()).execute(sql`UPDATE "student_org_invites" t SET "yetakchi_javob" = ${javob}, "yetakchi_ismi" = ${kim}, "yetakchi_at" = now(), "updated_at" = now() FROM "student_org_invites" s WHERE s."id" = ${id} AND s."place" = ${place} AND t."place" = s."place" AND t."name" = s."name" RETURNING t."id"`)).rows.length > 0
+}
 export async function taklifJavobi(id: number, chat: string, javob: 'ariza' | 'ishlamaydi' | 'rahbar_emas', org: number | null = null): Promise<boolean> {
   return (await (await drizzle()).execute(sql`UPDATE "student_org_invites" SET "javob" = ${javob}::"enum_student_org_invites_javob", "javob_at" = now(), "org_id" = ${org}, "updated_at" = now() WHERE "id" = ${id} AND "tg" = ${chat} AND "javob" IS NULL RETURNING "id"`)).rows.length > 0
 }

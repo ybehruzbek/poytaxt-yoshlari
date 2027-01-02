@@ -307,7 +307,7 @@
 .tz-saralash {
   display: grid;
   align-items: center;
-  grid-template-columns: 1.6fr 1fr 1fr 1fr auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 @media (max-width: 1100px) {
@@ -617,4 +617,93 @@
 .tz-yul .tz-ogoh {
   margin: 10px 0;
   color: #4f3600;
+}
+/* xatlov: yetakchi har bir tuzilma bor-yo‘qligini bir bosishda belgilaydi */
+.tz-xatlov {
+  padding: 0;
+  margin: 16px 0 0;
+  list-style: none;
+}
+.tz-xatlov li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line, #d8e2f2);
+}
+.tz-xatlov small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted, #5a6b88);
+  font-size: 14px;
+}
+.tz-xat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tz-xat button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line, #d8e2f2);
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+}
+.tz-xat button[aria-pressed='true'] {
+  border-color: var(--navy, #1e3f9f);
+  background: var(--navy, #1e3f9f);
+  color: #fff;
+  font-weight: 600;
+}
+.tz-xat p {
+  flex-basis: 100%;
+}
+.tz-kop.is-tasdiq > div {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tz-guruh > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  font-size: 17px;
+}
+.tz-guruh > summary span {
+  flex: none;
+  color: var(--muted, #5a6b88);
+  font-size: 15px;
+}
+.tz-guruh[open] > summary {
+  margin-bottom: 14px;
+}
+@media (max-width: 760px) {
+  .tz-xatlov li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tz-xat button {
+    min-height: 44px;
+  }
+}
+/* saralash ikki qatorda: qidiruv va tugma ham boshqa kataklar bilan teng */
+.tz-saralash .btn {
+  min-height: 50px;
+}
+.tz-son.is-olti {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+@media (max-width: 1280px) {
+  .tz-son.is-olti {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .tz-son.is-olti {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

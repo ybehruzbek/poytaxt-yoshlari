@@ -61,6 +61,30 @@ export const YONALISH = [
 ] as const
 export type Yonalish = (typeof YONALISH)[number]['v']
 export const yonalish = (v: unknown) => YONALISH.find((x) => x.v === v) ?? YONALISH[YONALISH.length - 1]
+/**
+ * Toifa: 24 tur va 29 yo‘nalish ro‘yxatni ko‘rish uchun juda mayda. Shuning uchun ular o‘nta toifaga yig‘iladi. Toifa saqlanmaydi, turi va
+ * yo‘nalishidan chiqadi: rahbar hech narsa tanlamaydi, ro‘yxat o‘zgarsa, eski yozuvlar ham o‘zi to‘g‘rilanadi. `ikon` — ikon.json dagi belgi.
+ */
+export const TOIFA = [
+  { v: 'kengash', t: 'Talabalar kengashlari', ikon: 'liderlik', yon: [] },
+  { v: 'volontyorlik', t: 'Volontyorlik va ekologiya', ikon: 'volontyorlik', yon: ['volontyorlik', 'xayriya', 'ekologiya', 'inklyuziya'] },
+  { v: 'debat', t: 'Debat va intellektual o‘yinlar', ikon: 'debat', yon: ['debat', 'intellekt'] },
+  { v: 'ijod', t: 'Madaniyat va san’at', ikon: 'madaniyat', yon: ['madaniyat', 'musiqa', 'foto'] },
+  { v: 'kitob', t: 'Kitobxonlik va xorijiy tillar', ikon: 'kitob', yon: ['kitob', 'tillar'] },
+  { v: 'ilm', t: 'Ilm-fan va salomatlik', ikon: 'ilm', yon: ['ilm', 'tibbiyot', 'psixologiya'] },
+  { v: 'texno', t: 'Texnologiya va kibersport', ikon: 'it', yon: ['it', 'ai', 'robot', 'kibersport'] },
+  { v: 'biznes', t: 'Biznes va kasb', ikon: 'biznes', yon: ['biznes', 'moliya', 'kasb'] },
+  { v: 'sport', t: 'Sport va turizm', ikon: 'sport', yon: ['sport', 'turizm'] },
+  { v: 'jamiyat', t: 'Liderlik, media va huquq', ikon: 'media', yon: ['liderlik', 'media', 'huquq', 'xalqaro', 'vatan'] },
+  { v: 'boshqa', t: 'Boshqa tuzilmalar', ikon: 'boshqa', yon: [] },
+] as const satisfies readonly { v: string; t: string; ikon: string; yon: readonly string[] }[]
+export type Toifa = (typeof TOIFA)[number]['v']
+/** Yo‘nalishi yozilmagan tuzilmada turi yordam beradi: sport jamoasi, volontyorlik guruhi… */
+const TURDAN: Record<string, Toifa> = { volontyor: 'volontyorlik', sport: 'sport', ijodiy: 'ijod', ilmiy: 'ilm', startap: 'biznes', media: 'jamiyat' }
+export const toifasi = (x: { kind?: string | null; direction?: string | null }): (typeof TOIFA)[number] => {
+  const v = ['kengash', 'ittifoq', 'hukumat', 'parlament'].includes(x.kind ?? '') ? 'kengash' : x.kind === 'volontyor' ? 'volontyorlik' : (TOIFA.find((t) => (t.yon as readonly string[]).includes(x.direction ?? ''))?.v ?? TURDAN[x.kind ?? ''] ?? 'boshqa')
+  return TOIFA.find((t) => t.v === v)!
+}
 export const RANG = { yashil: ['#1d7440', '#0d4526'], kok: ['#2260ad', '#113a75'], indigo: ['#3b4796', '#1f2860'], pushti: ['#a83260', '#6b1a3a'], sariq: ['#b4552a', '#7c3216'], binafsha: ['#6d3f98', '#432363'], kul: ['#4a5a6b', '#28333f'] } as const
 
 export const QAMROV = [
@@ -117,6 +141,21 @@ export const XULOSA = [
   { v: 'bilmayman', t: 'Bilmayman' },
 ] as const
 export const xulosaNomi = (v: unknown) => XULOSA.find((x) => x.v === v)?.t ?? ''
+
+/** Ro‘yxatdan o‘tish uchun yetakchi shu uchtasini tasdiqlaydi: guvohnoma shu tasdiqsiz berilmaydi */
+export const TASDIQ = [
+  { v: 'bor', t: 'Tuzilma tashkilotimizda haqiqatan bor' },
+  { v: 'rahbar', t: 'Rahbari haqiqatan shu kishi' },
+  { v: 'malumot', t: 'Ma’lumotlarini tekshirdim, ular haqqoniy' },
+] as const
+/** Xatlovdagi tuzilma haqida yetakchining javobi: rahbar savolnomani to‘ldirmagan bo‘lsa ham belgilanadi */
+export const XATLOV = [
+  { v: 'bor', t: 'Ishlaydi', tone: 'green' },
+  { v: 'yoq', t: 'Bunday tuzilma yo‘q', tone: 'pink' },
+  { v: 'toxtagan', t: 'Faoliyati to‘xtagan', tone: 'brown' },
+  { v: 'bilmayman', t: 'Bilmayman', tone: 'yellow' },
+] as const
+export const xatlovi = (v: unknown) => XATLOV.find((x) => x.v === v)
 
 /** Har biri alohida qatorda yozilgan ro‘yxat: yutuqlar, qatnashganlar oladigan narsalar */
 export const qatorlari = (s?: string | null): string[] => (s ?? '').split('\n').map((x) => x.replace(/^[\s•*–-]+/, '').trim()).filter((x) => x.length > 2).slice(0, 12)

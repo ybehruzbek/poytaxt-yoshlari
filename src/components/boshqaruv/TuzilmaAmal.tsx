@@ -17,17 +17,18 @@ const MATN: Record<Exclude<Oyna, ''>, { savol: string; tugma: string; qizil?: bo
 }
 
 /** Tuzilma bo‘yicha qarorlar: ariza uchun yoki ro‘yxatdan o‘tgani uchun */
-export function TuzilmaAmal({ id, royxatda, ogoh }: { id: number; royxatda: boolean; /** qarordan oldin aytiladigan gap */ ogoh?: string }) {
+export function TuzilmaAmal({ id, royxatda, ogoh, tosiq, ozi }: { id: number; royxatda: boolean; /** ro‘yxatdan o‘tkazib bo‘lmasligi sababi */ tosiq?: string; /** yetakchi yo‘q: Kengash o‘zi tekshirganini belgilaydi */ ozi?: string; /** qarordan oldin aytiladigan gap */ ogoh?: string }) {
   const router = useRouter()
   const [o, setO] = useState<Oyna>('')
   const [sabab, setSabab] = useState('')
   const [azo, setAzo] = useState('')
   const [ism, setIsm] = useState('')
+  const [tek, setTek] = useState(false)
   const [x, setX] = useState<R | null>(null)
   const [pending, start] = useTransition()
   const bajar = () =>
     start(async () => {
-      const r = await safeCall(() => (o === 'ha' ? tuzilmaRoyxatga(id) : o === 'chiqar' ? tuzilmaChiqar(id, sabab) : o === 'rahbar' ? tuzilmaRahbari(id, azo, ism) : tuzilmaQaytar(id, o === 'rad' ? 'rad' : 'tuzatish', sabab)), { ok: false, message: NET_ERR })
+      const r = await safeCall(() => (o === 'ha' ? tuzilmaRoyxatga(id, tek) : o === 'chiqar' ? tuzilmaChiqar(id, sabab) : o === 'rahbar' ? tuzilmaRahbari(id, azo, ism) : tuzilmaQaytar(id, o === 'rad' ? 'rad' : 'tuzatish', sabab)), { ok: false, message: NET_ERR })
       setX(r)
       if (!r.ok) return
       setO('')
@@ -40,6 +41,7 @@ export function TuzilmaAmal({ id, royxatda, ogoh }: { id: number; royxatda: bool
       {m ? (
         <>
           <p>{o === 'ha' && ogoh ? `${ogoh} ` : ''}{m.savol}</p>
+          {o === 'ha' && ozi && <label className="chk"><input type="checkbox" checked={tek} onChange={(e) => setTek(e.target.checked)} /> {ozi} Tuzilma borligini, rahbarini va ma’lumotlarini tekshirdim.</label>}
           {m.sabab && <textarea className="inp" rows={2} maxLength={500} value={sabab} aria-label="Sababi" onChange={(e) => setSabab(e.target.value)} />}
           {o === 'rahbar' && (
             <>
@@ -47,7 +49,7 @@ export function TuzilmaAmal({ id, royxatda, ogoh }: { id: number; royxatda: bool
               <input className="inp" value={ism} aria-label="Familiyasi, ismi, otasining ismi" placeholder="A’zo bo‘lmasa: familiyasi, ismi, otasining ismi" maxLength={120} onChange={(e) => setIsm(e.target.value)} />
             </>
           )}
-          <button type="button" className={`btn btn-sm ${m.qizil ? 'btn-red' : 'btn-primary'}`} disabled={pending || (o === 'rahbar' && !azo)} onClick={bajar}>{m.tugma}</button>
+          <button type="button" className={`btn btn-sm ${m.qizil ? 'btn-red' : 'btn-primary'}`} disabled={pending || (o === 'rahbar' && !azo) || (o === 'ha' && !!ozi && !tek)} onClick={bajar}>{m.tugma}</button>
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => setO('')}>Bekor qilish</button>
         </>
       ) : royxatda ? (
@@ -57,7 +59,7 @@ export function TuzilmaAmal({ id, royxatda, ogoh }: { id: number; royxatda: bool
         </>
       ) : (
         <>
-          <button type="button" className="btn btn-sm btn-primary" onClick={() => och('ha')}>Ro‘yxatdan o‘tkazish</button>
+          {tosiq ? <p>{tosiq}</p> : <button type="button" className="btn btn-sm btn-primary" onClick={() => och('ha')}>Ro‘yxatdan o‘tkazish</button>}
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => och('tuzatish')}>Tuzatishga qaytarish</button>
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => och('rad')}>Rad etish</button>
         </>

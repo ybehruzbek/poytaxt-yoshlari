@@ -10,7 +10,7 @@ import { sanaVaqt } from '@/lib/boshqaruv/vaqt'
 import { kengashOttlari } from '@/lib/guvohnoma/rahbar'
 import { hammaTakliflar, hammaTuzilmalar, kutayotganYangiliklar, type Taklif, type TuzilmaQator } from '@/lib/tuzilma/baza'
 import { DARAJA } from '@/lib/tuzilma/faollik'
-import { joyi, rasmiyNomi, turi, TUZILMA_HOLATI, TUZILMA_TURI, type TuzilmaHolati, YONALISH, yonalish, YORDAM } from '@/lib/tuzilma/tur'
+import { joyi, rasmiyNomi, turi, TOIFA, toifasi, TUZILMA_HOLATI, TUZILMA_TURI, XATLOV, type TuzilmaHolati, xatlovi, YONALISH, yonalish, YORDAM } from '@/lib/tuzilma/tur'
 
 import '@/components/boshqaruv/tadbir.css'
 import '@/components/tuzilma/tuzilma.css'
@@ -45,40 +45,66 @@ function Jadval({ t, l, guruh }: { t: string; l: TuzilmaQator[]; guruh: (x: Tuzi
 }
 
 const JAVOB = { '': ['Javob bermagan', 'yellow'], ariza: ['Ariza yuborgan', 'green'], ishlamaydi: ['Endi ishlamaydi', 'pink'], rahbar_emas: ['Rahbar emas', 'brown'] } as const
-/** Avvalgi xatlovda yozganlar: kim botga kirgan, kim javob bergan. Javob bermaganlari oldinda */
-function Takliflar({ l }: { l: Taklif[] }) {
+type Saralash = { q?: string; toifa?: string; joy?: string; yet?: string; guruh?: string }
+const TOPILMADI = 'Hech narsa topilmadi.'
+/** Guruhlab ko‘rsatish: universitet yoki toifa kesimida. Har bir guruh yig‘ilgan holda turadi, soni ko‘rinadi */
+function guruhla<T>(l: T[], nom: (x: T) => string): [string, T[]][] {
+  const m = new Map<string, T[]>()
+  for (const x of l) m.set(nom(x), [...(m.get(nom(x)) ?? []), x])
+  return [...m].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'uz'))
+}
+/** Avvalgi xatlovda yozganlar: kim botga kirgan, kim javob bergan, yetakchisi nima degan. Javob bermaganlari oldinda */
+function Takliflar({ l: hammasi, sp }: { l: Taklif[]; sp: Saralash }) {
+  const k = (sp.q ?? '').trim().toLowerCase()
+  const l = hammasi.filter((x) => (!k || `${x.name} ${x.place} ${x.person} ${x.username}`.toLowerCase().includes(k)) && (!sp.toifa || toifasi(x).v === sp.toifa) && (!sp.joy || x.place === sp.joy) && (!sp.yet || (sp.yet === 'yoqjavob' ? !x.yetakchi : x.yetakchi === sp.yet)))
   const n = (f: (x: Taklif) => boolean) => l.filter(f).length
+  const guruhlar = sp.guruh === 'toifa' ? guruhla(l, (x) => toifasi(x).t) : sp.guruh === 'yoq' ? [['', l] as [string, Taklif[]]] : guruhla(l, (x) => x.place || 'Tashkiloti yozilmagan')
   return (
     <>
-      <div className="tz-son is-besh">
+      <div className="tz-son is-olti">
         <div><b>{l.length}</b>Taklif qilinganlar</div>
         <div><b>{n((x) => x.bot)}</b>Botimizga kirgan</div>
         <div><b>{n((x) => x.javob === 'ariza')}</b>Ariza yuborgan</div>
         <div><b>{n((x) => x.javob === 'ishlamaydi' || x.javob === 'rahbar_emas')}</b>Ishlamaydi yoki rahbar emas</div>
         <div><b>{n((x) => !x.javob)}</b>Javob bermagan</div>
+        <div><b>{n((x) => !!x.yetakchi)}</b>Yetakchisi javob bergan</div>
       </div>
-      <div className="card tb__k tb__j is-karta">
+      <form className="tz-saralash" role="search">
+        <input type="hidden" name="bolim" value="taklif" />
+        <input className="inp" type="search" name="q" defaultValue={sp.q} placeholder="Nomi, tashkiloti yoki yozgan kishi" aria-label="Qidirish" />
+        <select className="inp" name="toifa" defaultValue={sp.toifa ?? ''} aria-label="Toifasi"><option value="">Barcha toifalar</option>{TOIFA.map((x) => [x, hammasi.filter((v) => toifasi(v).v === x.v).length] as const).filter(([, s]) => s).map(([x, s]) => <option key={x.v} value={x.v}>{`${x.t}: ${s}`}</option>)}</select>
+        <select className="inp" name="joy" defaultValue={sp.joy ?? ''} aria-label="Oliy ta’lim tashkiloti"><option value="">Barcha tashkilotlar</option>{guruhla(hammasi.filter((x) => x.place), (x) => x.place).map(([t, v]) => <option key={t} value={t}>{`${t}: ${v.length}`}</option>)}</select>
+        <select className="inp" name="yet" defaultValue={sp.yet ?? ''} aria-label="Yetakchi javobi"><option value="">Yetakchi javobi: hammasi</option><option value="yoqjavob">Hali javob bermagan</option>{XATLOV.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}</select>
+        <select className="inp" name="guruh" defaultValue={sp.guruh ?? ''} aria-label="Guruhlash"><option value="">Universitet kesimida</option><option value="toifa">Toifa kesimida</option><option value="yoq">Guruhlamasdan</option></select>
+        <button className="btn btn-sm btn-ghost">Saralash</button>
+      </form>
+      {!l.length && <div className="card empty-state">{TOPILMADI}</div>}
+      {guruhlar.map(([t, gl]) => (
+      <details key={t || 'hammasi'} className="card tb__k tb__j is-karta tz-guruh" open={guruhlar.length < 4}>
+        <summary><b>{t || 'Hammasi'}</b><span>{gl.length} ta tuzilma</span></summary>
         <table>
-          <thead><tr><th>Tuzilma</th><th>Yozgan kishi</th><th>Telegram</th><th>Botda</th><th>Javobi</th></tr></thead>
+          <thead><tr><th>Tuzilma</th><th>Toifasi</th><th>Yozgan kishi</th><th>Telegram</th><th>Yetakchisi</th><th>Javobi</th></tr></thead>
           <tbody>
-            {[...l].sort((a, b) => Number(!!a.javob) - Number(!!b.javob)).map((x) => (
+            {[...gl].sort((a, b) => Number(!!a.javob) - Number(!!b.javob)).map((x) => (
               <tr key={x.id}>
                 <td>{x.org ? <Link href={`/boshqaruv/tuzilmalar/${x.org}`}><b>{x.name}</b></Link> : <b>{x.name}</b>}<small>{x.place || 'Tashkiloti yozilmagan'}</small></td>
+                <td data-t="Toifasi">{toifasi(x).t}</td>
                 <td data-t="Yozgan kishi">{x.person}<small>{x.role}</small></td>
-                <td data-t="Telegram">{x.username ? <a href={`https://t.me/${x.username}`} target="_blank" rel="noopener noreferrer">@{x.username}</a> : 'Yo‘q'}</td>
-                <td data-t="Botda">{x.bot ? 'Bor' : 'Yo‘q'}</td>
+                <td data-t="Telegram">{x.username ? <a href={`https://t.me/${x.username}`} target="_blank" rel="noopener noreferrer">@{x.username}</a> : 'Yo‘q'}<small>{x.bot ? 'Botimizda bor' : 'Botimizga kirmagan'}</small></td>
+                <td data-t="Yetakchisi">{xatlovi(x.yetakchi) ? <><span className={`pill no-dot t-${xatlovi(x.yetakchi)!.tone}`}>{xatlovi(x.yetakchi)!.t}</span><small>{x.yetakchiIsmi}</small></> : 'Javob bermagan'}</td>
                 <td data-t="Javobi"><span className={`pill no-dot t-${JAVOB[x.javob][1]}`}>{JAVOB[x.javob][0]}</span></td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </details>
+      ))}
     </>
   )
 }
 
 /** Talabalar tuzilmalari inventarizatsiyasi: arizalar navbati, reyestr va tahlil. Faqat administrator */
-export default async function Tuzilmalar({ searchParams }: { searchParams: Promise<{ bolim?: string; q?: string; daraja?: string; tur?: string; yonalish?: string }> }) {
+export default async function Tuzilmalar({ searchParams }: { searchParams: Promise<Saralash & { bolim?: string; daraja?: string; tur?: string; yonalish?: string }> }) {
   const user = await requireUser()
   if (user.role !== 'admin') redirect('/boshqaruv')
   const sp = await searchParams
@@ -91,7 +117,7 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
   const hammasi = await hammaTuzilmalar()
   const k = (sp.q ?? '').trim().toLowerCase()
   const l = hammasi
-    .filter((x) => b.s.includes(x.status) && (!k || `${x.toliq} ${x.place} ${x.rahbar} ${x.certNo}`.toLowerCase().includes(k)) && (!sp.daraja || x.f.daraja === sp.daraja) && (!sp.tur || x.kind === sp.tur) && (!sp.yonalish || x.direction === sp.yonalish))
+    .filter((x) => b.s.includes(x.status) && (!k || `${x.toliq} ${x.place} ${x.rahbar} ${x.certNo}`.toLowerCase().includes(k)) && (!sp.daraja || x.f.daraja === sp.daraja) && (!sp.toifa || toifasi(x).v === sp.toifa) && (!sp.joy || x.place === sp.joy) && (!sp.tur || x.kind === sp.tur) && (!sp.yonalish || x.direction === sp.yonalish))
     .sort((a, c) => (b.k === 'reyestr' ? c.f.ball - a.f.ball || c.size - a.size : a.sana.localeCompare(c.sana)))
   const href = (x: string) => `/boshqaruv/tuzilmalar${x ? `?bolim=${x}` : ''}`
   const reyestrda = hammasi.filter((x) => x.status === 'qabul')
@@ -108,7 +134,7 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
           {takliflar.length > 0 && <Link className={`btn btn-sm ${taklifda ? 'btn-primary' : 'btn-ghost'}`} aria-current={taklifda ? 'page' : undefined} href={href('taklif')}>Taklif qilinganlar: {takliflar.length}</Link>}
           <Link className={`btn btn-sm ${tahlil ? 'btn-primary' : 'btn-ghost'}`} aria-current={tahlil ? 'page' : undefined} href={href('tahlil')}>Tahlil</Link>
         </nav>
-        {taklifda ? <Takliflar l={takliflar} /> : yangilikda ? (
+        {taklifda ? <Takliflar l={takliflar} sp={sp} /> : yangilikda ? (
           yangilik.length ? <div className="card tb__k tz-yanglar">{yangilik.map((x) => <YangilikKartasi key={x.id} x={x} ust={<Link href={`/boshqaruv/tuzilmalar/${x.org}`}><b>{x.nom}</b></Link>}><YangilikQarori id={x.id} amal={yangilikPaneldan} panel /></YangilikKartasi>)}</div> : <div className="card empty-state">Tasdiq kutayotgan yangilik yo‘q.</div>
         ) : tahlil ? (
           reyestrda.length ? (
@@ -137,6 +163,7 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
                   <tbody>{YORDAM.map((t) => [t, reyestrda.filter((x) => x.needs.includes(t)).length] as const).sort((a, c) => c[1] - a[1]).map(([t, n]) => <tr key={t}><td><b>{t}</b></td><td data-t="Nechta tuzilma so‘ragan">{n}</td></tr>)}</tbody>
                 </table>
               </div>
+              <Jadval t="Toifalar bo‘yicha" l={reyestrda} guruh={(x) => toifasi(x).t} />
               <Jadval t="Yo‘nalishlar bo‘yicha" l={reyestrda} guruh={(x) => yonalish(x.direction).t} />
               <Jadval t="Turlari bo‘yicha" l={reyestrda} guruh={(x) => turi(x.kind).t} />
               <Jadval t="Oliy ta’lim tashkilotlari bo‘yicha" l={reyestrda} guruh={joyi} />
@@ -150,6 +177,8 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
             <form className="tz-saralash" role="search">
               {b.k && <input type="hidden" name="bolim" value={b.k} />}
               <input className="inp" type="search" name="q" defaultValue={sp.q} placeholder="Nomi, tashkiloti, rahbari yoki raqami" aria-label="Qidirish" />
+              <select className="inp" name="toifa" defaultValue={sp.toifa ?? ''} aria-label="Toifasi"><option value="">Barcha toifalar</option>{TOIFA.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}</select>
+              <select className="inp" name="joy" defaultValue={sp.joy ?? ''} aria-label="Oliy ta’lim tashkiloti"><option value="">Barcha tashkilotlar</option>{[...new Set(hammasi.map((x) => x.place).filter(Boolean))].sort((a, c) => a.localeCompare(c, 'uz')).map((x) => <option key={x}>{x}</option>)}</select>
               <select className="inp" name="tur" defaultValue={sp.tur ?? ''} aria-label="Turi"><option value="">Barcha turlar</option>{TUZILMA_TURI.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}</select>
               <select className="inp" name="yonalish" defaultValue={sp.yonalish ?? ''} aria-label="Yo‘nalishi"><option value="">Barcha yo‘nalishlar</option>{YONALISH.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}</select>
               <select className="inp" name="daraja" defaultValue={sp.daraja ?? ''} aria-label="Faolligi"><option value="">Har qanday faollik</option>{Object.entries(DARAJA).map(([v, x]) => <option key={v} value={v}>{x.t}</option>)}</select>
@@ -163,7 +192,7 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
                     {l.map((x) => (
                       <tr key={x.id}>
                         <td><Link href={`/boshqaruv/tuzilmalar/${x.id}`}><b>{x.toliq}</b></Link><small>{joyi(x)}</small></td>
-                        <td data-t="Turi va yo‘nalishi">{turi(x.kind).t}<small>{yonalish(x.direction).t}</small></td>
+                        <td data-t="Turi va yo‘nalishi">{turi(x.kind).t}<small>{toifasi(x).t}</small></td>
                         <td data-t="Rahbari">{x.rahbar}<small>{x.tarkib ? `va yana ${x.tarkib} kishi` : 'yakka o‘zi'}</small></td>
                         <td data-t="A’zolari">{x.size}</td>
                         <td data-t="Faolligi"><Baho x={x} /></td>
@@ -174,7 +203,7 @@ export default async function Tuzilmalar({ searchParams }: { searchParams: Promi
                 </table>
               </div>
             ) : (
-              <div className="card empty-state">{k || sp.daraja || sp.tur || sp.yonalish ? 'Hech narsa topilmadi.' : b.k === '' ? 'Qaror kutayotgan ariza yo‘q.' : 'Bu bo‘lim hozircha bo‘sh.'}</div>
+              <div className="card empty-state">{k || sp.daraja || sp.tur || sp.yonalish || sp.toifa || sp.joy ? TOPILMADI : b.k === '' ? 'Qaror kutayotgan ariza yo‘q.' : 'Bu bo‘lim hozircha bo‘sh.'}</div>
             )}
           </>
         )}

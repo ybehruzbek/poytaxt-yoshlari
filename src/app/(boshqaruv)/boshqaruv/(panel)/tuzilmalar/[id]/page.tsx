@@ -13,7 +13,7 @@ import { sanaVaqt } from '@/lib/boshqaruv/vaqt'
 import { bugunSana } from '@/lib/guvohnoma/muddat'
 import { telefonKorinish } from '@/lib/telefon'
 import { db } from '@/lib/tgchat/yozish'
-import { bekorQilingan, hammaYangiligi, idsi, oxshashlar, shaxsOl, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { bekorQilingan, hammaYangiligi, idsi, oxshashlar, shaxsOl, tasdiqTosigi, tuzilmaOl } from '@/lib/tuzilma/baza'
 import { DARAJA, faollik } from '@/lib/tuzilma/faollik'
 import { toliqNomi, TUZILMA_HOLATI, xulosaNomi } from '@/lib/tuzilma/tur'
 
@@ -30,6 +30,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
   const [oxshash, chat, s] = await Promise.all([oxshashlar(o), bosh ? (await db()).findByID({ collection: 'tg-chats', id: bosh, depth: 0, overrideAccess: true, disableErrors: true }) : null, bosh ? shaxsOl(bosh) : null])
   const bekor = !!bosh && !s && (await bekorQilingan(bosh))
   const ochiq = o.status === 'kengashda' || o.status === 'yetakchida'
+  const tosiq = await tasdiqTosigi(o)
   const yangilik = await hammaYangiligi(o.id)
   const ozgarish = (await (await db()).find({ collection: 'xodim-jurnali', where: { and: [{ tur: { equals: 'student-orgs' } }, { yozuv: { equals: o.id } }] }, sort: '-id', limit: 20, depth: 0, overrideAccess: true })).docs
   const f = faollik({ ...o, news: yangilik.filter((x) => x.status === 'qabul').map((x) => x.day) }, bugunSana())
@@ -51,7 +52,7 @@ export default async function TuzilmaPanel({ params }: { params: Promise<{ id: s
             ]}
           />
           {bosh && <p><Link className="btn btn-sm btn-ghost" href={`/boshqaruv/suhbatlar?id=${bosh}`}>Rahbar bilan suhbat</Link></p>}
-          {ochiq && <TuzilmaAmal key={o.status} id={o.id} royxatda={false} ogoh={o.status === 'yetakchida' ? 'Yoshlar yetakchisi hali javob bermagan.' : f.daraja === 'nomiga' ? 'Bu tuzilma nomiga ochilgan bo‘lishi mumkin.' : undefined} />}
+          {ochiq && <TuzilmaAmal key={o.status} id={o.id} royxatda={false} tosiq={tosiq.tur === 'yetakchi' ? tosiq.matn : undefined} ozi={tosiq.tur === 'ozi' ? tosiq.matn : undefined} ogoh={f.daraja === 'nomiga' ? 'Bu tuzilma nomiga ochilgan bo‘lishi mumkin.' : undefined} />}
           {o.status === 'qabul' && <TuzilmaAmal id={o.id} royxatda />}
         </article>
         <article className="card yks__k">

@@ -545,4 +545,17 @@ Birini tanlang. => Выберите один вариант.
 O‘qish yoki ish joyingizni yozing. => Укажите место учебы или работы.
 Bu yil tuzilma ochilgan yildan oldin bo‘lolmaydi. => Этот год не может быть раньше года открытия.
 Logotipi => Логотип
+Tasdiqlab, Kengashga yuborish => Подтвердить и отправить в Кенгаш
+Tasdiqlashdan oldin tekshiring => Проверьте перед подтверждением
+Tuzilma tashkilotimizda haqiqatan bor => Организация действительно работает в нашем вузе
+Rahbari haqiqatan shu kishi => Его руководитель действительно этот человек
+Ma’lumotlarini tekshirdim, ular haqqoniy => Сведения проверены, они достоверны
+Guvohnoma Sizning tasdig‘ingizsiz berilmaydi. Xulosangizni faqat Kengash ko‘radi. Qaytarish yoki rad etish sababi tuzilma rahbariga yuboriladi. => Без Вашего подтверждения удостоверение не выдаётся. Ваше заключение видит только Кенгаш. Причина возврата или отказа отправляется руководителю организации.
+Xatlov: {0} ta tuzilma => Перепись организаций: {0}
+Bu tuzilmalar tashkilotingizda faoliyat yuritishini rahbarlari aytgan, lekin savolnomani hali to‘ldirmagan. Har biri haqiqatan bor-yo‘qligini belgilang. Javobingizni faqat Kengash ko‘radi. => Об этих организациях сообщили их руководители, но анкета ещё не заполнена. Отметьте, существует ли каждая из них на самом деле. Ваш ответ видит только Кенгаш.
+Ishlaydi => Работает
+Bunday tuzilma yo‘q => Такой организации нет
+Faoliyati to‘xtagan => Деятельность прекращена
+Uchala bandni ham tekshirib belgilang: guvohnoma Sizning tasdig‘ingiz asosida beriladi. => Проверьте и отметьте все три пункта: удостоверение выдаётся на основании Вашего подтверждения.
+Ishlamaydigan yoki o‘zingiz bilmaydigan tuzilmani tasdiqlab bo‘lmaydi. Avval tekshiring yoki sababini yozib rad eting. => Нельзя подтвердить организацию, которая не работает или Вам неизвестна. Сначала проверьте её или откажите с указанием причины.
 `

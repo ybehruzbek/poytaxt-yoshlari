@@ -40,17 +40,40 @@ describe('talabalar tuzilmalari reyestri', () => {
   it('bir vaqtda ikki marta tasdiqlansa ham bitta raqam beriladi, Ittifoq a’zosi bo‘lmagan rahbar ham ro‘yxatdan o‘tadi', async () => {
     const b = await baza()
     const id = await ochish(ID)
-    const r = await Promise.all([b.royxatgaOl(id, 'Sinov'), b.royxatgaOl(id, 'Sinov')])
+    const r = await Promise.all([b.royxatgaOl(id, 'Sinov', true), b.royxatgaOl(id, 'Sinov', true)])
     expect(r.filter((x) => x.ok)).toHaveLength(1)
     expect((await b.tuzilmaOl(id))?.certNo).toMatch(/^T-20\d\d-\d{4}$/)
-    expect((await b.royxatgaOl(await ochish(ID + 5), 'Sinov')).ok).toBe(true)
+    expect((await b.royxatgaOl(await ochish(ID + 5), 'Sinov', true)).ok).toBe(true)
     // guvohnomasi bekor qilingan odam a’zo bo‘lmagan bilan bir xil emas
-    expect((await b.royxatgaOl(await ochish(ID + 2), 'Sinov')).ok).toBe(false)
+    expect((await b.royxatgaOl(await ochish(ID + 2), 'Sinov', true)).ok).toBe(false)
+  })
+  it('yetakchi tasdig‘isiz guvohnoma berilmaydi', async () => {
+    const b = await baza()
+    const x = await d()
+    const id = await ochish(ID)
+    // yetakchisi yo‘q tashkilotda Kengash o‘zi tekshirganini belgilaydi
+    expect((await b.royxatgaOl(id, 'Sinov')).ok).toBe(false)
+    await x.execute(sql`INSERT INTO "officers" ("name", "first_name", "last_name", "phone", "place", "appointed_at", "post", "status", "cert_no", "cert_token", "cert_code", "cert_valid_until") VALUES ('Sinova Yetakchi', 'Yetakchi', 'Sinova', '+998900000000', ${OTT}, '2026-01-01', 'yetakchi', 'qabul', 'SINOV-TZ-Y', 'sinov-tz-token-y', 'sinov-tz-kod-y', '2099-01-01')`)
+    // yetakchi bor: Kengash uni chetlab o‘ta olmaydi
+    expect((await b.royxatgaOl(id, 'Sinov', true)).message).toContain('Sinova Yetakchi')
+    await x.execute(sql`UPDATE "student_orgs" SET "leader_view" = 'qogozda', "leader_at" = now() WHERE "id" = ${id}`)
+    expect((await b.royxatgaOl(id, 'Sinov', true)).ok).toBe(false)
+    await x.execute(sql`UPDATE "student_orgs" SET "leader_view" = 'doimiy' WHERE "id" = ${id}`)
+    expect((await b.royxatgaOl(id, 'Sinov')).ok).toBe(true)
+    await x.execute(sql`DELETE FROM "officers" WHERE "cert_no" = 'SINOV-TZ-Y'`)
+  })
+  it('har bir tur va yo‘nalish bitta toifaga tushadi', async () => {
+    const { TOIFA, toifasi, YONALISH } = await import('@/lib/tuzilma/tur')
+    for (const y of YONALISH) if (y.v !== 'boshqa') expect(TOIFA.filter((t) => (t.yon as readonly string[]).includes(y.v)), y.v).toHaveLength(1)
+    expect(toifasi({ kind: 'kengash', direction: 'sport' }).v).toBe('kengash')
+    expect(toifasi({ kind: 'klub', direction: 'kitob' }).v).toBe('kitob')
+    expect(toifasi({ kind: 'sport', direction: '' }).v).toBe('sport')
+    expect(toifasi({ kind: '', direction: '' }).v).toBe('boshqa')
   })
   it('yangilikni faqat o‘z tashkiloti yetakchisi yoki Kengash hal qiladi, ikki marta hal qilinmaydi', async () => {
     const b = await baza()
     const id = await ochish(ID)
-    await b.royxatgaOl(id, 'Sinov')
+    await b.royxatgaOl(id, 'Sinov', true)
     const p = await (await import('@/lib/tgchat/yozish')).db()
     const n = (await p.create({ collection: 'student-org-news', data: { org: id, status: 'kutmoqda', title: 'Sinov yangiligi', text: 'x', day: '2026-12-01' }, overrideAccess: true })).id
     expect(await b.yangiliklari(id)).toHaveLength(0)
@@ -64,7 +87,7 @@ describe('talabalar tuzilmalari reyestri', () => {
   it('rahbar almashsa yoki Telegrami ko‘chsa, eski guvohnoma havolasi yopiladi', async () => {
     const b = await baza()
     const id = await ochish(ID)
-    await b.royxatgaOl(id, 'Sinov')
+    await b.royxatgaOl(id, 'Sinov', true)
     const t0 = (await b.tuzilmaOl(id))!.certToken
     expect((await b.rahbarQoy(id, 'SINOV-TZ-2')).ok).toBe(false)
     // a’zo bo‘lmagan kishi botda tasdiqlangan telefoni bilan topiladi, ismi yozilishi shart
@@ -85,7 +108,7 @@ describe('talabalar tuzilmalari reyestri', () => {
   it('ro‘yxatdan chiqarilgach QR kod bekor deb ko‘rsatadi va sahifasi ochilmaydi', async () => {
     const b = await baza()
     const id = await ochish(ID)
-    await b.royxatgaOl(id, 'Sinov')
+    await b.royxatgaOl(id, 'Sinov', true)
     const o = (await b.tuzilmaOl(id))!
     expect((await b.kodBoyicha(o.certCode))?.holat).toBe('haqiqiy')
     expect((await b.royxatdanChiqar(id, 'sabab', 'Sinov')).ok).toBe(true)

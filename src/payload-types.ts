@@ -2394,6 +2394,9 @@ export interface StudentOrgInvite {
   javob?: ('ariza' | 'ishlamaydi' | 'rahbar_emas') | null;
   javobAt?: string | null;
   org?: (number | null) | StudentOrg;
+  yetakchiJavob?: string | null;
+  yetakchiIsmi?: string | null;
+  yetakchiAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -4235,6 +4238,9 @@ export interface StudentOrgInvitesSelect<T extends boolean = true> {
   javob?: T;
   javobAt?: T;
   org?: T;
+  yetakchiJavob?: T;
+  yetakchiIsmi?: T;
+  yetakchiAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

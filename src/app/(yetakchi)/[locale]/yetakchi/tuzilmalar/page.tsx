@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { Tavsiya } from '@/components/tuzilma/Amallar'
+import { Tavsiya, XatlovJavobi } from '@/components/tuzilma/Amallar'
 import { TuzilmaBelgisi } from '@/components/tuzilma/Belgi'
 import { TuzilmaMalumoti } from '@/components/tuzilma/Malumot'
 import { YangilikKartasi } from '@/components/tuzilma/YangilikKartasi'
@@ -12,8 +12,8 @@ import { sessiyaYetakchisi } from '@/lib/guvohnoma/yetakchi-sessiya'
 import { SITE } from '@/lib/seo'
 import { telefonKorinish } from '@/lib/telefon'
 import { db } from '@/lib/tgchat/yozish'
-import { idsi, kutayotganYangiliklar, ottTuzilmalari, tuzilmaOl } from '@/lib/tuzilma/baza'
-import { turi, TUZILMA_HOLATI, yonalish } from '@/lib/tuzilma/tur'
+import { idsi, kutayotganYangiliklar, ottTakliflari, ottTuzilmalari, tuzilmaOl } from '@/lib/tuzilma/baza'
+import { toifasi, toliqNomi, turi, TUZILMA_HOLATI, yonalish } from '@/lib/tuzilma/tur'
 
 import '@/components/tuzilma/tuzilma.css'
 
@@ -32,6 +32,8 @@ export default async function Tuzilmalar({ params }: { params: Promise<{ locale:
     const c = idsi(o.head) ? await p.findByID({ collection: 'tg-chats', id: idsi(o.head)!, depth: 0, overrideAccess: true, disableErrors: true }) : null
     return { x, o, tel: telefonKorinish(c?.phone) }
   }))
+  // bir tuzilmani bir necha kishi yozgan bo‘lishi mumkin: yetakchiga bir marta ko‘rinadi
+  const xatlov = [...new Map((await ottTakliflari(y.place)).map((x) => [x.name, x])).values()]
   const qolgan = l.filter((x) => x.status !== 'yetakchida')
   return (
     <>
@@ -52,7 +54,14 @@ export default async function Tuzilmalar({ params }: { params: Promise<{ locale:
           <div className="tz-yanglar">{yangilik.map((x) => <YangilikKartasi key={x.id} x={x} ust={<b data-asl="">{x.nom}</b>}><YangilikQarori id={x.id} /></YangilikKartasi>)}</div>
         </section>
       )}
-      {!l.length && <section className="yk-k"><p>Tashkilotingizdan hali ariza kelmagan. Klub va talabalar birlashmalari rahbarlariga ariza havolasini yuboring.</p></section>}
+      {xatlov.length > 0 && (
+        <section className="yk-k">
+          <h2>{`Xatlov: ${xatlov.length} ta tuzilma`}</h2>
+          <p>Bu tuzilmalar tashkilotingizda faoliyat yuritishini rahbarlari aytgan, lekin savolnomani hali to‘ldirmagan. Har biri haqiqatan bor-yo‘qligini belgilang. Javobingizni faqat Kengash ko‘radi.</p>
+          <ul className="tz-xatlov">{xatlov.map((x) => <li key={x.id}><div><b data-asl="">{x.kind ? toliqNomi(x) : x.name}</b><small>{[toifasi(x).t, x.person && `yozgan: ${x.person}`].filter(Boolean).join(', ')}</small></div><XatlovJavobi id={x.id} hozir={x.yetakchi} /></li>)}</ul>
+        </section>
+      )}
+      {!l.length && !xatlov.length && <section className="yk-k"><p>Tashkilotingizdan hali ariza kelmagan. Klub va talabalar birlashmalari rahbarlariga ariza havolasini yuboring.</p></section>}
       {qolgan.length > 0 && (
         <section className="yk-k">
           <h2>{`Tashkilotimdagi tuzilmalar: ${qolgan.length}`}</h2>

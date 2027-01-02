@@ -6,7 +6,7 @@ import { turi, yonalish } from '@/lib/tuzilma/tur'
 import { TuzilmaBelgisi } from './Belgi'
 import './tuzilma-sayt.css'
 
-export type KartaQatori = { id: number; no: string; nom: string; joy: string; kind: string; direction: string; logo: boolean; azo: number; goal: string; surat: number | null }
+export type KartaQatori = { id: number; no: string; nom: string; joy: string; toifa: string; kind: string; direction: string; logo: boolean; azo: number; goal: string; surat: number | null }
 export const YonalishIkoni = ({ d, k = 24, e = 1.6 }: { d: string; k?: number; e?: number }) => (
   <svg width={k} height={k} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={e} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ikon[yonalish(d).v] }} />
 )

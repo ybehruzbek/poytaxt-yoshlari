@@ -562,7 +562,7 @@
 }
 .ts-filtr {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  grid-template-columns: 1.3fr 1.3fr 1fr;
   gap: 12px;
 }
 .ts-filtr :is(input, select) {
@@ -808,5 +808,120 @@
   }
   .ts-maqola__r img {
     border-radius: 22px;
+  }
+}
+
+/* toifalar: nomi va soni bilan, bosilsa ro‘yxat saralanadi */
+.ts-toifa {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px !important;
+}
+.ts-toifa li {
+  display: grid;
+}
+.ts-toifa button {
+  display: grid;
+  align-content: start;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  min-height: 148px;
+  padding: 20px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--soft);
+  color: var(--navy);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: background 0.25s, color 0.25s;
+}
+.ts-toifa b {
+  font: 700 17px/1.3 var(--f-head);
+}
+.ts-toifa span {
+  color: var(--muted);
+  font-size: 15px;
+}
+.ts-toifa button[aria-pressed='true'] {
+  background: var(--navy-bg);
+  color: #fff;
+}
+.ts-toifa button[aria-pressed='true'] :is(svg, span) {
+  color: var(--yellow);
+}
+.ts-kesim {
+  display: inline-flex;
+  padding: 5px;
+  border-radius: 99px;
+  background: var(--soft);
+}
+.ts-nechta .ts-kesim button {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--navy);
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ts-nechta .ts-kesim button[aria-pressed='true'] {
+  background: var(--navy-bg);
+  color: #fff;
+}
+.ts-guruh + .ts-guruh {
+  margin-top: 36px;
+}
+.ts-guruh > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.ts-guruh h2 {
+  color: var(--navy);
+  font: 800 clamp(21px, 2vw, 28px)/1.25 var(--f-head);
+}
+.ts-guruh > div :is(span, button) {
+  flex: none;
+  color: var(--muted);
+  font-size: 15px;
+}
+.ts-guruh > div button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--navy);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .ts-toifa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ts-toifa button {
+    min-height: 132px;
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .ts-toifa b {
+    font-size: 15px;
+  }
+  .ts-nechta {
+    flex-wrap: wrap;
+  }
+  .ts-nechta .ts-kesim button {
+    padding: 0 13px;
+    font-size: 14px;
   }
 }

@@ -36,7 +36,7 @@ async function amal(id: number, f: (kim: string) => Promise<Natija>): Promise<R>
   }
 }
 
-export const tuzilmaRoyxatga = async (id: number): Promise<R> => amal(id, (kim) => royxatgaOl(id, kim))
+export const tuzilmaRoyxatga = async (id: number, tekshirdim = false): Promise<R> => amal(id, (kim) => royxatgaOl(id, kim, tekshirdim === true))
 
 export async function tuzilmaQaytar(id: number, holat: 'tuzatish' | 'rad', sababIn: string): Promise<R> {
   const sabab = str(sababIn, 500).trim()

@@ -125,5 +125,9 @@ export const StudentOrgInvites: CollectionConfig = {
     { name: 'javob', type: 'select', index: true, options: tanlov(['ariza', 'ishlamaydi', 'rahbar_emas']) }, // bo‘sh — hali javob bermagan
     { name: 'javobAt', type: 'date' },
     { name: 'org', type: 'relationship', relationTo: 'student-orgs' },
+    // tashkilot yoshlar yetakchisining xatlov javobi (tur.ts, XATLOV): rahbar savolnomani to‘ldirmasa ham belgilanadi
+    { name: 'yetakchiJavob', type: 'text' },
+    { name: 'yetakchiIsmi', type: 'text' },
+    { name: 'yetakchiAt', type: 'date' },
   ],
 }
